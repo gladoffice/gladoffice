@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
-// A floating v:line (the rules older Word files set beside their words), drawn as a picture
-// of its run so that the words stay an editable paragraph (docs/spec/docs-word-fidelity.md, 7).
-import { vmlColorHex, vmlLengthPx, vmlRotationDeg, vmlStyleProp } from '../parse-vml'
+// A v:line (the rules older Word files set beside their words). A floating one is drawn as a
+// picture of its run so that the words stay an editable paragraph, one in a VML group as a shape
+// of the group (docs/spec/docs-word-fidelity.md, 7).
+import {
+  vmlColorHex,
+  vmlLengthPx,
+  vmlRotationDeg,
+  vmlStyleProp,
+  type VmlGroupScale,
+  type VmlOrigin,
+} from '../parse-vml'
 import { EMU_PER_PX } from '../parse-xml-text'
 import type { Run } from '../types'
 import { attrsOf, childrenOf, findChild, nameOf, xmlParser, type XNode } from '../xml-utils'
@@ -18,50 +26,66 @@ function onlyLine(pict: XNode): XNode | undefined {
   return shapes.length === 1 && nameOf(shapes[0]!) === 'v:line' ? shapes[0] : undefined
 }
 
-/** the picture of a w:pict that holds one floating line and nothing else */
-export function vmlLinePicture(pict: XNode): Picture | null {
-  const line = nameOf(pict) === 'w:pict' ? onlyLine(pict) : undefined
-  if (!line) return null
+/** the drawing of a line and its box, in px; a line of a group runs in the group's own units */
+export function vmlLineShape(line: XNode, group?: { scale: VmlGroupScale; origin: VmlOrigin }) {
   const attrs = attrsOf(line)
   const strokeNode = findChild(line, 'v:stroke')
   const stroke = strokeNode ? attrsOf(strokeNode) : {}
   const style = attrs['style'] ?? ''
-  if (vmlStyleProp(style, 'position') !== 'absolute' || /visibility:\s*hidden/.test(style))
-    return null
+  if (/visibility:\s*hidden/.test(style)) return null
   if (off(attrs['stroked']) || off(stroke['on'])) return null
-  // a place by keyword (centred on the page) is not read
-  if (/mso-position-(?:horizontal|vertical):(?!absolute)/.test(style)) return null
-  const points = [attrs['from'], attrs['to']].flatMap((p) => (p ?? '').split(',').map(vmlLengthPx))
-  const [x1, y1, x2, y2] = points
-  if (x1 == null || y1 == null || x2 == null || y2 == null) return null
+  const point = (at: string | undefined) => {
+    const [x, y] = (at ?? '').split(',')
+    if (!group) return [vmlLengthPx(x), vmlLengthPx(y)]
+    const { scale, origin } = group
+    return [origin.x + parseFloat(x!) * scale.sx, origin.y + parseFloat(y!) * scale.sy]
+  }
+  const points = [...point(attrs['from']), ...point(attrs['to'])]
+  const [x1, y1, x2, y2] = points.map((v) => v ?? NaN) as [number, number, number, number]
+  if (![x1, y1, x2, y2].every(Number.isFinite)) return null
 
   const weight = vmlLengthPx(attrs['strokeweight']) ?? 1
-  const [left, top] = [Math.min(x1, x2) - weight / 2, Math.min(y1, y2) - weight / 2]
-  const [width, height] = [Math.abs(x2 - x1) + weight, Math.abs(y2 - y1) + weight]
+  const [widthPx, heightPx] = [Math.abs(x2 - x1) + weight, Math.abs(y2 - y1) + weight]
   const flip = vmlStyleProp(style, 'flip') ?? ''
   const rising = ((x1 < x2 !== y1 < y2) !== flip.includes('x')) !== flip.includes('y')
-  const [from, to] = rising ? [height - weight / 2, weight / 2] : [weight / 2, height - weight / 2]
+  const low = heightPx - weight / 2
+  const [from, to] = rising ? [low, weight / 2] : [weight / 2, low]
   const dash = vmlDashArray(stroke['dashstyle'], weight)
   const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}">` +
-    `<path d="M${weight / 2} ${from}L${width - weight / 2} ${to}" fill="none"` +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${widthPx} ${heightPx}">` +
+    `<path d="M${weight / 2} ${from}L${widthPx - weight / 2} ${to}" fill="none"` +
     ` stroke="#${vmlColorHex(attrs['strokecolor']) ?? '000000'}" stroke-width="${weight}"` +
     `${dash ? ` stroke-dasharray="${dash}"` : ''}/></svg>`
+  const rotDeg = vmlRotationDeg(style)
+  return {
+    dataUrl: `data:image/svg+xml,${encodeURIComponent(svg)}`,
+    widthPx,
+    heightPx,
+    offsetXEmu: Math.round((Math.min(x1, x2) - weight / 2) * EMU_PER_PX),
+    offsetYEmu: Math.round((Math.min(y1, y2) - weight / 2) * EMU_PER_PX),
+    ...(rotDeg ? { rotDeg } : {}),
+  }
+}
+
+/** the picture of a w:pict that holds one floating line and nothing else */
+export function vmlLinePicture(pict: XNode): Picture | null {
+  const line = nameOf(pict) === 'w:pict' ? onlyLine(pict) : undefined
+  const style = line ? (attrsOf(line)['style'] ?? '') : ''
+  if (!line || vmlStyleProp(style, 'position') !== 'absolute') return null
+  // a place by keyword (centred on the page) is not read
+  if (/mso-position-(?:horizontal|vertical):(?!absolute)/.test(style)) return null
+  const shape = vmlLineShape(line)
+  if (!shape) return null
   const edge = (axis: string) => {
     const from = vmlStyleProp(style, `mso-position-${axis}-relative`)
     return from === 'page' || from === 'margin' ? from : undefined
   }
-  const [relH, relV, rotDeg] = [edge('horizontal'), edge('vertical'), vmlRotationDeg(style)]
+  const [relH, relV] = [edge('horizontal'), edge('vertical')]
   return {
-    dataUrl: `data:image/svg+xml,${encodeURIComponent(svg)}`,
-    widthPx: width,
-    heightPx: height,
+    ...shape,
     wrap: /z-index:\s*-/.test(style) ? 'behind' : 'front',
-    offsetXEmu: Math.round(left * EMU_PER_PX),
-    offsetYEmu: Math.round(top * EMU_PER_PX),
     ...(relH ? { relH } : {}),
     ...(relV ? { relV } : {}),
-    ...(rotDeg ? { rotDeg } : {}),
   }
 }
 

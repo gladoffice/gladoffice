@@ -549,7 +549,10 @@ their VML twins, as Word draws them.
   (an empty text box without line or fill) or that we cannot draw stay an editable paragraph or list
   item, not an "Embedded object" card. A floating `v:line` (`glad/vml-line.ts`) is drawn at its
   place on the page or beside its paragraph as an anchored picture of its run, turned and dashed as
-  the file says and without arrowheads; one placed by a keyword or inside a VML group is not.
+  the file says and without arrowheads; one placed by a keyword is not.
+- **VML groups.** A floating `v:group` is drawn shape by shape, with or without text in it: its
+  pictures, straight-sided shapes, text boxes and lines. The group may be placed from the page or its
+  margins; its shapes then stay at that place on the page like a page-relative text box.
 - **VML places.** `margin-left` and `margin-top` of a floating VML shape, picture or group are read in
   every unit Word writes (`216pt`, `4in`, `0`).
 - **Shape fills.** A text box or shape is filled with its linear gradient (`a:gradFill` with `a:lin`;
@@ -604,7 +607,8 @@ Tests (`packages/docx-engine/tests/drawing-shapes-fidelity.test.ts`):
 the mode out of the box fields`)
 - `a shape in a line of text is drawn there from its VML twin, and keeps its XML`, `words
 beside a VML shape that draws nothing stay a paragraph of their own kind`, `a floating VML line is
-drawn from its run, with words beside it or alone`
+drawn from its run, with words beside it or alone`, `a VML group without text is drawn shape by shape,
+at its place on the page`
 - `packages/docx-engine/tests/vml-textbox.test.ts`: `reads a place in whole inches and a nought
 without a unit, as Word writes them`
 - `a linear gradient is read with its stops, its angle and the one colour it stands for`, `a VML

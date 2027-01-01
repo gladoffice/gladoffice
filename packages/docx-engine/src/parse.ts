@@ -387,7 +387,7 @@ import { hfPictureLine, hfPictureLineRanges } from './glad/hf-picture-lines'
 import { hfRowBoxes, pushHfRows } from './glad/hf-row-boxes'
 import { shapeGradient, vmlShapeFill } from './glad/shape-gradient'
 import { pictureCorners, pictureShadow, shapeShadow, vmlShapeShadow } from './glad/shape-shadow'
-import { vmlLinesOnly } from './glad/vml-line'
+import { vmlLineShape, vmlLinesOnly } from './glad/vml-line'
 import { addHfStyleRuns } from './glad/hf-style-runs'
 import { passOnOpen, type DocumentPass } from './glad/document-pass'
 import {
@@ -3522,8 +3522,11 @@ function txbxParaVisible(p: TextboxParaDisplay): boolean {
   return p.runs.length > 0 || (p.cells?.length ?? 0) > 0
 }
 
-/** a textless top-level v:shape/rect/roundrect/oval placed with position:absolute */
+const NO_INSETS = { insetTopPx: 0, insetRightPx: 0, insetBottomPx: 0, insetLeftPx: 0 }
+
+/** a textless top-level v:shape/rect/roundrect/oval or group placed with position:absolute */
 function hasFloatingVmlGeometry(xml: string): boolean {
+  if (/<v:group\b[^>]*\bstyle="[^"]*position:\s*absolute/.test(xml)) return true
   if (VML_PICT_RID_RE.test(xml) || xml.includes('<w:txbxContent')) return false
   return /<v:(?:shape|rect|roundrect|oval)\b[^>]*\bstyle="[^"]*position:\s*absolute/.test(xml)
 }
@@ -4349,7 +4352,7 @@ function extractTextboxes(
 
   // legacy VML shapes (w:pict, outside w:drawing fragments)
   let parsed: XNode[] | null = null
-  if (/<v:(?:shape|rect|roundrect|oval)\b/.test(xml)) {
+  if (/<v:(?:shape|rect|roundrect|oval|group)\b/.test(xml)) {
     try {
       parsed = xmlParser.parse(xml) as XNode[]
     } catch {
@@ -4388,6 +4391,7 @@ function extractTextboxes(
         box.floating = true
         box.offsetXEmu = Math.round(vmlCoordPx(style, 'left', scale, origin) * EMU_PER_PX)
         box.offsetYEmu = Math.round(vmlCoordPx(style, 'top', scale, origin) * EMU_PER_PX)
+        if (origin.pageFrom) Object.assign(box, { pageRelV: true, pageRelVFrom: origin.pageFrom })
       }
     }
     // VML picture shape (v:imagedata with an r:id): a photo box, like the
@@ -4592,11 +4596,21 @@ function extractTextboxes(
           if (gScale && scale && origin) {
             // nested group: placed in the parent group's coordinate space
             gOrigin = {
+              ...origin,
               x: vmlCoordPx(gStyle, 'left', scale, origin),
               y: vmlCoordPx(gStyle, 'top', scale, origin),
             }
           } else if (gScale && /position:absolute/.test(gStyle)) {
-            gOrigin = { x: 0, y: 0, ...vmlMarginsPx(gStyle) }
+            // the group is placed like a shape of its size
+            const frame: TextboxDisplay = { paras: [] }
+            frame.widthPx = vmlShapeDimPx(gStyle, 'width', null)
+            frame.heightPx = vmlShapeDimPx(gStyle, 'height', null)
+            placeVmlBox(frame, gStyle, null, null)
+            gOrigin = {
+              x: (frame.offsetXEmu ?? 0) / EMU_PER_PX,
+              y: (frame.offsetYEmu ?? 0) / EMU_PER_PX,
+              pageFrom: frame.pageRelVFrom,
+            }
           } else if (gScale && !nested) {
             // inline canvas: reserve its flow footprint so the floated
             // children overlay it instead of collapsing the paragraph
@@ -4622,6 +4636,7 @@ function extractTextboxes(
             const co = /^\s*(-?\d+)[,\s]+(-?\d+)/.exec(gAttrs['coordorigin'] ?? '')
             if (co) {
               gOrigin = {
+                ...gOrigin,
                 x: gOrigin.x - parseInt(co[1]!, 10) * gScale.sx,
                 y: gOrigin.y - parseInt(co[2]!, 10) * gScale.sy,
               }
@@ -4637,6 +4652,17 @@ function extractTextboxes(
           name === 'v:oval'
         ) {
           vmlBox(node, scale, origin, nested)
+        } else if (name === 'v:line' && !nested) {
+          const line = vmlLineShape(node, scale && origin ? { scale, origin } : undefined)
+          if (line) {
+            const { dataUrl, ...place } = line
+            const box: TextboxDisplay = { paras: [], readOnly: true, fillImageDataUrl: dataUrl }
+            const style = attrsOf(node)['style'] ?? ''
+            placeVmlBox(box, style, scale, origin)
+            Object.assign(box, NO_INSETS, place)
+            if (!scale && opts?.section) applyVmlMsoPosition(box, style, opts.section)
+            if (box.floating) out.push(box)
+          }
         }
         // below a w:txbxContent = inside some box: consumes no save ordinal
         walkVml(childrenOf(node), scale, origin, nested || name === 'w:txbxContent')

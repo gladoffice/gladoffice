@@ -149,6 +149,27 @@ it('a floating VML line is drawn from its run, with words beside it or alone', a
   expect(await path('flip:x;z-index:1')).toBe('M0.5 80.5L40.5 0.5')
 })
 
+it('a VML group without text is drawn shape by shape, at its place on the page', async () => {
+  // Rec2017_011: a cover of pictures, bands and lines placed from the page's corner
+  const group =
+    '<v:group style="position:absolute;margin-left:0;margin-top:0;width:300pt;height:150pt;' +
+    'mso-position-horizontal-relative:page;mso-position-vertical-relative:page"' +
+    ' coordorigin="0,0" coordsize="600,300">' +
+    '<v:shape style="position:absolute;left:0;top:0;width:200;height:100"><v:imagedata r:id="rId10"/></v:shape>' +
+    '<v:rect style="position:absolute;left:200;top:0;width:400;height:100" fillcolor="#00718b" stroked="f"/>' +
+    '<v:line style="position:absolute" from="0,300" to="600,300" strokeweight=".75pt"/></v:group>'
+  const bodyXml = `<w:p><w:r><w:pict>${group}</w:pict></w:r></w:p>`
+  const block = (await parseDocx(await buildDocx({ bodyXml, withImage: true }))).blocks[0]
+  const margin = 96 * 9525
+  expect(block.textboxes).toMatchObject([
+    { widthPx: 133, heightPx: 67, offsetXEmu: -margin, offsetYEmu: -margin },
+    { widthPx: 267, heightPx: 67, fill: '00718b' },
+    { widthPx: 401, heightPx: 1, offsetYEmu: Math.round(199.5 * 9525) - margin },
+  ])
+  expect(block.textboxes![0].fillImageDataUrl).toMatch(/^data:image/)
+  expect(block.textboxes!.map((b) => b.pageRelVFrom)).toEqual(['page', 'page', 'page'])
+})
+
 describe('wp:align on anchored text boxes', () => {
   it('a centred square-wrapped text box floats at the column centre', async () => {
     // WC037-Textbox-After1: positionH column + align center, wrapSquare, single column

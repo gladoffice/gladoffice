@@ -235,6 +235,8 @@ export interface VmlGroupScale {
 export interface VmlOrigin {
   x: number
   y: number
+  /** the edge the group's place on the page is measured from, absent beside its paragraph */
+  pageFrom?: 'page' | 'margin'
 }
 
 export function vmlGroupScale(
