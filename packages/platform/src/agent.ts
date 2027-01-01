@@ -226,8 +226,11 @@ export interface EditorControlPort {
    * The assistant asks where); `unsupported` for an editor without command search.
    */
   findControls?(request: { query: string; limit?: number }): Promise<Reply<FoundControl[]>>
-  /** Shows a control as the command search does (revealed, spotlit); never runs it. */
-  showControl?(request: { id: string }): Promise<Reply<ShownControl>>
+  /**
+   * Shows a control as the command search does (revealed, spotlit). `run` presses it instead, for
+   * the person's own click on the Tools page (docs/spec/tools.md); no AI tool can ask for that.
+   */
+  showControl?(request: { id: string; run?: true }): Promise<Reply<ShownControl>>
 }
 
 /** A control of an editor's command search, as an AI reads it. */

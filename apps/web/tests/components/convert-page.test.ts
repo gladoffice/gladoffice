@@ -19,6 +19,7 @@ import ConvertPage from '../../src/components/ConvertPage.svelte'
 import type { ConvertEngine } from '../../src/convert-engine'
 import { tablePairs } from '../../src/convert-map'
 import { setLanguage } from '../../src/i18n/runtime.svelte'
+import { handFiles } from '../../src/lib/handed-files'
 import { ui } from '../../src/lib/ui.svelte'
 
 let component: ReturnType<typeof mount> | undefined
@@ -661,12 +662,20 @@ it('files dropped on the page join the list', async () => {
   await vi.waitFor(() => expect(rows(target).map((row) => row[0])).toEqual(['dropped.docx']))
 })
 
-it('Back to Home leaves the page for Home', async () => {
-  const { activate } = await import('../../src/lib/workspace.svelte')
+it('the page starts with the files dropped on the Tools page, once', async () => {
+  handFiles([new File([new Uint8Array([0])], 'dropped.docx')])
   const target = show()
-  fireEvent.click(within(target).getByRole('link', { name: 'Back to Home' }))
-  expect(ui.page).toBeUndefined()
-  expect(activate).toHaveBeenCalledWith('home')
+  await vi.waitFor(() => expect(rows(target).map((row) => row[0])).toEqual(['dropped.docx']))
+  await unmount(component!)
+  expect(rows(show())).toEqual([])
+})
+
+it('the way back leads to Tools', () => {
+  const target = show()
+  const back = within(target).getByRole('link', { name: 'Tools' })
+  expect(back.getAttribute('href')).toBe('#/tools')
+  fireEvent.click(back)
+  expect(ui.page).toBe('tools')
 })
 
 it('the mode switch turns one format for all into a format per type and back', async () => {

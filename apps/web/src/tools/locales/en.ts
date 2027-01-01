@@ -3,6 +3,17 @@
 export const en = {
   title: 'Tools',
   failed: 'The tool could not be opened: {error}',
+  copy: 'Copy',
+  copied: 'Copied',
+  notCopied: 'The browser did not allow copying.',
+  // the two groups of tiles
+  files: 'Files',
+  everyday: 'Everyday',
+  'short_merge-pdf': 'Merge PDFs',
+  'short_compress-pictures': 'Compress pictures',
+  'short_remove-background': 'Remove background',
+  'short_picture-text': 'Text from a picture',
+  'short_recording-text': 'Text from a recording',
   tool_calculator: 'Calculator',
   tool_qr: 'QR code',
   tool_zones: 'Time zones',

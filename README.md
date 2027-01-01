@@ -61,6 +61,8 @@ DOCX).
 
 - **Batch convert** converts many files at once, to one format for all or a format per
   type, and can run a saved recipe of steps on each.
+- **Tools**: calculator, QR codes (make and read), time zones, timer and stopwatch, a calendar with
+  public holidays and date sums, units, and text tools.
 - **Version history**: every save keeps a local copy (the last 20 of each document); File ›
   Version history… previews or restores one, and in Document, PDF and Code & Text compares it with
   the current file.
