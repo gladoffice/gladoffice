@@ -5,7 +5,7 @@
 ## Unreleased
 
 - Formulas: `sheet read`, `create` and the conversions compute ASC, DBCS, LENB, LEFTB, RIGHTB, MIDB, REPLACEB, FINDB and SEARCHB as the Sheets editor does; they were `#NAME?`.
-- `convert` of a Word document to HTML or Markdown keeps Chinese, Japanese and Korean list numbers (一、 第二条 가.); they became `1.`, `2.`.
+- `convert` of a Word document to HTML or Markdown keeps Chinese, Japanese and Korean list numbers; they became `1.`, `2.`.
 
 ### Breaking
 

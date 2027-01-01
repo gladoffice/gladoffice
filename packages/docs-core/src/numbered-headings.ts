@@ -11,7 +11,7 @@ export interface HeadingNumbering {
   styles?: HeadingStyles
 }
 
-/** a number that `1.` does not stand for: 一、 第二条 가. ① */
+/** a number that `1.` does not stand for: Chinese, kana, Hangul, circled */
 const EAST_ASIAN =
   /[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}①-⑳㈠-㊿]/u
 /** a mark with its own blank */

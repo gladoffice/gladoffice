@@ -148,7 +148,7 @@ describe('a right-to-left sheet on paper', () => {
   const rtlPages = (texts: string[], overrides: Partial<EffectivePageSetup> = {}) => {
     const sheet = worksheet(1, [], texts.length)
     const read = sheet.getRange
-    sheet.getRange = ((row: number, column: number, rows = 1, columns = 1) => ({
+    sheet.getRange = ((row: number, column: number, rows: number = 1, columns: number = 1) => ({
       ...read(row, column, rows, columns),
       getDisplayValues: () => [texts.slice(column, column + columns)],
       getCellDatas: () => [texts.slice(column, column + columns).map((v) => ({ v }))],
