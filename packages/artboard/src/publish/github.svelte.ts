@@ -82,9 +82,10 @@ export class GithubTarget extends TokenTarget implements PublishTarget {
     this.form = framework ?? 'folder'
     this.workflow = this.actions = !!site.actions
     // the window's own address: only its hash changes, and the document stays open
-    this.articles = framework
-      ? `${parent.location.href.split('#')[0]}${contentRoute(site)}`
-      : undefined
+    this.articles =
+      framework && site.repository
+        ? `${parent.location.href.split('#')[0]}${contentRoute(site)}`
+        : undefined
   }
 
   private asked(): GithubSite {

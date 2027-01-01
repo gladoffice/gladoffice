@@ -9,6 +9,7 @@ import { flushSync, mount, unmount } from 'svelte'
 import '@gladoffice/ui/tokens.css'
 import './styles.css'
 import type { EditorCapture, OfficeFile } from '@gladoffice/platform'
+import type { Framework } from '@gladoffice/platform/github-place'
 import Editor from './Editor.svelte'
 import type { EditorConfig } from './components/config'
 import type {
@@ -333,6 +334,16 @@ async function convertPresentation(
   }
 }
 
+/** a new website with articles: its standard pages on, and the project Publish proposes */
+function withProject(doc: ArtboardDocument, project?: Framework) {
+  if (!project || resolveKind(doc) !== 'site') return
+  doc.site = {
+    ...doc.site,
+    standardPages: { article: true, lists: true },
+    publish: { github: { repository: '', [project]: true } },
+  }
+}
+
 async function openDesign(
   context: ArtboardEditorContext,
 ): Promise<{ doc: ArtboardDocument; music?: AudioClip[] }> {
@@ -360,12 +371,14 @@ async function openDesign(
     // the shell's "Untitled …" of its kind, never the template's name (shell.md, Names never
     // come from a template)
     doc.name = context.blank?.name ?? UNTITLED_DESIGN
+    withProject(doc, context.blank?.project)
     // a video template's library music is rendered once the editor is up (video.md, 1)
     return { doc, music: templateMusic(template) }
   }
   const blank = context.blank ?? DEFAULT_BLANK
   const doc = createDocument(blank)
   if (blank.kind) doc.kind = blank.kind
+  withProject(doc, blank.project)
   // a new presentation starts on a Title Slide, as PowerPoint's does; so does a blank in a
   // style, whose title and subtitle show its fonts (docs/spec/editors.md, Start blank in a style)
   if (blank.kind === 'deck' || blank.style) {

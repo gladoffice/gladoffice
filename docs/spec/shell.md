@@ -2906,6 +2906,11 @@ case-insensitively (`/new/DOCX` is `/new/docx`):
   catalogue does not know, or a piece that cannot load, leaves Home with a notice
   (`musicPieceNotFound`). Test: `a music new link may name a library piece`
   (`apps/web/tests/new-links.test.ts`).
+- **A website with articles** (decision 2027-01-01). `#/new/site?project=astro` (or `hugo`) opens a
+  blank website with its standard pages on and that project set for Publish (site-content.md, 1);
+  the template gallery takes the same `project` (libraries.md, 1). Another value, or another type, is a
+  plain new document. Test: `a website new link may name the project it is published as`
+  (`apps/web/tests/new-links.test.ts`).
 - **Libraries** (owner, 2026-11-18): `#/new/image?library`, `#/new/svg?assets` and
   `#/new/audio?sounds` are rewritten to the library addresses `#/image-lib`, `#/svg-lib` and
   `#/sound-lib` (libraries.md, 1); the two items below describe them before that change.

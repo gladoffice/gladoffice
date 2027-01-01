@@ -65,6 +65,10 @@ library view (music-library.md). Nothing is copied (`bun run check:duplicates`).
   naming a tab that is not open (a reloaded page, a shared link) is dropped, and the library
   behaves as opened from Home. The template gallery and the music library take the same
   `new` (they share the code that reads and writes it) but have no mode dropdown.
+- The template gallery also takes `project=astro` or `project=hugo`, without `new` or `insert`: a
+  website template chosen there opens as a website with articles (site-content.md, 1); any other
+  template opens as always. Test: `the template gallery keeps the project a new website is for`
+  (`apps/web/tests/libraries.test.ts`).
 - An unknown parameter or value is ignored and dropped from the address once the library has
   loaded. Every change of category or search replaces the address (`history.replaceState`),
   so Back closes the library in one step, as the music library does. The category entries are

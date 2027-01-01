@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { repositoryIn } from '@gladoffice/platform/github-place'
-  import { githubTokenPage, tokenShown } from '@gladoffice/platform/sign-in'
+  import { githubTokenPage, newRepositoryPage, tokenShown } from '@gladoffice/platform/sign-in'
   import RepositoryChoice from '@gladoffice/ui/svelte/RepositoryChoice.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { signInText } from '@gladoffice/ui/svelte/sign-in-strings'
@@ -41,6 +41,16 @@
       data-publish-repository
     />
   </label>
+  {#if !target.repository.trim()}
+    <p class="note">
+      <a
+        href={newRepositoryPage(target.name)}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-publish-new-repository>{signInText(locale.current, 'createRepository')}</a
+      >
+    </p>
+  {/if}
 {/if}
 <TokenField
   {target}

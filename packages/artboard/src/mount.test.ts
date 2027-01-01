@@ -746,6 +746,24 @@ describe('mountEditor', () => {
     }
   })
 
+  it('a new website with a project has its standard pages on and the project set', async () => {
+    const size = { width: 1440, height: 1024 }
+    const open = async (kind: 'site' | 'app') => {
+      const handle = await mountEditor(
+        container(),
+        context({ blank: { ...size, kind, project: 'hugo' } }),
+      )
+      const { site } = editor.doc
+      handle.dispose()
+      return site
+    }
+    expect(await open('site')).toEqual({
+      standardPages: { article: true, lists: true },
+      publish: { github: { repository: '', hugo: true } },
+    })
+    expect(await open('app')).toBeUndefined()
+  })
+
   it('a blank in a style starts dressed by the design service, and a plain blank when it fails', async () => {
     const startBlank = vi.fn(async (doc: import('./types').ArtboardDocument, style: string) => ({
       doc: { ...doc, pages: doc.pages.map((p) => ({ ...p, background: '#123456' })), name: style },

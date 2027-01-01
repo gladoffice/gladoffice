@@ -165,7 +165,11 @@ kept, with the link to GitHub's page for a fine-grained token and the permission
 Options: branch (empty: the default one), folder, Publish as (Website files, Astro project or Hugo
 project; the form of the last publish), Publish with GitHub
 Actions, below which the project name stands while it is on: where the secrets are there already, the
-commit itself writes over the Worker of that name. GladOffice makes no repository: a token for one repository needs the repository first.
+commit itself writes over the Worker of that name. GladOffice makes no repository: a token for one repository needs the repository first. While the field is empty,
+**Create a repository** below it opens GitHub's page for a new, empty one with its name filled in.
+A website begun under "New website" ([site-content.md](site-content.md), 1) has `site.publish.github` with an
+empty `repository` and its project, which Publish as proposes; test: `a new website with a project proposes it, and
+the dialog says where a repository is made` (`packages/artboard/src/publish/github.test.ts`).
 In the desktop app **Sign in with GitHub** stands in the token's place, and then the repository is chosen from a
 list ([publish-sign-in.md](publish-sign-in.md), 2).
 After publishing the dialog names what is left to do once: for Cloudflare the button to press, the project name,

@@ -278,6 +278,7 @@
    */
   async function open(meta: TemplateMeta, lang: string): Promise<void> {
     let ownEntry = false
+    const { project } = origin
     // the choice's ticket: void once the user leaves the gallery or the preview (3)
     const session = templateSession
     const openings = templateOpenings
@@ -321,7 +322,7 @@
     // `show` false: unshown, to take an empty tab's place and entry (libraries.md, 3)
     const make = (show = true) => {
       // in the language the preview chose (docs/spec/shell.md, Home › Templates › Preview language)
-      const tab = createTemplateTab(meta, show && !ownEntry, lang)
+      const tab = createTemplateTab(meta, show && !ownEntry, lang, project)
       if (ownEntry) {
         historyReplace(`#/${tab.id}`, null)
         activate(tab.id)

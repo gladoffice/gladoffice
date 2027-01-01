@@ -3,7 +3,7 @@
 // No globals: the document model, the desktop app's main process and the CLI read it alike.
 
 export interface GithubSite {
-  /** `<user or organisation>/<name>` */
+  /** `<user or organisation>/<name>`; empty in a document whose project is chosen and not published yet */
   repository: string
   /** without it the repository's default branch */
   branch?: string
@@ -80,6 +80,8 @@ export const repositoryIn = (text: string): string =>
 export function cleanGithub(raw: unknown): GithubSite | undefined {
   if (!raw || typeof raw !== 'object') return undefined
   const { repository, branch, folder, astro, hugo, actions } = raw as Record<string, unknown>
+  if (repository === '' && (astro === true || hugo === true))
+    return { repository, ...(astro === true ? { astro } : { hugo: true }) }
   if (typeof repository !== 'string' || !isRepository(repository)) return undefined
   return {
     repository,

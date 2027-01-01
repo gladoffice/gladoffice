@@ -13,6 +13,7 @@ import type { FontEmbedSetting, FontEmbedState } from './font-embed'
 import type { DirectoryHandleLike } from './directory-handle'
 import type { NewerFormat } from './newer-format'
 import type { FrontSignal } from './front'
+import type { Framework } from './github-place'
 import type { BrowserFileHandle, RecentFile } from './storage-types'
 export type * from './agent-host'
 export type * from './storage-types'
@@ -398,6 +399,8 @@ export interface DesignBlank {
   kind?: 'deck' | 'site' | 'app' | 'design' | 'video'
   /** a visual style the blank starts in (shell.md, Deep links: Start blank in a style) */
   style?: string
+  /** a new website with articles, to be published as this project (site-content.md, 1) */
+  project?: Framework
 }
 
 export interface EditorSaveOptions {

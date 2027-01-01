@@ -242,6 +242,21 @@ it('the dialog says how many articles stayed as they are in the repository', asy
   expect(github.files()[path]).toBe('Mine')
 }, 60_000)
 
+it('a new website with a project proposes it, and the dialog says where a repository is made', async () => {
+  await openEditor([createText({ id: 'h', text: 'Bakery' })], { kind: 'site' })
+  editor.outside(
+    (doc) => void (doc.site = { publish: { github: { repository: '', astro: true } } }),
+  )
+  ui.dialog = 'publish-site'
+  await shown('token')
+  expect(part('form')!.textContent).toContain('Astro project')
+  expect(part('articles')).toBeNull()
+  expect(part<HTMLAnchorElement>('new-repository')!.href).toContain('https://github.com/new?')
+  await type('repository', 'ada/bakery')
+  flushSync()
+  expect(part('new-repository')).toBeNull()
+}, 60_000)
+
 it('a translated copy does not take the place of the first website', async () => {
   await openPublish()
   await shown('token')
