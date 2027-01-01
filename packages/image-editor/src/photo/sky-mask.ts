@@ -98,8 +98,9 @@ function keyed(small: Pixels, rough: Uint8Array, to: Pixels): Uint8Array {
       const far = Math.sqrt(apart)
       const key = 255 * (1 - smooth(0.18 * far, 0.62 * far, Math.sqrt(own)))
       // where land and sky have one colour (a white wall on a white sky), or no more apart than the
-      // sky's own clouds are (snow under them), the rough edge stays
-      const clouds = 3 * Math.sqrt(spread)
+      // sky's own clouds are (snow under them), the rough edge stays; 3 times the spread would also
+      // keep it round the dark leaves of a tree under such clouds
+      const clouds = 2 * Math.sqrt(spread)
       mask[q]! += (key - mask[q]!) * smooth(18 + clouds, 40 + clouds, far)
     }
   }
