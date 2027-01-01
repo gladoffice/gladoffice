@@ -856,6 +856,7 @@ pub(crate) fn parse_chart_series(
         data_labels,
         point_labels,
         range_marks: range_marks(series),
+        on_secondary_axis: on_secondary_axis(series),
     }
 }
 

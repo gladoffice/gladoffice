@@ -96,6 +96,22 @@ fn a_stock_chart_tells_its_kind_and_what_joins_its_series() {
     assert_eq!(marks(0)["upDown"], false);
     assert!(marks(1).is_null());
     assert_ne!(marks(0)["plot"], marks(2)["plot"]);
+    // which plot the second value axis measures, whatever the order of the axes
+    let axis = |id: &str, side: &str| {
+        format!(r#"<c:valAx><c:axId val="{id}"/><c:axPos val="{side}"/></c:valAx>"#)
+    };
+    let (first, second) = (
+        plot("lineChart", r#"<c:axId val="1"/><c:axId val="2"/>"#),
+        plot("lineChart", r#"<c:axId val="3"/><c:axId val="4"/>"#),
+    );
+    let (left, right) = (axis("2", "l"), axis("4", "r"));
+    for axes in [format!("{left}{right}"), format!("{right}{left}")] {
+        let chart = parse(&format!("{first}{second}{axes}"));
+        assert!(chart["series"][0].get("onSecondaryAxis").is_none());
+        assert_eq!(chart["series"][1]["onSecondaryAxis"], true);
+    }
+    let alone = parse(&format!("{second}{right}"));
+    assert!(alone["series"][0].get("onSecondaryAxis").is_none());
 }
 
 #[test]

@@ -435,8 +435,9 @@ export function ChartVisual({
             categoryHidden={categoryAxisHidden}
             lineMarkers={chart.lineMarkers}
             dispBlanksAs={chart.dispBlanksAs}
-            // a change of type writes a plot without them
+            // a change of type writes one plot without them
             rangeMarks={!pendingEdit?.chartType}
+            secondaryAxis={pendingEdit?.chartType ? undefined : chart.secondaryYAxis}
             textBox={textBox}
             categoryAxis={categoryAxisText}
             plotAreaFill={plotAreaFill}

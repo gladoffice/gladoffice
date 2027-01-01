@@ -22,7 +22,7 @@ pub(crate) fn read_sheet_declarations(
     let mut reader = Reader::from_str(&xml);
     let mut sheets = Vec::new();
     let mut protection = None;
-    let mut active_tab = 0usize;
+    let mut active_tab = None;
     let mut date_1904 = false;
     let mut iterate = false;
     loop {
@@ -46,9 +46,9 @@ pub(crate) fn read_sheet_declarations(
             Event::Start(element) | Event::Empty(element)
                 if element.local_name().as_ref() == "workbookView" =>
             {
-                if let Some(value) = attribute_value(&reader, &element, "activeTab")? {
-                    active_tab = value.parse::<usize>().unwrap_or(0);
-                }
+                // the first window's, as the sheets' views are (glad/saved_view.rs)
+                let tab = attribute_value(&reader, &element, "activeTab")?;
+                active_tab.get_or_insert(tab.and_then(|tab| tab.parse().ok()).unwrap_or(0));
             }
             Event::Start(element) | Event::Empty(element)
                 if element.local_name().as_ref() == "workbookProtection" =>
@@ -89,6 +89,7 @@ pub(crate) fn read_sheet_declarations(
             _ => {}
         }
     }
+    let active_tab = active_tab.unwrap_or(0);
     Ok((sheets, protection, active_tab, date_1904, iterate))
 }
 
