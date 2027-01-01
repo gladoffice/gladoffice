@@ -456,6 +456,39 @@ describe('parseChartPartXml presentation features', () => {
     expect(parseChartPartXml(scaled, 'p')!.yAxis).toMatchObject({ min: -5, max: 40, step: 10 })
   })
 
+  it('reads the lines and markers of a series, and line charts over the columns', () => {
+    const line =
+      '<c:spPr><a:ln w="19050"><a:solidFill><a:srgbClr val="00B050"/></a:solidFill></a:ln></c:spPr>' +
+      '<c:marker><c:symbol val="circle"/><c:size val="7"/></c:marker>'
+    const ids = (a: number, b: number) => `<c:axId val="${a}"/><c:axId val="${b}"/>`
+    const axis = (tag: string, id: number, pos: string, more = '') =>
+      `<c:${tag}><c:axId val="${id}"/>${more}<c:axPos val="${pos}"/></c:${tag}>`
+    const lineChart = (ser: string, at: string) =>
+      `<c:lineChart><c:grouping val="standard"/>${ser}<c:marker val="1"/>${at}</c:lineChart>`
+    const axes =
+      axis('catAx', 1, 'b') +
+      axis('valAx', 2, 'l') +
+      axis('valAx', 4, 'r') +
+      axis('catAx', 3, 'b', '<c:delete val="1"/>')
+    const alone = parseChartPartXml(
+      chartSpace(lineChart(barSer(0, [1, 2], line), ids(1, 2)) + axis('catAx', 1, 'b')),
+      'p',
+    )!
+    const look = { color: '00B050', linePt: 1.5, symbol: 'circle', symbolPt: 7 }
+    expect(alone.series[0]).toMatchObject(look)
+    expect(alone.lines).toBeUndefined()
+
+    const bars = `<c:barChart><c:barDir val="col"/>${barSer(0, [1, 2])}${ids(1, 2)}</c:barChart>`
+    const both = parseChartPartXml(
+      chartSpace(bars + lineChart(barSer(1, [30, 40], line), ids(3, 4)) + axes),
+      'p',
+    )!
+    expect(both.series).toHaveLength(1)
+    expect(both.series[0]!.right).toBeUndefined()
+    expect(both.lines).toEqual([{ name: 'Series 2', values: [30, 40], ...look, right: true }])
+    expect(both.rightAxis).toBeDefined()
+  })
+
   it('reads the depth of 3-D bars with right-angle axes', () => {
     const depth = (view: string, gap = '') => {
       const bars = `<c:bar3DChart><c:barDir val="col"/>${lineSer(0, [1, 2])}${gap}</c:bar3DChart>`

@@ -12,6 +12,7 @@ import type {
   NewChart,
   ThemeColors,
 } from './types'
+import { linesOver, rightAxisOf, seriesLook, seriesNumber } from './glad/chart-lines'
 import {
   attrsOf,
   childrenOf,
@@ -158,16 +159,16 @@ export function parseChartPartXml(
   const series: ChartSeries[] = []
   const sers = findChildren(plot, 'c:ser')
   // split the point budget over the series, so the total stays bounded
+  const count = childrenOf(plotArea).flatMap((p) => findChildren(p, 'c:ser')).length
   const maxPoints = Math.max(
     1,
-    Math.floor(MAX_CHART_CACHE_POINTS / Math.min(sers.length, MAX_CHART_SERIES)),
+    Math.floor(MAX_CHART_CACHE_POINTS / Math.min(count, MAX_CHART_SERIES)),
   )
+  const strokes = kind === 'line' || kind === 'scatter' || (radarStyle && radarStyle !== 'filled')
   for (const ser of sers) {
     if (series.length >= MAX_CHART_SERIES) break
-    // scatter/bubble series carry x/y pairs instead of category/value caches
-    const val = findChild(ser, 'c:val') ?? findChild(ser, 'c:yVal')
-    const values = val ? cacheNumbers(val, maxPoints) : []
-    if (values.length === 0) continue
+    const entry = chartSeriesOf(ser, maxPoints)
+    if (!entry) continue
     const cat = findChild(ser, 'c:cat') ?? findChild(ser, 'c:xVal')
     if (cat && categories.length === 0) {
       categories = cachePoints(cat, maxPoints).map((v) => v ?? '')
@@ -183,10 +184,9 @@ export function parseChartPartXml(
         })
       }
     }
-    const name = seriesName(ser)
-    const entry: ChartSeries = { ...(name !== undefined ? { name } : {}), values }
     const color = solidFillHex(findChild(ser, 'c:spPr'), theme)
     if (color) entry.color = color
+    Object.assign(entry, seriesNumber(ser, series.length), strokes ? seriesLook(ser, theme) : {})
     const pointColors = dataPointColors(ser, theme, maxPoints)
     if (pointColors) entry.pointColors = pointColors
     if (kind === 'pie' && series.length === 0) {
@@ -205,6 +205,11 @@ export function parseChartPartXml(
     series.push(entry)
   }
   if (series.length === 0) return null
+  const over =
+    kind === 'line' || kind === 'area' || (kind === 'bar' && !horizontal && !depth)
+      ? linesOver(plotArea, plot, series.length, maxPoints, theme)
+      : undefined
+  if (over?.lines.length && over.firstAtRight) for (const entry of series) entry.right = true
 
   const palette = chartPalette(chartStyleVal(space), theme)
   const titleProps = {
@@ -247,8 +252,19 @@ export function parseChartPartXml(
     ...(titleProps.bold === false ? { titleRegular: true as const } : {}),
     categories,
     series,
+    ...(over?.lines.length ? { lines: over.lines.slice(0, MAX_CHART_SERIES) } : {}),
     ...(palette ? { palette } : {}),
   }
+}
+
+/** name and values of a series; undefined without cached values */
+export function chartSeriesOf(ser: XNode, maxPoints: number): ChartSeries | undefined {
+  // scatter/bubble series carry x/y pairs instead of category/value caches
+  const val = findChild(ser, 'c:val') ?? findChild(ser, 'c:yVal')
+  const values = val ? cacheNumbers(val, maxPoints) : []
+  if (values.length === 0) return undefined
+  const name = seriesName(ser)
+  return { ...(name !== undefined ? { name } : {}), values }
 }
 
 /** CT_Boolean child: absent = false, a val-less element or val="1"/"true" = true */
@@ -385,8 +401,9 @@ function axesOf(
   plotArea: XNode,
   theme?: ThemeColors | null,
   base: ChartFont = {},
-): Pick<ChartDisplay, 'xAxis' | 'yAxis' | 'midCat'> {
-  const out: Pick<ChartDisplay, 'xAxis' | 'yAxis' | 'midCat'> = {}
+): Pick<ChartDisplay, 'xAxis' | 'yAxis' | 'rightAxis' | 'midCat'> {
+  const out: Pick<ChartDisplay, 'xAxis' | 'yAxis' | 'rightAxis' | 'midCat'> = {}
+  const right = rightAxisOf(plotArea)
   const autoLine = autoLineHex(theme)
   for (const ax of childrenOf(plotArea)) {
     const name = nameOf(ax)
@@ -394,7 +411,13 @@ function axesOf(
       continue
     const pos = attrsOf(findChild(ax, 'c:axPos') ?? {})['val']
     const slot =
-      pos === 'b' || pos === 't' ? 'xAxis' : pos === 'l' || pos === 'r' ? 'yAxis' : undefined
+      pos === 'b' || pos === 't'
+        ? 'xAxis'
+        : ax === right
+          ? 'rightAxis'
+          : pos === 'l' || pos === 'r'
+            ? 'yAxis'
+            : undefined
     if (!slot || out[slot]) continue
     const axis: ChartAxis = {}
     const title = findChild(ax, 'c:title')
@@ -536,7 +559,10 @@ const SCHEME_SLOTS: Record<string, keyof ThemeColors> = {
 }
 
 /** resolve an spPr solid fill to hex (no '#'); schemeClr goes through the theme */
-function solidFillHex(spPr: XNode | undefined, theme?: ThemeColors | null): string | undefined {
+export function solidFillHex(
+  spPr: XNode | undefined,
+  theme?: ThemeColors | null,
+): string | undefined {
   if (!spPr) return undefined
   const fill = findChild(spPr, 'a:solidFill')
   if (!fill) return undefined

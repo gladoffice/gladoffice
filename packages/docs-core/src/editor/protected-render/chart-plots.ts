@@ -13,8 +13,9 @@ import {
   chartTextStyle,
   formatAxisValue,
 } from './chart'
-import { barPlaces, drawAxisLines, drawMarker, LABEL_GAP_EM, svgEl, stackSums } from './chart-axes'
+import { barPlaces, drawAxisLines, LABEL_GAP_EM, svgEl, stackSums } from './chart-axes'
 import { plotDepth } from './chart-depth'
+import { drawMarker, drawSeriesLine } from './chart-lines'
 import { axisScale, places, stepsAcross, stepsUp } from './chart-scale'
 
 /** radar: one spoke per category, polygon rings at the value steps, series as closed outlines (filled: opaque) */
@@ -41,7 +42,7 @@ export function drawRadar(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom)
   const rOf = (v: number) => (r * (v - min)) / span
   const pt = (c: number, v: number) => {
     const rr = rOf(v)
-    return `${cx + rr * Math.cos(angleOf(c))},${cy + rr * Math.sin(angleOf(c))}`
+    return [cx + rr * Math.cos(angleOf(c)), cy + rr * Math.sin(angleOf(c))]
   }
 
   const steps = Math.max(1, Math.round(span / step))
@@ -51,7 +52,7 @@ export function drawRadar(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom)
     svgEl(svg, 'polygon', { points: ring, fill: 'none', class: 'doc-chart-grid' })
   }
   for (let c = 0; c < cols; c++) {
-    const [x, y] = pt(c, max).split(',')
+    const [x, y] = pt(c, max).map(String)
     svgEl(svg, 'line', { x1: String(cx), y1: String(cy), x2: x, y2: y, class: 'doc-chart-grid' })
   }
   if (!chart.yAxis?.deleted) {
@@ -95,29 +96,24 @@ export function drawRadar(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom)
       const v = ser.values[c]
       return v === null || v === undefined ? null : pt(c, v)
     })
-    const points = vertices.filter((p): p is string => p !== null)
+    const points = vertices.filter((p) => p !== null)
     if (points.length === 0) return
     const color = seriesColor(chart, s)
     if (chart.radarStyle === 'filled') {
       // a gap pulls the filled outline to the center instead of skipping the spoke
       svgEl(svg, 'polygon', {
-        points: vertices.map((p) => p ?? `${cx},${cy}`).join(' '),
+        points: vertices.map((p) => p ?? [cx, cy]).join(' '),
         fill: color,
         stroke: color,
         'stroke-width': '1',
       })
     } else if (points.length === cols) {
-      svgEl(svg, 'polygon', {
-        points: points.join(' '),
-        fill: 'none',
-        stroke: color,
-        'stroke-width': '2',
-      })
+      drawSeriesLine(svg, ser, points, color, true)
     } else {
       // gaps break the outline (dispBlanksAs gap); runs wrap around the last spoke
-      const runs: string[][] = []
+      const runs: number[][][] = []
       const start = vertices.findIndex((p) => p === null)
-      let run: string[] = []
+      let run: number[][] = []
       for (let i = 1; i <= cols; i++) {
         const p = vertices[(start + i) % cols]
         if (p === null) {
@@ -126,21 +122,9 @@ export function drawRadar(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom)
         } else run.push(p)
       }
       if (run.length > 1) runs.push(run)
-      for (const r of runs) {
-        svgEl(svg, 'polyline', {
-          points: r.join(' '),
-          fill: 'none',
-          stroke: color,
-          'stroke-width': '2',
-        })
-      }
+      for (const r of runs) drawSeriesLine(svg, ser, r, color)
     }
-    if (chart.markers) {
-      for (const p of points) {
-        const [x, y] = p.split(',')
-        drawMarker(svg, Number(x), Number(y), s, color)
-      }
-    }
+    if (chart.markers) for (const [x, y] of points) drawMarker(svg, ser, s, x, y, color)
   })
 }
 
@@ -260,20 +244,17 @@ export function drawScatter(svg: SVGElement, chart: ChartDisplay, geom: ChartGeo
   pts.forEach((every, s) => {
     const points = every.filter((p) => ax.has(p.x) && ay.has(p.y))
     const color = seriesColor(chart, s)
-    if (chart.series[s]?.line && points.length > 1) {
-      svgEl(svg, 'polyline', {
-        points: points.map((p) => `${xOf(p.x)},${yOf(p.y)}`).join(' '),
-        fill: 'none',
-        stroke: color,
-        'stroke-width': '2',
-      })
+    const ser = chart.series[s]
+    if (ser?.line && points.length > 1) {
+      const places = points.map((p) => [xOf(p.x), yOf(p.y)])
+      drawSeriesLine(svg, ser, places, color)
     }
     // scatterStyle "line"/"smooth" draws no point markers on lined series
     if (chart.kind === 'scatter' && !chart.markers && chart.series[s]?.line) return
     for (const p of points) {
       const bubble = chart.kind === 'bubble' && p.size !== null && maxSize > 0
       if (!bubble && chart.kind === 'scatter') {
-        drawMarker(svg, xOf(p.x), yOf(p.y), s, color)
+        drawMarker(svg, ser, s, xOf(p.x), yOf(p.y), color)
         continue
       }
       const r = bubble ? Math.max(3, rMax * Math.sqrt(Math.abs(p.size!) / maxSize)) : 3

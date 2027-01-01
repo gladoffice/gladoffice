@@ -661,6 +661,19 @@ layout stand where the file says` in `apps/docs/tests/chart-svg-draw.test.ts`.
   `packages/docx-engine/tests/chart-parse-model.test.ts`, `bars with a depth stand before the back
 wall` in `apps/docs/tests/chart-svg-draw.test.ts`.
 
+- **Lines.** The line of a series in a line, scatter or radar chart has the colour and the width of
+  its `a:ln` (2.25pt when absent, none for `a:noFill`), and its marker the shape and the size of
+  `c:marker` (5pt when absent) with an outline of 0.75pt. With `c:smooth` it passes each point in the
+  direction from the one before to the one after. With lines among the series, every legend key is
+  19.2pt long and the text starts 21.4pt after its left edge. A series the file gives no colour takes
+  the one of its `c:idx`. Test: `a line has the width, the bows and the markers of the file` in
+  `apps/docs/tests/chart-svg-draw.test.ts`.
+- **Combined charts.** Line charts after the first chart of columns, lines or areas are drawn over it
+  and listed in the legend (`ChartDisplay.lines`). Series on a second value axis at the right are
+  measured on that axis, whose labels stand right of the plot. Editing the data changes the first
+  chart only. Tests: `reads the lines and markers of a series, and line charts over the columns` in
+  `packages/docx-engine/tests/chart-parse-model.test.ts`, `lines over columns are measured on the axis
+at the right` in `apps/docs/tests/chart-svg-draw.test.ts`.
 - **3-D pies** (`c:pie3DChart`), looked at from `c:rotX` degrees (30 when absent): the height of the
   pie is `sin(rotX)` of its width, its side a quarter of the radius times `cos(rotX)`, 60 % as light
   as the slice. The first slice starts at `c:rotY`, in a flat pie at `c:firstSliceAng`
@@ -668,7 +681,8 @@ wall` in `apps/docs/tests/chart-svg-draw.test.ts`.
   `apps/docs/tests/chart-svg-draw.test.ts`.
 
 Not yet: 3-D bars in perspective, 3-D areas and surfaces draw as 2-D; a lone anchored chart without
-text keeps its flow place; logarithmic axes, minor tick marks, the height of a manual layout of the
+text keeps its flow place; of combined charts, columns over areas, stock charts and a second scatter
+chart, and the title of the right axis; dashed chart lines; logarithmic axes, minor tick marks, the height of a manual layout of the
 title, and an axis title or a legend entry that runs over more than one line.
 
 Tests:

@@ -1840,6 +1840,16 @@ export interface ChartSeries {
   sizes?: (number | null)[]
   /** scatter: connect the points (c:scatterStyle line*, unless the series line is a:noFill) */
   line?: boolean
+  /** lines: width in pt (0 = none) and bows instead of straight lines (c:smooth) */
+  linePt?: number
+  smooth?: true
+  /** c:marker: its shape (`none` for no marker) and size in pt; absent = automatic */
+  symbol?: string
+  symbolPt?: number
+  /** c:idx, where it is not the place of the series: the automatic colour goes by it */
+  idx?: number
+  /** measured on the value axis at the right (`ChartDisplay.rightAxis`) */
+  right?: true
 }
 
 export type ChartexLayout =
@@ -1912,6 +1922,8 @@ export interface ChartDisplay {
   /** bottom (x) and left (y) axes as classified by c:axPos; absent = not in the part */
   xAxis?: ChartAxis
   yAxis?: ChartAxis
+  /** the value axis at the right of a chart that has one at the left too */
+  rightAxis?: ChartAxis
   /** c:crossBetween="midCat": the first and last category stand on the edges of the plot */
   midCat?: true
   /** c:plotArea's manual layout of the plot without its labels, in parts of the chart's size */
@@ -1932,6 +1944,8 @@ export interface ChartDisplay {
   title?: string
   categories: string[]
   series: ChartSeries[]
+  /** line charts drawn over the columns, lines or areas of `series`; shown, not edited */
+  lines?: ChartSeries[]
   /** series color cycle from the chart style + theme accents (hex, no '#'); absent = Office default */
   palette?: string[]
   /** display size (from wp:extent), editable via the corner resize handle */

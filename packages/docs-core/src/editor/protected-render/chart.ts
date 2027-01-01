@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import { isCjk } from '../../line-metrics'
 import { t } from '../../i18n/locale'
-import { lumHex, type ChartDisplay } from '@gladoffice/docx-engine'
+import { lumHex, type ChartDisplay, type ChartSeries } from '@gladoffice/docx-engine'
 import type { DomSpec } from '../extensions/block-attrs'
 import { NOT_EXPORTED } from '../not-exported'
 
@@ -19,10 +19,16 @@ function chartColor(chart: ChartDisplay, i: number): string {
   return `#${round > 0 ? lumHex(base, 0.6 ** round, 0) : base}`
 }
 
-/** explicit c:ser fill beats the style cycle */
+/** the series of the chart's first plot, then the lines drawn over it */
+export const allSeries = (chart: ChartDisplay): ChartSeries[] => [
+  ...chart.series,
+  ...(chart.lines ?? []),
+]
+
+/** explicit c:ser fill beats the style cycle; `s` counts all series */
 export function seriesColor(chart: ChartDisplay, s: number): string {
-  const explicit = chart.series[s]?.color
-  return explicit ? `#${explicit}` : chartColor(chart, s)
+  const ser = allSeries(chart)[s]
+  return ser?.color ? `#${ser.color}` : chartColor(chart, ser?.idx ?? s)
 }
 
 /** per-point fill (pie slices): c:dPt beats the cycle */

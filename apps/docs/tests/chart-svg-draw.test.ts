@@ -74,7 +74,7 @@ describe('chart svg drawing', () => {
     })
     // the Beta point (null x) is dropped, not plotted at index 2 (series 0 marks points with diamonds)
     const markers = [...dom.querySelectorAll('polygon')]
-    expect(markers.length).toBe(2)
+    expect(markers.length).toBe(3) // and the one in the legend
     const labels = [...dom.querySelectorAll('.doc-chart-axis-label')].map((t) => t.textContent)
     expect(labels).toContain('Alpha')
     expect(labels).toContain('Gamma')
@@ -679,6 +679,47 @@ describe('chart geometry of Word', () => {
       expect(JSON.stringify(renderChartSpec({ ...word, titleX: 0.2 }))).toContain(
         'margin-left:115px',
       )
+    })
+
+    it('a line has the width, the bows and the markers of the file', () => {
+      const look = { linePt: 1.5, symbol: 'circle', symbolPt: 7.5 }
+      const dom = draw({
+        ...chart({ markers: true }, [1, 2, 3], [3, 2, 1]),
+        series: [
+          { values: [1, 2, 3], ...look },
+          { values: [3, 2, 1], symbol: 'none', smooth: true },
+        ],
+      })
+      expect(dom.querySelector('polyline')!.getAttribute('stroke-width')).toBe('2')
+      expect([...dom.querySelectorAll('circle')].map((c) => c.getAttribute('r'))).toEqual(
+        Array(3).fill('5'),
+      )
+      const smooth = dom.querySelector('path')!
+      expect(smooth.getAttribute('stroke-width')).toBe('3')
+      expect(smooth.getAttribute('d')!.match(/C/g)).toHaveLength(2)
+      expect(dom.querySelectorAll('rect')).toHaveLength(0)
+    })
+
+    it('lines over columns are measured on the axis at the right', () => {
+      const dom = draw({
+        ...chart({ kind: 'bar' }, [1, 2]),
+        noLegend: false,
+        rightAxis: { ticks: 'out', line: '868686' },
+        lines: [{ name: 'Rate', values: [40, 80], right: true, symbol: 'none' }],
+      })
+      expect(ends(scale(dom))).toEqual([0, 0.5, 2.5])
+      expect(ends(scale(dom, 'start').filter((v) => !Number.isNaN(v)))).toEqual([0, 10, 90])
+      const ys = dom
+        .querySelector('polyline')!
+        .getAttribute('points')!
+        .split(' ')
+        .map((p) => Number(p.split(',')[1]))
+      const ticks = [...dom.querySelectorAll('.doc-chart-tick')].map((l) =>
+        Number(l.getAttribute('y1')),
+      )
+      const [top, foot] = [Math.min(...ticks), Math.max(...ticks)]
+      expect((foot - ys[1]!) / (foot - top)).toBeCloseTo(80 / 90, 1)
+      expect([...dom.querySelectorAll('text')].map((l) => l.textContent)).toContain('Rate')
     })
 
     it('tick marks stand on the axis lines, between the categories', () => {
