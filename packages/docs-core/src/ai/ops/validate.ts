@@ -4,6 +4,7 @@ import { parseTwips } from '../lengths'
 import { loadedCharLine } from '../more-op-catalog'
 import type { Target, Op, OpDef } from '../ops'
 import { targetIdList } from '../block-ids'
+import { checkRange } from '../table-ops'
 
 // ---- validation ----
 
@@ -88,9 +89,25 @@ export const PICTURE_WRAPS: Record<string, string | null> = {
   inFront: 'front',
 }
 
-function validateTarget(target: unknown, where: string): string | null {
+const TARGET_FIELDS = [
+  'nodeType',
+  'headingLevel',
+  'containsText',
+  'matchCase',
+  'blockIndexes',
+  'id',
+  'cells',
+  'scope',
+  'range',
+]
+const CELL_TEXT_OPS = ['setFont', 'setParagraphFormat']
+
+function validateTarget({ op: name, target }: Op, where: string): string | null {
   if (!target || typeof target !== 'object') return `${where}: missing target`
   const tg = target as Target
+  const unknown = Object.keys(tg).filter((k) => !TARGET_FIELDS.includes(k))
+  if (unknown.length)
+    return `${where}: unknown target field(s) ${unknown.join(', ')}; allowed: ${TARGET_FIELDS.join(', ')}`
   if (tg.nodeType !== undefined && !NODE_TYPES.includes(tg.nodeType)) {
     return `${where}: unknown nodeType "${String(tg.nodeType)}"`
   }
@@ -116,6 +133,12 @@ function validateTarget(target: unknown, where: string): string | null {
       return `${where}: range must be { from, to } positions with from ≤ to`
     }
   }
+  if (tg.cells !== undefined) {
+    const cells = checkRange(tg.cells, where, 'target.cells')
+    if (cells) return cells
+    if (!CELL_TEXT_OPS.includes(name))
+      return `${where}: target.cells is for ${CELL_TEXT_OPS.join(' and ')}; the table ops take "range"`
+  }
   const hasCondition =
     tg.nodeType !== undefined ||
     tg.headingLevel !== undefined ||
@@ -137,7 +160,7 @@ export function validateShape(
     return `${where}: does not take a target`
   }
   if (def.target === 'required' || op.target !== undefined) {
-    const error = validateTarget(op.target, where)
+    const error = validateTarget(op, where)
     if (error) return error
   }
   const unknown = Object.keys(op).filter(

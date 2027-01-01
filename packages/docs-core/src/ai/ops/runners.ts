@@ -190,6 +190,9 @@ export function runSetFont(op: Op, env: RunEnv): OpResult {
   const matched = matchTarget(tr.doc, targetOf(op), sel)
   const boolKeys = present(op, Object.keys(BOOL_MARK_TYPES))
   const markPatch = buildTextMarkPatch(op)
+  const scoped = scopedRange(targetOf(op), sel)
+  // a caret stands for the paragraph it is in
+  const clip = scoped && scoped.from < scoped.to ? scoped : null
   let changed = 0
   let skippedProtected = 0
   for (const b of matched) {
@@ -198,10 +201,12 @@ export function runSetFont(op: Op, env: RunEnv): OpResult {
       continue
     }
     const before = b.node
-    const contentFrom = b.pos + 1
-    const from = b.clip?.from ?? contentFrom
-    const to = b.clip?.to ?? contentFrom + b.node.content.size
-    if (from < to) applyFontRange(env, op, boolKeys, markPatch, from, to, b.node, contentFrom)
+    for (const p of paragraphsIn(b, scoped)) {
+      const contentFrom = p.pos + 1
+      const from = Math.max(contentFrom, clip?.from ?? 0)
+      const to = Math.min(contentFrom + p.node.content.size, clip?.to ?? Infinity)
+      if (from < to) applyFontRange(env, op, boolKeys, markPatch, from, to, p.node, contentFrom)
+    }
     const after = tr.doc.nodeAt(b.pos)
     if (after && !after.eq(before)) {
       changed++

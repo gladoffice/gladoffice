@@ -106,6 +106,16 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   on the requested grid range of the batch document. A merged corner does not expand the range.
   Split Table cuts crossing merges above the requested row, keeping their text above. AutoFit and Distribute use the text width of
   the table's section. Distribute Rows measures rendered rows and is not offered.
+- Text in tables (agent trial, 2027-01-01). `setFont` and `setParagraphFormat` on a table reach
+  the text of all its cells, or of those in `target.cells {row, col, rowEnd?, colEnd?}` (0-based
+  grid, as the table ops' `range`). An unknown target field is refused. An inserted HTML table is
+  as wide as the text (`widthPct` 100, as the ribbon's) and takes a cell's `align` or
+  `text-align`; a Markdown table keeps its columns' alignment. Tests
+  (`packages/cli/tests/docx-table-text.test.ts`): `an inserted table is as wide as the text and
+keeps the alignment of its cells`, `setFont and setParagraphFormat on a table reach the cells the
+target names`, `a target field that does not exist, and cells no op takes, are refused`;
+  (`packages/markdown-docx/tests/markdown-docx.test.ts`): `a Markdown table keeps the alignment of
+its columns in Word`.
 - `changeCase {target, mode}` (apply_ops): the Change Case rewrite (`rewriteCase`, shared
   with Shift+F3 and the Home menu), formatting kept, tracked deletions left alone. Turkish and
   Azeri text (the run's `w:lang`, else its character style's, its paragraph style's or the
