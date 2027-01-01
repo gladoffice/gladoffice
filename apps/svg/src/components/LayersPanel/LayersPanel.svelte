@@ -100,7 +100,7 @@
   })
 
   function selectLayer(id: NodeId, event: MouseEvent) {
-    if (event.shiftKey) {
+    if (event.shiftKey || event.ctrlKey || event.metaKey) {
       editor.selection.select(
         selectedIds.includes(id)
           ? selectedIds.filter((selectedId) => selectedId !== id)
