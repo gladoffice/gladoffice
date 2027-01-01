@@ -4,7 +4,10 @@ import { expect, it } from 'vitest'
 import type { CanvasElement } from '@gladoffice/artboard/types'
 
 it('no template light field carries a hard-coded name', () => {
-  for (const id of ['thessaloniki-shelter-friends-astra150', 'video-ferro-light-launch-g34337']) {
+  for (const id of [
+    'thessaloniki-shelter-friends-astra150',
+    'mobile-video-every-story-starts-as-a-mess-g41405',
+  ]) {
     const template = JSON.parse(
       readFileSync(new URL(`../templates/${id}.json`, import.meta.url), 'utf8'),
     )

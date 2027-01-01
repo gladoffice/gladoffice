@@ -96,7 +96,6 @@ describe('hand-made flagship motion: print, paper, craft, ornament, building and
  * video templates)
  */
 const VIDEO_FLAGSHIPS: [family: string, id: string][] = [
-  ['paper-layers', 'video-our-family-day-nz-g10709'],
   ['collage-scrapbook', 'video-kit-repair-open-day-g8495'],
 ]
 

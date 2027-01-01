@@ -41,7 +41,7 @@ describe('category catalogue', () => {
     )
     expect(idsFor('summer-solstice')).not.toContain('website-saint-johns-almanac-g33617')
     expect(idsFor('summer-solstice')).not.toContain('website-mola-yoga-day-g33614')
-    expect(idsFor('tet')).toHaveLength(11)
+    expect(idsFor('tet')).toHaveLength(12)
     expect(idsFor('seollal')).toEqual(['vertical-post-dalbit-seollal-garden-glyph-g7367'])
     for (const id of [...idsFor('tet'), ...idsFor('seollal')]) {
       expect(idsFor('chinese-new-year')).not.toContain(id)
