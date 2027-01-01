@@ -35,7 +35,7 @@ the command 70.
 ## 1. The screens
 
 **Where it is opened.** One entry, in the Publish dialog of a website for GitHub: **Edit articles…**,
-shown once the document was published as an Astro project (`site.publish.github.astro`), also right after
+shown once the document was published as an Astro or a Hugo project (`site.publish.github.astro`, `hugo`), also right after
 publishing. And one address of its own, `#/content?repository=<owner/name>&branch=<name>`, which can be
 kept as a bookmark; without a repository it asks for one. No Home card, no menu entry.
 
@@ -151,7 +151,8 @@ a word's "Remove" move it. A word that still stands in the field when the entry 
 A picture that is dropped or pasted into the text goes into the library with the next save, as "Upload" does.
 
 There a new entry has "File name", when the configuration lets the person choose it. A single file
-opens in C at once. A file of text alone is one text box. A file that cannot be read shows its text and
+opens in C at once. One that would be `index.md`, by its title or typed, is `index_.md` (`besideIndex`): Hugo takes the
+first for the whole folder. A file of text alone is one text box. A file that cannot be read shows its text and
 "This file has a mistake: {reason}", and can be mended there.
 
 **The visual editor** is the one `packages/markdown-docx` has already: Tiptap with that package's own
@@ -406,7 +407,7 @@ Email viewer (`@gladoffice/viewer-email/sanitize`), and the repository's `tokens
 `data:` addresses, once each; one that was just added comes from the draft, and one of another site is left
 out. The site's fonts are not loaded: a font this device does not have is replaced.
 
-It is offered where `src/styles/article.css` is there, also below a folder, and follows typing after a short
+It is offered where `src/styles/article.css` (Astro) or `static/css/article.css` (Hugo) is there, also below a folder, and follows typing after a short
 pause.
 
 ## 9. Drafts
@@ -592,6 +593,7 @@ they brought. Each article was read and written back the same, and with one fiel
 
 - `the entries of a collection are its files, without others`
 - `a new entry is named by the template, in every script, and never takes a name that is there`
+- `no new entry is called index, which Hugo takes for the whole folder`
 - `a translation lies where the configuration says, and is read back`
 - `a picture’s address and its file are found from each other`
 - `a new picture gets a free name, and one the library does not take is refused`
@@ -627,6 +629,7 @@ they brought. Each article was read and written back the same, and with one fiel
 `preview.test.ts`:
 
 - `the preview shows an entry in the article design of the site`
+- `the preview shows an article of a Hugo project in its design`
 - `the preview runs no script of the repository`
 - `a site without an article design has no preview`
 

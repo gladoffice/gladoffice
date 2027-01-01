@@ -579,10 +579,11 @@
         "cloudflare": "switch",
         "folder": "value",
         "github": "value",
+        "hugo": "switch",
         "name": "value",
         "replace": "switch"
       },
-      "usage": "publish <file.glad> --cloudflare --name <name> [--account <id>] [--replace] | --github <owner/repository> [--branch <name>] [--folder <path>] [--astro] [--actions] [--replace]   (token: CLOUDFLARE_API_TOKEN or GITHUB_TOKEN)"
+      "usage": "publish <file.glad> --cloudflare --name <name> [--account <id>] [--replace] | --github <owner/repository> [--branch <name>] [--folder <path>] [--astro | --hugo] [--actions] [--replace]   (token: CLOUDFLARE_API_TOKEN or GITHUB_TOKEN)"
     },
     "render": {
       "options": {

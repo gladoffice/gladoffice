@@ -6,7 +6,7 @@ export const publishCommand: CommandDef = {
   summary:
     'Put a website design on the web, where anyone can open it: with --cloudflare in your own Cloudflare account, printing its address (https://<name>.<account>.workers.dev), or with --github as a commit in your own repository, from which Cloudflare publishes it once you connect the two. Publishing again sends only the changed files. Uses the sign-in of `gladoffice login`, or a token from the environment, which wins: CLOUDFLARE_API_TOKEN (permissions: Workers Scripts, Edit, and Account Settings, Read) or GITHUB_TOKEN (fine-grained, for that repository: Contents, Read and write; with --actions Workflows too). Needs a local Chrome, Chromium or Edge for the export.',
   usage:
-    'publish <file.glad> --cloudflare --name <name> [--account <id>] [--replace] | --github <owner/repository> [--branch <name>] [--folder <path>] [--astro] [--actions] [--replace]   (token: CLOUDFLARE_API_TOKEN or GITHUB_TOKEN)',
+    'publish <file.glad> --cloudflare --name <name> [--account <id>] [--replace] | --github <owner/repository> [--branch <name>] [--folder <path>] [--astro | --hugo] [--actions] [--replace]   (token: CLOUDFLARE_API_TOKEN or GITHUB_TOKEN)',
   options: [
     { name: 'cloudflare', description: 'publish to Cloudflare Workers' },
     {
@@ -40,6 +40,7 @@ export const publishCommand: CommandDef = {
       description:
         'commit the Astro project instead of the HTML files; say it each time, or the HTML files take its place',
     },
+    { name: 'hugo', description: 'as --astro, the Hugo project' },
     {
       name: 'actions',
       description:

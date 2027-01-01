@@ -70,7 +70,10 @@ export default {
   Branch: 'Větev',
   'Default branch': 'Výchozí větev',
   'Folder in the repository': 'Složka v repozitáři',
-  'Publish as an Astro project': 'Publikovat jako projekt Astro',
+  'Publish as': 'Publish as',
+  'Website files': 'Website files',
+  'Astro project': 'Astro project',
+  'Hugo project': 'Hugo project',
   'Publish with GitHub Actions': 'Publikovat pomocí GitHub Actions',
   'Everyone can see the files of a public repository.': 'Soubory veřejného repozitáře vidí každý.',
   'Only once: add the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to the repository, then run the workflow again. After that every Publish updates the website.':

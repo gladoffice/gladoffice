@@ -3973,6 +3973,9 @@
                 "astro": {
                   "const": true
                 },
+                "hugo": {
+                  "const": true
+                },
                 "actions": {
                   "const": true
                 }

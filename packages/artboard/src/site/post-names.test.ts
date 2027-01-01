@@ -6,7 +6,7 @@ import { unzipSync } from 'fflate'
 import { expect, it } from 'vitest'
 import { publishToGithub } from '@gladoffice/cloud-storage/github-site'
 import { fakeGithub, GITHUB_TOKEN } from '../../../cloud-storage/tests/fake-github'
-import { astroExport } from '../export/dialog-exports'
+import { projectExport } from '../export/dialog-exports'
 import { copySlides, pastedPages } from '../store/slideClipboard'
 import type { ArtboardDocument, Page } from '../types'
 import { createDocument, createText } from '../utils/factory'
@@ -47,7 +47,7 @@ function repository(doc: ArtboardDocument) {
     github,
     async publish() {
       name(doc)
-      const { blob } = await astroExport(doc, 'Bakery', 'site', { uiLang: 'en' })
+      const { blob } = await projectExport('astro', doc, 'Bakery', 'site', { uiLang: 'en' })
       return publishToGithub({
         files: new Map(Object.entries(unzipSync(new Uint8Array(await blob.arrayBuffer())))),
         site: { repository: 'ada/bakery', astro: true },

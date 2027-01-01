@@ -736,6 +736,7 @@ export default {
   saveFormat_hyperframes: 'HyperFrames 컴포지션 (.zip)',
   saveFormat_remotion: 'Remotion 프로젝트 (.zip)',
   saveFormat_astro: 'Astro 프로젝트 (.zip)',
+  saveFormat_hugo: 'Hugo Project (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: '{document}에 연결됨',
   linkedPictureUpdated: '편집 탭에서 이미지가 업데이트되었습니다',

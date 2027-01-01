@@ -721,6 +721,7 @@ export default {
   saveFormat_hyperframes: 'קומפוזיציית HyperFrames (.zip)',
   saveFormat_remotion: 'פרויקט Remotion (.zip)',
   saveFormat_astro: 'פרויקט Astro (.zip)',
+  saveFormat_hugo: 'Hugo Project (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'מקושר אל {document}',
   linkedPictureUpdated: 'התמונה עודכנה מכרטיסיית העריכה שלה',

@@ -2275,6 +2275,8 @@ export const en = {
     'The desktop app can publish the website straight to Cloudflare.',
   'Astro project (.zip)': 'Astro project (.zip)',
   'Website code to build with Astro': 'Website code to build with Astro',
+  'Hugo project (.zip)': 'Hugo project (.zip)',
+  'Website code to build with Hugo': 'Website code to build with Hugo',
   'Exported. Some motion is left out: {elements}': 'Exported. Some motion is left out: {elements}',
   Resolution: 'Resolution',
   'Page size': 'Page size',

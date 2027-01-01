@@ -2165,6 +2165,8 @@ export default {
     'Desktopová aplikace umí web publikovat přímo na Cloudflare.',
   'Astro project (.zip)': 'Projekt Astro (.zip)',
   'Website code to build with Astro': 'Kód webu pro sestavení pomocí Astro',
+  'Hugo project (.zip)': 'Hugo project (.zip)',
+  'Website code to build with Hugo': 'Website code to build with Hugo',
   'Exported. Some motion is left out: {elements}':
     'Exportováno. Některé pohyby byly vynechány: {elements}',
   Resolution: 'Rozlišení',

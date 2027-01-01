@@ -50,6 +50,15 @@ it('a new entry is named by the template, in every script, and never takes a nam
   expect(name('A', "filename: '{primary}.md',", [], 'My Name')).toBe('content/posts/my-name.md')
 })
 
+it('no new entry is called index, which Hugo takes for the whole folder', () => {
+  const name = (title: string, template: string, own?: string) =>
+    newEntryPath(posts(`filename: '${template}',`), { title }, NOW, [], own)
+  expect(name('Index', '{primary}.md')).toBe('content/posts/index_.md')
+  expect(name('A', '{primary}.md', 'Index')).toBe('content/posts/index_.md')
+  expect(name('Index', '{year}-{primary}.md')).toBe('content/posts/2026-index.md')
+  expect(name('A', '{primary}/index.md')).toBe('content/posts/a/index.md')
+})
+
 it('a new entry of the default language has that language’s mark', () => {
   const place = { at: 'suffix', separator: '.', omit: false } as const
   const codes = ['en', 'fr'].map((code) => ({ code, label: code }))

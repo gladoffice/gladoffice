@@ -36,6 +36,8 @@ export interface RepositoryFile {
   sha: string
   bytes: Uint8Array
 }
+/** a file to commit; without `bytes` one whose content the repository has */
+export type CommitFile = Pick<RepositoryFile, 'sha'> & Partial<RepositoryFile>
 
 function refusal({ status, headers }: Response, message: string, reading: boolean): PublishError {
   const as = (reason: PublishError['reason'], detail?: string) => new PublishError(reason, detail)
@@ -192,18 +194,21 @@ export async function openRepository(options: RepositoryOptions) {
      */
     async commit(
       state: RepositoryState,
-      { files, gone = [] }: { files: ReadonlyMap<string, RepositoryFile>; gone?: string[] },
+      { files, gone = [] }: { files: ReadonlyMap<string, CommitFile>; gone?: string[] },
       message: string,
     ): Promise<string> {
       const entries: object[] = gone.map((path) => ({ ...FILE, path, sha: null }))
       const single: [string, RepositoryFile][] = []
       let inline = 0
-      for (const [path, file] of files) {
-        const content =
-          inline + file.bytes.length <= MAX_INLINE_BYTES ? textOf(file.bytes) : undefined
-        if (content === undefined) single.push([path, file])
+      for (const [path, { sha, bytes }] of files) {
+        if (!bytes) {
+          entries.push({ ...FILE, path, sha })
+          continue
+        }
+        const content = inline + bytes.length <= MAX_INLINE_BYTES ? textOf(bytes) : undefined
+        if (content === undefined) single.push([path, { sha, bytes }])
         else {
-          inline += file.bytes.length
+          inline += bytes.length
           entries.push({ ...FILE, path, content })
         }
       }

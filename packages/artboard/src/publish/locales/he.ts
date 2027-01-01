@@ -66,7 +66,10 @@ export default {
   Branch: 'ענף',
   'Default branch': 'ענף ברירת המחדל',
   'Folder in the repository': 'תיקייה במאגר',
-  'Publish as an Astro project': 'פרסום כפרויקט Astro',
+  'Publish as': 'Publish as',
+  'Website files': 'Website files',
+  'Astro project': 'Astro project',
+  'Hugo project': 'Hugo project',
   'Publish with GitHub Actions': 'פרסום באמצעות GitHub Actions',
   'Everyone can see the files of a public repository.': 'כולם יכולים לראות את הקבצים במאגר ציבורי.',
   'Only once: add the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to the repository, then run the workflow again. After that every Publish updates the website.':

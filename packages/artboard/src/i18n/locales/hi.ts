@@ -2163,6 +2163,8 @@ export default {
     'डेस्कटॉप ऐप वेबसाइट को सीधे Cloudflare पर प्रकाशित कर सकता है।',
   'Astro project (.zip)': 'Astro प्रोजेक्ट (.zip)',
   'Website code to build with Astro': 'Astro से वेबसाइट बनाने का कोड',
+  'Hugo project (.zip)': 'Hugo project (.zip)',
+  'Website code to build with Hugo': 'Website code to build with Hugo',
   'Exported. Some motion is left out: {elements}': 'निर्यात हो गया। कुछ गति छोड़ दी गई: {elements}',
   Resolution: 'रिज़ॉल्यूशन',
   'Page size': 'पेज का आकार',

@@ -27,6 +27,7 @@ gladoffice publish site.glad --cloudflare --name my-site   # your website design
 gladoffice publish site.glad --cloudflare --name my-site --account <id> --replace
 gladoffice publish site.glad --github me/my-site           # or commit it to your GitHub repository
 gladoffice publish site.glad --github me/my-site --branch main --astro --actions
+gladoffice publish site.glad --github me/my-site --hugo
 ```
 
 `gladoffice setup` registers, in one step, the browser extension's native host for every
@@ -63,8 +64,8 @@ server has no such tool: putting something online needs a person.
 `gladoffice publish <file.glad> --github <owner/repository>` commits the website to your own GitHub
 repository instead and prints what connects it to Cloudflare, once; from then on each publish updates
 the site. Sign in first, or set a fine-grained token for that repository (Contents, Read and write) in `GITHUB_TOKEN`.
-`--branch` and `--folder` choose the place, `--astro` commits the Astro project instead of the HTML
-files, and `--actions` adds a GitHub Actions workflow that deploys with the repository's secrets
+`--branch` and `--folder` choose the place, `--astro` or `--hugo` commits the Astro or the Hugo
+project instead of the HTML files, and `--actions` adds a GitHub Actions workflow that deploys with the repository's secrets
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (the token then needs Workflows, Read and write,
 too). A repository with other files is left alone: name a new folder in it.
 
@@ -137,6 +138,7 @@ gladoffice convert site.glad --to html                       # a website: its fo
 gladoffice convert site.glad --to html --exact               # pages with auto layout export at their fixed size
 gladoffice convert deck.glad --to pptx --exact               # slides whose timeline clicks cannot carry become video clips
 gladoffice convert site.glad --to astro                      # a website or app as an Astro project: site-astro.zip
+gladoffice convert site.glad --to hugo                       # the same as a Hugo project: site-hugo.zip
 gladoffice convert deck.pptx --to handouts                   # a deck's slide pictures and notes in Word: deck-handouts.docx
 gladoffice convert clip.glad --to hyperframes                # a HyperFrames video composition (alias --to zip), not a website
 gladoffice convert clip.glad --to remotion                  # a video as a Remotion project: clip-remotion.zip

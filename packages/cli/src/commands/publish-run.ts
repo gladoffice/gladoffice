@@ -23,7 +23,7 @@ import type { Access } from '../sign-ins'
 import { publishOnGithub } from './publish-github'
 import { accessOrRefusal, exists, sharedRefusal, usage } from './publish-refusal'
 
-const GITHUB_ONLY = ['branch', 'folder', 'astro', 'actions']
+const GITHUB_ONLY = ['branch', 'folder', 'astro', 'hugo', 'actions']
 const CLOUDFLARE_ONLY = ['name', 'account']
 
 export const run: CommandDef['run'] = async (args, ctx) => {

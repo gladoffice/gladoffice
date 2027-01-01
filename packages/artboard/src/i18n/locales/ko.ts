@@ -2153,6 +2153,8 @@ export default {
     '데스크톱 앱에서는 웹사이트를 Cloudflare에 바로 게시할 수 있습니다.',
   'Astro project (.zip)': 'Astro 프로젝트 (.zip)',
   'Website code to build with Astro': 'Astro로 빌드할 수 있는 웹사이트 코드',
+  'Hugo project (.zip)': 'Hugo project (.zip)',
+  'Website code to build with Hugo': 'Website code to build with Hugo',
   'Exported. Some motion is left out: {elements}':
     '내보냈습니다. 일부 모션은 제외되었습니다: {elements}',
   Resolution: '해상도',

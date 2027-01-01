@@ -70,7 +70,10 @@ export default {
   Branch: 'Ветка',
   'Default branch': 'Ветка по умолчанию',
   'Folder in the repository': 'Папка в репозитории',
-  'Publish as an Astro project': 'Опубликовать как проект Astro',
+  'Publish as': 'Publish as',
+  'Website files': 'Website files',
+  'Astro project': 'Astro project',
+  'Hugo project': 'Hugo project',
   'Publish with GitHub Actions': 'Опубликовать через GitHub Actions',
   'Everyone can see the files of a public repository.': 'Файлы публичного репозитория видны всем.',
   'Only once: add the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to the repository, then run the workflow again. After that every Publish updates the website.':

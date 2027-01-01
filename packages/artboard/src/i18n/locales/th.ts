@@ -2140,6 +2140,8 @@ export default {
     'แอปเดสก์ท็อปสามารถเผยแพร่เว็บไซต์ไปยัง Cloudflare ได้โดยตรง',
   'Astro project (.zip)': 'โปรเจกต์ Astro (.zip)',
   'Website code to build with Astro': 'โค้ดเว็บไซต์สำหรับสร้างด้วย Astro',
+  'Hugo project (.zip)': 'Hugo project (.zip)',
+  'Website code to build with Hugo': 'Website code to build with Hugo',
   'Exported. Some motion is left out: {elements}':
     'ส่งออกแล้ว การเคลื่อนไหวบางส่วนถูกข้ามไป: {elements}',
   Resolution: 'ความละเอียด',

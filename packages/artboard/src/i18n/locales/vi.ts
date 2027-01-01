@@ -2154,6 +2154,8 @@ export default {
     'Ứng dụng máy tính có thể xuất bản trang web thẳng lên Cloudflare.',
   'Astro project (.zip)': 'Dự án Astro (.zip)',
   'Website code to build with Astro': 'Mã nguồn website để dựng bằng Astro',
+  'Hugo project (.zip)': 'Hugo project (.zip)',
+  'Website code to build with Hugo': 'Website code to build with Hugo',
   'Exported. Some motion is left out: {elements}':
     'Đã xuất. Một số chuyển động đã bị bỏ qua: {elements}',
   Resolution: 'Độ phân giải',

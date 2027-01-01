@@ -2128,6 +2128,8 @@ export default {
     'يمكن لتطبيق سطح المكتب نشر موقع الويب مباشرةً إلى Cloudflare.',
   'Astro project (.zip)': 'مشروع Astro (.zip)',
   'Website code to build with Astro': 'شفرة الموقع لبنائه باستخدام Astro',
+  'Hugo project (.zip)': 'Hugo project (.zip)',
+  'Website code to build with Hugo': 'Website code to build with Hugo',
   'Exported. Some motion is left out: {elements}': 'تم التصدير. تم تخطي بعض الحركات: {elements}',
   Resolution: 'الدقة',
   'Page size': 'حجم الصفحة',

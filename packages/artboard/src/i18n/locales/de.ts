@@ -2191,6 +2191,8 @@ export default {
     'Die Desktop-App kann die Website direkt bei Cloudflare veröffentlichen.',
   'Astro project (.zip)': 'Astro-Projekt (.zip)',
   'Website code to build with Astro': 'Website-Code zum Erstellen mit Astro',
+  'Hugo project (.zip)': 'Hugo project (.zip)',
+  'Website code to build with Hugo': 'Website code to build with Hugo',
   'Exported. Some motion is left out: {elements}':
     'Exportiert. Manche Bewegungen fehlen: {elements}',
   Resolution: 'Auflösung',

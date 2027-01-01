@@ -1132,7 +1132,7 @@ const ROWS: Row[] = [
       expect(warnings.map(({ code }) => code)).toContain('video_parts_dropped')
     },
   },
-  // Slides' handouts and a website's Astro project (SL2, AB13), under the dialog's names
+  // Slides' handouts and a website's Astro and Hugo projects (SL2, AB13), under the dialog's names
   ...(
     [
       [MATRIX_DECK_GLAD, 1],
@@ -1157,6 +1157,15 @@ const ROWS: Row[] = [
       const files = zip(out.replace(/\.astro$/, '-astro.zip'))
       expect(strFromU8(files['package.json']!)).toContain('"astro"')
       expect(Object.keys(files).some((n) => /^src\/pages\/.+\.astro$/.test(n))).toBe(true)
+    },
+  },
+  {
+    source: MATRIX_SITE_GLAD,
+    to: 'hugo',
+    browser: true,
+    check: (out) => {
+      const files = zip(out.replace(/\.hugo$/, '-hugo.zip'))
+      expect(Object.keys(files)).toEqual(expect.arrayContaining(['hugo.toml', 'content/_index.md']))
     },
   },
   {

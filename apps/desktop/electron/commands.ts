@@ -104,6 +104,7 @@ const githubPlace = record({
   branch: optional(text(200)),
   folder: optional(text(200)),
   astro: optional(flag),
+  hugo: optional(flag),
   actions: optional(flag),
 })
 // absent fields stay absent, as the core reads them

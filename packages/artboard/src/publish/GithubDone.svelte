@@ -56,9 +56,9 @@
         <dt>{t('Branch')}</dt>
         <dd>{target.branch}</dd>
       {/if}
-      {#if target.astro}
+      {#if target.build}
         <dt>{t('Build command')}</dt>
-        <dd>npm run build</dd>
+        <dd>{target.build}</dd>
       {/if}
       {#if target.folder}
         <dt>{t('Root directory')}</dt>

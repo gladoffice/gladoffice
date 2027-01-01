@@ -2192,6 +2192,8 @@ export default {
     'La aplicación de escritorio puede publicar el sitio web directamente en Cloudflare.',
   'Astro project (.zip)': 'Proyecto Astro (.zip)',
   'Website code to build with Astro': 'Código del sitio para compilar con Astro',
+  'Hugo project (.zip)': 'Hugo project (.zip)',
+  'Website code to build with Hugo': 'Website code to build with Hugo',
   'Exported. Some motion is left out: {elements}':
     'Exportado. Algunos movimientos se omiten: {elements}',
   Resolution: 'Resolución',

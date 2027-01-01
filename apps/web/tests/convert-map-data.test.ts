@@ -37,8 +37,9 @@ describe('convert map data', () => {
   })
   it('the map shows only written file extensions, an APNG with the pictures', () => {
     const formats = new Set(tablePairs().flatMap((p) => [p.from, p.to]))
-    // HyperFrames, Remotion and Astro bundles are zip files.
-    for (const id of ['hyperframes', 'remotion', 'astro']) expect(formats.has(id), id).toBe(false)
+    // HyperFrames, Remotion, Astro and Hugo bundles are zip files.
+    for (const id of ['hyperframes', 'remotion', 'astro', 'hugo'])
+      expect(formats.has(id), id).toBe(false)
     const glad = tablePairs().filter((p) => p.from === 'glad')
     expect(glad.map((p) => p.to)).toEqual(expect.arrayContaining(['zip', 'apng', 'webp', 'gif']))
     expect(categoryOf('apng')).toBe(categoryOf('gif'))

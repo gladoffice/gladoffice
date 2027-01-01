@@ -2193,6 +2193,8 @@ export default {
     'L’app desktop può pubblicare il sito web direttamente su Cloudflare.',
   'Astro project (.zip)': 'Progetto Astro (.zip)',
   'Website code to build with Astro': 'Codice del sito da compilare con Astro',
+  'Hugo project (.zip)': 'Hugo project (.zip)',
+  'Website code to build with Hugo': 'Website code to build with Hugo',
   'Exported. Some motion is left out: {elements}':
     'Esportato. Alcuni movimenti sono stati omessi: {elements}',
   Resolution: 'Risoluzione',

@@ -72,7 +72,10 @@ export default {
   Branch: 'ブランチ',
   'Default branch': '既定のブランチ',
   'Folder in the repository': 'リポジトリ内のフォルダー',
-  'Publish as an Astro project': 'Astroプロジェクトとして公開',
+  'Publish as': 'Publish as',
+  'Website files': 'Website files',
+  'Astro project': 'Astro project',
+  'Hugo project': 'Hugo project',
   'Publish with GitHub Actions': 'GitHub Actionsで公開',
   'Everyone can see the files of a public repository.':
     '公開リポジトリのファイルは誰でも閲覧できます。',

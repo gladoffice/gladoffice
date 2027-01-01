@@ -71,7 +71,10 @@ export default {
   Branch: 'Branch',
   'Default branch': 'Branch padrão',
   'Folder in the repository': 'Pasta no repositório',
-  'Publish as an Astro project': 'Publicar como projeto Astro',
+  'Publish as': 'Publish as',
+  'Website files': 'Website files',
+  'Astro project': 'Astro project',
+  'Hugo project': 'Hugo project',
   'Publish with GitHub Actions': 'Publicar com GitHub Actions',
   'Everyone can see the files of a public repository.':
     'Qualquer pessoa pode ver os arquivos de um repositório público.',

@@ -68,7 +68,10 @@ export default {
   Branch: 'Cabang',
   'Default branch': 'Cabang bawaan',
   'Folder in the repository': 'Folder di repositori',
-  'Publish as an Astro project': 'Publikasikan sebagai proyek Astro',
+  'Publish as': 'Publish as',
+  'Website files': 'Website files',
+  'Astro project': 'Astro project',
+  'Hugo project': 'Hugo project',
   'Publish with GitHub Actions': 'Publikasikan dengan GitHub Actions',
   'Everyone can see the files of a public repository.':
     'Semua orang dapat melihat file di repositori publik.',

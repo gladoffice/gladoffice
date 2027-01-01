@@ -2149,6 +2149,8 @@ export default {
     'デスクトップアプリでは、ウェブサイトをCloudflareに直接公開できます。',
   'Astro project (.zip)': 'Astroプロジェクト(.zip)',
   'Website code to build with Astro': 'Astroでビルドできるサイトコード',
+  'Hugo project (.zip)': 'Hugo project (.zip)',
+  'Website code to build with Hugo': 'Website code to build with Hugo',
   'Exported. Some motion is left out: {elements}':
     '書き出しました。一部のモーションは省略されました：{elements}',
   Resolution: '解像度',

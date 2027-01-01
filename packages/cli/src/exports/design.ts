@@ -15,6 +15,7 @@ import { metricCompatible } from '@gladoffice/fonts/metric-compatible'
 import { exportsToRemotion, exportsToSlides } from '@gladoffice/artboard/export/formats'
 import { shownPages } from '@gladoffice/artboard/export/print'
 import { resolveKind } from '@gladoffice/artboard/export/html/kind'
+import type { Framework } from '@gladoffice/artboard/export/dialog-exports'
 import { missingAlt, missingAltList } from '@gladoffice/artboard/export/html/missing-alt'
 import type { ArtboardDocument } from '@gladoffice/artboard/types'
 import { pageDeadEnds } from '@gladoffice/artboard/agent/site-dead-ends'
@@ -107,7 +108,7 @@ async function produceFile(call: ExportCall): Promise<Produced> {
   if (to === 'site' || to === 'video') return turned(call, to)
   if (to === 'deck') return deckOfVideo(call)
   if (to === 'handouts') return handouts(call)
-  if (to === 'astro') return astro(call)
+  if (to === 'astro' || to === 'hugo') return project(call, to)
   if (to === 'remotion') return remotion(call)
   if (to === 'srt' || to === 'vtt') return subtitles(call, to)
   throw new CliError(EXIT.usage, `cannot export .${call.from} to .${to}`, undefined, {
@@ -614,21 +615,23 @@ async function subtitles({ input }: ExportCall, to: 'srt' | 'vtt'): Promise<Prod
   return { bytes: new TextEncoder().encode(captionsFile(doc, to)), detail: { format: to, cues } }
 }
 
-/** the Astro project of a website or app, a zip */
-export async function designAstro(input: string, ctx: ExportCall['ctx']) {
+/** the Astro or Hugo project of a website or app, a zip */
+export async function designProject(input: string, framework: Framework, ctx: ExportCall['ctx']) {
   const { bytes, made, fonts } = await headlessExport<{ bytes: number; missingFonts: string[] }>(
     input,
     ctx,
-    'gladofficeExportAstro',
-    { name: basename(input).replace(/\.[^.]+$/, '') },
+    'gladofficeExportProject',
+    { framework, name: basename(input).replace(/\.[^.]+$/, '') },
   )
   warnFonts(ctx, fonts)
   warnNotEmbedded(ctx, made.missingFonts)
   return { bytes, fonts }
 }
 
-/** a website or app as an Astro project (docs/spec/editors/website-app.md, Export) */
-async function astro(call: ExportCall): Promise<Produced> {
+const FRAMEWORKS: Record<Framework, string> = { astro: 'an Astro', hugo: 'a Hugo' }
+
+/** a website or app as an Astro or Hugo project (docs/spec/editors/website-app.md, Export) */
+async function project(call: ExportCall, framework: Framework): Promise<Produced> {
   const { input, ctx } = call
   const doc = await openDesign(input)
   const kind = resolveKind(doc)
@@ -637,16 +640,16 @@ async function astro(call: ExportCall): Promise<Produced> {
   if (kind !== 'site' && kind !== 'app')
     throw new CliError(
       EXIT.usage,
-      `a ${kind} cannot be exported as an Astro project: websites and apps can`,
+      `a ${kind} cannot be exported as ${FRAMEWORKS[framework]} project: websites and apps can`,
       undefined,
       { reason: 'unsupported', suggestion: 'export it with --to html' },
     )
   const written = dialogName(call, 'zip')
-  const { bytes, fonts } = await designAstro(input, ctx)
+  const { bytes, fonts } = await designProject(input, framework, ctx)
   return {
     bytes,
     ...(written !== call.output ? { output: written } : {}),
-    detail: { format: 'Astro project (zip)', kind, fonts },
+    detail: { format: `${FRAMEWORKS[framework].split(' ')[1]} project (zip)`, kind, fonts },
   }
 }
 

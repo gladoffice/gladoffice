@@ -750,6 +750,7 @@ export default {
   saveFormat_hyperframes: 'Komposisi HyperFrames (.zip)',
   saveFormat_remotion: 'Projek Remotion (.zip)',
   saveFormat_astro: 'Projek Astro (.zip)',
+  saveFormat_hugo: 'Hugo Project (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Dipautkan ke {document}',
   linkedPictureUpdated: 'Imej dikemas kini daripada tab penyuntingannya',
