@@ -198,6 +198,35 @@ it('a VML group without text is drawn shape by shape, at its place on the page',
   expect(block.textboxes!.map((b) => b.pageRelVFrom)).toEqual(['page', 'page', 'page'])
 })
 
+it('a VML group beside words, or with a space in its style, is drawn whole at its place', async () => {
+  const pict =
+    '<w:pict><v:group style="position: absolute;margin-left:1in;margin-top:2in;width:300pt;height:150pt"' +
+    ' coordorigin="0,0" coordsize="600,300">' +
+    '<v:rect style="position:absolute;left:0;top:0;width:200;height:100" fillcolor="#00718b"/>' +
+    '<v:shape style="position:absolute;left:200;top:0;width:200;height:100"><v:imagedata r:id="rId10"/></v:shape>' +
+    '</v:group></w:pict>'
+  for (const words of ['', '<w:r><w:t>words</w:t></w:r>']) {
+    const bodyXml = `<w:p><w:r>${pict}</w:r>${words}</w:p>`
+    const block = (await parseDocx(await buildDocx({ bodyXml, withImage: true }))).blocks[0]
+    const [band, photo, ...more] = block.textboxes ?? []
+    expect(band).toMatchObject({ fill: '00718b', offsetXEmu: 914400, offsetYEmu: 1828800 })
+    expect(photo!.fillImageDataUrl).toMatch(/^data:image/)
+    expect(more.map((box) => box.paras[0]!.runs[0]!.text)).toEqual(words ? ['words'] : [])
+  }
+})
+
+it('a picture in the line beside a floating VML connector is shown', async () => {
+  const connector =
+    '<w:pict><v:shape type="#_x0000_t32" style="position:absolute;width:60pt;height:0"/></w:pict>'
+  const picture =
+    '<w:drawing><wp:inline><wp:extent cx="95250" cy="95250"/><a:graphic><a:graphicData>' +
+    '<pic:pic><pic:blipFill><a:blip r:embed="rId10"/></pic:blipFill></pic:pic>' +
+    '</a:graphicData></a:graphic></wp:inline></w:drawing>'
+  const bodyXml = `<w:p><w:r>${connector}</w:r><w:r>${picture}</w:r></w:p>`
+  const { runs } = (await parseDocx(await buildDocx({ bodyXml, withImage: true }))).blocks[0]
+  expect(runs!.map((run) => run.image?.dataUrl.slice(0, 10))).toEqual(['data:image', 'data:image'])
+})
+
 describe('wp:align on anchored text boxes', () => {
   it('a centred square-wrapped text box floats at the column centre', async () => {
     // WC037-Textbox-After1: positionH column + align center, wrapSquare, single column

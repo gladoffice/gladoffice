@@ -563,7 +563,10 @@ their VML twins, as Word draws them.
   item, not an "Embedded object" card. A floating `v:line` or straight connector (shape type 32;
   `glad/vml-line.ts`) is drawn at its place on the page or beside its paragraph as an anchored
   picture of its run, turned, dashed and with filled arrowheads as the file says; one placed by a
-  keyword is not. In a table cell it is drawn over the cell, unless it is placed from the page.
+  keyword is not. In a table cell it is drawn over the cell, unless it is placed from the page. A
+  paragraph with such a line can be edited, and a save keeps all its words and marks; words that
+  share a run with a note's mark get a run of their own, in every paragraph. A paragraph that only
+  anchors floating drawings keeps its empty line, as high as its mark says.
 - **Pictures beside a paragraph with space before.** A run picture without text wrapping counts its Y
   from above the paragraph's own space before, as Word measures it in every compatibility mode
   (`tdf160049_anchorMargin14` and `15`); space before that only the style gives is not counted.
@@ -633,7 +636,13 @@ the mode out of the box fields`)
 - `a shape in a line of text is drawn there from its VML twin, and keeps its XML`, `words
 beside a VML shape that draws nothing stay a paragraph of their own kind`, `a floating VML line is
 drawn from its run, with words beside it or alone`, `a floating VML line in a table cell is drawn over the cell and takes no
-room`, `a VML group without text is drawn shape by shape, at its place on the page`
+room`, `a VML group without text is drawn shape by shape, at its place on the page`, `a VML group
+beside words, or with a space in its style, is drawn whole at its place`, `a picture in the line
+beside a floating VML connector is shown`
+- `packages/docx-engine/tests/vml-line-roundtrip.test.ts`: `an edit beside a floating VML line keeps
+…, or the paragraph is protected` (one a kind of content), `a comment keeps its words beside a
+floating VML line`; `packages/docx-engine/tests/vml-body-shapes.test.ts`: `is a line over the
+paragraph own empty line, not an object chip`, `keeps its dashes and its arrowhead`
 - `packages/docs-core/tests/run-picture-align.test.ts`: `a picture counts its Y from above the space
 before of its paragraph, as Word does`
 - `packages/docx-engine/tests/vml-textbox.test.ts`: `reads which way the text of a box runs`;

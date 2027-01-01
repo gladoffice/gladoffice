@@ -650,7 +650,9 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   (`tests/linked-image.test.ts`), our equation converter (`tests/math-display.test.ts`), page paper
   (`tests/sections.test.ts`), the link around an equation, note mark or field, and the grid space
   after a short row, what an export leaves out of a note, and a note marked in a field's result
-  (`tests/notes.test.ts`, `apps/docs/tests/citation-fields.test.ts`). In its lines: a picture deleted
+  (`tests/notes.test.ts`, `apps/docs/tests/citation-fields.test.ts`), and words in the run of a note mark
+  (`tests/vml-line-roundtrip.test.ts`). `src/glad/vml-line.ts` runs instead of `vmlFloatingRule`
+  (`tests/vml-body-shapes.test.ts`). In its lines: a picture deleted
   with the words beside it (`tests/block-revision-xml.test.ts`); text after a picture in its run read
   after it (`tests/hf-paragraphs.test.ts`); a field's end without its begin is a mark
   where it stands, and a result only part of which is a tracked change keeps the revision of each run

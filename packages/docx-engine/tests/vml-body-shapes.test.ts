@@ -172,17 +172,25 @@ describe('a paragraph holding only a floating horizontal v:line', () => {
     '</w:pict></w:r></w:p><w:p><w:r><w:t>after</w:t></w:r></w:p>'
   const RULE = line('from="30pt,6pt" to="450pt,6pt" strokecolor="#336699" strokeweight="1.5pt"')
 
-  it('is a rule over the paragraph own empty line, not an object chip', async () => {
+  it('is a line over the paragraph own empty line, not an object chip', async () => {
     const block = (await parseDocx(await buildDocx({ bodyXml: RULE }))).blocks[0]
-    expect(block.type).toBe('passthrough')
-    expect(block.label).toBe('Drawing object')
-    expect(block.decorative).toBe(true)
-    expect(block.ruleColorHex).toBe('336699')
-    expect(block.ruleThicknessPx).toBe(2)
-    expect(block.ruleWidthPx).toBe(Math.round((420 * 96) / 72))
-    expect(block.imageOffsetXEmu).toBe(30 * 12700)
-    expect(block.imageOffsetYEmu).toBe(5.25 * 12700)
-    expect(block.anchorLine?.format?.emptyRunSizeHalfPoints).toBe(20)
+    expect(block.type).toBe('paragraph')
+    expect(block.runs).toHaveLength(1)
+    expect(block.runs![0].image).toMatchObject({ wrap: 'front', widthPx: 562, heightPx: 2 })
+    expect(block.runs![0].image!.offsetXEmu).toBe(29.25 * 12700)
+    expect(block.runs![0].image!.offsetYEmu).toBe(5.25 * 12700)
+    expect(block.format?.emptyRunSizeHalfPoints).toBe(20)
+  })
+
+  it('keeps its dashes and its arrowhead', async () => {
+    const dashed = line('from="30pt,6pt" to="450pt,6pt"').replace(
+      '/></w:pict>',
+      '><v:stroke dashstyle="dash" endarrow="block"/></v:line></w:pict>',
+    )
+    const block = (await parseDocx(await buildDocx({ bodyXml: dashed }))).blocks[0]
+    const svg = decodeURIComponent(block.runs![0].image!.dataUrl)
+    expect(svg).toContain('stroke-dasharray')
+    expect(svg).toContain('Z" fill="#000000"')
   })
 
   it('a slanted or page-relative line stays on the object path', async () => {

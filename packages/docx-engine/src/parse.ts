@@ -355,7 +355,6 @@ import {
   anchorRelV,
   vmlCoordPx,
   vmlFloatAnchor,
-  vmlFloatingRule,
   vmlFraction,
   vmlGroupScale,
   vmlMarginsPx,
@@ -1830,8 +1829,10 @@ async function buildBlockOf(
       // paragraphs mixing an inline VML picture with real text stay on the
       // editable run-image path below; boxes would drop the picture. Only a
       // v:imagedata with an r:id is a picture — WPS stamps a bare
-      // <v:imagedata o:title=""/> on plain textbox shapes.
-      const keepForImages = strayText !== '' && VML_PICT_RID_RE.test(detect)
+      // <v:imagedata o:title=""/> on plain textbox shapes. A picture of a floating
+      // group is one of its boxes.
+      const keepForImages =
+        strayText !== '' && VML_PICT_RID_RE.test(detect) && !hasFloatingVmlGeometry(detect)
       if (textboxes.length > 0 && !keepForImages) {
         // text the paragraph carries next to the shape (canvas + hyperlinks):
         // shown as a display-only line so it stays visible. A numbered anchor
@@ -1918,6 +1919,8 @@ async function buildBlockOf(
         ...(el.name === 'w:p' ? { anchorLine: anchorLineOf(xml, ctx) } : {}),
       }
     }
+    // a DrawingML picture in the line of one of the paragraphs below
+    if (detect.includes('<a:blip')) await resolveBlipMedia(detect, ctx)
     // inline VML geometry (diamonds, arrows between words) and picts with no
     // drawable shape at all: the paragraph stays text, the shapes ride as
     // run images (SVG) so the text next to them keeps flowing
@@ -1931,7 +1934,6 @@ async function buildBlockOf(
     // A passthrough chip dropped both the line and the spacing (~1 line short
     // per rule, cumulative page drift)
     if (!detect.includes('<w:object') && /<v:rect\b[^>]*\bo:hr="t"[^>]*>/.test(detect)) {
-      if (detect.includes('<a:blip')) await resolveBlipMedia(detect, ctx)
       return buildTextParagraph(base, xml, ctx, true, el.start)
     }
     // OLE embed sharing the paragraph with real text or another drawing: an
@@ -1950,20 +1952,6 @@ async function buildBlockOf(
       const displayable = objects.every((object) => displayableOleObject(object, ctx))
       if (displayable && objects.length > 0)
         return buildTextParagraph(base, xml, ctx, true, el.start)
-    }
-    const vmlRule =
-      el.name === 'w:p' && !detect.includes('<w:object') && plainText(detect).trim() === ''
-        ? vmlFloatingRule(detect)
-        : null
-    if (vmlRule) {
-      return {
-        ...base,
-        type: 'passthrough',
-        label: 'Drawing object',
-        decorative: true,
-        ...vmlRule,
-        anchorLine: anchorLineOf(xml, ctx) ?? {},
-      }
     }
     // shapes that draw nothing or that we cannot draw (an empty box, a polyline) beside words:
     // the words stay the paragraph, the shapes ride along in its runs
@@ -3135,7 +3123,11 @@ function buildTextParagraph(
     runs.length > 0 &&
     breakOnlyRuns(runs) &&
     !hasLayoutRunContent(pNode, LAYOUT_RUN_CONTENT_BESIDES_BREAKS)
-  if (runs.length === 0 || spaceOnly || breakOnly) {
+  // one that only anchors floating drawings keeps its empty line under them
+  const floatsOnly = runs.every(
+    (run) => run.text === '' && /^(?:front|behind)$/.test(run.image?.wrap ?? ''),
+  )
+  if (floatsOnly || spaceOnly || breakOnly) {
     // the mark sizes the line; a run-less line without a sized mark still takes
     // the dropped empty / break run's w:sz (Word sizes 1pt spacer lines by it)
     const emptySz =
@@ -4415,7 +4407,7 @@ function extractTextboxes(
       scale: VmlGroupScale | null,
       origin: VmlOrigin | null,
     ): void => {
-      if (!scale && /position:absolute/.test(style)) {
+      if (!scale && /position:\s*absolute/.test(style)) {
         box.floating = true
         const { x, y } = vmlMarginsPx(style)
         if (x !== undefined) box.offsetXEmu = Math.round(x * EMU_PER_PX)
@@ -4635,7 +4627,7 @@ function extractTextboxes(
               x: vmlCoordPx(gStyle, 'left', scale, origin),
               y: vmlCoordPx(gStyle, 'top', scale, origin),
             }
-          } else if (gScale && /position:absolute/.test(gStyle)) {
+          } else if (gScale && /position:\s*absolute/.test(gStyle)) {
             // the group is placed like a shape of its size
             const frame: TextboxDisplay = { paras: [] }
             frame.widthPx = vmlShapeDimPx(gStyle, 'width', null)
