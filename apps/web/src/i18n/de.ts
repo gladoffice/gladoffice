@@ -398,8 +398,9 @@ export default {
   label_content: 'Website-Inhalte',
   description_content:
     'Artikel schreiben, Bilder austauschen, Word-Dateien importieren und auf Ihrer Website veröffentlichen',
-  label_tools: 'Tools',
-  description_tools: 'Batch convert, calculator, QR codes, calendar, time tools, etc.',
+  label_tools: 'Werkzeuge',
+  description_tools:
+    'Stapelkonvertierung, Taschenrechner, QR-Codes, Kalender, Zeitfunktionen und mehr',
   label_movie:'Video',
   action_movie: 'Neues Video',
   description_movie: 'Animierte Videos und Motion Graphics mit Zeitleiste und Ton',

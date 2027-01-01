@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  title: 'Инструменты',
+  failed: 'Не удалось открыть инструмент: {error}',
+  copy: 'Копировать',
+  copied: 'Скопировано',
+  notCopied: 'Браузер заблокировал копирование.',
+  files: 'Файлы',
+  everyday: 'На каждый день',
+  'short_merge-pdf': 'Объединить PDF',
+  'short_compress-pictures': 'Сжать изображения',
+  'short_remove-background': 'Удалить фон',
+  'short_picture-text': 'Текст с изображения',
+  'short_recording-text': 'Текст из записи',
+  tool_calculator: 'Калькулятор',
+  tool_qr: 'QR-код',
+  tool_zones: 'Часовые пояса',
+  tool_timer: 'Таймер',
+  tool_dates: 'Даты',
+  tool_units: 'Единицы',
+  tool_text: 'Текст',
+  about_calculator: 'Вычисления, проценты и кредиты',
+  about_qr: 'Создание и считывание QR-кодов',
+  about_zones: 'Один и тот же момент в разных городах',
+  about_timer: 'Обратный отсчёт и секундомер',
+  about_dates: 'Календарь, праздники и подсчёт дней',
+  about_units: 'Длина, вес, температура и другие величины',
+  about_text: 'Подсчёт, сортировка, очистка и сравнение',
+} satisfies Record<keyof typeof en, string>

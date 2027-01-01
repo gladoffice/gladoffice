@@ -391,9 +391,9 @@ export default {
   label_content: 'Kandungan laman web',
   description_content:
     'Tulis artikel, tukar gambar, import fail Word dan terbitkan pada laman web anda',
-  label_tools: 'Tools',
-  description_tools: 'Batch convert, calculator, QR codes, calendar, time tools, etc.',
-  label_movie:'Video',
+  label_tools: 'Alat',
+  description_tools: 'Tukar kelompok, kalkulator, kod QR, kalendar, alat masa dan lain-lain',
+  label_movie: 'Video',
   action_movie: 'Video baharu',
   description_movie: 'Video animasi dan motion graphics dengan garis masa dan bunyi',
   untitled_movie: 'Video tanpa tajuk',

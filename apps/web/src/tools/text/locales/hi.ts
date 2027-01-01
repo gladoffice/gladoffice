@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  views: 'क्या करना है',
+  edit: 'गिनें और बदलें',
+  compare: 'तुलना करें',
+  text: 'टेक्स्ट',
+  textHint: 'टेक्स्ट टाइप करें या पेस्ट करें',
+  failed: 'यह काम पूरा नहीं हो सका: {error}',
+
+  words: 'शब्द',
+  characters: 'वर्ण',
+  charactersNoSpaces: 'स्पेस के बिना',
+  sentences: 'वाक्य',
+  paragraphs: 'अनुच्छेद',
+  lines: 'पंक्तियाँ',
+  reading: 'पढ़ने का समय',
+
+  case: 'बड़े-छोटे अक्षर',
+  upper: 'सभी अक्षर बड़े',
+  lower: 'सभी अक्षर छोटे',
+  title: 'हर शब्द का पहला अक्षर बड़ा',
+  sentence: 'हर वाक्य का पहला अक्षर बड़ा',
+  sortUp: 'A से Z क्रम में लगाएँ',
+  sortDown: 'Z से A क्रम में लगाएँ',
+  duplicates: 'दोहराई गई पंक्तियाँ हटाएँ',
+  empty: 'खाली पंक्तियाँ हटाएँ',
+  trim: 'किनारों के स्पेस हटाएँ',
+  undo: 'पूर्ववत करें',
+  noChange: 'बदलने के लिए कुछ नहीं है',
+
+  before: 'पहले',
+  after: 'बाद में',
+  compareHint: 'अंतर देखने के लिए दोनों बॉक्स में टेक्स्ट डालें।',
+  same: 'दोनों टेक्स्ट एक जैसे हैं।',
+  differences: 'अंतर',
+  linesChanged: 'बदली गई पंक्तियाँ: {count}',
+  linesRemoved: 'हटाई गई पंक्तियाँ: {count}',
+  linesAdded: 'जोड़ी गई पंक्तियाँ: {count}',
+  removed: 'हटाया गया',
+  added: 'जोड़ा गया',
+  showUnchanged: 'बिना बदलाव वाली पंक्तियाँ दिखाएँ ({count})',
+  showMore: 'और दिखाएँ',
+} satisfies Record<keyof typeof en, string>

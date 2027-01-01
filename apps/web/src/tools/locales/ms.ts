@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  title: 'Alat',
+  failed: 'Alat tidak dapat dibuka: {error}',
+  copy: 'Salin',
+  copied: 'Disalin',
+  notCopied: 'Pelayar tidak membenarkan penyalinan.',
+  files: 'Fail',
+  everyday: 'Kegunaan harian',
+  'short_merge-pdf': 'Gabung PDF',
+  'short_compress-pictures': 'Mampatkan imej',
+  'short_remove-background': 'Buang latar belakang',
+  'short_picture-text': 'Teks daripada imej',
+  'short_recording-text': 'Teks daripada rakaman',
+  tool_calculator: 'Kalkulator',
+  tool_qr: 'Kod QR',
+  tool_zones: 'Zon waktu',
+  tool_timer: 'Pemasa',
+  tool_dates: 'Tarikh',
+  tool_units: 'Unit',
+  tool_text: 'Teks',
+  about_calculator: 'Aritmetik, peratus dan pinjaman',
+  about_qr: 'Cipta atau baca kod QR',
+  about_zones: 'Waktu yang sama di beberapa bandar',
+  about_timer: 'Kira detik dan jam randik',
+  about_dates: 'Kalendar, cuti umum dan sela hari',
+  about_units: 'Panjang, berat, suhu dan banyak lagi',
+  about_text: 'Kira, isih, kemas dan banding',
+} satisfies Record<keyof typeof en, string>

@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  title: 'Công cụ',
+  failed: 'Không mở được công cụ: {error}',
+  copy: 'Sao chép',
+  copied: 'Đã sao chép',
+  notCopied: 'Trình duyệt không cho phép sao chép.',
+  files: 'Tệp',
+  everyday: 'Dùng hằng ngày',
+  'short_merge-pdf': 'Gộp PDF',
+  'short_compress-pictures': 'Nén hình ảnh',
+  'short_remove-background': 'Xóa nền',
+  'short_picture-text': 'Lấy văn bản từ hình ảnh',
+  'short_recording-text': 'Lấy văn bản từ bản ghi âm',
+  tool_calculator: 'Máy tính',
+  tool_qr: 'Mã QR',
+  tool_zones: 'Múi giờ',
+  tool_timer: 'Hẹn giờ',
+  tool_dates: 'Ngày tháng',
+  tool_units: 'Đơn vị',
+  tool_text: 'Văn bản',
+  about_calculator: 'Phép tính, phần trăm và khoản vay',
+  about_qr: 'Tạo hoặc đọc mã QR',
+  about_zones: 'Cùng một thời điểm ở nhiều thành phố',
+  about_timer: 'Đếm ngược và bấm giờ',
+  about_dates: 'Lịch, ngày nghỉ lễ và khoảng cách giữa hai ngày',
+  about_units: 'Độ dài, cân nặng, nhiệt độ và nhiều đơn vị khác',
+  about_text: 'Đếm, sắp xếp, dọn và so sánh văn bản',
+} satisfies Record<keyof typeof en, string>
