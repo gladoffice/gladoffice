@@ -20,7 +20,7 @@ export default {
   // About
   aboutTitle: 'Informazioni su {brand}',
   aboutDescription:
-    'Suite open source per web e desktop che tutela la privacy: documenti, fogli, presentazioni, PDF, design, video, immagini, musica e altro. Senza account né tracciamento',
+    'Che cos’è questa app e cosa fa, quale versione è online, dove si trovano il codice sorgente e le licenze e come contattarci.',
   aboutIntro: '{brand} è una suite per ufficio gratuita e open source per il browser e il desktop.',
   aboutApps:
     'Include strumenti per documenti, fogli di calcolo, presentazioni, PDF, design, prototipi di siti web e app, video, immagini, disegni vettoriali, musica, audio, codice e testo.',

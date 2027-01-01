@@ -19,7 +19,7 @@ export default {
   // About
   aboutTitle: 'Perihal {brand}',
   aboutDescription:
-    'Aplikasi pejabat web/desktop sumber terbuka berteraskan privasi: dokumen, hamparan, persembahan, PDF, reka bentuk, video, imej, muzik & skor… tanpa akaun, tanpa penjejakan',
+    'Apakah aplikasi ini dan apa fungsinya, versi yang ada dalam talian, tempat kod sumber dan lesennya, serta cara menghubungi kami.',
   aboutIntro: '{brand} ialah suite pejabat percuma dan sumber terbuka untuk pelayar dan desktop.',
   aboutApps:
     'Suite ini menyediakan alat untuk dokumen, hamparan, persembahan, PDF, reka bentuk, model contoh laman web dan apl, video, imej, lukisan vektor, muzik, audio, serta kod dan teks.',

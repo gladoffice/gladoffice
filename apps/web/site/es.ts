@@ -20,7 +20,7 @@ export default {
   // About
   aboutTitle: 'Acerca de {brand}',
   aboutDescription:
-    'Ofimática libre que cuida tu privacidad en web y escritorio: documentos, hojas de cálculo, presentaciones, PDF, diseño, vídeo, imágenes, música… Sin cuenta ni rastreo',
+    'Qué es esta aplicación y qué hace, qué versión está en línea, dónde están su código fuente y sus licencias, y cómo contactarnos.',
   aboutIntro:
     '{brand} es una suite ofimática gratuita y de código abierto para el navegador y el escritorio.',
   aboutApps:

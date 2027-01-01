@@ -19,7 +19,7 @@ export default {
   // About
   aboutTitle: 'O aplikaci {brand}',
   aboutDescription:
-    'Kancelář s otevřeným kódem pro web i PC dbá na soukromí: dokumenty, tabulky, prezentace, PDF, design, video, obrázky, hudba a další, bez registrace a sledování',
+    'Co je tato aplikace a co umí, která verze je online, kde najdete zdrojový kód a licence a jak nás kontaktovat.',
   aboutIntro:
     '{brand} je bezplatný kancelářský balík s otevřeným zdrojovým kódem pro prohlížeč i počítač.',
   aboutApps:

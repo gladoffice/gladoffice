@@ -19,7 +19,7 @@ export default {
   // About
   aboutTitle: 'O {brand}',
   aboutDescription:
-    'Prywatność i otwarty kod: biuro w przeglądarce i na PC, m.in. dokumenty, arkusze, prezentacje, PDF, projekty, wideo, obrazy i muzyka bez rejestracji i śledzenia',
+    'Czym jest ta aplikacja i co robi, która wersja jest w sieci, gdzie są jej kod źródłowy i licencje oraz jak się z nami skontaktować.',
   aboutIntro:
     '{brand} to bezpłatny pakiet biurowy o otwartym kodzie, dostępny w przeglądarce i na komputerze.',
   aboutApps:

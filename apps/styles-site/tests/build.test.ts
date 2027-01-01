@@ -144,11 +144,7 @@ describe.skipIf(!full)('the built style site', () => {
   it('every page passes the head audit', () => {
     const { pages, errors } = auditFolders({ styles: ROOT })
     expect(pages.length).toBeGreaterThan(data!.styles.length * SITE_LANGS.length)
-    // two styles with one German name, until the names are told apart (TODO.md, Search engines)
-    const sameName = '/de/styles/magic-realism'
-    expect(
-      errors.filter(([check, path]) => !(check === 'title unique' && path === sameName)),
-    ).toEqual([])
+    expect(errors).toEqual([])
     for (const lang of SITE_LANGS)
       expect(read(pageFile(lang)).match(/<link rel="alternate" hreflang=/g), lang).toHaveLength(
         SITE_LANGS.length + 1,
