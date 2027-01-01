@@ -19,6 +19,8 @@ export type Pick = (below: number) => number
 
 export interface Session {
   kind: Kind
+  /** its name here, where one editor has several kinds of document */
+  title?: string
   name: string
   bytes: () => Uint8Array | Promise<Uint8Array>
   /** ready for the next edit, with the focus in the document */
@@ -37,6 +39,32 @@ export interface At {
   page: Page
   root: EditorRoot
   pick: Pick
+}
+
+type Point = readonly [x: number, y: number]
+
+/** A press at `from`, moved to `to` as a hand does, and let go. */
+export async function drag(page: Page, from: Point, to: Point) {
+  await page.mouse.move(...from)
+  await page.mouse.down()
+  await page.mouse.move(...to, { steps: 5 })
+  await page.mouse.up()
+}
+
+/** What `read` gives once two readings are the same. */
+export async function still(read: () => Promise<string>): Promise<string> {
+  let last: string | undefined
+  await expect
+    .poll(
+      async () => {
+        const before = last
+        last = await read()
+        return last === before
+      },
+      { intervals: [100] },
+    )
+    .toBe(true)
+  return last!
 }
 
 const undoButton = (root: EditorRoot) => root.getByRole('button', { name: /^Undo/ }).first()
@@ -79,6 +107,7 @@ export async function runSession(
   session: Session,
   { seed, edits, minutes, keep }: Options,
 ): Promise<Report> {
+  const { kind, name, title = kind } = session
   const random = rng(seed)
   const pick: Pick = (below) => Math.floor(random() * below)
   const report: Report = { edits: {}, saves: 0, faults: [], memory: [] }
@@ -89,14 +118,13 @@ export async function runSession(
   const fault = (what: string) => {
     const text = `after ${done} edits: ${what} (last edits: ${recent.slice(-8).join(', ')})`
     report.faults.push(text)
-    console.log(`FAULT ${session.kind} seed ${seed} ${text}`)
+    console.log(`FAULT ${title} seed ${seed} ${text}`)
   }
   // an editor that no longer answers fails the edit, not the whole job's time
   page.setDefaultTimeout(60_000)
   page.on('pageerror', (error) => fault(`uncaught ${error.stack ?? error.message}`))
   page.on('crash', () => fault('the page crashed'))
 
-  const { kind, name } = session
   const alike = session.alike ?? ((a, b) => a === b)
   const open = async (as: string, bytes: Uint8Array) => {
     await dropFile(page, as, bytes, '')
@@ -149,7 +177,7 @@ export async function runSession(
     report.edits[what] = (report.edits[what] ?? 0) + 1
     done++
     if (done % 100 === 0)
-      console.log(`${session.kind}: ${done} edits, ${Math.round((Date.now() - began) / 1000)} s`)
+      console.log(`${title}: ${done} edits, ${Math.round((Date.now() - began) / 1000)} s`)
   }
 
   const root = await open(name, await session.bytes())
