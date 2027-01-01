@@ -1,0 +1,24 @@
+diff --git a/dist/fontkit.es.js b/dist/fontkit.es.js
+index 2711b07413d1eb095487d4fddc7273f4afc1d82b..fa6db8ddeff7473c7625ad301fff4e449887a1dd 100644
+--- a/dist/fontkit.es.js
++++ b/dist/fontkit.es.js
+@@ -21719,6 +21719,7 @@ var GSUBLookup = new restructure.VersionedStruct('lookupType', {
+     // Reverse Chaining Contextual Single Substitution
+     substFormat: restructure.uint16,
+     coverage: new restructure.Pointer(restructure.uint16, Coverage),
++    backtrackGlyphCount: restructure.uint16,
+     backtrackCoverage: new restructure.Array(new restructure.Pointer(restructure.uint16, Coverage), 'backtrackGlyphCount'),
+     lookaheadGlyphCount: restructure.uint16,
+     lookaheadCoverage: new restructure.Array(new restructure.Pointer(restructure.uint16, Coverage), 'lookaheadGlyphCount'),
+diff --git a/dist/fontkit.umd.js b/dist/fontkit.umd.js
+index c18af0e3cfce5893cc0012cc3a4e2b69c78d4c95..6afee924c1989256710c2d5756a5ee2521b041ee 100644
+--- a/dist/fontkit.umd.js
++++ b/dist/fontkit.umd.js
+@@ -21722,6 +21722,7 @@
+ 	    // Reverse Chaining Contextual Single Substitution
+ 	    substFormat: restructure.uint16,
+ 	    coverage: new restructure.Pointer(restructure.uint16, Coverage),
++	    backtrackGlyphCount: restructure.uint16,
+ 	    backtrackCoverage: new restructure.Array(new restructure.Pointer(restructure.uint16, Coverage), 'backtrackGlyphCount'),
+ 	    lookaheadGlyphCount: restructure.uint16,
+ 	    lookaheadCoverage: new restructure.Array(new restructure.Pointer(restructure.uint16, Coverage), 'lookaheadGlyphCount'),

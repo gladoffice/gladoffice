@@ -1,0 +1,33 @@
+{
+  "_license": "SPDX-License-Identifier: Apache-2.0",
+  "license": "OFL-1.1",
+  "licenseFile": "OFL.txt",
+  "licenseUrl": "https://raw.githubusercontent.com/joshpuckett/allo/v1.2.5/OFL.txt",
+  "licenseSha256": "abd0d6f604be7d1471efaa0bf89bca030d4a666437bfb507b85974d127902690",
+  "source": "https://github.com/joshpuckett/allo",
+  "version": "v1.2.5",
+  "downloadBase": "https://github.com/joshpuckett/allo/releases/download/v1.2.5/",
+  "archive": {
+    "file": "Allo-1.2.5.zip",
+    "sha256": "301c3bb758b13d5c4f1031a8f41642d2cd3132ec10540f6df68cc80afa5eb5a5"
+  },
+  "ranges": "font1-tiktoksans",
+  "families": [
+    {
+      "name": "Allo",
+      "slug": "allo",
+      "category": "sans",
+      "popularity": 2016,
+      "subsets": ["cyrillic", "latin", "latin-ext", "vietnamese"],
+      "axes": { "ROND": [0, 100] },
+      "fonts": [
+        {
+          "weight": [100, 900],
+          "file": "Allo-1.2.5/fonts/variable/AlloVariable.ttf",
+          "sha256": "57288cb3d84ea5646abbe4b0402baa81bfab62f83b41dfd9819e0b8b4746bb0e"
+        }
+      ]
+    }
+  ],
+  "modification": "Unicode-range slicing to WOFF2 with FontTools 4.63.0 pyftsubset; the opsz axis pinned to its default (14, text size), the wght and ROND axes, all layout features and the upstream internal name (Allo Variable) retained. No Reserved Font Name is declared in OFL.txt."
+}

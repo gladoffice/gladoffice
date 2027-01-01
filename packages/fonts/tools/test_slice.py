@@ -18,7 +18,7 @@ class SliceTests(unittest.TestCase):
         self.assertEqual(hosted_slug('font1-wenkaitc'), 'font1-wenkaitc')
         self.assertEqual(hosted_slug('xiaolaisc', {'slug': 'xiaolaisc'}), 'xiaolaisc')
 
-    def test_simplified_chinese_slices_preserve_pinned_cmaps(self):
+    def test_slices_preserve_pinned_cmaps(self):
         # SHA-256 of sorted, big-endian uint32 code points from the pinned
         # original TTF cmaps. Both weights of each multi-weight family agree.
         expected = {
@@ -27,6 +27,9 @@ class SliceTests(unittest.TestCase):
             'zhuquefangsong': (12882, '274ede2aebcf1fab31c24241846389413b4a850d29c170fe8e372b1acef04211'),
             'resourcehanroundedcn': (30887, '976e37f897170e3d9f117732cb5652c9bf50fb4656e7f071cf9a0c68bf5c120e'),
             'font1-fusionpixel12px': (38213, '6c363863bd131902bceb28bfab9dc2fa06db75560f807618473e3ce223460b1d'),
+            'font1-allo': (831, 'da1ab34725f9b88c7c880abb73a60a8fff445b1aad3d8657dd0f50aa96468cb7'),
+            'font1-geistserif': (465, 'b8ba2f79b56e5a5fd09521e28749dbc9f83b4650c6b37abbc4bc5bcae500faae'),
+            'font1-maplemono': (1964, '03c3ce12f90c7fb99dea742714d2306dac1a75ae93776902152f6e9649912b45'),
         }
         for slug, (count, digest) in expected.items():
             with self.subTest(family=slug):
@@ -125,6 +128,45 @@ class SliceTests(unittest.TestCase):
                 with TTFont(root / asset['file']) as original:
                     self.assertEqual(covered, set(original.getBestCmap()))
             self.assertEqual((font_dir / 'OFL.txt').read_bytes(), (root / 'OFL.txt').read_bytes())
+
+    def test_a_variable_family_keeps_its_weight_range_and_hosted_axes_only(self):
+        # docs/spec/fonts.md, Ten families for the picker
+        archivo = HOSTED / 'archivo'
+        faces = json.loads((archivo / 'faces.json').read_text())['faces']
+        for axes, left in (({}, ['wght']), ({'wdth': [62, 125]}, ['wdth', 'wght'])):
+            with self.subTest(axes=axes), tempfile.TemporaryDirectory() as directory:
+                root, profile, family = self.family_fixture(directory)
+                family['axes'] = axes
+                family['fonts'] = []
+                for italic in (False, True):
+                    face = next(f for f in reversed(faces) if bool(f.get('italic')) == italic)
+                    (root / face['file']).write_bytes((archivo / face['file']).read_bytes())
+                    family['fonts'].append({'weight': [100, 900], 'file': face['file'],
+                                            'sha256': face['sha256'],
+                                            **({'italic': True} if italic else {})})
+                info = build_family(profile, family, ['U+20-7F'], root / 'hosted', 1)
+                self.assertEqual(info['weights'], list(range(100, 901, 100)))
+                self.assertEqual(info.get('axes'), axes or None)
+                self.assertTrue(info['italic'])
+                hosted = root / 'hosted/testsans'
+                built = json.loads((hosted / 'faces.json').read_text())['faces']
+                self.assertEqual({bool(f.get('italic')) for f in built}, {False, True})
+                for face in built:
+                    self.assertEqual(face['weight'], [100, 900])
+                    with TTFont(hosted / face['file']) as font:
+                        self.assertEqual(sorted(a.axisTag for a in font['fvar'].axes), left)
+
+    def test_a_family_without_han_keeps_its_other_characters_in_one_slice(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root, profile, family = self.family_fixture(directory)
+            family['fonts'] = family['fonts'][:1]
+            profile['ranges'] = 'inter'
+            build_family(profile, family, ['U+20-7F'], root / 'hosted', 1)
+            data = json.loads((root / 'hosted/testsans/faces.json').read_text())
+            self.assertEqual(len(data['ranges']), 2)
+            with TTFont(root / family['fonts'][0]['file']) as original:
+                covered = set().union(*(codepoints(value) for value in data['ranges']))
+                self.assertLessEqual(set(original.getBestCmap()), covered)
 
     def test_unshare_removes_only_a_link_shared_with_another_path(self):
         with tempfile.TemporaryDirectory() as directory:

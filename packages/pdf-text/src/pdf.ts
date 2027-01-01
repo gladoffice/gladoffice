@@ -17,6 +17,7 @@ import {
 import type { Subsetter } from './subset'
 import { isQuote, type FaceLoader, type PageLink, type Word } from './words'
 import { pdfDestination, type PdfPlace, type PdfTarget } from './outline'
+import { loadFontkit } from './faces'
 import { embedShapedFont, type EncodedShape } from './shaped-font'
 
 /** An embedded face: the PDF font and where its baseline sits in a line box. */
@@ -40,6 +41,16 @@ export const NO_LIGATURES = { liga: false, clig: false, dlig: false, hlig: false
  */
 const STACKED = /[\u0900-\u109f\u1780-\u17ff]/
 
+/**
+ * Whether a weight or an axis draws characters with other glyphs (a heavy dollar sign, a dot
+ * as a heart): pdf-lib knows only the glyphs of the character map, so those would be as wide
+ * as the square and read back as control characters.
+ */
+const swapsGlyphs = async (bytes: Uint8Array) =>
+  (await loadFontkit())
+    .create(bytes)
+    .availableFeatures.some((tag) => tag === 'rvrn' || tag === 'rclt')
+
 /** Embeds every face `words` use, each subset to the characters drawn in it. */
 export async function embedFaces(
   pdf: PDFDocument,
@@ -59,9 +70,11 @@ export async function embedFaces(
     faces.set(url, {
       font,
       baseline: face.baseline,
-      shapes: uses.some((word) => word.direction === 'rtl' || STACKED.test(word.text))
-        ? await embedShapedFont(pdf, font, bytes, uses)
-        : undefined,
+      shapes:
+        uses.some((word) => word.direction === 'rtl' || STACKED.test(word.text)) ||
+        (await swapsGlyphs(bytes))
+          ? await embedShapedFont(pdf, font, bytes, uses)
+          : undefined,
     })
   }
   return faces
