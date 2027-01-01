@@ -1,14 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
-// The camera before a talk is recorded (docs/spec/editors/design-slide-tools.md, Record a talk,
-// Camera picture): off until its box is checked, which alone asks for it.
+// The camera of a recorded talk (docs/spec/editors/design-slide-tools.md, Record a talk, Camera
+// picture) and of the QR code tool (docs/spec/tools.md): off until the person turns it on, which
+// alone asks for it.
 import {
   canOpenMicrophone,
   deniedMicrophone as denied,
   releaseMicrophone as release,
 } from '@gladoffice/platform/microphone'
-import { CAMERA_VIDEO } from './camera'
 
 export class CameraChoice {
+  readonly #video: MediaTrackConstraints
+  /** `video`: the picture wanted, as `getUserMedia` takes it */
+  constructor(video: MediaTrackConstraints) {
+    this.#video = video
+  }
+
   /** the camera's picture while it is on */
   stream = $state.raw<MediaStream | null>(null)
   /** the cameras there are, known once one is on, and the one that is */
@@ -31,7 +37,7 @@ export class CameraChoice {
       if (!canOpenMicrophone()) throw new Error('no camera')
       const id = device ? { deviceId: { exact: device } } : {}
       const { mediaDevices } = navigator
-      const stream = await mediaDevices.getUserMedia({ video: { ...CAMERA_VIDEO, ...id } })
+      const stream = await mediaDevices.getUserMedia({ video: { ...this.#video, ...id } })
       if (turn !== this.#turn) return release(stream)
       this.stream = stream
       const [track] = stream.getVideoTracks()

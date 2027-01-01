@@ -84,6 +84,7 @@ linked from another spec, so look for the name in this folder. For people who ta
 | [responsive-web.md](responsive-web.md)         | Responsive website export: sections to flow, nav, motion (prototype)                                              |
 | [stylepick.md](stylepick.md)                   | Visual styles: catalogue, picker, restyling documents and templates                                               |
 | [i18n.md](i18n.md)                             | Languages, live switching, glossary, translation process                                                          |
+| [holidays.md](holidays.md)                     | Public holidays of every country or region: the data of the Dates tool, where it is from, the yearly renewal      |
 | [equations.md](equations.md)                   | Equations: the LaTeX subset, LaTeX ↔ OMML ↔ MathML, Word’s look, errors, typing $…$ in Docs                       |
 | [fonts.md](fonts.md)                           | Device and GladOffice fonts, one catalogue and picker, embedding                                                  |
 | [font-embedding.md](font-embedding.md)         | Fonts embedded on save: docx, pptx, .gladdoc, .glad, SVG list                                                     |
