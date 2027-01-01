@@ -16,15 +16,19 @@ export class SoundOutputError extends Error {
 
 /**
  * Resumes a context, or fails when its clock has not started after `OUTPUT_WAIT`: Firefox
- * without an output device leaves `resume()` pending for good.
+ * without an output device leaves `resume()` pending for good. `resumed`: a resume already
+ * asked for, in the press.
  */
-export async function openSound(context: AudioContext): Promise<void> {
+export async function openSound(
+  context: AudioContext,
+  resumed: Promise<void> = context.resume(),
+): Promise<void> {
   let timer: ReturnType<typeof setTimeout> | undefined
   const late = new Promise<never>((_, reject) => {
     timer = setTimeout(() => reject(new SoundOutputError()), OUTPUT_WAIT)
   })
   try {
-    await Promise.race([context.resume(), late])
+    await Promise.race([resumed, late])
   } finally {
     clearTimeout(timer)
   }

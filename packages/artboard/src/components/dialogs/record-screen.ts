@@ -6,9 +6,10 @@ import { electron } from '@gladoffice/platform/desktop-window'
 import { releaseMicrophone as release } from '@gladoffice/platform/microphone'
 import { nextOrder, effectsOf, setEffects } from '../../animation/effects'
 import { t } from '../../i18n'
+import { mediaExtension } from '../../media/media'
 import { keyFramesEvery, recordScreen } from '../../media/screenRecording'
 import { editor, findElement } from '../../store/editorStore.svelte'
-import { CAMERA_BITS } from '../../talk/camera'
+import { CAMERA_BITS, CAMERA_KEYS } from '../../talk/camera'
 import { Takes } from '../../talk/takes'
 import type { TalkClip } from '../../types-show'
 import { zoomStops, type ActionMark } from '../../video/action-zooms'
@@ -27,8 +28,6 @@ import { VOICE_TYPES } from '../video/audio/record'
 const SCREEN_BITS = 4_000_000
 /** all of it still fits in one HTML file's string, 2^29 characters: 11 minutes at full rate */
 const MOST_BYTES = 380 * 1024 * 1024
-/** ms: a scene's camera file begins at a key frame, at most this long before the scene does */
-const CAMERA_KEYS = 1000
 
 interface ScreenDevices {
   screen: MediaStream
@@ -121,11 +120,12 @@ export async function recordScene(
       takes?.clips(length).catch(() => (toast(message), [])) ?? []
     const sound = await clips(voices, t('The microphone could not be used.'))
     const picture = await clips(pictures, t('The camera could not be used.'))
-    const parts = await scenesOf(file, length, picture, sound)
-    // measured now: the video may have grown while the recording was read
-    const fits = length <= screenRoom(editor.doc, page)
-    if (parts && !fits) toast(t('A video is at most 30 minutes long.'))
-    if (!parts || !fits) return await offerAll(saveExport, file, sound, picture)
+    const fits = () => length <= screenRoom(editor.doc, page)
+    const parts = fits() && (await scenesOf(file, length, picture, sound))
+    // measured again: the video may have grown while the recording was read
+    const room = fits()
+    if (!room) toast(t('A video is at most 30 minutes long.'))
+    if (!parts || !room) return await offerAll(saveExport, file, sound, picture)
     editor.mapApart((doc) => void (landed = addScreenScenes(doc, page, parts)))
     if (editor.page.id === page) {
       editor.setPageIndex(editor.doc.pages.findIndex(({ id }) => id === landed[0]!.page))
@@ -183,7 +183,7 @@ async function offerAll(
   ] as const)
     for (const { src } of clips) {
       const blob = await blobOf(src)
-      await offerRecording(save, blob, `${name}.${blob.type.endsWith('mp4') ? 'mp4' : 'webm'}`)
+      await offerRecording(save, blob, `${name}.${mediaExtension(blob.type) ?? 'webm'}`)
     }
 }
 

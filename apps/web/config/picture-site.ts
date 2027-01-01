@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { pictureSite } from '../../../packages/templates/scripts/picture-sites.mjs'
+import {
+  OFFLINE_THUMB_SITE,
+  pictureSite,
+} from '../../../packages/templates/scripts/picture-sites.mjs'
 import { PUBLIC_SITE_HEADERS } from './static-headers'
 
 /**
@@ -24,7 +27,8 @@ function filesIn(folder: string): string[] {
 /**
  * Writes every picture of `pictures` to the site its name gives (`pictureSite`):
  * `outDirs[n]` for site n, each with the public headers, and each thumbnail of
- * `pictures/thumb/` to `thumb/` on its picture's site. Fails on a picture whose site is
+ * `pictures/thumb/` to `thumb/` on its picture's site, and those of `pictures/offline-thumb/`
+ * to `thumb/` on a site of their own, when it is listed. Fails on a picture whose site is
  * not listed. Returns the number of files of each site.
  */
 export function writePictureSites(pictures: string, outDirs: string[]): number[] {
@@ -47,12 +51,15 @@ export function writePictureSites(pictures: string, outDirs: string[]): number[]
     copyFileSync(resolve(pictures, name), resolve(outDirs[site]!, name))
     counts[site]!++
   }
-  for (const name of thumbs) {
-    const site = pictureSite(name)
+  const writeThumb = (from: string, name: string, site: number) => {
     mkdirSync(resolve(outDirs[site]!, 'thumb'), { recursive: true })
-    copyFileSync(resolve(pictures, 'thumb', name), resolve(outDirs[site]!, 'thumb', name))
+    copyFileSync(resolve(from, name), resolve(outDirs[site]!, 'thumb', name))
     counts[site]!++
   }
+  for (const name of thumbs) writeThumb(resolve(pictures, 'thumb'), name, pictureSite(name))
+  const offline = resolve(pictures, 'offline-thumb')
+  if (outDirs[OFFLINE_THUMB_SITE] && existsSync(offline))
+    for (const name of filesIn(offline)) writeThumb(offline, name, OFFLINE_THUMB_SITE)
   return counts
 }
 

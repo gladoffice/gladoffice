@@ -161,7 +161,9 @@ deviations). `readOutsideScore` reads both: the bars are written in the current 
 versions, and say no language: a sung piece's `classical/<id>.json` names it in `lyrics`,
 the languages of its verses (`["de"]`: every verse is German; `["haw", "en"]`: verse 1 is
 Hawaiian, the default, and verse 2 English, each a version of its own). So the full
-`classical.ts` run reads every source and writes the files it wrote before.
+`classical.ts` run reads every source and writes the files it wrote before. Where a source in
+the current layout names no language (`und`), a re-import keeps the one the library's piece
+names; the version's id stays `und` (`lyricLanguages`, 2027-01-01).
 
 The first three Opus 5.5 pieces (owner decision, 2026-11-25) are **new** pieces beside the
 library's, ids `<style>-o1` as Fable's are `<style>-f1`: `corporate-o1` "Front Step
@@ -1574,7 +1576,7 @@ other-classical and the groups human and ai`.
   starts a new Worker. When no sound output opens within 5 s (music/editor.md, Transport), the
   preview stops and the view says to connect speakers or headphones (`a preview without a sound
 output stops after 5 s and says so`, `a preview without a sound output says what to connect`);
-  Home's music cards only go back to ▶.
+  Home's Music strip says it too (shell.md, Home › Music).
 - **Whole renders** (background music, editors.md):
   `PreviewPlayer.render(doc, onProgress?, seconds?, onChunk?)` renders a piece whole (or
   its first `seconds`) in the same Worker, in time order (`MusicRenderer.progressive` from the start, equal to the full render sample
@@ -2095,6 +2097,7 @@ Classical pieces (`packages/music-library/tests/classical.test.ts`):
 - `the Canon parses, names its sources and licences, and has no unexplained deviation`
 - `a classical piece with an unexplained deviation or a non-free source is refused`
 - `classical pieces are in the catalogue with their composer as author`
+- `a classical piece added again keeps the language the library gave its words`
 - `a classical piece added again keeps the tags and uses its labels gave it`
 - `a classical description is the listener's, with the source note kept beside it`
 - `import measures length through the tempo map and names the main tempo`

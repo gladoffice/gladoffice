@@ -150,6 +150,8 @@ code {
   background: var(--field);
   padding: 0 4px;
   border-radius: 4px;
+  /* Chinese and Japanese put no space between two names, so a list of them is one long word */
+  overflow-wrap: anywhere;
 }
 .wrap {
   max-width: var(--max);
@@ -367,6 +369,13 @@ main .ways-in h2 {
 
 /* the conversion maps (/conversions, a format's, an app's): a dashed box per kind; a chosen
    format's arrows */
+/* its room is kept until its script shows it, so that nothing below moves */
+@media (scripting: enabled) {
+  .cmap-sec[hidden] {
+    display: block;
+    visibility: hidden;
+  }
+}
 .cmap-hint {
   color: var(--muted);
   margin: -8px 0 24px;

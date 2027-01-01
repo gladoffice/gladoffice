@@ -118,8 +118,8 @@ Runtime`, `finishes on WebAssembly when a native run fails`, `runs on WebAssembl
 provider opens the model`, and `gives its result with this system's own GPU provider` (skipped
   where none is listed; the log names the provider, or its error and WebAssembly)
 - `Tesseract reads with a cache folder whose name is not ASCII, one language and two`
-- `an installed LibreOffice is started on Linux only` (a program that answers as LibreOffice
-  does, on `PATH`; Linux is the control). The conversion itself needs the converter package,
+- `an installed LibreOffice is started on Linux and Windows, never on macOS` (a program that
+  answers as LibreOffice does, on `PATH`; the first two are the control). The conversion itself needs the converter package,
   which the check builds do not carry
 
 A model on a real GPU through DirectML is proven only where the log names that
@@ -717,25 +717,33 @@ not from cores. The other gain is room: past WASM's 4 GB a workbook opens only n
 
 ### LibreOffice
 
-The desktop app on Linux converts the legacy and open office formats (doc, rtf, odt, ppt, odp,
+The desktop app on Linux and Windows converts the legacy and open office formats (doc, rtf, odt, ppt, odp,
 xls, ods and back; Pages, Numbers, Keynote, Visio and Publisher open-only) through the
 **LibreOffice installed on the user's system** instead of the WebAssembly converter
 (owner decision, 2026-12-05). LibreOffice is found, never bundled or downloaded (bundling
-is a later decision); the web build, the mobile app and the desktop app on Windows and macOS
+is a later decision); the web build, the mobile app and the desktop app on macOS
 use the WebAssembly converter ([architecture.md](architecture.md), The converter).
 
-- **Only where it is proven** (`used_on`; decision, 2026-12-23): on Windows and macOS the app
+- **Only where it is proven** (`used_on`, `proven`; decision, 2026-12-23): on macOS the app
   never looks for LibreOffice or starts it, `caps()` answers `null`, and the page goes
-  straight to the WebAssembly converter. What is known of each system:
+  straight to the WebAssembly converter; on Windows it does so too when the version is older
+  than 26.2.5.2, the oldest one tried there. What is known of each system:
   - Linux: conversions and the two rules below (No other machine is contacted) were measured
     with LibreOffice 26.2.5.2;
-  - Windows: with the profile below LibreOffice 26.8.3.1 converted none of 18 plain documents,
-    where the same settings without its list of content providers converted. The cause is not
-    known, and whether the rules hold there is not proven;
+  - Windows: measured on 2027-01-01 with 26.2.5.2, 26.2.7.3 and 26.8.4.1 (runs 53062312129 and
+    53068300726). Plain documents of every kind convert, also from a folder with a short 8.3
+    name, accents or spaces. About 70 kinds of link, each in a document of its own, and the
+    binary documents LibreOffice makes of them, named a share (`file://///server/…`), another
+    computer and a web server: about 315 documents a version, of which the product refused
+    about 95. The share's audit, the DNS
+    client's log, a packet trace and the web server's log held none of the product's, and the
+    attempts that were certain before and after them. With LibreOffice's own defaults 86
+    (26.2.5.2), 16 and 12 documents asked; with the desktop's profile but without the look into
+    the content 46, 11 and 8 did, each one a document the product refuses. Six ways to write a
+    share's address were tried with the profile; only the one with five slashes was asked for;
   - macOS: nothing was run.
 
-  Below, what is said of Windows and macOS describes code that is kept for when they are
-  proven.
+  Below, what is said of macOS describes code that is kept for when it is proven.
 
 - **Finding it** (`apps/desktop/native/core/src/native/libreoffice.rs`, `find`): the first
   `soffice` (or `libreoffice`; `soffice.com`, `soffice.exe` on Windows) on `PATH`, then the
@@ -781,7 +789,8 @@ use the WebAssembly converter ([architecture.md](architecture.md), The converter
 - **No other machine is contacted, whatever the scheme.** Those pictures (and a `.pptx`'s or
   `.xlsx`'s linked one) were also asked for over `smb:`, `ftp:` and `dav:` through the
   desktop's network mounts (GIO), and on Windows a share (`file://server/`, `\\server\`)
-  could be sent the user's sign-in hash. Two rules stop it, proven on Linux only (2026-12-23):
+  could be sent the user's sign-in hash. Two rules stop it, proven on Linux (2026-12-23) and
+  Windows (2027-01-01):
   - the desktop's profile replaces LibreOffice's list of content providers (`profile_settings`)
     with two: files whose address starts with the pool's own folder, and
     `vnd.sun.star.expand`, which LibreOffice needs to start. Every other scheme, share and
@@ -804,7 +813,10 @@ use the WebAssembly converter ([architecture.md](architecture.md), The converter
     cannot be read, or one whose local headers and central directory disagree in more than
     the files' times (LibreOffice could read a part the check did not see; 26.2 refuses such a file itself, an older one
     may not) is refused before LibreOffice starts (`may_open_files_itself`), and the
-    WebAssembly converter takes it.
+    WebAssembly converter takes it. On Windows a document with an OLE object is refused too (an
+    ODF object that is not a part of its document, any in an RTF, an Office XML or a binary
+    document): LibreOffice hands a linked one to Windows, which opens its address. A pool folder
+    that is not on a drive, such as a temporary folder on a share, is refused there as well.
 - **Timeout:** 180 s. Past it the whole process group is killed (the `soffice` launcher
   starts `soffice.bin` as its child; on Windows `taskkill /T`), the profile is deleted
   (it may be half written) and the call fails.
@@ -829,6 +841,7 @@ Acceptance criteria: native (`cargo test --lib native::libreoffice`):
 `a_documents_linked_picture_is_never_fetched`,
 `a_documents_linked_picture_elsewhere_on_this_computer_is_never_opened`,
 `a_document_libreoffice_opens_files_for_itself_never_reaches_it`,
+`a_document_with_an_ole_object_never_reaches_windows_ole`,
 `the_folder_libreoffice_may_open_is_never_a_network_share`,
 `the_seeded_profile_stops_an_open_macro_that_runs_without_it`,
 `a_document_libreoffice_cannot_read_never_answers_empty_bytes`,
@@ -1468,7 +1481,14 @@ its encoder (libjxl) is a C++ build with CMake, not a simple dependency.
   block copy, which libaom uses for such pictures, and no setting of it makes up for that
   (Measured, graphics). The price is time: about 1 to 5 s. Over 2 Mpx (1920 × 1080 is under it) the
   native encoder stays: a dense 2400 × 1530 screenshot took one WASM thread over half a minute
-  on a busy computer, and the native encoder under 2 s.
+  on a busy computer, and the native encoder under 2 s. When the WASM encoder is missing or
+  fails, the native one writes the graphic.
+- **Chroma of the WASM encoder:** a graphic by the same rule (`isGraphic`,
+  `src/formats/graphic.ts`), of any size and in the browser too, is written in 4:4:4; a
+  photo stays 4:2:0. At 4:2:0 a red and a green line of one pixel side by side came out as
+  the same brown. Measured on eight graphics and screenshots (2027-01-01): 1 to 14% more
+  bytes at quality 60 and 5 to 27% at 80 (the 27% is 690 bytes), a higher SSIMULACRA2 in all
+  eight at 60 (a chart of thin lines 64.7 → 85.7), and about 15% more time.
 - **Build:** rav1e's x86-64 assembly needs `nasm` at build time (Linux and Windows CI install
   it); the release profile builds rav1e at `opt-level = 3`, the rest of the app stays at
   `"s"`.
@@ -1487,7 +1507,9 @@ WASM and never asks the app`, `an app without a native AVIF encoder encodes with
 without asking or warning` (the page checks the command's size limits itself), `a graphic or
 screenshot encodes with WASM, a photo natively`, `pixels nobody sees count as smooth,
 whatever their colour`, `a graphic over 2 megapixels encodes natively, as WASM would take
-too long`.
+too long`, `a graphic encodes natively when the WASM encoder is missing or fails`.
+- Vitest (`packages/image-editor/tests/formats.test.ts`): `thin lines of two colours stay
+apart in the AVIF of a graphic`.
 
 #### Measured (Image encoding, 2026-12-10)
 
@@ -1570,7 +1592,8 @@ graphics' means leave out up to three pictures whose files were all far from tha
 | The same, blocks to 64, 10 bits                       | +48%         | +72%            | +3%        |
 | The same, blocks to 64, 4:2:0                         | +69%         | +77%            | +8%        |
 
-With the rule (Graphics go to the web encoder), at the app's setting:
+With the rule (Graphics go to the web encoder), at the app's setting, all of the WASM files
+here still in 4:2:0:
 
 | Pictures                                             | 60, before | 60, after | 80, before | 80, after |
 | ---------------------------------------------------- | ---------- | --------- | ---------- | --------- |

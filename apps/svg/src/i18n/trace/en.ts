@@ -62,6 +62,11 @@ export const traceEnglish = {
   'trace.decimals': 'Decimals',
   'trace.nodeWarning': 'Warn above (nodes)',
   'trace.keepOriginal': 'Keep the original visible',
+  'trace.keepText': 'Keep text as text',
+  'trace.readingText': 'Reading the text… {percent}',
+  'trace.noText': 'No text here matches a GladOffice font closely. The letters become shapes.',
+  'trace.textFailed':
+    'The text could not be read. Check your connection, then choose Keep text as text again.',
   'trace.groupName': 'Traced image',
 } as const
 

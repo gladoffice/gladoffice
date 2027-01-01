@@ -1020,6 +1020,8 @@ End to end (`e2e/styles-site/help.spec.ts`, against `dist-help` on a port from
 - `a conversion page shows steps, kept and changes`
 - `the conversion map highlights a format's targets as links and clears with Escape`
 - `without script the conversion map is hidden and the lists remain`
+- `the conversion map has its room before its script runs` (nothing below it moves)
+- `on a phone the intro shows only once the page above it is here` (it would be pushed down)
 - `a format page draws its conversions as an interactive map`
 - `an app page's conversions map links pages and opens the app for the rest`
 - `the conversion list is collapsed but in the HTML`

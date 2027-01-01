@@ -44,6 +44,15 @@ function nearest(l: number, a: number, b: number, centers: Oklab[]): number {
   return best
 }
 
+/** the one of `colors` the tracer would give a pixel of `color` */
+export const nearestColor = (color: Rgb, colors: Rgb[]): Rgb =>
+  colors[
+    nearest(
+      ...srgbToOklab(...color),
+      colors.map((c) => srgbToOklab(...c)),
+    )
+  ]!
+
 function point(lab: Float32Array, i: number): Oklab {
   return [lab[i]!, lab[i + 1]!, lab[i + 2]!]
 }

@@ -683,7 +683,7 @@ export const imageSize =
  * `blur.ts` and `def.ts`, which layer styles and the filter dialog import without a filter.
  */
 export const imageFilters =
-  /\/packages\/image-editor\/src\/filters\/(?:add-noise|auto-enhance|comic|emboss|film-grain|find-edges|flare|gaussian-blur|glitch|halation|halftone|high-pass|light|light-leak|median|motion-blur|pencil-sketch|pixelate|rainbow|reduce-noise|remove-scratches|unsharp-mask|vignette)\.ts$/
+  /\/packages\/image-editor\/src\/filters\/(?:add-noise|auto-enhance|comic|emboss|film-grain|find-edges|flare|gaussian-blur|glitch|halation|halftone|high-pass|light|light-leak|median|motion-blur|pencil-sketch|pixelate|rainbow|reduce-noise|remove-scratches|replace-sky|smooth-skin|unsharp-mask|vignette)\.ts$/
 
 /**
  * The dialogs of the image editor's adjustments as ONE chunk, `image-adjust`, loaded with the first
@@ -732,7 +732,7 @@ export const imageUseChunks: [name: string, modules: RegExp][] = [
   ],
   [
     'image-looks',
-    /\/packages\/image-editor\/src\/(?:(?:filters\/(?:FilterDialog|PlaceHandles)|looks\/LooksDialog|photo\/ReplaceSky)\.svelte(?:\?|$)|(?:filters\/(?:filter|run)|looks\/open|photo\/blur-background-command)\.ts$|photo\/replace-sky-command\.svelte\.ts$)/,
+    /\/packages\/image-editor\/src\/(?:(?:filters\/(?:FilterDialog|PlaceHandles)|looks\/LooksDialog|photo\/ReplaceSky)\.svelte(?:\?|$)|(?:filters\/(?:filter|run)|looks\/open|photo\/(?:blur-background|replace-sky)-command)\.ts$)/,
   ],
 ]
 

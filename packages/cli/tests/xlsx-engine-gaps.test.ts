@@ -79,7 +79,12 @@ it('a circular formula is 0 and what reads it counts from 0', async () => {
 })
 
 it('a formula the engine cannot parse and a name it does not know are cells it cannot compute', async () => {
-  for (const gap of ['=SUM((A1:A2,A3:A3))', '=SUM(A1:A3 A2:A2)', '=SUM(Table9[x])', '=NOSUCHNAME'])
+  for (const gap of [
+    '=SUM((A1:A2,A3:A3))',
+    '=SUM(A1:A3 (A2,A3))',
+    '=SUM(Table9[x])',
+    '=NOSUCHNAME',
+  ])
     for (const hidden of [gap, `=IFERROR(${gap.slice(1)},0)`]) {
       const formulas = [hidden, '=IFERROR(E1,0)', '=IFERROR(F1*2,0)', '=A1']
       const file = await book(tempDir(), [[1, null, null, null, ...formulas], [2], [3]])

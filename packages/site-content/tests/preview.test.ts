@@ -8,6 +8,7 @@ import { openPreview } from '../src/preview'
 const MEDIA: Media[] = [
   { name: 'm', label: 'm', input: 'web/public/assets', output: '/assets', rename: false },
 ]
+const POSTS = 'web/src/content/posts'
 const FILES: Record<string, string> = {
   'web/src/styles/article.css':
     '@import url(https://evil.example/a.css); .article{color:red;background:url(https://evil.example/b.png)} /* </style><script>window.ran=1</script> */',
@@ -29,7 +30,7 @@ const parsed = (html: string) => new DOMParser().parseFromString(html, 'text/htm
 
 it('the preview shows an entry in the article design of the site', async () => {
   const content = site()
-  const page = (await openPreview(content, MEDIA, safe))!
+  const page = (await openPreview(content, POSTS, MEDIA, safe))!
   const values = {
     title: 'Pain & <b>beurre</b>',
     date: '2026-12-31',
@@ -67,14 +68,22 @@ it('the preview shows an article of a Hugo project in its design', async () => {
     'web/src/content/blog.json': 'web/assets/blog.json',
   }
   const files = Object.entries(FILES).map(([path, text]) => [names[path] ?? path, text])
-  const made = await (await openPreview(site(Object.fromEntries(files)), MEDIA, safe))!({})
+  // the project is that of the articles, not the first one of the repository
+  const both = {
+    'old/astro.config.mjs': '',
+    'old/src/styles/article.css': '.old{}',
+    'src/styles/article.css': '.old{}',
+    ...Object.fromEntries(files),
+  }
+  const made = await (await openPreview(site(both), 'web/content/blog', MEDIA, safe))!({})
   expect(made).toContain('color:blue')
   expect(made).toContain('color:red')
+  expect(made).not.toContain('.old')
   expect(made).toContain('lang="fr"')
 })
 
 it('the preview runs no script of the repository', async () => {
-  const page = (await openPreview(site(), MEDIA, safe))!
+  const page = (await openPreview(site(), POSTS, MEDIA, safe))!
   const made = await page({
     title: '<script>1</script>',
     lead: '<img src=x onerror=alert(1)>',
@@ -95,5 +104,6 @@ it('the preview runs no script of the repository', async () => {
 })
 
 it('a site without an article design has no preview', async () => {
-  expect(await openPreview(site({ 'a.md': '' }), MEDIA, safe)).toBeUndefined()
+  const other = site({ 'web/astro.config.mjs': '' })
+  expect(await openPreview(other, POSTS, MEDIA, safe)).toBeUndefined()
 })

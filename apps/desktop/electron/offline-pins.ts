@@ -11,7 +11,7 @@ import { Worker } from 'node:worker_threads'
 /** `dist/desktop-offline.json` (scripts/offline-list.mjs) */
 export interface OfflineList {
   version: 1
-  /** the picture sites' origins: their files but thumbnails are left out of Essentials */
+  /** the picture sites' origins: their large pictures are left out of Essentials */
   pictures: string[]
   /** each pinned URL (origin and path) with its size and SHA-256 */
   files: Record<string, [number, string]>
@@ -39,10 +39,18 @@ interface PinBytes {
 
 const originOf = (key: string) => key.slice(0, key.indexOf('/', 'https://'.length))
 
-/** Essentials is every file but the picture sites' full-size pictures. */
-function essential(pictures: readonly string[], key: string): boolean {
+/** a picture up to this size is its own thumbnail (tools/offline-thumbs.mjs makes none for it) */
+const SMALL = 12 * 1024
+
+/** Essentials is every file but the picture sites' large pictures; a drawing has no smaller copy. */
+function essential(pictures: readonly string[], key: string, size: number): boolean {
   const origin = originOf(key)
-  return !pictures.includes(origin) || key.startsWith('/thumb/', origin.length)
+  return (
+    !pictures.includes(origin) ||
+    key.startsWith('/thumb/', origin.length) ||
+    key.endsWith('.svg') ||
+    size <= SMALL
+  )
 }
 
 // only files named by their content count: anything else in the folder is not ours to serve
@@ -72,7 +80,7 @@ export function pinBytes(list: OfflineList, names: readonly string[] = []): PinB
     const [size, sha] = list.files[key]!
     starts[i + 1] = starts[i]! + key.length
     sizes[i] = size
-    essentials[i] = essential(list.pictures, key) ? 1 : 0
+    essentials[i] = essential(list.pictures, key, size) ? 1 : 0
     if (!firstOf.has(sha)) firstOf.set(sha, i)
     first[i] = firstOf.get(sha)!
     if (first[i] === i && held.has(sha)) kept[i] = 1

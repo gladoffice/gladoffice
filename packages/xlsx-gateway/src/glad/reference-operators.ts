@@ -9,8 +9,8 @@ import { sameSheetName, scanSheetRanges } from './sheet-references'
 export const NAME = String.raw`[\p{L}_\\][\p{L}\p{N}_.]*`
 export const CELL = String.raw`\$?[A-Za-z]{1,3}\$?\d+`
 export const REF = String.raw`${CELL}(?::${CELL})?|\$?[A-Za-z]{1,3}:\$?[A-Za-z]{1,3}|\$?\d+:\$?\d+`
-/// Functions whose result is a reference, so they may stand in a union.
-const REFERENCE_FUNCTIONS = /^(?:INDEX|OFFSET|INDIRECT|IF|IFS|CHOOSE|SWITCH|XLOOKUP)\(/i
+/// Functions whose result is a reference, so they may stand in a union; CROSS.REF is Sheets' own.
+const REFERENCE_FUNCTIONS = /^(?:INDEX|OFFSET|INDIRECT|IF|IFS|CHOOSE|SWITCH|XLOOKUP|CROSS\.REF)\(/i
 const REFERENCE_PART = new RegExp(
   String.raw`^(?:(?:'(?:[^']|'')+'|${NAME})!)?\$?(?:${REF})$|^${NAME}$`,
   'iu',
@@ -121,7 +121,7 @@ const NO_CELLS = '#NULL!'
 export function sharedCells(
   left: string,
   right: string,
-  { home, moves = false }: { home?: string; moves?: boolean } = {},
+  { home, moves = false }: { home?: string | undefined; moves?: boolean } = {},
 ): string | undefined {
   if (left === NO_CELLS) return left
   const [a, b] = [cellsOf(left), cellsOf(right)]
@@ -164,7 +164,7 @@ export function withoutReferenceOperators(
   formula: string,
   cross: (left: string, right: string) => string | undefined,
 ): string {
-  if (!mayCross(formula) && !/AREAS\(/i.test(formula)) return formula
+  if (!mayCross(formula) && !/AREAS\s*\(/i.test(formula)) return formula
   let at = 0
   let isRead = true
   const take = (pattern: RegExp): string => {
@@ -178,10 +178,13 @@ export function withoutReferenceOperators(
   const operand = (): string => {
     let text = take(WORD)
     if (CONSTANT.test(text)) return text
+    // Excel takes `SUM (A1)` for a call
+    const isCall = /^[\p{L}_\\][\p{L}\p{N}_.\\]*$/u.test(text) && !cellsOf(text)
+    if (isCall) text += take(/[ \t\r\n]+(?=\()/y)
     while (formula[at] === '(') {
       at += 1
       const inner = `(${list(true)})`
-      const parts = text.toUpperCase() === 'AREAS' ? unionParts(inner.slice(1, -1)) : null
+      const parts = /^AREAS\s*$/i.test(text) ? unionParts(inner.slice(1, -1)) : null
       text =
         parts && parts.length > 1
           ? `(${parts.map((part) => `AREAS(${part})`).join('+')})`
@@ -219,10 +222,7 @@ export function withoutReferenceOperators(
       }
       for (;;) {
         const back = at
-        // Excel takes `SUM (A1)` for a call
-        const isCall = /^[\p{L}_\\][\p{L}\p{N}_.\\]*$/u.test(left) && !cellsOf(left)
-        const space = take(SPACES)
-        const right = space && !CONSTANT.test(left) && !(isCall && formula[at] === '(') && range()
+        const right = take(SPACES) && !CONSTANT.test(left) && range()
         if (!right || CONSTANT.test(right)) {
           at = back
           break

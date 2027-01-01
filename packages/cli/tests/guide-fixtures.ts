@@ -42,11 +42,16 @@ function ops(dir: string, list: unknown[], name = 'setup.json'): string {
   return name
 }
 
-function png(dir: string, name: string, width: number, height: number): void {
+const halves = (x: number, _y: number, width: number) =>
+  x < width / 2 ? [220, 60, 40] : [40, 90, 200]
+/** a light blue sky over rough brown land */
+const landscape = (x: number, y: number) =>
+  y < 80 ? [110 + y, 160 + y / 2, 235] : [70, 75, 35].map((v) => v + ((x * 7919 + y * 104729) % 50))
+
+function png(dir: string, name: string, width: number, height: number, paint = halves): void {
   const p = new PNG({ width, height })
   for (let y = 0; y < height; y++)
-    for (let x = 0; x < width; x++)
-      p.data.set(x < width / 2 ? [220, 60, 40, 255] : [40, 90, 200, 255], (y * width + x) * 4)
+    for (let x = 0; x < width; x++) p.data.set([...paint(x, y, width), 255], (y * width + x) * 4)
   writeFileSync(join(dir, name), PNG.sync.write(p))
 }
 
@@ -566,6 +571,7 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
   async image(dir, cli) {
     png(dir, 'photo.png', 1280, 960)
     png(dir, 'logo.png', 64, 64)
+    png(dir, 'landscape.png', 160, 120, landscape)
     // three layers over the picture, for distributeLayers
     const shape = { op: 'shapeLayer', shape: 'rectangle', y: 10, width: 80, height: 80 }
     const layers = ops(
@@ -577,7 +583,11 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
       command: 'image',
       file: 'photo.png',
       // newImage makes a file that does not exist yet
-      opFiles: { newImage: 'new.png', distributeLayers: 'layers.psd' },
+      opFiles: {
+        newImage: 'new.png',
+        distributeLayers: 'layers.psd',
+        replaceSky: 'landscape.png',
+      },
     }
   },
 

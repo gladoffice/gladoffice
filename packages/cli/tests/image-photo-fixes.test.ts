@@ -76,14 +76,11 @@ describe('photo fixes on the command line', () => {
     const out = join(dir, 'new.png')
     const ops = opsFile(dir, [
       { op: 'smoothSkin', amount: 50 },
-      { op: 'replaceSky', picture: dusk, layer: 0 },
+      { op: 'replaceSky', picture: dusk },
     ])
     const r = await cli(['image', 'apply', view, '--ops', ops, '--out', out], dir)
     expect(r.code, r.stdout + r.stderr).toBe(0)
-    expect(JSON.parse(r.stdout).detail.records).toEqual([
-      'skin of #0 smoothed as layer #1, the skin its mask',
-      "sky of #0 replaced: group #3 of the land's tone (Levels) and the masked sky",
-    ])
+    expect(JSON.parse(r.stdout).detail.records).toEqual(['smoothSkin on #0', 'sky of #0 replaced'])
     expect(pixel(out, 48, 5)).toEqual([200, 40, 160, 255])
     expect(pixel(out, 48, 60)[2]).toBeLessThan(80)
     // no sky: refused, nothing written

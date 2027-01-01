@@ -406,6 +406,14 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
   its entrance with `waitForLanguageMenu` (`e2e/web/bar-menu-helpers.ts`) before it clicks a
   language.
 
+## Another machine's fonts through `FONTCONFIG_FILE`
+
+Firefox's content sandbox does not let pages read font files in a folder under `/home`: every
+letter is then drawn as a box with its character code, 1 em wide, and what a test measures of
+text means nothing (`svg-text-edit-position.spec.ts` was 9 to 21 px off, 2027-01-01). Set
+`MOZ_DISABLE_CONTENT_SANDBOX=1` for such a run, against our own build only. Chromium reads
+these fonts as it is.
+
 ## Chromium and Firefox on macOS
 
 First run in full on 2026-12-31 (check-dev10):

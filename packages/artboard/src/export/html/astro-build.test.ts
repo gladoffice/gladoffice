@@ -8,8 +8,9 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { afterAll, beforeAll } from 'vitest'
+import { afterAll, beforeAll, expect } from 'vitest'
 import { projectExport } from '../dialog-exports'
+import { ASTRO_VERSION } from './astro'
 import { bakery, theBakeryIsBuilt, writeProject } from './build-testing'
 
 // (this form, as knip reads it: the dependency counts as used)
@@ -25,7 +26,8 @@ beforeAll(async () => {
   // what `npm install` gives the project: astro alone at the top
   mkdirSync(join(dir, 'node_modules'))
   symlinkSync(astro, join(dir, 'node_modules/astro'), 'junction')
-  const { bin } = JSON.parse(readFileSync(join(astro, 'package.json'), 'utf8'))
+  const { bin, version } = JSON.parse(readFileSync(join(astro, 'package.json'), 'utf8'))
+  expect(version, 'the project asks for the Astro that is tested').toBe(ASTRO_VERSION)
   execFileSync(process.execPath, [join(astro, bin.astro ?? bin), 'build'], {
     cwd: dir,
     env: { ...process.env, NODE_ENV: 'production', ASTRO_TELEMETRY_DISABLED: '1' },

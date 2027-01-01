@@ -76,6 +76,31 @@ function recordMotion(popup: Locator) {
   })
 }
 
+test('the site language menu opened with Arrow Down keeps the focus on the page’s language', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/about')
+  const button = page.locator('.language-button')
+  const popup = page.locator('.language-list')
+  const links = popup.locator('a')
+  await expect(links.first()).toHaveAttribute('aria-current', 'true')
+  await button.press('ArrowDown')
+  await expect(links.first()).toBeFocused()
+  // WebKit took the focus away as the disclosure's own transition ended, and lists it nowhere:
+  // one of the same length, begun after it, ends after it
+  await page.evaluate(async () => {
+    await document.body.animate([], { duration: 200 }).finished
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+  })
+  await expect(links.first()).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(links.nth(1)).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(popup).toBeHidden()
+  await expect(button).toBeFocused()
+})
+
 for (const { subject, path, javaScriptEnabled } of [
   { subject: 'app language dropdown', path: '/', javaScriptEnabled: true },
   { subject: 'site language dropdown', path: '/about', javaScriptEnabled: true },

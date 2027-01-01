@@ -108,7 +108,8 @@ export async function publishToGithub(options: GithubOptions): Promise<GithubPub
     const project = projectFiles(options.files, site, worker)
     // when the form changes, the other project's articles come along: they are looked at as if
     // they lay in their new place already
-    const place = placeIn(projectOf(base, list?.files ?? []), framework, base, there)
+    const old = list?.files ?? []
+    const place = placeIn(projectOf(base, old), framework, base, old, there)
     const present = new Map([...there].map(([path, sha]) => [place(path), sha]))
     const listed = new Set(list?.files.map(place))
     // a file of the user's where the site needs a folder

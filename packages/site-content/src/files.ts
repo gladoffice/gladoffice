@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Which files are entries, what a new one is called, and where a language and a picture of it lie
 // (docs/spec/site-content.md, 5).
-import { besideIndex } from '@gladoffice/platform/github-place'
+import { articleFile } from '@gladoffice/platform/github-place'
 import type { Collection, Field, Locales, Media } from './config'
 import { valueAt } from './data'
+import { projectAt } from './project'
 
 const nameOf = (path: string) => path.slice(path.lastIndexOf('/') + 1)
 const folderOf = (path: string) => path.slice(0, path.lastIndexOf('/') + 1)
@@ -158,12 +159,30 @@ export function newEntryPath(
   )
     .filter((part) => part && !/^\.+$/.test(part))
     .map((part) => (part === extension ? `untitled${extension}` : part))
-    // a template that says `index.md` itself means it
-    .map((part) => (nameOf(template) === `index${extension}` ? part : besideIndex(part)))
+  const framework = projectAt(taken, collection.path)?.framework
+  // a template that says `index.md` itself means it
+  if (nameOf(template) !== `index${extension}`)
+    parts.push(articleFile(framework, parts.pop() ?? `untitled${extension}`))
   const file = (collection.subfolders ? parts : parts.slice(-1)).join('/')
   const path = [collection.path, file].filter(Boolean).join('/')
   const { locales } = collection
   return free(locales ? pathInLocale(path, locales.default, collection) : path, taken)
+}
+
+/**
+ * `path` of a new article, under another name where it would hide the articles beside it
+ * (`articleFile`); an `index.md` in a folder of its own hides none.
+ */
+export function unhidden(
+  path: string,
+  { path: root }: Pick<Collection, 'path'>,
+  paths: string[],
+): string {
+  const folder = folderOf(path)
+  const beside = (each: string) =>
+    folderOf(each) === folder && /^(?!index\.).*\.(?:md|markdown)$/.test(nameOf(each))
+  if (folder !== `${root}/` && !paths.some(beside)) return path
+  return folder + articleFile(projectAt(paths, root)?.framework, nameOf(path))
 }
 
 /** What is written into an entry for a file of a library; none for a file outside of it. */

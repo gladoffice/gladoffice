@@ -143,10 +143,16 @@ file the app takes from our sites (`tmpl0`, `img0`–`img2`, `font0`, `font1` an
   allows `gladoffice-offline:` wherever it names our sites. A URL the list does not name goes to
   the network as before. The editors' code does not change.
 - **Download for offline use**, in Settings (desktop only), two choices with their sizes from the
-  list: **Essentials** (everything but the pictures in templates and the picture library: templates, translations, style data,
-  the SVG library, music, search, 3D models, motion, fonts, the two on-use models and picture
-  thumbnails, which only the 2,659 style pictures have, so most pictures in templates are missing
-  offline until they were used once; speech is in the app) and **Everything** (Essentials and every full-size picture).
+  list: **Essentials** (everything but the large pictures in templates and the picture library: templates, translations, style data,
+  the SVG library, music, search, 3D models, motion, fonts, the two on-use models, the drawings
+  (SVG) in templates, pictures of at most 12 KB, which are as small as a thumbnail, and picture
+  thumbnails; speech is in the app) and **Everything** (Essentials and every full-size picture).
+  Thumbnails: the style pictures have theirs (architecture.md, Style pictures and thumbnails). The
+  other large WebP pictures that templates use get one of at most 320 px a side from
+  `node tools/offline-thumbs.mjs`, in `assets/img/offline-thumb/` of the picture pack, served as
+  `thumb/<name>` by a picture site of their own, `img3`; a picture that only the picture library
+  has gets none. Until that pack and site are live, those pictures are missing offline until they
+  were used once.
   Download shows progress and can be paused; downloading again resumes, as each kept file is
   skipped. Before it starts the app checks the free disk space against what is missing; a disk
   (or a user's quota) that fills up while it runs stops it with the same message instead of
@@ -208,7 +214,8 @@ file the app takes from our sites (`tmpl0`, `img0`–`img2`, `font0`, `font1` an
 Acceptance: (`apps/desktop/electron/offline.test.ts`) `a pinned URL maps to its file by content
 and an unpinned one goes to the network`, `a tampered file is discarded and never kept` (as
 long as its pin, so only the SHA-256 refuses it),
-`Essentials leaves out only full-size pictures`, `a download skips kept files and stops when
+`Essentials leaves out only full-size pictures`, `a drawing and a picture as small as a thumbnail
+are in Essentials themselves`, `a download skips kept files and stops when
 paused`, `files no longer pinned are stale`, `without network a missing picture is answered
 with its kept thumbnail`, `Remove offline copy deletes only files named by a SHA-256`, `a kept
 file cut short is fetched again`, `a request for a file a paused download was fetching still

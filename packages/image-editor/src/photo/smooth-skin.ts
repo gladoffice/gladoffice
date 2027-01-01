@@ -2,15 +2,11 @@
 // Smooth Skin's pixels (docs/spec/image-editor.md, Smooth Skin and Replace Sky): the uneven tones
 // between the pores and the features are evened out by an edge-keeping (guided) filter on a
 // reduced copy, and only the difference goes back to the picture, so all finer detail stays.
-import { guidedFeather } from '@gladoffice/living-photo/analyse'
+import { guidedFeather, smooth } from '@gladoffice/living-photo/analyse'
 import { blank, type Pixels } from '../pixels'
 
 /** the filter's tolerance: tones that differ by less than about its root (0–1) are evened out */
 const EPS = 0.0022
-const smoothstep = (a: number, b: number, v: number) => {
-  const t = Math.min(1, Math.max(0, (v - a) / (b - a)))
-  return t * t * (3 - 2 * t)
-}
 
 /**
  * how much a colour (0–1) is a skin colour, 0–1: the red-blue chroma of skin, which light and dark
@@ -21,11 +17,11 @@ function skinColour(r: number, g: number, b: number): number {
   const cr = 128 + 182 * (r - y)
   const cb = 128 + 144 * (b - y)
   return (
-    smoothstep(133, 141, cr) *
-    (1 - smoothstep(168, 178, cr)) *
-    smoothstep(76, 86, cb) *
-    (1 - smoothstep(121, 127, cb)) *
-    smoothstep(0.08, 0.18, y)
+    smooth(133, 141, cr) *
+    (1 - smooth(168, 178, cr)) *
+    smooth(76, 86, cb) *
+    (1 - smooth(121, 127, cb)) *
+    smooth(0.08, 0.18, y)
   )
 }
 

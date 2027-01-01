@@ -80,8 +80,8 @@ Part of [editors.md](../editors.md).
     folder's own files (`htmlFolder`, the files the HTML zip holds, with the fly-through runtime,
     live 3D models, fonts and fly-through stills) and lays them out as an Astro project; the packer
     loads on use. The zip holds:
-    - `package.json`: `astro` as the only dependency, a caret range of the version it was
-      tested with (`^ASTRO_VERSION`: `npm install` takes that major's later minor and patch
+    - `package.json`: `astro` as the only dependency, a caret range of the version
+      `astro-build.test.ts` builds it with (`^ASTRO_VERSION`, which that test compares: `npm install` takes that major's later minor and patch
       releases), and the scripts `dev`, `build` and `preview`; `astro.config.mjs`: static output, pages
       written as `<slug>.html` and the generated ones as folders (`build.format: 'preserve'`:
       `about.astro` → `about.html`, `blog/[...slug]/index.astro` → `blog/<slug>/`), so the
@@ -89,8 +89,8 @@ Part of [editors.md](../editors.md).
       any static host; `site` is the Website settings address when there is one; HTML and CSS not
       minified (`compressHTML: false`, `cssMinify: false`: the pages stay as exported), no dev
       toolbar; a small integration of its own (no dependency: it adds a step to Astro's own Markdown processor, as
-      `markdown.rehypePlugins` needs `@astrojs/markdown-remark` since Astro 7) that gives every `http:` or
-      `https:` link in the posts' Markdown `target="_blank" rel="noopener noreferrer"`, as the
+      `markdown.rehypePlugins` needs `@astrojs/markdown-remark` since Astro 7) that gives every `http:`,
+      `https:` or `//` link in the posts' Markdown `target="_blank" rel="noopener noreferrer"`, as the
       designed pages' outside links have, while relative links and `#` anchors stay as written
       (owner decision, 2026-12-16; `the Astro config opens the posts' outside links in a new
 tab and leaves relative links`); `.gitignore`.
@@ -1181,8 +1181,9 @@ than left the Astro ones.
 - **Escaping:** the texts are front matter, which Hugo's templates escape. In the exported markup each
   `{` is `&#123;`, and a script or style is one raw value (`safeHTML`), so no text or script is
   read as a template. Goldmark's raw HTML stays off; `{{%` in a post is written `{{\%`.
-- **Posts:** `content/blog/<slug>.md`; one with the address `index` is `index_.md` with `url`, as
-  Hugo takes `index.md` for the whole folder (no address has an underscore). Our content
+- **Posts:** `content/blog/<slug>.md`; one with the address `index` is `index_.md`, as
+  Hugo takes `index.md` for the whole folder (no address has an underscore). A `cascade` in `hugo.toml`
+  gives that file the `url` `/blog/index/`, whoever wrote it, so no article carries it. Our content
   manager names a new article so too. Known limit: in Pages CMS itself an article titled "Index" is `index.md`
   and hides the others. Posts dated in the future are built. Links to other
   sites open in a new tab (`layouts/_markup/render-link.html`). A date is written in the site's

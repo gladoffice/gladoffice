@@ -109,6 +109,10 @@ export class Player {
   private sources = new Set<AudioBufferSourceNode>()
   private requested = 0
   private playRequest = 0
+  /** changes with every Play, Pause and Stop */
+  get plays(): number {
+    return this.playRequest
+  }
   private failure: Error | null = null
   private waiters: {
     resolve: () => void
