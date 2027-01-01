@@ -125,7 +125,7 @@ export interface LazyWorkbookState {
   readonly flags: {
     preloadComplete: boolean
     preloadRunning: boolean
-    /// an Undo brought lines back that were deleted before the load: it runs once more
+    /// what the full load has read is not how things stand now: it runs once more
     loadAgain?: boolean
     pastGrid?: 'loading' | 'none' | undefined
   }

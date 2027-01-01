@@ -34,8 +34,6 @@ export interface LineMove {
   /// anchors, chart references and the like by item: as they were, and as the move left them
   readonly shifted: Map<string, { readonly had: unknown; readonly left: unknown }>
   entries?: MovedEntries
-  /// Made before the workbook was loaded in full: an Undo lacks the rows not loaded then.
-  isBeforeLoad?: true
 }
 /// The records that a run of an operation writes, or, as an Undo, reads.
 interface LineRecords {
@@ -296,6 +294,7 @@ function inverseAt(
       : -1
   }
   const [does, axis] = op.kind.split('-')
+  if (does === 'move') return -1
   const inverse = `${does === 'insert' ? 'remove' : 'insert'}-${axis}`
   return past.kind === inverse && past.index === op.index ? at : -1
 }

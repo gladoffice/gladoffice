@@ -26,6 +26,7 @@ afterEach(async () => {
   vi.unstubAllGlobals()
 })
 
+const range = (length: number) => Array.from({ length }, (_, at) => at)
 const ROWS = 11_000
 /** The numbers 1 to ROWS in no order. */
 const numbers = Array.from({ length: ROWS }, (_, at) => ((at * 7919) % ROWS) + 1)
@@ -53,6 +54,19 @@ async function opened(bytes: Uint8Array, name: string) {
         orderRules: [{ type, colIndex: column }],
         hasTitle: false,
       }),
+    async cut(from: string, to: string) {
+      sheet.setActiveRange(sheet.getRange(from))
+      await live.clipboard.cut!()
+      sheet.setActiveRange(sheet.getRange(to))
+      const cache = live.clipboard.copyContentCache!() as unknown as { getLastCopyId(): string }
+      expect(await live.clipboard.pasteByCopyId!(cache.getLastCopyId())).toBe(true)
+    },
+    /** Until no load runs, and the edits before have their results. */
+    async loaded(preloadComplete = true) {
+      const flags = { preloadRunning: false, preloadComplete }
+      await vi.waitFor(() => expect(live.state().flags).toMatchObject(flags), 30_000)
+      await live.settle()
+    },
     /** The lines a CSV save writes. */
     async lines() {
       const lazyWorkbookRef = { current: live.state() }
@@ -112,11 +126,7 @@ it('cells of a large CSV are dragged, inserted and deleted, and rows moved, afte
     ...{ startRow, endRow, startColumn, endColumn },
   })
   // what was cut before the load stays cut
-  file.grid.setActiveRange(file.grid.getRange('D1:E1'))
-  await file.clipboard.cut!()
-  file.grid.setActiveRange(file.grid.getRange('D2'))
-  const cache = file.clipboard.copyContentCache!() as unknown as { getLastCopyId(): string }
-  expect(await file.clipboard.pasteByCopyId!(cache.getLastCopyId())).toBe(true)
+  await file.cut('D1:E1', 'D2')
   await file.load()
   const lines = numbers.map(line)
   lines[0] = lines[0]!.replace(',1.50,007', ',,')
@@ -134,8 +144,7 @@ it('cells of a large CSV are dragged, inserted and deleted, and rows moved, afte
     }),
   ).toBe(true)
   fields[6]![2] = fields[4]![2]!
-  // an emptied field keeps its quotes
-  fields[4]![2] = '""'
+  fields[4]![2] = ''
   expect(
     await file.run('sheet.command.delete-range-move-up', { ...file.ids, range: area(9, 9, 0, 0) }),
   ).toBe(true)
@@ -159,8 +168,6 @@ it('cells of a large CSV are dragged, inserted and deleted, and rows moved, afte
 it('rows and columns deleted before Load all come back whole with Undo after it', async () => {
   const file = await openedCsv()
   const lines = numbers.map(line)
-  const loaded = () =>
-    vi.waitFor(() => expect(file.state().flags).toMatchObject({ preloadRunning: false }), 30_000)
   file.grid.deleteRows(7000, 3)
   file.grid.deleteColumns(1, 1)
   await file.settle()
@@ -171,8 +178,7 @@ it('rows and columns deleted before Load all come back whole with Undo after it'
   // the second comes while the first is still loaded again
   await file.run('univer.command.undo')
   await file.run('univer.command.undo')
-  await loaded()
-  await file.settle()
+  await file.loaded()
   expectLines(await file.lines(), lines)
   expect(await file.sort(0)).toBe(true)
   await file.run('univer.command.undo')
@@ -180,6 +186,125 @@ it('rows and columns deleted before Load all come back whole with Undo after it'
   await file.run('univer.command.undo')
   await file.settle()
   expectLines(await file.lines(), lines)
+})
+
+it('Undo and Redo of what came before or during a full load never leave cells blank', async () => {
+  const file = await openedCsv()
+  const lines = numbers.map(line)
+  file.grid.deleteRows(7000, 2)
+  // onto cells of which the grid has only the first rows
+  await file.cut('A1:A300', 'B1')
+  await file.settle()
+  await file.load()
+  const left = lines.filter((_, at) => at < 7000 || at > 7001)
+  const cut = left.map((text, at) => (at < 300 ? text.replace(/^(\d+),[^,]*/, ',$1') : text))
+  expectLines(await file.lines(), cut)
+  const steps = [
+    ['undo', left],
+    ['undo', lines],
+    ['redo', left],
+    ['undo', lines],
+    ['redo', left],
+    ['redo', cut],
+  ] as const
+  for (const [step, expected] of steps) {
+    await file.run(`univer.command.${step}`)
+    await file.loaded()
+    expectLines(await file.lines(), expected)
+  }
+
+  const other = await opened(strToU8(range(22_000).map(line).join('\n')), 'long.csv')
+  other.grid.deleteRows(7000, 2)
+  await other.settle()
+  const reads = vi.spyOn(window.desktopApi, 'readWorkbookRange')
+  const read = reads.getMockImplementation()!
+  let undone = false
+  reads.mockImplementation(async (request) => {
+    // the first block is in the grid
+    if (!undone && request.range.startRow > 7002) {
+      undone = true
+      await other.run('univer.command.undo')
+    }
+    return read(request)
+  })
+  await other.load()
+  expect(undone).toBe(true)
+  expectLines(await other.lines(), range(22_000).map(line))
+})
+
+it('a sheet deleted before Load all comes back whole with Undo after it', async () => {
+  const file = await openedCsv()
+  file.book.insertSheet('Other')
+  file.book.deleteSheet(file.grid)
+  await file.settle()
+  await file.load()
+  await file.run('univer.command.undo')
+  await file.loaded()
+  file.book.setActiveSheet(file.book.getSheetBySheetId(file.ids.subUnitId)!)
+  expectLines(await file.lines(), numbers.map(line))
+})
+
+it('Load all fills inserted first rows and columns with what was cut into them', async () => {
+  const file = await openedCsv()
+  file.grid.insertRowsBefore(0, 1)
+  file.grid.insertColumnsBefore(0, 1)
+  await file.settle()
+  file.grid.getRange('C1').setValue('new')
+  await file.cut('B3', 'B1')
+  await file.cut('B4', 'A4')
+  await file.settle()
+  // as a scroll far down leaves them
+  const cells = file.grid.getSheet().getCellMatrix()
+  for (const row of [0, 2, 3]) for (let at = 0; at < 6; at++) cells.realDeleteValue(row, at)
+  await file.load()
+  const fields = numbers.map((number) => `,${line(number)}`.split(','))
+  const moved = [fields[1]![1]!, fields[2]![1]!]
+  fields[1]![1] = fields[2]![1] = ''
+  fields[2]![0] = moved[1]!
+  // a new row is quoted like the last one
+  const first = ['', moved[0]!, '"new"', '', '', '']
+  expectLines(
+    await file.lines(),
+    [first, ...fields].map((row) => row.join(',')),
+  )
+})
+
+it('a dragged number is saved in full where it lands, and a merge leaves one value', async () => {
+  const rows = range(11_000).map((at) => [`n${at}`, '12%', 'text', 'x', '1.50'])
+  const file = await opened(strToU8(rows.map((row) => row.join(',')).join('\n')), 'share.csv')
+  file.grid.getRange('E2:E9000').merge()
+  await file.settle()
+  await file.load()
+  file.grid.getRange('B2').setValue(0.125)
+  const at = { startColumn: 1, endColumn: 1 }
+  const fromRange = { startRow: 1, endRow: 1, ...at }
+  const toRange = { ...fromRange, startColumn: 2, endColumn: 2 }
+  expect(await file.run('sheet.command.move-range', { ...file.ids, fromRange, toRange })).toBe(true)
+  await file.settle()
+  rows[1]![1] = ''
+  rows[1]![2] = '0.125'
+  for (let row = 2; row < 9000; row++) rows[row]![4] = ''
+  expectLines(
+    await file.lines(),
+    rows.map((row) => row.join(',')),
+  )
+})
+
+it('a load that fails is offered again', async () => {
+  const file = await openedCsv()
+  file.grid.deleteRows(7000, 2)
+  await file.settle()
+  await file.load()
+  const read = vi.spyOn(window.desktopApi, 'readWorkbookRange')
+  read.mockRejectedValueOnce(new Error('The file is gone.'))
+  await file.run('univer.command.undo')
+  await vi.waitFor(() => expect(file.messages).toContain('The file is gone.'))
+  await file.loaded(false)
+  file.dialogs.length = 0
+  expect(await file.sort(0)).toBe(false)
+  expect(file.dialogs).toEqual([{ kind: 'full-load', tooLarge: false }])
+  await file.load()
+  expectLines(await file.lines(), numbers.map(line))
 })
 
 it('a sort of a large CSV with a filter keeps every line whole', async () => {
@@ -268,7 +393,7 @@ const workbook = async (rules = '', change = (parts: Record<string, string>) => 
 it('a large workbook without formulas is sorted after Load all, saved and saved again', async () => {
   const rules =
     '<conditionalFormatting sqref="A1:A9"><cfRule type="containsText" dxfId="0" priority="1" operator="containsText" text="x"><formula>NOT(ISERROR(SEARCH("x",A1)))</formula></cfRule></conditionalFormatting>' +
-    '<dataValidations count="1"><dataValidation type="list" sqref="G1"><formula1>$C$1:$C$9</formula1></dataValidation></dataValidations>'
+    '<dataValidations count="2"><dataValidation type="list" sqref="G1"><formula1>$C$1:$C$9</formula1></dataValidation><dataValidation type="list" sqref="H1"><formula1>"In-progress,Done"</formula1></dataValidation></dataValidations>'
   const file = await opened(await workbook(rules), 'book.xlsx')
   await file.load()
   expect(await file.sort(0)).toBe(true)

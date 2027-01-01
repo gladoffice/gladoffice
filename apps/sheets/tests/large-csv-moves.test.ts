@@ -141,6 +141,8 @@ it('a file too large to load in full is saved after widths, hidden lines and mer
   sheet.hideRows(5)
   sheet.getRange('B10:C10').merge()
   sheet.getRange('B2').setValue(7)
+  // most of them not in the grid
+  sheet.getRange(20, 3, ROWS - 30, 1).merge()
   await settle()
   const kinds = state()
     .editJournal.structuralOps.get(sheet.getSheetId())!
@@ -150,6 +152,7 @@ it('a file too large to load in full is saved after widths, hidden lines and mer
   )
   lines[1] = '2,7,x,y,z'
   lines[9] = '10,1.50,,y,z'
+  for (let row = 21; row < ROWS - 10; row++) lines[row] = lines[row]!.replace('y', '')
   await savesAs(lines)
 }, 240_000)
 

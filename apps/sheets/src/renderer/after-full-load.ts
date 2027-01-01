@@ -21,9 +21,9 @@ export function offerFullLoad(
   moves = true,
 ): void {
   const { preloadComplete, preloadRunning } = state.flags
-  const hasFormulas = [...state.formulaText.values()].some(({ size }) => size > 0)
-  if (!preloadComplete && (preloadRunning || state.formulaMode))
-    return setMessage(t('appFullLoadRunning'))
+  const hasFormulas =
+    !state.formulaMode && [...state.formulaText.values()].some(({ size }) => size > 0)
+  if (!preloadComplete && preloadRunning) return setMessage(t('appFullLoadRunning'))
   if (moves && (preloadComplete || hasFormulas)) return setMessage(t('appNeedFullLoadSort'))
   // some commands have said already that they are done
   setMessage('')

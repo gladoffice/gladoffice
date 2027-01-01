@@ -17,7 +17,6 @@ import {
   journalSuppression,
   holdsVisuals,
   inheritDuplicateFileState,
-  lazySheetMeta,
   UNDO_STEPS,
   type UniverRuntime,
   type LazyWorkbookState,
@@ -102,7 +101,7 @@ import {
   pixelsToCharacterWidth,
   REFILTER_COMMAND_PATTERN,
 } from '../app-constants'
-import { cellMoveOf, recordCellMove } from '../cell-moves'
+import { cellMoveOf } from '../cell-moves'
 import { watchCutTables } from '../table-references'
 import { sharedFormulaResolverFor } from '../shared-formula-journal'
 import { mapProtectedRanges, nameNow } from '../moved-file-state'
@@ -145,9 +144,15 @@ export function installJournalListener(deps: JournalListenerDeps) {
   const history = runtime.univer.__getInjector().get(IUndoRedoService) as IUndoRedoService & {
     _getUndoStack(unitId: string): IUndoRedoItem[] | null
   }
+  /** the step an Undo or Redo is in, or else the newest one, still on top of the history */
+  const topStep = () => history.pitchTopUndoElement()
+  /** the steps made while the grid had a part of the workbook: they know no other cells */
+  const partSteps = new WeakSet<IUndoRedoItem>()
   // Univer trims the stack before publishing status, even when the count stays the same.
   const subscription = history.undoRedoStatus$.subscribe(() => {
     const state = lazyWorkbookRef.current
+    const newest = topStep()
+    if (newest && !state?.flags.preloadComplete) partSteps.add(newest)
     const records = state?.editJournal.lineMoves
     if (!state || !records || records.size <= UNDO_STEPS) return
     const expired = new Set(records.keys())
@@ -157,8 +162,19 @@ export function installJournalListener(deps: JournalListenerDeps) {
     // The oldest go first: the newest may belong to a step that is not on the stack yet.
     for (const key of [...expired].slice(0, records.size - UNDO_STEPS)) records.delete(key)
   })
-  /** the step an Undo or Redo is in, or else the newest one, still on top of the history */
-  const topStep = () => history.pitchTopUndoElement()
+  /** after an Undo or Redo of `step` */
+  const fillWhole = (step: ReturnType<typeof topStep>) => {
+    const flags = lazyWorkbookRef.current?.flags
+    if (!step || !(flags?.preloadRunning || (flags?.preloadComplete && partSteps.has(step)))) return
+    flags.loadAgain = true
+    flags.preloadComplete = false
+    loadEntireWorkbook(runtime, lazyWorkbookRef, setMessage)
+  }
+  const { Event } = runtime.univerAPI
+  const steps = [
+    runtime.univerAPI.addEvent(Event.Undo, () => fillWhole(history.pitchTopRedoElement())),
+    runtime.univerAPI.addEvent(Event.Redo, () => fillWhole(topStep())),
+  ]
   const isUndo = (params: unknown) =>
     topStep()?.undoMutations.some((past) => sameMutation(past.params, params)) ?? false
   /** the Undo that brings deleted rows or columns back; its next cell write fills them */
@@ -302,8 +318,6 @@ export function installJournalListener(deps: JournalListenerDeps) {
           runningCommand.copySource = undefined
         } else {
           recordSheetInsert(state.editJournal, id, name, !isUndo(params))
-          // back from a deletion, it lacks the rows that were loaded meanwhile
-          if (!state.formulaMode && lazySheetMeta(state, id)) state.flags.preloadComplete = false
         }
       } else if (event.id === 'sheet.mutation.remove-sheet') {
         if (typeof params.subUnitId === 'string') {
@@ -495,15 +509,11 @@ export function installJournalListener(deps: JournalListenerDeps) {
       setPendingEdits(journalSize(journal), '', 'sheet zoom')
       return
     }
-    const cellMove = cellMoveOf(event.id, params)
-    // only a CSV or TSV Save asks where a cell stood
-    if (cellMove && state.file.textDelimiter)
-      recordCellMove(state.editJournal.cellMoves, params.subUnitId, cellMove)
     // the marks around a sort tell the journal the rest
     if (event.id === REORDER_RANGE_MUTATION) return
     if (rowColumn || event.id === MOVE_ROWS_MUTATION) {
-      if (!cellMove || !('index' in cellMove)) return
-      const structuralOp = cellMove
+      const structuralOp = cellMoveOf(event.id, params)
+      if (!structuralOp) return
       const structuralSheetId = params.subUnitId
       // Refs are matched by live sheet name (they follow renames).
       const structuralSheetName =
@@ -576,14 +586,6 @@ export function installJournalListener(deps: JournalListenerDeps) {
             mapProtectedRanges(ranges, [structuralOp]),
           ),
         )
-      if (
-        structuralOp.kind.startsWith('insert') &&
-        lineRecords.get(structuralOp)?.back?.isBeforeLoad
-      ) {
-        state.flags.loadAgain = true
-        state.flags.preloadComplete = false
-        loadEntireWorkbook(runtime, lazyWorkbookRef, setMessage)
-      }
       // The save keeps structuralOp beyond the lifetime of its Undo step.
       lineRecords.delete(structuralOp)
       if (pageBreakLayersRef.current.has(structuralSheetId)) {
@@ -688,7 +690,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
   })
   return {
     dispose() {
-      listener.dispose()
+      for (const one of [listener, ...steps]) one.dispose()
       subscription.unsubscribe()
     },
   }

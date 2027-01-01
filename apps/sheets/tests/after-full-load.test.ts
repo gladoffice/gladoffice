@@ -5,6 +5,7 @@
 // visible happened.
 import { afterEach, expect, it, vi } from 'vitest'
 import { afterFullLoad } from '../src/renderer/after-full-load'
+import { createEditJournal } from '../src/renderer/edit-journal'
 import { preloadEntireWorkbook } from '../src/renderer/univer-sync'
 
 afterEach(() => {
@@ -63,9 +64,10 @@ it.each([
 ])('a whole-workbook load that fails says so: %s', async (_, failure, message) => {
   const sheets = [{ id: 'a', rowCount: 3, columnCount: 3 }]
   const file = { sessionId: 's', sheets, definedNames: [] }
-  const state = { file, flags: { preloadComplete: false, preloadRunning: false } }
+  const flags = { preloadComplete: false, preloadRunning: false }
+  const state = { file, flags, editJournal: createEditJournal() }
   const ref = { current: state } as never as Parameters<typeof preloadEntireWorkbook>[1]
-  const workbook = { getSheetBySheetId: () => ({}) }
+  const workbook = { getSheetBySheetId: () => ({ getMaxRows: () => 3, getMaxColumns: () => 3 }) }
   const runtime = { univerAPI: { getActiveWorkbook: () => workbook } } as never
   const readWorkbookRange = vi.fn().mockRejectedValue(failure)
   vi.stubGlobal('window', { desktopApi: { readWorkbookRange } })

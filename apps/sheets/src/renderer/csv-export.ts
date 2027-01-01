@@ -5,7 +5,13 @@
 /// quoting, CRLF rows. The main process runs the loss warning + save dialog
 /// and writes UTF-8 with a BOM so Excel reopens it correctly.
 
-import { CommandType, ICommandService, type ICellData, type IStyleData } from '@univerjs/core'
+import {
+  CommandType,
+  ICommandService,
+  type ICellData,
+  type IRange,
+  type IStyleData,
+} from '@univerjs/core'
 import { atOnce, inSlices } from '@gladoffice/platform/slices'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { csvField, regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
@@ -52,6 +58,7 @@ interface CsvWorksheet {
     getStyles(): { getStyleByCell(cell: ICellData): IStyleData | null | undefined | void }
   }
   getSheet(): {
+    getMergeData(): IRange[]
     getCellMatrix(): {
       forValue(
         callback: (row: number, column: number, cell: { f?: string | null } | null) => unknown,
@@ -103,6 +110,17 @@ function csvCellText(
     return valueText(value, pattern || undefined, date1904, decimal as '.' | ',')
   const text = pattern.includes('*') ? '#' : shown()
   return /^#+$/.test(text) ? displayText(value, pattern, date1904) : text
+}
+
+/// Which cells of a row a merge covers. A full load reads the file's values under a merge that was
+/// made before it, and a CSV has no merges to say that they are gone.
+export function coveredIn(merges: readonly IRange[], row: number): (column: number) => boolean {
+  const here = merges.filter(({ startRow, endRow }) => startRow <= row && row <= endRow)
+  return (column) =>
+    here.some(
+      ({ startRow, startColumn, endColumn }) =>
+        startColumn <= column && column <= endColumn && (row > startRow || column > startColumn),
+    )
 }
 
 /// The field of a cell in the text: as its file has it while nobody changed it (`form`).
@@ -190,7 +208,9 @@ function* csvSteps(
         const row = start + offset
         // slow to read, and an untouched row needs none
         let display: string[] | undefined
-        return cells.map((cell, column) => {
+        const isCovered = coveredIn(form ? sheet.getSheet().getMergeData() : [], row)
+        return cells.map((inGrid, column) => {
+          const cell = isCovered(column) ? null : inGrid
           const shown = () =>
             (display ??= sheet.getRange(row, 0, 1, columnCount).getDisplayValues()[0]!)[column]!
           return cellField(cell, [row, column], styles, shown, date1904, form)
