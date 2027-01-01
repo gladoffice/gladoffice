@@ -719,13 +719,15 @@ document whose pages it may write, `liftResources` changes what the pages' resou
   extract or split can hold the mark, and a spot colour stays one. A colour the user chose is the user's, in RGB.
 
 This is done for the text editor (`prepareForEditing`), for a background, header and footer, page numbers, Bates numbers, watermark,
-Compress, OCR, a redaction, the split into a grid and a batch, and for every document the command line changes (`openToWrite`). The file that the app holds
+Compress, OCR, a redaction, flattened form fields, the split into a grid and a batch, and for every document the command line changes (`openToWrite`). The file that the app holds
 is never the changed one: without an edit the saved bytes are the opened ones. A file without object streams
 that names no gradient, pattern or such colour space is not parsed at all; of any other, the cross-references, the page tree and
 the pages' resources are read, and the content of the pages that name an `Indexed` or `Lab` space.
 
 Not kept:
 
+- **What only a form without resources of its own draws** with its page's, such as a letterhead's logo: gone from the saved file. No
+  real file was found that needs this (TODO.md has the numbers).
 - **Signed files** are never changed before they are opened, and neither are files over 96 MB.
 - **Protected files** whose objects are in object streams, and in any protected file an inline value that holds a string.
 - `DeviceN` of 2 or more than 4 inks, as no ICC profile has that many: still black. `Indexed` and `Lab` also stay when a picture
