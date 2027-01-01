@@ -6,7 +6,7 @@
   import type { Editor } from '@tiptap/core'
   import type { Node as PmNode } from '@tiptap/pm/model'
   import { TextSelection, type Transaction } from '@tiptap/pm/state'
-  import type { Lang } from '@gladoffice/i18n'
+  import { isRtlLang, type Lang } from '@gladoffice/i18n'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import {
     collectHeadings,
@@ -272,6 +272,8 @@
     dragFrom = null
     drag = null
   }
+  // the pane stands at the start of the window: at the right in a right-to-left language
+  const grows = $derived(isRtlLang(lang) ? -1 : 1)
   function resize(e: PointerEvent) {
     resizeCleanup?.()
     const el = e.currentTarget as HTMLElement,
@@ -279,7 +281,10 @@
       startW = displayedWidth
     el.setPointerCapture(e.pointerId)
     const move = (event: PointerEvent) =>
-      (width = Math.min(maximumWidth, Math.max(minimumWidth, startW + event.clientX - startX)))
+      (width = Math.min(
+        maximumWidth,
+        Math.max(minimumWidth, startW + (event.clientX - startX) * grows),
+      ))
     const end = () => {
       resizeCleanup?.()
       writeLocalPref(WIDTH_KEY, String(width))
@@ -404,7 +409,7 @@
             data-tip={row.node.ref.text}
             tabindex="0"
             draggable={canEdit}
-            style:padding-left="{6 + row.depth * 14}px"
+            style:padding-inline-start="{6 + row.depth * 14}px"
             onclick={() => jump(row.node.ref.pos)}
             onkeydown={(e) => {
               if (e.key === 'Enter') jump(row.node.ref.pos)
@@ -501,7 +506,7 @@
         e.preventDefault()
         width = Math.min(
           maximumWidth,
-          Math.max(minimumWidth, displayedWidth + (e.key === 'ArrowLeft' ? -10 : 10)),
+          Math.max(minimumWidth, displayedWidth + (e.key === 'ArrowLeft' ? -10 : 10) * grows),
         )
         writeLocalPref(WIDTH_KEY, String(width))
       }

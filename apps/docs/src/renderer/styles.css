@@ -2702,7 +2702,7 @@ th.cell-rev-del {
 .nav-pane {
   position: relative;
   flex: none;
-  border-right: 1px solid var(--border);
+  border-inline-end: 1px solid var(--border);
   background: var(--surface);
   display: flex;
   flex-direction: column;
@@ -2712,7 +2712,7 @@ th.cell-rev-del {
 .nav-pane-resizer {
   position: absolute;
   top: 0;
-  right: -3px;
+  inset-inline-end: -3px;
   bottom: 0;
   width: 7px;
   cursor: col-resize;
