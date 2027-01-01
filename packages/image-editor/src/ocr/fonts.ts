@@ -66,7 +66,7 @@ export async function lineFonts(
 }
 
 /** the map from the upright reading to the picture */
-function toPicture({ pixels, offset, pass }: Reading): Affine {
+export function toPicture({ pixels, offset, pass }: Reading): Affine {
   const at = (x: number, y: number) =>
     unturn(x, y, pass.rotation as OcrRotation, pixels.width, pixels.height)
   const [ex, ey] = at(0, 0)
@@ -93,8 +93,18 @@ export interface ReplaceWith {
   progress?: Progress
 }
 
+/** the lines' ink in a picture, and how far round it `fillSelection` looks to repair it */
+export function linesInk(flat: Pixels, lines: readonly OcrLine[], inkMask: Finder['inkMask']) {
+  const mask = new Uint8Array(flat.width * flat.height)
+  for (const line of lines) inkMask(flat, line.box, line.thickness, mask)
+  return { mask, margin: Math.max(48, ...lines.map((l) => 2 * l.thickness)) }
+}
+
 /** whether the picture is mostly transparent somewhere in `box` */
-function seeThrough({ data, width, height }: Pixels, [x0, y0, x1, y1]: OcrLine['box']): boolean {
+export function seeThrough(
+  { data, width, height }: Pixels,
+  [x0, y0, x1, y1]: OcrLine['box'],
+): boolean {
   for (let y = Math.max(0, Math.floor(y0)); y < Math.min(height, y1); y++)
     for (let x = Math.max(0, Math.floor(x0)); x < Math.min(width, x1); x++)
       if (data[(y * width + x) * 4 + 3]! < 128) return true
@@ -143,9 +153,11 @@ export async function replaceLines(
   }
   if (!texts.length) return 0
 
-  const mask = new Uint8Array(doc.width * doc.height)
-  for (const { line } of texts) inkMask(flat, line.box, line.thickness, mask)
-  const margin = Math.max(48, ...texts.map((t) => 2 * t.line.thickness))
+  const { mask, margin } = linesInk(
+    flat,
+    texts.map((t) => t.line),
+    inkMask,
+  )
   await fillSelection(flat, mask, use.fill, margin, use.progress, use.signal)
   const ground = blank(doc.width, doc.height)
   mask.forEach((v, i) => {

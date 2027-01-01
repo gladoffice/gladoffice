@@ -84,6 +84,7 @@
 - `docs apply` (MCP `docs_apply`): `insertBookmark` takes `text` and `occurrence`, to enclose a part of a paragraph; `setTableProperties` takes `rightToLeft`.
 - `image apply` (MCP `image_apply`): `smoothSkin {amount?, size?}` evens out skin and `replaceSky {sky?, picture?}` puts a drawn sky (`clear`, `clouds`, `golden`, `sunset`) or a picture in the place of the sky it finds; both add layers with a mask, and `replaceSky` is rejected when no sky is found.
 - `image apply` (MCP `image_apply`): the filters `halftone`, `lightLeak`, `halation`, `glitch`, `pencilSketch` and `comic`. `recognizeText` takes `identifyFonts` (each line's likely fonts and colour) and `replace` (each line it reads surely becomes a text layer over the repaired picture).
+- `svg apply` (MCP `svg_apply`): `traceImage` takes `keepText` and `language`: lines read surely, in a font close to a GladOffice one, become text layers in that font instead of shapes. The warning `no_text_kept` says that none did.
 - `svg apply` (MCP `svg_apply`): `attach` takes `bendWith`, more bones a path bends with; an empty list makes it rigid again.
 - `music apply` (MCP `music_apply`): `setTrackClef` takes `section` and `bar`, for a clef that changes from that bar on. A song with one is a `.gladmusic` 2.2 file.
 - `design apply` (MCP `design_apply`), video documents: `zoomPath {id, stops: [{at, until, x, y, scale?}]}` zooms in on places of a screen recording, a screenshot or a group, one after another, as ordinary Custom motion steps.

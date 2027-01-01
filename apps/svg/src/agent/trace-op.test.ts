@@ -44,6 +44,30 @@ function withImage(): Project {
 }
 
 describe('traceImage', () => {
+  it('keepText reaches the tracer with its language, and a trace that kept no text says so', async () => {
+    const asked: TraceRequest[] = []
+    const op = { op: 'traceImage', image: 'logo', keepText: true, language: 'deu' }
+    const text = { text: 'Hi', family: 'Lato', weight: 400, size: 2, color: '#20407a' }
+    const texts = [{ ...text, x: 1, y: 4, rotation: 0, outline: [] }]
+    const trace = async (result: TraceResult) => {
+      const r = await applySvgOps(withImage(), [op], async (_href, request) => {
+        asked.push(request)
+        return result
+      })
+      if ('failure' in r) throw new Error(r.failure.error)
+      return r
+    }
+    const kept = await trace({ ...RESULT, texts })
+    expect(asked).toEqual([{ preset: 'auto', keepText: true, language: 'deu' }])
+    // the tracer's own settings know neither
+    expect(requestSettings(asked[0]!, () => DEFAULTS)).toEqual(DEFAULTS)
+    expect(kept.records[0]!.warnings).toBeUndefined()
+    const layers = Object.values(kept.project.nodes).filter((node) => node.type === 'text')
+    expect(layers).toMatchObject([{ text: 'Hi', fontFamily: 'Lato', fontSize: 20 }])
+    const none = await trace(RESULT)
+    expect(none.records[0]!.warnings).toMatchObject([{ code: 'no_text_kept' }])
+  })
+
   it('svg_apply traceImage inserts one group per colour above the image and hides it', async () => {
     const asked: unknown[] = []
     const tracer: HrefTracer = async (href, request, box) => {

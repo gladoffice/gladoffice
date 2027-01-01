@@ -1136,8 +1136,9 @@ Acceptance:
 Which of the fonts we serve is the text in a picture set in (decision 2026-11-27, built
 2026-12-31)? `identifyFont` in `@gladoffice/fonts/identify` answers for one line of
 recognized text, with no trained model: the words are known, so each font can be drawn and
-compared. The image editor and its AI op use it (image-editor.md, Recognize text), and through
-the op the command line and MCP.
+compared. The image editor and its AI op use it (image-editor.md, Recognize text), as does the
+SVG editor's Trace image (svg-editor.md, Keep text as text), and through their ops the command
+line and MCP.
 
 - **In:** the picture and the line's words with their boxes and confidence, as OCR gives them.
   The line is cut out, reduced to about 48 px tall and levelled (up to 8° either way); ink and
@@ -1158,7 +1159,7 @@ the op the command line and MCP.
   Latin as it is alone.
 - **Out:** up to five families, best first, each with its weight and slant, the text's colour,
   and the levelled line, from which `placeText` measures the size, start, baseline and turn of
-  the text in a chosen font. Null when the words cannot be told from the ground. When most of the fonts
+  the text in a chosen font, and whether the line is as wide as that font sets it. Null when the words cannot be told from the ground. When most of the fonts
   cannot be loaded it fails, and can be tried again.
 - **A font we do not serve** gets the nearest look-alikes; nothing says that it is not the font.
 - **The file** is `packages/fonts/src/identify/font-shapes.bin` (gzip, at most 150 KB), in git

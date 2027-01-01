@@ -60,5 +60,10 @@ export default {
   'trace.decimals': '소수 자릿수',
   'trace.nodeWarning': '경고 임계값(노드 수)',
   'trace.keepOriginal': '원본을 계속 표시',
+  'trace.keepText': 'Keep text as text',
+  'trace.readingText': 'Reading the text… {percent}',
+  'trace.noText': 'No text here matches a GladOffice font closely. The letters become shapes.',
+  'trace.textFailed':
+    'The text could not be read. Check your connection, then choose Keep text as text again.',
   'trace.groupName': '추적된 이미지',
 } satisfies Record<TraceKey, string>

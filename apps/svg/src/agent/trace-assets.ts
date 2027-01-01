@@ -18,9 +18,12 @@ import {
   requestSettings,
   type TraceRequest,
   type TraceResult,
+  withTexts,
 } from '@gladoffice/trace-wasm'
+import { rememberedOcrLanguage } from '@gladoffice/i18n/ocr-languages'
 import type { NodeId } from '../model/types'
 import type { Editor } from '../store/editor.svelte'
+import type { KeptText } from '../trace/keep-text'
 import type { HrefTracer } from './svg-ops'
 import { opSchema } from './svg-ops-catalog'
 import '../i18n/en-late'
@@ -35,6 +38,8 @@ export type Tracer = (
   picture: Blob,
   request: TraceRequest,
   signal?: AbortSignal,
+  /** hears the share of each stage of Keep text as text, which takes some seconds a line */
+  progress?: (share: number) => void,
 ) => Promise<TraceResult>
 /** Runs one change of the editor's history as a step of the current run */
 export type Step = (change: () => void) => void
@@ -58,7 +63,7 @@ export const SVG_ASSET_TOOLS: AgentToolCapability[] = [
 ]
 
 /** The trace engine in its worker, as the Trace image dialog runs it. */
-export const workerTracer: Tracer = async (picture, request, signal) => {
+export const workerTracer: Tracer = async (picture, request, signal, progress) => {
   const { TraceClient } = await import('@gladoffice/trace-wasm/client')
   const client = new TraceClient()
   // the step guard commits nothing after a stop; this frees the core the trace still holds
@@ -66,24 +71,42 @@ export const workerTracer: Tracer = async (picture, request, signal) => {
   signal?.addEventListener('abort', stop)
   if (signal?.aborted) stop()
   try {
-    const opened = await client.open(picture, requestQuality(request))
-    const reply = await client.request<'traced'>({
-      type: 'trace',
-      settings: requestSettings(request, () => opened.auto),
-    })
-    return reply.result
+    let kept: KeptText | null = null
+    if (request.keepText) {
+      const { keepText } = await import('../trace/trace-dialog')
+      const stopped = signal ?? new AbortController().signal
+      kept = await keepText(client, picture, request.language ?? 'eng', stopped, progress)
+    }
+    const opened = await client.open(kept?.ground ?? picture, requestQuality(request))
+    const settings = requestSettings(request, () => opened.auto)
+    const { result } = await client.request<'traced'>({ type: 'trace', settings })
+    return kept ? withTexts(result, kept.texts, kept.width, settings) : result
   } finally {
     signal?.removeEventListener('abort', stop)
     client.dispose()
   }
 }
 
-/** svg_apply's traceImage in the app: the picture read as Trace image reads it, traced by `tracer` */
+/**
+ * svg_apply's traceImage in the app: the picture read as Trace image reads it, traced by `tracer`;
+ * its text in the language last chosen in Recognize text, else the interface's (`locale`)
+ */
 export const hrefTracer =
-  (tracer: Tracer, signal?: AbortSignal): HrefTracer =>
+  (
+    tracer: Tracer,
+    locale: string,
+    signal?: AbortSignal,
+    progress?: (share: number) => void,
+  ): HrefTracer =>
   async (href, request, box) => {
     const { pictureOf } = await import('../trace/trace-dialog')
-    return tracer(await pictureOf(href, box), request, signal)
+    const language = request.language ?? rememberedOcrLanguage(locale)
+    return tracer(
+      await pictureOf(href, box),
+      request.keepText ? { ...request, language } : request,
+      signal,
+      progress,
+    )
   }
 
 function rejected(editor: Editor, error: string): ToolExecution {

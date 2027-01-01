@@ -308,6 +308,42 @@ describe('svg command', () => {
     expect(bad.json().message).toContain('is not an image layer')
   })
 
+  it('svg apply traceImage keepText turns a line into text in its font and traces the rest', async () => {
+    const dir = tempDir()
+    const picture = join(dir, 'sign.png')
+    const cream = new PNG({ width: 400, height: 200 })
+    for (let i = 0; i < 400 * 200; i++) cream.data.set([250, 245, 230, 255], i * 4)
+    writeFileSync(picture, PNG.sync.write(cream))
+    const made = [
+      { op: 'text', text: 'Garden Party', x: 40, y: 60, font: 'Lato', size: 48, color: '#142878' },
+    ]
+    for (const argv of [
+      ['image', 'apply', picture, '--ops', writeOps(dir, made)],
+      ['svg', 'create', '--out', join(dir, 'sign.svg'), '--width', '800', '--height', '400'],
+    ]) {
+      const r = await cli(argv, dir)
+      expect(r.code, r.stdout + r.stderr).toBe(0)
+    }
+    const file = join(dir, 'sign.svg')
+    const href = `data:image/png;base64,${readFileSync(picture).toString('base64')}`
+    const add = [{ op: 'addImage', id: 'pic', href, x: 0, y: 0, width: 800, height: 400 }]
+    expect((await cli(['svg', 'apply', file, '--ops', writeOps(dir, add)], dir)).code).toBe(0)
+    const trace = [{ op: 'traceImage', image: 'pic', keepText: true }]
+    const r = await cli(['svg', 'apply', file, '--ops', writeOps(dir, trace)], dir)
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    const { nodes } = opened(file).project
+    const texts = Object.values(nodes).filter((node) => node.type === 'text')
+    expect(texts).toMatchObject([{ text: 'Garden Party', fontFamily: 'Lato', fontWeight: 400 }])
+    // 48 px in a picture drawn at twice its size
+    expect(Math.abs(texts[0]!.fontSize - 96)).toBeLessThan(1)
+    expect(Math.abs(texts[0]!.transform.x - 80)).toBeLessThan(3)
+    expect(texts[0]!.fill).toEqual({ kind: 'solid', color: '#142878' })
+    // no letter is left in the trace: the ground alone
+    const [group] = r.json().detail.created as string[]
+    const colours = (nodes[group!] as { children: string[] }).children.map((c) => nodes[c]!.type)
+    expect(colours).toEqual(['group', 'text'])
+  }, 300_000)
+
   it("svg apply runs an asset's motions and swatches, an anchor and a Lottie import headless", async () => {
     const dir = tempDir()
     const person = join(dir, 'person.svg')

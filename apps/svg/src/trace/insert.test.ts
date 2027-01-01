@@ -104,6 +104,46 @@ describe('Trace image', () => {
     expect(editor.document.project).toBe(before)
   })
 
+  it('a line kept as text is a text layer above the colours, at its size, place, turn and colour', () => {
+    const texts = [
+      {
+        text: 'Summer 24',
+        family: 'Source Serif 4',
+        weight: 600,
+        size: 10,
+        color: '#20407a',
+        x: 5,
+        y: 30,
+        rotation: -90,
+        outline: [],
+      },
+    ]
+    const insert = (attrs: Record<string, string>) => {
+      const image = createImage({ id: 'img', width: 400, height: 100, href: 'data:,', attrs })
+      const editor = editorWith([image], ['img'])
+      const options = { keepOriginal: false, decimals: 2, name: 'Traced image' }
+      const id = commitTrace(editor, 'img', { ...RESULT, texts }, options)!
+      const { nodes } = editor.document.project
+      return nodes[(nodes[id] as GroupNode).children.at(-1)!]
+    }
+    // the trace lies in the middle of the box at twice its size
+    expect(insert({})).toMatchObject({
+      type: 'text',
+      text: 'Summer 24',
+      fontFamily: '"Source Serif 4"',
+      fontWeight: 600,
+      fontSize: 20,
+      fill: { kind: 'solid', color: '#20407a' },
+      stroke: null,
+      transform: { x: 110, y: 60, rotation: -90, scaleX: 1, scaleY: 1 },
+    })
+    // a picture stretched to its box stretches the text
+    expect(insert({ preserveAspectRatio: 'none' })).toMatchObject({
+      fontSize: 20,
+      transform: { x: 20, y: 60, scaleX: 2, scaleY: 1 },
+    })
+  })
+
   it("a shine's opacity stops are drawn, written as stop-opacity and reach the editor's gradient", () => {
     const editor = editorWith(
       [createImage({ id: 'img', width: 100, height: 50, href: 'data:,' })],

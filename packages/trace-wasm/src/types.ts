@@ -106,8 +106,27 @@ export interface TracedShape {
   region?: number
 }
 
+/** A line kept as text (Keep text as text): found by the caller, drawn above every shape */
+export interface TracedText {
+  text: string
+  family: string
+  weight: number
+  /** picture pixels */
+  size: number
+  /** `#rrggbb` */
+  color: string
+  /** the first letter's origin on the baseline, in picture pixels */
+  x: number
+  y: number
+  /** degrees clockwise about that origin */
+  rotation: number
+  /** the text drawn from its origin at a size of 1: closed polygons of x, y, … */
+  outline: number[][]
+}
+
 /** The traced document: shapes bottom to top, in picture pixels */
 export interface TraceResult {
+  texts?: TracedText[]
   width: number
   height: number
   palette: Rgb[]

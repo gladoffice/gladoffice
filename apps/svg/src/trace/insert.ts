@@ -7,11 +7,13 @@ import {
   type Gradient,
   type TraceResult,
   type TracedShape,
+  type TracedText,
 } from '@gladoffice/trace-wasm'
 import { serializeEditablePath, type EditableSubpath, type PathAnchor } from '../engine/path-edit'
-import { createEllipse, createGroup, createPath, createRect } from '../model/factories'
+import { createEllipse, createGroup, createPath, createRect, createText } from '../model/factories'
 import { findParentId } from '../model/geometry'
 import type { ImageNode, NodeId, Paint, Project, SceneNode } from '../model/types'
+import { familyValue } from '../utils/text-fonts'
 
 export interface InsertOptions {
   keepOriginal: boolean
@@ -47,9 +49,11 @@ export function insertTrace(
     nodes[group.id] = group
     colourGroups.push(group.id)
   }
+  const texts = (result.texts ?? []).map((text) => textNode(text, fit, round))
+  for (const node of texts) nodes[node.id] = node
   const outer = createGroup({
     name: options.name,
-    children: colourGroups,
+    children: [...colourGroups, ...texts.map((node) => node.id)],
     transform: { ...image.transform },
   })
   nodes[outer.id] = outer
@@ -97,6 +101,25 @@ function fitIn(image: ImageNode, result: TraceResult): Fit {
     dx: (image.width - result.width * k) * share[ax]!,
     dy: (image.height - result.height * k) * share[ay]!,
   }
+}
+
+/** a line kept as text, above every colour; a picture stretched to its box stretches it */
+function textNode(t: TracedText, { kx, ky, dx, dy }: Fit, round: (v: number) => number): SceneNode {
+  return createText({
+    name: t.text,
+    text: t.text,
+    fontFamily: familyValue(t.family),
+    fontWeight: t.weight,
+    fontSize: round(t.size * ky),
+    fill: { kind: 'solid', color: t.color },
+    stroke: null,
+    transform: {
+      x: round(t.x * kx + dx),
+      y: round(t.y * ky + dy),
+      rotation: round(t.rotation),
+      scaleX: kx / ky,
+    },
+  })
 }
 
 function shapeNode(
