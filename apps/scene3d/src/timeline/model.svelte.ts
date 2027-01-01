@@ -53,7 +53,6 @@ export const ZOOM = { min: 10, max: 2000, step: 1.5 }
 const EPS = 1e-4
 const TRANSFORM: AnimProperty[] = ['position', 'rotation', 'scale']
 
-export const refOf = (k: KeyRef) => `${k.id}\u0000${k.property}\u0000${k.time}`
 const same = (a: KeyRef, b: KeyRef) =>
   a.id === b.id && a.property === b.property && Math.abs(a.time - b.time) < EPS
 

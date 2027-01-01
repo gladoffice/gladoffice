@@ -107,16 +107,12 @@ const config: KnipConfig = {
       project: ['tools/**/*.{mjs,ts}', 'e2e/**/*.{ts,mjs}', '*.{ts,mjs}'],
       // e2e/web/tsconfig.json's alias (the workspaces' tsconfig files are not read: see below)
       paths: { '@/*': ['apps/pdf/src/*'] },
-      // tools/check-duplicates.mjs runs its CLI by path (the package exports no bin path);
       // e2e/a11y/scan.spec.ts reads axe-core's script by path and injects it into the page;
       // tools/sheets-fidelity/univer-editor.mjs bundles apps/sheets's own Univer packages, which
       // resolve through the hoisted node_modules (declaring them at the root moves other hoists);
       // e2e/web/long-session/image.ts makes a PSD with the image editor's own ag-psd, and
-      // tools/font-shapes/measure.ts reads its pictures with the web app's sharp, and
-      // tools/fuzz-smoke opens drawings with the editors' jsdom, all hoisted too
+      // tools/font-shapes/measure.ts reads its pictures with the web app's sharp, both hoisted too
       ignoreDependencies: [
-        'jscpd',
-        'jsdom',
         'axe-core',
         'ag-psd',
         'sharp',
@@ -186,8 +182,8 @@ const config: KnipConfig = {
         // Read with readFileSync and inlined into the static site pages.
         'site/*.js',
       ],
-      // vite.config.ts resolves the browser polyfill as `buffer/`.
-      ignoreDependencies: ['buffer'],
+      // tests/franc-min.test.ts reads the files of apps/sheets's own Univer, which is hoisted
+      ignoreDependencies: ['@univerjs/engine-render'],
     },
     'packages/ai-web': {
       entry: [
@@ -218,6 +214,8 @@ const config: KnipConfig = {
         // and their code runtime, bundled into site.gen.js by tools/build-code-site-runtime.mjs
         'src/code/site.ts',
       ],
+      // src/icons/phosphor reads its SVG files by path, with import.meta.glob
+      ignoreDependencies: ['@phosphor-icons/core'],
     },
     'packages/cutout': {
       entry: [
@@ -286,8 +284,16 @@ const config: KnipConfig = {
     },
     ...engineWorkspaces,
   },
-  // a word of a Playwright `-g "…|Tesseract reads"` in desktop-suite.yml, read as a pipe
-  ignoreBinaries: ['Tesseract'],
+  // such an export is no dead code; knip 6 sees through import() and would name some 200 of them
+  ignoreExportsUsedInFile: true,
+  // system programs a tool or a test starts (ffmpeg, xmllint, …): no package brings them
+  ignoreIssues: {
+    '**/*.{ts,mjs}': ['binaries'],
+    // the module hands itself over as `api`, whose members the editor reads
+    'packages/image-editor/src/pixel/mode.ts': ['exports'],
+  },
+  // scripts started as `bun tools/x.ts` with their package as the working folder
+  ignoreUnresolved: [/^(apps\/extension\/)?(scripts|tools)\/.+\.ts$/],
   ignore: [
     // Type declarations for sibling .mjs files; tsc picks them up by name.
     '**/*.d.mts',

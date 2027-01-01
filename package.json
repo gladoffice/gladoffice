@@ -220,7 +220,7 @@
     "globals": "^17.15.1",
     "jscpd": "5.5.0",
     "jszip": "3.10.1",
-    "knip": "5.88.1",
+    "knip": "6.59.0",
     "lighthouse": "13.9.1",
     "mediabunny": "^1.61.6",
     "mermaid": "^11.17.2",

@@ -39,7 +39,6 @@ export type {
   NodeSpec,
   PrimitiveShape,
   Recipe,
-  RecipeParam,
   SceneNode,
   SceneOp,
   SceneSettings,
@@ -123,12 +122,7 @@ export interface ViewOptions {
 }
 
 export type { GalleryEntry } from '@gladoffice/scene3d-core/recipe'
-export type {
-  ModelLibrary,
-  ModelLibraryHit,
-  RenderRequest,
-  SceneAgentHooks,
-} from '@gladoffice/scene3d-core/agent'
+export type { ModelLibrary, RenderRequest, SceneAgentHooks } from '@gladoffice/scene3d-core/agent'
 
 /* ---------- the calls into core ---------- */
 

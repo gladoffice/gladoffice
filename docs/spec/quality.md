@@ -1643,7 +1643,8 @@ preview worker, within its gzip budget`.
 expression reads nothing its content writes mounts it once`, `an await block that reads a store
 its content writes as it mounts mounts it again`.
 - **Delete promptly.** `bun run check:dead-code` (knip, configured in `knip.ts`) runs
-  in CI and fails on unused files, exports, types and dependencies. The engine packages
+  in CI and fails on unused files, exports, types and dependencies; an export that its own file
+  uses is not reported (`ignoreExportsUsedInFile`, since knip 6). The engine packages
   are analysed for their imports but never reported. knip reads no workspace tsconfig
   (`--tsConfig` names a file that does not exist), so every workspace shares one TypeScript
   program and the check fits Node's default heap (3.6 GB peak instead of 7.4 GB); the one
