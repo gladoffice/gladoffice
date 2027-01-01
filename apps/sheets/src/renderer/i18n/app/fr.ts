@@ -412,7 +412,7 @@ export const fr = {
   appPictureNeedsFile:
     "Ouvrez d'abord un fichier XLSX — les images insérées sont écrites dans le fichier.",
   appPictureTooLarge: 'Les images de plus de 20 Mo ne sont pas prises en charge.',
-  appPictureBadType: 'Seules les images PNG, JPEG ou GIF sont prises en charge.',
+  appPictureBadType: 'Seules les images PNG, JPEG, GIF, WebP ou AVIF sont prises en charge.',
   appPictureInserted: "Image insérée — écrite dans le fichier à l'enregistrement (⌘S).",
   appSheetTooLargeForLines:
     'Cette feuille est trop grande pour être enregistrée après l’insertion, la suppression, le déplacement, le tri ou la fusion de lignes, de colonnes ou de cellules. Les modifications de cellules peuvent être enregistrées. Effectuez ce changement dans Excel ou dans un fichier plus petit.',

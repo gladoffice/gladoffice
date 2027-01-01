@@ -388,9 +388,9 @@ export default {
   action_web: 'Nuovo sito web',
   description_web: 'Progettare siti web e app mobili e pubblicare i siti',
   untitled_web: 'Sito web senza titolo',
-  label_content: 'Website content',
+  label_content: 'Contenuto del sito web',
   description_content:
-    'Write articles, change pictures, import Word files, publish to your website',
+    'Scrivere articoli, cambiare immagini, importare file Word e pubblicare sul tuo sito web',
   label_movie: 'Video',
   action_movie: 'Nuovo video',
   description_movie: 'Video animati e motion graphics, con timeline e audio',

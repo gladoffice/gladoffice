@@ -375,7 +375,7 @@ export const ms = {
   appShapeInserted: 'Bentuk disisipkan — ditulis ke dalam fail semasa disimpan (⌘S).',
   appPictureNeedsFile: 'Buka fail XLSX dahulu — imej yang disisipkan ditulis ke dalam fail.',
   appPictureTooLarge: 'Imej melebihi 20MB tidak disokong.',
-  appPictureBadType: 'Hanya imej PNG, JPEG atau GIF disokong.',
+  appPictureBadType: 'Hanya imej PNG, JPEG, GIF, WebP atau AVIF disokong.',
   appPictureInserted: 'Imej disisipkan — ditulis ke dalam fail semasa disimpan (⌘S).',
   appSheetTooLargeForLines:
     'Helaian ini terlalu besar untuk disimpan selepas baris, lajur atau sel disisipkan, dipadamkan, dialihkan, diisih atau digabungkan. Suntingan sel boleh disimpan. Buat perubahan ini dalam Excel atau dalam fail yang lebih kecil.',

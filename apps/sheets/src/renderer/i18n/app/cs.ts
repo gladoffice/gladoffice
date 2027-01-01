@@ -380,7 +380,7 @@ export const cs = {
   appShapeInserted: 'Tvar vložen — do souboru se zapíše při uložení (⌘S).',
   appPictureNeedsFile: 'Nejprve otevřete soubor XLSX — vložené obrázky se zapisují do souboru.',
   appPictureTooLarge: 'Obrázky větší než 20 MB nejsou podporovány.',
-  appPictureBadType: 'Podporovány jsou pouze obrázky PNG, JPEG nebo GIF.',
+  appPictureBadType: 'Podporovány jsou pouze obrázky PNG, JPEG, GIF, WebP nebo AVIF.',
   appPictureInserted: 'Obrázek vložen — do souboru se zapíše při uložení (⌘S).',
   appSheetTooLargeForLines:
     'Tento list je příliš velký na uložení po vložení, odstranění, přesunutí, seřazení nebo sloučení řádků, sloupců či buněk. Úpravy buněk uložit lze. Proveďte tuto změnu v Excelu nebo v menším souboru.',

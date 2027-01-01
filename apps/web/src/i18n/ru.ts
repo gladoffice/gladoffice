@@ -390,9 +390,9 @@ export default {
   action_web: 'Новый сайт',
   description_web: 'Дизайн сайтов и мобильных приложений, публикация сайтов',
   untitled_web: 'Сайт без названия',
-  label_content: 'Website content',
+  label_content: 'Содержимое сайта',
   description_content:
-    'Write articles, change pictures, import Word files, publish to your website',
+    'Написание статей, замена изображений, импорт файлов Word и публикация на своём сайте',
   label_movie: 'Видео',
   action_movie: 'Новое видео',
   description_movie: 'Анимация и моушн-графика с таймлайном и звуком',

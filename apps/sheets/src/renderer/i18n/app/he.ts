@@ -348,7 +348,7 @@ export const he = {
   appShapeInserted: 'צורה הוספה — נכתבת לקובץ בעת השמירה (⌘S).',
   appPictureNeedsFile: 'פתח תחילה קובץ XLSX — תמונות שהוספו נכתבות לקובץ.',
   appPictureTooLarge: 'תמונות מעל 20MB אינן נתמכות.',
-  appPictureBadType: 'נתמכות רק תמונות PNG, JPEG או GIF.',
+  appPictureBadType: 'נתמכות רק תמונות PNG, JPEG, GIF, WebP או AVIF.',
   appPictureInserted: 'תמונה הוספה — נכתבת לקובץ בעת השמירה (⌘S).',
   appSheetTooLargeForLines:
     'הגיליון הזה גדול מדי לשמירה לאחר הוספה, מחיקה, העברה, מיון או מיזוג של שורות, עמודות או תאים. אפשר לשמור עריכות בתאים. יש לבצע את השינוי הזה ב-Excel או בקובץ קטן יותר.',

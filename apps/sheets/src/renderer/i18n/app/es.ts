@@ -397,7 +397,7 @@ export const es = {
   appPictureNeedsFile:
     'Abre primero un archivo XLSX — las imágenes insertadas se escriben en el archivo.',
   appPictureTooLarge: 'No se admiten imágenes de más de 20 MB.',
-  appPictureBadType: 'Solo se admiten imágenes PNG, JPEG o GIF.',
+  appPictureBadType: 'Solo se admiten imágenes PNG, JPEG, GIF, WebP o AVIF.',
   appPictureInserted: 'Imagen insertada — se escribe en el archivo al guardar (⌘S).',
   appSheetTooLargeForLines:
     'Esta hoja es demasiado grande para guardarla después de insertar, eliminar, mover, ordenar o combinar filas, columnas o celdas. Las ediciones de celdas sí se pueden guardar. Haz este cambio en Excel o en un archivo más pequeño.',

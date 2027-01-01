@@ -395,7 +395,7 @@ export const ja = {
   appShapeInserted: '図形を挿入しました — 保存時にファイルへ書き込まれます（⌘S）。',
   appPictureNeedsFile: '先にXLSXファイルを開いてください。挿入した画像はファイルに書き込まれます。',
   appPictureTooLarge: '20MBを超える画像はサポートされていません。',
-  appPictureBadType: 'PNG、JPEG、GIFの画像のみサポートされています。',
+  appPictureBadType: 'PNG、JPEG、GIF、WebP、AVIFの画像のみサポートされています。',
   appPictureInserted: '画像を挿入しました — 保存時にファイルへ書き込まれます（⌘S）。',
   // Tables
   appSheetTooLargeForLines:

@@ -390,9 +390,9 @@ export default {
   action_web: '新しいウェブサイト',
   description_web: 'ウェブサイトとモバイルアプリをデザインし、サイトを公開',
   untitled_web: '無題のウェブサイト',
-  label_content: 'Website content',
+  label_content: 'ウェブサイトのコンテンツ',
   description_content:
-    'Write articles, change pictures, import Word files, publish to your website',
+    '記事の作成、画像の差し替え、Wordファイルの取り込み、自分のウェブサイトへの公開',
   label_movie: 'ビデオ',
   action_movie: '新しいビデオ',
   description_movie: 'モーショングラフィックスのビデオ、タイムラインとサウンド',

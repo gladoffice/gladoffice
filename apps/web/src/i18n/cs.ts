@@ -390,9 +390,9 @@ export default {
   action_web: 'Nový web',
   description_web: 'Návrh webů a mobilních aplikací a publikování webů',
   untitled_web: 'Web bez názvu',
-  label_content: 'Website content',
+  label_content: 'Obsah webu',
   description_content:
-    'Write articles, change pictures, import Word files, publish to your website',
+    'Psaní článků, výměna obrázků, import souborů Word a publikování na vašem webu',
   label_movie: 'Video',
   action_movie: 'Nové video',
   description_movie: 'Animovaná videa a motion graphics s časovou osou a zvukem',
