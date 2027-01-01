@@ -537,7 +537,8 @@ export async function exportFile(
       },
     )
   const size = exportSize(project, { width, height, scale })
-  const svg = await frameMarkup(project, time, background)
+  const { svgFontCss } = await import('../formats/svg-fonts')
+  const svg = await frameMarkup(project, time, background, await svgFontCss(project, ctx.env))
   // with a cap a WebP steps its quality down, then tries lossless (Samples, (e))
   const qualities =
     format === 'webp' && maxBytes !== undefined ? [...WEBP_QUALITY_STEPS] : [WEBP_QUALITY]

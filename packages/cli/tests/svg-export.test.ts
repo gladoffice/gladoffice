@@ -359,6 +359,24 @@ describe('svg export', () => {
     ).rejects.toThrow(/needs Chrome, Chromium or Edge/)
   })
 
+  it.skipIf(!hostedFontsDir(env))('a frame carries the GladOffice fonts of its text', async () => {
+    const dir = tempDir()
+    const path = join(dir, 'words.svg')
+    writeFileSync(
+      path,
+      '<svg xmlns="http://www.w3.org/2000/svg" width="90" height="40"><text y="30" font-family="Lora">Ab</text></svg>',
+    )
+    const ctx: CommandContext = { cwd: dir, env, log: () => {}, warn: () => {} }
+    const drawn: string[] = []
+    const fake = () => async (svg: string) => {
+      drawn.push(svg)
+      return [new Uint8Array([1])]
+    }
+    const flags = { format: 'png', out: 'words.png' }
+    await exportFile(path, { positionals: ['export', path], flags }, ctx, fake)
+    expect(drawn[0]).toMatch(/@font-face\{[^}]*Lora[^}]*url\(["']?data:/)
+  })
+
   it('svg export steps the WebP quality down to fit --max-bytes, then lossless, else fails', async () => {
     const dir = tempDir()
     const path = await drawing(dir)
