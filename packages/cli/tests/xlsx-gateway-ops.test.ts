@@ -1093,6 +1093,37 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     ])
     expect(pie.code).not.toBe(0)
   })
+
+  it('editChart puts error bars on a series', async () => {
+    const out = await book(tempDir())
+    const bars = { type: 'percentage', value: 10 }
+    const chartPath = 'xl/charts/chart1.xml'
+    await apply(out, [{ op: 'addChart', chartType: 'column', dataRange: 'A1:C4' }])
+    const edited = await apply(out, [{ op: 'editChart', chartPath, errorBars: { '1': bars } }])
+    expect(edited.code, edited.stdout).toBe(0)
+    expect(edited.json().detail.plan.join('\n')).toContain('series 1 percentage 10 error bars')
+    const [first, second] = (await parts(out)).get(chartPath)!.match(/<c:ser>[^]*?<\/c:ser>/g)!
+    expect(first).not.toContain('errBars')
+    expect(second).toContain('<c:errValType val="percentage"/>')
+  })
+
+  it('editChart puts a moving average and a polynomial trendline on a series', async () => {
+    const out = await book(tempDir())
+    const chartPath = 'xl/charts/chart1.xml'
+    await apply(out, [{ op: 'addChart', chartType: 'line', dataRange: 'A1:C4' }])
+    const trendlines = {
+      '0': { type: 'movingAverage', period: 2 },
+      '1': { type: 'polynomial', order: 2, showEquation: true },
+    }
+    const edited = await apply(out, [{ op: 'editChart', chartPath, trendlines }])
+    expect(edited.code, edited.stdout).toBe(0)
+    expect(edited.json().detail.plan.join('\n')).toContain('series 0 movingAverage trendline')
+    const [first, second] = (await parts(out)).get(chartPath)!.match(/<c:ser>[^]*?<\/c:ser>/g)!
+    expect(first).toContain('<c:trendlineType val="movingAvg"/><c:period val="2"/>')
+    expect(second).toContain('<c:trendlineType val="poly"/><c:order val="2"/>')
+    const wrong = { '0': { type: 'polynomial', order: 9 } }
+    expect((await apply(out, [{ op: 'editChart', chartPath, trendlines: wrong }])).code).not.toBe(0)
+  })
 })
 
 it('addImage places a picture in a cell', async () => {

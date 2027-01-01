@@ -180,9 +180,17 @@ function editChartLabel(op: EditChartOperation): string {
   for (const [index, axis] of Object.entries(op.seriesAxis ?? {})) {
     parts.push(`series ${index} on the ${axis} axis`)
   }
-  for (const [index, kind] of Object.entries(op.trendlines ?? {})) {
+  for (const [index, line] of Object.entries(op.trendlines ?? {})) {
+    const kind = typeof line === 'string' ? line : line.type
     parts.push(
       kind === 'none' ? `remove series ${index} trendline` : `series ${index} ${kind} trendline`,
+    )
+  }
+  for (const [index, bars] of Object.entries(op.errorBars ?? {})) {
+    parts.push(
+      bars === 'none'
+        ? `remove series ${index} error bars`
+        : `series ${index} ${bars.type}${bars.value === undefined ? '' : ` ${bars.value}`} error bars`,
     )
   }
   if (op.colors) parts.push(`colors ${Object.values(op.colors).join(', ')}`)

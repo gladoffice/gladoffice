@@ -61,6 +61,8 @@
   }
 </script>
 
+<!-- the handlers read what the field inside gets; the label itself does nothing -->
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <label class="number-field" onkeydowncapture={reread} onblurcapture={reread}>
   {#if label}<span class="hint">{label}</span>{/if}
   <!-- no unit: the box draws none and a typed unit is refused -->

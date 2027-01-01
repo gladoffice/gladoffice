@@ -10,6 +10,7 @@ import {
   type WorkbookVisualObject,
 } from '../shared/desktop-api'
 import { ADDABLE_SHAPE_TYPES } from '@gladoffice/xlsx-gateway/shared/shape-types'
+import { dropsStatistics } from '@gladoffice/xlsx-gateway/glad/chart-statistics'
 import { seriesPlot } from '@gladoffice/xlsx-gateway/glad/chart-values'
 import { type EditJournal, isSheetRemoved } from './edit-journal'
 
@@ -29,6 +30,11 @@ export function recordChartEdit(
       pointExplosions: _explosions,
       ...rest
     } = previous
+    previous = rest
+  }
+  // the writer refuses them on such a kind, and with them the whole save
+  if (previous && dropsStatistics(edit)) {
+    const { trendlines: _trendlines, errorBars: _errorBars, ...rest } = previous
     previous = rest
   }
   journal.chartEdits.set(chartPath, {
@@ -54,6 +60,9 @@ export function recordChartEdit(
       : {}),
     ...(previous?.trendlines || edit.trendlines
       ? { trendlines: { ...previous?.trendlines, ...edit.trendlines } }
+      : {}),
+    ...(previous?.errorBars || edit.errorBars
+      ? { errorBars: { ...previous?.errorBars, ...edit.errorBars } }
       : {}),
     ...(previous?.series || edit.series
       ? { series: mergeSeriesEdits(previous?.series, edit.series) }
@@ -385,6 +394,8 @@ export function toSaveVisualAdds(journal: EditJournal): WorkbookVisualAdd[] {
           ...(series.categoriesRef === undefined ? {} : { categoriesRef: series.categoriesRef }),
           ...(series.categoryFormat === undefined ? {} : { categoryFormat: series.categoryFormat }),
           ...(series.color === undefined ? {} : { color: series.color }),
+          ...(series.trendlines === undefined ? {} : { trendlines: series.trendlines }),
+          ...(series.errorBars === undefined ? {} : { errorBars: series.errorBars }),
           ...(series.pointColors === undefined || series.pointColors.length === 0
             ? {}
             : {

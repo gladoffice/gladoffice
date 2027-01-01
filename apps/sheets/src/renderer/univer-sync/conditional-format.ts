@@ -25,6 +25,7 @@ import type {
   WorkbookRangeResult,
   WorkbookCellStyle,
 } from '../../shared/desktop-api'
+import { gradientBackground } from '../cell-gradient'
 import { replayedSheets } from '../edit-journal-moves'
 import { isSheetRemoved } from '../edit-journal'
 import {
@@ -143,7 +144,10 @@ export async function applyConditionalRules(
   try {
     for (const { n, rule } of prepared) {
       try {
-        const build = () => buildConditionalRule(worksheet, state.file.dxfStyles, rule)
+        const build = () =>
+          rule.dxf
+            ? buildConditionalRule(worksheet, [rule.dxf], { ...rule, dxfIndex: 0 })
+            : buildConditionalRule(worksheet, state.file.dxfStyles, rule)
         const built = build()
         if (!built) continue
         const opened = formatInGrid(built)
@@ -415,6 +419,7 @@ export function buildConditionalRule(
         gte: cfvo.gte ?? undefined,
       })),
       rule.iconReverse,
+      rule.icons,
     )
     return builder
       .setIconSet({
@@ -475,6 +480,10 @@ export function patchBuiltHighlightRule(
     delete target.value
   }
   if (!dxf) return
+  if (dxf.fillGradient) {
+    const bg = gradientBackground(dxf.fillGradient, dxf.fillColor)
+    target.style = { ...target.style, bg }
+  }
   // A numFmt-only dxf builds with no style object at all.
   if (dxf.numberFormat) {
     target.style = { ...target.style, n: { pattern: dxf.numberFormat } }
@@ -720,6 +729,9 @@ function buildTextCondition(
   coveredCells: number,
 ): CfHighlightBuilder | null {
   const text = rule.text
+  // in the extension list the text is a formula, which the rule's own one has in it
+  if (!text && rule.dxf && rule.formulas[0])
+    return builder.whenFormulaSatisfied(`=${rule.formulas[0]}`)
   if (!text) return null
   if (coveredCells > 0 && coveredCells <= CELLIS_FORMULA_CELL_LIMIT) {
     const formula = synthesizeTextConditionFormula(rule.ruleType, text, anchor)

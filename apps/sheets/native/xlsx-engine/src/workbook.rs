@@ -269,6 +269,7 @@ pub(crate) struct SheetDimensions {
     pub(crate) tab_color: Option<String>,
     pub(crate) show_grid_lines: bool,
     pub(crate) show_formulas: bool,
+    pub(crate) show_zeros: bool,
     pub(crate) show_row_col_headers: bool,
     pub(crate) right_to_left: bool,
     pub(crate) zoom_scale: Option<u16>,
@@ -372,6 +373,7 @@ fn read_sheet_dimensions_inner(
     let mut tab_color = None;
     let mut show_grid_lines = true;
     let mut show_formulas = false;
+    let mut show_zeros = true;
     let mut show_row_col_headers = true;
     let mut right_to_left = false;
     let mut zoom_scale = None;
@@ -440,6 +442,8 @@ fn read_sheet_dimensions_inner(
                 if let Some(value) = attribute_value(&reader, &element, "showFormulas")? {
                     show_formulas = value == "1" || value == "true";
                 }
+                let zeros = attribute_value(&reader, &element, "showZeros")?;
+                show_zeros = !matches!(zeros.as_deref(), Some("0" | "false"));
                 if let Some(value) = attribute_value(&reader, &element, "showRowColHeaders")? {
                     show_row_col_headers = value != "0" && value != "false";
                 }
@@ -690,6 +694,7 @@ fn read_sheet_dimensions_inner(
         tab_color,
         show_grid_lines,
         show_formulas,
+        show_zeros,
         show_row_col_headers,
         right_to_left,
         zoom_scale,

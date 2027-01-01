@@ -115,6 +115,9 @@ pub struct SheetMetadata {
     pub show_grid_lines: bool,
     /// sheetView/@showFormulas: the sheet opens in formula view (#188).
     pub show_formulas: bool,
+    /// sheetView/@showZeros; omitted at the default (true).
+    #[serde(skip_serializing_if = "Clone::clone")]
+    pub show_zeros: bool,
     /// sheetView/@showRowColHeaders: row/column heading strips.
     pub show_row_col_headers: bool,
     /// sheetView/@rightToLeft: the grid is mirrored (column A at the right).
@@ -871,7 +874,7 @@ pub struct HyperlinkRecord {
     pub target: String,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ConditionalRule {
     pub ranges: Vec<MergedRange>,
@@ -924,6 +927,12 @@ pub struct ConditionalRule {
     pub min_length: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_length: Option<u32>,
+    /// The style of a rule of the extension list, which has it beside it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dxf: Option<CellStyle>,
+    /// The icons of a set somebody put together, the lowest first.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub icons: Vec<crate::glad::cf_extension::CfIcon>,
 }
 
 #[derive(Clone, Debug, Serialize)]

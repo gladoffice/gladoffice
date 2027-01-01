@@ -9,6 +9,13 @@ import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 /** Whether the chart's workbook counts its dates from 1904. */
 export const ChartDates1904 = createContext(false)
 
+/** The largest of the values, or `from` when none is larger. A loop: a long series spread into
+ *  Math.max is more arguments than a call can take. */
+export const largest = (values: readonly number[], from = -Infinity): number =>
+  values.reduce((most, value) => Math.max(most, value), from)
+export const smallest = (values: readonly number[], from = Infinity): number =>
+  values.reduce((least, value) => Math.min(least, value), from)
+
 /** An en-US number text with the Region's decimal and group separators. */
 export function withRegionMarks(text: string): string {
   const { decimal, group } = regionFormats()

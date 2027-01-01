@@ -112,7 +112,7 @@ export function replotPivotCharts(ctx: PivotActionContext, sheetId: string, path
     if (!edit) continue
     if (edit.seriesSet && before) {
       // these name the old series by number
-      const { seriesAxis: _axis, trendlines: _trendlines, ...rest } = before
+      const { seriesAxis: _axis, trendlines: _trendlines, errorBars: _bars, ...rest } = before
       chartEdits.set(chartPath, rest)
     }
     recordChartEdit(state.editJournal, chartPath, edit)

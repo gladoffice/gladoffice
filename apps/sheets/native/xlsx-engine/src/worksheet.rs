@@ -189,6 +189,7 @@ fn index_worksheet_xml<R: std::io::BufRead>(
     let mut in_auto_filter = false;
     let mut filter_column: Option<FilterColumnCriteria> = None;
     let mut auto_filter_xml = quick_xml::Writer::new(Vec::new());
+    let mut extension_rules = crate::glad::cf_extension::ExtensionRules::new();
     let mut row_breaks: Vec<usize> = Vec::new();
     let mut col_breaks: Vec<usize> = Vec::new();
     let mut in_row_breaks = false;
@@ -250,6 +251,7 @@ fn index_worksheet_xml<R: std::io::BufRead>(
         if in_auto_filter {
             auto_filter_xml.write_event(event.borrow())?;
         }
+        extension_rules.pass(&event)?;
         match event {
             Event::Start(element) | Event::Empty(element)
                 if !metadata_only && element.local_name().as_ref() == "row" =>
@@ -1154,6 +1156,7 @@ fn index_worksheet_xml<R: std::io::BufRead>(
             }
         }
     }
+    conditional_rules.extend(extension_rules.rules(&x14_rule_slots, colors));
     cap_filter_columns(&mut auto_filter_columns);
     // Wire caps (schema and preload reject larger sets; the save side caps
     // at the same sizes) — a pathological file loses tail entries, not the
@@ -1286,6 +1289,8 @@ pub(crate) fn parse_cf_rule<R: std::io::BufRead>(
         axis_color: None,
         min_length: None,
         max_length: None,
+        dxf: None,
+        icons: Vec::new(),
     })
 }
 
