@@ -1711,7 +1711,9 @@ elements`, `write_design lays a website out as auto layout, as templates are`).
 - `restyle_design {items?, palette?, mode?, font?}` ("Restyle") maps the design onto a
   palette with the Recolor panel's mapping and its contrast repair, in both modes (an
   accent can land on a headline over a dark band: `restyle_design accents mode keeps text
-readable`), and
+readable`); chart series that a smaller palette would make alike, or like their ground, take
+  other colours of it, then tints (`recolorDoc`, the panel too: `the series of a chart keep
+colours of their own, none of them its ground`), and
   optionally sets one self-hosted font family. `items` (design item → option id) changes
   those design items as the Design panel does (editors/design-styles.md, Changing design items), before
   the palette and font; it needs the app's design service. "Fill content" is
