@@ -115,7 +115,7 @@ pictures. Four ways to connect:
 All made for GladOffice or taken from CC0 and public-domain sources (see
 [Licence and credits](#licence-and-credits)):
 
-- about **12,300 templates**: presentations, websites, mobile apps, videos, posters,
+- about **13,000 templates**: presentations, websites, mobile apps, videos, posters,
   resumes, social posts and more, most with their text in English, French, Spanish,
   Chinese, Japanese and Korean; the ones for a coming holiday move up as it nears
 - more than **1,100 visual styles**, each with its own page on the
