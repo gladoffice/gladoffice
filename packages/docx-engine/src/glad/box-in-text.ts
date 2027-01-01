@@ -21,6 +21,7 @@ export function wordsBesideBox(boxes: TextboxDisplay[], words: () => Block): Blo
   const drawings = (block.runs ?? []).filter(({ image }) => image && !image.rule)
   const [held] = drawings
   if (drawings.length !== 1 || held!.image!.dataUrl || MARKED.test(held!.image!.xml)) return null
+  if (held!.ins || held!.del) return null
   // a float in the middle of the words would begin at its line, in Word it counts from the first
   const floats = box.wrapSide || box.bandBottomPx !== undefined
   if (floats && block.runs!.find((run) => run.text || run.image) !== held) return null

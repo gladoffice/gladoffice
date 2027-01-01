@@ -327,6 +327,10 @@ export function measureBlocks(
           }
         : {}),
       ...(emptyPara ? { emptyPara: true } : {}),
+      // a cut would leave the lines above it without the box they run round (docs-page-pieces.md)
+      ...(el.querySelector('.doc-box-in-text--side, .doc-box-in-text--band')
+        ? { keepLines: true }
+        : {}),
       ...(fixedWidth
         ? { fixedWidthPx: rect.width / zoomFactor }
         : { widthPx: rect.width / zoomFactor }),

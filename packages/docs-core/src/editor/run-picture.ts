@@ -178,11 +178,15 @@ function rewrap(xml: string, was: ImageWrap | null, wrap: ImageWrap | null): str
   return out
 }
 
-/** the editable run pictures inside a top-level block at `blockPos`, in document order */
-export function runPicturesIn(block: PmNode, blockPos: number): { pos: number; node: PmNode }[] {
+/** the editable run pictures (or the `wanted`) in a top-level block at `blockPos`, in document order */
+export function runPicturesIn(
+  block: PmNode,
+  blockPos: number,
+  wanted = isEditableRunPicture,
+): { pos: number; node: PmNode }[] {
   const out: { pos: number; node: PmNode }[] = []
   block.descendants((node, offset) => {
-    if (isEditableRunPicture(node)) out.push({ pos: blockPos + 1 + offset, node })
+    if (wanted(node)) out.push({ pos: blockPos + 1 + offset, node })
   })
   return out
 }

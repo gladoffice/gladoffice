@@ -665,7 +665,14 @@ export function floatingObjectDragPlugin(): Plugin {
               startVisualRect.top + e.clientY - startY,
             )
           }
-          const wrapMode = (inText ? node.attrs.wrap : node.attrs.imageWrap) as string | null
+          // a centred one has no side in its wrap, but is drawn at one (shapeWrapOf)
+          const wrapMode = (
+            inText?.wrapSide
+              ? `square-${inText.wrapSide}`
+              : inText
+                ? node.attrs.wrap
+                : node.attrs.imageWrap
+          ) as string | null
           // a picture in line becomes a square one
           const sideKind = /^(square|tight|through)-/.exec(wrapMode ?? 'square-')?.[1]
           const imgW = innerWrap?.offsetWidth || Number(node.attrs.imageWidthPx ?? 0) || 0
@@ -772,6 +779,7 @@ export function floatingObjectDragPlugin(): Plugin {
                 offsetXEmu: newX,
                 offsetYEmu: newY,
               }
+              delete moved.wrapCentered
               if (moved.wrapSide)
                 moved.wrapEdgePx = wrapMode
                   ? (box.wrapEdgePx ?? 0) + (right ? -dx : dx)

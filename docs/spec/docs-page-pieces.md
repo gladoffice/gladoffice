@@ -142,7 +142,7 @@ uses the height without it (`domHeight`).
 ## Words beside an anchored text box
 
 A paragraph with one anchored text box and words of its own is an ordinary paragraph: its words are
-edited, found, tracked and cut at a page end like any others, and the box is drawn and edited from the
+edited, found and tracked like any others, and the box is drawn and edited from the
 run that holds it (2027-01-01).
 
 - **The model: the unseen drawing made visible.** The engine reads a drawing it cannot show as a run
@@ -160,6 +160,9 @@ run that holds it (2027-01-01).
   its drawing by the same patches as a locked block's (`convert/box-xml.ts`), and into nothing else.
 - **Drawing.** In front of or behind the text it takes no room, a square one floats at its side, a
   top-and-bottom one is a band across the column. It does not take the paragraph's indents or format.
+- **Pages.** A paragraph whose text runs round its box, or above and below it, is not cut at a page or
+  column end: box and words stay together, as in a locked block. One with the box in front of or behind
+  the text is cut like any other.
 - **Typing while the box is selected** puts the text behind it, never in its place.
 
 **Known limit: the box never turns the page alone.** Where a top-and-bottom box has no room, Word keeps
@@ -178,6 +181,7 @@ the lines above it left behind: about 90 lines, not built (decision 2027-01-01).
 - `a new picture in the box is saved with its bytes`
 - `wrap, fill, size and place of the box are saved`
 - `a letter typed while the box is selected goes behind it`
+- `a page end does not cut the words that run round a box`
 - `two boxes, and a box placed from the page, stay a locked block`
 - `find, export, arrange and compare still see the text in the box`
 

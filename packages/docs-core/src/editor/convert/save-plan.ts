@@ -67,7 +67,7 @@ import {
   pmNodeToGeneratedBlock,
   mergeRuns,
 } from './generated-blocks'
-import { boxLooksXml, reRankBoxes, withBoxXml } from './box-xml'
+import { boxLooksXml, reRankBoxes } from './box-xml'
 import { blockToPmNode } from './to-pm'
 import { PARAGRAPH_ANCHORS } from '../revision-fields'
 import { signatureOfBlock, signatureOfGenerated } from './signatures'
@@ -765,7 +765,7 @@ function* planSave(
       return
     }
 
-    const generated = pmNodeToGeneratedBlock(withBoxXml(node))
+    const generated = pmNodeToGeneratedBlock(node)
     const idx = node.attrs?.docxIndex as number | null
     const original = idx !== null && idx !== undefined ? originalByIndex.get(idx) : undefined
     const replacesOriginal =

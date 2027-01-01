@@ -2,7 +2,6 @@
 // The edits of a text box written into its drawing: a locked block's paragraph (save-plan.ts), or
 // the run of a box among a paragraph's words (docs-page-pieces.md, Words beside a text box).
 import {
-  applyImageWrap,
   applyShapeZOrderAt,
   patchShapeStyles,
   patchTextboxSizes,
@@ -11,7 +10,6 @@ import {
   type TextboxDisplay,
 } from '@gladoffice/docx-engine'
 import type { PmNode } from '../convert'
-import { shapeWrapOf } from '../floating-z-order'
 import { applyShapeWrapForSaveAt } from '../shape-wrap-save'
 import {
   shapeWrapPatchOf,
@@ -64,22 +62,37 @@ export function boxLooksXml(
 
 const [HEAD, TAIL] = ['<w:p><w:r>', '</w:r></w:p>']
 
-/** the paragraph with the edits of the text box among its words in that box's drawing */
-export function withBoxXml(paragraph: PmNode): PmNode {
-  const edited = paragraph.content?.map((node): PmNode => {
-    const [box] = (node.attrs?.textboxes ?? []) as TextboxDisplay[]
+/** the anchor's own position on one axis, replaced; without an offset the box stands at its side */
+const place = (axis: 'H' | 'V', from: string, emu?: number, side = 'left'): [RegExp, string] => [
+  new RegExp(`<wp:position${axis}\\b[^]*?</wp:position${axis}>`),
+  `<wp:position${axis} relativeFrom="${from}">` +
+    (emu === undefined
+      ? `<wp:align>${axis === 'H' ? side : 'top'}</wp:align>`
+      : `<wp:posOffset>${Math.round(emu)}</wp:posOffset>`) +
+    `</wp:position${axis}>`,
+]
+
+/** the content of a paragraph with the edits of a text box among its words in that box's drawing */
+export function withBoxXml(content: PmNode[]): PmNode[] {
+  const boxOf = ({ type, attrs }: PmNode) =>
+    type === 'docInlineImage' ? (attrs?.textboxes as TextboxDisplay[] | null)?.[0] : undefined
+  if (!content.some(boxOf)) return content
+  const edited = content.map((node): PmNode => {
+    const box = boxOf(node)
     const read = node.attrs?.boxRead as TextboxDisplay | null
-    if (node.type !== 'docInlineImage' || !box || !read) return node
+    if (!box || !read) return node
     const opened = {
       originalXml: HEAD + String(node.attrs!.xml) + TAIL,
       textboxes: [read],
     } as Block
     const texts = textboxParasPatch(node, opened)
-    let xml = boxLooksXml(node, opened, true)
-    if (box.offsetXEmu !== read.offsetXEmu || box.offsetYEmu !== read.offsetYEmu) {
-      const at = { x: box.offsetXEmu ?? 0, y: box.offsetYEmu ?? 0 }
-      xml = applyImageWrap(xml ?? opened.originalXml!, shapeWrapOf(box), at, undefined, box.z)
-    }
+    // where the other anchors are ranked anew, save-plan.ts has given this one its rank
+    let xml = boxLooksXml(node, opened, false)
+    const moved = [
+      box.offsetXEmu !== read.offsetXEmu && place('H', 'column', box.offsetXEmu, box.wrapSide),
+      box.offsetYEmu !== read.offsetYEmu && place('V', 'paragraph', box.offsetYEmu),
+    ]
+    for (const at of moved) if (at) xml = (xml ?? opened.originalXml!).replace(...at)
     if (!xml && !texts) return node
     const block = textboxBlock(xml ?? opened.originalXml!, texts)
     if (block.kind !== 'xml') return node
@@ -93,7 +106,10 @@ export function withBoxXml(paragraph: PmNode): PmNode {
       },
     }
   })
-  return edited?.some((node, i) => node !== paragraph.content![i])
-    ? { ...paragraph, content: edited }
-    : paragraph
+  // a box that text runs round stands before the words, as it is read (glad/box-in-text.ts)
+  const first = edited.findIndex((node) => {
+    const box = boxOf(node)
+    return box?.wrapSide || box?.bandBottomPx !== undefined
+  })
+  return first > 0 ? [edited[first]!, ...edited.filter((_, i) => i !== first)] : edited
 }

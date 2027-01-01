@@ -118,6 +118,10 @@ export function setFloatingWrap(editor: Editor, wrap: string | null): void {
   if (mode === undefined) return
   const textboxes = boxes && [withWrapFields(boxes[0]!, mode), ...boxes.slice(1)]
   if (picture) {
+    const [box] = textboxes ?? []
+    // on another side it stands at that side's edge, where its file puts it too (box-xml.ts)
+    if (box?.wrapSide && box.wrapSide !== boxes![0]!.wrapSide)
+      Object.assign(box, { offsetXEmu: undefined, wrapEdgePx: 0 })
     const changes = { imageWrap: mode, ...(textboxes && { textboxes }) }
     editor.view.dispatch(setPictureAttrs(editor.state.tr, picture.pos, picture.node, changes))
     editor.view.focus()

@@ -11,6 +11,7 @@ import { placesLeft } from '@gladoffice/docs-core/ai/find-places'
 import { exportContent } from '@gladoffice/docs-core/export-content'
 import { setFloatingWrap } from '@gladoffice/docs-core/editor/floating-z-order'
 import { selectedPicture, setPictureAttrs } from '@gladoffice/docs-core/editor/run-picture'
+import { measureBlocks } from '@gladoffice/docs-core/pagination'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { after, editAndSave, run, saved } from './helpers/checked-save'
 
@@ -183,6 +184,89 @@ it('wrap, fill, size and place of the box are saved', async () => {
   expect(xml).toContain('Words beside')
 })
 
+const reword = (text: string) => (box: TextboxDisplay) => ({
+  ...box,
+  paras: [{ ...box.paras[0]!, runs: [{ text }] }],
+})
+const reopened = async ({ bytes }: { bytes: Uint8Array }) => (await parseDocx(bytes)).blocks
+
+it('an edit in the box with Track Changes on is one box with its new text', async () => {
+  const out = saved(
+    await editAndSave(body(), (editor) => {
+      Object.assign(editor.storage.trackChanges, { enabled: true, author: 'Ann' })
+      editBox(editor, reword('Revised'))
+      const { document } = exportContent(editor.getJSON())
+      expect(JSON.stringify(document.content!.slice(0, 2))).not.toContain('In the box')
+    }),
+  )
+  expect(count(out.xml, '<w:txbxContent>')).toBe(1)
+  expect(out.xml).not.toMatch(/In the box|<w:(ins|del) /)
+  expect((await reopened(out))[0]!.type).toBe('paragraph')
+})
+
+it('an edited box cut and pasted into a table cell keeps its edit', async () => {
+  const cell = `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="6000"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="6000" w:type="dxa"/></w:tcPr><w:p>${run('Cell')}</w:p></w:tc></w:tr></w:tbl>`
+  const { xml } = saved(
+    await editAndSave(body() + cell + `<w:p>${run('End')}</w:p>`, (editor) => {
+      editBox(editor, reword('Revised'))
+      const at = boxPos(editor)
+      const node = editor.state.doc.nodeAt(at)!
+      editor.view.dispatch(editor.state.tr.delete(at, at + 1))
+      editor.view.dispatch(editor.state.tr.insert(after(editor, 'Cell'), node))
+    }),
+  )
+  expect(xml).toMatch(/<w:tc>[^]*Revised[^]*<\/w:tc>/)
+  expect(xml).not.toContain('In the box')
+})
+
+it('only what was changed of the box changes in its drawing', async () => {
+  const ranked = (rank: number) => para().replace('251659264', String(rank))
+  const fill = saved(
+    await editAndSave(ranked(1) + ranked(2).replace('id="7"', 'id="8"'), (editor) =>
+      editBox(editor, (box) => ({ ...box, fill: 'FF0000' })),
+    ),
+  ).xml
+  expect([...fill.matchAll(/relativeHeight="(\d+)"/g)].map((m) => m[1])).toEqual(['1', '2'])
+  const apart = (xml: string) => xml.replaceAll('"114300"', '"304800"')
+  const moved = saved(
+    await editAndSave(apart(body()), (editor) =>
+      editBox(editor, (box) => ({ ...box, offsetYEmu: 381000 })),
+    ),
+  ).xml
+  expect(moved).toContain(
+    apart(boxRun(SQUARE)).replace('>190500</wp:posOffset>', '>381000</wp:posOffset>'),
+  )
+})
+
+it('a box put on the other side is there when the file is opened again', async () => {
+  const out = saved(
+    await editAndSave(body(), (editor) => {
+      select(editor)
+      setFloatingWrap(editor, 'square-right')
+    }),
+  )
+  const [block] = await reopened(out)
+  expect(block!.runs!.find((each) => each.image)!.image!.box!.wrapSide).toBe('right')
+})
+
+it('words typed before a box that text runs round stay editable', async () => {
+  const out = saved(await editAndSave(body(), (editor) => type(editor, 1, 'New ')))
+  expect(out.xml.indexOf('<w:drawing>')).toBeLessThan(out.xml.indexOf('New '))
+  const [block] = await reopened(out)
+  expect(block!.runs!.map((each) => each.text).join('')).toBe('New Words beside the box')
+})
+
+it('arranging the selected words leaves a box outside the selection alone', async () => {
+  await loadMoreOps()
+  await editAndSave(body(), (editor) => {
+    const before = editor.state.doc.nodeAt(boxPos(editor))!.attrs.z
+    const from = after(editor, 'Words', 0)
+    editor.commands.setTextSelection({ from, to: from + 5 })
+    executeOps(editor, [{ op: 'arrangeObject', target: { scope: 'selection' }, order: 'front' }])
+    expect(editor.state.doc.nodeAt(boxPos(editor))!.attrs.z).toBe(before)
+  })
+})
+
 it('a letter typed while the box is selected goes behind it', async () => {
   const { xml } = saved(
     await editAndSave(body(), (editor) => {
@@ -197,6 +281,21 @@ it('a letter typed while the box is selected goes behind it', async () => {
   )
   expect(xml).toContain('<w:txbxContent>')
   expect(xml).toMatch(/<w:t[^>]*>X/)
+})
+
+it('a page end does not cut the words that run round a box', async () => {
+  for (const [wrap, whole] of [
+    [SQUARE, true],
+    [BAND, true],
+    [NONE, undefined],
+  ] as const)
+    await editAndSave(body(wrap), (editor) => {
+      const flow = editor.view.dom
+      for (const el of flow.children)
+        el.getBoundingClientRect = () => new DOMRect(0, el === flow.firstChild ? 0 : 200, 600, 200)
+      const { blocks } = measureBlocks(flow, 0, 1)
+      expect(blocks.map((block) => block.keepLines)).toEqual([whole, undefined])
+    })
 })
 
 it('two boxes, and a box placed from the page, stay a locked block', async () => {

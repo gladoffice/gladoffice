@@ -46,6 +46,11 @@
   text-align: start;
   text-indent: 0;
 }
+/* ProseMirror's caret helper before the box would open the first line, which then did not
+   make room for the box any more */
+.doc-page img.ProseMirror-separator:has(+ .doc-box-in-text) {
+  position: absolute;
+}
 .doc-box-in-text--over {
   position: absolute;
   top: calc(-1 * var(--doc-lead-shift, 0px));
