@@ -1804,7 +1804,8 @@ cannot add markup to the chart SVG`, `packages/pptx-artboard/tests/chart.test.ts
          Only Mermaid sets one (`cleanLibraryHtml`, DOMPurify), as it loads. No
          `createScript`: no script text is ever trusted. It exists once per document or
          worker: `@gladoffice/platform/trusted-types-default` is the first import of each page
-         entry, of the PDF office converter's worker and of the video worker, and
+         entry, of the PDF office converter's worker and of the two video workers (the export's
+         and the one that watches a clip), and
          `installDefaultPolicy` runs before ONNX Runtime and the 3D decoders start their
          workers, which they also do inside a worker of ours.
       2. A small policy of the library's own, in a patch (`patches/`): prosemirror-view, which has
