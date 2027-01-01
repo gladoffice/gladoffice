@@ -101,10 +101,8 @@ on GitHub (after the first push, with the Cloudflare account of step 1), before 
    them and creates nothing.
 
 What the job does and refuses is in [RELEASE.md](RELEASE.md), The web build's manifest and
-provenance. It runs wrangler 4.169.0, pinned in the workflow and in the root deploy scripts
-(wrangler is not a dependency of the repository; its own dependencies are not locked, so
-raise the version deliberately, in the workflow, the scripts and
-`tools/tests/release-web-workflow.test.mjs` together).
+provenance. It runs wrangler 4.177.0, which `tools/deploy` pins for the workflow and the root
+deploy scripts, its dependencies locked in `tools/deploy/bun.lock`. Raise the version there.
 
 ## 5. The deploy build
 
