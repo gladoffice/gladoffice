@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { inputFiles } from '@gladoffice/platform/browser'
   import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
   import type { Collection } from '@gladoffice/site-content/config'
   import type { Draft } from '@gladoffice/site-content/drafts'
@@ -20,17 +21,17 @@
     sortRows,
     type Row,
   } from '@gladoffice/site-content/list'
-  import { isArticles, placesOf } from '@gladoffice/site-content/places'
+  import { isArticles, placesOf, takesFiles } from '@gladoffice/site-content/places'
   import { inView } from '@gladoffice/ui/in-view'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import MenuButton from '@gladoffice/ui/svelte/MenuButton.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
-  import { Ellipsis, Plus, Rows3, Search, Table2 } from 'lucide'
+  import { Ellipsis, FileUp, Plus, Rows3, Search, Table2 } from 'lucide'
   import { tick, untrack } from 'svelte'
   import { currentLang } from '../i18n/runtime.svelte'
   import { askConfirm, askText } from '../lib/dialogs.svelte'
   import { notify } from '../lib/notices.svelte'
-  import { addressOf, draftPlace, sayFailure, type Site } from './site.svelte'
+  import { addressOf, ARTICLE_FILES, draftPlace, sayFailure, type Site } from './site.svelte'
   import { stateNames, t, type EntryState } from './strings'
   import Thumbnail from './Thumbnail.svelte'
 
@@ -52,6 +53,7 @@
   let descending = $state(untrack(() => collection.view.descending))
 
   const places = $derived(placesOf(collection))
+  const takes = $derived(takesFiles(collection))
   const articles = $derived(isArticles(collection))
   const columns = $derived(columnsOf(collection).filter((path) => path !== places.draft?.name))
   const entries = $derived(entriesIn(collection, site.content.paths()))
@@ -255,6 +257,14 @@
     }
   }
 
+  function addFiles(files: File[]) {
+    if (!files.length) return
+    site.chosen = files
+    location.hash = addressOf({ ...site.place, at: collection.name, add: '1' })
+  }
+  const chooseFiles = async () =>
+    addFiles(await inputFiles({ accept: ARTICLE_FILES, multiple: true }))
+
   const newOne = (from?: string) => address('', { from, draft: crypto.randomUUID() })
   function actions(row: Shown) {
     const file = listedFile(collection, row)
@@ -307,13 +317,35 @@
   />
 {/snippet}
 
-<div class="list" bind:this={element}>
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div
+  class="list"
+  bind:this={element}
+  ondragover={(event) =>
+    takes && event.dataTransfer?.types.includes('Files') && event.preventDefault()}
+  ondrop={(event) => {
+    const files = [...(event.dataTransfer?.files ?? [])]
+    if (!takes || !files.length) return
+    event.preventDefault()
+    addFiles(files)
+  }}
+>
   <header>
     <h1 tabindex="-1">{collection.label}</h1>
     {#if collection.may.create}
-      <a class="button primary" href={newOne()} data-content-new
-        ><Icon icon={Plus} size={18} />{t(articles ? 'newArticle' : 'add')}</a
-      >
+      <div class="make">
+        {#if takes}
+          <button
+            type="button"
+            class="button"
+            onclick={() => void chooseFiles()}
+            data-content-add-files><Icon icon={FileUp} size={18} />{t('addFromFiles')}</button
+          >
+        {/if}
+        <a class="button primary" href={newOne()} data-content-new
+          ><Icon icon={Plus} size={18} />{t(articles ? 'newArticle' : 'add')}</a
+        >
+      </div>
     {/if}
   </header>
 
@@ -473,6 +505,11 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
+  }
+  .make {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
   }
   .tools {
     display: flex;

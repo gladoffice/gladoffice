@@ -66,6 +66,12 @@
 
   const address = (entry?: string) =>
     addressOf({ ...site.place, at: content.name, ...(entry === undefined ? {} : { entry }) })
+  // one of the files that become articles goes back to them
+  const back = untrack(() =>
+    draft && site.adding?.rows.some(({ key }) => key === draft)
+      ? addressOf({ ...site.place, at: content.name, add: '1' })
+      : address(),
+  )
   const primary = $derived(content.type === 'collection' ? primaryField(content) : undefined)
   const heading = $derived(
     content.type === 'file'
@@ -359,7 +365,7 @@
     {#if content.type === 'collection'}
       <a
         class="button quiet back"
-        href={address()}
+        href={back}
         aria-label={t('backTo', { name: content.label })}
         data-content-back><Icon icon={ArrowLeft} size={18} /><span>{content.label}</span></a
       >

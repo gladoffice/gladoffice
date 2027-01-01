@@ -3,12 +3,14 @@
 import type { Params } from '@gladoffice/i18n'
 import { reactiveStrings } from '@gladoffice/ui/svelte/reactive-strings'
 import { currentLang } from '../i18n/runtime.svelte'
-import { en } from './locales/en'
+import { added, en as translated } from './locales/en'
 
+const en = { ...translated, ...added }
 export type ContentKey = keyof typeof en
 
 const strings = reactiveStrings<Record<ContentKey, string>>(
   en,
+  // a language without an added string shows it in English
   import.meta.glob<{ default: Record<ContentKey, string> }>(['./locales/*.ts', '!./locales/en.ts']),
 )
 
