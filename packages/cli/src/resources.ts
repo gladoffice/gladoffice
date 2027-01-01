@@ -132,6 +132,12 @@ export function bundledFontsDir(slug: string): string | null {
   return root ? join(root, 'packages', 'fonts', 'hosted') : join(scriptDir(), 'pdf-fonts')
 }
 
+/** The metric-compatible faces of the Office families (`Carlito-Bold.woff2`), which build.mjs ships for the Word and Excel pages. */
+export function officeFacesDir(): string {
+  const root = workspaceRoot()
+  return root ? join(root, 'packages', 'ui', 'src', 'fonts') : join(scriptDir(), 'office-files')
+}
+
 /** The spreadsheet engine (packages/xlsx-wasm, built by `bun run build:wasm`). */
 export function xlsxWasmPath(): string | null {
   if (process.env.GLADOFFICE_XLSX_WASM) return process.env.GLADOFFICE_XLSX_WASM

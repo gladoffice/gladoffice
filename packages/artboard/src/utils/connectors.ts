@@ -267,6 +267,9 @@ export function lineCapSvg(
   }
 }
 
+/** An imported arrow end's size in px: PowerPoint gives a line under 2 pt the ends of a 2 pt one. */
+export const capPx = (widths: number, sw: number): number => widths * Math.max(sw, 4)
+
 /**
  * SVG markup for a connector, in its box's coordinates: the path and its end caps. A drawn
  * connector is the drawn line's pieces (utils/drawn.ts); a compound one is cut into bands
@@ -289,7 +292,7 @@ export function connectorSvg(el: LineElement, dash?: string, maskId?: string): s
         : kind === 'circle' || kind === 'square'
           ? size * 0.1
           : 0
-    return `<g transform="translate(${at.x - el.x} ${at.y - el.y}) rotate(${angle})">${lineCapSvg(kind, tip, 0, 1, dimensions ? dimensions.length * sw : size, sw, stroke, dimensions ? dimensions.width * sw : undefined)}</g>`
+    return `<g transform="translate(${at.x - el.x} ${at.y - el.y}) rotate(${angle})">${lineCapSvg(kind, tip, 0, 1, dimensions ? capPx(dimensions.length, sw) : size, sw, stroke, dimensions ? capPx(dimensions.width, sw) : undefined)}</g>`
   }
   const d = connectorPath(el)
   const linecap = !el.strokeDash && el.strokeStyle === 'dotted' ? 'round' : 'butt'

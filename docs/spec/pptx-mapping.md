@@ -199,7 +199,7 @@ That drops overrides equal to the base and merges runs.
 | Size                         | `fontSize` pt                                                                      | `fontSize` px (`pt * 2`)               | (a)                                                                                                                                                      |
 | Colour                       | `color` (resolved, may carry alpha)                                                | `color`                                | (a). `gradient` text fill gives the mid-stop colour (approx).                                                                                            |
 | Latin and East Asian font    | `fontFamily` (resolved), `latinFamily`, `latinFont`, `eaFont` (E/types.ts:206-227) | `fontFamily` (one family)              | (a) for one family. Use `fontFamily`, which the engine already picked by script. A second family (Latin vs ea) is lost (approx, reported once per deck). |
-| Letter spacing               | `letterSpacing` pt                                                                 | `letterSpacing` em (`pt / fontSizePt`) | (a)                                                                                                                                                      |
+| Letter spacing               | `letterSpacing` pt, else `letterSpacingInherited`                                  | `letterSpacing` em (`pt / fontSizePt`) | (a) `text takes the letter spacing of its list style`                                                                                                    |
 | Super- and subscript         | `baseline` % (E/types.ts:248)                                                      | `baseline`                             | (b). Without it: (c) approx, plain text.                                                                                                                 |
 | Caps                         | `cap` `'all'`, `'small'`                                                           | `textTransform: 'uppercase'`           | (a), on the box or on its runs like any run style (`all caps on part of the text round-trips as cap="all" on those runs`). Small caps are approx.        |
 | Highlight                    | `highlight`                                                                        | run `highlight`                        | (a)                                                                                                                                                      |
@@ -292,7 +292,9 @@ node has `line { points, bezier, headEnd, tailEnd }` (R/render-tree.ts:296), and
 
 The Office fixture `03-shapes-fills-lines.pptx` keeps its EMU line widths and
 compound outlines. Import retains each preset's dash lengths and arrow-end type and
-size; SVG drawing and PPTX saving use those values. Axis-aligned connectors use a
+size; SVG drawing and PPTX saving use those values. A line under 2 pt gets the arrow ends of a
+2 pt one, as in PowerPoint (2027-01-01; `a thin line of a file has the arrow ends of a 2 pt
+line`, `packages/artboard/src/utils/connectors.test.ts`). Axis-aligned connectors use a
 nonzero SVG viewport without moving their endpoints. A freeform keeps
 all its paths; one that PowerPoint only draws (`fill="none"`) stands in the shape's one path there
 and back (`thereAndBack`), so a fill, the file's or one given here, leaves it empty. What a shape's own `a:ln` does not say (its colour, width, dash, corners)
@@ -340,7 +342,9 @@ kept when it is replaced or its slide is duplicated`). Charts and groups have it
   fill (`p:sp` with `a:blipFill`, how LibreOffice writes every graphic of a converted Visio or
   Publisher drawing) is rasterised the same way into the shape's `fillImage`; without the
   callback the fill is lost and reported (`fill.picture`). Acceptance (`fills.test.ts`):
-  `a metafile picture fill is rasterized`.
+  `a metafile picture fill is rasterized`. The CLI's render and its exports that run in the
+  local browser draw these pictures there, with the same function, once the fonts are declared;
+  acceptance (`packages/cli/tests/render.test.ts`): `render draws a metafile picture of a deck`.
 - **Crop:** the artboard model is cover-fit (A/utils/crop.ts:6-20). With
   `srcRect = {l, t, r, b}`, `visW = 1 - l - r`, `visH = 1 - t - b` and
   `a = naturalAspect * visW / visH`, the crop is exact only when `a` is within 1 % of
