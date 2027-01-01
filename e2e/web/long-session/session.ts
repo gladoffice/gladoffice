@@ -247,7 +247,8 @@ export async function runSession(
   let last = before
   // a chosen edit may change nothing, such as Delete on an empty page; a panel that opens with it
   // can still have the page drawn at another zoom
-  for (let i = 0; i < 10 && alike(last, before); i++) {
+  // (ten were too few once every page was empty)
+  for (let i = 0; i < 100 && alike(last, before); i++) {
     await edit(root)
     last = await shown(root)
   }
