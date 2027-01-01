@@ -3,7 +3,10 @@
 /** The opened workbook as it crosses the bridge (desktop-api.ts). */
 import { z } from 'zod'
 import { shownErrorBarsSchema } from '@gladoffice/xlsx-gateway/glad/chart-statistics'
-import { drawingAnchorSchema } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
+import {
+  drawingAnchorSchema,
+  gradientFillSchema,
+} from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 
 export const MAX_RANGE_CELLS = 100_000
 export const cellScalarSchema = z.union([z.string(), z.number().finite(), z.boolean(), z.null()])
@@ -497,6 +500,8 @@ export const cellStyleSchema = z
     justifyLastLine: z.boolean().optional(),
     fontColor: z.string().optional(),
     fillColor: z.string().optional(),
+    /// The gradient fillColor is the middle of.
+    fillGradient: gradientFillSchema.shape.gradient.optional(),
     /// Theme provenance (palette slot + tint) for theme-resolved colors, so
     /// the renderer can re-resolve them when the document theme changes.
     fontColorTheme: z.number().int().nonnegative().optional(),

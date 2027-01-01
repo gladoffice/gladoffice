@@ -9,6 +9,7 @@ pub(crate) mod converted_names;
 pub mod csv_import;
 pub(crate) mod display_forms;
 pub(crate) mod entry_scan;
+pub(crate) mod gradients;
 pub(crate) mod hidden_rows;
 pub(crate) mod import_guard;
 pub mod memory_files;

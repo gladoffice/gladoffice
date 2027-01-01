@@ -11,6 +11,7 @@ import { htmlLang, type Lang } from '@gladoffice/i18n'
 import { columnIndex, columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 
 import type { WorkbookExportPdfRequest } from '../shared/desktop-api'
+import { gradientCss } from './cell-gradient'
 import {
   buildHeaderFooterTemplate,
   round,
@@ -965,7 +966,7 @@ function distributedHtml(
 
 function cellCss(style: PrintCellStyle | null, align: Align, gridlines: boolean): string {
   const rules = textCss(style)
-  if (style?.bg?.rgb) rules.push(`background:${cssColor(style.bg.rgb)}`)
+  if (style?.bg?.rgb) rules.push(`background:${gradientCss(style.bg) ?? cssColor(style.bg.rgb)}`)
   rules.push(`text-align:${style?.ht === 4 ? 'justify' : align}`)
   rules.push(paddingCss(style, align))
   if (style?.vt === 1) rules.push('vertical-align:top')

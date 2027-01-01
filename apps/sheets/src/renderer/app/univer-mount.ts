@@ -123,6 +123,7 @@ import {
   installInvalidDataMarkerSuppression,
   installStopAlertTitle,
 } from '../data-validation-marker'
+import '../cell-gradient-paint'
 import { installHiddenZeros } from '../hidden-zeros'
 import { installNumberFormatFix } from '../numfmt-fix'
 import { installRegionTyping } from '../region-typing'

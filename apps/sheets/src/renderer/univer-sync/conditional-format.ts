@@ -25,6 +25,7 @@ import type {
   WorkbookRangeResult,
   WorkbookCellStyle,
 } from '../../shared/desktop-api'
+import { gradientBackground } from '../cell-gradient'
 import { replayedSheets } from '../edit-journal-moves'
 import { isSheetRemoved } from '../edit-journal'
 import {
@@ -475,6 +476,10 @@ export function patchBuiltHighlightRule(
     delete target.value
   }
   if (!dxf) return
+  if (dxf.fillGradient) {
+    const bg = gradientBackground(dxf.fillGradient, dxf.fillColor)
+    target.style = { ...target.style, bg }
+  }
   // A numFmt-only dxf builds with no style object at all.
   if (dxf.numberFormat) {
     target.style = { ...target.style, n: { pattern: dxf.numberFormat } }

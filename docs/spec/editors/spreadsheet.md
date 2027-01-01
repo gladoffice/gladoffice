@@ -3571,6 +3571,18 @@ one cell, by its column in place`, `sorts every selected row where the first is 
   `patches/@univerjs%2Fcore@0.25.1.patch`. Acceptance (`undo-depth.test.ts`): `Undo goes back 100
 steps, not further`, `of steps that write many cells, the newest 20 stay and older ones while
 they are small`.
+- **Gradient fills (2027-01-01):** a cell's linear gradient fill (`gradientFill`, also of a
+  conditional format) is painted as Excel does, along its angle and over the whole of a merged
+  cell, in the grid, in print and in a PDF; it was the middle color alone. The style's background
+  carries the gradient beside that flat color (`cell-gradient.ts`), so a copy, a fill, Undo and the
+  format painter take it along, a color put on the cell replaces it, and `formatRange`'s `fill`
+  (the assistant and the CLI) shows and saves the gradient it was given. Filters by color and the
+  Fill Color button know the flat color. A gradient from the corners or the middle
+  (`type="path"`, in no workbook of the corpus) still shows its flat color and is kept. Tests:
+  `apps/sheets/tests/cell-gradient.test.ts` (`a gradient fill prints from its first color to its
+last`, `a formatted or copied gradient is saved as one, and a color after it replaces it`, `the grid
+paints a gradient along its angle over the whole of a merged cell`), Rust
+  `a_gradient_fill_keeps_its_stops_and_direction`.
 - **Zeros a sheet hides (2027-01-01):** a sheet with Excel's "Show a zero in cells that have zero
   value" off (`sheetView/@showZeros="0"`) shows every number that is 0 as a blank cell, whatever
   its number format, in the grid, in print and in a PDF; the cell keeps its 0 for the formula bar,

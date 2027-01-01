@@ -14,6 +14,7 @@ use serde::Serialize;
 use zip::ZipArchive;
 
 use crate::SidecarError;
+use crate::glad::gradients::{CellGradient, cell_gradient};
 use crate::glad::hidden_rows::RowExtent;
 use crate::glad::memory_files::File;
 use crate::glad::visuals::{
@@ -71,6 +72,8 @@ pub struct CellStyle {
     pub font_color: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fill_color: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fill_gradient: Option<CellGradient>,
     /// Theme provenance (slot index + tint) for colors resolved from the
     /// theme palette, so the renderer can re-resolve them when the document
     /// theme changes. Absent for literal rgb / indexed colors.
