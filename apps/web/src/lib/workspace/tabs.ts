@@ -52,6 +52,7 @@ import { copyTitle, fileNameFor, renamedTitle, stemOf } from '../../doc-name'
 import { currentLang, t } from '../../i18n/runtime.svelte'
 import { downloadEditor } from '../../prefetch'
 import { messageForError } from '../error-message'
+import { handed } from '../handed-article.svelte'
 import { notify } from '../notices.svelte'
 import { openFile } from './open'
 import { recordEditorUse } from '../../editor-use'
@@ -356,6 +357,7 @@ export function fileMenuState(
     // (docs/spec/command-search.md, Save as and export types); a viewer has no search
     ...(isViewer(tab.kind) ? {} : saveTypesOffer(tab)),
     ...(hiddenDataKind(tab) ? { inspectDocument: t('inspectDocumentMenu') } : {}),
+    ...(tab.kind === 'docs' ? { publishArticle: t('publishArticleMenu') } : {}),
   }
 }
 
@@ -390,6 +392,18 @@ export function openInspectDocument(tab: Tab): void {
   if (!hiddenDataKind(tab)) return
   if (workspace.active !== tab.id) activate(tab.id)
   ui.inspectDocument = tab.id
+}
+
+/** File › Publish as article…: the document as it is now goes to the content manager. */
+export async function publishArticle(tab: Tab): Promise<void> {
+  if (tab.kind !== 'docs') return
+  try {
+    const { bytes, name } = await captureTab(tab, 'docx', true)
+    handed.file = new File([bytes as BlobPart], fileNameFor(tab.title, name, tab.named))
+    location.hash = '#/content'
+  } catch (error) {
+    notify(() => messageForError(error), error)
+  }
 }
 
 /** File › Open with: the tab's document in another editor of its format, remembered. */

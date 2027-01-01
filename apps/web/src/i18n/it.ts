@@ -888,6 +888,7 @@ export default {
   fontEmbedScopeFont: 'Font intero',
   fontEmbedScopeSlices: 'Intervalli di caratteri usati',
   fontEmbedScopeCharacters: 'Caratteri usati',
+  publishArticleMenu: 'Publish as article…',
   inspectDocumentMenu: 'Controlla documento…',
   inspectDocument: 'Controlla documento',
   hiddenDataInspecting: 'Ricerca di dati nascosti e informazioni personali…',
