@@ -19,7 +19,7 @@ describes it: read, checked and written so that what was not changed stays byte 
 - `./project`: `projectAt(paths, path)`, the Astro or Hugo project a collection belongs to, and its article design.
 - `./list`: `rowsOf`, `columnsOf`, `searchRows`, `sortRows`.
 - `./places`: `placesOf(content)`, which field is the title, the text, the cover, the date; `isArticles`;
-  `websiteOf(content)`, the website's name and address, and those of an article.
+  `websiteOf(content, contents)`, the name and address of the website that holds the articles, and an entry's address.
 - `./drafts`: `draftsOf(storage, repository, branch)`, what is typed and not saved yet; `isOutdated`.
 - `./preview`: `openPreview(content, path, media, safe)`, an entry as a page in the site's own article design;
   `pictureReader`, pictures as `data:` addresses.

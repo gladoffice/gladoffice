@@ -144,11 +144,7 @@
   let steps = $state(false)
   let draftSaved = $state(false)
   const onSite = $derived(
-    form.path && form.state !== 'draft'
-      ? content.type === 'collection'
-        ? site.website.addressOf(form.path, content)
-        : site.website.address
-      : undefined,
+    form.path && form.state !== 'draft' ? site.website.addressOf(form.path, content) : undefined,
   )
 
   const open = $derived(ready && !form.missing && !form.gone && content.format !== 'other')
