@@ -186,7 +186,7 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     (31 January plus one month is 28 February), the wildcards `?`, `*` and `~` of SEARCH and
     temperatures in CONVERT, which are not rounded. PROPER(TRUE) returns "True",
     out-of-sheet ADDRESS coordinates give #VALUE! and PERMUTATIONA(0,2) gives #NUM!.
-    The headless engine holds unions in AREAS, binary searches and lookup vectors with blanks or errors in XMATCH,
+    The headless engine by itself holds unions in AREAS (Reference operators below), binary searches and lookup vectors with blanks or errors in XMATCH,
     fractional MULTINOMIAL arguments and ranges in scalar positions even under IFERROR (`everyday_excel_held`).
   - In live recalculation ROWS and COLUMNS count every line of a whole column or row, SUMPRODUCT of
     areas of different shapes is #VALUE!, and VALUE reads `(5)` as -5 (`whole columns, unequal areas
@@ -311,7 +311,35 @@ relative reference as the active cell reads it`).
     `SUMSQ`, the deviations and variances…), `SUM((B2:B3,C4:C5))`, reads as its parts the
     same way, nested unions and reference-returning calls (`INDEX`, `OFFSET`, `INDIRECT`,
     `IF`, `CHOOSE`, `IFS`, `SWITCH`, `XLOOKUP`) included; a union with any other part
-    (`COUNT((F25, F26%))`) or of any other function (`RANK`, `AREAS`) is left to the engine.
+    (`COUNT((F25, F26%))`) or of any other function (`RANK`) is left to the engine.
+  - **Reference operators** (2027-01-01). A space between two references is the cells they share,
+    `SUM(H1:H3 A2:J2)`, and `#NULL!` where they share none; `AREAS((A1:B2,D4))` is 2. Neither
+    engine reads them, so each gets the formula with the result in place
+    (`packages/xlsx-gateway/src/glad/reference-operators.ts`): `SUM(H2)`, and `AREAS(A1:B2)+AREAS(D4)`.
+    The cell, the formula bar and the file keep the person's text. A space beside an operator, a
+    comma or a bracket, in a text, a sheet name or a table's column says nothing and stays, and so
+    does one between a name and a bracket (`SUM (A1)`, a call).
+    - Sheets asks a function of its own, `CROSS.REF`, where the text does not tell the cells: a name,
+      a table, `OFFSET`, a sheet beside none, and a fixed end beside one that moves
+      (`$B$2:$M$13 B:B`), as the cells that share a filled formula share its parsed form too. Such a
+      formula depends on all of both references, so in a cell of one of them it is a circle.
+      References on two sheets are `#VALUE!` (not compared with Excel).
+    - The CLI and the MCP server write out names of fixed cells too. A table, a function, a name
+      without `$` or a second sheet beside the space is left to Excel: no value. To find the
+      formulas of a file they list all of them when it is first calculated (some 60 ms to read
+      100,000 formulas, after about a second to list them, of four for the whole).
+    - A union beside the space (`(A1,B2) A1:B9`) is left to Excel by both, and so is either
+      operator in a workbook over 50,000 cells that the headless engine calculates in the editor.
+    - Of 9,985 workbooks of the corpus four have the space and two `AREAS` of a union, all of them
+      test files.
+    - Acceptance (unit, `packages/xlsx-gateway/tests/reference-operators.test.ts`): `two references
+with a space between them are the cells they share`, `a space that says nothing stays, and so does
+what the text does not tell`, `AREAS of a union counts each part`, `a formula read for other cells
+too is left where a fixed end meets one that moves`, `names for fixed cells cross as their cells for
+the headless engine`; (`apps/sheets/tests/crossing-references.test.ts`) `the cells two references
+share are computed, follow an edit and keep their formula`, `filled formulas share cells by their own
+row, also where one end is fixed`; (`packages/cli/tests/xlsx-recalculation.test.ts`) `the cells two
+references share and the areas of a union are computed`.
   - Functions Univer lacks, computed here: `GETPIVOTDATA` from the file's PivotTable (the
     definition's row and column lines say which output cell holds the data field for the
     field/item pairs, matched without regard to case; no pair is the grand total; a field,
@@ -382,7 +410,7 @@ relative reference as the active cell reads it`).
     the formula (`SUM(Price*2)` in a file from before Excel 365), the engine reads all of it, as a
     dynamic array does, so such a formula is held (Held values below), and so is each `INDIRECT`
     (forum-mso-en4-134670.xlsx, tablerefsnamed.xlsx).
-  - The spill reference `F5#` (held, Held values below), the intersection operator (a space), `@`
+  - The spill reference `F5#` (held, Held values below), `@`
     on a range and a sheet name holding `!` (`'!"'!A1`) are not read by Univer's lexer; the
     fixtures are
     Excel's own operator tests (SimpleSpillOperatorFixture.xlsx, DynamicArrayFixture.xlsx,
@@ -438,8 +466,8 @@ relative reference as the active cell reads it`).
     whatever the option says (`excel_array_aggregate`). Left to Excel: an array that calls a function
     over a range (`ROW(C1:C4)/…`) or reads a whole column, and rows a filter hides under the options
     that keep hidden rows, which Microsoft does not document.
-  - References joined into one by a comma (`SUM((A1:A2,C1:C2))`) or crossed by a space
-    (`A1:C1 B1:B3`) are left to Excel (`sum_union_keeps_cached_value`).
+  - References joined into one by a comma (`SUM((A1:A2,C1:C2))`) are left to Excel
+    (`sum_union_keeps_cached_value`); for a space and for AREAS see Reference operators above.
   - A sheet-qualified #REF! remains a reference error (`excel_qualified_error`).
   - LOOKUP keeps an exact hit over a later smaller key and takes the last duplicate (`excel_scalar_lookup`).
   - RANK.EQ accepts a single numeric cell as its reference (`excel_scalar_rank`).
@@ -1351,10 +1379,14 @@ through a calculation, and Undo of it brings the format back`, `a file's own for
     sheet's display values, with Export's text-size limits. Save loads a workbook of which the
     grid has a part in full first, up to 250,000 cells (`FULL_LOAD_MAX_CELLS`). Above that it
     writes the opened text's own lines with the edited cells in them (`editedCsv` in
-    `csv-source.ts`, 2026-12-31), and with whole rows and columns inserted and deleted. After
-    a formula, a filled area or moved cells it writes nothing and says that the file is too large. Acceptance (unit,
+    `csv-source.ts`, 2026-12-31), with whole rows and columns inserted and deleted, with
+    areas filled with one value (2027-01-01; each cell in the format its field opened with) and
+    with the results of formulas (2027-01-01), which are waited for. After moved cells, and with a
+    formula that fills several cells or reads cells the grid does not have (`SUM(A:A)`, `#N/A` on
+    the screen), it writes nothing and says that the file is too large. Acceptance (unit,
     `apps/sheets/tests/large-csv-save.test.ts`): `an edited file over 50,000 cells is saved with
-every row`, `an edited file too large to load in full is saved from its own lines`, `a file too
+every row`, `an edited file too large to load in full is saved from its own lines`, `an area filled
+in a file too large to load in full is saved whole`, `a file too
 large to load in full says so, and loads nothing`.
     - **As the file is written** (2026-12-24; `csvForm` in `csv-source.ts`, `web/text-save.ts`).
       A save in the file's own format, Save As under another name and an outside agent's save

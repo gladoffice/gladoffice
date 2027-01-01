@@ -1062,6 +1062,34 @@ it('an edit computes names that calculate with constants, fixed cells and totals
   expect(counts).toEqual([true, true, true, true, false, true])
 })
 
+it('the cells two references share and the areas of a union are computed', async () => {
+  const file = await book(tempDir(), [
+    [1, 2, '=SUM(A1:B3 A2:B2)', '=SUM(First Second)', '=IFERROR(A1 B2,"none")'],
+    [3, 4, '=AREAS((A1:B2,B3))', '=SUM(A1:A3 (A2,A3))'],
+    [5, 6],
+  ])
+  await apply(file, [
+    { op: 'addDefinedName', name: 'First', ref: 'table!$A$1:$A$3' },
+    { op: 'addDefinedName', name: 'Second', ref: 'table!$2:$2' },
+  ])
+  const path = 'xl/worksheets/sheet1.xml'
+  await apply(file, [
+    { op: 'setCell', address: 'A2', value: 30 },
+    { op: 'setCell', address: 'C3', value: '=A1:B3 B:B 3:3' },
+  ])
+  const saved = await cells(file, path)
+  expect(saved.get('C1')?.formula).toBe('SUM(A1:B3 A2:B2)')
+  expect(saved.get('C3')?.formula).toBe('A1:B3 B:B 3:3')
+  // a union crossed by a reference is left to Excel
+  expect(saved.get('D2')).toEqual({ formula: 'SUM(A1:A3 (A2,A3))', value: null })
+  const read = await run(['sheet', 'read', file, '--range', 'C1:E3', '--json'])
+  expect(read.json().detail.rows).toMatchObject([
+    [34, 30, 'none'],
+    [2, null, null],
+    [6, null, null],
+  ])
+})
+
 it('sheet read names held 3D cells and keeps stored results', async () => {
   const file = await book(tempDir(), [
     [1, '=COUNT(table:Last!A1)', '=SUM(table:Last!A1)', '=STDEV(A1:A2)'],

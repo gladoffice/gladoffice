@@ -47,7 +47,8 @@ import { offsetInRule } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { arrayFunctions } from './formula-array-functions'
 import { betaPrecisionExecutors } from './formula-beta-precision'
 import { builtin, elementwise, firstValue, isSingleCell } from './formula-functions'
-import { INDEX_AS_RANGE_END, RELATIVE_NAME } from './formula-parser'
+import { CrossReference } from './crossing-references'
+import { CROSSING, INDEX_AS_RANGE_END, RELATIVE_NAME } from './formula-parser'
 import { expandTables } from './table-references'
 import type { UniverRuntime } from './univer-state'
 
@@ -558,6 +559,7 @@ export function installFormulaExcelFixes(
     new IndirectOfTables('INDIRECT'),
     new RelativeName(RELATIVE_NAME),
     new IndexAsRangeEnd(INDEX_AS_RANGE_END),
+    new CrossReference(CROSSING),
   ]
   const originals = executors.flatMap((executor) => {
     const Original = ALL_IMPLEMENTED_FUNCTIONS.find(([, name]) => name === executor.name)?.[0]
@@ -582,6 +584,7 @@ export function installFormulaExcelFixes(
         'ISO.CEILING' as never,
         INDEX_AS_RANGE_END as never,
         RELATIVE_NAME as never,
+        CROSSING as never,
       )
       service.registerExecutors(...originals)
     },

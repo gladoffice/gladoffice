@@ -10,7 +10,7 @@ import {
 
 it('a calculated name is written out where it means the same in every cell', () => {
   const use = (body: string, formula = 'Rate*2') =>
-    namedFormulas(['Data'], [{ name: 'Rate', formula: body }])!(formula, 'Data')
+    namedFormulas(['Data'], [{ name: 'Rate', formula: body }])(formula, 'Data')
   for (const body of [
     '0.19',
     '"a, b"&"[c]"',
