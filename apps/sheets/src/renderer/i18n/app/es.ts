@@ -327,14 +327,14 @@ export const es = {
   appIconSetUnsupported:
     'Esta combinación de iconos no se puede guardar en xlsx — elige otro conjunto de iconos.',
   appNeedFullLoadSort:
-    'Ordenar, filtrar, mover rangos y dividir texto en columnas requieren el modo de carga completa — este libro es demasiado grande y se carga parcialmente de forma progresiva.',
-  appFullLoadFilterTitle: 'El filtrado requiere la carga completa',
+    'Este libro es grande y contiene fórmulas. Sus celdas no se pueden ordenar, mover, dividir ni quitar como duplicados.',
+  appFullLoadFilterTitle: 'Este comando necesita el libro completo',
   appFullLoadFilterBody:
-    'Este libro es grande y solo se ha cargado parcialmente de forma progresiva. El filtrado (incluido el recuento de valores) necesita los datos completos. ¿Cargar todo el libro ahora?',
+    'Este libro es grande y solo se ha cargado una parte. Este comando necesita todos los datos para ser correcto. ¿Cargar ahora todo el libro y elegir después el comando otra vez?',
   appFullLoadStart: 'Cargar todo',
-  appFullLoadRunning: 'Cargando el libro completo: el filtrado estará disponible al terminar…',
+  appFullLoadRunning: 'Cargando el libro completo…',
   appFullLoadTooLarge:
-    'Este libro es demasiado grande para cargarlo por completo en memoria; el filtrado no está disponible para este archivo.',
+    'Este libro es demasiado grande para cargarlo por completo en memoria, así que este comando no está disponible para este archivo.',
   appDialogCancel: 'Cancelar',
   appPivotSheetNoMove: 'Esta hoja contiene una tabla dinámica — mover rangos aún no se admite.',
   appMergeOverTable:
