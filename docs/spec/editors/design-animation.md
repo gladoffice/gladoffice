@@ -546,6 +546,36 @@ one at a time`.
   - generated pieces (dots, sparks, paper, leaves, petals, bubbles and ghost copies) drawn
     beside their element from their own frames.
 
+  **Groups as one picture** (2027-01-01, `export/video/nest.ts`). CSS puts an element's
+  filters, clip, masks, opacity and blend, in this order, on the finished picture of all that
+  is in it. So a target is drawn on a canvas of its own first, and its look put on that
+  picture, when
+  - several pictures (or an element and its pieces) lie in it and it blurs or casts a shadow,
+    or two of them meet and it has a soft mask or is see-through;
+  - one picture lies in it, the target blurs or casts a shadow, and the picture is clipped,
+    masked or see-through inside it (a clip that covers its box is clipped);
+  - it is see-through and the picture casts a shadow, its own or that of a target inside it
+    (Chromium fades a picture before its canvas filter);
+  - it is clipped or animated and a blended element lies in it (motion/masks-blend.md 10.2).
+
+  In every other case the looks are multiplied out onto each picture, which costs no canvas.
+  Filters apply innermost first, each length scaled by its own target and what is around it,
+  not by what is in it. The canvas holds only the box the group covers, and what lies outside
+  the frame as far as the blur reaches, and serves every frame. A motion-blurred run lies wholly in a group or holds
+  it. A frame the player shows (`sampled`) has its groups' looks in it already and stays
+  outside. Not done: a still see-through group around moving children still fades each of them.
+  Acceptance (`export/video/nest.test.ts`): `a group's blur goes over the clip inside it`,
+  `one picture takes the looks of all its groups where the order does not show`, `several
+pictures in a group are blurred, faded and masked together, else drawn apart`, `see-through parts that do not meet are faded apart,
+without a canvas`, `filters
+apply innermost first, each as long as its own target is large`, `a shadow does not show through
+the fading picture that casts it`, `a blended element mixes
+inside an animated group only`, `a motion-blurred run does not leave the group it starts in`,
+  `nested groups are drawn inside out, each filter once`, `what lies outside the frame is
+blurred into it`, `a run inside a group is drawn on its canvas, a run around a group once`;
+  `e2e/web/video-look.spec.ts` (render harness): `the video export draws a group as the
+browser does: blur over inner clips, fades and blends as one`.
+
   Text effects are drawn from pictures of the text taken once (`export/video/glyphs.ts`,
   2026-11-12: they were captured frame by frame, the slowest part of a
   video's export. Measured on the mobile-video template, 720p at 30 fps, before: its

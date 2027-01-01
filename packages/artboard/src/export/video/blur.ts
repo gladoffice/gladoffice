@@ -14,6 +14,7 @@ import {
   type Mat,
   type PageDraw,
 } from './scene'
+import { shared } from './nest'
 
 /** under this many output px of travel a layer is not blurred */
 const MIN_TRAVEL = 2
@@ -178,9 +179,11 @@ export function blurScene(
       // the ops after it that move the same way (within 1 output px at both ends) join it
       let j = i + 1
       let most = px
+      // (a run that starts inside a group drawn as one ends with it: draw.ts)
+      const within = shared(ops[i - 1], ops[i])
       for (; j < ops.length; j++) {
         const m = moveOf(ops[j]!)
-        if (!m) break
+        if (!m || shared(ops[i], ops[j]) < within) break
         const off = Math.max(apart(m.open, first.open, m.pts), apart(m.close, first.close, m.pts))
         if (off * scale >= 1) break
         most = Math.max(most, apart(m.open, m.close, m.pts) * scale)

@@ -100,8 +100,16 @@ describe('pageOps', () => {
     ])
     const ops = pageOps(meta, states)
     expect(ops.map((o) => o.layer)).toEqual([0, 1, 2])
-    expect(ops[1]!.alpha).toBe(0.5)
-    expect(ops[2]!.alpha).toBe(0.25)
+    // both pictures lie in a, which fades them as one
+    expect(ops.map((o) => o.alpha)).toEqual([1, 1, 0.5])
+    expect(ops.slice(1).map((o) => o.groups!.map((g) => [g.key, g.alpha]))).toEqual([
+      [['a', 0.5]],
+      [['a', 0.5]],
+    ])
+    // alone in it, a picture takes both
+    const alone = { ...meta, layers: [meta.layers[2]!] }
+    expect(pageOps(alone, states)[0]).toMatchObject({ alpha: 0.25 })
+    expect(pageOps(alone, states)[0]!.groups).toBeUndefined()
     close(apply(ops[2]!.matrix, 0, 0), [10, 20])
     states.get('a')!.visible = false
     expect(pageOps(meta, states).map((o) => o.layer)).toEqual([0])
