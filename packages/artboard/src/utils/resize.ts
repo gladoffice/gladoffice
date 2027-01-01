@@ -336,6 +336,16 @@ export function resizeDocument(
     box.fontSize = Math.max(4, round2(box.fontSize * s))
   }
   for (const guide of doc.guides ?? []) guide.pos = guide.pos * s + (guide.orient === 'v' ? dx : dy)
+  // a recorded talk's pen and laser are in page px too; a stroke's path has whole numbers only
+  for (const stroke of doc.recording?.ink ?? [])
+    stroke.d = stroke.d.replace(
+      /(-?\d+) (-?\d+)/g,
+      (_, x, y) => `${Math.round(x * s + dx)} ${Math.round(y * s + dy)}`,
+    )
+  for (const point of doc.recording?.laser?.flat() ?? []) {
+    point[1] = point[1] * s + dx
+    point[2] = point[2] * s + dy
+  }
 }
 
 /**

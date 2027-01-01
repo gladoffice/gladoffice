@@ -46,6 +46,33 @@ it('a diagram on a copied page is edited in place, not drawn a second time', () 
   expect(syncDiagramText(copied).nodes[0]!.text).toBe('Spring')
 })
 
+it("a recorded talk's pen and laser stay on what they marked when the deck is resized", () => {
+  const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+  const page = doc.pages[0]!
+  page.elements = [createShape({ x: 400, y: 200, width: 300, height: 100 })]
+  doc.recording = {
+    duration: 2000,
+    slides: [{ page: page.id, at: 0 }],
+    ink: [{ page: page.id, at: 100, end: 200, d: 'M400 200 L700 300' }],
+    laser: [
+      [
+        [300, 400, 200],
+        [400, 700, 300],
+      ],
+    ],
+  }
+  resizeDocument(doc, 960, 720, true)
+  const { x, y, width, height } = page.elements[0]!
+  expect([x, y, width, height]).toEqual([200, 190, 150, 50])
+  expect(doc.recording.ink![0]!.d).toBe('M200 190 L350 240')
+  expect(doc.recording.laser).toEqual([
+    [
+      [300, 200, 190],
+      [400, 350, 240],
+    ],
+  ])
+})
+
 describe('layout-aware resize', () => {
   it('never distorts shapes: circles stay circles', () => {
     const doc = createDocument(square)
