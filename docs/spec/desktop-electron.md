@@ -341,7 +341,7 @@ same-origin`, `Referrer-Policy: no-referrer` and the web's `Permissions-Policy`.
   ([architecture.md](architecture.md), Outside content).
 - **Permissions.** `setPermissionRequestHandler` and `setPermissionCheckHandler` allow only
   the app's origin and only `clipboard-sanitized-write`, `fullscreen`, `local-fonts`,
-  `display-capture` (it lets the app ask, and shares nothing by itself: Sharing the screen, below), `media` (microphone, for hum to score and recording; camera, for the picture of a recorded talk, decision 2026-12-31), `midi` (keyboard input)
+  `display-capture` (it lets the app ask, and shares nothing by itself: Sharing the screen, below), `media` (microphone, for hum to score and recording; camera, for the picture of a recorded talk, decision 2026-12-31, and for the QR code tool, 2027-01-01), `midi` (keyboard input),
   `notifications` (a timer's end, once the user turned it on: [tools.md](tools.md), Timer)
   and `screen-wake-lock` (Present, a running timer). Test in `electron/policy.test.ts`:
   `only the app can use MIDI and even it cannot use system exclusive messages`.

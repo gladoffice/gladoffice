@@ -508,6 +508,16 @@ contributors, with the Alliance for Open Media Patent License 1.0), unmodified C
 listed with their full licences in the desktop's native notices
 (`docs/spec/desktop-native-notices.md`).
 
+### QR codes
+
+The QR code tool and the Design editor make QR codes (`packages/tools-core`) with
+qrcode-generator 1.5.2 (https://github.com/kazuhikoarase/qrcode-generator, MIT, Copyright (c)
+2009 Kazuhiko Arase). The tool reads them with zxing-wasm 3.1.9
+(https://github.com/Sec-ant/zxing-wasm, MIT, Copyright (c) 2023 Ze-Zheng Wu), a WebAssembly
+build of ZXing-C++ 3.2.2 (https://github.com/zxing-cpp/zxing-cpp, Apache License 2.0) with
+stb_image (https://github.com/nothings/stb, MIT or public domain), unmodified, served from our
+own origin and loaded only when a code is read.
+
 ### SVG editor boolean operations
 
 The SVG editor (`apps/svg`) combines shapes (union, subtract, intersect, exclude) with
