@@ -337,9 +337,11 @@ with a space between them are the cells they share`, `a space that says nothing 
 what the text does not tell`, `AREAS of a union counts each part`, `a formula read for other cells
 too is left where a fixed end meets one that moves`, `names for fixed cells cross as their cells for
 the headless engine`; (`apps/sheets/tests/crossing-references.test.ts`) `the cells two references
-share are computed, follow an edit and keep their formula`, `filled formulas share cells by their own
+share are computed, follow an edit and keep their formula`, `names of whole lines follow rows and
+columns put in and taken out`, `filled formulas share cells by their own
 row, also where one end is fixed`; (`packages/cli/tests/xlsx-recalculation.test.ts`) `the cells two
-references share and the areas of a union are computed`.
+references share and the areas of a union are computed`, `convertToValues takes the results of
+functions that need arguments`.
   - Functions Univer lacks, computed here: `GETPIVOTDATA` from the file's PivotTable (the
     definition's row and column lines say which output cell holds the data field for the
     field/item pairs, matched without regard to case; no pair is the grand total; a field,
@@ -1381,12 +1383,14 @@ through a calculation, and Undo of it brings the format back`, `a file's own for
     writes the opened text's own lines with the edited cells in them (`editedCsv` in
     `csv-source.ts`, 2026-12-31), with whole rows and columns inserted and deleted, with
     areas filled with one value (2027-01-01; each cell in the format its field opened with) and
-    with the results of formulas (2027-01-01), which are waited for. After moved cells, and with a
+    with the results of formulas (2027-01-01), which are waited for, also while the sheet shows its
+    formulas; of `A:A 2:2` only the shared cells have to be in the grid. After moved cells, and with a
     formula that fills several cells or reads cells the grid does not have (`SUM(A:A)`, `#N/A` on
     the screen), it writes nothing and says that the file is too large. Acceptance (unit,
     `apps/sheets/tests/large-csv-save.test.ts`): `an edited file over 50,000 cells is saved with
 every row`, `an edited file too large to load in full is saved from its own lines`, `an area filled
-in a file too large to load in full is saved whole`, `a file too
+in a file too large to load in full is saved whole`, `a file too large to load in full is saved with
+results, also in formula view`, `a file too
 large to load in full says so, and loads nothing`.
     - **As the file is written** (2026-12-24; `csvForm` in `csv-source.ts`, `web/text-save.ts`).
       A save in the file's own format, Save As under another name and an outside agent's save
@@ -4235,7 +4239,9 @@ among the rules and its stop`). "Blank" and "Not blank" are Excel's own
   formula reads afterwards, for the grid, the save and the CLI
   (`packages/xlsx-gateway/src/glad/move-references.ts`). Univer computes, but its own two
   rewriters are not used: they read a formula through its lexer, and lose what that does
-  not know (`Items['# Cost]`, `Jan:Mar!B2`, the markers of newer functions).
+  not know (`Items['# Cost]`, `Jan:Mar!B2`, the markers of newer functions). Names follow rows and
+  columns put in or taken out by it too: Univer leaves a name for whole lines (`$4:$4`) where it is
+  when a line before them goes.
   - A reference keeps naming the cells it named. A range follows a block only when it lies
     wholly inside it, and shrinks when a part of it is deleted; one with nothing left is
     `#REF!`. A reference to cells that a moved block covers stays as it is, on the screen
