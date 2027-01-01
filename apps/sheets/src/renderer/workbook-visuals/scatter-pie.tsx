@@ -13,6 +13,7 @@ import {
   chartTextStyle,
 } from '../chart-text-scale'
 import { ErrorBars, errorValues } from './error-bars'
+import { along, Trendlines } from './trendlines'
 import { seriesColor } from './install'
 import {
   type ChartSeries,
@@ -29,7 +30,6 @@ import {
 import {
   type ChartValueAxis,
   VerticalAxis,
-  TrendLine,
   type ChartLabelPosition,
   labelTextStyle,
 } from './chart-parts'
@@ -192,18 +192,13 @@ export function ScatterChart({
       ))}
       {points.map(({ series, xValues, blankSet }, seriesIndex) => (
         <g key={seriesIndex}>
-          {series.trendline === 'linear' && (
-            <TrendLine
-              values={series.values.filter((_, index) => !blankSet.has(index))}
-              xValues={xValues.filter((_, index) => !blankSet.has(index))}
-              minimum={boundsY.min}
-              maximum={boundsY.max}
-              color="#000000"
-              xFor={plotX}
-              showEquation={series.trendlineShowEquation}
-              showRSquared={series.trendlineShowRSquared}
-            />
-          )}
+          <Trendlines
+            series={{ ...series, blanks: [...blankSet] }}
+            xValues={xValues}
+            place={(x, y) => [60 + along(x, boundsX) * 520, 280 - along(y, boundsY) * 240]}
+            plot={[60, 40, 580, 280]}
+            color="#000000"
+          />
           <ErrorBars
             series={{ ...series, blanks: [...blankSet] }}
             xValues={xValues}

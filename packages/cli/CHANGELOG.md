@@ -67,6 +67,7 @@
 
 ### Added
 
+- `sheet apply` (MCP `sheet_apply`): `editChart`'s `trendlines` also takes `{"type": "movingAverage", "period": 3}`, `{"type": "polynomial", "order": 2}` and the types `exponential`, `logarithmic` and `power`, with `showEquation` and `showRSquared`.
 - `sheet apply` (MCP `sheet_apply`): `editChart` takes `errorBars`, by series index: `{"0": {"type": "standardError"}}`, also `standardDeviation`, `percentage` and `fixedValue` with a `value`, and `direction`; `"none"` removes them.
 - `convert plan.docx --to glad --width 1080 --height 1920` (also `.md`, `--to video`; MCP `convert` `width`, `height`) makes the plain slides portrait, for a phone. Without them they stay 1920 × 1080.
 - `design apply` (MCP `design_apply`): `setPage`'s `post` takes `slug`, an article's address `blog/<slug>/`. Without it the article keeps the one it has; a new one gets it from its title when the website is first published, and `publish` writes it into the file.

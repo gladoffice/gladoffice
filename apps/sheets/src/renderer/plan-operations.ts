@@ -277,10 +277,9 @@ export function proposeOperations(
           }
           const pending = state.editJournal.chartEdits.get(operation.chartPath)
           const chart = applyChartStateEdit(visual.chart, pending)
-          const { chartType, errorBars } = operation
-          const types = CHART_EDIT_TYPES[chartType ?? '']?.chartTypes ?? chart.chartTypes
+          const types = CHART_EDIT_TYPES[operation.chartType ?? '']?.chartTypes ?? chart.chartTypes
           const seriesProblem =
-            statisticsProblem(types, chart.series.length, { errorBars }) ??
+            statisticsProblem(types, chart.series.length, operation) ??
             seriesDataProblem(chart, operation)
           if (seriesProblem)
             return { ok: false, error: `Chart ${operation.chartPath}: ${seriesProblem}` }

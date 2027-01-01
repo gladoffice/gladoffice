@@ -9,7 +9,7 @@ import { Buffer } from 'buffer'
 
 import { ensureRelationshipNamespace } from './xlsx-namespace'
 import { nextFreeRelationshipId } from './xlsx-sheets'
-import { type ShownErrorBars, withStatistics } from '../glad/chart-statistics'
+import { type SeriesStatistics, withStatistics } from '../glad/chart-statistics'
 import * as ours from '../glad/chart-values'
 import * as parts from '../glad/package-parts'
 import { namePivotSource } from '../glad/pivot-charts'
@@ -28,7 +28,7 @@ export interface DrawingAnchor {
   readonly toColumnOffset: number
 }
 
-export interface ChartAddSeries {
+export interface ChartAddSeries extends SeriesStatistics {
   readonly name: string
   readonly categories: readonly string[]
   readonly values: readonly number[]
@@ -50,7 +50,6 @@ export interface ChartAddSeries {
   readonly plot?: 'barChart' | 'lineChart' | undefined
   /// Combo chart: the series rides the secondary axis pair.
   readonly secondaryAxis?: boolean | undefined
-  readonly errorBars?: readonly ShownErrorBars[] | undefined
 }
 
 export interface ChartAdd {

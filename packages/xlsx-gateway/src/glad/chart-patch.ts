@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// Chart-part writers that live outside this engine (the major unit, secondary axes and trendlines
-// of @gladoffice/sheets-core/chart-axes). The editor and the CLI install one before they save; it
+// Chart-part writers that live outside this engine (the major unit and secondary axes of
+// @gladoffice/sheets-core/chart-axes). The editor and the CLI install one before they save; it
 // runs after the edits of src/gateway/xlsx-chart.ts.
 import { ChartEditError } from '../gateway/xlsx-chart'
 import type { WorkbookChartEdit } from '../shared/edit-schemas'
-import { errorBarsOf, setErrorBars } from './chart-statistics'
+import { editStatistics } from './chart-statistics'
 import { orderedSeries } from './chart-values'
 
 export function editSeries(xml: string, index: number, edit: (series: string) => string) {
@@ -20,20 +20,11 @@ export function setChartPartPatch(patch: ChartPartPatch | null): void {
 }
 
 export function patchChartPart(xml: string, edit: WorkbookChartEdit): string {
-  const ours =
-    edit.valueAxis?.majorUnit !== undefined ||
-    edit.seriesAxis !== undefined ||
-    edit.trendlines !== undefined
+  const ours = edit.valueAxis?.majorUnit !== undefined || edit.seriesAxis !== undefined
   if (ours && !chartPartPatch)
-    throw new ChartEditError(
-      'Axis units, secondary axes and trendlines need the GladOffice chart writers.',
-    )
+    throw new ChartEditError('Axis units and secondary axes need the GladOffice chart writers.')
   try {
-    const patched = ours ? chartPartPatch!(xml, edit) : xml
-    return Object.entries(edit.errorBars ?? {}).reduce(
-      (out, [index, bars]) => setErrorBars(out, Number(index), errorBarsOf(bars)),
-      patched,
-    )
+    return editStatistics(ours ? chartPartPatch!(xml, edit) : xml, edit)
   } catch (error) {
     throw new ChartEditError(error instanceof Error ? error.message : String(error))
   }

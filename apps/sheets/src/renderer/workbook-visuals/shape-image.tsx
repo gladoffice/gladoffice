@@ -16,23 +16,8 @@ import {
 import { EMU_PER_PIXEL } from '../visual-state'
 import { type VisualHost, shapeRunStyle } from './install'
 import type { ShapeFrame } from './editable-frame'
+import { LINE_DASH_PATTERNS } from './chart-parts'
 import { ChartContextMenu } from './chart-visual'
-
-/// prstDash → dash/gap units in multiples of the line width (DrawingML's
-/// preset patterns); "solid" and unknown values fall through to a solid
-/// stroke.
-const LINE_DASH_PATTERNS: Record<string, readonly number[]> = {
-  dash: [4, 3],
-  dashDot: [4, 3, 1, 3],
-  dot: [1, 3],
-  lgDash: [8, 3],
-  lgDashDot: [8, 3, 1, 3],
-  lgDashDotDot: [8, 3, 1, 3, 1, 3],
-  sysDash: [3, 1],
-  sysDashDot: [3, 1, 1, 1],
-  sysDashDotDot: [3, 1, 1, 1, 1, 1],
-  sysDot: [1, 1],
-}
 
 /// DrawingML gradient angle (degrees clockwise, 0 = left-to-right) to SVG
 /// linearGradient endpoints in objectBoundingBox units. The bounding-box

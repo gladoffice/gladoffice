@@ -524,7 +524,7 @@ grows only its table`).
   words change (`src/glad/chart-titles.ts`), and
   `src/glad/chart-labels.ts` where the type or stacking changes. Test: `tests/chart-labels.test.ts`.
 - `src/gateway/xlsx-chart.ts`, `src/gateway/xlsx-drawing-add.ts`, `src/domain/chart-visual.ts`,
-  `src/shared/edit-schemas.ts`: a series' error bars (`src/glad/chart-statistics.ts`).
+  `src/shared/edit-schemas.ts`: a series' error bars and trendlines (`src/glad/chart-statistics.ts`).
   Test: `tests/glad/chart-statistics.test.ts`.
 - `src/gateway/xlsx-chart.ts`, `src/gateway/xlsx-drawing-add.ts`, `src/domain/chart-visual.ts`,
   `src/shared/edit-schemas.ts`: a blank cell of a chart has no point in the file
@@ -811,7 +811,7 @@ are `src/glad/*_tests.rs`; "reader tests" below means `src/glad/reader_tests.rs`
 - `src/main.rs`, `src/protocol.rs`, `.cargo/config.toml`: left out, as nothing here runs a program.
 - `src/workbook.rs`, `src/worksheet.rs`, `src/types.rs`: the cell and the place a workbook was saved at
   (`src/glad/saved_view.rs`), its first window's sheet, and the sheets that hide zeros; `src/visuals.rs`, `src/visuals/charts.rs`:
-  high-low lines, up-down bars, error bars and which series the second value axis measures.
+  high-low lines, up-down bars, error bars, all of a trendline and which series the second value axis measures.
   Tests: reader tests, `src/glad/visuals_tests.rs`.
 - `src/visuals.rs`, `src/visuals/styles.rs`: a cell style also carries its gradient fill
   (`src/glad/gradients.rs`, with its test).

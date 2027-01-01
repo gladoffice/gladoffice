@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 /** The opened workbook as it crosses the bridge (desktop-api.ts). */
 import { z } from 'zod'
-import { shownErrorBarsSchema } from '@gladoffice/xlsx-gateway/glad/chart-statistics'
+import { seriesStatisticsShape } from '@gladoffice/xlsx-gateway/glad/chart-statistics'
 import {
   drawingAnchorSchema,
   gradientFillSchema,
@@ -597,8 +597,6 @@ export const visualObjectSchema = z
               categoryFormat: z.string().optional(),
               color: z.string().optional(),
               trendline: z.string().optional(),
-              trendlineShowEquation: z.boolean().optional(),
-              trendlineShowRSquared: z.boolean().optional(),
               /// `c:f` range references (groundwork for E5 data-range editing).
               valuesRef: z.string().optional(),
               categoriesRef: z.string().optional(),
@@ -635,7 +633,7 @@ export const visualObjectSchema = z
               /// Parent plot group (barChart, lineChart, ...) of the series.
               plot: z.string().optional(),
               secondaryAxis: z.boolean().optional(),
-              errorBars: z.array(shownErrorBarsSchema).optional(),
+              ...seriesStatisticsShape,
               /// c:hiLowLines and c:upDownBars of the series' line or stock plot, and which plot.
               rangeMarks: z
                 .object({ highLow: z.boolean(), upDown: z.boolean(), plot: z.number().int() })

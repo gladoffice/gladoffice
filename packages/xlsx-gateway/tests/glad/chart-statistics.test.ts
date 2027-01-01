@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Error bars in a chart part (docs/spec/sheets-agent.md, Chart axes)
+// Error bars and trendlines in a chart part (docs/spec/sheets-agent.md, Chart axes)
 import { expect, it } from 'vitest'
 import { applyChartStateEdit } from '../../src/domain/chart-visual'
 import { applyChartEdit } from '../../src/gateway/xlsx-chart'
@@ -35,6 +35,47 @@ it('error bars go before the series data, past labels with an extension of their
     /pieChart/,
   )
   expect(() => edit(xml, { 5: { type: 'standardError' } })).toThrow(/no series 5/)
+})
+
+it('a trendline goes before the error bars and the data, and none removes it', () => {
+  const plain = buildChartXml(chart('line'))
+  const change = (
+    xml: string,
+    trendlines: NonNullable<Parameters<typeof applyChartEdit>[1]['trendlines']>,
+  ) => applyChartEdit(xml, { chartPath: 'xl/charts/chart1.xml', trendlines })
+  const barred = edit(plain, { 0: { type: 'standardError' } })
+  const made = change(barred, { 0: 'linear' })
+  expect(made).toContain(
+    '<c:trendline><c:trendlineType val="linear"/><c:dispRSqr val="0"/><c:dispEq val="0"/></c:trendline><c:errBars>',
+  )
+  expect(change(made, { 0: 'none' })).toBe(barred)
+  expect(change(plain, { 1: { type: 'polynomial', order: 3, showEquation: true } })).toContain(
+    '<c:trendline><c:trendlineType val="poly"/><c:order val="3"/><c:dispRSqr val="0"/><c:dispEq val="1"/></c:trendline><c:cat>',
+  )
+  const average = change(made, { 0: { type: 'movingAverage', period: 4 } })
+  expect(average.match(/<c:trendline>/g)).toHaveLength(1)
+  expect(average).toContain('<c:trendlineType val="movingAvg"/><c:period val="4"/>')
+  expect(() => change(buildChartXml(chart('pie')), { 0: 'linear' })).toThrow(/trendline/)
+  expect(() => change(plain, { 7: 'linear' })).toThrow(/no series 7/)
+})
+
+it('a new chart is saved with the trendlines its series have', () => {
+  const line = {
+    kind: 'poly',
+    name: 'A & B',
+    order: 2,
+    forward: 0.5,
+    intercept: 1.5,
+    rSquared: true,
+    equation: false,
+    color: '#FF0000',
+    width: 1,
+    dash: 'lgDash',
+  }
+  const made = chart('column', { trendlines: [line] })
+  expect(withStatistics(buildChartXml(made), made.series)).toContain(
+    '<c:trendline><c:name>A &amp; B</c:name><c:spPr><a:ln w="12700"><a:solidFill><a:srgbClr val="FF0000"/></a:solidFill><a:prstDash val="lgDash"/></a:ln></c:spPr><c:trendlineType val="poly"/><c:order val="2"/><c:forward val="0.5"/><c:intercept val="1.5"/><c:dispRSqr val="1"/><c:dispEq val="0"/></c:trendline><c:cat>',
+  )
 })
 
 it('a new chart is saved with the error bars its series have', () => {

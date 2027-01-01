@@ -2021,6 +2021,20 @@ the Excel 2007 beta`.
       `standard deviations stand on the mean, and one amount is every point’s`,
       `scatter and bar charts draw error bars along their value axis`,
       `the axis reaches over the error bars`, `amounts from cells move with their cells`.
+    - **Trendlines (2027-01-01):** every `c:trendline` of a column, bar, line or scatter series is
+      drawn: linear, exponential, logarithmic, power, polynomial (order 2 to 6) and the moving
+      average, with the file's color, width and dash, its forecast (`forward`, `backward`) as far as
+      the plot reaches, a fixed intercept, and the equation and R² Excel writes (compared with its
+      PDFs of 8 workbooks; only the linear one was drawn before). Categories count from 1. Not
+      drawn: on stacked series and on the line series of a combo chart; a trendline's entry in the
+      legend, its arrowheads, and a label moved or formatted by hand. The axis does not grow for a
+      forecast. `editChart` has `trendlines` (sheets-agent.md, Chart axes). Acceptance: Rust
+      `error_bars_and_trendlines_are_read`; Sheets (`chart-trendlines.test.ts`)
+      `a polynomial trendline has the equation Excel writes`,
+      `a polynomial over dates goes through its points`,
+      `a moving average begins at the point that fills its period`,
+      `exponential, logarithmic and power trendlines are fitted as Excel fits them`,
+      `a trendline wears the color and the dash of the file and stays in the plot`.
     - The browser bridge builds a workbook's metadata from the engine's open result and
       checks it against the strict schema, with a real engine in its test (the bridge
       test mocks the schema). Acceptance: `a workbook opened through the browser bridge

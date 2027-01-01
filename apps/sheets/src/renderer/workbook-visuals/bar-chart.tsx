@@ -46,13 +46,13 @@ import {
   VerticalAxis,
   SecondaryAxisLabels,
   CategoryTick,
-  TrendLine,
   MarkerGlyph,
   CategoryGroupBand,
   DataTable,
 } from './chart-parts'
 import { ChartDates1904, formatAxisValue, formatCategory, formatLabelValue } from './chart-numbers'
 import { truncateLabel } from './scatter-pie'
+import { along, Trendlines } from './trendlines'
 
 export function BarChart({
   seriesList,
@@ -409,6 +409,20 @@ export function BarChart({
               horizontal
             />
           ))}
+        {!isStacked &&
+          seriesList.map((series, seriesIndex) => (
+            <Trendlines
+              key={`trend-${seriesIndex}`}
+              series={series}
+              count={visibleCount}
+              place={(x, y) => [
+                plotLeft + along(y, bounds) * plotWidth,
+                groupTop(x - 1) + (barHeight * seriesList.length) / 2,
+              ]}
+              plot={[plotLeft, rowsTop, plotLeft + plotWidth, rowsTop + rowHeight * visibleCount]}
+              color={seriesColor(series, seriesIndex)}
+            />
+          ))}
         {/* Outer multiLvlStrCache level: a rotated label column left of the
             category labels with separator lines at the group edges. */}
         {rowGroups.map((group, groupIndex) => {
@@ -672,18 +686,16 @@ export function BarChart({
         )
       })}
       {!isStacked &&
-        seriesList.map((series, seriesIndex) =>
-          series.trendline === 'linear' ? (
-            <TrendLine
-              key={`trend-${seriesIndex}`}
-              values={series.values.slice(0, visibleCount)}
-              minimum={bounds.min}
-              maximum={bounds.max}
-              color={seriesColor(series, seriesIndex)}
-              xFor={(index) => groupLeft(index) + groupWidth / 2}
-            />
-          ) : null,
-        )}
+        seriesList.map((series, seriesIndex) => (
+          <Trendlines
+            key={`trend-${seriesIndex}`}
+            series={series}
+            count={visibleCount}
+            place={(x, y) => [groupLeft(x - 1) + groupWidth / 2, 280 - along(y, bounds) * 240]}
+            plot={[62, 40, 62 + columnWidth * visibleCount, 280]}
+            color={seriesColor(series, seriesIndex)}
+          />
+        ))}
       {!isStacked &&
         seriesList.map((series, seriesIndex) => (
           <ErrorBars

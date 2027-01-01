@@ -37,7 +37,6 @@ import {
   smoothLinePath,
   AUTO_MARKER_SYMBOLS,
   MarkerGlyph,
-  TrendLine,
   CategoryTick,
   categoryTickStride,
   CategoryGroupBand,
@@ -46,6 +45,7 @@ import {
 } from './chart-parts'
 import { ChartDates1904, formatAxisValue, formatCategory } from './chart-numbers'
 import { truncateLabel } from './scatter-pie'
+import { along, Trendlines } from './trendlines'
 
 interface LineAreaChartProps extends ChartElementProps {
   readonly seriesList: readonly ChartSeries[]
@@ -395,18 +395,16 @@ export function LineChart(
           </g>
         )
       })}
-      {seriesList.map((series, seriesIndex) =>
-        series.trendline === 'linear' ? (
-          <TrendLine
+      {!isStacked &&
+        seriesList.map((series, seriesIndex) => (
+          <Trendlines
             key={`trend-${seriesIndex}`}
-            values={displayValues(seriesIndex)}
-            minimum={boundsOf(series).min}
-            maximum={boundsOf(series).max}
+            series={series}
+            place={(x, y) => [plotX(x - 1), 280 - along(y, boundsOf(series)) * 240]}
+            plot={[60, 40, 580, 280]}
             color={seriesColor(series, seriesIndex)}
-            xFor={plotX}
           />
-        ) : null,
-      )}
+        ))}
       {secondarySeries.length > 0 && (
         <SecondaryAxisLabels
           axis={secondaryAxis}

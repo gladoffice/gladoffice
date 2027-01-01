@@ -18,7 +18,7 @@ import {
 import { OOXML_ICON_SET_NAMES } from '../gateway/xlsx-cf'
 import { MAX_GRID_COLUMNS, MAX_GRID_ROWS } from '../shared/grid-bounds'
 import { CELL_STYLE_PRESETS } from './cell-styles'
-import { errorBarsEditSchema } from './chart-statistics'
+import { statisticsEditShape } from './chart-statistics'
 import { DV_LIST_MAX, isListChoice } from './dv-list'
 import { CELL_LIMIT_ERROR, fitsCell, fitsFormula, headerFooterFits } from './excel-limits'
 import { savedShowDataAs } from './pivot-show-as'
@@ -97,10 +97,7 @@ export const editChartSchema = z.object({
   seriesAxis: z
     .record(z.string().regex(/^[0-9]{1,3}$/), z.enum(['primary', 'secondary']))
     .optional(),
-  /** series index → a linear trendline, or "none" to remove it (bar, column, line, scatter) */
-  trendlines: z.record(z.string().regex(/^[0-9]{1,3}$/), z.enum(['linear', 'none'])).optional(),
-  /** series index → its error bars, or "none" to remove them (bar, column, line, scatter) */
-  errorBars: z.record(z.string().regex(/^[0-9]{1,3}$/), errorBarsEditSchema).optional(),
+  ...statisticsEditShape,
   switchRowColumn: z.literal(true).optional(),
   /** an index at or past the series count adds one, remove drops one (sheets-core chart-series) */
   seriesData: z

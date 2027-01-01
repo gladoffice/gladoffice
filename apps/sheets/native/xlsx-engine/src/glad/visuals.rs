@@ -174,15 +174,80 @@ pub(crate) fn error_bars(
     (!bars.is_empty()).then_some(bars)
 }
 
-/// A flag of a series' trendline (`dispEq`, `dispRSqr`).
-pub(crate) fn trendline_flag(series: Node<'_, '_>, name: &str) -> Option<bool> {
-    series
+/// A series' `c:trendline`, its kind and dash named as the file names them.
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ChartTrendline {
+    pub kind: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub order: Option<u8>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub period: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub forward: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub backward: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub intercept: Option<f64>,
+    pub r_squared: bool,
+    pub equation: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub color: Option<String>,
+    /// In points.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub width: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dash: Option<String>,
+}
+
+pub(crate) fn trendlines(
+    series: Node<'_, '_>,
+    colors: &ColorContext,
+) -> Option<Vec<ChartTrendline>> {
+    let lines = series
         .children()
-        .find(|node| node.has_tag_name("trendline"))?
-        .children()
-        .find(|node| node.has_tag_name(name))?
-        .attribute("val")
-        .map(|value| value == "1" || value == "true")
+        .filter(|node| node.has_tag_name("trendline"))
+        .map(|line| {
+            let number = |name| {
+                child_value(line, name)
+                    .and_then(|value| value.parse::<f64>().ok())
+                    .filter(|value| value.is_finite())
+            };
+            // a CT_Boolean without its value is true
+            let flag = |name| {
+                let node = child(line, name);
+                node.is_some_and(|node| !matches!(node.attribute("val"), Some("0" | "false")))
+            };
+            let stroke = child(line, "spPr").and_then(|properties| child(properties, "ln"));
+            let kind = child_value(line, "trendlineType").unwrap_or("linear");
+            ChartTrendline {
+                kind: kind.to_owned(),
+                name: child(line, "name").and_then(|name| name.text().map(str::to_owned)),
+                // what the kind does not use says nothing
+                order: number("order")
+                    .filter(|order| kind == "poly" && (2.0..=6.0).contains(order))
+                    .map(|order| order as u8),
+                period: number("period")
+                    .filter(|period| kind == "movingAvg" && *period >= 2.0)
+                    .map(|period| period as u32),
+                forward: number("forward"),
+                backward: number("backward"),
+                intercept: number("intercept"),
+                r_squared: flag("dispRSqr"),
+                equation: flag("dispEq"),
+                color: stroke_color(line, colors),
+                width: stroke
+                    .and_then(|stroke| stroke.attribute("w")?.parse::<f64>().ok())
+                    .map(|width| width / 12700.0),
+                dash: stroke
+                    .and_then(|stroke| child_value(stroke, "prstDash"))
+                    .map(str::to_owned),
+            }
+        })
+        .collect::<Vec<_>>();
+    (!lines.is_empty()).then_some(lines)
 }
 
 /// A picture's part and media type; none for a picture kept outside the package, whose target

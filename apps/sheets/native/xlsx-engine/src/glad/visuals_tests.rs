@@ -50,17 +50,14 @@ fn imports_scatter_trendline_label_flags_from_excel_fixture() {
         );
         let series = serde_json::to_value(&chart.series[0]).unwrap();
         assert_eq!(series["trendline"], "linear");
-        for (field, value) in [
-            ("trendlineShowEquation", equation),
-            ("trendlineShowRSquared", squared),
-        ] {
-            assert_eq!(
-                series[field],
-                value
-                    .map(|v| serde_json::json!(v == "1"))
-                    .unwrap_or(serde_json::Value::Null)
-            );
-        }
+        assert_eq!(
+            series["trendlines"],
+            serde_json::json!([{
+                "kind": "linear",
+                "equation": equation == Some("1"),
+                "rSquared": squared == Some("1"),
+            }])
+        );
     }
 }
 
@@ -139,7 +136,20 @@ fn error_bars_and_trendlines_are_read() {
               "plus": [1.0, 0.0, 2.0], "plusRef": "Sheet1!$C$2:$C$4", "minus": [4.0] },
         ])
     );
-    assert!(series("").get("errorBars").is_none());
+    let lines = series(
+        r#"<c:trendline><c:name>Fit</c:name><c:spPr><a:ln w="12700"><a:solidFill><a:srgbClr val="FF0000"/></a:solidFill><a:prstDash val="lgDash"/></a:ln></c:spPr><c:trendlineType val="poly"/><c:order val="3"/><c:forward val="0.5"/><c:intercept val="1.5"/><c:dispEq/></c:trendline>
+        <c:trendline><c:trendlineType val="movingAvg"/><c:order val="2"/><c:period val="4"/><c:dispEq val="0"/></c:trendline>"#,
+    );
+    assert_eq!(
+        lines["trendlines"],
+        serde_json::json!([
+            { "kind": "poly", "name": "Fit", "order": 3, "forward": 0.5, "intercept": 1.5,
+              "rSquared": false, "equation": true, "color": "#FF0000", "width": 1.0, "dash": "lgDash" },
+            { "kind": "movingAvg", "period": 4, "rSquared": false, "equation": false },
+        ])
+    );
+    let none = series("");
+    assert!(none.get("errorBars").is_none() && none.get("trendlines").is_none());
 }
 
 #[test]

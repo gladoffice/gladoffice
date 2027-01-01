@@ -2,7 +2,11 @@
 // Modified by GladOffice.
 import * as numfmt from 'numfmt'
 
-import { type ErrorBarsEdit, type ShownErrorBars, seriesStatistics } from '../glad/chart-statistics'
+import {
+  type SeriesStatistics,
+  type StatisticsEdit,
+  seriesStatistics,
+} from '../glad/chart-statistics'
 import {
   blanksOf,
   canTranspose,
@@ -40,7 +44,7 @@ export type ChartGridValue = string | number | boolean | null | undefined
 
 /// Full chart shape shared by the demo snapshot, the lazy journal, and the
 /// renderer's WorkbookVisualObject.chart (structurally identical).
-export interface ChartSeriesVisualState {
+export interface ChartSeriesVisualState extends SeriesStatistics {
   name: string
   /// `c:tx` cell reference for a linked name.
   nameRef?: string | undefined
@@ -54,7 +58,6 @@ export interface ChartSeriesVisualState {
   categoryFormat?: string | undefined
   color?: string | undefined
   trendline?: string | undefined
-  errorBars?: ShownErrorBars[] | undefined
   valuesRef?: string | undefined
   categoriesRef?: string | undefined
   pointColors?: { index: number; color: string }[] | undefined
@@ -326,10 +329,8 @@ export function withDefaultBarLabels(chart: ChartVisualState): ChartVisualState 
 
 /// Mirrors WorkbookChartEdit sans chartPath, so charts that only live in
 /// memory (demo snapshot, session adds) take the same edits as file charts.
-export interface ChartStateEdit {
+export interface ChartStateEdit extends StatisticsEdit {
   title?: string | undefined
-  trendlines?: Record<string, 'linear' | 'none'> | undefined
-  errorBars?: Record<string, ErrorBarsEdit> | undefined
   chartType?: 'column' | 'bar' | 'line' | 'area' | 'pie' | 'doughnut' | undefined
   seriesColors?: Record<string, string> | undefined
   pointColors?: Record<string, Record<string, string>> | undefined

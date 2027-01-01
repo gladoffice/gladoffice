@@ -18,8 +18,8 @@ use crate::glad::gradients::{CellGradient, cell_gradient};
 use crate::glad::hidden_rows::RowExtent;
 use crate::glad::memory_files::File;
 use crate::glad::visuals::{
-    ChartDataTable, ChartErrorBars, ChartRangeMarks, data_table, error_bars, on_secondary_axis,
-    picture_part, range_marks, trendline_flag,
+    ChartDataTable, ChartErrorBars, ChartRangeMarks, ChartTrendline, data_table, error_bars,
+    on_secondary_axis, picture_part, range_marks, trendlines,
 };
 use crate::types::{ThreadInfo, ThreadReplyInfo};
 use crate::xml_util::{copy_entry_bounded, is_utf8_xml, xml_reader_from_buf};
@@ -217,9 +217,7 @@ pub struct ChartSeries {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub trendline: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub trendline_show_equation: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub trendline_show_r_squared: Option<bool>,
+    pub trendlines: Option<Vec<ChartTrendline>>,
     /// `c:f` range references, so the renderer can offer data-range editing.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub values_ref: Option<String>,
