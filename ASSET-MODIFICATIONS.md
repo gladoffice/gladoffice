@@ -689,6 +689,11 @@ science, wild animals, plants, everyday activities and business ideas. Claude Op
 effort drew them for GladOffice as original work under CC0-1.0; the people show nobody in
 particular.
 
+Batch SVG-GAPS4 (1 January 2027) added 240 drawings of space, rocks, history, anatomy, toys, pets,
+crafts, stage and film, law and money, emergency and safety, signs without text, bridges and
+building types. Claude Opus 5.6 at medium effort drew them for GladOffice as original work under
+CC0-1.0.
+
 `symbols-world-map-in-six-colours-flat-cut` (batch SVG-MORE1, 31 December 2026) is the outline
 of `symbols-map-world-mono-line`, so Natural Earth's land, thinned and coloured by continent (the
 line between Europe and Asia is a rough one along the Urals and the Caucasus). Its author field

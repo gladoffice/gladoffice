@@ -65,7 +65,7 @@
   role="grid"
   tabindex="0"
   aria-label={c.t('cues')}
-  aria-rowcount={c.doc.cues.length + 1}
+  aria-rowcount={(c.doc.cues.length || 1) + 1}
   aria-multiselectable="true"
   aria-activedescendant={c.current === undefined ? undefined : `${uid}-${c.current}`}
   data-su-table
@@ -125,7 +125,10 @@
         {/each}
       </div>
     {:else}
-      <p class="su-empty">{c.t('noCues')}</p>
+      <!-- a row: a row group without one is an error for screen readers -->
+      <div class="su-empty" role="row" aria-rowindex="2">
+        <span role="gridcell" aria-colspan="6">{c.t('noCues')}</span>
+      </div>
     {/if}
   </div>
 </div>
