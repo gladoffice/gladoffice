@@ -12,6 +12,7 @@ import type { BlendMode } from '../../animation/clip-shape'
 import type { ImageFilters } from '../../types'
 import { videoAt, type VideoPlan } from './plan'
 import { layerTint } from './tint'
+import { nestLooks, type Bounds, type GroupLook, type Nested } from './nest'
 import { slidesOf } from '../../fly-through/slides'
 import { flyThroughDrive, flyThroughScene, type FlyThroughUnder } from './fly-through-frames'
 import type { PlaneShot } from '../../fly-through/kind'
@@ -274,7 +275,7 @@ export interface DrawOp {
   /** a playing clip: seconds into it (its picture replaces the poster), and its box */
   clip?: number
   clipBox?: { matrix: Mat; w: number; h: number; cover?: true }
-  /** CSS filters, outermost first */
+  /** CSS filters, innermost first, their lengths in page px */
   filters?: FilterFn[]
   /** soft masks, outermost first */
   masks?: SoftMask[]
@@ -300,6 +301,11 @@ export interface DrawOp {
   trail?: { count: number; moves: Mat[]; smear?: number }
   /** how it mixes with what is below (its chain's innermost blend; masks-blend.md 10.5) */
   blend?: BlendMode
+  /**
+   * the groups around it that are drawn as one picture with what follows in them, outermost
+   * first (nest.ts); what it has of its own lies inside the last of them
+   */
+  groups?: GroupLook[]
 }
 
 const pct = (n: number, of: number) => (n / 100) * of
@@ -342,6 +348,31 @@ export const applyMat = (m: Mat, x: number, y: number): [number, number] => [
   m[0] * x + m[2] * y + m[4],
   m[1] * x + m[3] * y + m[5],
 ]
+
+/** the box of `r` through each of `ms`, grown by `pad`: [left, top, right, bottom] */
+export function boxOf(r: LayerMeta['rect'], ms: Mat[], pad = 0): Bounds {
+  const pts = ms.flatMap((m) =>
+    [r.x, r.x + r.w].flatMap((x) => [r.y, r.y + r.h].map((y) => applyMat(m, x, y))),
+  )
+  const xs = pts.map((p) => p[0])
+  const ys = pts.map((p) => p[1])
+  return [
+    Math.min(...xs) - pad,
+    Math.min(...ys) - pad,
+    Math.max(...xs) + pad,
+    Math.max(...ys) + pad,
+  ]
+}
+
+/** a matrix's average scale (filter lengths follow the element's own scale, as in CSS) */
+export const scaleOf = (m: Mat) => Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2]))
+
+/** `f`, given in an element's own px, in page px: `m` turns a shadow's offset too */
+function onPage(f: FilterFn, m: Mat): FilterFn {
+  if (f[0] === 'blur') return ['blur', f[1] * scaleOf(m)]
+  if (f[0] !== 'drop-shadow') return f
+  return [f[0], ...applyMat([m[0], m[1], m[2], m[3], 0, 0], f[1], f[2]), f[3] * scaleOf(m), f[4]]
+}
 
 /** the canvas 2D filter functions of a frame (the player's CSS filter, keyframes.ts frameCss) */
 export function filtersOf(f: MotionFrame, color = '#ffffff'): FilterFn[] {
@@ -530,6 +561,7 @@ export function pageOps(
   local = 0,
 ): DrawOp[] {
   const ops: DrawOp[] = []
+  const nested: Nested[] = []
   meta.layers.forEach((layer, i) => {
     // a video's element outside its time is not drawn (docs/spec/video.md, 1)
     if (layer.chain.some((key) => states.get(key)?.out)) return
@@ -551,22 +583,23 @@ export function pageOps(
     }
     let alpha = 1
     let matrix = IDENTITY
-    const shapes: DrawOp['clips'] = []
-    const filters: FilterFn[] = []
-    const masks: SoftMask[] = []
+    const looks: Nested['looks'] = []
     const pieces: PieceOp[] = []
     let boil: number | undefined
     for (const key of layer.chain) {
       const st = states.get(key)
       const g = meta.targets[key]
+      const shapes: DrawOp['clips'] = []
+      const filters: FilterFn[] = []
+      const masks: SoftMask[] = []
+      const own = Math.max(0, st?.opacity ?? g?.rest ?? 1)
+      if (st || g?.clip || g?.blend || own < 1)
+        looks.push({ key, alpha: own, clips: shapes, filters, masks, blend: g?.blend })
+      alpha *= own
       // a still target's own clip (masks-blend.md 10.5)
       if (!st && g?.clip) shapes.push({ matrix: mul(matrix, g.box), shape: g.clip })
-      if (!st) {
-        if (g?.rest !== undefined) alpha *= g.rest
-        continue
-      }
+      if (!st) continue
       if (!st.visible) return
-      alpha *= st.opacity ?? g?.rest ?? 1
       if (g) {
         const outer = matrix
         if (g.frame) shapes.push({ matrix: mul(outer, g.box), shape: { rect: [0, 0, g.w, g.h] } })
@@ -575,7 +608,7 @@ export function pageOps(
         // an animated clip replaces the target's own (CSS: the animation's clip-path wins)
         const shape = clipOf(st, g.w, g.h, g.outset) ?? g.clip
         if (shape) shapes.push({ matrix: box, shape })
-        filters.push(...filtersOf(st, g.color))
+        filters.push(...filtersOf(st, g.color).map((f) => onPage(f, box)))
         if (st.spot) masks.push({ matrix: box, w: g.w, h: g.h, spot: st.spot })
         if (st.mk !== undefined && g.mask) {
           const n = g.mask.n - 1
@@ -593,12 +626,8 @@ export function pageOps(
       if (st.boil !== undefined && st.boil >= 0) boil = Math.round(st.boil)
     }
     if (alpha <= 0 && !pieces.length) return
-    const op: DrawOp = { layer: i, alpha: Math.max(0, alpha), matrix, clips: shapes }
-    if (filters.length) op.filters = filters
-    if (masks.length) op.masks = masks
+    const op: DrawOp = { layer: i, alpha: 1, matrix, clips: [] }
     if (pieces.length) op.pieces = pieces
-    const mode = blendOf(meta, layer.chain)
-    if (mode) op.blend = mode
     if (boil !== undefined && layer.boil?.includes(boil)) op.boil = boil
     const tint = layerTint(layer, states)
     if (tint) op.tint = tint
@@ -618,7 +647,13 @@ export function pageOps(
     const own = op.glyphs ?? op.deep ?? op.clip
     if (layer.blank && own === undefined && !pieces.length) return
     ops.push(op)
+    const cut = !!op.clipBox && !!(layer.cover || layer.frame)
+    // letters fly out of the box their text rests in, a clip may fill more than its poster
+    const loose = op.glyphs !== undefined || !!op.clipBox
+    const box = (pad: number) => (loose ? null : boxOf(layer.rect, [matrix], pad))
+    nested.push({ op, looks, cut, box })
   })
+  nestLooks(nested)
   return ops
 }
 
