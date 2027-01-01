@@ -379,7 +379,10 @@ export class AudioController {
   /** a label at the selection, a range when it is one; its text then opens for typing */
   addLabel(): void {
     const id = this.doc.nextLabelId()
-    const { start, end } = this.selection
+    // the cursor may stand past the end of the sound, where the op takes no label
+    const [start, end] = [this.selection.start, this.selection.end].map((frame) =>
+      Math.min(frame, this.doc.length),
+    ) as [number, number]
     const text = this.t('labelName', { n: this.doc.labels.length + 1 })
     const op = { op: 'addLabel', text, at: start / this.rate, to: end / this.rate }
     if (this.#run([op])) this.editingLabel = id
