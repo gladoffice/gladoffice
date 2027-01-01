@@ -749,7 +749,7 @@ export async function exportMarkdownFile(
     return failed([diagnostic('missing-metadata', '')])
   const { numbering } = options
   const root = markdownTree(
-    numbering ? withNumberedHeadings(document, numbering) : document,
+    numbering ? withNumberedHeadings(document, numbering, true) : document,
     diagnostics,
     options,
   )

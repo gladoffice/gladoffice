@@ -106,6 +106,31 @@ it.each([
   },
 )
 
+it('convert keeps the Chinese numbers of a Word list', async () => {
+  const dir = tempDir()
+  const file = (name: string) => join(dir, name)
+  writeFileSync(file('in.md'), '1. 总则\n   1. 目的\n2. 附则\n\n完\n')
+  const doc = file('doc.docx')
+  expect((await run(['convert', file('in.md'), '--to', 'docx', '--out', doc])).code).toBe(0)
+  const levels = [
+    { format: 'chineseCounting', text: '%1、' },
+    { format: 'decimal', text: '%2.' },
+  ]
+  writeFileSync(
+    file('ops.json'),
+    JSON.stringify([{ op: 'defineList', target: { blockIndexes: [0, 1, 2] }, levels }]),
+  )
+  const applied = await run(['docs', 'apply', doc, '--ops', file('ops.json')])
+  expect(applied.code, applied.stdout + applied.stderr).toBe(0)
+  for (const to of ['md', 'html'])
+    expect((await run(['convert', doc, '--to', to, '--out', file(`out.${to}`)])).code).toBe(0)
+  // Markdown numbers in Arabic figures alone: there they are text
+  expect(readFileSync(file('out.md'), 'utf8')).toBe('一、总则\n\n1. 目的\n\n二、附则\n\n完\n')
+  const html = readFileSync(file('out.html'), 'utf8')
+  expect(html).toContain(`<li style="list-style-type: '一、 '">总则<ol><li>目的</li></ol></li>`)
+  expect(html).toContain(`<li style="list-style-type: '二、 '">附则</li>`)
+})
+
 it('convert keeps a Word list start and continuation in Markdown and HTML', async () => {
   const dir = tempDir()
   const file = (name: string) => join(dir, name)
