@@ -141,15 +141,23 @@ export async function add(call: Call): Promise<CommandResult> {
         { language: made.language, beside },
       )
       const before = flagBool(args, 'replace') && there ? await site.read(there) : undefined
-      const { problems, text, values } = articleText(collection, made.values, {
+      const {
+        problems,
+        text,
+        values,
+        files: shown,
+      } = articleText(collection, made.values, {
         draft: !flagBool(args, 'publish'),
         old: before?.text,
         given,
+        start: made.start,
+        files: made.files,
+        media: config.media,
       })
       if (problems.length) throw refused('invalid_argument', problemText(problems))
       const path = before ? there! : free
-      const pictures = made.files.map((each) => each.path)
-      changes.push(...made.files, { path, base: before?.sha, content: text })
+      const pictures = shown.map((each) => each.path)
+      changes.push(...shown, { path, base: before?.sha, content: text })
       beside.push(path, ...pictures)
       added.push({
         file,

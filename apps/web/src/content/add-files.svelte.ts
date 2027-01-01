@@ -3,7 +3,6 @@
 // from the moment it was read; the list of them stays while the website is open.
 import type { Collection } from '@gladoffice/site-content/config'
 import { localNow, type Data } from '@gladoffice/site-content/entry'
-import { shownIn } from '@gladoffice/site-content/files'
 import {
   articleFrom,
   articlePath,
@@ -35,8 +34,10 @@ export interface AddedFile {
   form?: EntryForm
   left: Left[]
   language?: string | undefined
-  /** over the entry that has its name */
-  replace: boolean
+  /** what of its values the file did not say itself */
+  start?: Data
+  /** the entry, as it was then, that the person lets it replace; another one is asked about anew */
+  agreed?: { path: string; sha: string | undefined } | undefined
   /** the fields it has to be asked for, which stay while they are filled in */
   asks: string[]
 }
@@ -116,7 +117,6 @@ export class Adding {
           state: known ? 'waiting' : 'failed',
           ...(known ? {} : { reason: t('notAnArticle') }),
           left: [],
-          replace: false,
           asks: [],
         }
         return { row, file }
@@ -150,6 +150,7 @@ export class Adding {
       form.files = made.files
       form.keepDraft()
       row.form = form
+      row.start = made.start
       row.left = made.left
       row.language = made.language
       row.asks = this.missing(row)
@@ -167,17 +168,41 @@ export class Adding {
   }
 
   /** the names of the fields that keep a file from being saved */
-  missing({ form, replace }: AddedFile): string[] {
-    if (!form || replace) return []
+  missing(row: AddedFile): string[] {
+    const { form } = row
+    if (!form || this.placeOf(row).over) return []
     const { fields, locales } = this.collection
     const found = problemsIn(fields, form.values, undefined, locales)
     return [...new Set(found.map(({ at }) => at.split(/[.[]/)[0]!))]
   }
 
-  /** where it goes, and the entry that has the name */
-  placeOf({ form, language }: AddedFile, beside: string[] = []) {
-    const paths = this.site.content.paths()
-    return articlePath(this.collection, form!.values, localNow(), paths, { language, beside })
+  /** where it goes, the entry that has the name, and whether it is to be written over */
+  placeOf({ form, language, agreed }: AddedFile, beside: string[] = []) {
+    const { content } = this.site
+    const { path, there } = articlePath(
+      this.collection,
+      form!.values,
+      localNow(),
+      content.paths(),
+      { ...(language ? { language } : {}), beside },
+    )
+    const over = !!there && agreed?.path === there && agreed.sha === content.shaOf(there)
+    return { path: over ? there : path, there, over }
+  }
+
+  replace(row: AddedFile, path: string | undefined): void {
+    row.agreed = path ? { path, sha: this.site.content.shaOf(path) } : undefined
+  }
+
+  /** takes back each consent to replace what somebody changed since, and says one of them */
+  private outdated(): string | undefined {
+    const { content } = this.site
+    const found = this.rows.filter(
+      ({ agreed }) => agreed && agreed.sha !== content.shaOf(agreed.path),
+    )
+    const path = found[0]?.agreed?.path
+    for (const row of found) row.agreed = undefined
+    return path
   }
 
   /** after an article was open: what was saved or thrown away there is not here any more */
@@ -218,8 +243,10 @@ export class Adding {
     }
   }
 
-  private async commit(draft: boolean, tries = this.rows.length): ReturnType<Adding['save']> {
+  private async commit(draft: boolean): ReturnType<Adding['save']> {
     const { site, collection } = this
+    const changed = this.outdated()
+    if (changed) throw new ContentConflict(changed, undefined, site.content.shaOf(changed))
     const changes: Change[] = []
     const beside: string[] = []
     const done: AddedFile[] = []
@@ -227,18 +254,22 @@ export class Adding {
       const { form } = row
       if (row.state !== 'ready' || !form) continue
       await form.settle()
-      const { path, there } = this.placeOf(row, beside)
-      const old = row.replace && there ? await site.content.read(there) : undefined
-      const made = articleText(collection, form.values as Data, { draft, old: old?.text })
+      const { path, over } = this.placeOf(row, beside)
+      const old = over ? await site.content.read(path) : undefined
+      const made = articleText(collection, form.values as Data, {
+        draft,
+        old: old?.text,
+        start: row.start ?? {},
+        files: form.files,
+        media: site.config.media,
+      })
       form.problems = made.problems
       if (made.problems.length) {
         row.asks = [...new Set([...row.asks, ...this.missing(row)])]
         continue
       }
-      const pictures = shownIn(made.text, form.files, site.config.media)
-      const target = old ? there! : path
-      changes.push(...pictures, { path: target, base: old?.sha, content: made.text })
-      beside.push(target)
+      changes.push(...made.files, { path, base: old?.sha, content: made.text })
+      beside.push(path)
       done.push(row)
     }
     if (!done.length) return undefined
@@ -249,8 +280,11 @@ export class Adding {
       for (const row of done) this.remove(row)
       return { count, commit }
     } catch (error) {
-      // somebody else took a name or changed what is replaced: again, as it is now
-      if (tries && error instanceof ContentConflict) return this.commit(draft, tries - 1)
+      // somebody else took a name or changed what is replaced: the list shows it as it is now, and asks
+      if (error instanceof ContentConflict) {
+        this.outdated()
+        this.rows = [...this.rows]
+      }
       throw error
     }
   }

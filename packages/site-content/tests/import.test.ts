@@ -169,6 +169,81 @@ it('tables, lists, footnotes, links and code stay as they are', async () => {
   expect((await from({ text })).values[BODY]).toBe(text)
 })
 
+it('what stands beside the title in its heading stays', async () => {
+  const text = `# Docs ![logo](data:image/png;base64,${PNG}) [site](https://a.example)[^1]\n\nWarm.\n\n[^1]: Note.\n`
+  const made = await from({ text, info: { title: 'Docs site' } })
+  expect(made.values).toMatchObject({
+    title: 'Docs site',
+    [BODY]:
+      '![logo](/assets/docs-site-1.png) [site](https://a.example) [^1]\n\nWarm.\n\n[^1]: Note.\n',
+  })
+})
+
+it('front matter called as the field of the text does not take its place', async () => {
+  const where = site(
+    '',
+    '\n      - { name: title, type: string }\n      - { name: content, type: rich-text }',
+  )
+  const text = '---\ncontent: teaser\n---\nThe whole article.\n'
+  const made = await from({ name: 'a.md', text }, where)
+  expect(made.values.content).toBe('The whole article.\n')
+  expect(made.left).toEqual([{ what: 'details', names: ['content'] }])
+})
+
+it('in MDX nothing outside of code begins a component or an expression', async () => {
+  const text =
+    'Use List<T> with <Box a={1}>.<br>\n\n<div style="x">{y}</div>\n\n![{a}](https://a.example/b.png) H<sub>2</sub>O\n\n[^1]: {note}\n'
+  const made = await from({ text }, site("    filename: '{primary}.mdx'\n"))
+  expect(made.values[BODY]).toBe(
+    'Use List\\<T> with \\<Box a=\\{1}>.<br/>\n\n\\<div style="x">\\{y}\\</div>\n\n![\\{a}](https://a.example/b.png) H<sub>2</sub>O\n\n[^1]: \\{note}\n',
+  )
+})
+
+it('a date with an offset stays the same moment', async () => {
+  const fields = `
+      - { name: title, type: string }
+      - { name: date, type: date, options: { format: "yyyy-MM-dd'T'HH:mm:ssXXX" } }
+      - { name: body, type: rich-text }`
+  const text = '---\ndate: 2026-07-14T09:00:00-07:00\n---\nx\n'
+  const { values } = await from({ name: 'a.md', text }, site('', fields))
+  expect(new Date(String(values.date)).toISOString()).toBe('2026-07-14T16:00:00.000Z')
+})
+
+it('an entry that is replaced gets only what the file itself names', async () => {
+  const where = site(
+    '',
+    `
+      - { name: title, type: string }
+      - { name: featured, type: boolean, required: true }
+      - { name: expiry, type: date }
+      - { name: kind, type: string, default: note }
+      - { name: weight, type: number }
+      - { name: body, type: rich-text }`,
+  )
+  const { values, start } = await from(
+    { name: 'rye-bread.md', text: '---\nweight: 2\n---\nNew.\n' },
+    where,
+  )
+  const old =
+    '---\ntitle: Rye, bread\nfeatured: true\nexpiry: 2030-01-01\nkind: story\nweight: 1\n---\n\nOld.\n'
+  const made = articleText(where.collection, values, { draft: true, old, start })
+  expect(made.text).toBe(old.replace('weight: 1', 'weight: 2').replace('Old.', 'New.'))
+  // what the person sets afterwards counts as named
+  const set = { ...values, kind: 'recipe' }
+  expect(articleText(where.collection, set, { draft: true, old, start }).text).toContain('recipe')
+})
+
+it('only pictures that the final text shows go with it', async () => {
+  const where = site()
+  const text = `# Rye\n\n![A loaf](data:image/png;base64,${PNG})\n`
+  const { values, files } = await from({ text }, where)
+  const pictures = (given: object) =>
+    articleText(where.collection, values, { draft: true, given, files, media: where.config.media })
+      .files
+  expect(pictures({})).toEqual(files)
+  expect(pictures({ [BODY]: 'None.' })).toEqual([])
+})
+
 it('an entry that is replaced keeps what the file says nothing of, and its draft mark', () => {
   const { collection } = site()
   const old = { title: 'Old', weight: 3, draft: false, extra: 1, [BODY]: 'Old.' }
@@ -212,9 +287,22 @@ it('a name that is taken gets a number, and the entry that has it is said', () =
   )
   expect(articlePath(many, { title: 'Rye' }, NOW, ['posts/en/rye.md'], { language: 'fr' })).toEqual(
     {
-      path: 'posts/fr/rye.md',
+      // no translation of the English one, which may be about something else
+      path: 'posts/fr/rye-2.md',
     },
   )
+})
+
+it('the number of a name that is taken stands before the language', () => {
+  const at = (language?: string, position = 'suffix') => {
+    const { collection } = site(
+      `    i18n: { locales: [en, fr], scheme: files, path: { type: filename, position: ${position} } }\n    filename: '{primary}.md'\n`,
+    )
+    const paths = ['posts/news.en.md', 'posts/news.fr.md']
+    return articlePath(collection, { title: 'News' }, NOW, paths, language ? { language } : {})
+  }
+  expect(at('fr')).toEqual({ path: 'posts/news-2.fr.md', there: 'posts/news.fr.md' })
+  expect(at()).toEqual({ path: 'posts/news-2.en.md', there: 'posts/news.en.md' })
 })
 
 it('a collection takes files when new entries and a rich text are possible', () => {
@@ -268,4 +356,20 @@ it('a Word file says its title, authors and day, and what Markdown has no form f
   expect(facts.left).toEqual(['comments', 'headers', 'colors', 'columns', 'boxes', 'changes'])
   const plain = wordFacts(docx('<w:p><w:r><w:rPr><w:color w:val="auto"/></w:rPr></w:r></w:p>'))
   expect(plain).toEqual({ info: {}, left: [] })
+})
+
+it('the title of a Word file is the text that is seen and accepted', () => {
+  const run = (text: string, more = '') => `<w:r>${more}<w:t>${text}</w:t></w:r>`
+  const title = '<w:pPr><w:pStyle w:val="T"/></w:pPr>'
+  const { info } = wordFacts(
+    docx(
+      `<w:p>${title}<w:del w:id="1"><w:r><w:delText>Gone</w:delText></w:r></w:del></w:p>
+<w:p>${title}${run('Report')}<w:del w:id="2"><w:r><w:delText> Client A</w:delText></w:r></w:del>${run(' internal', '<w:rPr><w:vanish/></w:rPr>')}<w:ins w:id="3">${run(' 2')}</w:ins></w:p>`,
+      {
+        'word/styles.xml': `<w:styles ${W}><w:style w:styleId="T"><w:name w:val="Title"/></w:style></w:styles>`,
+      },
+      `<Relationship Id="s" Type="${REL}/styles" Target="styles.xml"/>`,
+    ),
+  )
+  expect(info.heading).toBe('Report 2')
 })

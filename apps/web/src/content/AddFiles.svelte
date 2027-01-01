@@ -66,7 +66,7 @@
     return new Map(
       ready.map((row) => {
         const place = adding!.placeOf(row, beside)
-        beside.push((row.replace && place.there) || place.path)
+        beside.push(place.path)
         return [row.key, place]
       }),
     )
@@ -189,7 +189,7 @@
               <Icon icon={FileText} size={18} strokeWidth={1.75} />
               <span class="name"
                 ><bdi>{row.name}</bdi>{#if place}<span class="note" data-content-added-path
-                    ><bdi>{(row.replace && place.there) || place.path}</bdi></span
+                    ><bdi>{place.path}</bdi></span
                   >{/if}</span
               >
               {#if row.form}
@@ -225,7 +225,7 @@
             {:else}
               <div class="fields">
                 {#if places!.title}<div class="wide">{@render one(row, places!.title)}</div>{/if}
-                {#if places!.date && !row.replace}{@render one(row, places!.date)}{/if}
+                {#if places!.date && !place?.over}{@render one(row, places!.date)}{/if}
                 {#if locales?.place}
                   <div class="field">
                     <span class="label" id="{row.key}-language">{t('language')}</span>
@@ -237,7 +237,7 @@
                     />
                   </div>
                 {/if}
-                {#if !row.replace}
+                {#if !place?.over}
                   {#each fieldsOf(row) as field (field.name)}{@render one(row, field)}{/each}
                 {/if}
               </div>
@@ -248,20 +248,20 @@
                     ><input
                       type="radio"
                       name="{row.key}-replace"
-                      checked={!row.replace}
-                      onchange={() => (row.replace = false)}
+                      checked={!place.over}
+                      onchange={() => adding!.replace(row, undefined)}
                     />{t('keepBoth')}</label
                   >
                   <label
                     ><input
                       type="radio"
                       name="{row.key}-replace"
-                      checked={row.replace}
-                      onchange={() => (row.replace = true)}
+                      checked={place.over}
+                      onchange={() => adding!.replace(row, place.there)}
                       data-content-replace
                     />{t('replaceIt')}</label
                   >
-                  {#if row.replace}<p class="note">{t('replaceNote')}</p>{/if}
+                  {#if place.over}<p class="note">{t('replaceNote')}</p>{/if}
                 </div>
               {/if}
               {#if row.left.length}

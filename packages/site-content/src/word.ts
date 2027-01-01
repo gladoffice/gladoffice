@@ -58,6 +58,16 @@ function leftBy(el: El): LeftOut | undefined {
 const named = (el: El | undefined, name: string) =>
   el && children(el).find((each) => localName(each) === name)
 
+const UNSEEN = ['del', 'moveFrom', 'delText', 'instrText', 'txbxContent', 'Fallback']
+/** the text a reader sees once the tracked changes are accepted */
+function seenText(el: El): string {
+  const style = named(el, 'rPr')
+  if (UNSEEN.includes(localName(el)) || (style && walk(style).some((e) => leftBy(e) === 'hidden')))
+    return ''
+  const kids = el.kids.filter((each) => typeof each !== 'string')
+  return kids.length ? kids.map(seenText).join('') : textOf(el)
+}
+
 export function wordFacts(bytes: Uint8Array): { info: DocumentInfo; left: LeftOut[] } {
   const pkg = Pkg.open(bytes)
   const main = pkg.xml(pkg.main)
@@ -70,7 +80,7 @@ export function wordFacts(bytes: Uint8Array): { info: DocumentInfo; left: LeftOu
     left.add('headers')
 
   const first = (named(main ?? undefined, 'body')?.kids ?? []).find(
-    (each): each is El => typeof each !== 'string' && !!textOf(each).trim(),
+    (each): each is El => typeof each !== 'string' && !!seenText(each).trim(),
   )
   const style = named(named(first, 'pPr'), 'pStyle')
   // Word gives a built-in style an id in its own language, and the name in English
@@ -90,7 +100,7 @@ export function wordFacts(bytes: Uint8Array): { info: DocumentInfo; left: LeftOu
   return {
     info: {
       ...(title?.trim() ? { title: title.trim() } : {}),
-      ...(first && style && isTitle ? { heading: textOf(first).trim() } : {}),
+      ...(first && style && isTitle ? { heading: seenText(first).trim() } : {}),
       ...(description ? { description } : {}),
       ...(authors ? { authors: authors.map(({ name }) => name) } : {}),
       ...(Number.isNaN(created.valueOf()) ? {} : { created: localNow(created) }),

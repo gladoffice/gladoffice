@@ -344,7 +344,7 @@ columns of a left-to-right text are at its left in a right-to-left app, and the 
 `files.ts`. A collection's entries are the files below its path with the extension of its `filename`,
 without hidden and excluded ones. A new entry is named by the template (default
 `{year}-{month}-{day}-{primary}.md`); letters of every script stay, and a name that is taken, in either
-case, gets `-2`. An entry that is renamed may take its own name in another letter case. A picture goes into the library's `input` and is written with its `output`.
+case and in any language, gets `-2` before the language's mark (`hello-2.en.md`). An entry that is renamed may take its own name in another letter case. A picture goes into the library's `input` and is written with its `output`.
 
 ## 6. The list
 
@@ -563,7 +563,12 @@ there is one way for all. Pictures a Markdown file names by a path are taken fro
   data, once however often it is shown, with its alternative text. One of a kind the library or a browser does
   not take is written as WebP, PNG or JPEG, whichever the library takes first; where that is not possible its
   alternative text stands in its place and it is named.
-- In a collection of `.mdx` files `{` and `<` outside of code are escaped, which would break the website's build.
+- What else such a heading holds (a picture, a link, a footnote) stays at the start of the text. The title of a Word file is
+  what a reader sees once its tracked changes are accepted. Front matter called as the field of the text is a detail.
+- Pictures go into the commit when the final text and fields show them (`articleText`), and no others.
+- A date with an offset stays the same moment where the field has a time; a day alone stays the day that was written.
+- In a collection of `.mdx` files `{` and `<` outside of code are escaped, which would break the website's build; only
+  plain tags that a text from Word has (`<u>`, `<sub>`, `<br/>`…) stay, and pictures in HTML become Markdown.
 - Nothing is invented: a required field that is empty is asked for.
 
 **What is left out is named**, for each file, before anything is saved: comments, page headers and footers, hidden
@@ -572,7 +577,10 @@ accepted), formulas (they stay as LaTeX), pictures that could not be taken, and 
 
 **The name of the file** is that of a new entry (5). Where it is taken, both are kept unless the person chooses to
 replace the one that is there. Replacing keeps every field the new file says nothing of, and the date, the slug and
-the draft mark: an article that is on the website stays there, at its address and its place in the order.
+the draft mark: an article that is on the website stays there, at its address and its place in the order. What the file
+does not say itself (a default, today's date, a title made from the file's name) replaces nothing. The leave to replace
+holds for one article as it was: another title, or a change by somebody else, asks again, and no save is tried
+a second time by itself.
 
 **The screen** (`AddFiles.svelte`, address `add=1`; loaded when it is opened, and the converter with the first file).
 "Add from files…" stands beside "New article", and files may be dropped on the list. Each file is a row: its title and date as
@@ -686,6 +694,7 @@ the others are saved in one commit; the exit code is an error when none was. No 
 - `a new entry is named by the template, in every script, and never takes a name that is there`
 - `no new article of a Hugo project is called index or a number alone`
 - `a path that would hide other articles of a Hugo project gets another name`
+- `a name that is taken in any language gets its number before the language`
 - `a translation lies where the configuration says, and is read back`
 - `a picture’s address and its file are found from each other`
 - `a new picture gets a free name, and one the library does not take is refused`
@@ -747,6 +756,14 @@ served`.
 
 `import.test.ts`:
 
+- `what stands beside the title in its heading stays`
+- `front matter called as the field of the text does not take its place`
+- `in MDX nothing outside of code begins a component or an expression`
+- `a date with an offset stays the same moment`
+- `an entry that is replaced gets only what the file itself names`
+- `only pictures that the final text shows go with it`
+- `the number of a name that is taken stands before the language`
+- `the title of a Word file is the text that is seen and accepted`
 - `the title is the property, the Title paragraph, the heading at the start or the file’s name`
 - `date, description, authors, slug, language and the draft mark go where the collection has them`
 - `front matter fills fields of its name, and what fits none is named`
@@ -765,12 +782,14 @@ served`.
 
 - `content add makes drafts of Word and Markdown files with their pictures, in one commit`
 - `--replace keeps the date and the state of the entry, --publish saves no draft`
+- `a picture that --values takes out of the text is not committed`
 - `a dry run says what would be written, and a file that fails does not stop the others`
 
 `apps/web/tests/components/content-files.test.ts`:
 
 - `files dropped on the list become drafts, all saved with their pictures as one commit`
 - `a name that is taken is asked about, and replacing keeps the date and the state`
+- `leave to replace holds for one article as it was, and is asked for again after any change`
 - `a required field that is empty is asked for, and the others are saved without it`
 - `an article of the list opens as any other, and what was changed there is saved`
 - `a document of Docs waits for the website, and goes where articles are`

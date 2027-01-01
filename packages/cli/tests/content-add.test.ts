@@ -94,6 +94,14 @@ it('--replace keeps the date and the state of the entry, --publish saves no draf
   expect(site.github.files()['posts/bread-2.md']).toContain('draft: false')
 })
 
+it('a picture that --values takes out of the text is not committed', async () => {
+  const values = file('none.json', '{ "tag": "news", "body": "Warm." }')
+  const made = await add(join(dir, 'bread.md'), '--values', values, '--json')
+  expect(made.code, made.stdout).toBe(0)
+  expect(made.json().detail.added[0].pictures).toEqual([])
+  expect(site.github.files()).not.toHaveProperty(['public/bread-1.png'])
+})
+
 it('a dry run says what would be written, and a file that fails does not stop the others', async () => {
   const commits = site.github.commits.size
   const broken = file('broken.docx', 'no zip')

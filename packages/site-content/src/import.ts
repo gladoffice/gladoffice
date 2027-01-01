@@ -3,9 +3,9 @@
 import { stripPictureMetadata } from '@gladoffice/ooxml-repair/picture'
 import { dataUrlBytes } from '@gladoffice/platform/base64'
 import { marked, type Token } from 'marked'
-import { mediaFor, type Collection, type Field, type SiteConfig } from './config'
+import { mediaFor, type Collection, type Field, type Media, type SiteConfig } from './config'
 import { isData, same, type Data } from './data'
-import { dateFormat, writeDate } from './dates'
+import { dateFormat, localNow, writeDate } from './dates'
 import { BODY, newValues, readEntry, withoutEmpty, writeEntry } from './entry'
 import {
   entriesIn,
@@ -15,6 +15,7 @@ import {
   newEntryPath,
   newMediaPath,
   pathInLocale,
+  shownIn,
   slugOf,
 } from './files'
 import { placesOf } from './places'
@@ -72,11 +73,22 @@ const inside = (token: Token): Token[] => [
     : []),
 ]
 const isAutolink = ({ type, raw }: Token) => type === 'link' && raw.startsWith('<')
+/** the sign of a footnote, or a note of one word, which Markdown itself takes for a link and its address */
+const isNote = ({ type, raw }: Token) => /^(?:link|def)$/.test(type) && raw.startsWith('[^')
 
 /** the pieces of a text that hold no others; a picture's words belong to it */
 function leaves(token: Token): Token[] {
-  const kids = token.type === 'image' || isAutolink(token) ? [] : inside(token)
+  const whole = token.type === 'image' || isAutolink(token) || isNote(token)
+  const kids = whole ? [] : inside(token)
   return kids.length ? kids.flatMap(leaves) : [token]
+}
+
+/** what of a heading is more than its words */
+function moreThanWords(token: Token): string[] {
+  if (token.type === 'image' || token.type === 'link' || /^<img\b/i.test(token.raw))
+    return [token.raw]
+  const kids = inside(token)
+  return kids.length ? kids.flatMap(moreThanWords) : (token.raw.match(/\[\^[^\]]+\]/g) ?? [])
 }
 
 /** `text` with what `change` says for its pieces; every other byte stays */
@@ -101,7 +113,9 @@ async function rewrite(
 
 const plain = (token: Token): string =>
   leaves(token)
-    .map((each) => (each.type === 'image' || !('text' in each) ? '' : String(each.text)))
+    .map((each) =>
+      each.type === 'image' || isNote(each) || !('text' in each) ? '' : String(each.text),
+    )
     .join('')
     .replace(/\[\^[^\]]+\]/g, '')
     .replace(/\s+/g, ' ')
@@ -119,23 +133,26 @@ function titled(text: string, said: string | undefined, info: DocumentInfo, name
   const first = tokens.findIndex((each) => each.type !== 'space' && plain(each))
   const start = tokens[first]
   const words = start && plain(start)
-  const title =
-    said ??
-    info.title ??
-    info.heading ??
-    (start?.type === 'heading' && words ? words : likeName(name))
+  const own =
+    said ?? info.title ?? info.heading ?? (start?.type === 'heading' && words ? words : undefined)
+  const title = own ?? likeName(name)
   const isTitle =
     (start?.type === 'heading' || (start?.type === 'paragraph' && words === info.heading)) &&
     words?.toLowerCase() === title.replace(/\s+/g, ' ').trim().toLowerCase()
-  const rest = isTitle ? tokens.filter((_, index) => index !== first) : tokens
+  const rest = isTitle ? tokens.filter((each) => each !== start) : tokens
   const depths = rest.flatMap((each) => (each.type === 'heading' ? [each.depth as number] : []))
   const shift = depths.length ? 2 - Math.min(...depths) : 0
-  const made = rest.map((each) => {
+  const made = tokens.map((each) => {
+    if (isTitle && each === start) {
+      const more = moreThanWords(each)
+      return more.length ? `${more.join(' ')}\n\n` : ''
+    }
     if (each.type !== 'heading' || !shift) return each.raw
     const level = '#'.repeat(Math.min(6, each.depth + shift))
     return `${level} ${String(each.text).replace(/\n/g, ' ')}${/\n*$/.exec(each.raw)![0]}`
   })
-  return { title, text: made.join('').trim() ? `${made.join('').replace(/^\n+|\n+$/g, '')}\n` : '' }
+  const kept = made.join('').replace(/^\n+|\n+$/g, '')
+  return { title, isNamed: own !== undefined, text: kept && `${kept}\n` }
 }
 
 const TYPES: Record<string, string> = { jpeg: 'jpg', 'svg+xml': 'svg' }
@@ -165,7 +182,7 @@ export async function articleFrom(
   const places = placesOf(collection)
   const body = places.text
   if (!body) throw new Error(`${collection.name} has no field for a text`)
-  const fields = collection.fields.filter((each) => !each.hidden && !each.readonly)
+  const fields = collection.fields.filter((each) => each !== body && !each.hidden && !each.readonly)
 
   const isMarkdown = /\.(?:md|markdown)$/i.test(source.name)
   const raw = source.text.replace(/\r\n?/g, '\n')
@@ -195,9 +212,14 @@ export async function articleFrom(
     )
 
   const values = newValues(collection.fields, now)
-  const set = (field: Field, value: unknown) => {
+  /** what the file itself does not say */
+  const start = { ...values }
+  const set = (field: Field, value: unknown, isNamed = true) => {
     const many = field.localized && locales?.scheme === 'fields'
-    values[field.name] = many ? { [code || locales.default]: value } : value
+    const made = many ? { [code || locales.default]: value } : value
+    values[field.name] = made
+    if (isNamed) delete start[field.name]
+    else start[field.name] = made
   }
   /** whether the field takes it; what a person can mend in a text is no hindrance */
   const fits = (field: Field, value: unknown) =>
@@ -255,29 +277,41 @@ export async function articleFrom(
 
   const image: Field = { ...body, type: 'image' }
   const isMdx = /\.mdx$/i.test(collection.filename.template)
+  /** in MDX these begin a component or an expression; what is escaped already stays */
+  const safe = (words: string) =>
+    isMdx ? words.replace(/\\.|[{<]/gs, (sign) => (sign.length > 1 ? sign : `\\${sign}`)) : words
+  /** tags that Word's own text has are components of that name there too */
+  const htmlIn = (piece: string) => {
+    if (isMdx && /^<br\s*\/?>$/i.test(piece)) return '<br/>'
+    if (/^<\/?(?:u|sub|sup|mark|del|ins|b|i|em|strong)>$/.test(piece)) return piece
+    return safe(isMdx ? piece.replace(/<!--[^]*?-->/g, '') : piece)
+  }
   const made = await rewrite(places.title ? own.text : text, async (token, piece) => {
     if (token.type === 'image') {
-      const words = /^!\[([^]*)\](?:\(|\[|$)/.exec(piece)?.[1] ?? ''
+      const words = safe(/^!\[([^]*)\](?:\(|\[|$)/.exec(piece)?.[1] ?? '')
       const address = await addressOf(String(token.href), words, image)
       if (address === undefined) return words
       const name = token.title ? ` "${String(token.title).replace(/"/g, '\\"')}"` : ''
       return `![${words}](${address}${name})`
     }
     if (token.type === 'html') {
-      let all = piece
-      for (const [tag, before, href] of piece.matchAll(
+      let all = ''
+      let at = 0
+      for (const { 0: tag, 1: before, 2: href, index } of piece.matchAll(
         /(<img\b[^>]*?\ssrc\s*=\s*["'])([^"']*)["'][^>]*>/gi,
       )) {
-        const words = /\salt\s*=\s*["']([^"']*)/i.exec(tag)?.[1] ?? ''
+        const words = safe(/\salt\s*=\s*["']([^"']*)/i.exec(tag)?.[1] ?? '')
         const address = await addressOf(href!, words, image)
-        const now = address === undefined ? words : tag.replace(before! + href!, before! + address)
-        all = all.replace(tag, () => now)
+        const shown = isMdx
+          ? `![${words}](${address})`
+          : tag.replace(before! + href!, () => before! + address)
+        all += htmlIn(piece.slice(at, index)) + (address === undefined ? words : shown)
+        at = index + tag.length
       }
-      return all
+      return all + htmlIn(piece.slice(at))
     }
+    if (token.type === 'text' || isNote(token)) return safe(piece)
     if (!isMdx) return undefined
-    // these begin an expression or a component there
-    if (token.type === 'text') return piece.replace(/[{<]/g, '\\$&')
     return isAutolink(token)
       ? `[${plain(token)}](${token.type === 'link' ? token.href : ''})`
       : undefined
@@ -290,6 +324,10 @@ export async function articleFrom(
   const date = wordsOf(said('date')) ?? info.created ?? now
   const day = /^(\d{4}-\d\d-\d\d)(?:[T ](\d\d:\d\d)(:\d\d)?)?/.exec(date)
   const format = places.date && dateFormat(places.date)
+  /** on this device's clock, as `writeDate` takes it; a day alone stays the day that was written */
+  const moment = /\d\d:\d\d.*(?:Z|[+-]\d\d:?\d\d)$/i.test(date) ? new Date(date) : undefined
+  const clock = moment && !Number.isNaN(moment.valueOf()) ? localNow(moment) : undefined
+  const written = day && `${day[1]}T${day[2] ?? '00:00'}${day[3] ?? ':00'}`
   const authors = [said('author') ?? info.authors ?? []].flat().flatMap((each) => {
     const name = wordsOf(isData(each) ? each.name : each)
     return name ? [name] : []
@@ -301,8 +339,7 @@ export async function articleFrom(
   const isText = (field: Field) => field.type === 'string' || field.type === 'text'
   const known: Record<Role, (field: Field) => unknown> = {
     title: () => title,
-    date: () =>
-      day && format && writeDate(`${day[1]}T${day[2] ?? '00:00'}${day[3] ?? ':00'}`, format),
+    date: () => written && format && writeDate((format.includes('HH') && clock) || written, format),
     description: () => wordsOf(said('description')) ?? info.description,
     author: (field) => (authors.length ? (field.list ? authors : authors.join(', ')) : undefined),
     language: (field) =>
@@ -317,7 +354,7 @@ export async function articleFrom(
     const field = fieldOf(role)
     const value = field && known[role](field)
     if (!field || !value || !(fits(field, value) || (isText(field) && !field.list))) continue
-    set(field, value)
+    set(field, value, role !== 'title' || own.isNamed)
     filled.add(role)
   }
 
@@ -340,7 +377,7 @@ export async function articleFrom(
       lost[what].length ? [{ what, names: lost[what] }] : [],
     ),
   ]
-  return { values, files, left, ...(code ? { language: code } : {}) }
+  return { values, start, files, left, ...(code ? { language: code } : {}) }
 }
 
 /** The file of a new entry, and the entry that has its name already. */
@@ -361,38 +398,57 @@ export function articlePath(
     now,
     paths.filter((each) => !entries.has(each)),
   )
-  const wanted = language
-    ? pathInLocale(localeOf(first, collection).path, language, collection)
-    : first
-  const there = paths.find((each) => each.toLowerCase() === wanted.toLowerCase())
+  const { path: bare, code } = localeOf(first, collection)
+  const mark = language ?? code
+  const placed = (path: string) => (mark ? pathInLocale(path, mark, collection) : path)
+  const there = paths.find((each) => each.toLowerCase() === placed(bare).toLowerCase())
   const also = [...beside]
   // two files do not replace one entry
   const replaced = there && also.includes(there)
-  return { path: free(wanted, [...paths, ...also]), ...(there && !replaced ? { there } : {}) }
+  return {
+    path: placed(free(bare, [...paths, ...also], collection)),
+    ...(there && !replaced ? { there } : {}),
+  }
 }
 
 /**
  * What a save writes for the `values` of a file: into `old`, the entry it replaces, or as a new one. `given`
- * counts more than what either has.
+ * counts more than what either has, `start` is what the file did not say itself. Of `files` go those the text shows.
  */
 export function articleText(
   collection: Collection,
   values: Data,
-  { draft, old, given = {} }: { draft: boolean; old?: string | undefined; given?: Data },
-): { problems: Problem[]; values: Data; text: string } {
+  {
+    draft,
+    old,
+    given = {},
+    start,
+    files = [],
+    media = [],
+  }: {
+    draft: boolean
+    old?: string | undefined
+    given?: Data
+    start?: Data
+    files?: Added[]
+    media?: Media[]
+  },
+): { problems: Problem[]; values: Data; text: string; files: Added[] } {
   const was = old === undefined ? undefined : (readEntry(old, collection) as Data)
   const all = {
-    ...(was ? overOld(was, values, collection) : { ...values, [BODY]: values[BODY] ?? '' }),
+    ...(was ? overOld(was, values, collection, start) : { ...values, [BODY]: values[BODY] ?? '' }),
     ...given,
   }
   const mark = placesOf(collection).draft
   // no mark is no draft; an entry that is there keeps its own unless it is to be published
   if (mark && (draft ? !was : (all[mark.name] ?? mark.required))) all[mark.name] = draft
   const { fields, locales } = collection
+  const text = writeEntry(old ?? '', withoutEmpty(all, was, fields), collection)
   return {
     problems: problemsIn(fields, all, was, locales),
     values: all,
-    text: writeEntry(old ?? '', withoutEmpty(all, was, fields), collection),
+    text,
+    files: shownIn(text, files, media),
   }
 }
 
@@ -400,15 +456,14 @@ export function articleText(
  * The values of an entry that a file replaces. What the file does not say stays, and so do its address, its
  * day and whether the website shows it.
  */
-export function overOld(old: Data, made: Data, collection: Collection): Data {
+export function overOld(old: Data, made: Data, collection: Collection, start: Data = {}): Data {
   const { date, draft } = placesOf(collection)
   const stays = [date?.name, 'slug']
   const values = { ...old }
   for (const [name, value] of Object.entries(made)) {
     const has = old[name] != null && old[name] !== ''
-    const start = collection.fields.find((each) => each.name === name)?.default
     if (value == null || value === '' || name === draft?.name) continue
-    if (has && (stays.includes(name) || (start !== undefined && same(value, start)))) continue
+    if ((has && stays.includes(name)) || (name in start && same(value, start[name]))) continue
     values[name] = isData(value) && isData(old[name]) ? { ...old[name], ...value } : value
   }
   return values

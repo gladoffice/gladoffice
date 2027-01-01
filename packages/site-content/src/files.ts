@@ -122,13 +122,21 @@ export function shownValue(
   return field?.localized && locales?.scheme === 'fields' ? valueAt(value, locales.default) : value
 }
 
-/** `stem-2.md` when `stem.md` is there already; upper and lower case are one name on many disks */
-export function free(path: string, taken: Iterable<string>): string {
+/**
+ * `stem-2.md` when `stem.md` is there already, in any language of `content`: what is free in one alone would
+ * become a translation of the other entry. Both paths are without a language's mark. Upper and lower case are
+ * one name on many disks.
+ */
+export function free(path: string, taken: Iterable<string>, content?: Placed): string {
   const names = new Set([...taken].map((each) => each.toLowerCase()))
+  const codes = content?.locales?.codes ?? []
+  const isTaken = (each: string) =>
+    [each, ...codes.map(({ code }) => pathInLocale(each, code, content!))].some((one) =>
+      names.has(one.toLowerCase()),
+    )
   const [stem, extension] = split(nameOf(path))
   let made = path
-  for (let i = 2; names.has(made.toLowerCase()); i++)
-    made = `${folderOf(path)}${stem}-${i}${extension}`
+  for (let i = 2; isTaken(made); i++) made = `${folderOf(path)}${stem}-${i}${extension}`
   return made
 }
 
@@ -166,7 +174,8 @@ export function newEntryPath(
   const file = (collection.subfolders ? parts : parts.slice(-1)).join('/')
   const path = [collection.path, file].filter(Boolean).join('/')
   const { locales } = collection
-  return free(locales ? pathInLocale(path, locales.default, collection) : path, taken)
+  const own = free(path, taken, collection)
+  return locales ? pathInLocale(own, locales.default, collection) : own
 }
 
 /**

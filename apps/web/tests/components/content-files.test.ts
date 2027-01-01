@@ -136,6 +136,43 @@ it('a name that is taken is asked about, and replacing keeps the date and the st
   )
 })
 
+it('leave to replace holds for one article as it was, and is asked for again after any change', async () => {
+  const theirs = '---\ntitle: One\n---\nTheirs.\n'
+  const { github } = await open({
+    ...POSTS,
+    '.pages.yml': POSTS['.pages.yml']!.replace(
+      '    view:',
+      "    filename: '{primary}.md'\n    view:",
+    ),
+    'posts/one.md': '---\ntitle: One\n---\nOld.\n',
+    'posts/two.md': '---\ntitle: Two\n---\nOld.\n',
+  })
+  drop([new File(['# One\n\nNew.\n'], 'one.md')], '[data-content-list]')
+  await settled(1)
+  const path = () => document.querySelector('[data-content-added-path]')!.textContent
+  const replace = () => document.querySelector<HTMLInputElement>('[data-content-replace]')!
+  const title = () => rows('ready')[0]!.querySelector<HTMLInputElement>('[data-at="title"] input')!
+  await find('[data-content-replace]')
+  replace().click()
+  await vi.waitFor(() => expect(path()).toBe('posts/one.md'))
+  // another title is another article
+  type(title(), 'Two')
+  await vi.waitFor(() => expect(path()).toBe('posts/two-2.md'))
+  expect(replace().checked).toBe(false)
+  type(title(), 'One')
+  await vi.waitFor(() => expect(path()).toBe('posts/one.md'))
+
+  github.push({ 'posts/one.md': theirs })
+  await press('[data-content-publish-all]')
+  await vi.waitFor(() => expect(path()).toBe('posts/one-2.md'))
+  expect(replace().checked).toBe(false)
+  expect(github.files()['posts/one.md']).toBe(theirs)
+  replace().click()
+  await vi.waitFor(() => expect(path()).toBe('posts/one.md'))
+  await press('[data-content-publish-all]')
+  await vi.waitFor(() => expect(github.files()['posts/one.md']).toContain('New.'))
+})
+
 it('a required field that is empty is asked for, and the others are saved without it', async () => {
   const { github } = await open({
     ...POSTS,
