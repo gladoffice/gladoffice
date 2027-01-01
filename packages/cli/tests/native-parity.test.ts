@@ -32,7 +32,8 @@ const LINUX_X64 = LINUX && process.arch === 'x64'
 const BODIES = fileURLToPath(
   new URL('../../artboard/src/fly-through/space/bodies/', import.meta.url),
 )
-const PHOTOS = ['earth-2k', 'moon-2k', 'mars-2k', 'jupiter-2k']
+// (earth-2k's flat sea and black poles count as a graphic, which the web encoder takes)
+const PHOTOS = ['mercury-2k', 'moon-2k', 'mars-2k', 'jupiter-2k']
 const dir = tempDir()
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
 
@@ -338,9 +339,26 @@ describe.skipIf(!ADDON)(
       }
     })
 
-    // The calibration holds for photos: on smooth synthetic pictures rav1e's files came out
-    // 20–50% larger at 60 (native-compute.md, Measured (the command line)), so this takes real
-    // ones; the CLI reads WebP and AVIF with the browser
+    // rav1e's files of screenshots and graphics are over half larger (native-compute.md,
+    // Graphics go to the web encoder)
+    it('a graphic is the WASM file, with the addon too', { timeout: 120_000 }, async () => {
+      const source = join(dir, 'graphic.png')
+      const card: Paint = (x, y) =>
+        x > 60 && x < 300 && y > 50 && y < 150 ? [255, 90, 95, 255] : [20, 40 + (y >> 2), 140, 255]
+      writeFileSync(source, picture(480, 320, card))
+      let files = 0
+      const [wasm, native] = await both(async () => {
+        const out = join(dir, `graphic-${files++}.avif`)
+        const r = await run(['convert', source, '--to', 'avif', '--out', out], { cwd: dir, env })
+        expect(r.code, r.stdout + r.stderr).toBe(0)
+        return new Uint8Array(readFileSync(out))
+      })
+      expect(calls).toEqual([])
+      expect(sameBytes(native, wasm)).toBe(true)
+    })
+
+    // The calibration holds for photos, so this takes real ones; the CLI reads WebP and AVIF
+    // with the browser
     it("native AVIF has the WASM file's size and quality", { timeout: 600_000 }, async () => {
       expect(findBrowser(), 'install Chrome, Chromium or Edge, or set CHROME_PATH').toBeTruthy()
       let files = 0
