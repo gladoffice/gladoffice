@@ -22,6 +22,11 @@ export function createNoteMarks(
     !node.marks.some(
       ({ type: { name } }) => (name === 'ins' || name === 'del') && revisionHiddenIn(view(), name),
     )
+  /** whether the view hides a whole row, cell or block, with the marks in it */
+  const gone = ({ attrs }: PmNode) => {
+    const kind = (attrs.rowRevision ?? attrs.cellRevision ?? attrs.blockRevision)?.kind
+    return !!kind && revisionHiddenIn(view(), kind)
+  }
   let inText: {
     doc: PmNode
     read: Map<number, Block>
@@ -40,6 +45,7 @@ export function createNoteMarks(
     }
     doc.descendants((node) => {
       const { attrs, type } = node
+      if (gone(node)) return false
       if (type.name === 'docNoteRef') {
         if (shown(node)) marks.set(`${attrs.kind}:${attrs.id}`, node)
       } else if (type.name === 'docProtected') kept(read.get(attrs.docxIndex))
@@ -67,30 +73,35 @@ export function createNoteMarks(
     return drawn.blocks.get(el)!
   }
 
-  const refs = cachedByDoc((block) => {
-    const found: { id: string; mark?: PmNode }[] = []
-    block.descendants((node) => {
-      const { type, attrs } = node
-      if (type.name === 'docNoteRef' && attrs.kind === 'footnote')
-        found.push({ id: attrs.id, mark: node })
-      if (type.name === 'docNestedTable')
-        for (const { kind, id } of noteRefsOf({ table: attrs.model }))
-          if (kind === 'footnote') found.push({ id })
-    })
-    return found
-  })
+  const footnotesIn = (block: Parameters<typeof noteRefsOf>[0]) =>
+    noteRefsOf(block).flatMap(({ kind, id }) => (kind === 'footnote' ? [id] : []))
+  const keptIds = cachedByDoc(footnotesIn)
+  const none: string[] = []
+  // one list for each text and view: the measured notes hang on it (document-layout)
+  const idsByView: Partial<Record<RevisionDisplayMode, (block: PmNode) => string[]>> = {}
+  const idsNow = () =>
+    (idsByView[view()] ??= cachedByDoc((block) => {
+      const ids: string[] = []
+      if (gone(block)) return ids
+      block.descendants((node) => {
+        const { type, attrs } = node
+        if (gone(node)) return false
+        if (type.name === 'docNoteRef' && attrs.kind === 'footnote' && shown(node))
+          ids.push(attrs.id)
+        if (type.name === 'docNestedTable') ids.push(...footnotesIn({ table: attrs.model }))
+        return true
+      })
+      return ids
+    }))
   /** the footnotes a block refers to: by its current marks, a kept block's as read */
   const footnoteIdsOf = (docxIndex: number | undefined, el: HTMLElement | undefined): string[] => {
     if (el) {
       // the line of an anchored drawing (.doc-anchor-line) is a widget, without a node
       const { node } = (el as HTMLElement & { pmViewDesc: { node?: PmNode } }).pmViewDesc
-      if (node && node.type.name !== 'docProtected')
-        return refs(node).flatMap(({ id, mark }) => (!mark || shown(mark) ? [id] : []))
+      if (node && node.type.name !== 'docProtected') return idsNow()(node)
     }
     const block = docxIndex === undefined ? undefined : readBlocks().get(docxIndex)
-    return (block ? noteRefsOf(block) : []).flatMap(({ kind, id }) =>
-      kind === 'footnote' ? [id] : [],
-    )
+    return block ? keptIds(block) : none
   }
 
   return { marked, footnoteIdsOf, sectionOf }

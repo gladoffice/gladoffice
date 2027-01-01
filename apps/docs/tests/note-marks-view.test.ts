@@ -41,5 +41,60 @@ it('a note whose mark is a tracked change goes where the view hides the change',
   expect(shown('simple')).toBe('1,3')
   expect(shown('none')).toBe('1,3')
   expect(shown('original')).toBe('1,2')
+  // the same list again for the same text, so that what hangs on it is not built anew
+  const block = editor.view.dom.firstElementChild as HTMLElement
+  expect(notes.footnoteIdsOf(undefined, block)).toBe(notes.footnoteIdsOf(undefined, block))
+  editor.destroy()
+})
+
+it('a note goes with the deleted or inserted row its mark stands in', () => {
+  const row = (id: string, attrs = {}) => ({
+    type: 'docTableRow',
+    attrs,
+    content: [
+      {
+        type: 'docTableCell',
+        content: [
+          {
+            type: 'docParagraph',
+            content: [
+              { type: 'docNoteRef', attrs: { kind: 'footnote', id, num: Number(id) } },
+              { type: 'docNoteRef', attrs: { kind: 'endnote', id, num: Number(id) } },
+            ],
+          },
+        ],
+      },
+    ],
+  })
+  const change = (kind: string) => ({ rowRevision: { kind, author: 'A' } })
+  const editor = new Editor({
+    element: document.createElement('div'),
+    extensions: editorExtensions,
+    content: {
+      type: 'doc',
+      content: [
+        { type: 'docTable', content: [row('1'), row('2', change('del')), row('3', change('ins'))] },
+      ],
+    },
+  })
+  let view: RevisionDisplayMode = 'all'
+  const sections = { textSections: () => [], sectionEnds: () => new Set<Node | null>() }
+  const notes = createNoteMarks(
+    editor,
+    () => new Map(),
+    sections,
+    () => view,
+  )
+  const shown = (mode: RevisionDisplayMode) => {
+    view = mode
+    const ids = notes.footnoteIdsOf(undefined, editor.view.nodeDOM(0) as HTMLElement)
+    expect([...notes.marked().keys()]).toEqual(
+      ids.flatMap((id) => [`footnote:${id}`, `endnote:${id}`]),
+    )
+    return ids.join()
+  }
+  expect(shown('all')).toBe('1,2,3')
+  expect(shown('none')).toBe('1,3')
+  expect(shown('original')).toBe('1,2')
   editor.destroy()
 })

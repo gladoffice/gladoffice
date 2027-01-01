@@ -413,6 +413,10 @@ document through its editor, which puts the selection back with it`
   change of a note's mark (a deleted one in the final views, an inserted one in Original), the page
   has no such note, and the other marks keep their numbers (`RP050`, `tdf141660`): `a note whose mark
 is a tracked change goes where the view hides the change` in `apps/docs/tests/note-marks-view.test.ts`.
+  So it is with the marks in a deleted or inserted row, cell or block (`a note goes with the deleted or
+inserted row its mark stands in`, same file), and the notes that stay keep the line of their own
+  mark (`a mark the view hides takes no note band from the marks after it` in
+  `apps/docs/tests/pagination.test.ts`).
 
 Tests:
 
