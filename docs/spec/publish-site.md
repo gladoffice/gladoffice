@@ -240,7 +240,8 @@ follows`); a text that spells out `assets/1.png` is still changed.
    article stays changed, a removed one removed. Those the user added are copied there and stay where
    they are too. In the same form nothing moves. Their Markdown and front matter are the same in both;
    `articlePath` (`packages/platform/src/github-place.ts`) names an article's file for the exports,
-   and for this move. As
+   and for this move. Of two articles that would become one file (`index.md` and `index_.md`) the one on
+   the list has the name and the other gets a number (`index_-2.md`). As
    HTML files the site shows no articles of the repository; those that are the user's stay where they are.
 5. The dialog and the CLI say how many articles were left alone.
 
@@ -307,6 +308,7 @@ the Workflows permission, the first commit of an empty repository, and Cloudflar
 - `the articles go along when the website becomes a Hugo project, and back`
 - `a publish in the same form moves nothing, whatever lies in the other form’s folders`
 - `an article named index that was removed in the repository stays away in the other form`
+- `two articles never become one file in the other form`
 - `the workflow builds Hugo from its own release, whose checksum it knows`
 - `.pages.yml lies at the root of the repository with the paths of the site’s folder`
 - `a .pages.yml the user changed, removed or brought is kept`

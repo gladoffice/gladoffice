@@ -235,9 +235,11 @@ it('the own version stays a draft after the one on GitHub was taken, past the no
   await vi.waitFor(async () => expect((await input('title')).value).toBe('Typed'))
 })
 
-it('the preview shows the entry in the design of the site', async () => {
-  const styles = { 'src/styles/article.css': '.article{color:red}' }
-  await open(ONE, undefined, { ...POSTS, ...styles })
+it.each([
+  ['an Astro', 'src/styles'],
+  ['a Hugo', 'static/css'],
+])('the preview shows the entry in the design of the site, %s project', async (_, folder) => {
+  await open(ONE, undefined, { ...POSTS, [`${folder}/article.css`]: '.article{color:red}' })
   await press('[data-content-preview-switch]')
   const frame = await find<HTMLIFrameElement>('[data-content-preview]')
   expect(frame.getAttribute('sandbox')).not.toContain('allow-same-origin')

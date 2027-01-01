@@ -4,6 +4,7 @@
  * rules): rules from spelling to phones, tried in order at each place, then the letters' plain
  * values. A word is read whole, with a hyphen where its next note begins.
  */
+import { dataOf } from '../synth/data'
 import { isVowelPhone, phonesOf, type PhoneName } from './phones'
 
 /**
@@ -15,7 +16,7 @@ type Rules = [spelling: string, phones: string][]
 /** stands between two vowels of a note that do not glide into each other */
 const APART = '.'
 
-const VOWEL_LETTERS = 'aàáâãäæeèéêëəiìíîïoòóôõöœuùúûüyÿ'
+const VOWEL_LETTERS = 'aàáâãäæåąăeèéêëěęəiìíîïıoòóôõöœøơuùúûüůưyÿý'
 const compile = (spelling: string) =>
   spelling
     .replaceAll('~', '(?!_[Vnm])')
@@ -97,25 +98,6 @@ const closedO = CLOSED_O.split(' ')
   .map(([before, after]) => `(?<=^${before})o(?=_${after}s?$)`)
   .join('|')
 
-const LATIN: Rules = [
-  ["gli(?=[aeou])|gli(?=')", 'L Y'],
-  ['gli', 'L Y IY'],
-  ['g_n', 'N Y'],
-  ['sci(?=[aàoòuùeè])|sc(?=[eièé])', 'SH'],
-  // a double consonant closes the note before it (uc-cel-lo, mag-gio, piaz-za)
-  ['c(?=_c[eièéì])|z(?=_z)', 'T'],
-  ['g(?=_g[eièéì])', 'D'],
-  ["ci(?=[aàoòuùeè])|c(?=_'?[eièéì])", 'T SH'],
-  ['gi(?=[aàoòuùeè])|g(?=_[eièéì])', 'D ZH'],
-  ['ch', 'K'],
-  ['gh', 'G'],
-  ['qu', 'K W'],
-  ['z', 'T S'],
-  ['r_r', 'DX DX'],
-  ['h', ''],
-  ...VELAR_N,
-]
-
 const LANGUAGES: Record<string, Rules> = {
   es: [
     ...HIATUS,
@@ -139,16 +121,22 @@ const LANGUAGES: Record<string, Rules> = {
     ['(?<=[V]_)(?<!^c[ao]_)s(?=_[V])|s(?=[bdgvmnlr])', 'Z'],
     ['gui', 'G W IY'],
     ['ui', 'UW ~IH'],
-    ...LATIN,
-  ],
-  la: [
-    ['ae|oe', 'E'],
-    ['ti(?=_[aeou])', 'T S Y'],
-    ['ph', 'F'],
-    ['th', 'T'],
-    ['y', 'IY'],
-    ['j', 'Y'],
-    ...LATIN,
+    ["gli(?=[aeou])|gli(?=')", 'L Y'],
+    ['gli', 'L Y IY'],
+    ['g_n', 'N Y'],
+    ['sci(?=[aàoòuùeè])|sc(?=[eièé])', 'SH'],
+    // a double consonant closes the note before it (uc-cel-lo, mag-gio, piaz-za)
+    ['c(?=_c[eièéì])|z(?=_z)', 'T'],
+    ['g(?=_g[eièéì])', 'D'],
+    ["ci(?=[aàoòuùeè])|c(?=_'?[eièéì])", 'T SH'],
+    ['gi(?=[aàoòuùeè])|g(?=_[eièéì])', 'D ZH'],
+    ['ch', 'K'],
+    ['gh', 'G'],
+    ['qu', 'K W'],
+    ['z', 'T S'],
+    ['r_r', 'DX DX'],
+    ['h', ''],
+    ...VELAR_N,
   ],
   fr: [
     // words that keep to themselves
@@ -336,16 +324,7 @@ const LANGUAGES: Record<string, Rules> = {
     ['r(?![V])', '~AH'],
     ['r', 'R'],
   ],
-  id: [
-    ['ng', 'NG'],
-    ['ny', 'N Y'],
-    ['sy', 'SH'],
-    ['kh', 'KH'],
-    ['c', 'T SH'],
-    ['j', 'D ZH'],
-  ],
 }
-LANGUAGES.ms = LANGUAGES.id!
 /** Latin letters of any other language, and Japanese in Latin letters */
 const OTHER: Rules = [
   ['sh', 'SH'],
@@ -355,6 +334,29 @@ const OTHER: Rules = [
   ['ng', 'NG'],
   ['y%', 'IY'],
 ]
+
+/** Languages whose rules are data files, `spelling = phones` a line, loaded on use. */
+const IN_FILES = ['la', 'nl', 'pl', 'cs', 'sv', 'tr', 'id', 'vi']
+export const spellingFile = (lang: string): string | undefined =>
+  lang === 'ms' ? 'sing-id.txt' : IN_FILES.includes(lang) ? `sing-${lang}.txt` : undefined
+
+function rulesOf(lang: string): Rules {
+  const file = spellingFile(lang)
+  if (file && !LANGUAGES[lang])
+    LANGUAGES[lang] = new TextDecoder()
+      .decode(dataOf(file))
+      .split('\n')
+      .filter((line) => line && !line.startsWith('#'))
+      .map((line) => line.split(/ =(?: |$)/) as [string, string])
+  return LANGUAGES[lang] ?? OTHER
+}
+
+/** Marks that say nothing about the sounds: the tones of Vietnamese, the stress signs of others. */
+const ACCENTS: Record<string, RegExp> = {
+  la: /[\u0300-\u0304\u0306]/g,
+  nl: /[\u0300\u0301]/g,
+  vi: /[\u0300\u0301\u0303\u0309\u0323]/g,
+}
 
 const compiled = new Map<Rules, RegExp>()
 function matcher(rules: Rules): RegExp {
@@ -387,19 +389,13 @@ interface Sound {
   note: number
 }
 
-const NASAL_BEFORE: Record<string, PhoneName> = { P: 'M', B: 'M', M: 'M', T: 'N', D: 'N', N: 'N' }
-/** The voice has no nasal vowels: the plain vowel, then the m, n or ng its next sound asks for. */
-function withoutNasalVowels(sounds: Sound[]): Sound[] {
-  let nasal = false
-  return sounds.flatMap((sound, i) => {
-    nasal ||= sound.name.endsWith('*')
-    const plain = { ...sound, name: sound.name.replace('*', '') }
-    const next = sounds[i + 1]?.name ?? ''
-    if (!nasal || next[0] === '~') return [plain]
-    nasal = false
-    return [plain, { name: NASAL_BEFORE[next] ?? 'NG', note: sound.note }]
+const NASAL_BEFORE: Record<string, PhoneName> = { P: 'M', B: 'M', T: 'N', D: 'N', K: 'NG', G: 'NG' }
+/** In Portuguese a nasal vowel ends in an m, n or ng before a stop. */
+const withNasalEnds = (sounds: Sound[]): Sound[] =>
+  sounds.flatMap((sound, i) => {
+    const end = sound.name.endsWith('*') && NASAL_BEFORE[sounds[i + 1]?.name ?? '']
+    return end ? [sound, { name: end, note: sound.note }] : [sound]
   })
-}
 
 /** French words whose silent end is heard before a vowel: les en-fants, un a-mi, c'est elle */
 const LIAISONS: [RegExp, PhoneName][] = [
@@ -411,10 +407,13 @@ const LIAISONS: [RegExp, PhoneName][] = [
 const STARTS_WITH_VOWEL =
   /^(?:(?!oui|onz)[aàâeéèêiîoôuœy]|h(?:[eéè](?!-?ros|-?ris|urt|r-?s)|i(?!-?bou|-?ss|-?[ée])|u(?:-?m|î|i-?l)|y|om|on-?n|o-?r(?!s)|ô|ab|a-?b|ar-?m|a-?le))/
 
-const clean = (text: string) =>
+const clean = (text: string, lang: string) =>
   text
+    .normalize('NFD')
+    .replace(ACCENTS[lang] ?? '', '')
     .normalize('NFC')
-    .toLowerCase()
+    // a Turkish I is an ı
+    .toLocaleLowerCase(lang === 'tr' ? 'tr' : 'en')
     .replace(/[’‘]/g, "'")
     .replace(/[\s\u203F-]+/g, ' ')
     .replace(/[^\p{L}\p{M}' ]/gu, '')
@@ -430,9 +429,9 @@ export function spelledPhones(
   inner = false,
   next: string[] = [],
 ): PhoneName[][] {
-  const rules = LANGUAGES[lang] ?? OTHER
+  const rules = rulesOf(lang)
   const regex = matcher(rules)
-  const words = `${inner ? '-' : ''}${texts.map(clean).join('-')}`.split(' ')
+  const words = `${inner ? '-' : ''}${texts.map((text) => clean(text, lang)).join('-')}`.split(' ')
   const sounds: Sound[] = []
   let note = inner ? -1 : 0
   words.forEach((word, w) => {
@@ -456,14 +455,15 @@ export function spelledPhones(
     }
     if (lang !== 'fr') return
     const after = words[w + 1]
-    if (!STARTS_WITH_VOWEL.test(after ?? next.map(clean).join('-'))) return
+    const following = () => next.map((text) => clean(text, lang)).join('-')
+    if (!STARTS_WITH_VOWEL.test(after ?? following())) return
     const liaison = LIAISONS.find(([ending]) => ending.test(word))
     if (liaison) sounds.push({ name: liaison[1], note })
     else if (after !== undefined && sounds.at(-1)?.name === 'AX') sounds.pop()
   })
-  const plain = withoutNasalVowels(sounds)
+  const closed = lang === 'pt' ? withNasalEnds(sounds) : sounds
   return texts.map((_, i) =>
-    joined(phonesOf(plain.flatMap((s) => (s.note === i ? [s.name] : [])).join(' '))).filter(
+    joined(phonesOf(closed.flatMap((s) => (s.note === i ? [s.name] : [])).join(' '))).filter(
       (phone: string) => phone !== APART,
     ),
   )

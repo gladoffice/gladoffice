@@ -377,7 +377,10 @@ export async function workbookFormulas(
   return out
 }
 
-/** The functions the engine lacks: `=NAME()` in a free row answers `#NAME?`. */
+/**
+ * The functions the engine lacks: `=NAME()` in a free row answers `#NAME?`. So does one it has, for
+ * arguments it does not take (`AREAS()`), but then `COUNT(NAME())` too, which is 0 for an error.
+ */
 async function missingFunctions(
   client: XlsxEngineClient,
   path: string,
@@ -387,13 +390,20 @@ async function missingFunctions(
   if (!names.length) return new Set()
   // these it computes for some arguments only
   const partial = names.filter((name) => name === 'CELL' || name === 'INFO')
-  const row = 1_048_575
-  const range = { startRow: row, endRow: row, startColumn: 0, endColumn: names.length - 1 }
-  const edits = names.map((name, column) => ({ sheet, row, column, input: `=${name}()` }))
+  const row = 1_048_574
+  const range = { startRow: row, endRow: row + 1, startColumn: 0, endColumn: names.length - 1 }
+  const edits = names.flatMap((name, column) => [
+    { sheet, row, column, input: `=${name}()` },
+    { sheet, row: row + 1, column, input: `=COUNT(${name}())` },
+  ])
   const reads = [{ sheet, range }]
   const { cells } = (await client.recalcCells({ path, edits, reads })) as RecalcResult
   const unknown = cells.filter((c) => c.formatted === UNKNOWN_FUNCTION_RESULT)
-  return new Set([...partial, ...unknown.map((c) => names[c.column]!)])
+  const known = new Set(unknown.filter((c) => c.row > row).map((c) => c.column))
+  return new Set([
+    ...partial,
+    ...unknown.filter((c) => !known.has(c.column)).map((c) => names[c.column]!),
+  ])
 }
 
 /**

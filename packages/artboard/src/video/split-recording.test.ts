@@ -10,12 +10,28 @@ import {
   EncodedPacketSink,
   EncodedVideoPacketSource,
   Input,
+  Mp4OutputFormat,
+  OggOutputFormat,
   Output,
   WebMOutputFormat,
+  type OutputFormat,
 } from 'mediabunny'
 import { bytesToDataUrl, dataUrlBytes } from '@gladoffice/platform/base64'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { splitRecording } from './split-recording'
+
+// node has none, and jsdom's own arrays are refused by mediabunny
+vi.stubGlobal(
+  'FileReader',
+  class {
+    result = ''
+    onload = () => {}
+    async readAsDataURL(file: Blob) {
+      this.result = bytesToDataUrl(new Uint8Array(await file.arrayBuffer()), file.type)
+      this.onload()
+    }
+  },
+)
 
 const MINUTE = 60_000
 const opusHead = new Uint8Array([
@@ -25,14 +41,26 @@ const opusHead = new Uint8Array([
 interface Made {
   /** s between two pictures, and between two key frames */
   picture?: [every: number, keys: number]
-  /** s where the sound ends */
+  /** every other picture is made from the next one too, which is in the file before it */
+  between?: boolean
+  /** s where the sound ends, and between two packets of it */
   sound?: number
+  every?: number
 }
 
-/** a WebM file `length` s long; every packet says what it is and when: `V12.5;` */
-async function made(length: number, { picture, sound }: Made, type = 'video/webm') {
+const formats: Record<string, () => OutputFormat> = {
+  'video/mp4': () => new Mp4OutputFormat(),
+  'audio/ogg': () => new OggOutputFormat(),
+}
+
+/** a file `length` s long; every packet says what it is and when: `V12.5;` */
+async function made(
+  length: number,
+  { picture, between, sound, every: step = 0.1 }: Made,
+  type = 'video/webm',
+) {
   const target = new BufferTarget()
-  const output = new Output({ format: new WebMOutputFormat(), target })
+  const output = new Output({ format: formats[type]?.() ?? new WebMOutputFormat(), target })
   const video = picture && new EncodedVideoPacketSource('vp8')
   const audio = sound ? new EncodedAudioPacketSource('opus') : undefined
   if (video) output.addVideoTrack(video)
@@ -41,9 +69,12 @@ async function made(length: number, { picture, sound }: Made, type = 'video/webm
   const bytes = (kind: string, at: number) => new TextEncoder().encode(`${kind}${at};`.padEnd(24))
   const pictures = async () => {
     const [every, keys] = picture!
-    for (let n = 0; n * every < length; n++) {
-      const at = n * every
-      const type = n % Math.round(keys / every) ? 'delta' : 'key'
+    const group = Math.round(keys / every)
+    for (let k = 0; k * every < length; k++) {
+      const place = k % group
+      const swap = between && place && place < group - 1 ? (place % 2 ? 1 : -1) : 0
+      const at = (k + swap) * every
+      const type = place ? 'delta' : 'key'
       await video!.add(new EncodedPacket(bytes('V', at), type, at, every), {
         decoderConfig: { codec: 'vp8', codedWidth: 64, codedHeight: 36 },
       })
@@ -51,8 +82,8 @@ async function made(length: number, { picture, sound }: Made, type = 'video/webm
     video!.close()
   }
   const sounds = async () => {
-    for (let n = 0; n < sound! * 10; n++)
-      await audio!.add(new EncodedPacket(bytes('A', n / 10), 'key', n / 10, 0.1), {
+    for (let n = 0; n < Math.round(sound! / step); n++)
+      await audio!.add(new EncodedPacket(bytes('A', n * step), 'key', n * step, step), {
         decoderConfig: {
           codec: 'opus',
           sampleRate: 48000,
@@ -75,7 +106,7 @@ async function read(file: Blob) {
     const list: { is: number; at: number; key: boolean }[] = (out[track.type] = [])
     for await (const p of new EncodedPacketSink(track).packets())
       list.push({
-        is: Number(new TextDecoder().decode(p.data).slice(1).split(';')[0]) * 1000,
+        is: Math.round(Number(new TextDecoder().decode(p.data).slice(1).split(';')[0]) * 1000),
         at: Math.round(p.timestamp * 1000),
         key: p.type === 'key',
       })
@@ -135,6 +166,39 @@ it('the sound has a moment before the cut to come to its level, which the clip t
     { is: 600_000, at: 0 },
     { is: 600_500, at: 700 },
   ])
+})
+
+it('the voice goes on at the cut wherever its packets begin', async () => {
+  const file = await made(0.5, { picture: [0.5, 1] })
+  // Chrome's packets of 60 ms, from a microphone that came 90 ms after the screen
+  const voice = await clip(await made(720, { sound: 720, every: 0.06 }, 'audio/webm'), 90, 719_910)
+  const parts = await splitRecording(file, 12 * MINUTE, [], [voice])
+  const { src, at, offset = 0 } = parts[1]!.voice[0]!
+  const [first] = (await read(blob(src))).audio!
+  expect(first!.at).toBe(0)
+  expect(Math.abs(first!.is + offset - (at - 90))).toBeLessThanOrEqual(1)
+  expect(offset).toBeGreaterThanOrEqual(200)
+})
+
+it('no picture is lost where the file has them in the order they are decoded', async () => {
+  const file = await made(13 * 60, { picture: [0.5, 7], between: true }, 'video/mp4')
+  const parts = await splitRecording(file, 719_700, [], [])
+  const all = []
+  for (const part of parts) {
+    const video = (await read(part.file)).video!.sort((a, b) => a.is - b.is)
+    expect(video.every(({ is, at }) => is === at + part.from)).toBe(true)
+    all.push(...video.map(({ is }) => is))
+  }
+  expect(all).toEqual(Array.from({ length: 1440 }, (_, n) => n * 500))
+})
+
+it('a voice recorded as Ogg is cut into Ogg files', async () => {
+  const file = await made(0.5, { picture: [0.5, 1] })
+  const ogg = await made(660, { sound: 660, every: 0.02 }, 'audio/ogg')
+  const parts = await splitRecording(file, 11 * MINUTE, [], [await clip(ogg, 0, 11 * MINUTE)])
+  const { src } = parts[1]!.voice[0]!
+  expect(src).toMatch(/^data:audio\/ogg;base64,T2dnU/)
+  expect((await read(blob(src))).audio!.at(-1)!.is).toBe(659_980)
 })
 
 it('the camera and the voice are cut where the screen is', async () => {

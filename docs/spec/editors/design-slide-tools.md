@@ -451,8 +451,13 @@ the Video editor's work: no second timeline, no talk editor.
 - **Play** in the dialog plays the talk over the whole window with its voice and picture: the video below on the Video
   editor's full-screen stage. An ordinary show stays silent: the person presenting speaks.
 - **Playing it back** is `talkVideo(doc)` (`packages/artboard/src/talk/talk-video.ts`, its scenes `talk/scenes.ts`, pure): a
-  document of kind `video` with a scene for each time a slide was shown, the voice's clips on the
-  Voice lane and the camera's on the scenes. In a scene every step the talk played has its start as `at`; an element whose
+  document of kind `video` with a scene for each time a slide was shown, each with its part of the voice and
+  of the camera's picture. The voice is an element of the scene, as a recorded screen's is ([video.md](../video.md),
+  15, What lands), so what was said on a deleted or hidden scene is not heard and the rest goes with its scenes
+  (decision 2027-01-01). A sentence over a change of slides is whole: where a scene ends within a clip, the
+  next plays the same clip on from that millisecond, without a fade. Both hold the clip's whole file, so a file made of the
+  video (.glad, website, HyperFrames, Remotion) still holds what a deleted scene's clip said when the next scene begins in it; an MP4
+  does not. In a scene every step the talk played has its start as `at`; an element whose
   entrance was not clicked in is not there; a slide with a timeline (design-animation.md, Animated
   presentations) plays each segment when the talk did, its clips standing still between, and what a
   click jumped over is there at once; a slide come back to stands finished; the black and
@@ -505,6 +510,8 @@ the Video editor's work: no second timeline, no talk editor.
 - **Budget:** 900 lines with tests, no new dependency; the recorder and `talkVideo` load on use. The camera
   picture and recording a slide again: 900 more with tests, nothing in the first open.
 - **Acceptance** (`talk/talk-video.test.ts`): `each time a slide was shown is a scene of its length`,
+  `what was said on a deleted or hidden scene is not heard, and the rest goes with its scenes`,
+  `a sentence over a change of slides is whole`, (`talk/talk-exports.test.ts`) `the deck's own … holds nothing of its talk`,
   `the camera's clips stand in their corner at their times, and not on a hidden slide`,
   `a camera picture in a corner is moved from where it is, and a corner takes it back`,
   `a camera clip runs on over a split of its slide`, (`talk/retake.test.ts`) `a slide recorded again replaces its

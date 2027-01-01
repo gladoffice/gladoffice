@@ -12,8 +12,8 @@
   /** The entry in the site's own article design (docs/spec/site-content.md, 8) */
   let { form }: { form: EntryForm } = $props()
 
-  const { site } = untrack(() => form)
-  const opened = openPreview(site.content, site.config.media, safe, site.picture)
+  const { site, content } = untrack(() => form)
+  const opened = openPreview(site.content, content.path, site.config.media, safe, site.picture)
   let html = $state<string>()
   let failure = $state<string>()
   $effect(() => {

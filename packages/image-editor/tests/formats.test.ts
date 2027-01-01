@@ -234,6 +234,28 @@ describe('formats', () => {
     expect(diff).toBeLessThan(40)
   })
 
+  it('thin lines of two colours stay apart in the AVIF of a graphic', async () => {
+    const { avifBytes } = await import('../src/formats/avif-encode')
+    const wasm = (path: string) =>
+      new Uint8Array(
+        readFileSync(new URL(`../../../node_modules/@jsquash/avif/codec/${path}`, import.meta.url)),
+      )
+    const chart = blank(64, 48)
+    chart.data.fill(255)
+    for (let y = 0; y < 48; y++) chart.data.set([255, 0, 0, 255, 0, 130, 0, 255], (y * 64 + 30) * 4)
+    const avif = await avifBytes(chart, 90, wasm('enc/avif_enc.wasm'))
+    const { default: decode, init } = await import('@jsquash/avif/decode.js')
+    await init({ wasmBinary: wasm('dec/avif_dec.wasm') })
+    const back = (await decode(avif.buffer as ArrayBuffer))!.data
+    const at = (24 * 64 + 30) * 4
+    expect(back[at]! - back[at + 1]!, 'the red line').toBeGreaterThan(150)
+    expect(back[at + 5]! - back[at + 4]!, 'the green line').toBeGreaterThan(70)
+    // a photo keeps 4:2:0, the smaller file: av1C's two subsampling bits
+    const chroma = (file: Uint8Array) => (file[Buffer.from(file).indexOf('av1C') + 6]! >> 2) & 3
+    expect(chroma(avif)).toBe(0)
+    expect(chroma(await avifBytes(pattern(16, 12), 90))).toBe(3)
+  })
+
   it('the HEIF reader finds the HEVC picture, and the tiles of a grid in order', async () => {
     const { readHeif } = await import('../src/formats/heic')
     const single = readHeif(fixture('tiny.heic'))

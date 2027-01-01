@@ -126,6 +126,9 @@ it('one that has the area of a table follows it and names it in the file', async
 it('a renamed column beside a new one leaves the values to Excel, not blank', async () => {
   const b = await liveWorkbook(withTable())
   addPivot(b)
+  // a table takes in only an empty column beside it
+  b.sheet('Data').getRange('C1:C10').clearContent()
+  await b.settle()
   for (const [cell, header] of [
     ['B1', 'Revenue'],
     ['C1', 'Tax'],
@@ -134,6 +137,7 @@ it('a renamed column beside a new one leaves the values to Excel, not blank', as
       ...b.at('Data'),
       range: b.sheet('Data').getRange(cell!).getRange(),
       value: { v: header },
+      redoUndoId: cell,
     })
     await b.settle()
   }

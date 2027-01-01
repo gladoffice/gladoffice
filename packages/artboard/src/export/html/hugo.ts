@@ -242,6 +242,12 @@ term = ['html']
 [outputFormats.rss]
 baseName = 'rss'
 
+# Hugo takes a post called index.md for the whole folder, so the one at /blog/index/ is index_.md
+[[cascade]]
+url = '/blog/index/'
+[cascade.target]
+path = '/blog/index_'
+
 # no list or class is made of a colon or a brace in a post
 [markup.goldmark.extensions]
 definitionList = false

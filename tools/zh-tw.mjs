@@ -118,6 +118,7 @@ export const OPTIONAL_UI_SOURCES = [
   'packages/ui/src/doc-info-strings/locales/zh.ts',
   'packages/ui/src/open-errors/zh.ts',
   'packages/ui/src/sign-in-strings/locales/zh.ts',
+  'packages/ui/src/sound-output/zh.ts',
   'packages/ebook/src/locales/zh.ts',
   'packages/viewer-archive/src/locales/zh.ts',
   'packages/viewer-font/src/locales/zh.ts',

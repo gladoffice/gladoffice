@@ -8919,6 +8919,9 @@
             },
             "still": {
               "const": true
+            },
+            "voice": {
+              "const": true
             }
           },
           "additionalProperties": false,

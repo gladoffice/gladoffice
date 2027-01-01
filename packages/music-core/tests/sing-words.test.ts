@@ -122,7 +122,7 @@ describe('sung words', () => {
       'Z [AX]',
       'F [IY]',
       'Y [AX]',
-      'SH [AA] N',
+      'SH [AA*]',
       'T [AX]',
     ])
     expect(sung('las-sen Hän-de', 'de')).toEqual(['L [A]', 'S [AX] N', 'HH [EH] N', 'D [AX]'])
@@ -145,10 +145,10 @@ describe('sung words', () => {
   it('French sounds a silent end before a vowel, and drops a weak e before one on its note', () => {
     expect(sung("les en-fants c'est un a-mi", 'fr')).toEqual([
       'L [E] Z',
-      '[AA] NG',
-      'F [AA] NG',
+      '[AA*]',
+      'F [AA*]',
       'S [EH] T',
-      '[OE] N',
+      '[OE*] N',
       '[A]',
       'M [IY]',
     ])
@@ -160,15 +160,41 @@ describe('sung words', () => {
     expect(sung('u-ne\u203Fa-mie', 'fr')).toEqual(['[UE]', 'N [A]', 'M [IY]'])
   })
 
-  it('a nasal vowel ends in the m, n or ng its next sound asks for', () => {
+  it('a nasal vowel is sung as one, and ends in m, n or ng before a stop but in French', () => {
     expect(sung('tem-po can-to não fim', 'pt')).toEqual([
-      'T [E] M',
+      'T [E*] M',
       'P [UW]',
-      'K [AH] N',
+      'K [AH*] N',
       'T [UW]',
-      'N [AH] ~UH NG',
-      'F [IY] NG',
+      'N [AH*] ~UH',
+      'F [IY*]',
     ])
+    expect(sung('chan-te bon', 'fr')).toEqual(['SH [AA*]', 'T [AX]', 'B [AO*]'])
+  })
+
+  it('Latin, Polish, Czech, Dutch, Swedish, Turkish, Indonesian and Vietnamese have their own rules', () => {
+    expect(sung('gra-ti-a cœ-li ex-cel-sis', 'la')).toEqual([
+      'G DX [A]',
+      'T S [IY]',
+      '[A]',
+      'T SH [E]',
+      'L [IY]',
+      '[E] K',
+      'SH [E] L',
+      'S [IY] S',
+    ])
+    expect(sung('trzy krzy-że są', 'pl')).toEqual(['T SH [IH]', 'K SH [IH]', 'ZH [EH]', 'S [AO*]'])
+    expect(sung('dě-ti vlk', 'cs')).toEqual(['D Y [EH]', 'T Y [IH]', 'V [AX] L K'])
+    expect(sung('vrou-wen ge-zet', 'nl')).toEqual([
+      'V DX [AA] ~UH',
+      '[AX] N',
+      'KH [AX]',
+      'Z [EH] T',
+    ])
+    expect(sung('kär-lek stjär-na', 'sv')).toEqual(['X [EH] DX', 'L [EH] K', 'SH [EH] DX', 'N [A]'])
+    expect(sung('IŞIK ço-cuk', 'tr')).toEqual(['[EU] SH EU K', 'T SH [O]', 'D ZH [UW] K'])
+    expect(sung('bu-nga cin-ta', 'ms')).toEqual(['B [UW]', 'NG [A]', 'T SH [IY] N', 'T [A]'])
+    expect(sung('người thương', 'vi')).toEqual(['NG [EU] ~AX ~IH', 'T HH [EU] ~AX NG'])
   })
 
   it('Portuguese o is open before a last a or e, but for common words and -ores', () => {
@@ -238,6 +264,8 @@ describe('sung words', () => {
     expect(singFiles(song('C D', 'la-la'))).toEqual(['lexicon-en'])
     expect(singFiles(song('C D', '你 好', 'zh'))).toEqual(['sing-zh.txt'])
     expect(singFiles(song('C D', 'ho-la', 'es'))).toEqual([])
+    expect(singFiles(song('C D', 'A-men', 'la'))).toEqual(['sing-la.txt'])
+    expect(singFiles(song('C D', 'bu-nga', 'ms-MY'))).toEqual(['sing-id.txt'])
     const piano = song('C D', 'la-la')
     piano.tracks[0]!.instrument = { preset: 'piano', params: {} }
     expect(singFiles(piano)).toEqual([])

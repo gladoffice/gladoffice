@@ -3,11 +3,11 @@
 import { withLength } from '../animation/slide-timeline'
 import { t } from '../i18n'
 import { newBackground } from '../masters/masters'
+import { createMedia } from '../media/media'
 import { cameraPicture } from '../talk/camera-picture'
 import type { ArtboardDocument, MediaElement } from '../types'
 import type { TalkClip } from '../types-show'
 import { createPage } from '../utils/factory'
-import { uid } from '../utils/id'
 import { pageHeight } from '../utils/pages'
 import { VIDEO_MAX, clampSceneLength, clampTime, videoLength } from './model'
 
@@ -36,6 +36,38 @@ export interface ScreenPart {
 export const screenRoom = (doc: ArtboardDocument, pageId: string): number =>
   VIDEO_MAX -
   videoLength({ pages: doc.pages.filter((page) => page.id !== pageId || page.elements.length) })
+
+/** `el` playing `clip` when it was recorded, in a scene `scene` ms long that begins at `from` */
+function timed(el: MediaElement, clip: RecordedClip, from: number, scene: number): MediaElement {
+  const { at, duration } = clip
+  const offset = (clip.offset ?? 0) + Math.max(0, from - at)
+  const time = clampTime({ start: at - from, end: at - from + duration }, scene)
+  return {
+    ...el,
+    duration: (clip.offset ?? 0) + duration,
+    ...(offset ? { clip: { ...el.clip, offset } } : {}),
+    ...(time ? { time } : {}),
+  }
+}
+
+/** an element of the scene, not a clip on the Voice lane, so that it goes where the scene goes */
+function voiceOf(src: string): MediaElement {
+  const mimeType = src.slice('data:'.length, src.indexOf(';'))
+  const el = createMedia({ kind: 'audio', src, mimeType, name: t('Voice recording'), y: 0 })
+  // beside the scene, where its player covers nothing
+  return { ...el, x: -el.width - 40, clip: { voice: true } }
+}
+
+/** what of a recorded voice is heard in the scene of `from` to `to`; the next scene goes on where
+ * this one stops in a clip */
+export const sceneVoice = (
+  clips: readonly RecordedClip[],
+  from: number,
+  to: number,
+): MediaElement[] =>
+  clips
+    .filter(({ at, duration }) => at < to && at + duration > from)
+    .map((clip) => timed(voiceOf(clip.src), clip, from, clampSceneLength(to - from)))
 
 /**
  * Puts the first part on page `pageId` of `doc` when that is empty, else on a new one after it,
@@ -77,30 +109,9 @@ export function addScreenScenes(
     }
     page.elements.push(
       el,
-      ...camera.map((clip) => {
-        const start = clip.at - from
-        const time = clampTime({ start, end: start + clip.duration }, scene)
-        const picture = cameraPicture(clip.src, (clip.offset ?? 0) + clip.duration, {}, size)
-        return {
-          ...picture,
-          ...(clip.offset ? { clip: { ...picture.clip, offset: clip.offset } } : {}),
-          ...(time ? { time } : {}),
-        }
-      }),
+      ...camera.map((clip) => timed(cameraPicture(clip.src, 0, {}, size), clip, from, scene)),
+      ...sceneVoice(voice, from, to),
     )
-    const start = videoLength({ pages: doc.pages.slice(0, at) }) - from
-    if (voice.length)
-      (doc.audio ??= []).push(
-        ...voice.map((clip) => ({
-          id: uid(),
-          track: 'voice' as const,
-          src: clip.src,
-          name: t('Voice recording'),
-          start: start + clip.at,
-          duration: clip.duration,
-          ...(clip.offset ? { offset: clip.offset } : {}),
-        })),
-      )
     return { page: page.id, el, from, to }
   })
 }

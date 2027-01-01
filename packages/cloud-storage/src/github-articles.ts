@@ -44,25 +44,35 @@ export const projectOf = (base: string, listed: readonly string[]) =>
 
 /**
  * Where a file of the repository belongs once the project `from` is the project `to`: an article
- * or a picture takes its place there, unless a file is there; every other file stays.
+ * or a picture takes its place there, unless a file is there; every other file stays. Of two articles
+ * with one place (`index.md` and `index_.md`) the second gets a number.
  */
 export function placeIn(
   from: Framework | undefined,
   to: Framework | undefined,
   base: string,
+  listed: readonly string[],
   there: ReadonlyMap<string, string>,
 ) {
-  return (path: string): string => {
-    if (!from || !to || from === to || !path.startsWith(base)) return path
+  const places = new Map<string, string>()
+  const taken = new Set(there.keys())
+  // the listed ones first: theirs are the names the project gives them
+  for (const path of from && to && from !== to ? new Set([...listed, ...there.keys()]) : []) {
+    if (!path.startsWith(base)) continue
     const file = path.slice(base.length)
-    const article = articleName(from, file)
-    const { served } = PROJECTS[from]
+    const article = articleName(from!, file)
+    const { served } = PROJECTS[from!]
     const moved =
       article !== undefined
-        ? articlePath(to, article)
-        : file.startsWith(served + PICTURES) && PROJECTS[to].served + file.slice(served.length)
-    return moved && !there.has(base + moved) ? base + moved : path
+        ? articlePath(to!, article)
+        : file.startsWith(served + PICTURES) && PROJECTS[to!].served + file.slice(served.length)
+    if (!moved || there.has(base + moved)) continue
+    let place = base + moved
+    for (let i = 2; taken.has(place); i++) place = base + moved.replace(/(?=\.\w+$)|$/, `-${i}`)
+    taken.add(place)
+    places.set(path, place)
   }
+  return (path: string): string => places.get(path) ?? path
 }
 
 /**

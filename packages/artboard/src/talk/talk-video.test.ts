@@ -17,6 +17,7 @@ import { cleanClipShape } from '../animation/clip-shape'
 import { cameraBox, placeOf, setCameraLook } from './camera'
 import type { TalkCamera, TalkRecording } from '../types-show'
 import { createDocument, createShape, createText } from '../utils/factory'
+import { planAudio } from '../export/video/audio-plan'
 import { planVideo } from '../export/video/plan'
 import { templateScenes } from './scenes'
 import { talkVideo } from './talk-video'
@@ -44,6 +45,15 @@ const box = (id: string, ...animations: ElementAnimation[]) =>
 function deck(pages: Page[], recording: TalkRecording): ArtboardDocument {
   return { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck', pages, recording }
 }
+
+/** the sounds the whole video plays: the file, when, how long and from where in it */
+const heard = (video: ArtboardDocument) =>
+  planAudio(video, planVideo(video, { perPage: 5000 })).map(({ src, start, duration, offset }) => [
+    src.split(',')[1],
+    start,
+    duration,
+    offset,
+  ])
 
 /** how much of an element of scene `k` shows `t` ms into it */
 function opacity(video: ArtboardDocument, k: number, id: string, t: number): number {
@@ -188,10 +198,56 @@ describe('a recorded talk as a video', () => {
       [2000, undefined],
     ])
     expect(new Set(video.pages.map((p) => p.id)).size).toBe(3)
-    expect(video.audio).toMatchObject([
-      { track: 'voice', src: 'data:audio/webm;base64,AAAA', start: 10, duration: 3990 },
-      { track: 'voice', src: 'data:audio/webm;base64,AAAB', start: 4000, duration: 5000 },
+    expect(heard(video)).toEqual([
+      ['AAAA', 10, 3990, 0],
+      ['AAAB', 4000, 3000, 0],
+      ['AAAB', 7000, 2000, 3000],
     ])
+  })
+
+  describe('the voice', () => {
+    // as recorded: a slide's clip begins a moment after the slide
+    const clip = (src: string, at: number, end: number) => ({
+      src: `data:audio/webm;base64,${src}`,
+      at,
+      duration: end - at,
+    })
+    const talk = () =>
+      talkVideo(
+        deck([page('a'), page('b'), page('c')], {
+          duration: 9000,
+          voice: [clip('AAAA', 30, 4120), clip('AAAB', 4120, 7150), clip('AAAC', 7150, 9000)],
+          slides: [
+            { page: 'a', at: 0 },
+            { page: 'b', at: 4000 },
+            { page: 'c', at: 7000 },
+          ],
+        }),
+      )!
+
+    it('what was said on a deleted or hidden scene is not heard, and the rest goes with its scenes', () => {
+      const video = talk()
+      const left = [
+        ['AAAA', 30, 3970, 0],
+        ['AAAB', 4000, 150, 2880],
+        ['AAAC', 4150, 1850, 0],
+      ]
+      const [a, b, c] = video.pages as [Page, Page, Page]
+      expect(heard({ ...video, pages: [a, { ...b, hidden: true }, c] })).toEqual(left)
+      expect(heard({ ...video, pages: [a, c] })).toEqual(left)
+      expect(heard({ ...video, pages: [c, a] })[0]).toEqual(['AAAB', 0, 150, 2880])
+    })
+
+    it('a sentence over a change of slides is whole', () => {
+      const parts = heard(talk())
+      expect(parts).toEqual([
+        ['AAAA', 30, 3970, 0],
+        ['AAAA', 4000, 120, 3970],
+        ['AAAB', 4120, 2880, 0],
+        ['AAAB', 7000, 150, 2880],
+        ['AAAC', 7150, 1850, 0],
+      ])
+    })
   })
 
   it("the camera's clips stand in their corner at their times, and not on a hidden slide", () => {

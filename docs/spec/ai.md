@@ -2432,7 +2432,8 @@ command-line mistakes`, `packages/cli/tests/errors.test.ts`).
   function it lacks, a reference over several sheets or into another workbook, a formula it
   cannot parse, any formula of a workbook with array formulas) is `formula_not_evaluated`, also
   where the formula hides it: `=IFERROR(NOSUCHFUNCTION(A1:A2),0)` answers 0 there. The engine
-  itself is asked which functions it knows (`=NAME()` answers `#NAME?`). A formula that reads such
+  itself is asked which functions it knows (for one it lacks `=NAME()` answers `#NAME?` and
+  `=COUNT(NAME())` 0; for one that only misses its arguments, as `AREAS`, both answer `#NAME?`). A formula that reads such
   a cell, straight or through others, is not evaluated either, whatever its result would be: its
   references are followed through ranges, whole columns, names, tables and other sheets
   (`formulaReads`), so `=IFERROR(VLOOKUP(C2,…),"none")` and `=IF(TRUE,1,C2)` are both left out.

@@ -117,7 +117,7 @@
     say(null)
     stopLoop()
     player.setMetronome({ on: true, countIn: readMetronome().countIn || 1 })
-    player.play(from).catch(async (error) => say(await playFailed(error, lang)))
+    player.play(from).catch((error) => playFailed(error, lang, player, say))
     player.recording = true
     return () => {
       const now = performance.now()

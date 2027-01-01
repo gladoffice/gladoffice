@@ -8,8 +8,9 @@ import { csvField, regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
 import { displayText, valueText } from '@gladoffice/sheets-core/display-text'
 import { regionCsvFormats, regionFormats } from '@gladoffice/sheets-core/region-formats'
 import type { WorkbookFile } from '../shared/desktop-api'
-import { cellField, type DelimitedFormat } from './csv-export'
+import { cellField, withoutFormulaView, type DelimitedFormat } from './csv-export'
 import type { CellMove, StructuralJournalOp } from './edit-journal'
+import { formulaViewSheets } from './formula-view'
 import { readsPastGrid } from './past-grid'
 import { regionCsvCell } from './region-typing'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
@@ -252,7 +253,11 @@ export function editedCsv(
     )
       return undefined
     const cell = isRead ? inGrid! : { v: value }
-    put(row, column, cell, () => sheet.getRange(row, column).getDisplayValue())
+    put(row, column, cell, () =>
+      withoutFormulaView(formulaViewSheets(state), id, () =>
+        sheet.getRange(row, column).getDisplayValue(),
+      ),
+    )
   }
   return form.whole(rows.map((fields, row) => form.line(row, fields)).join(''), rows.length)
 }

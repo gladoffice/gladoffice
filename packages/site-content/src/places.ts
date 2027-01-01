@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // What the fields of a collection are for a person who writes, and where the website shows them
 // (docs/spec/site-content.md, 1, C and The address of the website).
+import { articleName } from '@gladoffice/platform/github-place'
 import type { Collection, Field, SingleFile } from './config'
 import { isData } from './data'
 import { BODY, readEntry } from './entry'
@@ -71,7 +72,9 @@ function hugoPlace(below: string, text: string | undefined, collection: Collecti
   } catch {
     // front matter with a mistake
   }
-  return `${below
+  // the project's settings give `index_.md` the address `index`
+  const name = articleName('hugo', `content/${below}`)
+  return `${(name === undefined ? below : `blog/${name}`)
     .replace(/\.[^./]+$/, '')
     .toLowerCase()
     .replace(/\s+/g, '-')}/`

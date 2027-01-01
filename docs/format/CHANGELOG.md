@@ -32,6 +32,8 @@ A reader of 6.0 opens a 6.1 file read-only, everything drawn in place, without t
 - A diagram node's `collapsed` and the part `more:<node>`: a branch that is not drawn (2026-12-31).
 - A media element's `clip.still`: it stands still over its scene's transition
   ([video.md](../spec/video.md), 11).
+- A media element's `clip.voice`: a voice recorded with the screen, under which music ducks
+  ([video.md](../spec/video.md), 15; 2027-01-01).
 - A chart's and a group's `alt`: the text alternative, as an image has it (2026-12-31).
 - A website's `site.publish`: where it was last published, by target ([glad.md](glad.md),
   the document's fields; 2026-12-31).

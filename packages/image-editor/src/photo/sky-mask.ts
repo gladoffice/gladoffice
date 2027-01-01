@@ -101,8 +101,16 @@ function keyed(small: Pixels, rough: Uint8Array, to: Pixels): Uint8Array {
   return mask
 }
 
-/** the sky of `src`, 0–255 a pixel; null when none is found */
-export function skyMask(src: Pixels): Uint8Array | null {
+/** `picture` with the colour below it in each transparent pixel, so space above the sky is no land */
+function filledDown({ width, height, data }: Pixels): Pixels {
+  const out = new Uint32Array(data.slice().buffer)
+  for (let q = out.length - width - 1; q >= 0; q--) if (!data[q * 4 + 3]) out[q] = out[q + width]!
+  return { width, height, data: new Uint8ClampedArray(out.buffer) }
+}
+
+/** the sky of `picture`, 0–255 a pixel; null when none is found */
+export function skyMask(picture: Pixels): Uint8Array | null {
+  const src = filledDown(picture)
   const { width, height } = src
   const k = Math.min(1, FIND_SIDE / Math.max(width, height))
   const w = Math.max(1, Math.round(width * k))
@@ -114,5 +122,5 @@ export function skyMask(src: Pixels): Uint8Array | null {
   tidy(rough, luminance(small.data, w, h), w, h)
   if (!skyColoured(small, rough)) return null
   for (let n = 1; n < ROUNDS; n++) rough = binary(keyed(small, rough, small))
-  return keyed(small, rough, src)
+  return keyed(small, rough, src).map((v, q) => (picture.data[q * 4 + 3] ? v : 0))
 }

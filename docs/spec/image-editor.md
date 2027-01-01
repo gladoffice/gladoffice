@@ -3418,14 +3418,16 @@ only and applies as one undo step` (its OK fills with the Smart fill model, aske
 
 #### Smooth Skin and Replace Sky (Beta, 2027-01-01)
 
-Two photo fixes without a model, Filter menu rows after Remove Scratches & Dust. Both leave the
-picture's own pixels and add layers with a mask in one step, so each can be painted, faded or thrown
-away later. No face is looked for, and no face is shaped.
+Two photo fixes without a model, Filter menu rows after Remove Scratches & Dust. Both are filters like the
+others: they change the layer's own pixels, inside the selection, in one undo step, and Repeat
+Filter runs them again. No face is looked for, and no face is shaped.
 
-Size: planned at 750 lines of code with the ops and the dialog, texts and tests apart; built, it is 930
-(comments and the dialog's CSS counted). That is more than the 500 first asked for: the drawn skies,
-the mask with a clean edge, without which the old sky glows round everything, and the preview of
-layers that are not in the document yet are the difference.
+- **No layer is added** (decision 2027-01-01). They first added layers with a mask above the
+  picture, which did not share its visibility, opacity, mask and animation frame: a hidden
+  portrait's skin showed. Changed in place, the layer keeps all four.
+- **What can be adjusted afterwards:** the layer's opacity, mask and style as before, not the filter's own
+  mask. To keep the original, or to paint where the fix shows, run it on a duplicate of the layer and
+  give that a mask; a selection made first limits it.
 
 - **Smooth Skin…** `{amount, size}`: Amount 0–100 % (60), Size 0.2–2 % of the longer side (0.8),
   the marks up to about that size. In the filter dialog, previewed as every filter.
@@ -3434,52 +3436,53 @@ layers that are not in the document yet are the difference.
     difference is added to the picture, so everything finer (pores, hair, freckles' rims) and every
     edge stays.
   - **Where:** on skin colours, by the red-blue chroma light and dark skin share, along the
-    picture's edges. Wood, clay, sand and red hair have it too: the mask is there to be painted.
-  - **OK** adds a layer "Smooth Skin" above the layer: smoothed everywhere, the skin (inside the
-    selection) its mask, Amount its opacity. Where the layer is not plain (a blend mode, an opacity,
-    a mask or a style of its own, or its mask is the target), a copy above would show otherwise than
-    the preview, so there the pixels change, as with any filter. Where the layer is not opaque, nothing is smoothed.
+    picture's edges. Wood, clay, sand and red hair have it too: a selection keeps them out. Where
+    the layer is not opaque, nothing is smoothed.
 - **Replace Sky…**: finds the sky; without one the notice says "No sky was found in this picture." and
   no dialog opens. The dialog has four skies we draw (Clear, Clouds, Golden, Sunset: tiles) and
-  **Open image…** for a picture of the user's own; the canvas previews the choice, Clouds first.
+  **Open image…** for a picture of the user's own; the canvas previews the choice, Clouds first. The
+  newest choice wins, also while a picture is still being read; OK waits for that picture, and one
+  that cannot be read leaves the dialog open with the reason.
   - **Finding it** (`src/photo/sky-mask.ts`): Living Photo's Detect gives the rough sky on a copy of at
     most 800 px. A dark smooth place at the top is taken out, a light cloud at the side is taken in, and
     a place that is green, or dark and not blue, is no sky. Then, in a band round the edge, a pixel
     is sky by how near its colour is to the sky's there, measured against the land's; eight rounds
     on the copy reach the gaps in a tree, the last is on the full picture. Where land and sky have one
-    colour the rough edge stays.
+    colour the rough edge stays. Transparent space counts as what lies below it in its column, so space
+    above the picture is no land.
   - **What it cannot do:** a plain light wall at the top looks like an overcast sky and is taken for
-    one; sky wholly enclosed by leaves or stems far from open sky stays old. Both are a matter
-    for the mask.
+    one (a selection keeps it out); sky wholly enclosed by leaves or stems far from open sky stays old.
   - **The skies** (`src/photo/skies.ts`): a gradient from the horizon up and noise on a flat layer seen
     from below; no picture, the same on every run. An overcast one was drawn too and left out: it looked cheap.
   - **The new sky** (`src/photo/replace-sky.ts`) covers the box from the top to the lowest sky, the middle of
     what is too wide or high. Towards the horizon its mask thins by up to 30 %, so the old
-    haze shows through.
-  - **OK** adds a group "Replace Sky" above the layer: Levels, whose gammas move the land's colour a
-    fifth of the way the sky's went, and the sky with its mask. A selection limits both.
-- **16 bits a channel:** a layer above the picture ends them, as any other (16 bits a channel); the notice on opening says so.
-- **Off the page:** both run in the filter worker; `src/filters/smooth-skin.ts` and `replace-sky.ts` are its
-  entries (`FilterDef.data` brings the sky's mask and the user's picture). Loaded with the first use; the first open is unchanged.
-- **Ops:** `smoothSkin {amount?, size?, layer?}` and `replaceSky {sky?: clear | clouds | golden | sunset, picture?, layer?}`
-  (`picture` as `insertPicture`'s `name`), group picture, the same layers and one step, in the app, the
-  CLI and MCP. `replaceSky` is rejected when no sky is found.
+    haze shows through. A gamma for each channel moves the land's colour a fifth of the way the
+    sky's went. The layer's transparency stays as it was.
+- **Off the page:** both run whole in the filter worker; `src/filters/smooth-skin.ts` and `replace-sky.ts` are its
+  entries (`FilterDef.data` brings the sky's mask and the user's picture). Their pixel code, Detect and the
+  drawn skies are in no page chunk (`FilterDef.workerOnly`): only the worker and the command line import
+  `src/photo/worker-pixels.ts`, and the dialog's tiles come from the worker too. Loaded with the first use; the first open is unchanged.
+- **Ops:** `smoothSkin {amount?, size?, layer?}`, a filter op, and `replaceSky {sky?: clear | clouds | golden | sunset, picture?, layer?}`
+  (`picture` as `insertPicture`'s `name`), group picture, which makes the dialog's two runs (find, then
+  replace), in the app, the CLI and MCP. `replaceSky` is rejected when no sky is found.
 
 Acceptance (`packages/image-editor/tests/retouch-photo.test.ts`, pictures drawn in code):
 
 - `smooth skin evens out blotches on light and dark skin and keeps pores and edges`
 - `smooth skin leaves what has no skin colour alone`
-- `Smooth Skin adds a layer with the skin as its mask, as the preview shows it, in one step`
-- `on a layer that is not plain Smooth Skin changes the pixels`
+- `Smooth Skin changes the layer's own pixels in one step`
 - `the sky is found to its edge, through the gaps of a tree`
 - `a lawn, a dark room and a picture without a smooth top have no sky`
+- `transparent space above the picture is no land: the sky under it is found`
 - `the drawn skies are the same on every run and lighter at the horizon`
-- `Replace Sky adds a group with the land's tone and the masked sky, in one step`
+- `Replace Sky puts the sky in and tones the land in the layer's own pixels in one step, as the op does`
 - `Replace Sky without a sky says so, opens nothing and changes nothing`
-- `the dialog previews a sky, Cancel leaves the picture, OK adds the layers, and a picture of the user's own is taken`
-- `smoothSkin and replaceSky are ops that add the same layers, and replaceSky is rejected without a sky`
+- `the newest choice wins while a picture is still read, and OK waits for it`
+- `the dialog previews a sky, Cancel leaves the picture, and a picture of the user's own is taken`
+- `on a hidden or masked layer over others neither shows anything new, and no layer is added`
+- `smoothSkin and replaceSky are ops inside the selection, and replaceSky is rejected without a sky`
 - CLI (`packages/cli/tests/image-photo-fixes.test.ts`): `image apply replaces a sky and smooths skin`
-- E2E (`e2e/web/image-editor-photo-fixes.spec.ts`, Chromium): `replace sky finds the sky in its worker, previews a sky and adds it as layers in one step`
+- E2E (`e2e/web/image-editor-photo-fixes.spec.ts`, Chromium): `replace sky finds the sky in its worker, previews a sky and applies it as one undo step`
 
 #### Auto adjustments (owner decision, 2026-12-10; Alpha)
 
@@ -6009,7 +6012,8 @@ refused before UTIF.js reads it: directory loops, huge counts, huge sizes` (secu
 - **AVIF out** with jSquash's encoder (Apache-2.0; libavif and libaom, BSD-2-Clause), its
   single-threaded WebAssembly build. The desktop app encodes photos natively on all cores,
   with the WebAssembly encoder as its fallback and for graphics and screenshots of up to 2 megapixels, whose
-  files it makes much smaller (native-compute.md, Image encoding).
+  files it makes much smaller (native-compute.md, Image encoding). Everywhere it writes a
+  graphic or screenshot in 4:4:4, so thin lines keep their colours, and a photo in 4:2:0.
 - TIFF, PSD, GIF out and AVIF out run in the format worker (`src/formats/formats.worker.ts`;
   a pool of up to four for a batch, native-compute.md, Multi-core batch), started on the first such file and loading each format on its first use: a large picture
   does not stop the page, and the libraries never share a chunk with an editor that uses

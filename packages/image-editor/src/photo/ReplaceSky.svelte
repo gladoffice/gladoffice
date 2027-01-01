@@ -6,77 +6,106 @@
   import { untrack } from 'svelte'
   import type { Attachment } from 'svelte/attachments'
   import Buttons from '../adjust/Buttons.svelte'
+  import type { AdjustSession } from '../adjust/registry'
+  import type { FilterDef } from '../filters/def'
+  import { SKY_IDS, type SkyId } from '../filters/replace-sky'
+  import { filtered } from '../filters/run'
+  import { blank, type Pixels } from '../pixels'
   import type { DialogProps } from '../tools/context'
-  import type { SkyChoice, SkySession } from './replace-sky-command.svelte'
-  import { drawSky, SKY_IDS, skyName, type SkyId } from './skies'
 
-  let { ctx, close, session }: DialogProps & { session: SkySession } = $props()
+  let { ctx, close, def, session }: DialogProps & { def: FilterDef; session: AdjustSession } =
+    $props()
 
-  let sky = $state.raw<SkyChoice>('clouds')
+  const skyName = (id: SkyId) =>
+    `sky${id[0]!.toUpperCase()}${id.slice(1)}` as `sky${Capitalize<SkyId>}`
+
+  let sky = $state.raw<SkyId | { name: string; pixels: Pixels }>('clouds')
   let error = $state('')
   let input: HTMLInputElement
-  $effect(() => {
-    const chosen = sky
-    untrack(() => session.choose(chosen))
-  })
+  /** the filter's values for the choice, a picture of the user's own in its data */
+  function values() {
+    if (typeof sky === 'string') return { sky }
+    def.data!.picture = sky.pixels
+    return { sky: 'picture' }
+  }
   $effect(() => {
     void ctx.version
     void session.preview
-    untrack(() => session.show())
+    session.show(values())
   })
 
-  export function ok() {
-    session.ok()
+  /** the picture file being read, the newest choice; false once it turns out unreadable */
+  let reading: Promise<boolean> | null = null
+  let closed = false
+  export async function ok() {
+    while (reading) if (!(await reading)) return
+    if (closed) return
+    closed = true
+    session.ok(values())
+    close()
   }
   export function cancel() {
+    closed = true
     session.cancel()
   }
 
-  async function opened() {
+  function choose(chosen: typeof sky) {
+    reading = null
+    error = ''
+    sky = chosen
+  }
+  function opened() {
     const file = input.files?.[0]
     input.value = ''
     if (!file) return
     error = ''
-    try {
-      const { decode } = await import('../codec')
-      const { pixels } = await decode(file)
-      sky = { name: file.name.replace(/\.[^.]+$/, ''), pixels }
-    } catch (e) {
-      error = e instanceof Error ? e.message : String(e)
-    }
+    const own = import('../codec')
+      .then(({ decode }) => decode(file))
+      .then(
+        ({ pixels }) => {
+          if (reading === own) choose({ name: file.name.replace(/\.[^.]+$/, ''), pixels })
+          return true
+        },
+        (e: unknown) => {
+          if (reading !== own) return true
+          reading = null
+          error = e instanceof Error ? e.message : String(e)
+          return false
+        },
+      )
+    reading = own
   }
 
+  const W = 144
+  const H = 96
+  const tiles = untrack(() => filtered(def, { tiles: true }, blank(W, H * SKY_IDS.length)))
   const tile =
-    (id: SkyId): Attachment<HTMLCanvasElement> =>
-    (canvas) => {
-      const { data } = drawSky(id, canvas.width, canvas.height)
-      const image = new ImageData(
-        data as Uint8ClampedArray<ArrayBuffer>,
-        canvas.width,
-        canvas.height,
-      )
-      canvas.getContext('2d')?.putImageData(image, 0, 0)
-    }
+    (n: number): Attachment<HTMLCanvasElement> =>
+    (canvas) =>
+      void tiles.then(({ data }) => {
+        const own = data.slice(n * H * W * 4, (n + 1) * H * W * 4) as Uint8ClampedArray<ArrayBuffer>
+        canvas.getContext('2d')?.putImageData(new ImageData(own, W, H), 0, 0)
+      })
 </script>
 
 <Buttons
   {ctx}
   {session}
   title="replaceSky"
-  reset={() => (sky = 'clouds')}
-  ok={() => (ok(), close())}
+  reset={() => choose('clouds')}
+  {ok}
   cancel={() => (cancel(), close())}
 >
   <div class="pe-skies" role="group" aria-label={ctx.t('replaceSky')}>
-    {#each SKY_IDS as id (id)}
+    {#each SKY_IDS as id, n (id)}
       <button
         type="button"
         class="pe-sky"
         aria-pressed={sky === id}
-        onclick={() => (sky = id)}
+        onclick={() => choose(id)}
         data-pe-sky={id}
       >
-        <canvas width="144" height="96" {@attach tile(id)}></canvas>
+        <canvas width={W} height={H} {@attach tile(n)}></canvas>
         {ctx.t(skyName(id))}
       </button>
     {/each}
