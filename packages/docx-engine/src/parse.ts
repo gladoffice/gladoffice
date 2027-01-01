@@ -428,7 +428,7 @@ import {
   LINKED_PICTURE_PLACEHOLDER,
 } from './glad/linked-picture'
 import { inMathPara } from './glad/math'
-import { holdsNoteMark, ownNoteMark } from './glad/note-marks'
+import { holdsNoteMark, ownNoteMark, splitNoteRun } from './glad/note-marks'
 import { directIndent, separatorIds, withLeftOut, withRaise } from './glad/notes'
 import {
   cellParaControls,
@@ -5694,7 +5694,8 @@ function extractRuns(
     if (fieldDepth > 0) {
       // keep the fragment index aligned even for ruby inside a field cache
       if (findChild(node, 'w:ruby')) rubyIndex++
-      if (fieldSeparated && holdsNoteMark(node)) fieldNotes.push([node, rev])
+      if (fieldSeparated && holdsNoteMark(node))
+        for (const part of splitNoteRun(node)) if (holdsNoteMark(part)) fieldNotes.push([part, rev])
       // the instruction of a tracked-deleted field arrives as w:delInstrText
       const instr = findChild(node, 'w:instrText') ?? findChild(node, 'w:delInstrText')
       if (instr) {
@@ -5742,6 +5743,8 @@ function extractRuns(
     const noteRefNode =
       findChild(node, 'w:footnoteReference') ?? findChild(node, 'w:endnoteReference')
     if (noteRefNode) {
+      const parts = splitNoteRun(node)
+      if (parts.length > 1) return parts.forEach((part) => handleRun(part, link, rev))
       const kind = nameOf(noteRefNode) === 'w:footnoteReference' ? 'footnote' : 'endnote'
       const id = attrsOf(noteRefNode)['w:id']
       if (id) {
