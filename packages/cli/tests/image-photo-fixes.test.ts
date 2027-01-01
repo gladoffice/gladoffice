@@ -66,6 +66,35 @@ describe('photo fixes on the command line', () => {
     }
   }, 120_000)
 
+  it('image apply replaces a sky and smooths skin', async () => {
+    const dir = tempDir()
+    // a sky over brown land, and a picture of a sky of one colour
+    const view = png(dir, 'view.png', (x, y) =>
+      y < 40 ? [110 + y, 170, 235, 255] : [90 + ((x * 7 + y * 5) % 11), 70, 40, 255],
+    )
+    const dusk = png(dir, 'dusk.png', () => [200, 40, 160, 255])
+    const out = join(dir, 'new.png')
+    const ops = opsFile(dir, [
+      { op: 'smoothSkin', amount: 50 },
+      { op: 'replaceSky', picture: dusk, layer: 0 },
+    ])
+    const r = await cli(['image', 'apply', view, '--ops', ops, '--out', out], dir)
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    expect(JSON.parse(r.stdout).detail.records).toEqual([
+      'skin of #0 smoothed as layer #1, the skin its mask',
+      "sky of #0 replaced: group #3 of the land's tone (Levels) and the masked sky",
+    ])
+    expect(pixel(out, 48, 5)).toEqual([200, 40, 160, 255])
+    expect(pixel(out, 48, 60)[2]).toBeLessThan(80)
+    // no sky: refused, nothing written
+    const none = join(dir, 'none.png')
+    const lawn = png(dir, 'lawn.png', () => [60, 140, 50, 255])
+    const sky = opsFile(dir, [{ op: 'replaceSky', sky: 'sunset' }])
+    const refused = await cli(['image', 'apply', lawn, '--ops', sky, '--out', none], dir)
+    expect(refused.code).toBe(1)
+    expect(refused.stdout).toContain('no sky was found in #0')
+  }, 120_000)
+
   it.skipIf(!cutoutModelDir())(
     'image apply blurs the background with the cut-out model',
     async () => {

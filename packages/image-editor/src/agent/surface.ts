@@ -183,15 +183,16 @@ export function createPictureAgentSurface(
     }),
     // Auto Enhance and Remove Scratches & Dust (with its Smart fill) in the filter worker,
     // stopped with the run, loaded on use
-    filter: async (name, values, src) => {
+    filter: async (name, values, src, data) => {
       const [{ loadFilter }, { smartFiltered }] = await Promise.all([
         import('../filters/load'),
         import('../filters/run'),
       ])
+      const def = { ...(await loadFilter(name)), ...(data ? { data } : {}) }
       // each new hundredth keeps the call alive past the RPC's deadline (agent-rpc.md, Long
       // calls): a Smart fill's cell can take seconds, and a tenth is several cells
       let step = -1
-      return smartFiltered(await loadFilter(name), values, src, run.signal, (share) => {
+      return smartFiltered(def, values, src, run.signal, (share) => {
         const done = Math.floor(share * 100)
         if (done !== step) run.progress({ done: (step = done), total: 100 })
       })

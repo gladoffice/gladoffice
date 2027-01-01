@@ -16590,6 +16590,26 @@
         "group": "frames",
         "needs": "app"
       },
+      "replaceSky": {
+        "fields": {
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "picture": {
+            "type": "string"
+          },
+          "sky": {
+            "enum": [
+              "clear",
+              "clouds",
+              "golden",
+              "sunset"
+            ]
+          }
+        },
+        "group": "picture"
+      },
       "revealAll": {
         "fields": {},
         "group": "size"
@@ -17377,6 +17397,25 @@
           "layer": {
             "minimum": 0,
             "type": "integer"
+          }
+        },
+        "group": "picture"
+      },
+      "smoothSkin": {
+        "fields": {
+          "amount": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "size": {
+            "maximum": 2,
+            "minimum": 0.2,
+            "type": "number"
           }
         },
         "group": "picture"

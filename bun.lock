@@ -1121,6 +1121,7 @@
         "@gladoffice/gladformat": "*",
         "@gladoffice/heavy-files": "*",
         "@gladoffice/i18n": "*",
+        "@gladoffice/living-photo": "*",
         "@gladoffice/ocr": "*",
         "@gladoffice/ooxml-repair": "*",
         "@gladoffice/platform": "*",

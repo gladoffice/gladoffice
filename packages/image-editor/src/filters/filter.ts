@@ -50,6 +50,17 @@ async function runOnLayer(
   try {
     say(0)
     await nextPaint()
+    if (def.layered) {
+      const { addFiltered, plain } = await import('../photo/masked-layer')
+      if (plain(ctx.doc, layer)) {
+        const made = await filtered(def, { ...values, asLayer: true }, layer.pixels, signal, say)
+        session.cancel()
+        const { selection } = session.surface
+        const amount = Number(values.amount)
+        addFiltered(ctx.doc, def.name, ctx.t(def.name), made, layer, amount, selection)
+        return remember(ctx, def, values)
+      }
+    }
     // no selection: the filter runs on the whole layer, its pixels outside the canvas too
     const whole = session.surface.selection ? null : filterWhole(ctx.doc, layer, def, values)
     const result = await smartFiltered(def, values, whole?.pixels ?? layer.pixels, signal, say)

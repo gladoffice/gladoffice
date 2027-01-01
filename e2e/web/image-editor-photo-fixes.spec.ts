@@ -3,6 +3,7 @@
 // Background and Remove Scratches & Dust): each dialog previews on the canvas, OK is one undo
 // step, and undo takes it back. Chromium only: Blur Background runs the cut-out model, slow on
 // the other engines' WebAssembly in CI.
+import { writeFileSync } from 'node:fs'
 import { expect, test, type Locator } from '@playwright/test'
 import {
   AI_FILL_MODEL,
@@ -83,6 +84,60 @@ test('blur background finds the subject, previews, applies as one undo step', as
   })
   const after = await signature(canvas)
   expect(after).not.toBe(before)
+
+  await root.getByRole('button', { name: 'Undo', exact: true }).click()
+  await expect.poll(() => signature(canvas)).toBe(before)
+})
+
+test('replace sky finds the sky in its worker, previews a sky and adds it as layers in one step', async ({
+  page,
+}, info) => {
+  await page.goto('/#/new/image')
+  const root = await editor(page, 'image')
+  // a blue sky down to below the middle, brown land under it
+  const png = await page.evaluate(() => {
+    const c = Object.assign(document.createElement('canvas'), { width: 480, height: 320 })
+    const g = c.getContext('2d')!
+    const sky = g.createLinearGradient(0, 0, 0, 220)
+    sky.addColorStop(0, '#6ea5eb')
+    sky.addColorStop(1, '#b4d2f0')
+    g.fillStyle = sky
+    g.fillRect(0, 0, 480, 220)
+    for (let x = 0; x < 480; x += 4)
+      for (let y = 220; y < 320; y += 4) {
+        g.fillStyle = `rgb(${80 + ((x * 7 + y * 5) % 50)}, 70, 40)`
+        g.fillRect(x, y, 4, 4)
+      }
+    return c.toDataURL('image/png').split(',')[1]!
+  })
+  const path = info.outputPath('view.png')
+  writeFileSync(path, Buffer.from(png, 'base64'))
+  await openFile(page, path)
+  const canvas = root.locator('[data-pe-canvas]')
+  await expect(root.locator('.pe-status')).toContainText('480 × 320')
+  await expect.poll(() => darkest(canvas)).toBeGreaterThan(100)
+  const before = await signature(canvas)
+
+  const worker = page.waitForEvent('worker', (w) => /filter\.worker/.test(w.url()))
+  await root.locator('[data-pe-filter-menu]').click()
+  await root.locator('[data-pe-command-replaceSky]').click()
+  await worker
+  const dialog = root.locator('[data-pe-dialog]')
+  await expect(dialog.locator('[data-pe-sky="clouds"]')).toHaveAttribute('aria-pressed', 'true', {
+    timeout: SLOW,
+  })
+  await dialog.locator('[data-pe-sky="sunset"]').click()
+  // the sunset is redder than blue
+  await expect
+    .poll(async () => (await middle(canvas)).every(([r, , b]) => r > b), { timeout: SLOW })
+    .toBe(true)
+  const history = root.locator('[data-pe-panel="history"]')
+  await expect(history.getByRole('button')).toHaveText(['Open'])
+
+  await dialog.locator('[data-pe-adjust-ok]').click()
+  await expect(dialog).toHaveCount(0)
+  await expect(history.getByRole('button')).toHaveText(['Open', 'Replace Sky'], { timeout: SLOW })
+  expect((await middle(canvas)).every(([r, , b]) => r > b)).toBe(true)
 
   await root.getByRole('button', { name: 'Undo', exact: true }).click()
   await expect.poll(() => signature(canvas)).toBe(before)

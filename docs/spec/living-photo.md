@@ -33,7 +33,8 @@ and `poc-detect/` (horizon, sun and sky heuristics; U²-Net freeze).
   Exports `.` (types, defaults, presets, `cleanLiving`, `livingPlan`), `./runtime`
   (`livingRuntime`, `LIVING_SOURCE`), `./analyse` (pure TypeScript, no DOM: runs in a worker
   and in the CLI), `./brush` (masks: pack, unpack, paint, fill). Dependency direction:
-  `artboard → living-photo`, never back (`bun run check:cycles`).
+  `artboard → living-photo`, never back (`bun run check:cycles`). The picture editor's Smooth Skin
+  and Replace Sky use `./analyse` alone (Detect's sky, the guided filter; image-editor.md).
 - **Hosts:** the artboard editor, so Slides, Design, Website & App and Video all get it. No
   new editor kind. Docs, Sheets, PDF and the image editor are phase 2.
 - **Feature switch `FEATURE_LIVING`** (`GLADOFFICE_FEATURE_LIVING`, on unless `off`;

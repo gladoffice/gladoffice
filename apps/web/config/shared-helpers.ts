@@ -729,7 +729,7 @@ export const imageUseChunks: [name: string, modules: RegExp][] = [
   ],
   [
     'image-looks',
-    /\/packages\/image-editor\/src\/(?:(?:filters\/(?:FilterDialog|PlaceHandles)|looks\/LooksDialog)\.svelte(?:\?|$)|(?:filters\/(?:filter|run)|looks\/open|photo\/blur-background-command)\.ts$)/,
+    /\/packages\/image-editor\/src\/(?:(?:filters\/(?:FilterDialog|PlaceHandles)|looks\/LooksDialog|photo\/ReplaceSky)\.svelte(?:\?|$)|(?:filters\/(?:filter|run)|looks\/open|photo\/blur-background-command)\.ts$|photo\/replace-sky-command\.svelte\.ts$)/,
   ],
 ]
 
