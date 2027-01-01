@@ -7,6 +7,7 @@
  * validator, the picture records, the render tools, the loaders and the extraction tool
  * share it.
  */
+import { isDecorative } from './decorative.mjs'
 
 /**
  * @typedef {{
@@ -38,6 +39,30 @@ export function forEachPictureSource(template, fn) {
       fn({ field: 'background', holder: p.backgroundImage, page })
     visit(p.elements, page)
   })
+}
+
+/**
+ * Gives each picture that shows something and has no `alt` of its own the text `altOf` has for
+ * its file; returns them with their `texts` keys (docs/spec/document-accessibility.md, Part G).
+ * @param {{ pages?: { id?: string, elements?: any[] }[] }} template
+ * @param {(name: string) => string | undefined} altOf
+ */
+export function describePictures(template, altOf) {
+  /** @type {{ key: string, name: string }[]} */
+  const wanted = []
+  const visit = (elements, page) => {
+    for (const el of elements ?? []) {
+      if (isDecorative(el)) continue
+      if (el.type === 'group') visit(el.children, page)
+      const name = el.type === 'image' && el.alt === undefined && assetName(el.src)
+      if (!name) continue
+      wanted.push({ key: `${page}/${el.id}#alt`, name })
+      const alt = altOf(name)
+      if (alt) el.alt = alt
+    }
+  }
+  for (const page of template.pages ?? []) visit(page.elements, page.id)
+  return wanted
 }
 
 /** The file name in an `asset:<file>` source, else undefined. */

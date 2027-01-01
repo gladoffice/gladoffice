@@ -58,14 +58,20 @@ export function flippedCropGeometry(el: ImageElement) {
 export const GENERATED_MARK = 'com.gladoffice.generated'
 
 /** Gives `el` another picture, its crop centred: a library `picture` counts as chosen by hand,
- * else it is the user's own; `asset`: the SVG sample. */
-export function takePicture(
-  el: ImageElement,
+ * else it is the user's own; `asset`: the SVG sample; `alt`: what the library says it shows. */
+export type NewPicture = [
   src: string,
   aspect: number,
   picture?: string,
   asset?: string,
+  alt?: string,
+]
+export function takePicture(
+  el: ImageElement,
+  ...[src, aspect, picture, asset, alt]: NewPicture
 ): void {
+  dropLibraryAlt(el)
+  if (alt) el.alt ??= alt
   el.generated = el.slot = el.assetPack = undefined
   el.src = src
   el.assetId = asset
@@ -81,6 +87,14 @@ export function takePicture(
   el.cropScale = 1
   delete el.stretch
   dropGeneratedMark(el)
+}
+
+/**
+ * A library picture's text goes with it; one written by hand (custom.ts) and decoration stay
+ * (docs/spec/document-accessibility.md, Part G).
+ */
+export function dropLibraryAlt(el: ImageElement): void {
+  if (el.picture && el.alt && !el.custom?.includes('alt')) delete el.alt
 }
 
 /** Another picture in place of a generated one is not the AI's. */

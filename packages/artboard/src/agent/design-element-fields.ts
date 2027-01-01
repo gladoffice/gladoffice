@@ -335,7 +335,7 @@ function writeFields(el: CanvasElement, set: Record<string, unknown>): void {
   // a smooth picture has no flag (design-styles.md, Pixel-art pictures)
   if (set.pixelated === false && el.type === 'image') delete el.pixelated
   // not the library picture it showed nor a slot; a video makes it a video (video.md 11)
-  if (set.src !== undefined && el.type === 'image') newImageSource(el)
+  if (set.src !== undefined && el.type === 'image') newImageSource(el, set.alt !== undefined)
   if (living !== undefined) setLiving(el, living as LivingField)
   if (text !== undefined && el.type === 'text') setPlainText(el, text as string)
   // an imported paragraph's own marker wins over the box's bullet colour: recolour it too
@@ -456,7 +456,7 @@ export function newElementOf(
   }
   if (runs && el.type === 'text') setParagraphs(el, runs)
   if (id !== undefined) el.id = id
-  if (el.type === 'image' && el.src) newImageSource(el) // a video src: a video (video.md 11)
+  if (el.type === 'image' && el.src) newImageSource(el, true) // a video src: a video (video.md 11)
   const refused = living && writeLiving(el, living)
   if (refused) return refused
   return el

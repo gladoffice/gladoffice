@@ -397,7 +397,8 @@ class="<kind>">` with `aria-labelledby` its heading's id; a band with no heading
   carrying the meaning. A `deco` picture is always `alt=""`.
 - Templates: every `picture` has `alt` in the template's language, translated with its text
   (Translations; translators get it as one more string per picture). A picture in a link whose
-  link has no text: its alt names the destination.
+  link has no text: its alt names the destination. A library picture without one gets its text when
+  the template files are built (document-accessibility.md, Part G).
 - A user's own picture: the alt is what they write (How roles are set); empty means
   decorative. **Owner decision, 2026-11-27 (Alpha):** the HTML export dialog lists pictures
   without alt text as a notice, never blocking. Documents' accessibility checks stay Beta

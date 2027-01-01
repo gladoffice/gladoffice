@@ -45,6 +45,9 @@ export const INDEX_VERSION = 3
 /** The gzip budget of one keyword shard (IMAGES.md §12): half the index file budget, so a search reads little. */
 export const KEYWORD_SHARD_GZIP = 24 * 1024
 
+/** How many files the pictures' texts of one language are in (document-accessibility.md, Part G). */
+export const ALT_PARTS = 48
+
 /** Bits of a browser index row's flags. */
 export const INDEX_FLAGS = Object.freeze({
   cropSquareTight: 1,

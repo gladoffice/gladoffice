@@ -13,4 +13,9 @@ export function forEachPictureSource(
   fn: (source: PictureSource) => void,
 ): void
 
+export function describePictures(
+  template: { pages?: unknown[] },
+  altOf: (name: string) => string | undefined,
+): { key: string; name: string }[]
+
 export function assetName(src: unknown): string | undefined

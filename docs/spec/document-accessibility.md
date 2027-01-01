@@ -351,6 +351,38 @@ Known limits: `no_language` is settled in Info, not in Word's own proofing langu
 there can change the line rules of East Asian text. Text on a picture that stands behind it in a Word document
 is measured on the page's colour.
 
+## Part G: the texts of the templates' pictures
+
+Counted 2027-01-01: the pictures of websites have a text (`alt`), nearly all others have none, 13,820 of
+14,304 in presentations. One table gives them one, a picture's file name to its text, a table a language;
+no template file holds a copy.
+
+- **English** is made by rule from the picture's `subjectSentence` in `assets/library.json` (`altText`,
+  `packages/templates/scripts/picture-alts.mjs`): what the picture shows, at most 125 characters, first letter
+  large, no full stop (it is a phrase), without the words that were meant for the maker of the picture (original,
+  unbranded, no text, quiet left side) and without "a drawing of". A sentence that names no subject gives no text.
+- **The other languages** are `translations/picture-alts.<lang>.json` of the template data, file name to text, for
+  the pictures that templates show. Traditional Chinese is made from Simplified Chinese. A missing file or
+  entry gives no text: a wrong language is read out worse than none.
+- **Served** as part of the picture index: `library/alt.<lang>.<n>.json` in 48 parts by the name's hash, its
+  languages in the head (`altLangs`). English has every library picture with a sentence.
+- **A template** gets its texts where the template files are written: the build puts the one of its own language
+  beside each picture in the shards, and those of a translation into the translation's `texts`
+  (`<page>/<element>#alt`). Opening one costs no request and no code. The CLI and MCP do it when they
+  read a template of the checkout. A dev server shows the templates as authored.
+- **Left alone:** a picture with an `alt` of its own (websites, and `""`), and decoration (`isDecorative`).
+- **A library picture put in** by Suggested pictures or the assistant's `picture_replace` brings its text in
+  the language of the document, read from the part that holds it.
+- **Another picture put in the place of a library picture** takes that text away, unless it was written by
+  hand: an edit of `alt` adds `alt` to the element's `custom` list, and such a text stays. An AI change of the same
+  picture keeps the text. Decoration (`""`) stays decoration.
+- **Not built:** texts for pictures without a `subjectSentence`; for page backgrounds and picture fills, which no
+  format of ours reads out; for templates in a language that the interface does not have.
+
+Tests: `packages/templates/src/picture-alts.test.ts`, `packages/artboard/src/utils/picture-alt.test.ts`,
+`apps/web/tests/template-site.test.ts` (`a template's pictures get the texts of its language`),
+`packages/cli/tests/design-picture-alts.test.ts`.
+
 ## Order and total
 
 A, then B, then C: A is worth something alone, B makes A's fixes reach the PDF, C mostly reports. About 1,700

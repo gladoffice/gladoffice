@@ -18,6 +18,7 @@ import type { KeepResult } from '../keep/apply'
 import type { LineMeasurer } from '../keep/fit'
 import { keepFitted } from '../keep/measure'
 import { fittedTemplatePageStep as pageStep } from '../keep/template-page'
+import { documentLang } from '../layout/direction'
 import { layoutsOf } from '../layouts/layouts'
 import { editor, findElement } from '../store/editorStore.svelte'
 import { endGestures } from '../store/end-gestures'
@@ -719,20 +720,19 @@ export function createArtboardAgentSurface(
           }
         }
         case 'picture_replace': {
-          const lib = pictureLibrary
-          if (!lib?.search)
+          if (!pictureLibrary?.search)
             return rejected({ error: 'The picture library is not available here.' }, 'Unavailable')
-          const id = String(input.id ?? '')
-          const name = String(input.name ?? '')
+          const [id, name] = [String(input.id ?? ''), String(input.name ?? '')]
           const target = imageTarget(store.documentNow, id)
           if (typeof target === 'string') return refuse(target)
-          const [found] = await lib.search(name, { n: 1 })
+          const lang = documentLang(store.doc, locale.current)
+          const [found] = await pictureLibrary.search(name, { n: 1, lang })
           if (run.signal.aborted) return stopped()
           if (!found || found.name !== name)
             return refuse(`no library picture "${name}": use a name from picture_search`)
           let src: string
           try {
-            const response = await fetch(lib.url(name), { signal: run.signal })
+            const response = await fetch(pictureLibrary.url(name), { signal: run.signal })
             if (!response.ok) throw new Error(`HTTP ${response.status}`)
             src = await dataUrl(await response.blob())
           } catch (error) {
@@ -749,7 +749,7 @@ export function createArtboardAgentSurface(
           const next = produce(store.doc, (draft) => {
             const el = locate(draft as ArtboardDocument, id)?.el
             if (el?.type !== 'image') return
-            takePicture(el, src, found.aspect, name)
+            takePicture(el, src, found.aspect, name, undefined, found.alt)
           })
           edit(run.id, () => install(next))
           return edited({ applied: true, id, picture: name }, t('Replaced an image'))

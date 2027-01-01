@@ -191,6 +191,14 @@ describe('artboard agent helpers for outside harnesses', () => {
     expect(photo.src).toMatch(/^data:image\/png;base64,/)
     expect(photo).toMatchObject({ picture: 'coins.jpg', naturalAspect: 1.5, cropScale: 1 })
     expect(photo.custom).toContain('picture')
+    // its text in the document's language (document-accessibility.md, Part G)
+    expect(pictures.search).toHaveBeenLastCalledWith('coins.jpg', { n: 1, lang: 'en' })
+    vi.mocked(pictures.search!).mockResolvedValueOnce([
+      { ...hit('coins.jpg', 'business/finance'), alt: 'Coins in a jar' },
+    ])
+    await call('picture_replace', { id: 'photo', name: 'coins.jpg' })
+    const described = editor.doc.pages[0]!.elements.find((e) => e.id === 'photo')
+    expect(described).toMatchObject({ alt: 'Coins in a jar', custom: ['picture'] })
     const unknown = await call('picture_replace', { id: 'photo', name: 'nope.jpg' })
     expect(unknown.isError).toBe(true)
     expect((await call('picture_replace', { id: 'title', name: 'coins.jpg' })).isError).toBe(true)

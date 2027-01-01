@@ -2,7 +2,7 @@
 // Slots for the user's material (docs/spec/video.md, 11, Slots): a picture frame marked
 // `slot`, empty or holding a sample, filled in place by a picture or a video. Pure, no DOM.
 import type { CanvasElement, ImageElement, MediaElement } from '../types'
-import { dropGeneratedMark } from '../utils/crop'
+import { dropGeneratedMark, dropLibraryAlt } from '../utils/crop'
 
 type SlotKind = NonNullable<ImageElement['slot']>
 const KINDS = new Set<unknown>(['picture', 'video', 'screenshot'] satisfies SlotKind[])
@@ -92,9 +92,10 @@ const mediaMime = (src: string): string | null =>
 /**
  * An image's new source as `updateElement` writes it (docs/spec/agent-editors.md): it is no
  * longer the library or generated picture it showed, nor a slot; a video makes it a video
- * element, a sound an audio element.
+ * element, a sound an audio element. `described`: the same edit gave it its `alt`.
  */
-export function newImageSource(el: ImageElement): void {
+export function newImageSource(el: ImageElement, described = false): void {
+  if (!described) dropLibraryAlt(el)
   delete el.picture
   delete el.pictureOrigin
   delete el.slot

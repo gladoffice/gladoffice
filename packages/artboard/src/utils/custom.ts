@@ -9,6 +9,7 @@ import {
   NEUTRAL_FILTERS,
   type CanvasElement,
   type ChartData,
+  type ImageElement,
   type ImageFilters,
   type Page,
   type ShapeElement,
@@ -85,6 +86,8 @@ interface Look {
   /** `chart` and `rows`: the look of each series or cell, in order */
   parts: Map<string, string[]>
   runs: Set<string>
+  alt?: string
+  src?: string
 }
 
 /** a paragraph list's distinct formatting: paragraph settings and run styles, text left out */
@@ -159,7 +162,8 @@ function lookOf(el: CanvasElement): Look {
     if (PARTS[k]) parts.set(k, PARTS[k].of(own[k] as never))
     else values.set(k, JSON.stringify(own[k]))
   }
-  return { values, parts, runs: runStyles(el) }
+  const { alt, src } = el as ImageElement
+  return { values, parts, runs: runStyles(el), alt, src }
 }
 
 /** each element of a subtree by id, with its look */
@@ -178,6 +182,9 @@ function mark(el: CanvasElement, before: Look) {
       : before.values.get(k) !== after.values.get(k),
   )
   if ([...after.runs].some((s) => !before.runs.has(s))) changed.push(RUNS as never)
+  // a text that came with another picture is not one written by hand
+  if (el.type === 'image' && after.alt !== before.alt && after.src === before.src)
+    changed.push('alt' as never)
   markCustom(el, ...changed)
   if (el.type === 'shape' && el.swatch) dropSwatchRefs(el, changed)
 }

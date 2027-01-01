@@ -1361,7 +1361,8 @@ dialog stay out of the shell and the catalogue index`.
 - Image library (editors/design-styles.md › Library pictures; packages/templates/IMAGES.md §12): the
   browser index is static files beside the template files (`library/index.json` and one shard
   per style group, plus the `extra-<n>` shards of the pictures that are not suggested and
-  the `<shard>.text.json` sentence files, 2026-11-11, and the keyword shards `keywords-<n>.json`, 2026-11-30, each at most 24 KB), each
+  the `<shard>.text.json` sentence files, 2026-11-11, and the keyword shards `keywords-<n>.json`, 2026-11-30, each at most 24 KB, and
+  the pictures' texts `alt.<lang>.<n>.json`, 2027-01-01, one file read when a library picture is put in), each
   at most **48 KB gzip** (level 9),
   loaded only when Replace image is opened (its Suggested list; never the extra shards)
   or the image editor's library browser is opened (all shards; a sentence file at its
