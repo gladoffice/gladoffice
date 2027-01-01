@@ -45,7 +45,8 @@ export async function bakery() {
 export function writeProject(dir: string, files: Record<string, Uint8Array>, posts: string) {
   files[`${posts}/written.md`] = strToU8(
     '---\ntitle: Written there\ndate: 2026-11-21\n---\n\n' +
-      ['https://x.test/', 'HTTP://y.test', '/blog/', 'about.html', '#top', 'mailto:a@x.test']
+      'https://x.test/ HTTP://y.test //z.test/a /blog/ about.html #top mailto:a@x.test'
+        .split(' ')
         .map((href) => `[link](${href})\n`)
         .join('\n'),
   )
@@ -93,6 +94,7 @@ export function theBakeryIsBuilt(framework: string, dist: string) {
       expect(links).toEqual([
         `<a href="https://x.test/"${away}>`,
         `<a href="HTTP://y.test"${away}>`,
+        `<a href="//z.test/a"${away}>`,
         '<a href="/blog/">',
         '<a href="about.html">',
         '<a href="#top">',

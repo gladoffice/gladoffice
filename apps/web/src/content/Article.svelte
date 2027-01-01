@@ -4,6 +4,7 @@
   import { isData, type Data } from '@gladoffice/site-content/data'
   import { localeOf, primaryField, shownValue } from '@gladoffice/site-content/files'
   import { isArticles } from '@gladoffice/site-content/places'
+  import { projectAt } from '@gladoffice/site-content/project'
   import { letterKey } from '@gladoffice/ui/letter-key'
   import { inModal } from '@gladoffice/ui/modal'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
@@ -217,7 +218,7 @@
   const previews = $derived(
     content.type === 'collection' &&
       form.text === undefined &&
-      site.content.paths().some((each) => `/${each}`.endsWith('/src/styles/article.css')),
+      !!projectAt(site.content.paths(), content.path)?.design,
   )
   const rowIf = (shown: boolean, row: MenuBarAction) => (shown ? [row] : [])
   const more: MenuBarAction[] = $derived([
