@@ -15,7 +15,7 @@ import { createBrowserServices } from './browser-services'
 import { documentEdits, type NobodysChange } from '@gladoffice/platform/document-edits'
 import { region } from '@gladoffice/platform/region'
 import { regionFormats, useRegionFormats } from '@gladoffice/sheets-core/region-formats'
-import { engineApart } from './engine-apart'
+import { engineApart, formulaValuesRemoved } from './engine-apart'
 import type { Repaired, TextOpened } from './engine-tasks'
 import { importable, isGladsheet, MIME, type CsvSource, type Source } from './importable'
 import type { CsvChoice } from '@gladoffice/xlsx-gateway/glad/csv-import'
@@ -201,6 +201,7 @@ export async function createSheetsBridge(
     },
   })
   const runApart = engineApart(client, workerFactory)
+  const engine = { client, run: runApart }
   let saveTail: Promise<unknown> = Promise.resolve()
   let useOriginal = false
   let queued = true
@@ -415,7 +416,7 @@ export async function createSheetsBridge(
     // value, a recovery capture's too (spreadsheet.md, Formula results in the saved file).
     // A first phase of a split save that changed values marks the session it opens, so
     // the last phase, or any later save from those bytes, strips them.
-    const { changesValues, requestBatch, withoutFormulaValues } = await import('./formula-results')
+    const { changesValues, requestBatch } = await import('./formula-results')
     const changed = changesValues(request) || valuesChangedSessions.has(request.sessionId)
     // the bytes this save started from and what it did; the second phase of a split save
     // carries the first phase's (spreadsheet.md, Former spills come from the original sheet)
@@ -426,8 +427,8 @@ export async function createSheetsBridge(
     }
     if (!request.reopen && changed) {
       // the planner wrote these bytes
-      bytes = await withoutFormulaValues(client, bytes, { ...before, generated: true })
-      saveProgress()
+      const rules = { ...before, generated: true }
+      bytes = await formulaValuesRemoved(engine, bytes, rules, () => saveProgress())
     }
     serializedFile = { ...sourceSession.file, bytes, lastModified: Date.now() }
     if (!request.reopen) return {}
@@ -596,12 +597,7 @@ export async function createSheetsBridge(
       if (useOriginal && valuesChangedSessions.has(current.metadata.sessionId)) {
         const from = current.file
         const [resolve, reject] = [saveResolve, saveReject]
-        void import('./formula-results')
-          .then(({ withoutFormulaValues }) =>
-            withoutFormulaValues(client, from.bytes, {
-              generated: current.officeInput === null,
-            }),
-          )
+        void formulaValuesRemoved(engine, from.bytes, { generated: current.officeInput === null })
           .then((bytes) => {
             // its capture timed out: a newer one has its own bytes
             if (saveResolve !== resolve) return
@@ -735,9 +731,7 @@ export async function createSheetsBridge(
       // the editor has not shown it yet: the file as opened, without converted values
       const held = edits.rev
       const stripped = valuesChangedSessions.has(current.metadata.sessionId)
-        ? await (
-            await import('./formula-results')
-          ).withoutFormulaValues(client, current.file.bytes, {
+        ? await formulaValuesRemoved(engine, current.file.bytes, {
             generated: current.officeInput === null,
           })
         : undefined
@@ -932,7 +926,7 @@ export async function createSheetsBridge(
       }
     },
     edits,
-    engine: { client, run: runApart },
+    engine,
     // File › Document properties' Info (docs/spec/document-info.md, Editors)
     docInfo: {
       chosen: () => chosenInfo,

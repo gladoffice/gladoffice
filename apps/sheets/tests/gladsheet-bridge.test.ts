@@ -79,7 +79,7 @@ vi.mock('@gladoffice/xlsx-wasm', () => ({
       // the package's part names already match its relationships
       if (task === 'partCase') return null
       if (task === 'planSave') return worker.planned
-      if (task === 'repair') return null
+      if (task === 'repair' || task === 'withoutFormulaValues') return null
       throw new Error(`no fake for ${task}`)
     }
     async open(bytes: Uint8Array, name: string) {
@@ -104,7 +104,6 @@ vi.mock('../src/web/save-plan', () => ({
 // the save requests here are partial: the formula-result rule has its own tests
 vi.mock('../src/web/formula-results', () => ({
   changesValues: () => false,
-  withoutFormulaValues: async (_client: unknown, bytes: Uint8Array) => bytes,
   requestBatch: () => ({ written: new Map(), structural: new Map(), renames: new Map() }),
 }))
 vi.mock('../src/web/print-pages', () => ({ removePrintFrame: vi.fn() }))

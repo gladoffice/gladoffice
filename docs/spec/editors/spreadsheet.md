@@ -1860,9 +1860,14 @@ to the engine worker once per session, not per save`.
         and each engine call within one, still restarts the shell's capture timeout (at
         Excel's row limit the array-formula scan took 39 s and the row read 25 s in
         Firefox under Playwright, over the one-minute limit together; 2026-12-21). The
-        formula-result pass stays on the page: it runs only for workbooks under 2 MB.
-        Acceptance (`web-bridge.test.ts`): `the save plan and the repair run in the
-engine worker`, `each finished save step and each engine call of the plan restart
+        formula-result pass (Formula results in the saved file) runs there too, on the
+        archives the worker holds, so only the saved package crosses back (decision
+        2027-01-02; on the page it held a 2.7 MB workbook's recovery copy for two tasks
+        of 0.7 and 1.2 s). It writes the same bytes as before.
+        Acceptance (`formula-results-save.test.ts`): `the pass in the engine worker
+writes what it writes from the page, with each archive's own input checks`;
+        (`web-bridge.test.ts`): `the save plan and the repair run in the
+engine worker`, `a converted workbook loses its values in the engine worker`, `each finished save step and each engine call of the plan restart
 the shell capture timeout`.
 
       Acceptance (Rust):
