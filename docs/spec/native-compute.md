@@ -786,12 +786,21 @@ use the WebAssembly converter ([architecture.md](architecture.md), The converter
     with two: files whose address starts with the pool's own folder, and
     `vnd.sun.star.expand`, which LibreOffice needs to start. Every other scheme, share and
     local file has no provider. LibreOffice's temporary files go into the job's folder
-    (`TMPDIR`, `TMP`, `TEMP`), as it may open no other. The WebAssembly converter has no
+    (`TMPDIR`, `TMP`, `TEMP`), as it may open no other, and so does its folder of extensions for
+    all users (`UNO_SHARED_PACKAGES_CACHE`): where LibreOffice may write to its own one (an
+    administrator's Windows, an unpacked copy on Linux) it makes it at the start through the
+    content broker, and quits without a word when that refuses. The WebAssembly converter has no
     such item: its files are its own and the page's policy stops its requests;
-  - LibreOffice opens two kinds of file without its content broker: the picture an RTF field
-    names, and a linked sound or film in a presentation or ODF text. A document that may hold one (any RTF field,
+  - LibreOffice opens some files without its content broker: the picture an RTF field
+    names, a linked sound or film in a presentation or ODF text, and the picture an embedded SVG
+    links to (found 2027-01-01 with 26.2.5.2: of 70 kinds of link, tried one by one under
+    `strace`, only these three were opened with the desktop's profile; LibreOffice 26.2.7.2 and
+    26.8.2.1 mended the SVG). A document that may hold one (any RTF field,
     as its name can be written in escapes; ODF's `plugin`, PowerPoint's `videoFile` and
-    `audioFile`; found by content, also in a document inside a zipped one), a zip that
+    `audioFile`; an SVG's `image` or `feImage`, and any SVG in base64, in an RTF's hex digits or
+    gzipped; found by content, also in a document inside a zipped one), one that could hide such a
+    name (an entity of its own, XML in an encoding such as UTF-7, a document encrypted with
+    Excel's default password, which LibreOffice opens without asking), a zip that
     cannot be read, or one whose local headers and central directory disagree in more than
     the files' times (LibreOffice could read a part the check did not see; 26.2 refuses such a file itself, an older one
     may not) is refused before LibreOffice starts (`may_open_files_itself`), and the
