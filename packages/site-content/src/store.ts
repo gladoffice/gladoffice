@@ -131,15 +131,21 @@ export async function githubStore(options: RepositoryOptions): Promise<ContentSt
         const files = new Map(state.files)
         const made = new Map<string, { sha: string; bytes: Uint8Array }>()
         const gone: string[] = []
-        for (const { path, base, content } of changes) {
+        const wanted = await Promise.all(
+          changes.map(async ({ path, base, content }) => {
+            const bytes = typeof content === 'string' ? new TextEncoder().encode(content) : content
+            return { path, base, bytes, sha: bytes && (await blobName(bytes)) }
+          }),
+        )
+        // saved before, by an answer that was lost
+        if (wanted.every(({ path, sha }) => files.get(path) === sha)) return { files }
+        for (const { path, base, bytes, sha } of wanted) {
           const now = state.files.get(path)
-          const bytes = typeof content === 'string' ? new TextEncoder().encode(content) : content
-          const sha = bytes && (await blobName(bytes))
-          // saved before, by an answer that was lost
-          if (now === sha) continue
+          // one that should go and is gone already was taken away or renamed by another person
+          if (now === sha && (sha || !base)) continue
           if (now !== base)
             throw new ContentConflict(path, now && textOf(await repository.blob(now)), now)
-          if (sha) {
+          if (bytes && sha) {
             made.set(path, { sha, bytes })
             files.set(path, sha)
           } else {
@@ -147,7 +153,6 @@ export async function githubStore(options: RepositoryOptions): Promise<ContentSt
             files.delete(path)
           }
         }
-        if (!made.size && !gone.length) return { files }
         const commit = await repository.commit(state, { files: made, gone }, message)
         return { files, commit }
       }),

@@ -162,6 +162,8 @@ export async function openRepository(options: RepositoryOptions) {
     })
   }
 
+  let justOpened = true
+
   return {
     /** GitHub's number of it, which stays when it is renamed */
     number: Number.isSafeInteger(found.id) ? (found.id as number) : undefined,
@@ -190,6 +192,11 @@ export async function openRepository(options: RepositoryOptions) {
     /** the branch as it is now; `first` is the file that starts an empty repository */
     async read(first?: First): Promise<RepositoryState> {
       const commit = await readHead(first)
+      // Renamed, and another one has its name? Asked after the branch: a commit on top of this one is
+      // refused by any other repository.
+      const { id } = justOpened ? found : await get<{ id?: unknown }>(`/repos/${repository}`)
+      if (id !== found.id) throw new PublishError('repository')
+      justOpened = false
       const { tree } = await get<{ tree: { sha: string } }>(`${git}/commits/${commit}`)
       const listing = await get<{
         tree: { path: string; type: string; sha: string }[]

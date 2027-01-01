@@ -111,6 +111,16 @@ it('a translation lies where the configuration says, and is read back', () => {
   expect(pathInLocale('content/posts/a.md', 'en', explicit)).toBe('content/posts/en/a.md')
 })
 
+it('languages in folders beside the entry are found in a collection at the root too', () => {
+  const place = '{ type: folder, position: parent }'
+  const collection = { ...posts('', place), path: '' }
+  const [english, french] = ['en', 'fr'].map((code) => pathInLocale('a.md', code, collection))
+  expect([english, french]).toEqual(['en/a.md', 'fr/a.md'])
+  expect(entriesIn(collection, [english!, french!, 'then/a.md'])).toEqual([
+    { path: 'a.md', locales: { en: english, fr: french } },
+  ])
+})
+
 it('a picture’s address and its file are found from each other', () => {
   const media = readConfig(
     'media: [{ name: a, input: public/assets, output: /assets }, { name: b, input: public, output: "" }]',

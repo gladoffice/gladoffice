@@ -917,6 +917,17 @@ it('a draft another tab wrote meanwhile stays when this tab only looked', async 
   expect(await memory.all('settings', key)).toEqual([value])
 })
 
+it('a save to a repository that took the name of the open one is refused, and nothing typed is lost', async () => {
+  const { github } = await open(ONE)
+  type(await input('title'), 'Mine')
+  github.state.id = 8
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(notices).toHaveLength(1))
+  expect(github.files()[ONE]).toBe(POSTS[ONE])
+  expect((await input('title')).value).toBe('Mine')
+  await vi.waitFor(async () => expect(await drafts()).toEqual([ONE]))
+})
+
 it('a file that is a list stays one, whatever its fields are called', async () => {
   const { github } = await open('team.json', '&at=team', {
     '.pages.yml':
