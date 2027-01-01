@@ -1,5 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-import { canApplyAction, isRightToLeft, type DiagramAction } from '@gladoffice/diagram-core'
+import {
+  canApplyAction,
+  growsLeft,
+  isRightToLeft,
+  type DiagramAction,
+} from '@gladoffice/diagram-core'
 import { deleteWithUndo } from '../components/actions'
 import { editor, findElement } from '../store/editorStore.svelte'
 import type { CanvasElement } from '../types'
@@ -65,8 +70,7 @@ diagramNode.key = (id, e, typing = false) => {
   if (e.altKey) {
     let move = Object.hasOwn(MOVES, e.key) ? MOVES[e.key as keyof typeof MOVES] : undefined
     if (!move || typing || label) return false
-    // a right-to-left drawing grows to the left
-    if (isRightToLeft(group.diagram))
+    if (growsLeft(group.diagram, nodeId))
       move = move === 'promote' ? 'demote' : move === 'demote' ? 'promote' : move
     editSmartArt(id, move)
     return true

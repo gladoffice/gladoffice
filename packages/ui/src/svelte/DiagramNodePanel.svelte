@@ -23,9 +23,9 @@
     canApplyAction,
     DIAGRAM_LAYOUT_NAMES,
     DIAGRAM_LAYOUTS,
+    growsLeft,
     isFlowchart,
     isGraphLayout,
-    isRightToLeft,
     type Diagram,
     type DiagramAction,
     type DiagramLayout,
@@ -62,8 +62,8 @@
     button: Snippet<[NodeButton]>
   } = $props()
 
-  // the arrows point the way the drawing runs, whatever the interface's language
-  const rtl = $derived(isRightToLeft(diagram))
+  // the arrows point the way the node's branch runs, whatever the interface's language
+  const rtl = $derived(growsLeft(diagram, nodeId))
   type Action = { action: DiagramAction & string; label: string; icon: typeof Plus }
   const ACTIONS = $derived<Action[]>([
     { action: 'add', label: 'Add', icon: Plus },

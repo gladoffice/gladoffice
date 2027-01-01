@@ -68,27 +68,37 @@ it('the node panel enables what diagram-core can apply and sends the action', ()
   expect(sent).toEqual(['addChild'])
 })
 
-it('the arrows of a right-to-left drawing point the way it runs', () => {
+it('the arrows of a node point the way its branch runs', () => {
   const icons: Record<string, unknown> = {}
   const button = createRawSnippet((b: () => { action: string; icon: unknown }) => {
     icons[b().action] = b().icon
     return { render: () => '<i></i>' }
   })
-  const props = (text: string) => ({
-    diagram: { layout: 'mind-map' as const, nodes: [{ id: 'n1', text, level: 0 }] },
-    nodeId: 'n1',
-    label: (s: string) => s,
-    onaction: () => {},
-    button,
-  })
-  host = mount(DiagramNodePanel, { target: document.body, props: props('Plan') })
-  flushSync()
-  const { promote, demote } = icons
-  unmount(host)
-  host = mount(DiagramNodePanel, { target: document.body, props: props('الخطة') })
-  flushSync()
-  expect(icons.promote).toBe(demote)
-  expect(icons.demote).toBe(promote)
+  const demote = (texts: string[], nodeId: string) => {
+    host = mount(DiagramNodePanel, {
+      target: document.body,
+      props: {
+        diagram: {
+          layout: 'mind-map' as const,
+          nodes: texts.map((text, i) => ({ id: `n${i + 1}`, text, level: i ? 1 : 0 })),
+        },
+        nodeId,
+        label: (s: string) => s,
+        onaction: () => {},
+        button,
+      },
+    })
+    flushSync()
+    unmount(host)
+    return icons.demote
+  }
+  const latin = ['Plan', 'A', 'B']
+  const arabic = ['الخطة', 'أ', 'ب']
+  // the two main branches stand at the two sides of the root
+  const [right, left] = [demote(latin, 'n2'), demote(latin, 'n3')]
+  expect(left).not.toBe(right)
+  expect([demote(arabic, 'n2'), demote(arabic, 'n3')]).toEqual([left, right])
+  host = undefined
 })
 
 it('the outline is copied as Mermaid text, and what a pasted one loses is listed', async () => {
