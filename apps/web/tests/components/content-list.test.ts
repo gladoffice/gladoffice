@@ -212,6 +212,8 @@ it('Back from an article far down goes to its row', async () => {
   await signIn()
   await find('textarea.title')
   site.go(LIST)
+  // so many rows take jsdom seconds on a busy computer; the focus moves once all are read
+  await vi.waitFor(() => expect(rows().length).toBeGreaterThanOrEqual(200))
   await vi.waitFor(() => expect(document.activeElement?.textContent).toBe('P209'))
 })
 
