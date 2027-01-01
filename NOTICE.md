@@ -489,7 +489,7 @@ manager for websites (`packages/site-content`) reads front matter with the same 
 The Image editor (`packages/image-editor`) loads its extra formats only when a file of that
 format is opened or saved, each served from our own origin: TIFF with UTIF.js (utif2 4.1.0,
 https://github.com/photopea/UTIF.js, MIT, Copyright (c) 2017 Photopea, with pako, MIT AND
-Zlib), PSD with ag-psd 34.1.0 (https://github.com/Agamnentzar/ag-psd, MIT, Copyright (c) 2016
+Zlib), PSD with ag-psd 34.4.6 (https://github.com/Agamnentzar/ag-psd, MIT, Copyright (c) 2016
 Agamnentzar, with pako (MIT AND Zlib) and base64-js (MIT)), animated GIF with gifenc 1.0.3,
 the frames of an animated GIF with gifuct-js 2.1.2 (https://github.com/matt-way/gifuct-js,
 MIT, Copyright (c) 2015 Matt Way, with js-binary-schema-parser 2.0.3, MIT, by the same
