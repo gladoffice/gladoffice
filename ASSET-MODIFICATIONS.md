@@ -919,6 +919,9 @@ keep_io_types=True)`, so inputs and outputs stay float32 (2026-11-02). Compared 
   `packages/music-core/tools/sing-data.ts`: the CMU Pronouncing Dictionary's words, chosen with the
   en_US and en_GB spelling dictionaries' word lists, which are not copied, and pypinyin's readings of common
   characters and of the words that read them another way. Each file has its licence inside.
+- `packages/music-core/models/sing-{cs,id,la,nl,pl,sv,tr,vi}.txt` (docs/spec/music/singer.md, Spelling
+  rules): GladOffice's own spelling rules, written by hand. They were measured against WikiPron's word
+  lists (Wiktionary, CC BY-SA), of which nothing is copied.
 
 ## Speech to text files (packages/stt/files, the `stt` pack)
 

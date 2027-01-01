@@ -20,10 +20,11 @@ import {
 import type { MusicRenderer } from '@gladoffice/music-core/engine'
 import { clicksIn, type MetronomeSettings } from './metronome'
 import type { ScoreSound } from '@gladoffice/audio-core/score-sound'
+import { openSound } from '@gladoffice/platform/sound-output'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 import { samePlace, wrapPosition } from './loop'
 import type { RenderReply, WorkerRequest } from './render-worker'
-import type { MusicMessage } from './strings'
+import { renderFailed, type MusicMessage } from './strings'
 
 export interface LoopRange {
   start: number
@@ -108,6 +109,10 @@ export class Player {
   private sources = new Set<AudioBufferSourceNode>()
   private requested = 0
   private playRequest = 0
+  /** changes with every Play, Pause and Stop */
+  get plays(): number {
+    return this.playRequest
+  }
   private failure: Error | null = null
   private waiters: {
     resolve: () => void
@@ -339,10 +344,7 @@ export class Player {
     this.fail(new Error(reason))
   }
 
-  private fail(
-    error: Error,
-    message: MusicMessage = { key: 'renderFailed', params: { reason: error.message }, error },
-  ): void {
+  private fail(error: Error, message = renderFailed(error)): void {
     if (this.disposed) return
     clearTimeout(this.timer)
     this.failure = error
@@ -548,7 +550,10 @@ export class Player {
     this.paused = false
     try {
       this.context ??= createContext()
-      if (this.context.state === 'suspended') await this.context.resume()
+      if (this.context.state === 'suspended')
+        await openSound(this.context).catch((error: unknown) => {
+          if (request === this.playRequest) throw error
+        })
       if (request !== this.playRequest) return
       let where = from ?? this.at
       if (this.loop && (where < this.loop.start || where >= this.loop.end)) where = this.loop.start

@@ -294,7 +294,17 @@ export function createSvgAgentSurface(
       return { output: ops, isError: true, summary: said('agent.rejected') }
     const base = editor.document.project
     // traceImage traces in svg_trace's worker
-    const tracer = hrefTracer(options.trace ?? workerTracer, run.signal)
+    let tenth = -1
+    const tracer = hrefTracer(
+      options.trace ?? workerTracer,
+      editor.locale,
+      run.signal,
+      // each new tenth keeps the call alive past the RPC's deadline (agent-rpc.md, Long calls)
+      (share) => {
+        const done = Math.floor(share * 10)
+        if (done !== tenth) run.progress({ done: (tenth = done), total: 10 })
+      },
+    )
     const result = await applySvgOps(base, ops, tracer, workerVectorReader(run.signal))
     if ('failure' in result)
       return {

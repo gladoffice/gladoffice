@@ -644,6 +644,15 @@ function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[],
     const size = [`width:${cs.width}`, `height:${cs.height}`]
     if (cs.verticalAlign !== 'baseline') size.push(`vertical-align:${cs.verticalAlign}`)
     clone.setAttribute('style', size.join(';'))
+    // a chart or diagram is said once, by what the user wrote for it
+    const drawing = el.closest<HTMLElement>('[data-alt],[data-decorative]')
+    if (rawTag === 'svg' && drawing) {
+      const { alt } = drawing.dataset
+      if (alt && drawing.querySelector('svg') === node) {
+        clone.setAttribute('role', 'img')
+        clone.setAttribute('aria-label', alt)
+      } else clone.setAttribute('aria-hidden', 'true')
+    }
     out.push(clone.outerHTML)
     return
   }
@@ -690,6 +699,8 @@ function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[],
     if (a === 'title' && tag !== 'a' && tag !== 'img') continue
     const v = el.getAttribute(a)
     if (v !== null && v !== '') attrs.push(` ${a}="${escapeMarkup(v)}"`)
+    // without the attribute a screen reader reads the picture's file name or data out
+    else if (tag === 'img' && a === 'alt') attrs.push(' alt=""')
   }
   if (tag === 'a' && !el.getAttribute('href')) attrs.length = 0
   if (bookDir && !el.getAttribute('dir')) attrs.push(` dir="${bookDir}"`)

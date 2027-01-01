@@ -64,7 +64,9 @@ export async function settlePivotSources(
   if (touched.size === 0) return
   const caches = await partsNamedBy(pkg, 'pivotCacheDefinition')
   if (caches.size === 0) return
-  const [was, now] = [await tableSources(before), await tableSources(pkg)]
+  // the opened file has no `strict` of its own: a save that writes no values must not refuse it here
+  const was = await tableSources({ ...before, strict: pkg.strict !== false })
+  const now = await tableSources(pkg)
   const { sheets } = await savedParts(pkg)
   const removed = new Set(pkg.removedPaths())
   for (const path of caches) {

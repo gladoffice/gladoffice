@@ -117,6 +117,17 @@ describe('svg_trace', () => {
     expect(editor.document.project).toEqual(before)
   })
 
+  it("svg_trace keepText reads in the interface's language unless one is named", async () => {
+    const { begin, call, traced } = setup()
+    await begin('r')
+    await call('r', 'svg_trace', { image: 'photo', keepText: true })
+    await call('r', 'svg_trace', { image: 'photo', keepText: true, language: 'deu' })
+    expect(traced).toEqual([
+      { preset: 'auto', keepText: true, language: 'eng' },
+      { preset: 'auto', keepText: true, language: 'deu' },
+    ])
+  })
+
   it('a stopped run stops its trace: the tracer gets the run signal and ends its worker', async () => {
     const signals: (AbortSignal | undefined)[] = []
     const s = setup({

@@ -28,19 +28,29 @@ export const ARTICLES: Record<Framework, string> = {
   hugo: 'content/blog',
 }
 
-/** `index.md` as `index_.md`: Hugo takes the first for the whole folder, and no address has an underscore */
-export const besideIndex = (name: string): string => name.replace(/^index(?=\.\w+$)/, 'index_')
+const MARKDOWN = String.raw`(?=(?:\.[a-z][\w-]*)?\.(?:md|markdown)$)`
+const INDEX = new RegExp(`^index${MARKDOWN}`)
+const INDEX_ = new RegExp(`^index_${MARKDOWN}`)
+const NUMBER = new RegExp(String.raw`^(?=\d+${MARKDOWN})`)
+
+/**
+ * The name of an article's file in a project. Hugo takes `index.md` for the whole folder: it is
+ * `index_.md`, as no address has an underscore, and the project's settings keep its address.
+ * `2.md` would lie at the address of the list's second page.
+ */
+export const articleFile = (framework: Framework | undefined, name: string): string =>
+  framework === 'hugo' ? name.replace(INDEX, 'index_').replace(NUMBER, 'post-') : name
 
 /** the file of the article `name` (`bread.md`) in a project */
 export const articlePath = (framework: Framework, name: string): string =>
-  `${ARTICLES[framework]}/${framework === 'hugo' ? besideIndex(name) : name}`
+  `${ARTICLES[framework]}/${articleFile(framework, name)}`
 
 /** the name `articlePath` made `path` of; none for another file */
 export function articleName(framework: Framework, path: string): string | undefined {
   const root = `${ARTICLES[framework]}/`
   if (!path.startsWith(root)) return undefined
   const name = path.slice(root.length)
-  return framework === 'hugo' ? name.replace(/^index_(?=\.\w+$)/, 'index') : name
+  return framework === 'hugo' ? name.replace(INDEX_, 'index') : name
 }
 
 /** what Cloudflare runs before it publishes; nothing for HTML files */
@@ -65,14 +75,6 @@ export const repositoryIn = (text: string): string =>
     .replace(/^(?:https?:\/\/github\.com\/|git@github\.com:)/i, '')
     .replace(/^([^/]+\/[^/?#]+).*$/, '$1')
     .replace(/\.git$/, '')
-
-/** the Worker's name for a site: its repository's, as Cloudflare suggests it, and its folder's */
-export const siteWorkerName = ({ repository, folder = '' }: GithubSite): string =>
-  `${repository.slice(repository.indexOf('/') + 1)}-${folder}`
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .slice(0, 63)
-    .replace(/^-+|-+$/g, '') || 'website'
 
 /** a document's record as it is well-formed, or none */
 export function cleanGithub(raw: unknown): GithubSite | undefined {

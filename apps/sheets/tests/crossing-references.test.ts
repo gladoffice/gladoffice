@@ -33,6 +33,10 @@ it('the cells two references share are computed, follow an edit and keep their f
     ['=SUM($B$2:$B$5 B3:B9)', 600],
     ['=AREAS((A1:B2,D4))', 2],
     ['=AREAS((B2:B5 3:3,D4,E1))+AREAS(A1)', 4],
+    ['=AREAS((B2:B5 $B$3,C3))', 2],
+    ['=SUM((B2:B5 $B$3,B2))', 500],
+    ['=AREAS ((A1,B2))', 2],
+    ['=SUM ( (B2,B3) )', 500],
     // spaces that say nothing
     ['=B2 + B3', 500],
     ['=SUM( B2 , B3 )', 500],
@@ -67,8 +71,33 @@ it('the cells two references share are computed, follow an edit and keep their f
     M2: 'B:B 3:3',
     M6: 'SUM(Amounts Third)',
     M12: 'AREAS((A1:B2,D4))',
-    M15: 'SUM( B2 , B3 )',
+    M16: 'AREAS ((A1,B2))',
+    M19: 'SUM( B2 , B3 )',
   })
+}, 60_000)
+
+it('names of whole lines follow rows and columns put in and taken out', async () => {
+  const names = { Amounts: 'Ledger!$B$2:$B$5', Third: 'Ledger!$3:$3', Second: 'Ledger!$B:$B' }
+  const live = await liveWorkbook(trickyBook({}, names))
+  const sheet = live.sheet('Ledger')
+  sheet.getRange('M2').setValue({ f: '=SUM(Amounts Third)' })
+  sheet.getRange('N2').setValue({ f: '=SUM(Second Third)' })
+  const expectValues = async (...values: unknown[]) => {
+    await live.settle()
+    const row = live.sheet('Ledger').getRange('L2:N2').getValues()[0]!
+    expect(row.filter((value) => value !== null && value !== '')).toEqual(values)
+  }
+  await expectValues(100, 100)
+  sheet.insertRowBefore(2)
+  await expectValues(100, 100)
+  sheet.deleteRow(2)
+  await expectValues(100, 100)
+  sheet.deleteColumn(0)
+  await expectValues(100, 100)
+  sheet.deleteRow(2)
+  await expectValues('#REF!', '#REF!')
+  await live.run('univer.command.undo')
+  await expectValues(100, 100)
 }, 60_000)
 
 it('filled formulas share cells by their own row, also where one end is fixed', async () => {

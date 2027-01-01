@@ -18,6 +18,8 @@ import type { FlyThroughShot } from '../../fly-through/shot'
 import { mediaFrameCss } from '../../media/frame'
 import { SEAMLESS } from '../../media/seamless'
 import { loopSoundOf } from '../../sound/loop-sound'
+import { describeElement } from './described'
+import { resolveKind } from './kind'
 import { livingBox, livingMasks } from './living'
 
 /** the element's layer name, or a readable stand-in */
@@ -330,6 +332,12 @@ export function renderPageMarkup(
     a.style.textDecoration = 'none'
     while (el.firstChild) a.appendChild(el.firstChild)
     el.replaceWith(a)
+  }
+  // once the links are anchors: a described group may hold one
+  const slide = resolveKind(doc) === 'deck' ? pageIndex : undefined
+  for (const node of Array.from(tpl.content.querySelectorAll<HTMLElement>('[data-el-id]'))) {
+    const el = byId.get(node.getAttribute('data-el-id') ?? '')
+    if (el) describeElement(node, el, slide)
   }
   return formMarkup(tpl.innerHTML, page)
 }

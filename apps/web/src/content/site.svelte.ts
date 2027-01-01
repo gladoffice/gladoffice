@@ -164,7 +164,8 @@ export class Site {
   ) {
     this.drafts = draftsOf(
       new IndexedDbStorage('gladoffice-content-v1'),
-      store.repository,
+      // no name is a number alone: it has an owner
+      String(store.number ?? store.repository),
       store.branch,
     )
     this.contents = contentsOf(config.items)

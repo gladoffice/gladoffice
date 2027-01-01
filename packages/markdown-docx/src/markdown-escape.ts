@@ -12,15 +12,17 @@ export const decodeReferences = (text: string): string =>
 export const decodeAttr = <T>(value: T) =>
   typeof value === 'string' ? decodeReferences(value) : value
 
-/** A title between its quotes. */
+/** A title between its quotes; a tag in it would read as HTML, which Docs refuses to open. */
 export const writtenTitle = (title: string): string =>
   escapeAmp(title)
     .replace(/[\\"]/g, '\\$&')
+    .replace(/</g, (char) => reference(char))
     .replace(/\s*\n\s*/g, ' ')
 
-/** A picture's alt text; readers disagree on `\\` in it, so a backslash there is a reference. */
+/** A picture's alt text, tags as in a title; readers disagree on `\\` in it, so a backslash there
+ *  is a reference. */
 export const writtenAlt = (alt: string): string =>
   escapeAmp(alt)
-    .replace(/\\/g, (char) => reference(char))
+    .replace(/[\\<]/g, (char) => reference(char))
     .replace(/[[\]]/g, '\\$&')
     .replace(/\s*\n\s*/g, ' ')

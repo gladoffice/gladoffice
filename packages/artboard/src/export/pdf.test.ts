@@ -98,6 +98,33 @@ describe('print marks', () => {
   })
 })
 
+it('a PDF of pages names its language and its title', async () => {
+  const doc = createDocument({ width: 400, height: 300 })
+  doc.name = 'Jahresbericht'
+  doc.pages[0]!.elements = [
+    createText({
+      id: 'a',
+      text: 'Die Kosten sind in diesem Jahr nicht gestiegen, und das ist gut.',
+    }),
+  ]
+  const exported = async () =>
+    PDFDocument.load(await (await exportPdf(doc)).arrayBuffer(), { updateMetadata: false })
+  const lang = (pdf: PDFDocument) =>
+    pdf.catalog.lookup(PDFName.of('Lang'), PDFHexString).decodeText()
+  const pdf = await exported()
+  expect(pdf.getTitle()).toBe('Jahresbericht')
+  expect(lang(pdf)).toBe('de')
+  // a hidden page is not in the file, so it does not name its language
+  const [german] = doc.pages
+  const english = createText({ id: 'b', text: 'The costs of the year.' })
+  doc.pages = [
+    { ...german!, hidden: true },
+    { ...german!, id: 'de', hidden: true },
+    { ...german!, id: 'en', elements: [english] },
+  ]
+  expect(lang(await exported())).toBe('en')
+})
+
 describe('coveredLeaves', () => {
   const box = (left: number, top: number, width: number, height: number) =>
     new DOMRect(left, top, width, height)

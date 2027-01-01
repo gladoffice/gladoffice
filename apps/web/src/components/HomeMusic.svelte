@@ -138,6 +138,22 @@
   })
   onDestroy(() => player?.dispose())
 
+  /** no sound output opened: what to connect, until the next Play */
+  let silent = $state('')
+  $effect(() => {
+    const error = player?.error
+    const lang = currentLang()
+    silent = ''
+    // another failure only turns the card back to ▶ (docs/spec/shell.md, Home › Music)
+    if (!error || typeof error === 'string') return
+    void import('@gladoffice/ui/sound-output')
+      .then(({ soundOutputText }) => soundOutputText(error, lang))
+      .catch(() => error.message)
+      .then((text) => {
+        if (player?.error === error && currentLang() === lang) silent = text
+      })
+  })
+
   /** the heading's search: the library with its words (as the Home template search) */
   let search = $state('')
   function submitSearch(event: SubmitEvent): void {
@@ -322,6 +338,7 @@
       {#if canForward}{@render arrow(1)}{/if}
     {/if}
   </div>
+  {#if silent}<p class="home-music-silent" role="alert">{silent}</p>{/if}
 </section>
 
 <style>
@@ -356,6 +373,11 @@
     position: relative;
     /* the row's height, before and after it loads: nothing below moves */
     min-height: 84px;
+  }
+  .home-music-silent {
+    margin: 4px 0 0;
+    color: var(--text-secondary);
+    font-size: 13px;
   }
   .home-music-row {
     display: flex;

@@ -25,6 +25,7 @@ export function fakeGithub(repository = 'ada/bakery', start?: Record<string, str
   const faults: { match: RegExp; fault: Fault; times: number }[] = []
   const state = {
     full_name: repository,
+    id: 7,
     workflows: true,
     private: true,
     homepage: '',
@@ -78,6 +79,7 @@ export function fakeGithub(repository = 'ada/bakery', start?: Record<string, str
     const body = method === 'GET' ? {} : ((await request.json()) as Record<string, any>)
     if (!rest)
       return ok({
+        id: state.id,
         full_name: state.full_name,
         default_branch: 'main',
         html_url: 'https://github.com',

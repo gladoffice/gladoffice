@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: Apache-2.0
+# Czech (docs/spec/music/singer.md, Spelling rules).
+^j(?=s) =
+j = Y
+# soft consonants
+d(?=_?[iíě]) = D Y
+t(?=_?[iíě]) = T Y
+n(?=_?[iíě]) = N Y
+(?<=[dtn]_?)ě = EH
+(?<=m_?)ě = N Y EH
+ě = Y EH
+ď(?=_[ptťkcčsšf]|$) = T Y
+ď = D Y
+ť = T Y
+ň = N Y
+# ř has no voice beside a voiceless sound or at the end
+(?<=[ptťkcčsšfh]_?)ř|ř(?=_[ptťkcčsšf]|$) = DX SH
+ř = DX ZH
+# voice: lost at the end and before a voiceless sound, given by the sound after
+c_h = KH
+b(?=_[ptťkcčsšf]|$) = P
+d(?=_[ptťkcčsšf]|$) = T
+v(?=_[ptťkcčsšf]|$) = F
+z(?=_[ptťkcčsšf]|$) = S
+ž(?=_[ptťkcčsšf]|$) = SH
+h(?=_[ptťkcčsšf]|$) = KH
+k(?=_[bdďgzž]) = G
+s(?=_[bdďgzž]) = Z
+t(?=_[bdďgzž]) = D
+# r and l that carry a syllable
+(?<=[^V'-]_)r(?=_[^V'-]|$) = AX DX
+(?<=[^V'-]_)l(?=_[^V'-]|$) = AX L
+(?<=[^V'-])m$ = AX M
+ou = O ~UH
+y|i = IH
+[íý] = IY
+[úů] = UW
+e|é = EH
+c = T S
+č = T SH
+š = SH
+ž = ZH
+n(?=_[kg]) = NG

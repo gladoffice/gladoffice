@@ -235,9 +235,11 @@ it('the own version stays a draft after the one on GitHub was taken, past the no
   await vi.waitFor(async () => expect((await input('title')).value).toBe('Typed'))
 })
 
-it('the preview shows the entry in the design of the site', async () => {
-  const styles = { 'src/styles/article.css': '.article{color:red}' }
-  await open(ONE, undefined, { ...POSTS, ...styles })
+it.each([
+  ['an Astro', 'src/styles'],
+  ['a Hugo', 'static/css'],
+])('the preview shows the entry in the design of the site, %s project', async (_, folder) => {
+  await open(ONE, undefined, { ...POSTS, [`${folder}/article.css`]: '.article{color:red}' })
   await press('[data-content-preview-switch]')
   const frame = await find<HTMLIFrameElement>('[data-content-preview]')
   expect(frame.getAttribute('sandbox')).not.toContain('allow-same-origin')
@@ -472,8 +474,11 @@ content:
   )
 })
 
+/** where the drafts of the fake repository's main branch lie: its number, which a rename leaves */
+const PLACE = '7\nmain\n'
+
 /** the entry with a draft is renamed in the list */
-async function renameToUno(github: ReturnType<typeof harness>['github']) {
+async function renameToUno(github: ReturnType<typeof harness>['github'], name = 'uno') {
   await vi.waitFor(() =>
     expect(document.querySelector('[data-content-list]')?.textContent).toContain('Two'),
   )
@@ -485,9 +490,9 @@ async function renameToUno(github: ReturnType<typeof harness>['github']) {
     .find((each) => each.textContent === 'Rename…')!
     .click()
   await vi.waitFor(() => expect(dialogs.confirm?.field).toBeTruthy())
-  dialogs.confirm!.field!.value = 'uno'
+  dialogs.confirm!.field!.value = name
   dialogs.confirm!.answer(true)
-  await vi.waitFor(() => expect(github.files()).toHaveProperty(['posts/uno.md']))
+  await vi.waitFor(() => expect(github.files()).toHaveProperty([`posts/${name.toLowerCase()}.md`]))
 }
 
 it('typing that goes on while a save jumps to a problem in another language stays in its own', async () => {
@@ -546,6 +551,38 @@ it('a draft goes along when its entry is renamed', async () => {
   expect(document.querySelector('[data-content-conflict]')).toBeNull()
 })
 
+it('a rename in letter case alone takes no number, and the same name again is no rename', async () => {
+  const { go, github } = await open('posts/Uno.md', undefined, {
+    ...POSTS,
+    'posts/Uno.md': POSTS[ONE]!,
+  })
+  type(await input('title'), 'Typed')
+  go(LIST)
+  await renameToUno(github)
+  await vi.waitFor(async () => expect(await drafts()).toEqual(['posts/uno.md']))
+  const names = Object.keys(github.files()).filter((path) => /uno/i.test(path))
+  expect(names).toEqual(['posts/uno.md'])
+  const commits = github.commits.size
+  await renameToUno(github, 'UNO')
+  await settled()
+  expect(github.commits.size).toBe(commits)
+  expect(await drafts()).toEqual(['posts/uno.md'])
+})
+
+it('the drafts are there again after the repository was renamed on GitHub', async () => {
+  const { go, github } = await open(ONE)
+  type(await input('title'), 'Typed')
+  go(LIST)
+  await vi.waitFor(async () => expect(await drafts()).toEqual([ONE]))
+  github.state.full_name = 'ada/bread'
+  go(at(ONE).replace('bakery', 'bread'))
+  await vi.waitFor(async () => expect((await input('title')).value).toBe('Typed'))
+  // another repository that takes the old name has none of them
+  Object.assign(github.state, { full_name: 'ada/bakery', id: 8 })
+  go(at(ONE))
+  await vi.waitFor(async () => expect((await input('title')).value).toBe('One'))
+})
+
 it('an entry whose draft another tab removed opens after it was renamed', async () => {
   const { go, github } = await open(ONE)
   type(await input('title'), 'Typed')
@@ -555,9 +592,7 @@ it('an entry whose draft another tab removed opens after it was renamed', async 
   )
   await vi.waitFor(async () => expect(await drafts()).toEqual([ONE]))
   const memory = storage.value as MemoryStorage
-  await memory.write([
-    { store: 'settings', key: `ada/bakery\nmain\n${ONE}`, delete: true },
-  ] as never)
+  await memory.write([{ store: 'settings', key: PLACE + ONE, delete: true }] as never)
   expect(await drafts()).toEqual([])
   await renameToUno(github)
   go(at('posts/uno.md'))
@@ -597,9 +632,7 @@ it('a new entry in another tab has a draft of its own, and is found again once t
   const memory = storage.value as MemoryStorage
   const OTHER = 'new:posts\n'
   const kept = { entry: OTHER, values: { title: 'Of the other tab' }, files: [], at: 1 }
-  await memory.write([
-    { store: 'settings', key: `ada/bakery\nmain\n${OTHER}`, value: kept },
-  ] as never)
+  await memory.write([{ store: 'settings', key: PLACE + OTHER, value: kept }] as never)
   let taken = true
   const locks = {
     request: async (name: string, _: unknown, run: (lock: object | null) => unknown) =>
@@ -874,7 +907,7 @@ it('a draft another tab wrote meanwhile stays when this tab only looked', async 
   await vi.waitFor(async () => expect(await drafts()).toEqual([ONE]))
   go(at(ONE))
   await vi.waitFor(async () => expect((await input('title')).value).toBe('Mine'))
-  const key = `ada/bakery\nmain\n${ONE}`
+  const key = PLACE + ONE
   const [mine] = await memory.all<{ values: object }>('settings', key)
   const value = { ...mine, values: { ...mine!.values, title: 'Of the other tab' } }
   await memory.write([{ store: 'settings', key, value }] as never)

@@ -67,3 +67,34 @@ it('the website’s name and address come from its project, else from the reposi
   expect(other.addressOf('src/content/posts/a.md', posts)).toBe('https://other.example/home')
   expect(await website({ 'a.md': '' }, 'javascript:alert(1)')).not.toHaveProperty('address')
 })
+
+it('an article of a Hugo project has its own address', async () => {
+  const posts = { ...collection('{ name: title, type: string }'), path: 'web/content/blog' }
+  const { github, fetch } = fakeContent({
+    'web/hugo.toml': 'baseURL = "https://ada.example/shop/"\ntitle = "x"\n',
+    'web/assets/blog.json': '{ "site": "Ada’s Bakery" }',
+    'web/layouts/blog/page.html': '',
+    'web/content/blog/index_.md': '---\ntitle: Index\n---\nurl: /no/\n',
+    'web/content/blog/own.md': '---\nurl: /news/own/\n---\nurl: /no/\n',
+    'web/content/blog/broken.md': '---\ntitle: "\n---\n',
+    // of a theme, for its own example
+    'exampleSite/hugo.toml': 'baseURL = "https://example.com/"\n',
+  })
+  const content = await openContent({ repository: 'ada/bakery', token: GITHUB_TOKEN, fetch })
+  const site = await websiteOf(content)
+  expect(site).toMatchObject({ name: 'Ada’s Bakery', address: 'https://ada.example/shop/' })
+  const at = (name: string) => site.addressOf(`web/content/blog/${name}`, posts)
+  const blog = 'https://ada.example/shop/blog/'
+  expect(at('面包.md')).toBe(`${blog}%E9%9D%A2%E5%8C%85/`)
+  // as Hugo makes an address of a file's name
+  expect(at('2026/Rye Bread.md')).toBe(`${blog}2026/rye-bread/`)
+  await content.load(['index_', 'own', 'broken'].map((name) => `web/content/blog/${name}.md`))
+  expect(at('index_.md')).toBe(`${blog}index/`)
+  expect(at('own.md')).toBe('https://ada.example/shop/news/own/')
+  expect(at('broken.md')).toBe(`${blog}broken/`)
+  // the address stays on the website, whatever the file says
+  github.push({ 'web/content/blog/own.md': '---\nurl: //evil.example/\\evil.example\n---\n' })
+  await content.refresh()
+  await content.load(['web/content/blog/own.md'])
+  expect(new URL(at('own.md')!).host).toBe('ada.example')
+})

@@ -9,7 +9,7 @@ import { dataOf, LEXICON } from '../synth/data'
 import { englishSyllables, type Lexicon } from './english'
 import { hangulPhones, kanaPhones, pinyinPhones } from './letters'
 import { syllableOf, type PhoneName, type Syllable } from './phones'
-import { spelledPhones } from './spelling'
+import { spelledPhones, spellingFile } from './spelling'
 import { hasKana, hasKanji, sungVersion, withReadings, wordsLanguage, type SungDoc } from './verse'
 
 export interface SungText {
@@ -47,7 +47,8 @@ export function singFiles(doc: Pick<MusicDoc, 'tracks'> & SungDoc): string[] {
       for (const id of singers)
         for (const event of bar.notes[id] ?? [])
           for (const { text, version } of event.lyric ?? []) {
-            const file = version === sung && FILES[readerOf(text, lang) ?? 'letters']
+            const reader = version === sung && readerOf(text, lang)
+            const file = reader && (reader === 'letters' ? spellingFile(lang) : FILES[reader])
             if (file) files.add(file)
           }
   return [...files]

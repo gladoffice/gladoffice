@@ -58,6 +58,8 @@ export function buildOf(runs: BuildRun[]): Build {
 export interface ContentStore {
   repository: string
   branch: string
+  /** GitHub's number of the repository, which stays when it is renamed */
+  number?: number | undefined
   /** everybody can read its files, drafts too */
   open: boolean
   /** the address the repository gives for its website */
@@ -98,6 +100,7 @@ export async function githubStore(options: RepositoryOptions): Promise<ContentSt
   return {
     repository: repository.repository,
     branch: repository.branch,
+    number: repository.number,
     open: repository.open,
     homepage: repository.homepage,
     build: async (commit) => buildOf(await repository.builds(commit)),

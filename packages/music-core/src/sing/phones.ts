@@ -21,6 +21,8 @@ export interface Phone {
   stop?: 'voiced' | 'breathed'
   /** a nasal or an l: wider, damped resonances */
   damped?: true
+  /** a vowel sung through the nose too */
+  nasal?: true
 }
 
 const vowel = (f1: number, f2: number, f3: number): Phone => ({ f: [f1, f2, f3], v: 1, d: 0.09 })
@@ -85,12 +87,14 @@ const CONSONANTS = {
   G: { f: [250, 1950, 2350], v: 0.12, d: 0.07, n: [2000, 900, 0.2], stop: 'voiced' },
 } satisfies Record<string, Phone>
 
-export type VowelName = keyof typeof VOWELS
+type PlainVowel = keyof typeof VOWELS
+/** a vowel by name; `*` after it: nasal, as in French "an" */
+export type VowelName = PlainVowel | `${PlainVowel}*`
 /** a sound by name; `~` before a vowel: the end of a diphthong, which the voice slides to */
-export type PhoneName = VowelName | keyof typeof CONSONANTS | `~${VowelName}`
+export type PhoneName = VowelName | keyof typeof CONSONANTS | `~${PlainVowel}`
 
 /** An adult woman's averages (Peterson and Barney 1952, EH as above), Hz. */
-const WOMEN: Partial<Record<VowelName, Phone['f']>> = {
+const WOMEN: Partial<Record<PlainVowel, Phone['f']>> = {
   IY: [310, 2790, 3310],
   IH: [430, 2480, 3070],
   EH: [700, 2100, 2950],
@@ -110,9 +114,13 @@ const PHONES: Record<string, Phone> = { ...VOWELS, ...CONSONANTS }
 /** seconds a diphthong takes to slide to its end */
 const SLIDE = 0.14
 
-export const isVowelPhone = (name: string): name is VowelName => Object.hasOwn(VOWELS, name)
+const plainName = (name: string) => name.replace(/[~*]/g, '')
+export const isVowelPhone = (name: string): name is VowelName =>
+  name[0] !== '~' && Object.hasOwn(VOWELS, plainName(name))
 export function phoneOf(name: PhoneName): Phone {
-  return name[0] === '~' ? { ...PHONES[name.slice(1)]!, d: SLIDE } : PHONES[name]!
+  const phone = PHONES[plainName(name)]!
+  if (name[0] === '~') return { ...phone, d: SLIDE }
+  return name.endsWith('*') ? { ...phone, nasal: true } : phone
 }
 
 /** The same sound from a woman's mouth. */
@@ -120,7 +128,7 @@ export function herPhoneOf(name: PhoneName): Phone {
   const phone = phoneOf(name)
   const [f1, f2, f3] = phone.f
   const [r1, r2, r3] = HER_RATIO
-  const f = WOMEN[name.replace('~', '') as VowelName] ?? [f1 * r1, f2 * r2, f3 * r3]
+  const f = WOMEN[plainName(name) as PlainVowel] ?? [f1 * r1, f2 * r2, f3 * r3]
   if (!phone.n) return { ...phone, f }
   const [centre, width, level] = phone.n
   return { ...phone, f, n: [centre * HER_NOISE, width, level] }

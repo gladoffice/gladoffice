@@ -60,5 +60,11 @@ export default {
   'trace.decimals': 'Số chữ số thập phân',
   'trace.nodeWarning': 'Ngưỡng cảnh báo (số node)',
   'trace.keepOriginal': 'Giữ ảnh gốc hiển thị',
+  'trace.keepText': 'Giữ văn bản ở dạng văn bản',
+  'trace.readingText': 'Đang đọc văn bản… {percent}',
+  'trace.noText':
+    'Không có văn bản nào ở đây khớp đủ sát với một phông chữ của GladOffice. Các chữ cái sẽ trở thành hình.',
+  'trace.textFailed':
+    'Không thể đọc văn bản. Hãy kiểm tra kết nối, rồi chọn lại “Giữ văn bản ở dạng văn bản”.',
   'trace.groupName': 'Ảnh đã đồ lại',
 } satisfies Record<TraceKey, string>

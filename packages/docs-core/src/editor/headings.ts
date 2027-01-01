@@ -29,6 +29,16 @@ export function visibleText(node: PmNode, withDeleted = true): string {
   return text
 }
 
+/** A document's words as an export has them, paragraph by paragraph: what tells its language. */
+export function exportedText(node: PmNode): string {
+  const out: string[] = []
+  node.descendants((child) => {
+    if (child.isTextblock) out.push(visibleText(child, false))
+    return !child.isTextblock
+  })
+  return out.join('\n')
+}
+
 /**
  * The heading level of a top-level block, undefined when it is no heading: the one question for
  * the contents, the navigation pane, the exports, the assistant and the CLI.

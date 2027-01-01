@@ -10,6 +10,7 @@ import {
   newMediaPath,
   pathInLocale,
   slugOf,
+  unhidden,
 } from '../src/files'
 
 const posts = (more = '', i18n = '') =>
@@ -50,13 +51,29 @@ it('a new entry is named by the template, in every script, and never takes a nam
   expect(name('A', "filename: '{primary}.md',", [], 'My Name')).toBe('content/posts/my-name.md')
 })
 
-it('no new entry is called index, which Hugo takes for the whole folder', () => {
-  const name = (title: string, template: string, own?: string) =>
-    newEntryPath(posts(`filename: '${template}',`), { title }, NOW, [], own)
+it('no new article of a Hugo project is called index or a number alone', () => {
+  const name = (title: string, template: string, own?: string, settings = 'hugo.toml') =>
+    newEntryPath(posts(`filename: '${template}',`), { title }, NOW, [settings], own)
   expect(name('Index', '{primary}.md')).toBe('content/posts/index_.md')
   expect(name('A', '{primary}.md', 'Index')).toBe('content/posts/index_.md')
+  expect(name('2', '{primary}.md')).toBe('content/posts/post-2.md')
   expect(name('Index', '{year}-{primary}.md')).toBe('content/posts/2026-index.md')
   expect(name('A', '{primary}/index.md')).toBe('content/posts/a/index.md')
+  // data, and a website of another kind
+  expect(name('Index', '{primary}.json')).toBe('content/posts/index.json')
+  expect(name('Index', '{primary}.md', undefined, 'src/hugo.toml')).toBe('content/posts/index.md')
+})
+
+it('a path that would hide other articles of a Hugo project gets another name', () => {
+  const paths = ['hugo.toml', 'content/posts/a/index.md', 'content/posts/2026/b.md']
+  const free = (path: string) => unhidden(`content/posts/${path}`, posts(), paths)
+  expect(free('index.md')).toBe('content/posts/index_.md')
+  expect(free('index.fr.md')).toBe('content/posts/index_.fr.md')
+  expect(free('2026/index.md')).toBe('content/posts/2026/index_.md')
+  expect(free('2.md')).toBe('content/posts/post-2.md')
+  // an article with a folder of its own
+  for (const own of ['c/index.md', 'a/index.fr.md', 'bread.md'])
+    expect(free(own)).toBe(`content/posts/${own}`)
 })
 
 it('a new entry of the default language has that language’s mark', () => {

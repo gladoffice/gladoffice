@@ -21,7 +21,13 @@ import {
   type DecodedText,
   type TextEncodingName,
 } from '@gladoffice/platform'
-import { buildBlankDocx, parseDocx, saveDocx, type NewImage } from '@gladoffice/docx-engine'
+import {
+  buildBlankDocx,
+  drawingAltOf,
+  parseDocx,
+  saveDocx,
+  type NewImage,
+} from '@gladoffice/docx-engine'
 import { withoutHtmlCode } from '@gladoffice/markdown-docx/html-code'
 import { matchBlockMath, matchInlineMath } from '@gladoffice/markdown-docx/math-syntax'
 import type { SourceBlock } from '@gladoffice/markdown-docx'
@@ -335,6 +341,7 @@ function enrich(node: PmNode, plan: Plan, diagnostics: MarkdownDiagnostic[], pat
         blockType: 'image',
         imageDataUrl: loaded || null,
         brokenImage: !loaded,
+        ...(source.attrs?.alt && { alt: { text: String(source.attrs.alt) } }),
         label: String(source.attrs?.alt || source.attrs?.src || ''),
         imageWidthPx: node.attrs?.imageWidthPx ?? 160,
         imageHeightPx: node.attrs?.imageHeightPx ?? 100,
@@ -527,7 +534,8 @@ function exportInline(
         diagnostics.push(diagnostic('unsupported-image-source', path))
         return []
       }
-      return [{ type: 'image', attrs: { src, alt: '', title: null }, marks: pictureMarks(node) }]
+      const alt = drawingAltOf(String(node.attrs.xml ?? ''))?.text ?? ''
+      return [{ type: 'image', attrs: { src, alt, title: null }, marks: pictureMarks(node) }]
     }
     if (node.type !== 'text') {
       const formula = node.type === 'docInlineMath'
@@ -647,16 +655,19 @@ function exportBlock(
       const src = replacement
         ? `data:${replacement.mime};base64,${replacement.base64}`
         : (original?.src ?? node.attrs.imageDataUrl)
+      // the text given in Docs is newer than the file's
+      const described = node.attrs.alt?.text ?? node.attrs.genImage?.altText
+      const alt = described ?? original?.alt ?? node.attrs.label ?? ''
       if (!src || String(src).startsWith('blob:')) {
         diagnostics.push(diagnostic('unsupported-image-source', path))
-        return textParagraph({ type: 'text', text: original?.alt ?? node.attrs.label ?? '' })
+        return textParagraph({ type: 'text', text: alt })
       }
       return {
         type: 'image',
         attrs: {
           ...original,
           src,
-          alt: original?.alt ?? node.attrs.label ?? '',
+          alt,
           title: original?.title ?? null,
         },
         marks: metadata?.marks ?? pictureMarks(node),

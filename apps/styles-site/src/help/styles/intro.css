@@ -119,6 +119,10 @@ main .glad-toggle:focus-visible {
     order: 1;
     padding: 32px 0;
   }
+  /* it comes first in the HTML: while the page still loads, what goes above it would push it down */
+  body:not(:has(> footer)) .glad {
+    visibility: hidden;
+  }
   .endcta {
     order: 2;
   }

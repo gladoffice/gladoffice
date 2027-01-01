@@ -5,10 +5,12 @@
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { applyImageOps } from '../src/agent'
-import { PictureDoc } from '../src/doc'
+import { makeLayer, PictureDoc } from '../src/doc'
+import { SKY_IDS } from '../src/filters/replace-sky'
 import smoothSkin from '../src/filters/smooth-skin'
+import { install } from '../src/layers/model'
 import { filters } from '../src/packs/filters'
-import { drawSky, SKY_IDS } from '../src/photo/skies'
+import { drawSky } from '../src/photo/skies'
 import { skyMask } from '../src/photo/sky-mask'
 import { smoothedSkin } from '../src/photo/smooth-skin'
 import { blank, type Pixels } from '../src/pixels'
@@ -16,10 +18,18 @@ import { at, boxMask, clickMenu, found, mountEditor, solid, stubBrowser } from '
 
 vi.mock('../src/codec', async (original) => ({
   ...(await original<typeof import('../src/codec')>()),
-  decode: async () => ({ pixels: solid(40, 30, [200, 40, 160, 255]), mime: 'image/png' }),
+  decode: async () => {
+    await reading.until?.()
+    return { pixels: solid(40, 30, [200, 40, 160, 255]), mime: 'image/png' }
+  },
 }))
+/** what reading a picture file waits for */
+const reading: { until?: () => Promise<void> } = {}
 
-beforeEach(stubBrowser)
+beforeEach(() => {
+  stubBrowser()
+  delete reading.until
+})
 afterEach(() => {
   document.body.innerHTML = ''
   vi.restoreAllMocks()
@@ -82,6 +92,8 @@ function smoothed(src: Pixels, amount = 100): Pixels {
   smoothSkin.render({ amount, size: 2 })(src, out)
   return out
 }
+/** a document of a copy of `src`: an edit changes its own pixels */
+const of = (src: Pixels) => new PictureDoc(W, H, { ...src, data: src.data.slice() })
 const labels = (doc: PictureDoc) => doc.history.steps.map((s) => s.label)
 
 async function openRow($: (selector: string) => Element | null, id: string) {
@@ -111,38 +123,18 @@ describe('Smooth Skin', () => {
     expect(Math.max(...smoothedSkin(src, 2).data.filter((_, i) => i % 4 === 3))).toBeLessThan(10)
   })
 
-  it('Smooth Skin adds a layer with the skin as its mask, as the preview shows it, in one step', async () => {
+  it('Smooth Skin changes the layer’s own pixels in one step', async () => {
     const src = face([226, 178, 150])
-    const { $, doc, edit } = mountEditor({ doc: new PictureDoc(W, H, src), packs: [filters] })
+    const { $, doc, edit } = mountEditor({ doc: of(src), packs: [filters] })
     await openRow($, 'smoothSkin')
     await fireEvent.click(await found($, '[data-pe-dialog] [data-pe-adjust-ok]'))
     await waitFor(() => expect(labels(doc)).toEqual(['smoothSkin']))
-    expect(doc.layers).toHaveLength(2)
-    const layer = doc.layers[1]!
-    expect([layer.name, layer.opacity, !!layer.mask]).toEqual(['Smooth Skin', 0.6, true])
-    expect(doc.active).toBe(1)
-    // the picture's own pixels stay, and together they look as the filter's own answer
-    expect(doc.layers[0]!.pixels.data).toEqual(src.data)
+    expect(doc.layers).toHaveLength(1)
     const want = blank(W, H)
     smoothSkin.render(smoothSkin.defaults() as never)(src, want)
-    const shown = doc.flatten()
-    let off = 0
-    for (let i = 0; i < want.data.length; i++)
-      off = Math.max(off, Math.abs(want.data[i]! - shown.data[i]!))
-    expect(off).toBeLessThanOrEqual(2)
+    expect(doc.layer.pixels.data).toEqual(want.data)
     await edit(() => doc.undo())
-    expect(doc.layers).toHaveLength(1)
-  })
-
-  it('on a layer that is not plain Smooth Skin changes the pixels', async () => {
-    const doc = new PictureDoc(W, H, face([226, 178, 150]))
-    doc.layers[0]!.opacity = 0.5
-    const { $ } = mountEditor({ doc, packs: [filters] })
-    await openRow($, 'smoothSkin')
-    await fireEvent.click(await found($, '[data-pe-dialog] [data-pe-adjust-ok]'))
-    await waitFor(() => expect(labels(doc)).toEqual(['smoothSkin']))
-    expect(doc.layers).toHaveLength(1)
-    expect(unevenness(doc.layers[0]!.pixels)).toBeLessThan(unevenness(face([226, 178, 150])))
+    expect(doc.layer.pixels.data).toEqual(src.data)
   })
 })
 
@@ -166,6 +158,13 @@ describe('Replace Sky', () => {
     expect(skyMask(draw((x, y) => [120, 120, 120].map((v) => v + 100 * grain(x, y))))).toBeNull()
   })
 
+  it('transparent space above the picture is no land: the sky under it is found', () => {
+    const src = blank(W, H)
+    src.data.set(landscape().data.subarray(0, (H - 5) * W * 4), 5 * W * 4)
+    const mask = skyMask(src)!
+    expect([2, 7, 60, 110].map((y) => mask[y * W + 20])).toEqual([0, 255, 255, 0])
+  })
+
   it('the drawn skies are the same on every run and lighter at the horizon', () => {
     for (const id of SKY_IDS) {
       const sky = drawSky(id, 90, 60)
@@ -179,33 +178,30 @@ describe('Replace Sky', () => {
     }
   })
 
-  it('Replace Sky adds a group with the land’s tone and the masked sky, in one step', async () => {
+  it('Replace Sky puts the sky in and tones the land in the layer’s own pixels in one step, as the op does', async () => {
     const src = landscape()
-    const { $, doc, edit } = mountEditor({ doc: new PictureDoc(W, H, src), packs: [filters] })
+    // translucent rows across the horizon's sky: they are sky too, and stay as translucent
+    for (let i = 40 * W * 4; i < 80 * W * 4; i += 4) src.data[i + 3] = 127
+    const { $, doc, edit } = mountEditor({ doc: of(src), packs: [filters] })
     await openRow($, 'replaceSky')
     await fireEvent.click(await found($, '[data-pe-dialog] [data-pe-sky="sunset"]'))
     await fireEvent.click($('[data-pe-dialog] [data-pe-adjust-ok]')!)
     await waitFor(() => expect(labels(doc)).toEqual(['replaceSky']))
-    const [picture, tone, sky, group] = doc.layers
-    expect(doc.layers.map((l) => l.kind ?? 'pixels')).toEqual([
-      'pixels',
-      'adjustment',
-      'pixels',
-      'group',
-    ])
-    expect([tone!.parent, sky!.parent]).toEqual([group!.id, group!.id])
-    expect([group!.name, sky!.name]).toEqual(['Replace Sky', 'Sunset'])
-    expect(picture!.pixels.data).toEqual(src.data)
-    expect(at(sky!.mask!.pixels, 20, 10)[0]).toBe(255)
-    expect(at(sky!.mask!.pixels, 20, 110)[0]).toBe(0)
-    // the sky changed, the land only a little
-    const shown = doc.flatten()
-    const change = (x: number, y: number) =>
-      at(shown, x, y).reduce((sum, v, c) => sum + Math.abs(v - at(src, x, y)[c]!), 0)
-    expect(change(20, 10)).toBeGreaterThan(60)
-    expect(change(20, 110)).toBeLessThan(40)
-    await edit(() => doc.undo())
     expect(doc.layers).toHaveLength(1)
+    // the sky changed, the land only a little
+    const made = doc.layer.pixels
+    const change = (x: number, y: number) =>
+      at(made, x, y).reduce((sum, v, c) => sum + Math.abs(v - at(src, x, y)[c]!), 0)
+    expect(change(20, 10)).toBeGreaterThan(60)
+    expect(change(20, 60)).toBeGreaterThan(60)
+    expect(change(20, 110)).toBeGreaterThan(0)
+    expect(change(20, 110)).toBeLessThan(40)
+    expect(at(made, 20, 60)[3]).toBe(127)
+    const other = of(src)
+    await applyImageOps(other, [{ op: 'replaceSky', sky: 'sunset' }])
+    expect(other.layer.pixels.data).toEqual(made.data)
+    await edit(() => doc.undo())
+    expect(doc.layer.pixels.data).toEqual(src.data)
   })
 
   it('Replace Sky without a sky says so, opens nothing and changes nothing', async () => {
@@ -220,7 +216,57 @@ describe('Replace Sky', () => {
     expect(doc.history.steps).toHaveLength(0)
   })
 
-  it('the dialog previews a sky, Cancel leaves the picture, OK adds the layers, and a picture of the user’s own is taken', async () => {
+  /** chooses a picture file in the open dialog */
+  async function choose($: (selector: string) => Element | null, name: string) {
+    const input = await found<HTMLInputElement>($, '[data-pe-dialog] [data-pe-sky-file]')
+    const files = [new File(['x'], name, { type: 'image/png' })]
+    Object.defineProperty(input, 'files', { value: files, configurable: true })
+    await fireEvent.change(input)
+  }
+
+  it('the newest choice wins while a picture is still read, and OK waits for it', async () => {
+    /** holds the next picture file back until the answer is called */
+    const held = () => {
+      let read!: () => void
+      const until = new Promise<void>((done) => (read = done))
+      reading.until = () => until
+      return read
+    }
+    const first = held()
+    const { $, doc, edit } = mountEditor({
+      doc: new PictureDoc(W, H, landscape()),
+      packs: [filters],
+    })
+    await openRow($, 'replaceSky')
+    await choose($, 'Evening.png')
+    await fireEvent.click($('[data-pe-dialog] [data-pe-sky="golden"]')!)
+    first()
+    await new Promise((done) => setTimeout(done, 20))
+    expect($('[data-pe-sky="golden"]')!.getAttribute('aria-pressed')).toBe('true')
+    expect($('.pe-sky-name')).toBeNull()
+
+    const second = held()
+    await choose($, 'Evening.png')
+    await fireEvent.click($('[data-pe-dialog] [data-pe-adjust-ok]')!)
+    await new Promise((done) => setTimeout(done, 20))
+    expect(labels(doc)).toEqual([])
+    second()
+    await waitFor(() => expect(labels(doc)).toEqual(['replaceSky']))
+    expect(at(doc.flatten(), 20, 10)).toEqual([200, 40, 160, 255])
+    expect($('[data-pe-dialog]')).toBeNull()
+
+    // a picture that cannot be read keeps the dialog open
+    await edit(() => doc.undo())
+    await openRow($, 'replaceSky')
+    reading.until = () => Promise.reject(new Error('not a picture'))
+    await choose($, 'Broken.png')
+    await fireEvent.click($('[data-pe-dialog] [data-pe-adjust-ok]')!)
+    await waitFor(() => expect($('[role="alert"]')?.textContent).toBe('not a picture'))
+    expect($('[data-pe-dialog]')).not.toBeNull()
+    expect(at(doc.flatten(), 20, 10)).toEqual([120, 165, 235, 255])
+  })
+
+  it('the dialog previews a sky, Cancel leaves the picture, and a picture of the user’s own is taken', async () => {
     const { $, doc } = mountEditor({ doc: new PictureDoc(W, H, landscape()), packs: [filters] })
     const drawn = vi.spyOn(doc, 'flattenBox')
     const seen = () => drawn.mock.results.at(-1)?.value as Pixels | undefined
@@ -234,30 +280,46 @@ describe('Replace Sky', () => {
     expect([doc.layers.length, doc.history.steps.length]).toEqual([1, 0])
 
     await openRow($, 'replaceSky')
-    const input = await found<HTMLInputElement>($, '[data-pe-dialog] [data-pe-sky-file]')
-    const file = new File(['x'], 'Evening.png', { type: 'image/png' })
-    Object.defineProperty(input, 'files', { value: [file], configurable: true })
-    await fireEvent.change(input)
+    await choose($, 'Evening.png')
     await waitFor(() => expect($('.pe-sky-name')?.textContent).toBe('Evening'))
     await fireEvent.click($('[data-pe-dialog] [data-pe-adjust-ok]')!)
     await waitFor(() => expect(labels(doc)).toEqual(['replaceSky']))
-    expect(doc.layers[2]!.name).toBe('Evening')
     expect(at(doc.flatten(), 20, 10)).toEqual([200, 40, 160, 255])
   })
 })
 
 describe('the ops', () => {
-  it('smoothSkin and replaceSky are ops that add the same layers, and replaceSky is rejected without a sky', async () => {
+  it('on a hidden or masked layer over others neither shows anything new, and no layer is added', async () => {
+    for (const op of ['smoothSkin', 'replaceSky'])
+      for (const how of ['hidden', 'masked']) {
+        const doc = new PictureDoc(W, H, solid(W, H, [128, 128, 128, 255]))
+        install(doc)
+        doc.addLayer(op === 'smoothSkin' ? face([226, 178, 150]) : landscape(), 'Photo')
+        if (how === 'hidden') doc.layer.visible = false
+        else doc.layer.mask = makeLayer(solid(W, H, [0, 0, 0, 255]), '')
+        const was = doc.layer.pixels.data.slice()
+        await applyImageOps(doc, [{ op }])
+        expect(doc.layers, `${op} ${how}`).toHaveLength(2)
+        expect(doc.layer.pixels.data).not.toEqual(was)
+        expect(at(doc.flatten(), 40, 20), `${op} ${how}`).toEqual([128, 128, 128, 255])
+      }
+  })
+
+  it('smoothSkin and replaceSky are ops inside the selection, and replaceSky is rejected without a sky', async () => {
     const env = {
       library: async () => ({ pixels: solid(40, 30, [200, 40, 160, 255]), title: 'Dusk' }),
     }
-    const doc = new PictureDoc(W, H, face([226, 178, 150]))
+    const src = face([226, 178, 150])
+    const doc = of(src)
     doc.selection = boxMask(W, H, [0, 0, 80, H])
-    await applyImageOps(doc, [{ op: 'smoothSkin', amount: 40 }], env)
-    expect(doc.layers.map((l) => l.opacity)).toEqual([1, 0.4])
-    // the selection limits the mask
-    expect(at(doc.layers[1]!.mask!.pixels, 40, 20)[0]).toBeGreaterThan(200)
-    expect(at(doc.layers[1]!.mask!.pixels, 120, 20)[0]).toBe(0)
+    await applyImageOps(doc, [{ op: 'smoothSkin', amount: 40, size: 2 }], env)
+    const want = smoothed(src, 40)
+    for (const [x, from] of [
+      [40, want],
+      [120, src],
+    ] as const)
+      expect(at(doc.layer.pixels, x, 20)).toEqual(at(from, x, 20))
+    expect(at(want, 40, 20)).not.toEqual(at(src, 40, 20))
     expect(doc.history.steps).toHaveLength(1)
     const lawn = new PictureDoc(W, H, solid(W, H, [60, 140, 50, 255]))
     expect(await applyImageOps(lawn, [{ op: 'replaceSky' }], env)).toMatchObject({
@@ -266,9 +328,10 @@ describe('the ops', () => {
     expect(lawn.layers).toHaveLength(1)
 
     const view = new PictureDoc(W, H, landscape())
+    view.selection = boxMask(W, H, [0, 0, 80, H])
     await applyImageOps(view, [{ op: 'replaceSky', picture: 'dusk' }], env)
-    expect(view.layers.map((l) => l.name)).toEqual(['Background', 'Levels', 'Dusk', 'Replace Sky'])
     expect(at(view.flatten(), 20, 10)).toEqual([200, 40, 160, 255])
+    expect(at(view.flatten(), 85, 10)).toEqual([120, 165, 235, 255])
     expect(view.history.steps).toHaveLength(1)
   })
 })

@@ -112,6 +112,8 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/video-categories',
   '@gladoffice/platform/text',
   '@gladoffice/platform/contrast',
+  // what the accessibility checks judge alike: string code, no globals
+  '@gladoffice/platform/accessibility',
   // numbers as a Region writes them: Intl and strings, no globals
   '@gladoffice/platform/region-number',
   // the same by the viewer's Region (the Docs chart's cells): no storage or page reads as unset
@@ -148,6 +150,7 @@ const ALLOWED_SUBPATHS = new Set([
   // where a published website is: a type and its checks
   '@gladoffice/platform/github-place',
   '@gladoffice/platform/site-place',
+  '@gladoffice/platform/site-worker',
   // an exported website file's media type: one table by extension
   '@gladoffice/platform/web-file-type',
   '@gladoffice/platform/zip-head',

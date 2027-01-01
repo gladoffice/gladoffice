@@ -139,7 +139,7 @@ it('the page learns what a token opens and how far a build is', async () => {
   expect(await desktopRepositories(invoke)).toEqual(['ada/bakery'])
   Object.assign(github.state, { private: false, homepage: 'https://bakery.example' })
   const content = await contentOf(await open())
-  expect(content).toMatchObject({ open: true, homepage: 'https://bakery.example' })
+  expect(content).toMatchObject({ number: 7, open: true, homepage: 'https://bakery.example' })
   const commit = (await content.save([{ path: 'posts/c.md', content: 'C' }], 'x'))!
   github.state.builds = [{ status: 'completed', conclusion: 'success', html_url: 'p' }]
   expect(await content.build(commit)).toEqual({ state: 'live' })

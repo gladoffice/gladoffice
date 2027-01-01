@@ -12,6 +12,8 @@ export interface OpenedContent {
   id: number
   repository: string
   branch: string
+  /** `ContentStore.number` */
+  number?: number | undefined
   open: boolean
   homepage?: string | undefined
   files: [path: string, sha: string][]
@@ -51,7 +53,7 @@ export async function desktopStore(
   const ask = <T>(command: string, args: object, body?: Uint8Array) =>
     asked<T>(invoke(command, args, body))
   const opened = await ask<OpenedContent>('content_open', { ...place })
-  const { repository, branch, open, homepage, files } = opened
+  const { repository, branch, number, open, homepage, files } = opened
   let { id } = opened
   let first: typeof files | undefined = files
   /** a call for what is open; Forget token closed it, and another token may be kept since */
@@ -68,6 +70,7 @@ export async function desktopStore(
   return {
     repository,
     branch,
+    number,
     open,
     homepage,
     build: (commit) => call<Build>('content_build', { commit }),

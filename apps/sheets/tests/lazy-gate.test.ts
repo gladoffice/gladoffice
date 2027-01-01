@@ -43,7 +43,9 @@ function lazyState(overrides: Record<string, unknown> = {}): LazyWorkbookState {
       ],
       visuals: [],
     },
-    pivotDefinitions: new Map([['report', { sourceSheet: 'Other', pageFields: [] }]]),
+    pivotDefinitions: new Map([
+      ['report', { sourceSheet: 'Other', sourceRef: 'A1:C5', pageFields: [] }],
+    ]),
     editJournal: {
       ...createEditJournal(),
       cells: new Map(),

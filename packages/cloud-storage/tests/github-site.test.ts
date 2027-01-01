@@ -361,6 +361,31 @@ it('an article named index that was removed in the repository stays away in the 
   expect(github.files()).not.toHaveProperty(['content/blog/index_.md'])
 })
 
+it('two articles never become one file in the other form', async () => {
+  const { github, publish } = setup()
+  await publish({ files: project({ index: 'Index', 'post-2': 'Two' }), site: astro })
+  github.push({
+    [`${POST}/index.md`]: 'My index',
+    [`${POST}/index_.md`]: 'Another',
+    [`${POST}/2.md`]: 'A third',
+  })
+  const made = encode({
+    'hugo.toml': '',
+    'content/blog/index_.md': 'Index',
+    'content/blog/post-2.md': 'Two',
+  })
+  await publish({ files: made, site: { repository, hugo: true } })
+  const files = github.files()
+  const texts = Object.entries(files).filter(([path]) => path.startsWith('content/'))
+  expect(Object.fromEntries(texts)).toEqual({
+    'content/blog/index_.md': 'My index',
+    'content/blog/index_-2.md': 'Another',
+    'content/blog/post-2.md': 'Two',
+    'content/blog/post-2-2.md': 'A third',
+  })
+  expect(files[`${POST}/index_.md`]).toBe('Another')
+})
+
 it('the workflow builds Hugo from its own release, whose checksum it knows', async () => {
   const { github, publish } = setup({ 'README.md': '' })
   await publish({
@@ -496,6 +521,41 @@ it('an empty repository gets its first commit', async () => {
   expect(github.files()['public/index.html']).toBe(PAGES['index.html'])
 })
 
+it('a new branch GitHub does not show at once is asked for again, a few times', async () => {
+  const slow = (times: number) => {
+    const all = setup()
+    const late = (async (input: string, init?: RequestInit) => {
+      const answer = await all.github.fetch(input, init)
+      if (init?.method === 'PUT') all.github.fail(/^GET \/git\/ref\//, { status: 404 }, times)
+      return answer
+    }) as typeof fetch
+    return { ...all, late }
+  }
+  const first = slow(3)
+  await first.publish({ fetch: first.late })
+  expect(first.waited).toEqual([1, 2, 4])
+  expect(first.github.files()['public/index.html']).toBe(PAGES['index.html'])
+  const never = slow(4)
+  expect(await never.failure({ fetch: never.late })).toEqual({ reason: 'busy' })
+  expect(never.waited).toEqual([1, 2, 4])
+})
+
+it('folders whose names differ in a hyphen have workflows and Workers of their own', async () => {
+  const { github, publish } = setup({ 'README.md': '' })
+  const workers: unknown[] = []
+  for (const folder of ['a/b', 'a-b', 'a-/b', 'a--b'])
+    workers.push((await publish({ site: { repository, folder, actions: true } })).worker)
+  expect(workers).toEqual(['bakery-a-b', 'bakery-a--b', 'bakery-a---b', 'bakery-a----b'])
+  expect(github.files()['a-b/wrangler.jsonc']).toContain('"name": "bakery-a--b"')
+  const names = Object.keys(github.files()).filter((path) => path.startsWith('.github/'))
+  expect(names.map((path) => path.slice('.github/workflows/gladoffice-website-'.length))).toEqual([
+    'a-b.yml',
+    'a--b.yml',
+    'a---b.yml',
+    'a----b.yml',
+  ])
+})
+
 it('a branch that moved is read again once, and never forced', async () => {
   const { github, waited, publish, failure, posts } = setup({ 'README.md': '' })
   const real = github.fetch
@@ -539,6 +599,14 @@ it('each refusal has its reason, and nothing is changed', async () => {
   expect(await failure({ site: { repository, branch: 'none' } })).toEqual({ reason: 'branch' })
   const denied = 'Resource not accessible by personal access token'
   expect(await refused(/blobs$/, 403, denied)).toEqual({ reason: 'permission' })
+  // no permission of the token's would help: GitHub's own words say what does
+  for (const detail of [
+    'Repository was archived so is read-only.',
+    "`ada` forbids access via a fine-grained personal access tokens if the token's lifetime is greater than 366 days.",
+    'Resource protected by organization SAML enforcement. You must grant your Personal Access token access to this organization.',
+    'Although you appear to have the correct authorization credentials, the `ada` organization has an IP allow list enabled.',
+  ])
+    expect(await refused(/blobs$/, 403, detail)).toEqual({ reason: 'refused', detail })
   expect(await refused(/^PATCH/, 422, 'Repository rule violations found')).toEqual({
     reason: 'protected',
   })

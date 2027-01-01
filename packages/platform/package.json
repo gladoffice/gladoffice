@@ -53,6 +53,7 @@
     "./content-digest": "./src/content-digest.ts",
     "./same-bytes": "./src/same-bytes.ts",
     "./base64": "./src/base64.ts",
+    "./accessibility": "./src/accessibility.ts",
     "./contrast": "./src/contrast.ts",
     "./catalog-name": "./src/catalog-name.ts",
     "./canonical-json": "./src/canonical-json.ts",
@@ -87,6 +88,7 @@
     "./package-formats": "./src/package-formats.ts",
     "./mobile": "./src/mobile.ts",
     "./microphone": "./src/microphone.ts",
+    "./sound-output": "./src/sound-output.ts",
     "./local-pref": "./src/local-pref.ts",
     "./ai-makes": "./src/ai-makes.ts",
     "./region": "./src/region.ts",
@@ -125,6 +127,7 @@
     "./publish-site": "./src/publish-site.ts",
     "./sign-in": "./src/sign-in.ts",
     "./site-place": "./src/site-place.ts",
+    "./site-worker": "./src/site-worker.ts",
     "./web-file-type": "./src/web-file-type.ts"
   },
   "scripts": {

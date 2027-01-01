@@ -10,19 +10,9 @@ import type { Media } from './config'
 import { isData, type Data } from './data'
 import { BODY } from './entry'
 import { mediaPath } from './files'
+import { projectAt } from './project'
 import type { OpenContent } from './repository'
 
-/** an Astro and a Hugo project of GladOffice: its stylesheets in the order the site loads them, and its texts */
-const PROJECTS = [
-  {
-    styles: ['src/styles/tokens.css', 'src/styles/site.css', 'src/styles/article.css'],
-    texts: 'src/content/blog.json',
-  },
-  {
-    styles: ['static/tokens.css', 'static/css/site.css', 'static/css/article.css'],
-    texts: 'assets/blog.json',
-  },
-]
 const PICTURE = /(<img\b[^>]*?\ssrc=")([^"]*)"/gi
 
 const marked = new Marked()
@@ -56,28 +46,24 @@ export function pictureReader(content: Pick<OpenContent, 'bytes'>, media: Media[
 }
 
 /**
- * The preview of a website's articles, or none where the site has no article design of ours. The page
+ * The preview of the articles at `at`, or none where the site has no article design of ours. The page
  * it makes is for the content origin's `show` frame. `safe` needs a DOM.
  */
 export async function openPreview(
   content: Pick<OpenContent, 'paths' | 'read' | 'bytes'>,
+  at: string,
   media: Media[],
   safe: Pick<typeof Safe, 'sanitizeHtml' | 'localCss' | 'bodyDocument'>,
   read = pictureReader(content, media),
 ) {
-  const [found] = PROJECTS.flatMap(({ styles, texts }) => {
-    const article = styles.at(-1)!
-    const path = content.paths().find((path) => `/${path}`.endsWith(`/${article}`))
-    return path === undefined ? [] : { folder: path.slice(0, -article.length), styles, texts }
-  })
-  if (!found) return undefined
-  const { folder, styles, texts } = found
-  const sheets = await Promise.all(styles.map((name) => content.read(folder + name)))
+  const design = projectAt(content.paths(), at)?.design
+  if (!design) return undefined
+  const sheets = await Promise.all(design.styles.map((path) => content.read(path)))
   // no text of a sheet ends the style element it stands in
   const css = safe
     .localCss(sheets.map((sheet) => sheet?.text ?? '').join('\n'))
     .replace(/<\//g, '<\\/')
-  const site = await content.read(folder + texts).then((file) => {
+  const site = await content.read(design.texts).then((file) => {
     try {
       return JSON.parse(file?.text ?? '') as unknown
     } catch {

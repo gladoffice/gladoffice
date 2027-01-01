@@ -196,7 +196,7 @@ const FEED = `{{- $text := partialCached "text.html" "" -}}
 /** as the designed pages' links: one to another site opens in a new tab */
 const LINK = `{{- $to := partial "address.html" .Destination -}}
 {{- if findRE "(?i)^(tel|sms):" $to -}}{{- $to = safeURL $to -}}{{- end -}}
-<a href="{{ $to }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if findRE "(?i)^https?:" .Destination }} target="_blank" rel="noopener noreferrer"{{ end }}>{{ .Text }}</a>
+<a href="{{ $to }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if findRE "(?i)^(https?:|//)" .Destination }} target="_blank" rel="noopener noreferrer"{{ end }}>{{ .Text }}</a>
 {{- /* no line end */ -}}
 `
 
@@ -239,11 +239,9 @@ export function hugoBlogFiles(blog: SiteBlog): Files {
     }
   })
   for (const [slug, front, markdown] of postFiles({ ...blog, posts })) {
-    // its file has another name (`articlePath`)
-    const more = slug === 'index' ? '\nurl: /blog/index/' : ''
     // the one brace in Markdown that Hugo reads: a shortcode's (`<` is escaped already)
     const body = markdown.replace(/\{\{%/g, '{{\\%')
-    out.set(articlePath('hugo', `${slug}.md`), `---\n${front}${more}\n---\n\n${body}`)
+    out.set(articlePath('hugo', `${slug}.md`), `---\n${front}\n---\n\n${body}`)
   }
   if (blog.lists) {
     out.set('content/_content.gotmpl', CONTENT)

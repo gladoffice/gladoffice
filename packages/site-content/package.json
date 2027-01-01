@@ -16,6 +16,7 @@
     "./list": "./src/list.ts",
     "./places": "./src/places.ts",
     "./preview": "./src/preview.ts",
+    "./project": "./src/project.ts",
     "./repository": "./src/repository.ts",
     "./rich-text": "./src/rich-text.ts",
     "./store": "./src/store.ts",

@@ -8,7 +8,9 @@ import {
   serializeText,
   type MusicDoc,
 } from '@gladoffice/music-core'
+import { SoundOutputError } from '@gladoffice/platform/sound-output'
 import { Player } from '../src/player.svelte'
+import { playFailed } from '../src/strings'
 import type { RenderRequest, WorkerRequest } from '../src/render-worker'
 
 class RenderWorker extends EventTarget {
@@ -283,6 +285,44 @@ describe('music player cancellation', () => {
     subject.stop()
     await playback
     expect(subject.waiting).toBe(false)
+  })
+
+  it('music player says when the browser opens no sound output, and plays once it does', async () => {
+    // Firefox without an output device: resume() neither resolves nor rejects
+    resume = () => new Promise<void>(() => {})
+    const subject = player()
+    subject.render(score(), 0)
+    await vi.runOnlyPendingTimersAsync()
+    RenderWorker.latest.settle()
+    const playback = outcome(subject.play())
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(await playback).toContain('no sound output')
+    expect(subject.playing).toBe(false)
+    expect(subject.waiting).toBe(false)
+    resume = async () => {}
+    await subject.play()
+    expect(starts).toHaveBeenCalled()
+  })
+
+  it("a failed Play's late words are dropped once another Play was pressed", async () => {
+    const subject = player()
+    const say = vi.fn()
+    const failed = playFailed(new SoundOutputError(), 'en', subject, say)
+    void subject.play()
+    await failed
+    expect(say).not.toHaveBeenCalled()
+    await playFailed(new SoundOutputError(), 'en', subject, say)
+    expect(say.mock.lastCall![0].text).toContain('Connect speakers')
+  })
+
+  it('a paused Play says nothing of a sound output that never opened', async () => {
+    resume = () => new Promise<void>(() => {})
+    const subject = player()
+    subject.render(score(), 0)
+    const playback = outcome(subject.play())
+    subject.pause()
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(await playback).toBe('resolved')
   })
 
   it('stop cancels Play waiting for its first render', async () => {

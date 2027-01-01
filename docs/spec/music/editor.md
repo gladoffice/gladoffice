@@ -227,6 +227,20 @@ composer field edits the composer authors and keeps the others`; key, time signa
   draggable; Play resumes from that cursor. Stop returns to the song's start, or the
   active loop's start, and leaves the cursor visible and draggable there too.
   Pause, Stop and disposal cancel Play even while it awaits audio activation or the first render.
+  Audio activation may take 5 s (a Bluetooth speaker wakes); after that Play stops and the
+  status line says "The browser could not open a sound output. Connect speakers or headphones
+  and try again." until the next Play. The wait (`openSound`, `@gladoffice/platform/sound-output`)
+  and the words (`@gladoffice/ui/sound-output`, a lazy dictionary loaded on the failure) are
+  shared with the Music library's preview and the Audio editor. Firefox without an output device never ends that wait by itself
+  (measured 2027-01-01: `resume()` stays pending). Record of the MIDI keyboard ends its take with
+  the same words, and Record melody says them in its dialog and releases the
+  microphone. Tests: `music player says when the browser opens no sound output, and plays once
+it does`, `a paused Play says nothing of a sound output that never opened`, `a failed Play's late
+words are dropped once another Play was pressed`
+  (`apps/music/tests/player.test.ts`), `a Play that fails says why, until the next Play`
+  (`editor.test.ts`), `ends and says so when the browser opens no sound output`
+  (`midi-in.test.ts`), `Record melody says when the browser opens no sound output, and releases
+the microphone` (`hum-take.test.ts`).
   Tests (`apps/music/tests/editor.test.ts`): `Play/Pause, Stop and Loop are icon-only
 square buttons named by their state`, `the Play button shows a spinner while sound is
 preparing`; (`apps/music/tests/player-progressive.test.ts`): `music player pauses at its

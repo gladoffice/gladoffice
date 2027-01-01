@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // What the fields of a collection are for a person who writes, and where the website shows them
 // (docs/spec/site-content.md, 1, C and The address of the website).
+import { articleName } from '@gladoffice/platform/github-place'
 import type { Collection, Field, SingleFile } from './config'
 import { isData } from './data'
-import { BODY } from './entry'
+import { BODY, readEntry } from './entry'
 import { localeOf, primaryField } from './files'
 import type { OpenContent } from './repository'
 
@@ -59,20 +60,44 @@ export const isArticles = ({ name }: Pick<Collection, 'name'>): boolean =>
 const CONFIGURATION = /(?:^|\/)astro\.config\.(?:mjs|js|ts)$/
 const TEXTS = /(?:^|\/)src\/content\/blog\.json$/
 const ARTICLE = /(?:^|\/)src\/pages\/blog\/\[\.\.\.slug\]\/index\.astro$/
+/** the same page of the Hugo project, behind the project's folder */
+const HUGO_ARTICLE = /^(.*\/)?layouts\/blog\/page\.html$/
+
+/** where Hugo puts the page of a content file: at its `url`, else at its path below `content/` */
+function hugoPlace(below: string, text: string | undefined, collection: Collection): string {
+  try {
+    const values = text && readEntry(text, collection)
+    if (isData(values) && typeof values.url === 'string' && values.url.startsWith('/'))
+      return values.url.replace(/^\/+/, '')
+  } catch {
+    // front matter with a mistake
+  }
+  // the project's settings give `index_.md` the address `index`
+  const name = articleName('hugo', `content/${below}`)
+  return `${(name === undefined ? below : `blog/${name}`)
+    .replace(/\.[^./]+$/, '')
+    .toLowerCase()
+    .replace(/\s+/g, '-')}/`
+}
 
 /** what the website is called and where it is; what is not known is left out */
 export async function websiteOf(
   content: Pick<OpenContent, 'paths' | 'load' | 'textAt' | 'homepage' | 'repository'>,
 ) {
   const paths = content.paths()
-  const [configuration, texts] = [CONFIGURATION, TEXTS].map((name) =>
-    paths.find((path) => name.test(path)),
-  )
+  const ours = paths.some((path) => ARTICLE.test(path))
+  const page = ours ? undefined : paths.find((path) => HUGO_ARTICLE.test(path))
+  /** the folder of the Hugo project, '' at the root */
+  const hugo = page?.replace(HUGO_ARTICLE, '$1')
+  const [configuration, texts] =
+    hugo === undefined
+      ? [CONFIGURATION, TEXTS].map((name) => paths.find((path) => name.test(path)))
+      : [`${hugo}hugo.toml`, `${hugo}assets/blog.json`]
   // without them the website still opens, by the repository's name
   await content
     .load([configuration, texts].filter((path) => path !== undefined))
     .catch(() => undefined)
-  const site = /^\s*site:\s*(["'])(https?:\/\/[^"'\s]+)\1/m.exec(
+  const site = /^\s*(?:site:|baseURL\s*=)\s*(["'])(https?:\/\/[^"'\s]+)\1/m.exec(
     (configuration && content.textAt(configuration)) || '',
   )?.[2]
   let name: unknown
@@ -84,19 +109,21 @@ export async function websiteOf(
   }
   const found = site ?? content.homepage
   const address = found && /^https?:\/\//.test(found) ? URL.parse(found)?.href : undefined
-  const ours = paths.some((path) => ARTICLE.test(path))
   return {
     name: typeof name === 'string' && name.trim() ? name.trim() : content.repository.split('/')[1]!,
     ...(address ? { address } : {}),
     /** where an entry is on the website: known for the projects GladOffice makes */
     addressOf(path: string, collection: Collection): string | undefined {
-      if (!address || !ours || !isArticles(collection)) return address
-      const own = localeOf(path, collection).path.slice(collection.path.length + 1)
-      const slug = own
-        .replace(/\.[^./]+$/, '')
-        .split('/')
-        .map(encodeURIComponent)
-      return new URL(`blog/${slug.join('/')}/`, address.replace(/\/?$/, '/')).href
+      if (!address || !isArticles(collection)) return address
+      const own = localeOf(path, collection).path
+      const root = `${hugo}content/`
+      let place: string
+      if (ours) place = `blog/${own.slice(collection.path.length + 1).replace(/\.[^./]+$/, '')}/`
+      else if (hugo !== undefined && own.startsWith(root))
+        place = hugoPlace(own.slice(root.length), content.textAt(path), collection)
+      else return address
+      const parts = place.split('/').map(encodeURIComponent)
+      return new URL(parts.join('/'), address.replace(/\/?$/, '/')).href
     },
   }
 }

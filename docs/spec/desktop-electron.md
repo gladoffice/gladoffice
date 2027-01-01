@@ -58,7 +58,10 @@ keeps its behaviour and its spec.
   Enter or Space within a second of it (no other key: typing in a document opens nothing):
   Electron has no popup blocker, and a script in a previewed embed could otherwise open tabs
   without end. Electron does not say which frame asks, so an embed can still use a click made
-  elsewhere in the app.
+  elsewhere in the app. Accepted (2027-01-01): an embed runs only after the user presses
+  Preview and ends when another element is selected, and what it can gain is one http(s) tab
+  in the system's browser per click. Taking popups from its frame would stop that, and its
+  own links ("Watch on YouTube") too.
 
 ## Rust layout
 

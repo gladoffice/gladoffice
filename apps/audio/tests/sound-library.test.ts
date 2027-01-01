@@ -213,6 +213,43 @@ describe('the sound effects library', () => {
     expect(sources[2]!.stopped).toBe(true)
   })
 
+  it('a sound preview without a sound output stops after 5 s and says so, until the next one', async () => {
+    const Base = globalThis.AudioContext
+    vi.stubGlobal(
+      'AudioContext',
+      class extends Base {
+        // Firefox without an output device
+        override resume = () => new Promise<void>(() => {})
+      },
+    )
+    await browser({ query: 'coin' })
+    const play = () => $('[data-sound="coin"] [data-sound-play]')!
+    const alert = () => $('[role="alert"]')
+    vi.useFakeTimers()
+    try {
+      play().click()
+      await vi.waitFor(() => expect(sources.filter((s) => s.started)).toHaveLength(1))
+      await vi.advanceTimersByTimeAsync(5000)
+      await vi.waitFor(() => {
+        flushSync()
+        expect(alert()?.textContent).toContain('The browser could not open a sound output.')
+      })
+      expect(sources[0]!.stopped).toBe(true)
+      expect(play().getAttribute('aria-pressed')).toBe('false')
+      play().click()
+      flushSync()
+      expect(alert()).toBeNull()
+      // stopped by the user meanwhile, it says nothing
+      await vi.waitFor(() => expect(sources.filter((s) => s.started)).toHaveLength(2))
+      play().click()
+      await vi.advanceTimersByTimeAsync(5000)
+      flushSync()
+      expect(alert()).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('a sound becomes a WAV file at 48 kHz named after it', async () => {
     const file = await soundFile('coin', 'Coin')
     expect(file).toMatchObject({ name: 'Coin.wav', mimeType: 'audio/wav' })

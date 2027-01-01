@@ -83,7 +83,12 @@ export type TraceRequest = { preset: TracePreset } & Partial<
     | 'palette'
     | 'decimals'
   > & { ignoreBackground: 'off' | 'color' }
->
+> & {
+    /** lines in a font close to one of ours stay text: the caller's part (`withTexts`) */
+    keepText?: boolean
+    /** that text's main language, a Tesseract code */
+    language?: string
+  }
 export const TRACE_PRESETS: readonly TracePreset[] = [
   'auto',
   'flat',
@@ -94,7 +99,7 @@ export const TRACE_PRESETS: readonly TracePreset[] = [
 
 /** an agent's request as settings; `auto` gives Automatic's settings for the picture */
 export function requestSettings(request: TraceRequest, auto: () => TraceSettings): TraceSettings {
-  const { preset, ...given } = request
+  const { preset, keepText: _keepText, language: _language, ...given } = request
   return { ...(preset === 'auto' ? auto() : presetSettings(preset)), ...given }
 }
 

@@ -151,8 +151,10 @@ a word's "Remove" move it. A word that still stands in the field when the entry 
 A picture that is dropped or pasted into the text goes into the library with the next save, as "Upload" does.
 
 There a new entry has "File name", when the configuration lets the person choose it. A single file
-opens in C at once. One that would be `index.md`, by its title or typed, is `index_.md` (`besideIndex`): Hugo takes the
-first for the whole folder. A file of text alone is one text box. A file that cannot be read shows its text and
+opens in C at once. In a Hugo project (`projectAt`, by the settings file whose
+folder holds the collection) a Markdown article that would be `index.md`, by its title or typed, is `index_.md`, and
+`2.md` is `post-2.md` (`articleFile`, editors/website-app.md, Hugo project); `content write` refuses such a path and
+names the free one. Data and other websites keep the name. A file of text alone is one text box. A file that cannot be read shows its text and
 "This file has a mistake: {reason}", and can be mended there.
 
 **The visual editor** is the one `packages/markdown-docx` has already: Tiptap with that package's own
@@ -213,9 +215,11 @@ seconds after its last word, unless the pointer or the focus is in it; a failed 
 Back then keeps "View on the website". No build within a minute counts as not known. An entry that was left
 while it was saved is said in a notice, with the commit.
 
-**The address of the website** is `site` in `astro.config.mjs`, else the repository's `homepage`. That of an
-article is known for GladOffice's own projects alone (`/blog/<slug>/`, where the repository has
-`src/pages/blog/[...slug]/index.astro`); elsewhere the link goes to the website's first page.
+**The address of the website** is `site` in `astro.config.mjs` or `baseURL` in the Hugo project's `hugo.toml`, else
+the repository's `homepage`. That of an article is known for GladOffice's own projects alone: the Astro project
+(`/blog/<slug>/`, where the repository has `src/pages/blog/[...slug]/index.astro`) and the Hugo project (where it has
+`layouts/blog/page.html`: the `url` of the article's front matter, else its path below `content/` in small letters with
+hyphens for spaces). Elsewhere the link goes to the website's first page.
 
 **Failures** use Publish's reasons and texts, and add:
 
@@ -333,7 +337,7 @@ columns of a left-to-right text are at its left in a right-to-left app, and the 
 `files.ts`. A collection's entries are the files below its path with the extension of its `filename`,
 without hidden and excluded ones. A new entry is named by the template (default
 `{year}-{month}-{day}-{primary}.md`); letters of every script stay, and a name that is taken, in either
-case, gets `-2`. A picture goes into the library's `input` and is written with its `output`.
+case, gets `-2`. An entry that is renamed may take its own name in another letter case. A picture goes into the library's `input` and is written with its `output`.
 
 ## 6. The list
 
@@ -407,8 +411,8 @@ Email viewer (`@gladoffice/viewer-email/sanitize`), and the repository's `tokens
 `data:` addresses, once each; one that was just added comes from the draft, and one of another site is left
 out. The site's fonts are not loaded: a font this device does not have is replaced.
 
-It is offered where `src/styles/article.css` (Astro) or `static/css/article.css` (Hugo) is there, also below a folder, and follows typing after a short
-pause.
+It is offered where the project of the collection (`projectAt`) has `src/styles/article.css` (Astro) or
+`static/css/article.css` (Hugo), also below a folder and beside other projects, and follows typing after a short pause.
 
 ## 9. Drafts
 
@@ -419,6 +423,9 @@ and a save removes it. It is written only when one of these differs from what th
 looked at a draft leaves what another one wrote. Export settings leaves drafts out. A draft opens again as it was left, with the state
 "Changes not published" and "Discard changes" in the menu. One whose file changed since opens as a conflict. Discard shows the file as it is on GitHub
 now, not the one the draft began from.
+
+The repository goes by GitHub's number of it (`id`), which stays when it is renamed or moves to another account; by
+its name only where GitHub gives none.
 
 A rename takes along the drafts of the entry, those of a language that has no file yet, and those of new entries that
 are a copy of it. The list marks the first two, and has every other draft of the collection as a row of its own: those of new entries,
@@ -593,7 +600,8 @@ they brought. Each article was read and written back the same, and with one fiel
 
 - `the entries of a collection are its files, without others`
 - `a new entry is named by the template, in every script, and never takes a name that is there`
-- `no new entry is called index, which Hugo takes for the whole folder`
+- `no new article of a Hugo project is called index or a number alone`
+- `a path that would hide other articles of a Hugo project gets another name`
 - `a translation lies where the configuration says, and is read back`
 - `a picture’s address and its file are found from each other`
 - `a new picture gets a free name, and one the library does not take is refused`
@@ -626,6 +634,12 @@ they brought. Each article was read and written back the same, and with one fiel
 - `each branch and repository has its own drafts`
 - `a draft that cannot be kept is said`
 
+`places.test.ts`:
+
+- `the title, the text, the cover, its description, the date and the draft mark are found`
+- `the website’s name and address come from its project, else from the repository`
+- `an article of a Hugo project has its own address`
+
 `preview.test.ts`:
 
 - `the preview shows an entry in the article design of the site`
@@ -651,6 +665,7 @@ served`.
 
 - `gladoffice content lists, reads and writes entries`
 - `a new entry gets its name from the collection, or the path it is given`
+- `a path that Hugo takes for the whole folder is refused, with the one to use`
 - `--dry-run shows the file and commits nothing`
 - `what cannot be written is refused, and nothing is committed`
 - `a repository without .pages.yml, and no token, are named`
@@ -709,6 +724,8 @@ served`.
 - `a block kept as source is not wrapped into a quote or a list`
 - `text typed right before a language is chosen stays in its own`
 - `a draft goes along when its entry is renamed`
+- `a rename in letter case alone takes no number, and the same name again is no rename`
+- `the drafts are there again after the repository was renamed on GitHub`
 - `a duplicate and a new entry have drafts of their own`
 - `a new entry takes the next name when another person has its own`
 - `a text file keeps its Windows line ends`

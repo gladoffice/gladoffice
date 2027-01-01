@@ -48,6 +48,10 @@ it('pictures and charts need alternative text unless they are decorative, a grou
   expect(found(sheet('Costs', { visuals }))).toEqual(
     ['photo', 'sales', 'group'].map((id) => ['missing_alt_text', 'Costs', id]),
   )
+  const named = visual('camera', 'image', 'A1:B2', { altText: 'IMG_2041.jpg' })
+  expect(found(sheet('Costs', { visuals: [named] }))).toEqual([
+    ['missing_alt_text', 'Costs', 'camera'],
+  ])
   // a larger group from the same corner
   const around = visual('around', 'group', 'D1:Z99')
   expect(found(sheet('Costs', { visuals: [around, ...visuals.slice(5)] }))).toEqual([

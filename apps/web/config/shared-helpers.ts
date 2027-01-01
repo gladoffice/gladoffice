@@ -83,9 +83,12 @@ export const editorHelpers =
  * their opening at the same level: a request more, no round trip more. The Subtitle editor opens
  * with it too, and the keep-alive of a long save (`with-beat`, about 0.1 KB), which Audio opens
  * with and the Subtitle editor's question before a save shares, joins it: on its own it was a
- * request more in Audio's first open.
+ * request more in Audio's first open. The opening of the sound output with the loader of its
+ * failure's words (`sound-output` of the platform and of `@gladoffice/ui`, about 0.3 KB), which
+ * Music and Audio open with and the music library's preview loads, joins it too.
  */
-export const playbackReport = /\/packages\/platform\/src\/(?:playback|with-beat)\.ts$/
+export const playbackReport =
+  /\/packages\/(?:platform\/src\/(?:playback|with-beat|sound-output)|ui\/src\/sound-output)\.ts$/
 
 /**
  * The `render` tool's catalog entry (`@gladoffice/platform/agent-render-tool`, under 0.5 KB)
@@ -680,7 +683,7 @@ export const imageSize =
  * `blur.ts` and `def.ts`, which layer styles and the filter dialog import without a filter.
  */
 export const imageFilters =
-  /\/packages\/image-editor\/src\/filters\/(?:add-noise|auto-enhance|comic|emboss|film-grain|find-edges|flare|gaussian-blur|glitch|halation|halftone|high-pass|light|light-leak|median|motion-blur|pencil-sketch|pixelate|rainbow|reduce-noise|remove-scratches|unsharp-mask|vignette)\.ts$/
+  /\/packages\/image-editor\/src\/filters\/(?:add-noise|auto-enhance|comic|emboss|film-grain|find-edges|flare|gaussian-blur|glitch|halation|halftone|high-pass|light|light-leak|median|motion-blur|pencil-sketch|pixelate|rainbow|reduce-noise|remove-scratches|replace-sky|smooth-skin|unsharp-mask|vignette)\.ts$/
 
 /**
  * The dialogs of the image editor's adjustments as ONE chunk, `image-adjust`, loaded with the first
@@ -729,7 +732,7 @@ export const imageUseChunks: [name: string, modules: RegExp][] = [
   ],
   [
     'image-looks',
-    /\/packages\/image-editor\/src\/(?:(?:filters\/(?:FilterDialog|PlaceHandles)|looks\/LooksDialog|photo\/ReplaceSky)\.svelte(?:\?|$)|(?:filters\/(?:filter|run)|looks\/open|photo\/blur-background-command)\.ts$|photo\/replace-sky-command\.svelte\.ts$)/,
+    /\/packages\/image-editor\/src\/(?:(?:filters\/(?:FilterDialog|PlaceHandles)|looks\/LooksDialog|photo\/ReplaceSky)\.svelte(?:\?|$)|(?:filters\/(?:filter|run)|looks\/open|photo\/(?:blur-background|replace-sky)-command)\.ts$)/,
   ],
 ]
 

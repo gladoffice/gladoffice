@@ -5,6 +5,7 @@ import { anchorId } from '../../utils/links'
 import { isGradient } from '../../utils/fills'
 import type { CanvasElement, GroupElement, Page, TextElement } from '../../types'
 import { elementsIn, headingLevels, pageBands } from './semantic-headings'
+import { chartLabel } from './described'
 import { retag } from './semantic'
 import { semanticDate } from './semantic-date'
 import { figureParts, type FigureParts } from './figure-parts'
@@ -212,6 +213,8 @@ export function semanticTags(page: Page, markup: string, options: Options): stri
     const target = link && 'page' in link ? link.page : undefined
     return (
       (target && options.pageName?.(target)) ||
+      // what the user wrote says more than a web address
+      (element.type === 'image' && element.alt?.trim()) ||
       node.getAttribute('href') ||
       node.getAttribute('data-href') ||
       ''
@@ -369,13 +372,11 @@ export function semanticTags(page: Page, markup: string, options: Options): stri
         const chart = (node.matches(INTERACTIVE) ? ownBox(node) : node) ?? node
         const figure = retag(chart, 'figure')
         figure.classList.add('chart')
-        figure.setAttribute('role', 'img')
-        figure.setAttribute(
-          'aria-label',
-          [element.chart.title, ...element.chart.series.map((s) => s.name)]
-            .filter(Boolean)
-            .join(', '),
-        )
+        const label = chartLabel(element)
+        if (label) {
+          figure.setAttribute('role', 'img')
+          figure.setAttribute('aria-label', label)
+        } else figure.setAttribute('aria-hidden', 'true')
       }
 
       if (element.type !== 'group') continue

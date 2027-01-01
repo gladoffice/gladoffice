@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: Apache-2.0
+# Polish (docs/spec/music/singer.md, Spelling rules).
+# nasal vowels: none in a last ę and before l and ł, and a plain one with m, n or ng before a stop
+ę(?=$|_[lł]) = EH
+ą(?=_[lł]) = AO
+ę(?=_[pb]) = EH M
+ą(?=_[pb]) = AO M
+ę(?=_[tdcć]) = EH N
+ą(?=_[tdcć]) = AO N
+ę(?=_[kg]) = EH NG
+ą(?=_[kg]) = AO NG
+ę = EH*
+ą = AO*
+# rz has no voice beside a voiceless sound or at the end
+rz(?=_[ptkcfsśćh]|$)|(?<=(?:[ptk]|c?h)_?)rz = SH
+rz = ZH
+# the i of a soft consonant is heard only when no vowel follows
+dź(?=_[ptkcfsśćh]|$) = T X
+dż(?=_[ptkcfsśćh]|$) = T SH
+dzi(?=[V])|dz(?=i)|dź|dż = D ZH
+dz(?=_[ptkcfsśćh]|$) = T S
+dz = D Z
+c_h|h = KH
+cz(?=_[bdg]) = D ZH
+cz = T SH
+ci(?=[V])|c(?=i)|ć = T X
+c = T S
+sz = SH
+ś(?=_[bdg]) = ZH
+si(?=[V])|s(?=i)|ś = X
+ź(?=_[ptkcfsśćh]|$) = X
+zi(?=[V])|z(?=i)|ź = ZH
+ż(?=_[ptkcfsśćh]|$) = SH
+ż = ZH
+ni(?=[V])|n(?=i)|ń = N Y
+# voice: lost at the end and beside a voiceless sound, given by the sound after
+b(?=_[ptkcfsśćh]|$) = P
+d(?=_[ptkcfsśćh]|$) = T
+g(?=_[ptkcfsśćh]|$) = K
+w(?=_[ptkcfsśćh]|$)|(?<=(?:[ptkcfsść]|[csr]z|ch)_?)w = F
+z(?=_[ptkcfsśćh]|$) = S
+k(?=_[bdgzżź]) = G
+s(?=_[bdg]) = Z
+t(?=_[bdgżź]) = D
+w = V
+ł = W
+j = Y
+y = IH
+e|é = EH
+o = AO
+ó = UW
+n(?=_[kg]) = NG

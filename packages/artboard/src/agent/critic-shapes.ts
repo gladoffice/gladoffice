@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { shapeGeometry } from '../data/shapes'
 import type { LineElement, ShapeElement } from '../types'
 import { absoluteCommands } from '../utils/pathCommands'
 import { clipPoly, corners, polyArea, polyHolds, turned, type Pt } from '../utils/polygon'
@@ -136,12 +137,15 @@ export function turnedPoly(it: Item, deg: number, core: boolean): Pt[] {
   return turned(corners(core ? paintedCore(it) : it.box), deg, cx, cy)
 }
 
-/** a shape's own outline (`path`, a 0-100 viewBox stretched over its box) as closed polygons on the page */
+/** the outline a shape draws (a 0-100 viewBox stretched over its box) as closed polygons on the page */
 export function pathPolys(el: ShapeElement, b: Box): Pt[][] {
   const polys: Pt[][] = []
   let cur: Pt[] = []
-  const at = (x: number, y: number): Pt => [b[0] + (x / 100) * b[2], b[1] + (y / 100) * b[3]]
-  for (const c of absoluteCommands(el.path ?? '')) {
+  const at = (x: number, y: number): Pt => [
+    b[0] + ((el.flipH ? 100 - x : x) / 100) * b[2],
+    b[1] + ((el.flipV ? 100 - y : y) / 100) * b[3],
+  ]
+  for (const c of absoluteCommands(shapeGeometry(el).d)) {
     const last = cur.at(-1)
     if (c.op === 'M') {
       if (cur.length > 2) polys.push(cur)

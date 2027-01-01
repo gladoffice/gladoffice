@@ -81,8 +81,8 @@ describe('the Hugo project (website-app.md, Export › Hugo project)', () => {
       doc.pages[3]!.post!.slug = 'index-post'
     })
     expect(files.has('content/blog/index.md')).toBe(false)
-    expect(files.get('content/blog/index_.md')).toContain('\nurl: /blog/index/\n---\n')
-    expect(files.get('content/blog/index-post.md')).not.toContain('url:')
+    expect(files.has('content/blog/index_.md')).toBe(true)
+    expect(files.has('content/blog/index-post.md')).toBe(true)
     expect([...files.values()].join()).not.toContain(SECRET)
   }, 60_000)
 

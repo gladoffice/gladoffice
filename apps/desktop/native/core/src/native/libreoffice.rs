@@ -93,9 +93,15 @@ fn probe(path: &Path) -> Option<Installed> {
 
 /// Whether the app uses an installed LibreOffice on this system: only where a conversion is
 /// proven to work and to reach no other machine (docs/spec/native-compute.md, LibreOffice).
-/// On Windows LibreOffice converts nothing with our profile; on macOS nothing was run.
+/// On macOS nothing was run.
 fn used_on(system: &str) -> bool {
-    system == "linux"
+    ["linux", "windows"].contains(&system)
+}
+
+/// Whether this version may be used there: on Windows none older than the oldest one tried.
+fn proven(system: &str, version: &str) -> bool {
+    let parts: Option<Vec<u32>> = version.split('.').map(|part| part.parse().ok()).collect();
+    system != "windows" || parts.is_some_and(|parts| parts >= vec![26, 2, 5, 2])
 }
 
 /// The installed LibreOffice, looked for once per run of the app; none on a system where it is
@@ -108,6 +114,7 @@ pub fn installed() -> Option<&'static Installed> {
                 .then(find)
                 .flatten()
                 .and_then(|path| probe(&path))
+                .filter(|found| proven(std::env::consts::OS, &found.version))
         })
         .as_ref()
 }
