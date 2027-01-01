@@ -3224,7 +3224,7 @@ transition nothing draws cuts in over none() and is listed`, `click builds play 
 steps on the slide's frame`, `speaker notes become comments that no line of them can end`,
 `slides start on their own time's frame, as the sounds do`, `a deck's sounds play on the
 deck's clock`, `the deck's TSX type-checks and its tree matches the
-snapshot`; `one-side.test.ts`: `a width or a height that changes alone is written along the
+snapshot`; `letters.test.ts`: `by %s (inline: %s), %s is cut once`; `one-side.test.ts`: `a width or a height that changes alone is written along the
 sides of the shape, turned or not`; fly-through: `a fly-through's move becomes the slides' interpolated planes on the
 shared canvas`, `a stop without a board fills the frame at rest`, `a flat world is one layer
 under the slides, moved by the camera's inverse`, `zoom reveal fades the stop’s elements in
