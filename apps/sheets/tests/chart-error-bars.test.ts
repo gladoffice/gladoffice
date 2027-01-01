@@ -9,7 +9,7 @@ import { mapSeriesRefs } from '../src/renderer/edit-journal-structure'
 import { cacheLessRefs } from '../src/renderer/chart-sync-pending'
 import { BarChart } from '../src/renderer/workbook-visuals/bar-chart'
 import { errorEnds } from '../src/renderer/workbook-visuals/error-bars'
-import { LineChart } from '../src/renderer/workbook-visuals/line-charts'
+import { AreaChart, LineChart, RadarChart } from '../src/renderer/workbook-visuals/line-charts'
 import { ScatterChart } from '../src/renderer/workbook-visuals/scatter-pie'
 
 type Series = ComponentProps<typeof LineChart>['seriesList'][number]
@@ -79,6 +79,32 @@ it('scatter and bar charts draw error bars along their value axis', () => {
     )
   expect(scatter('x')[0]).toEqual([60, 164, 256, 256])
   expect(scatter('y')[0]).toEqual([112, 112, 268, 244])
+})
+
+it('a long series is drawn with its error bars, trendline and bubbles', () => {
+  const values = Array.from({ length: 70_000 }, (_, index) => index % 7)
+  const long: Series = {
+    ...series({ value: 1 }),
+    values,
+    categories: [],
+    trendlines: [{ kind: 'linear', equation: false, rSquared: false }],
+  }
+  const sizes = { ...long, bubbles: { sizes: values, scale: 100, byWidth: false } }
+  const shown = { seriesList: [long], isHorizontal: false }
+  const secondaryAxis = { min: 0, max: 20 }
+  for (const [chart, props] of [
+    [BarChart, shown],
+    [BarChart, { ...shown, lineSeriesList: [long] }],
+    [BarChart, { ...shown, lineSeriesList: [long], secondaryAxis }],
+    [ScatterChart, { seriesList: [sizes] }],
+    [RadarChart, { seriesList: [long, long] }],
+  ] as [Parameters<typeof createElement>[0], object][])
+    expect(renderToStaticMarkup(createElement(chart, props)).length).toBeGreaterThan(100)
+  for (const grouping of ['standard', 'stacked'] as const)
+    for (const chart of [LineChart, AreaChart])
+      expect(
+        renderToStaticMarkup(createElement(chart, { seriesList: [long, long], grouping })).length,
+      ).toBeGreaterThan(100)
 })
 
 it('the axis reaches over the error bars', () => {

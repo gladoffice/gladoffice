@@ -50,7 +50,14 @@ import {
   CategoryGroupBand,
   DataTable,
 } from './chart-parts'
-import { ChartDates1904, formatAxisValue, formatCategory, formatLabelValue } from './chart-numbers'
+import {
+  ChartDates1904,
+  formatAxisValue,
+  formatCategory,
+  formatLabelValue,
+  largest,
+  smallest,
+} from './chart-numbers'
 import { truncateLabel } from './scatter-pie'
 import { along, Trendlines } from './trendlines'
 
@@ -147,10 +154,10 @@ export function BarChart({
   const barValues = [...seriesList.flatMap((series) => series.values), ...errorValues(seriesList)]
   const barMax = isStacked
     ? Math.max(...Array.from({ length: visibleCount }, (_, index) => categoryTotal(index)), 0)
-    : Math.max(...barValues, 0)
+    : largest(barValues, 0)
   // Stacked segments clamp negatives to 0 (categoryTotal), so only the plain
   // branch can plot below the baseline.
-  const barMin = isStacked ? 0 : Math.min(...barValues)
+  const barMin = isStacked ? 0 : smallest(barValues)
   // Combo lines without their own value axis share the primary scale.
   const lineValues = [
     ...lineSeriesList.flatMap((series) => series.values),
@@ -160,9 +167,9 @@ export function BarChart({
   const bounds = isPercent
     ? { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1] }
     : axisBounds(
-        lineOnPrimary ? Math.max(barMax, ...lineValues) : barMax,
+        lineOnPrimary ? largest(lineValues, barMax) : barMax,
         valueAxis,
-        lineOnPrimary ? Math.min(barMin, ...lineValues) : barMin,
+        lineOnPrimary ? smallest(lineValues, barMin) : barMin,
       )
   const span = bounds.max - bounds.min
   const norm = (value: number): number => Math.max(0, Math.min(1, (value - bounds.min) / span))
@@ -490,7 +497,7 @@ export function BarChart({
   const lineScale =
     lineSeriesList.length > 0
       ? secondaryAxis
-        ? valueAxisScale(Math.max(...lineValues, 0), secondaryAxis, Math.min(...lineValues))
+        ? valueAxisScale(largest(lineValues, 0), secondaryAxis, smallest(lineValues))
         : bounds
       : undefined
   const lineSpan = lineScale ? lineScale.max - lineScale.min || 1 : 1

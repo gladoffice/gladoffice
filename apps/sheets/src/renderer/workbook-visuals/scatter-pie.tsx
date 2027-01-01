@@ -40,6 +40,8 @@ import {
   formatLabelValue,
   formatPiePercent,
   formatScatterTick,
+  largest,
+  smallest,
 } from './chart-numbers'
 
 /** Each point's radius in a plot of 520 × 240: Excel draws the largest bubble of all the series a
@@ -47,11 +49,11 @@ import {
 function bubbleRadii(seriesList: readonly ChartSeries[]): number[][] | null {
   const all = seriesList.flatMap((series) => series.bubbles?.sizes ?? [])
   if (!seriesList.some((series) => series.bubbles)) return null
-  const largest = Math.max(...all, 0)
+  const whole = largest(all, 0) || 1
   return seriesList.map(({ bubbles, values }) => {
     const full = (240 / 4 / 2) * ((bubbles?.scale ?? 100) / 100)
     return values.map((_, index) => {
-      const share = Math.max(0, bubbles?.sizes[index] ?? 0) / (largest || 1)
+      const share = Math.max(0, bubbles?.sizes[index] ?? 0) / whole
       return full * (bubbles?.byWidth ? share : Math.sqrt(share))
     })
   })
@@ -132,8 +134,8 @@ export function ScatterChart({
     // Excel's axes hold the whole of a bubble, which covers more once the axis is longer
     for (let round = 0; round < 3 && placed.length; round += 1) {
       const unit = (bounds.max - bounds.min) / length
-      const low = Math.min(0, ...placed.map((bubble) => bubble[axis] - bubble.radius * unit))
-      const high = Math.max(0, ...placed.map((bubble) => bubble[axis] + bubble.radius * unit))
+      const ends = (sign: number) => placed.map((one) => one[axis] + sign * one.radius * unit)
+      const [low, high] = [smallest(ends(-1), 0), largest(ends(1), 0)]
       const [first, second] = valueAxisScale(high - low).ticks
       const step = explicit?.majorUnit ?? second! - first!
       bounds = scatterAxisBounds([], {
