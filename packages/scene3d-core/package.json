@@ -32,7 +32,7 @@
   },
   "dependencies": {
     "@gladoffice/platform": "*",
-    "fast-xml-parser": "^5.12.1",
+    "fast-xml-parser": "^5.12.2",
     "three": "0.187.0",
     "three-bvh-csg": "0.0.18",
     "three-mesh-bvh": "0.9.18"

@@ -29,7 +29,7 @@
     "@gladoffice/pptx-engine": "*",
     "@gladoffice/xlsx-gateway": "*",
     "@gladoffice/zip-gate": "*",
-    "fast-xml-parser": "^5.12.1",
+    "fast-xml-parser": "^5.12.2",
     "jszip": "^3.10.2",
     "utif2": "^4.1.0",
     "@gladoffice/agent-core": "*",
