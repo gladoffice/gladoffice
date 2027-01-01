@@ -205,6 +205,87 @@ describe('mind maps and flowcharts in PowerPoint', () => {
     expect((nodeOf(group, 'n4', 'text') as TextElement).text).toBe('Print')
   })
 
+  it('a diagram moved and stretched as a whole keeps its outline', async () => {
+    const { bytes } = await exportPptx(deck())
+    // as PowerPoint writes it: the children's own places change with the group's
+    const moved = patched(bytes, SLIDE, (xml) =>
+      xml
+        .replace(/<a:(off|chOff) x="(\d+)"/g, (_, of, x) => `<a:${of} x="${(x * 1.3 + 9000) | 0}"`)
+        .replace(/<a:(ext|chExt) cx="(\d+)"/g, (_, of, x) => `<a:${of} cx="${(x * 1.3) | 0}"`),
+    )
+    const { doc, base } = await opened(moved)
+    expect(groupOn(doc).diagram.nodes).toHaveLength(5)
+    const g = groupOn(doc)
+    Object.assign(g, { x: g.x + 30, width: g.width + 200, height: g.height + 50 })
+    const saved = await savePptxOnto(doc, base)
+    expect(groupOn((await importPptx(saved.bytes)).doc).diagram.nodes).toHaveLength(5)
+    // a node moved here is as the user drew it
+    const { doc: again, base: from } = await opened(saved.bytes)
+    nodeOf(groupOn(again), 'n2', 'shape').x += 60
+    nodeOf(groupOn(again), 'n2', 'text').x += 60
+    const last = await savePptxOnto(again, from)
+    expect(groupOn((await importPptx(last.bytes)).doc).diagram.nodes).toHaveLength(5)
+  })
+
+  it('a node turned, moved, resized, rejoined or of another text size in PowerPoint makes the diagram shapes', async () => {
+    const doc = deck()
+    const text = nodeOf(groupOn(doc), 'n2', 'text') as TextElement
+    text.insets = { l: 4, t: 0, r: 0, b: 0 }
+    groupOn(doc).width *= 1.5
+    const { bytes } = await exportPptx(doc)
+    expect(groupOn((await importPptx(bytes)).doc).diagram.nodes).toHaveLength(5)
+    const slide = strFromU8(unzipSync(bytes)[SLIDE]!)
+    // the shape right before its text's box
+    const shape = slide
+      .slice(0, slide.indexOf('<a:t>Write</a:t>'))
+      .match(/<p:sp>[\s\S]*?<\/p:sp>/g)!
+      .at(-1)!
+    const end = shapeXml(slide, 'End')
+    for (const [was, now] of [
+      [shape, shape.replace('<a:xfrm>', '<a:xfrm rot="1800000">')],
+      [end, end.replace(/ sz="\d+"/g, ' sz="2600"')],
+      [end, end.replace(/<a:off x="\d+"/, '<a:off x="0"')],
+      [end, end.replace(/ cx="(\d+)"/, (_, cx: string) => ` cx="${Number(cx) * 2}"`)],
+      [/<a:endCxn id="\d+"/.exec(slide)![0], `<a:endCxn id="${/ id="(\d+)"/.exec(end)![1]}"`],
+    ] as const) {
+      const group = groupOn(
+        (await importPptx(patched(bytes, SLIDE, (x) => x.replace(was, now)))).doc,
+      )
+      expect(group.diagram).toBeUndefined()
+    }
+  })
+
+  it('the tag part has no word of the diagram', async () => {
+    const doc = deck()
+    editDiagram(groupOn(doc, 2), { op: 'collapse', id: 'n2' })
+    const { bytes } = await exportPptx(doc)
+    const files = unzipSync(bytes)
+    const tags = tagParts(bytes).map((p) => strFromU8(files[p]!))
+    expect(tags).toHaveLength(3)
+    for (const word of ['Start', 'Write', 'Good', 'Print', 'End', 'No', 'Yes', 'Root', 'a1'])
+      expect(tags.join().includes(word), word).toBe(false)
+  })
+
+  it('a decision’s text too wide for its shape’s text rectangle stays a box over it', async () => {
+    const doc = deck()
+    editDiagram(groupOn(doc), { op: 'setText', id: 'n3', text: '是否已经通过审批' })
+    const { doc: back } = await importPptx((await exportPptx(doc)).bytes)
+    const width = (d: ArtboardDocument) => nodeOf(groupOn(d), 'n3', 'text').width
+    expect(width(back)).toBeCloseTo(width(doc), 0)
+    expect(groupOn(back).diagram).toEqual(groupOn(doc).diagram)
+  })
+
+  it('a reopened node given a right-to-left text runs that way', async () => {
+    const doc = deck()
+    const { doc: back } = await importPptx((await exportPptx(doc)).bytes)
+    for (const d of [doc, back])
+      editDiagram(groupOn(d), { op: 'setText', id: 'n2', text: 'هل انتهيت؟' })
+    const rtl = async (d: ArtboardDocument) =>
+      strFromU8(unzipSync((await exportPptx(d)).bytes)[SLIDE]!).match(/rtl="1"/g)
+    expect(await rtl(back)).toEqual(await rtl(doc))
+    expect(await rtl(back)).not.toBeNull()
+  })
+
   it('a file without our tag opens as its shapes', async () => {
     const { bytes } = await exportPptx(deck())
     const without = patched(bytes, SLIDE, (xml) =>

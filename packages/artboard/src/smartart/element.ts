@@ -226,6 +226,7 @@ function drawGraph(
       const { text } = next
       next.text = old.text
       retext(next, text)
+      if (text !== old.text) redirect(next, false)
     }
     if (next.type === 'line')
       widths.set(usual, (widths.get(usual) ?? new Set()).add(next.strokeWidth))

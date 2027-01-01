@@ -189,15 +189,19 @@ list show kinds, labels and links.
   `bend` is `adj1`), since PowerPoint has no such SmartArt.
   - **Text:** a node's text is its shape's own (`p:txBody`), its insets the way from the preset's
     text rectangle to the node's text box, never below 0. A text with a look only a box of its own can
-    have (insets, a shadow, a warp, a link, another direction), or whose shape is turned, flipped or
-    drawn by hand, stays a text box over the shape.
+    have (insets, a shadow, a warp, a link, another direction), whose shape is turned, flipped or
+    drawn by hand, or that is wider than that rectangle (a decision's long text), stays a text box
+    over the shape.
   - **Outline:** in a PowerPoint tag part of the group (`p:custDataLst`, tag `GLADOFFICE_DIAGRAM`):
-    the diagram as JSON, and for each child its shape id, kind and part name (`diagramParts`). A node's
-    picture is not repeated there: it is the picture of its image child.
-  - **Opening:** the outline counts only while the group has exactly those shape ids, each of its
-    kind, and is not flipped, no node turned. Else, without a tag, and on a master or layout, the
-    group is plain shapes. Moved, recoloured and restacked shapes are shown as they are; the next node
-    edit lays them out again. Text typed in PowerPoint is the node's.
+    the diagram as JSON, for each child its shape id, kind and part name (`diagramParts`), and as
+    `drawn` what a node edit would lay out again: each part's place among the others, turn and text
+    sizes, and the shapes a link joins. It has no text and no picture: those are read from the shapes,
+    so that what is changed or deleted in PowerPoint does not stay in the file.
+  - **Opening:** a drawing changed in PowerPoint wins over the outline. The outline counts only while
+    the group has exactly those shape ids, each of its kind and as in `drawn`, and is not flipped.
+    Else, without a tag, and on a master or layout, the group is plain shapes. Typed text is the
+    node's; new colours, another order and the whole group moved or stretched keep the outline, as node
+    edits keep them.
   - **Saving onto the file:** a diagram that only moved keeps its XML; any other change writes the
     group and its tag part anew.
   - **Without the outline**, with the export note `smartart-shapes`: a diagram that is written as loose
@@ -252,7 +256,10 @@ packages/pptx-artboard/tests/graph-diagram.test.ts: `a flowchart is shapes with 
 connectors in PowerPoint`, `a bent connector keeps its bend through PowerPoint`, `a diagram comes back
 from PowerPoint with its outline, parts, pictures and collapsed branches`, `a reopened diagram goes on
 being edited`, `text typed in PowerPoint is the node’s`, `a diagram whose shapes no longer fit its
-outline opens as its shapes`, `a file without our tag opens as its shapes`, `a text with a look of its
+outline opens as its shapes`, `a diagram moved and stretched as a whole keeps its outline`, `a node
+turned, moved, resized, rejoined or of another text size in PowerPoint makes the diagram shapes`, `the
+tag part has no word of the diagram`, `a decision’s text too wide for its shape’s text rectangle stays
+a box over it`, `a reopened node given a right-to-left text runs that way`, `a file without our tag opens as its shapes`, `a text with a look of its
 own stays a box over its shape`, `a save keeps a moved diagram and writes an edited one with one tag
 part`, `an ungrouped diagram has each text once`, `a copied slide and a diagram in a group keep their
 outline`, `a diagram on a master is saved whole`.
