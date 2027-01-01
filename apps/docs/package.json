@@ -55,6 +55,7 @@
     "@gladoffice/stylepick": "*",
     "@gladoffice/svg": "*",
     "@gladoffice/templates": "*",
+    "@gladoffice/tools-core": "*",
     "@gladoffice/xlsx-gateway": "*",
     "cfb": "^1.2.2",
     "jszip": "^3.10.1",

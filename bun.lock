@@ -184,6 +184,7 @@
         "@gladoffice/stylepick": "*",
         "@gladoffice/svg": "*",
         "@gladoffice/templates": "*",
+        "@gladoffice/tools-core": "*",
         "@gladoffice/tts-ui": "*",
         "@gladoffice/xlsx-gateway": "*",
         "cfb": "^1.2.2",
@@ -895,6 +896,7 @@
         "@gladoffice/platform": "*",
         "@gladoffice/pptx-render": "*",
         "@gladoffice/scene3d-core": "*",
+        "@gladoffice/tools-core": "*",
         "@gladoffice/ui": "*",
         "@gladoffice/xlsx-gateway": "*",
         "@gladoffice/zip-gate": "*",
@@ -1605,6 +1607,10 @@
     "packages/tools-core": {
       "name": "@gladoffice/tools-core",
       "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/i18n": "*",
+        "@gladoffice/platform": "*",
+      },
       "devDependencies": {
         "@types/node": "^24.10.1",
         "typescript": "~6.0.3",
