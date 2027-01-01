@@ -86,7 +86,11 @@ const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath
 function record(id, entry) {
   const now = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {}
   now[id] = manifest[id] = entry
-  const sorted = Object.fromEntries(Object.keys(now).sort().map((k) => [k, now[k]]))
+  const sorted = Object.fromEntries(
+    Object.keys(now)
+      .sort()
+      .map((k) => [k, now[k]]),
+  )
   writeFileSync(manifestPath, JSON.stringify(sorted, null, 1) + '\n')
 }
 
@@ -112,7 +116,9 @@ function cli(...cmd) {
     reply = undefined
   }
   if (r.status !== 0)
-    throw new Error(`gladoffice ${cmd.slice(0, 2).join(' ')}: ${reply?.message ?? (r.stderr || r.stdout).trim()}`)
+    throw new Error(
+      `gladoffice ${cmd.slice(0, 2).join(' ')}: ${reply?.message ?? (r.stderr || r.stdout).trim()}`,
+    )
   return reply
 }
 
@@ -141,12 +147,26 @@ function filmLength(glad) {
 /** scores the film and records the automatic moment; writes the candidates' sheet */
 function autoPick(id, glad, work, size, length) {
   const dir = join(work, 'score')
-  cli('render', glad, '--every', String(SCORE_STEP), '--scale', String(scaleFor(...size, SCORE_LONG)), '--out', dir)
+  cli(
+    'render',
+    glad,
+    '--every',
+    String(SCORE_STEP),
+    '--scale',
+    String(scaleFor(...size, SCORE_LONG)),
+    '--out',
+    dir,
+  )
   const frames = framesIn(dir)
   const pngs = frames.map(({ file }) => PNG.sync.read(readFileSync(file)))
   const stats = pngs.map(frameStats)
   const diffs = pngs.slice(0, -1).map((p, i) => frameDiff(p, pngs[i + 1]))
-  const { t, candidates } = pickMoment(stats, diffs, frames.map((f) => f.t), length)
+  const { t, candidates } = pickMoment(
+    stats,
+    diffs,
+    frames.map((f) => f.t),
+    length,
+  )
   // the sheet: the candidates in rank order, left to right, top to bottom
   mkdirSync(sheets, { recursive: true })
   const list = candidates.map((c) => frames.find((f) => f.t === c.t)?.file ?? '')
@@ -154,11 +174,19 @@ function autoPick(id, glad, work, size, length) {
   const tiles = list.length
   const cols = Math.min(4, tiles)
   const rows = Math.ceil(tiles / cols)
+  // xstack refuses a single input, the one candidate of a very short film
+  const stack =
+    tiles > 1 ? `xstack=inputs=${tiles}:layout=${layout(cols, rows, tiles)}:fill=white` : 'null'
   ffmpeg([
-    '-v', 'error', '-y', ...inputs,
+    '-v',
+    'error',
+    '-y',
+    ...inputs,
     '-filter_complex',
-    `${list.map((_, i) => `[${i}:v]pad=iw+8:ih+8:4:4:white[p${i}]`).join(';')};${list.map((_, i) => `[p${i}]`).join('')}xstack=inputs=${tiles}:layout=${layout(cols, rows, tiles)}:fill=white`,
-    '-frames:v', '1', join(sheets, `${id}.png`),
+    `${list.map((_, i) => `[${i}:v]pad=iw+8:ih+8:4:4:white[p${i}]`).join(';')};${list.map((_, i) => `[p${i}]`).join('')}${stack}`,
+    '-frames:v',
+    '1',
+    join(sheets, `${id}.png`),
   ])
   writeFileSync(join(sheets, `${id}.json`), JSON.stringify({ id, length, candidates }, null, 1))
   return t
@@ -182,19 +210,34 @@ function makeFiles(id, glad, work, size, length, t) {
   const start = clipStart(t, length)
   // the poster: the clip's first frame, larger
   const pdir = join(work, 'poster')
-  cli('render', glad, '--time', String(start), '--scale', String(scaleFor(...size, POSTER_LONG)), '--out', pdir)
+  cli(
+    'render',
+    glad,
+    '--time',
+    String(start),
+    '--scale',
+    String(scaleFor(...size, POSTER_LONG)),
+    '--out',
+    pdir,
+  )
   const [poster] = framesIn(pdir)
   if (!poster) throw new Error('no poster frame')
   // the clip: CLIP_MS from the same moment, then its tail blended into its first frame
   const cdir = join(work, 'clip')
   const step = 1000 / CLIP_FPS
   cli(
-    'render', glad,
-    '--around', String(start + CLIP_MS / 2),
-    '--step', String(step),
-    '--span', String(CLIP_MS),
-    '--scale', String(scaleFor(...size, CLIP_LONG)),
-    '--out', cdir,
+    'render',
+    glad,
+    '--around',
+    String(start + CLIP_MS / 2),
+    '--step',
+    String(step),
+    '--span',
+    String(CLIP_MS),
+    '--scale',
+    String(scaleFor(...size, CLIP_LONG)),
+    '--out',
+    cdir,
   )
   const frames = framesIn(cdir).filter((f) => f.t >= start && f.t < start + CLIP_MS)
   if (frames.length < CLIP_FPS) throw new Error(`only ${frames.length} clip frames`)
@@ -202,11 +245,17 @@ function makeFiles(id, glad, work, size, length, t) {
   blendLoop(pngs.map((p) => p.data))
   const seq = join(work, 'seq')
   mkdirSync(seq, { recursive: true })
-  pngs.forEach((p, i) => writeFileSync(join(seq, `${String(i).padStart(3, '0')}.png`), PNG.sync.write(p)))
+  pngs.forEach((p, i) =>
+    writeFileSync(join(seq, `${String(i).padStart(3, '0')}.png`), PNG.sync.write(p)),
+  )
   mkdirSync(out, { recursive: true })
   ffmpeg(clipArgs(join(seq, '%03d.png'), join(out, `${id}.mp4`)))
   ffmpeg(posterArgs(poster.file, join(out, `${id}.webp`)))
-  return { start, mp4: statSync(join(out, `${id}.mp4`)).size, webp: statSync(join(out, `${id}.webp`)).size }
+  return {
+    start,
+    mp4: statSync(join(out, `${id}.mp4`)).size,
+    webp: statSync(join(out, `${id}.webp`)).size,
+  }
 }
 
 let failed = 0
