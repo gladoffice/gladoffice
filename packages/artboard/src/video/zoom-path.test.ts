@@ -6,7 +6,7 @@ import { sampleTimeline } from '../animation/sample'
 import { buildTimeline } from '../animation/timeline-build'
 import { pageContext } from '../animation/timeline'
 import { createDocument, createShape } from '../utils/factory'
-import { zoomSteps, type ZoomStop } from './zoom-path'
+import { stopsBetween, zoomSteps, type ZoomStop } from './zoom-path'
 
 const BOX = { width: 1600, height: 900 }
 const stop = (at: number, until: number, x = 50, y = 50, scale = 2): ZoomStop => ({
@@ -84,6 +84,29 @@ it("a zoom at the scene's end stays until the cut", () => {
 
 it('a zoom may begin with the scene', () => {
   expect(played([stop(0, 3000)]).at(0).scale).toBeCloseTo(2, 2)
+})
+
+it('the camera does not jump where a longer recording is cut, wherever the cut falls', () => {
+  const cut = 10_000
+  // the cut itself among them
+  for (let shift = 2000; shift <= 12_000; shift += 50)
+    for (const rest of [400, 900, 3000]) {
+      const all = [
+        stop(shift, shift + 1500, 30, 40),
+        stop(shift + 1500 + rest, shift + 3000 + rest, 60, 55, 1.5),
+      ]
+      const before = played(stopsBetween(all, 0, cut), cut)
+      const after = played(stopsBetween(all, cut, 2 * cut), cut)
+      const [a, b] = [before.at(cut - 0.01), after.at(0)]
+      expect(b.scale, `${shift} ${rest}`).toBeCloseTo(a.scale, 2)
+      expect(b.seen(40, 40)).toEqual(a.seen(40, 40))
+      // each place is still looked at in the middle of its time
+      for (const { at, until, x, y } of all) {
+        const ms = (at + until) / 2
+        const seen = ms < cut ? before.at(ms) : after.at(ms - cut)
+        expect(seen.seen(x, y), `${shift} ${rest} ${ms}`).toEqual([50, 50])
+      }
+    }
 })
 
 it('more places than a step holds go on in the next one', () => {

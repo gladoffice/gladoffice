@@ -406,12 +406,11 @@ function footer(
 function pageLanguages(page: SitePage | '404', lang: Lang, langs: Lang[]) {
   const root = lang === 'en' ? '' : '../'
   return langs.map((code) => {
-    const target = `${code === 'en' ? '' : `${code}/`}${page}.html`
-    return {
-      code,
-      href: page === '404' ? `/${target}` : root + target,
-      fileHref: page === '404' ? root + target : undefined,
-    }
+    const target = `${code === 'en' ? '' : `${code}/`}${page}`
+    if (page === '404') return { code, href: `/${target}.html`, fileHref: `${root}${target}.html` }
+    // the file's name works from disk without a script; the host redirects it, so on the web
+    // the page's script takes the clean address
+    return { code, href: `${root}${target}.html`, webHref: root + target }
   })
 }
 
@@ -644,8 +643,9 @@ ${css}
 </style>
 </head>
 <body>
+${skipLink(lang)}
 ${topbar(components.TopBar, { page, lang, langs, version: options.version, links: strings, languages: pageLanguages(page, lang, langs) })}
-<main>
+<main id="content">
 ${page === 'licenses' ? linkCredits(body.join('\n')) : body.join('\n')}
 </main>
 ${footer(components.SiteFooter, { page, lang, langs, links: strings })}
@@ -654,6 +654,9 @@ ${script}
 </html>
 `
 }
+
+const skipLink = (lang: Lang) =>
+  `<a class="skip" href="#content">${escapeMarkup(shellStrings(lang).skipToContent)}</a>`
 
 /**
  * The not-found page (docs/spec/site-pages.md, Not found): Cloudflare Pages serves the
@@ -687,8 +690,9 @@ ${css}
 </style>
 </head>
 <body>
+${skipLink(lang)}
 ${topbar(components.TopBar, { page: '404', lang, langs, version, links: strings, languages: pageLanguages('404', lang, langs) })}
-<main>
+<main id="content">
 <h1>${escapeMarkup(strings.notFoundTitle)}</h1>
 <p class="site-lead">${escapeMarkup(strings.notFoundText)}</p>
 <p>${home}</p>
@@ -819,7 +823,7 @@ export async function siteChrome(options: {
     bars[lang] = {
       topbar: bar(false),
       home: bar(true),
-      hint: `<span class="site-link-hint" id="site-external-link-hint">${escapeMarkup(links.opensInNewTab)}</span>`,
+      hint: `<span id="site-external-link-hint" hidden>${escapeMarkup(links.opensInNewTab)}</span>`,
       footer: footer(components.SiteFooter, { page: 'styles', lang, langs: pageLangs, links }),
     }
   }
@@ -925,7 +929,7 @@ export async function sectionChrome(options: {
     bars[lang] = {
       topbar: withMenu(bar(false)),
       hub: withMenu(bar(true)),
-      hint: `<span class="site-link-hint" id="site-external-link-hint">${escapeMarkup(links.opensInNewTab)}</span>`,
+      hint: `<span id="site-external-link-hint" hidden>${escapeMarkup(links.opensInNewTab)}</span>`,
       footer: footer(components.SiteFooter, { page, lang, langs: pageLangs, links }),
     }
   }

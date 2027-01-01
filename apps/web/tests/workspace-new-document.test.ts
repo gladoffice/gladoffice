@@ -154,6 +154,26 @@ it('a new document whose only copy is older than its first edit is named too', a
   expect(said()).toEqual(['openedWithoutChanges Untitled docs'])
 })
 
+it('closing an untouched new document while its first recovery copy is written leaves none', async () => {
+  const put = platform.autosave.put.bind(platform.autosave)
+  let write!: () => void
+  const free = new Promise<void>((resolve) => (write = resolve))
+  const writing = vi.spyOn(platform.autosave, 'put').mockImplementation(async (file) => {
+    await free
+    await put(file)
+  })
+  const { tab } = await newDocument('docs', atOnce)
+  await step(5000)
+  expect(writing).toHaveBeenCalledOnce()
+  // the tab goes at once, not when the copy is written
+  await shell.closeTab(tab)
+  expect(shell.workspace.tabs).toEqual([])
+  write()
+  await writing.mock.results[0]!.value
+  await step(1000)
+  expect(await copies()).toEqual([])
+})
+
 it('an opened file edited and lost before its first copy is named too, and stays as it was', async () => {
   const report: OfficeFile = {
     id: 'report',

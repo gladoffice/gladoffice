@@ -2,13 +2,10 @@
 // Modified by GladOffice.
 /** Annotation mutations through the document pipeline, plus a per-revision read cache. */
 import {
-  addReply,
-  createAnnotation,
-  deleteAnnotation,
   ensureAnnotationThreadNames,
   mayHaveAnnotations,
+  newAnnotName,
   readAnnotations,
-  updateAnnotation,
   type AnnotationInfo,
   type AnnotationPatch,
   type AnnotationSpec,
@@ -16,14 +13,23 @@ import {
 import type { PdfDocument } from '@/engine/pdfium/document';
 import { annotates } from '@/app/document/edits';
 import { documentStore } from '@/app/stores/documentStore';
+import { createStore } from '@/app/stores/store.svelte';
 import { annotationStore, isAnnotation } from '@/app/stores/annotationStore';
-import { runDocumentOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
+import { runDocumentOp, runEdit, type DocumentOpGuard } from '@/app/document/runDocumentOp';
 import { commitTyped } from '@/app/document/turns';
 
 const cache = new Map<string, AnnotationInfo[]>();
 let cachedDoc: PdfDocument | null = null;
 
-/** Annotations of a page, cached until the page's revision changes. */
+/** Changes that are being made. A store of its own, as every view of the annotations reads it. */
+const asked = createStore(() => ({
+  changes: [] as { source: number; pageIndex: number; index: number; shown: AnnotationPatch }[],
+}));
+
+/**
+ * Annotations of a page, cached until the page's revision changes, each as the person last
+ * changed it: the next change starts from what is seen, also while the PDF does not hold it yet.
+ */
 export function pageAnnotations(
   doc: PdfDocument,
   pageIndex: number,
@@ -47,7 +53,17 @@ export function pageAnnotations(
     }
     cache.set(key, list);
   }
-  return list;
+  const { sourceGeneration } = documentStore.getState();
+  const changes = asked.current.changes.filter(
+    (change) => change.source === sourceGeneration && change.pageIndex === pageIndex,
+  );
+  if (!changes.length) return list;
+  return list.map((info) =>
+    changes.reduce(
+      (seen, { index, shown }) => (index === info.index ? { ...seen, ...shown } : seen),
+      info,
+    ),
+  );
 }
 
 export function hexToRgb(hex: string) {
@@ -111,17 +127,9 @@ export const annotationActions = {
     select = true,
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
-    const author = authorFor(guard);
-    let name = '';
-    const ok = await runDocumentOp(
-      annotates([pageIndex], spec.contents),
-      (doc) => {
-        const idx = createAnnotation(doc, pageIndex, { author, ...spec });
-        name = readAnnotations(doc, pageIndex, true).find((a) => a.index === idx)?.name ?? '';
-      },
-      guard,
-    );
-    if (ok && select && name) {
+    const name = spec.name ?? newAnnotName();
+    const ok = await annotationActions.createMany([{ pageIndex, spec: { ...spec, name } }], guard);
+    if (ok && select) {
       const found = annotationsOn(pageIndex).find((a) => a.name === name);
       if (found) annotationStore.getState().select(placeOf(pageIndex, found));
     }
@@ -134,38 +142,57 @@ export const annotationActions = {
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
     const author = authorFor(guard);
-    return runDocumentOp(
+    return runEdit(
       annotates(
         items.map((item) => item.pageIndex),
         ...items.map((item) => item.spec.contents),
       ),
-      (doc) => {
-        for (const { pageIndex, spec } of items)
-          createAnnotation(doc, pageIndex, { author, ...spec });
-      },
+      'annotate',
+      [items.map(({ pageIndex, spec }) => ({ pageIndex, spec: { author, ...spec } }))],
       guard,
     );
   },
 
-  update(
+  async update(
     pageIndex: number,
     index: number,
     patch: AnnotationPatch,
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
-    return commitTyped(() =>
-      runDocumentOp(
+    const { translate, ...shown } = patch;
+    const rect = annotationsOn(pageIndex).find((a) => a.index === index)?.rect;
+    if (translate && rect) {
+      const { dx, dy } = translate;
+      shown.rect = {
+        left: rect.left + dx,
+        bottom: rect.bottom + dy,
+        right: rect.right + dx,
+        top: rect.top + dy,
+      };
+    }
+    const { sourceGeneration: source } = documentStore.getState();
+    const change = { source, pageIndex, index, shown };
+    asked.setState(({ changes }) => ({ changes: [...changes, change] }));
+    const made = commitTyped(() =>
+      runEdit(
         annotates([pageIndex], patch.contents),
-        (doc) => updateAnnotation(doc, pageIndex, index, patch),
+        'updateAnnotation',
+        [pageIndex, index, patch],
         { ...guard, typing: true },
       ),
     );
+    try {
+      return await made;
+    } finally {
+      asked.setState(({ changes }) => ({ changes: changes.filter((other) => other !== change) }));
+    }
   },
 
   async remove(pageIndex: number, index: number, guard: DocumentOpGuard = {}): Promise<boolean> {
-    const ok = await runDocumentOp(
+    const ok = await runEdit(
       annotates([pageIndex], annotationsOn(pageIndex).find((a) => a.index === index)?.contents),
-      (doc) => deleteAnnotation(doc, pageIndex, index),
+      'deleteAnnotation',
+      [pageIndex, index],
       guard,
     );
     if (ok) annotationStore.getState().select(null);
@@ -180,13 +207,10 @@ export const annotationActions = {
   ): Promise<boolean> {
     const author = authorFor(guard);
     return commitTyped(() =>
-      runDocumentOp(
-        annotates([pageIndex], contents),
-        (doc) => {
-          addReply(doc, pageIndex, index, contents, author);
-        },
-        { ...guard, typing: true },
-      ),
+      runEdit(annotates([pageIndex], contents), 'addReply', [pageIndex, index, contents, author], {
+        ...guard,
+        typing: true,
+      }),
     );
   },
 };

@@ -55,6 +55,19 @@ Source material the user hands you (a report to turn into slides, a workbook to 
 
 Take figures and wording from that material; never `cat` or `unzip` the Office file itself.
 
+## Articles of a website on GitHub
+
+`gladoffice content` reads and writes the articles of a website in the user's GitHub repository, as its `.pages.yml` describes them. It talks to GitHub with the token in `GITHUB_TOKEN`; ask the user to set it, never for the token itself.
+
+1. `gladoffice content list me/my-site --json` names the collections and their fields; `--collection posts [--search "rye bread"]` lists entries. `--branch <name>` for another branch.
+2. `gladoffice content read me/my-site posts/bread.md --json` gives `values`, `text` and `sha`.
+3. `gladoffice content write me/my-site posts/bread.md --values values.json --base <sha> --dry-run` prints the file. The JSON holds only the fields to change (`null` takes one away, `body` is the text). Without a path, `--collection posts` makes a new entry.
+4. The same without `--dry-run`, with `--message "New title"`, is a commit, and the website shows it after its next build: show the user the file first. `stale` means that someone changed it since: read again.
+
+A repository without `.pages.yml`: `gladoffice content init me/my-blog --dry-run` prints one made from its folders of articles (`--json` lists what was `found`, and `skipped` with the reason; `--collection posts,authors` chooses). Show it to the user, then run it without `--dry-run`. It never writes over a `.pages.yml`.
+
+It deletes, renames and uploads nothing, and there is no MCP tool for it.
+
 ## Document Info
 
 The file's Info (title, author, subject, keywords, category, comments, company) is `detail.info` of `docs read`, `sheet read`, `slides read` and `design read`; the `setDocumentInfo` op of their `apply` sets the fields it names (`""` removes one).

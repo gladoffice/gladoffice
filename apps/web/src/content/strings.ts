@@ -7,10 +7,20 @@ import { en } from './locales/en'
 
 export type ContentKey = keyof typeof en
 
-const strings = reactiveStrings(
+const strings = reactiveStrings<Record<ContentKey, string>>(
   en,
   import.meta.glob<{ default: Record<ContentKey, string> }>(['./locales/*.ts', '!./locales/en.ts']),
 )
 
 export const t = (key: ContentKey, params?: Params): string =>
   strings.text(currentLang(), key, params)
+
+/** what an entry is to the website, and to this device */
+export type EntryState = 'new' | 'draft' | 'live' | 'changed' | 'unread'
+export const stateNames = {
+  new: 'onlyHere',
+  draft: 'draft',
+  live: 'published',
+  changed: 'changed',
+  unread: 'unread',
+} as const satisfies Record<EntryState, ContentKey>

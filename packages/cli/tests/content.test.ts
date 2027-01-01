@@ -36,7 +36,13 @@ beforeEach(() => {
 })
 afterEach(() => vi.unstubAllGlobals())
 
-const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off', GITHUB_TOKEN }
+const env = {
+  ...process.env,
+  GLADOFFICE_AUDIT_LOG: 'off',
+  // no sign-in of the person who runs the tests
+  GLADOFFICE_CONFIG_DIR: tempDir(),
+  GITHUB_TOKEN,
+}
 const content = (what: string, ...more: string[]) =>
   run(['content', what, 'ada/bakery', ...more], { env })
 function values(data: unknown): string {
@@ -155,6 +161,33 @@ it('what cannot be written is refused, and nothing is committed', async () => {
   const said = await content('write', 'posts/bread.md', '--values', values({ title: '' }))
   expect(said.stderr).toContain('title')
   expect(site.github.commits.size).toBe(commits)
+})
+
+it('init shows what it found, writes it once, and never over a .pages.yml', async () => {
+  const there = await content('init', '--json')
+  expect(there.json().code).toBe('output_exists')
+  site.github.push({ '.pages.yml': null, '_data/nav.yml': 'home: /\n' })
+  const commits = site.github.commits.size
+  const dry = await content('init', '--dry-run')
+  expect(dry.code, dry.stderr).toBe(0)
+  expect(dry.stdout).toContain('path: posts')
+  expect((await content('init', '--collection', 'cakes', '--json')).json().code).toBe(
+    'target_not_found',
+  )
+  expect(site.github.commits.size).toBe(commits)
+
+  const made = (await content('init', '--json')).json().detail
+  expect(made.found).toMatchObject([
+    { name: 'posts', path: 'posts', count: 2, chosen: true },
+    { name: 'nav', path: '_data/nav.yml', chosen: false },
+  ])
+  expect(site.github.files()['.pages.yml']).toBe(made.text)
+  const posts = await content('list', '--collection', 'posts')
+  expect(posts.stdout.split('\n')).toEqual(['posts/cake.md  Cake', 'posts/bread.md  Bread'])
+  expect((await content('init', '--json')).json().code).toBe('output_exists')
+
+  site.github.push({ '.pages.yml': null, 'posts/bread.md': null, '_data/nav.yml': null })
+  expect((await content('init', '--json')).json().code).toBe('target_not_found')
 })
 
 it('a repository without .pages.yml, and no token, are named', async () => {

@@ -3,6 +3,7 @@
 import { Extension } from '@tiptap/core'
 import { Plugin, PluginKey, Selection, TextSelection } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
+import { IS_MAC } from '@gladoffice/i18n'
 import { firstStrongDir } from '@gladoffice/platform/text-direction'
 import { zoomOf } from './extensions/pictures'
 import { anchorRange, key as gaps } from './pagination-gaps/gap-plugins'
@@ -322,21 +323,56 @@ function crossCut(view: EditorView, event: KeyboardEvent): boolean {
   return true
 }
 
-export const PageGapNavExtension = Extension.create({
+/**
+ * macOS gives Chromium and WebKit an arrow key as a command of horizontal text ("move down"),
+ * so in vertical text the browser would go to the next line instead of along this one.
+ */
+function moveInVerticalText(view: EditorView, event: KeyboardEvent): boolean {
+  const { selection, doc } = view.state
+  if (!(selection instanceof TextSelection)) return false
+  const { node } = view.domAtPos(selection.head)
+  const host = node instanceof Element ? node : node.parentElement
+  // a text box over vertical text keeps its own direction
+  const block = host?.closest('.doc-vert-block, .doc-textbox')
+  if (!block?.classList.contains('doc-vert-block')) return false
+  const up = block.classList.contains('doc-vert-btLr')
+  const sel = (view.root as Document).getSelection()
+  if (!sel) return false
+  const alter = event.shiftKey ? 'extend' : 'move'
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp')
+    sel.modify(alter, (event.key === 'ArrowDown') === up ? 'left' : 'right', 'character')
+  else sel.modify(alter, (event.key === 'ArrowRight') === up ? 'forward' : 'backward', 'line')
+  if (!sel.focusNode || !view.dom.contains(sel.focusNode)) return false
+  const head = view.posAtDOM(sel.focusNode, sel.focusOffset)
+  const anchor = event.shiftKey ? selection.anchor : head
+  const next = TextSelection.between(doc.resolve(anchor), doc.resolve(head))
+  view.dispatch(view.state.tr.setSelection(next).scrollIntoView())
+  return true
+}
+
+const ARROW = /^Arrow(?:Up|Down|Left|Right)$/
+
+export const PageGapNavExtension = Extension.create<{ mac: boolean }>({
   name: 'pageGapArrowNav',
+  addOptions: () => ({ mac: IS_MAC }),
 
   addProseMirrorPlugins() {
+    const { mac } = this.options
     return [
       new Plugin({
         key,
         props: {
           handleKeyDown(view, event) {
-            if (event.altKey || event.ctrlKey || event.metaKey) return false
-            if (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
-              return crossCut(view, event)
-            if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return false
+            if (event.altKey || event.ctrlKey || event.metaKey || !ARROW.test(event.key))
+              return false
+            if (crossCut(view, event)) {
+              nativeArrow = null
+              return true
+            }
+            if (mac && moveInVerticalText(view, event)) return true
+            if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') return false
             const dir = event.key === 'ArrowDown' ? 1 : -1
-            const handled = crossCut(view, event) || crossPageGap(view, dir, event.shiftKey)
+            const handled = crossPageGap(view, dir, event.shiftKey)
             if (handled) nativeArrow = null
             else recordNativeArrow(view, dir, event.shiftKey)
             return handled

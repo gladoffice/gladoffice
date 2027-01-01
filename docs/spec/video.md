@@ -3475,28 +3475,50 @@ lines with the desktop part, tests not counted; all of it loads on use.
 - **The dialog** ("Record the screen"): Microphone, Camera (its picture and the choice of camera
   are those of Record a talk, `CameraPicture.svelte`) and "Zoom in where things happen", which is
   on; Cancel and Record. The microphone and the camera are off until they are chosen. It says that
-  a recording is at most 10 minutes long (a scene's limit) and stays on this device.
+  a recording goes on in the next scene after 10 minutes (a scene's limit) and stays on this
+  device.
 - **Record.** The browser asks first what to share, as its question needs the press; then the
   microphone is opened. If that is refused the sharing ends and the dialog says why. The bar with
   the time and Stop recording is the one the other kinds have; the browser's own Stop sharing ends
-  it too, and it ends by itself after 10 minutes. The limit is counted by the recorder's own
-  pieces, one a second: the page is in the background then, where timers hardly run.
-- **What lands**, in one undo step: the scene the recording was started on when it is empty, else
-  a new scene after it, as long as the recording, with
+  it too, and it ends by itself after 30 minutes (the longest video) or when screen, voice and
+  camera together reach 380 MB, which a toast says: the video in one HTML file is one string, and
+  a string holds 2^29 characters. That is 11 minutes of a screen in motion all the time; one
+  mostly at rest takes far less. Both limits are counted by the recorder's own pieces, one a
+  second: the page is in the background then, where timers hardly run.
+- **What lands**, in one undo step: the scene the recording was started on when it is empty and
+  not hidden, else a new scene after it, as long as the recording, with
   - the recording as a video element, as large as the scene takes it, centred;
   - the camera's picture over it, muted, in the corner and shape a recorded talk begins with
     (`talk/camera.ts`);
   - the voice as a clip on the Voice lane.
 
-  All three are ordinary clips. A recording the video cannot take (it cannot be read, or the
-  video is 30 minutes long already) is offered as files, the voice and the camera too.
+  All three are ordinary clips. A recording the video cannot take (it cannot be read, or it is
+  longer than what is left of the video's 30 minutes) is offered as files, the voice and the
+  camera too.
+
+- **Longer than a scene** (`video/split-recording.ts`). After every 10 minutes the recording goes
+  on in a scene of its own, right after the one before, with a cut between them; a rest under
+  500 ms takes what it needs from the scene before. When the recording has stopped it is cut into
+  a file for each scene, the camera and the voice too, so a deleted scene's picture is gone from
+  the document. The packets are copied, nothing is encoded again, and no frame is missing or in
+  two scenes.
+  - A picture is whole only from a key frame on, so a scene ends at the last one before its 10
+    minutes. The recorder is asked for one every 5 seconds (Chrome; others give them as they do).
+    A screen that has not changed since a key frame shows that one again, and the cut is at the
+    mark. A recording without a key frame to cut at is offered as files.
+  - A file may begin a moment before its scene, and the clip's own trim (`offset`) leaves that
+    out: the sound 200 ms, which a decoder needs to come to its level, and the camera, whose key
+    frames are its own, up to a second (longer where the browser gives fewer key frames).
+  - It all lands in the one undo step.
 
 - **Zooms** follow as an undo step of their own, so that undoing them keeps the recording: they
   are looked for once the recording is safe in the document, and a long one takes a while. Each is
   a Custom motion step on the recording's element (`params.zoomPath`), which the timeline's
   keyframe lane and the Animate panel move, change and delete as any other. A toast says that they
   came, or that there was nothing to zoom in on. A recording that was trimmed, split or deleted
-  meanwhile gets none.
+  meanwhile gets none; of a longer one, only the scene where that was done. Where a longer
+  recording is cut the camera does not jump: a place over the cut goes on in the next scene, and a
+  way in or out that would cross the cut is done before or after it.
 - **Where things happen.** What can be known depends on where GladOffice runs:
   - A browser tells a page nothing of the pointer outside it. So the recording itself is watched:
     two frames a second, 320 × 180, each compared with the one before. A change of a few pixels
@@ -3519,20 +3541,34 @@ lines with the desktop part, tests not counted; all of it loads on use.
   `x` and `y` the place in % of the element, `scale` 1.1 to 6 (default 2). Called again it replaces
   what it wrote. An agent says where the places are; it cannot record a screen.
 - **Not in this step:** the marks of a clip that was recorded elsewhere, the pointer drawn larger
-  or smoothed, clicks shown, a part of the screen, recordings longer than a scene, a countdown.
+  or smoothed, clicks shown, a part of the screen, a countdown.
 
 Acceptance: (`video/zoom-path.test.ts`) `the camera is on each place at its time and back at rest
 after it`, `the zoomed element covers its own box, also for a place at the edge`, `it goes straight
 from place to place when there is no time to zoom out`, `a zoom at the scene's end stays until
-the cut`, `more places than a step holds go on in the next one`;
+the cut`, `the camera does not jump where a longer recording is cut, wherever the cut falls`,
+`more places than a step holds go on in the next one`;
 (`video/action-zooms.test.ts`) `typing in one place is one zoom, from its first change to a moment
 after the last`, `a pointer that only passes gives no zoom`, `one change by itself gives no zoom`, `a change of view ends the zoom`,
 `two places far apart are two stops the camera has time to reach`, `a caret and a clock are nothing,
 a turned page is a change of view`, `the place of a change is where most of it is`;
 (`media/screenRecording.test.ts`) `a recording ends by itself at its limit`;
 (`video/screen-scene.test.ts`) `a recording fills an empty scene, with the camera over it and the
-voice on its lane`, `a scene that holds something stays, and the recording is the next one`;
-(`components/dialogs/record-screen.test.ts`) `Record asks for the screen first, then the
+voice on its lane`, `a scene that holds something stays, and the recording is the next one`,
+`an empty scene that is hidden stays so, and the recording is the next one`,
+`a recording longer than a scene goes on in the next one, the camera and the voice too`, `at the
+cut no frame is missing or shown twice, and the sound goes on`,
+`a deleted scene is not in the exported page`, `what is left of the 30 minutes counts the empty
+scene it fills`;
+(`video/split-recording.test.ts`) `every scene has its own pictures, none missing or in two files,
+from a key frame on`, `a screen that never changed is cut at the mark and shows its picture in both
+scenes`, `a rest too short for a scene takes some of the one before`, `the sound has a moment before
+the cut to come to its level, which the clip trims`, `the camera and the voice are cut where the
+screen is`, `a recording without a key frame to cut at is refused`;
+(`components/dialogs/record-screen.test.ts`) `a recording of 25 minutes is three scenes, taken back
+by one undo after its zooms`, `screen, voice and camera together stop at 380 MB, with a message, and
+land`, `a recording past the 30 minutes of the video is offered as a file`,
+`a scene filled while the recording is read leaves no room for it`, `Record asks for the screen first, then the
 microphone, and only for what was chosen`, `a microphone refused ends the sharing and says so`,
 `the recording lands in one undo step and its zooms in another`, `a recording the video cannot take
 is offered as files`, `on the desktop the zooms follow the pointer`, `typing with a still pointer is found in the picture`, `a voice that cannot be read leaves the recording`, `closing the editor lets every device go`;

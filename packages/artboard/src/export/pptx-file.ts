@@ -78,6 +78,22 @@ export async function toPptx(source: ArtboardDocument) {
   }
 }
 
+/**
+ * What a save onto an opened .pptx writes of `deck`: its pictures and living pictures as an export
+ * has them, but for those of the file. `own`: the file's pictures; `file`: its deck, as it is there.
+ */
+export async function deckToSave(
+  deck: ArtboardDocument,
+  own: ReadonlySet<string>,
+  file: ArtboardDocument,
+): Promise<ArtboardDocument> {
+  const [{ inlineBlobImages }, { withLivingVideos }] = await Promise.all([
+    import('./picture-metadata'),
+    import('./living-pptx'),
+  ])
+  return withStills(await withLivingVideos(await inlineBlobImages(deck, own), file))
+}
+
 /** Animated SVG pictures' still PNGs of earlier saves, by their still SVG. */
 const stillPngs = new Map<string, Promise<string | null>>()
 

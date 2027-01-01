@@ -304,6 +304,26 @@
       "status": "covered"
     },
     {
+      "id": "cli.login",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/login.ts",
+      "tests": [
+        "packages/cli/tests/login.test.ts › login github prints the code and keeps the sign-in for the user alone",
+        "packages/cli/tests/login.test.ts › login cloudflare hears the browser’s answer",
+        "packages/cli/tests/login.test.ts › an environment variable wins over the sign-in",
+        "packages/cli/tests/login.test.ts › two commands at once renew the token once",
+        "packages/cli/tests/login.test.ts › a build without a client says what to do instead"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.logout",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/login.ts",
+      "tests": ["packages/cli/tests/login.test.ts › logout removes the sign-in"],
+      "status": "covered"
+    },
+    {
       "id": "cli.tts",
       "surface": "command",
       "defined": "packages/cli/src/commands/tts-run.ts",

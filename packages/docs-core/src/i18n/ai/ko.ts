@@ -83,7 +83,7 @@ export const ko = {
   aiSumApplyCommands: '서식 명령 실행',
   aiSumCheckAccessibility: '접근성 검사',
   aiSumFindText: '문서 검색',
-  // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
+  // docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF
   aiSumPictureSearch: '이미지 라이브러리에서 “{query}” 검색',
   aiSumSvgAssetSearch: 'SVG 에셋 라이브러리에서 “{query}” 검색',
   aiSumReadGuide: '편집 가이드 읽기',

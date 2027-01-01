@@ -828,7 +828,6 @@ export default {
   'io.lottie.markersIgnored':
     'Dấu ở hai đầu đường không thuộc phần tính năng Lottie được hỗ trợ nên đã bị bỏ qua.',
   'shortcuts.regions': 'Chuyển giữa thanh trên cùng và trình chỉnh sửa',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'mode.code': 'Chế độ mã',
   'menu.view.codeMode': 'Chế độ mã',
   'code.region': 'Mã',
@@ -878,7 +877,6 @@ export default {
     'Tệp quá lớn để đọc dải chuyển màu, chế độ hòa trộn và mặt nạ mềm; ảnh được vẽ mà không có các hiệu ứng đó.',
   'io.vector.picture': 'Đã bỏ qua một ảnh không đọc được.',
   'io.vector.rotated': 'Trang bị xoay trong tệp; khi nhập, trang không bị xoay.',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'io.vector.text': 'Đã bỏ qua một số văn bản không nhập được.',
   'io.vector.simplified': 'Một số hiệu ứng không nhập được chính xác nên được vẽ đơn giản hơn.',
   'export.area': 'Vùng xuất',

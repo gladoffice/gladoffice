@@ -729,7 +729,7 @@ export default {
   saveFormat_gladsheet: 'Planilha do GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Pasta de planilha do GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Pasta de design do GladOffice (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
   saveFormat_gladsound: 'Som do GladOffice (.gladsound)',
   saveFormat_gladaudio: 'Projeto de áudio do GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Pasta de projeto de áudio do GladOffice (.gladaudio)',
@@ -759,6 +759,7 @@ export default {
   saveFormat_hyperframes: 'Composição HyperFrames (.zip)',
   saveFormat_remotion: 'Projeto Remotion (.zip)',
   saveFormat_astro: 'Projeto Astro (.zip)',
+  saveFormat_hugo: 'Projeto Hugo (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Vinculado a {document}',
   linkedPictureUpdated: 'Imagem atualizada a partir da aba de edição',
@@ -819,7 +820,7 @@ export default {
   libraryPictures: 'Biblioteca de imagens',
   librarySvgAssets: 'Biblioteca de recursos SVG',
   librarySounds: 'Biblioteca de sons',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: 'Ao escolher um item',
   libraryModeNew: 'Novo arquivo',
   libraryModeInsert: 'Inserir em {name}',
@@ -843,7 +844,7 @@ export default {
   versionsLoadFailed: 'Não foi possível carregar o histórico de versões: {error}',
   versionKeepFailed: 'Não foi possível manter uma versão de “{name}” no histórico: {error}',
   versionMissing: 'Esta versão não está mais armazenada neste dispositivo.',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: 'Manter histórico em uma pasta…',
   gitFolderPickHolder: 'Escolha a pasta que contém {name} ou uma pasta acima dela.',
   gitFolderLarge:
@@ -936,7 +937,7 @@ export default {
   openElsewhereEditHere: 'Editar aqui',
   openElsewhereSaveBlocked:
     'O arquivo “{name}” está aberto em outra janela e, por isso, não foi salvo aqui. Primeiro, selecione “Editar aqui”.',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: '{name} precisa de uma versão mais recente do GladOffice',
   newerFile:
     'Este arquivo foi criado em uma versão mais recente do GladOffice. Atualize o GladOffice para abri-lo.',

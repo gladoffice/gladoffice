@@ -1,11 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
-// Articles belong to the repository (docs/spec/publish-site.md, 7): which files of a site's Astro
-// project a publish leaves as they are there.
+// Articles belong to the repository (docs/spec/publish-site.md, 7): which files of a site's
+// project a publish leaves as they are there, and where they go when it becomes the other project.
+import {
+  ARTICLES,
+  articleName,
+  articlePath,
+  type Framework,
+} from '@gladoffice/platform/github-place'
+import { PROJECTS } from './github-project'
 import { textOf, type RepositoryFile } from './github-repo'
 
-const ARTICLES = 'src/content/posts/'
-const PUBLIC = 'public/'
-const PICTURES = `${PUBLIC}assets/`
+const FORMS = Object.values(PROJECTS)
+const PICTURES = 'assets/'
 /** GitHub takes at most 100 requests at once */
 const AT_ONCE = 20
 
@@ -23,7 +29,41 @@ interface Place {
   read: (sha: string) => Promise<Uint8Array>
 }
 
-export const isArticle = (base: string, path: string) => path.startsWith(base + ARTICLES)
+export const isArticle = (base: string, path: string) =>
+  Object.values(ARTICLES).some((folder) => path.startsWith(`${base}${folder}/`))
+
+/** a picture's address on the site, such as `assets/bread.webp` */
+const addressOf = (base: string, path: string): string | undefined => {
+  const form = FORMS.find(({ served }) => path.startsWith(base + served + PICTURES))
+  return form && path.slice((base + form.served).length)
+}
+
+/** the project whose files these are, GladOffice's own; none for HTML files */
+export const projectOf = (base: string, listed: readonly string[]) =>
+  (Object.keys(PROJECTS) as Framework[]).find((name) => listed.includes(base + PROJECTS[name].mark))
+
+/**
+ * Where a file of the repository belongs once the project `from` is the project `to`: an article
+ * or a picture takes its place there, unless a file is there; every other file stays.
+ */
+export function placeIn(
+  from: Framework | undefined,
+  to: Framework | undefined,
+  base: string,
+  there: ReadonlyMap<string, string>,
+) {
+  return (path: string): string => {
+    if (!from || !to || from === to || !path.startsWith(base)) return path
+    const file = path.slice(base.length)
+    const article = articleName(from, file)
+    const { served } = PROJECTS[from]
+    const moved =
+      article !== undefined
+        ? articlePath(to, article)
+        : file.startsWith(served + PICTURES) && PROJECTS[to].served + file.slice(served.length)
+    return moved && !there.has(base + moved) ? base + moved : path
+  }
+}
 
 /**
  * The articles changed or removed in the repository since GladOffice wrote them, and the pictures
@@ -46,9 +86,9 @@ export async function leftAlone({
   }
 
   const uses = (texts: (string | undefined)[], picture: string) =>
-    texts.some((text) => text?.includes(picture.slice((base + PUBLIC).length)))
+    texts.some((text) => text?.includes(addressOf(base, picture)!))
   const ours = [...files].filter(([path]) => !articles.has(path))
-  const pictures = [...listed].filter((path) => path.startsWith(base + PICTURES))
+  const pictures = [...listed].filter((path) => addressOf(base, path) !== undefined)
   const left = new Set(articles)
 
   const changed = pictures.filter(

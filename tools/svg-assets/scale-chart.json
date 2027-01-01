@@ -22,6 +22,7 @@
     "insect": [5, 120],
     "creature-small": [150, 900],
     "creature-large": [900, 6000],
+    "creature-giant": [6000, 25000],
     "cup": [80, 130],
     "mug": [80, 120],
     "bottle": [180, 350],

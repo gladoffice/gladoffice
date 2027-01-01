@@ -6,6 +6,7 @@ import type { ArtboardDocument, CanvasElement } from '../../types'
 import type {} from '../../site/standard'
 import { fromBase64 } from '@gladoffice/platform/base64'
 import { safeFlyThroughSvg } from '../../fly-through/sanitize'
+import { plainCopy } from '../../utils/plain-copy'
 import { livingMasks } from './living'
 
 const EXT: Record<string, string> = {
@@ -68,7 +69,7 @@ export function extractAssets(doc: ArtboardDocument): {
   files: Map<string, Uint8Array>
   fileFor: (url: string) => string
 } {
-  const out = structuredClone(doc)
+  const out = plainCopy(doc)
   const files = new Map<string, Uint8Array>()
   const byUrl = new Map<string, string>()
   /** the file a data URL is stored in (the URL itself when it is not one) */

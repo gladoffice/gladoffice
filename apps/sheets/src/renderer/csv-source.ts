@@ -2,13 +2,15 @@
 // The opened CSV or TSV's own text for the cells nobody changed, and its form for the rest
 // (docs/spec/editors/spreadsheet.md, CSV and TSV Save). Loaded on the save that needs it.
 import { CellValueType, type ICellData } from '@univerjs/core'
+import { ErrorType, FormulaDataModel } from '@univerjs/engine-formula'
 import * as csv from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { csvField, regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
-import { valueText } from '@gladoffice/sheets-core/display-text'
+import { displayText, valueText } from '@gladoffice/sheets-core/display-text'
 import { regionCsvFormats, regionFormats } from '@gladoffice/sheets-core/region-formats'
 import type { WorkbookFile } from '../shared/desktop-api'
 import { cellField, type DelimitedFormat } from './csv-export'
 import type { CellMove, StructuralJournalOp } from './edit-journal'
+import { readsPastGrid } from './past-grid'
 import { regionCsvCell } from './region-typing'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 import { constantCell } from './univer-sync/cell-text'
@@ -169,10 +171,15 @@ export function csvForm(
     const all = text.slice(0, text.length - body.length) + lines
     return closed ? all : all.slice(0, -end.length)
   }
+  /** The format the field of a cell opened with. */
+  const formatAt = (row: number, column: number): string => {
+    const [fileRow = -1, fileColumn = column] = at(row, column)
+    return patternOf(regionCsvCell(value(rows[fileRow]?.[fileColumn] ?? ''), false, formats))
+  }
   /** The fields of the file's rows, as a save writes those that nobody changed. */
   const asOpened = () =>
     own ? rows : rows.map((row) => row.map((raw) => csvField(value(raw), delimiter)))
-  return { decimal, untouched, field, line, whole, asOpened }
+  return { decimal, untouched, field, line, whole, asOpened, formatAt }
 }
 
 /** The rows of fields after whole rows or columns were put in or taken out. */
@@ -194,44 +201,58 @@ const isLines = (op: StructuralJournalOp): op is LineMove =>
 
 /**
  * The text of a file the grid never loads whole: its own lines, with the cells edited since.
- * Undefined after what they do not tell: moved cells, whole filled areas and formulas, whose results
- * need the rest of the sheet.
+ * Undefined after what they do not tell: moved cells, and formulas that read cells the grid does not
+ * have or fill several.
  */
 export function editedCsv(
   runtime: UniverRuntime,
-  { file, editJournal }: LazyWorkbookState,
+  state: LazyWorkbookState,
   text: string,
   format: DelimitedFormat,
 ): string | undefined {
+  const { file, editJournal } = state
   const workbook = runtime.univerAPI.getActiveWorkbook()
   const sheet = workbook?.getActiveSheet()
   const id = sheet?.getSheetId() ?? ''
   // where an Undo stands beside the deletion it takes back, which the cell moves do not tell
   const moves = editJournal.structuralOps.get(id) ?? []
   const edits = [...(editJournal.cells.get(id)?.values() ?? [])]
-  if (
-    !sheet ||
-    id !== file.sheets[0]?.id ||
-    !moves.every(isLines) ||
-    editJournal.bulkConstantFills.get(id)?.length ||
-    edits.some(({ formula }) => formula)
-  )
+  if (!sheet || id !== file.sheets[0]?.id || !moves.every(isLines)) return undefined
+  const hasFormulas = edits.some(({ formula }) => formula)
+  const model = runtime.univer.__getInjector().get(FormulaDataModel)
+  const spills = model.getArrayFormulaRange()[workbook!.getId()]?.[id] ?? {}
+  if (hasFormulas && Object.values(spills).some((row) => Object.keys(row ?? {}).length))
     return undefined
   const form = csvForm(text, file, format, () => moves)
   const rows = form.asOpened().map((fields) => [...fields])
   for (const move of moves) moveLines(rows, move)
   const styles = workbook!.getWorkbook().getStyles()
-  for (const { row, column, value, hasValue } of edits) {
+  const put = (row: number, column: number, cell: ICellData, shown: () => string) => {
+    while (rows.length <= row) rows.push([])
+    const fields = rows[row]!
+    while (fields.length < column) fields.push('')
+    fields[column] = cellField(cell, [row, column], styles, shown, false, form)
+  }
+  for (const { value, ...area } of editJournal.bulkConstantFills.get(id) ?? [])
+    for (let row = area.startRow; row <= area.endRow; row++)
+      for (let column = area.startColumn; column <= area.endColumn; column++) {
+        const pattern = form.formatAt(row, column)
+        const cell = { ...constantCell(value, false), ...(pattern && { s: { n: { pattern } } }) }
+        put(row, column, cell, () => displayText(value as number, pattern, false))
+      }
+  for (const { row, column, value, hasValue, formula } of edits) {
     const inGrid = sheet.getSheet().getCellRaw(row, column)
     const isRead = inGrid?.p || (inGrid?.v ?? null) !== null
     // a format alone, on a cell the grid has not read yet
     if (!hasValue && !isRead) continue
-    while (rows.length <= row) rows.push([])
-    const fields = rows[row]!
-    while (fields.length < column) fields.push('')
+    // past-grid.ts has #N/A for what it cannot calculate
+    if (
+      formula &&
+      (!isRead || (inGrid!.v === ErrorType.NA && readsPastGrid(runtime, state, id, formula)))
+    )
+      return undefined
     const cell = isRead ? inGrid! : { v: value }
-    const shown = () => sheet.getRange(row, column).getDisplayValue()
-    fields[column] = cellField(cell, [row, column], styles, shown, false, form)
+    put(row, column, cell, () => sheet.getRange(row, column).getDisplayValue())
   }
   return form.whole(rows.map((fields, row) => form.line(row, fields)).join(''), rows.length)
 }

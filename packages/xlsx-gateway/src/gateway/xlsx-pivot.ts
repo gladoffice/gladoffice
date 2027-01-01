@@ -7,6 +7,8 @@
 
 import type { PivotFilterDef } from '../domain/pivot-filters'
 import { cacheDateSerial } from '../glad/pivot-cache-items'
+import { sheetSource } from '../glad/pivot-cache-source'
+import { NAMED_SOURCE } from '../glad/pivot-fields'
 import { isDateFormat } from '../glad/pivot-members'
 import { decodeXlsxEscapes } from './xlsx-escapes'
 import { parsePivotFormula } from '../domain/pivot-formula'
@@ -234,14 +236,14 @@ export function parsePivotDefinition(
   const firstDataRow = Number(attr(location, 'firstDataRow') ?? '1')
   const firstDataCol = Number(attr(location, 'firstDataCol') ?? '1')
 
-  const worksheetSource = firstElement(cacheDefinitionXml, 'worksheetSource')
+  const worksheetSource = sheetSource(cacheDefinitionXml)?.attributes
   if (!worksheetSource) {
     unsupported.push('the data source is not a worksheet range (external/consolidated source)')
   }
-  const sourceSheet = decodeEntities(attr(worksheetSource ?? '', 'sheet') ?? '')
-  const sourceRef = attr(worksheetSource ?? '', 'ref') ?? ''
+  const sourceSheet = worksheetSource?.get('sheet') ?? ''
+  const sourceRef = worksheetSource?.get('ref') ?? ''
   if (worksheetSource && (!sourceSheet || !sourceRef)) {
-    unsupported.push('the data source uses a defined name, recompute not supported yet')
+    unsupported.push(NAMED_SOURCE)
   }
 
   // Our own grouped-field metadata: stored in a private pivotTable extLst
@@ -535,7 +537,7 @@ export function parsePivotDefinition(
     filters,
     sourceSheet,
     sourceRef,
-    sourceName: decodeEntities(attr(worksheetSource ?? '', 'name') ?? '') || undefined,
+    sourceName: worksheetSource?.get('name') || undefined,
     ...(attr(/<pivotCacheDefinition\b[^>]*>/.exec(cacheDefinitionXml)?.[0] ?? '', 'refreshedBy') ===
     WROTE_CAPTIONS
       ? { captionMembers: true }

@@ -166,6 +166,10 @@ const CLOUDFLARE_PATHS =
 const GITHUB_PATHS =
   /^\/(?:repos\/[\w-]+\/[\w.-]+|repositories\/\d+)(?:\/git\/(?:ref|refs|commits|trees|blobs)(?:\/[\w./%-]+)?|\/contents\/[\w./-]*\.gladoffice\.json)?$/
 
+/** what the content of a website reads besides: the repositories of a token and a commit's builds */
+const GITHUB_READS =
+  /^\/(?:user\/repos|repos\/[\w-]+\/[\w.-]+\/(?:commits\/[0-9a-f]{40}\/check-runs|actions\/runs))$/
+
 /** a request of the publishing session, as Electron describes it */
 interface Asked {
   url: string
@@ -201,8 +205,39 @@ export function publishMayReach(
   const asked = URL.parse(request.url)
   if (!asked || !runs.some(({ requesting }) => requesting)) return false
   if (asked.origin === 'https://api.github.com')
-    return asked.pathname === '/graphql' ? onlyReads(request) : GITHUB_PATHS.test(asked.pathname)
+    return asked.pathname === '/graphql'
+      ? onlyReads(request)
+      : GITHUB_PATHS.test(asked.pathname) ||
+          (request.method === 'GET' && GITHUB_READS.test(asked.pathname))
   return asked.origin === 'https://api.cloudflare.com' && CLOUDFLARE_PATHS.test(asked.pathname)
+}
+
+const SIGN_IN_ADDRESSES = new Set([
+  'POST https://github.com/login/device/code',
+  'POST https://github.com/login/oauth/access_token',
+  'POST https://api.github.com/credentials/revoke',
+  'POST https://dash.cloudflare.com/oauth2/token',
+  'POST https://dash.cloudflare.com/oauth2/revoke',
+  'GET https://api.github.com/user',
+  'GET https://api.github.com/user/installations',
+  'GET https://api.cloudflare.com/client/v4/accounts',
+])
+
+/**
+ * Whether the publishing session may send a request of a sign-in, a renewal or a list of what the
+ * sign-in reaches (docs/spec/publish-sign-in.md, 4): only while one runs.
+ */
+export function signInMayReach(
+  { url, method }: Asked,
+  signIns: { readonly requesting: boolean },
+): boolean {
+  const asked = URL.parse(url)
+  if (!asked || !signIns.requesting) return false
+  const address = `${method} ${asked.origin}${asked.pathname}`
+  return (
+    SIGN_IN_ADDRESSES.has(address) ||
+    /^GET https:\/\/api\.github\.com\/user\/installations\/\d+\/repositories$/.test(address)
+  )
 }
 
 /** GitHub's release pages and the host its downloads redirect to (checked 2026-12-11). */

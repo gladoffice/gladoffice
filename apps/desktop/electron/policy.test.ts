@@ -14,6 +14,7 @@ import {
   ownOrigins,
   permissionAllowed,
   publishMayReach,
+  signInMayReach,
   updaterMayReach,
   updateTrust,
 } from './policy'
@@ -76,8 +77,10 @@ it("a publish reaches only the repository's own paths at GitHub, while it runs",
   }
   for (const url of [
     'https://api.github.com/user',
-    'https://api.github.com/user/repos',
+    'https://api.github.com/user/repos/x',
     `${repository}/actions/secrets`,
+    `${repository}/actions/runs/1`,
+    `${repository}/commits/main/check-runs`,
     `${repository}/contents/README.md`,
     `${repository}/git/tags`,
     `${repository}/git/refs/../../keys`,
@@ -85,6 +88,49 @@ it("a publish reaches only the repository's own paths at GitHub, while it runs",
     'http://api.github.com/repos/ada/bakery',
   ])
     expect(publishMayReach({ url, method: 'GET' }, { requesting: true }), url).toBe(false)
+  // a token's repositories and a commit's builds are read, never made
+  for (const url of [
+    'https://api.github.com/user/repos?sort=pushed',
+    `${repository}/commits/${'a'.repeat(40)}/check-runs`,
+    `${repository}/actions/runs?head_sha=${'a'.repeat(40)}`,
+  ]) {
+    expect(publishMayReach({ url, method: 'GET' }, { requesting: true }), url).toBe(true)
+    expect(publishMayReach({ url, method: 'GET' }, { requesting: false }), url).toBe(false)
+    expect(publishMayReach({ url, method: 'POST' }, { requesting: true }), url).toBe(false)
+  }
+})
+
+it('a sign-in reaches only its own addresses, while it runs', () => {
+  const user = 'https://api.github.com/user'
+  for (const [method, url] of [
+    ['POST', 'https://github.com/login/device/code'],
+    ['POST', 'https://github.com/login/oauth/access_token'],
+    ['POST', 'https://api.github.com/credentials/revoke'],
+    ['POST', 'https://dash.cloudflare.com/oauth2/token'],
+    ['POST', 'https://dash.cloudflare.com/oauth2/revoke'],
+    ['GET', user],
+    ['GET', `${user}/installations?per_page=100&page=1`],
+    ['GET', `${user}/installations/42/repositories?per_page=100&page=1`],
+    ['GET', 'https://api.cloudflare.com/client/v4/accounts?per_page=50'],
+  ] as const) {
+    expect(signInMayReach({ url, method }, { requesting: true }), url).toBe(true)
+    expect(signInMayReach({ url, method }, { requesting: false }), url).toBe(false)
+    const other = method === 'GET' ? 'DELETE' : 'GET'
+    expect(signInMayReach({ url, method: other }, { requesting: true }), url).toBe(false)
+    // a publish does not open them
+    if (!url.includes('/accounts'))
+      expect(publishMayReach({ url, method }, { requesting: true }), url).toBe(false)
+  }
+  for (const url of [
+    `${user}/repos`,
+    `${user}/installations/42`,
+    'https://github.com/login/device',
+    'https://dash.cloudflare.com/oauth2/auth',
+    'https://github.com.example.com/login/device/code',
+    'not an address',
+  ])
+    for (const method of ['GET', 'POST'])
+      expect(signInMayReach({ url, method }, { requesting: true }), url).toBe(false)
 })
 
 it('GraphQL is reached for queries alone, while a call for content is served', () => {

@@ -1538,6 +1538,8 @@ export interface HfImage {
     strokeHex?: string
     /** outline width in CSS px */
     strokeWidthPx?: number
+    /** textpath trim: the ink of the letters fills the box, not their line */
+    trim?: true
   }
   /** w:jc of the containing paragraph (inline images follow paragraph alignment) */
   align?: 'left' | 'center' | 'right'
@@ -1787,6 +1789,13 @@ export interface FormulaDisplay {
   oleMathType?: boolean
 }
 
+/** what a chart text states about its font: size in pt, bold, color as hex without '#' */
+export interface ChartFont {
+  fontPt?: number
+  bold?: boolean
+  color?: string
+}
+
 /** One axis of an embedded chart (c:catAx / c:valAx / c:dateAx) */
 export interface ChartAxis {
   /** axis title text; an empty c:title shows Word's "Axis Title" placeholder */
@@ -1801,6 +1810,8 @@ export interface ChartAxis {
   color?: string
   /** major gridline color (c:majorGridlines); absent = the part draws no major gridlines */
   gridLine?: string
+  /** axis title text (c:title); absent = 10pt, bold, tx1 */
+  titleFont?: ChartFont
 }
 
 /** One data series of an embedded chart, read from the cached values in its chart part. */
@@ -1866,8 +1877,14 @@ export interface ChartDisplay {
   }
   /** title text size in pt (c:title rich text sz); absent = renderer default */
   titleFontPt?: number
+  /** c:title b="0"; absent = bold, Word's default */
+  titleRegular?: true
   /** legend text size in pt (c:legend/c:txPr sz); absent = renderer default */
   legendFontPt?: number
+  legendColor?: string
+  /** c:gapWidth and c:overlap of a bar chart, % of a bar; absent = 150 and 0 (100 stacked) */
+  gapWidth?: number
+  overlap?: number
   /** legend position (c:legend/c:legendPos); absent = no c:legend element */
   legendPos?: 'b' | 'l' | 'r' | 't' | 'tr'
   /** the chart part has no c:legend (models built without one keep the default legend) */
@@ -1878,7 +1895,14 @@ export interface ChartDisplay {
   xAxis?: ChartAxis
   yAxis?: ChartAxis
   /** c:dTable: data table under the plot (showKeys puts legend keys in the row header) */
-  dataTable?: { keys: boolean; horz: boolean; vert: boolean; outline: boolean; line?: string }
+  dataTable?: {
+    keys: boolean
+    horz: boolean
+    vert: boolean
+    outline: boolean
+    line?: string
+    font?: ChartFont
+  }
   /** chart title; undefined when the chart has no title part (then not editable) */
   title?: string
   categories: string[]

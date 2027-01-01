@@ -370,6 +370,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
     diagram: obj(
       {
         layout: oneOf(DIAGRAM_LAYOUTS),
+        rtl: bool,
         nodes: list(
           obj(
             {

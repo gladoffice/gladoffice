@@ -2171,6 +2171,8 @@ export default {
     'Приложение для компьютера может опубликовать сайт прямо в Cloudflare.',
   'Astro project (.zip)': 'Проект Astro (.zip)',
   'Website code to build with Astro': 'Код сайта для сборки с помощью Astro',
+  'Hugo project (.zip)': 'Проект Hugo (.zip)',
+  'Website code to build with Hugo': 'Код сайта для сборки с помощью Hugo',
   'Exported. Some motion is left out: {elements}':
     'Экспортировано. Часть движения пропущена: {elements}',
   Resolution: 'Разрешение',
@@ -2678,8 +2680,8 @@ export default {
   'Editable document (.docx)': 'Редактируемый документ (.docx)',
   'Edit image in a new tab': 'Редактировать изображение в новой вкладке',
   'Edit in the Music editor': 'Редактировать в редакторе музыки',
-  // ── 3D models (English until translated)
-  // ── the code layer: English until the translators run
+  // ── 3D models
+  // ── the code layer
   Code: 'Код',
   'Insert code': 'Вставить код',
   'This code came from another file and has not run.':
@@ -2873,7 +2875,7 @@ export default {
   'Upload video': 'Загрузить видео',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     'Не удалось скачать некоторые шрифты: {fonts}. Экспорт выполнен с заменой шрифтов.',
-  // ── interactive slides (English until translated)
+  // ── interactive slides
   Interactive: 'Интерактивные',
   'Calculated result': 'Результат вычисления',
   'Name|number input': 'Имя',
@@ -3141,7 +3143,7 @@ export default {
   'Show the next hidden slide': 'Показать следующий скрытый слайд',
   'B / W': 'B / W',
   'Black / white screen': 'Чёрный / белый экран',
-  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7)
   'The fly-through moves between scenes': 'Пролёт камеры служит переходом между сценами',
   'Drag a piece onto the scene to place it.|platformer palette': 'Перетащите деталь на сцену.',
   'Pose on this scene|3D object': 'Положение в этой сцене',
@@ -3275,7 +3277,7 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'Выберите файл модели меньшего размера или сначала удалите одну из моделей.',
-  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10)
   '2D canvas|fly-through kind': '2D-холст',
   'Slight depth|canvas fly-through': 'Лёгкий эффект глубины',
   'Decorations|canvas fly-through': 'Декорации',
@@ -3291,7 +3293,7 @@ export default {
   'Canvas map|canvas fly-through': 'Карта холста',
   'Scale|canvas map': 'Изменить размер',
   'Turn|canvas map': 'Повернуть',
-  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5)
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint не сохраняет: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'ходьбу и прыжки героя',
   'the parallax layers|fly-through pptx loss': 'слои с параллаксом',
@@ -3393,7 +3395,7 @@ export default {
   'Country or region|globe place type': 'Страна или регион',
   'Continent|globe place type': 'Континент',
   'Ocean|globe place type': 'Океан',
-  // ── hand-drawn fills and the two-pass outline (English until translated)
+  // ── hand-drawn fills and the two-pass outline
   sketch: 'набросок',
   Hachure: 'Штриховка',
   'Cross-hatch': 'Перекрёстная штриховка',
@@ -3570,10 +3572,12 @@ export default {
   'This text stays text: its font or its formatting cannot be converted to outlines.':
     'Этот текст останется текстом: его шрифт или форматирование нельзя преобразовать в кривые.',
   'Record the screen': 'Запись экрана',
-  'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'Экран, окно или вкладка, которыми вы поделитесь, станут сценой этого видео длиной не более 10 минут. Ничего не покидает устройство.',
+  'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
+    'Экран, окно или вкладка, которыми вы поделитесь, станут сценой этого видео; через 10 минут запись продолжится в следующей. Ничего не покидает устройство.',
   Microphone: 'Микрофон',
   'Zoom in where things happen': 'Приближать места действий',
+  'The recording stopped because it reached 380 MB.':
+    'Запись остановлена, потому что достигла 380 МБ.',
   'This browser could not record the screen.': 'Этому браузеру не удалось записать экран.',
   'Nothing to zoom in on was found in the recording.': 'В записи не найдено мест для приближения.',
   'Zooms were added where things happen in the recording.':

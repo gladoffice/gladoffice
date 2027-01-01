@@ -2,7 +2,7 @@
 // docs/spec/site-content.md, 7. GitHub is the core's own fake; the page's side is the real one.
 import { expect, it, vi } from 'vitest'
 import { fakeContent, GITHUB_TOKEN } from '../../../packages/site-content/tests/fake-content'
-import { desktopStore } from '@gladoffice/site-content/desktop'
+import { desktopRepositories, desktopStore } from '@gladoffice/site-content/desktop'
 import { ContentConflict, contentOf } from '@gladoffice/site-content/repository'
 import { checkCall } from './commands'
 import { ContentEditor } from './content'
@@ -22,8 +22,10 @@ function setup() {
   const refused: string[] = []
   const editor = new ContentEditor({
     tokens: {
-      kept: async (entry) => kept.get(entry),
-      keep: async (entry, token) => void kept.set(entry, token),
+      token: async (service) => kept.get(service),
+      paste: async (service, token) => void kept.set(service, token),
+      lasting: (_, fetch) => fetch,
+      ended: async (_, error) => error,
     },
     // the guard of the session, as main.ts sets it
     fetch: (async (url: string, init: RequestInit = {}) => {
@@ -56,7 +58,7 @@ function setup() {
 it('the desktop app saves through its main process, and the page never gets the token', async () => {
   const { github, asked, kept, confirm, refused, editor, answers, open } = setup()
   const content = await contentOf(await open(` ${GITHUB_TOKEN}\n`))
-  expect(kept.get('github-token')).toBe(GITHUB_TOKEN)
+  expect(kept.get('github')).toBe(GITHUB_TOKEN)
   expect((await content.config())!.items).toHaveLength(1)
   await content.load(['posts/a.md', 'posts/b.md'])
   expect(asked).toEqual([2])
@@ -101,12 +103,48 @@ it('a person agrees to the first save to a repository, once until the app closes
   await save('3')
   expect(confirm).toHaveBeenCalledTimes(2)
   expect(github.files()['posts/a.md']).toBe('3')
-  // a new page is not asked again, and the old one's repository is closed
+  // a new page is not asked again
   editor.close()
-  await expect(save('4')).rejects.toThrow('Refused')
   const again = await contentOf(await open())
   await again.save([{ path: 'posts/c.md', content: 'C' }], 'x')
   expect(confirm).toHaveBeenCalledTimes(2)
+})
+
+it('a website that was open asks for a token after Forget token, and goes on with another one', async () => {
+  const { github, kept, editor, invoke, open } = setup()
+  const { id } = (await invoke('content_open', {
+    repository: 'ada/bakery',
+    token: GITHUB_TOKEN,
+  })) as { id: number }
+  const content = await contentOf(await open())
+  editor.close()
+  kept.clear()
+  await expect(invoke('content_files', { id })).rejects.toThrow('Refused')
+  await expect(content.refresh()).rejects.toMatchObject({ reason: 'token' })
+  const change = { path: 'posts/a.md', base: content.shaOf('posts/a.md'), content: 'Mine' }
+  await expect(content.save([change], 'x')).rejects.toMatchObject({ reason: 'token' })
+  kept.set('github', GITHUB_TOKEN)
+  await content.save([change], 'x')
+  expect(github.files()['posts/a.md']).toBe('Mine')
+  await content.refresh()
+  expect(content.textAt('posts/a.md')).toBe('Mine')
+})
+
+it('the page learns what a token opens and how far a build is', async () => {
+  const { github, kept, refused, invoke, open } = setup()
+  await expect(desktopRepositories(invoke)).rejects.toMatchObject({ reason: 'token' })
+  await expect(desktopRepositories(invoke, 'wrong')).rejects.toMatchObject({ reason: 'token' })
+  expect(kept.size).toBe(0)
+  expect(await desktopRepositories(invoke, GITHUB_TOKEN)).toEqual(['ada/bakery'])
+  expect(await desktopRepositories(invoke)).toEqual(['ada/bakery'])
+  Object.assign(github.state, { private: false, homepage: 'https://bakery.example' })
+  const content = await contentOf(await open())
+  expect(content).toMatchObject({ open: true, homepage: 'https://bakery.example' })
+  const commit = (await content.save([{ path: 'posts/c.md', content: 'C' }], 'x'))!
+  github.state.builds = [{ status: 'completed', conclusion: 'success', html_url: 'p' }]
+  expect(await content.build(commit)).toEqual({ state: 'live' })
+  await expect(content.build('main/../../keys')).rejects.toThrow('Refused')
+  expect(refused).toEqual([])
 })
 
 it('a conflict reaches the page with the text that is there', async () => {
@@ -121,6 +159,19 @@ it('a conflict reaches the page with the text that is there', async () => {
   expect(github.files()['posts/a.md']).toBe('Mine')
 })
 
+it('a new .pages.yml is saved, and one that is there is never written over', async () => {
+  const { github, open } = setup()
+  const content = await contentOf(await open(GITHUB_TOKEN))
+  const change = { path: '.pages.yml', content: 'content: []\n' }
+  await expect(content.save([change], 'x')).rejects.toBeInstanceOf(ContentConflict)
+  const base = content.shaOf('.pages.yml')
+  await expect(content.save([{ ...change, base }], 'x')).rejects.toThrow('Refused')
+  expect(github.files()['.pages.yml']).toBe(FILES['.pages.yml'])
+  github.push({ '.pages.yml': null })
+  await content.save([change], 'x')
+  expect(github.files()['.pages.yml']).toBe(change.content)
+})
+
 it('what the page may not ask is refused, and offline nothing leaves', async () => {
   const { github, state, confirm, invoke, open } = setup()
   await expect(open()).rejects.toMatchObject({ reason: 'token' })
@@ -131,8 +182,9 @@ it('what the page may not ask is refused, and offline nothing leaves', async () 
   })) as { id: number }
   const save = (path: string, size: number | null, body = new Uint8Array(1)) =>
     invoke('content_save', { id, message: 'x', changes: [{ path, base: null, size }] }, body)
-  for (const path of ['.github/workflows/x.yml', 'a/../b', 'a//b', '.pages.yml'])
+  for (const path of ['.github/workflows/x.yml', 'a/../b', 'a//b', '.pages.yml/a'])
     await expect(save(path, 1), path).rejects.toThrow('Refused')
+  await expect(save('.pages.yml', null, new Uint8Array())).rejects.toThrow('Refused')
   await expect(save('a.md', 2)).rejects.toThrow('Refused')
   await expect(save('a.md', null)).rejects.toThrow('Refused')
   await expect(invoke('content_texts', { id, shas: ['") { id } } mutation { x'] })).rejects.toThrow(

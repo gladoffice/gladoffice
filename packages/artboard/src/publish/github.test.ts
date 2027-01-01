@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // docs/spec/publish-site.md, 7: GitHub in the Publish dialog. The repository is the core's own fake.
+import { knownSites } from '@gladoffice/platform/known-sites'
 import { fireEvent } from '@testing-library/svelte'
 import { unzipSync } from 'fflate'
 import { flushSync } from 'svelte'
@@ -41,6 +42,11 @@ const part = <T extends HTMLElement>(name: string) =>
 const shown = (name: string) => vi.waitFor(() => expect(part(name)).toBeTruthy(), LONG)
 const type = (name: string, value: string) =>
   fireEvent.input(part<HTMLInputElement>(name)!, { target: { value } })
+const publishAs = (form: string) => {
+  press('form')
+  const row = `dialog[open] [role="option"][data-value="${form}"]`
+  flushSync(() => document.querySelector<HTMLElement>(row)!.click())
+}
 const press = (name: string) => flushSync(() => part<HTMLElement>(name)!.click())
 
 async function openPublish() {
@@ -137,7 +143,7 @@ it('a failure opens the option it asks for', async () => {
   expect(editor.doc.site?.publish).toBeUndefined()
 
   await type('folder', '/web/')
-  press('astro')
+  publishAs('astro')
   expect(part('project')).toBeNull()
   press('actions')
   // where the secrets are there already, the push itself writes over that Worker
@@ -162,7 +168,27 @@ it('a failure opens the option it asks for', async () => {
     astro: true,
     actions: true,
   })
-}, 60_000)
+
+  // the other project in its place, and nothing of the first
+  await reopen()
+  await shown('forget')
+  expect(part('form')!.textContent).toContain('Astro project')
+  publishAs('hugo')
+  press('actions')
+  press('go')
+  await shown('address')
+  expect(part('next')!.querySelector('dl')!.textContent).toMatch(/Build command\s*hugo\s/)
+  expect(part<HTMLAnchorElement>('articles')!.hash).toContain('#/content?')
+  const paths = Object.keys(github.files())
+  expect(paths).toContain('web/hugo.toml')
+  expect(paths.filter((path) => /\.astro$|web\/package\.json$/.test(path))).toEqual([])
+  expect(editor.doc.site?.publish?.github).toEqual({
+    repository: 'ada/bakery',
+    branch: 'main',
+    folder: 'web',
+    hugo: true,
+  })
+}, 90_000)
 
 it('the dialog follows the interface language, its strings loaded with it', async () => {
   try {
@@ -197,10 +223,12 @@ it('the dialog says how many articles stayed as they are in the repository', asy
   }
   post('Bread')
   part<HTMLDetailsElement>('options')!.open = true
-  press('astro')
+  publishAs('astro')
   press('go')
   await shown('address')
   expect(part('kept')).toBeNull()
+  // the content manager offers it from now on
+  expect(knownSites()).toMatchObject([{ repository: 'ada/bakery', branch: 'main' }])
 
   const path = 'src/content/posts/bread.md'
   expect(github.files()).toHaveProperty([path])

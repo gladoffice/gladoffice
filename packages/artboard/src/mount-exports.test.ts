@@ -71,7 +71,7 @@ vi.mock('./export/html/bundle', async (original) => ({
       kind: DocKind,
       opts: Parameters<typeof import('./export/html/bundle').htmlFolder>[2],
     ) => {
-      calls.bundles.push({ id: 'astro', kind, uiLang: opts?.uiLang })
+      calls.bundles.push({ id: 'folder', kind, uiLang: opts?.uiLang })
       opts?.onMissingFonts?.(['Lora'])
       return new Map([
         [
@@ -238,8 +238,8 @@ describe('the Export dialog without its dialog (conversions.md 10.7)', () => {
     ])
     expect(ids('design')).toEqual(['pdf', 'png', 'zip', 'pptx', 'docx', ...dialog, ...motion])
     expect(ids('video')).toEqual(['pdf', 'png', 'zip', ...dialog, ...motion, 'remotion'])
-    expect(ids('site')).toEqual(['pdf', 'png', 'zip', ...dialog, 'astro'])
-    expect(ids('app')).toEqual(['pdf', 'png', 'zip', ...dialog, 'astro'])
+    expect(ids('site')).toEqual(['pdf', 'png', 'zip', ...dialog, 'astro', 'hugo'])
+    expect(ids('app')).toEqual(['pdf', 'png', 'zip', ...dialog, 'astro', 'hugo'])
   })
 
   it('the artboard exports every page as JPEG in one zip without its dialog', async () => {
@@ -447,7 +447,11 @@ describe('the Export dialog without its dialog (conversions.md 10.7)', () => {
     expect(overlays.dialog).toBeNull()
     expect(astro).toMatchObject({ name: 'Studio-astro.zip', mimeType: 'application/zip' })
     expect(Object.keys(unzipSync(astro.bytes))).toContain('src/pages/index.astro')
-    expect(calls.bundles).toEqual([{ id: 'astro', kind: 'site', uiLang: 'en-US' }])
+    const hugo = (await site.exportAs!('hugo')) as OfficeFile
+    expect(hugo).toMatchObject({ name: 'Studio-hugo.zip', mimeType: 'application/zip' })
+    expect(Object.keys(unzipSync(hugo.bytes))).toContain('layouts/page-index.html')
+    const folder = { id: 'folder', kind: 'site', uiLang: 'en-US' }
+    expect(calls.bundles).toEqual([folder, folder])
     expect(astro.notices).toEqual([expect.stringContaining('Lora')])
     await vi.dynamicImportSettled()
     site.dispose()

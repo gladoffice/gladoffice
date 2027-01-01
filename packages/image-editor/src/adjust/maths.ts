@@ -10,6 +10,13 @@ export type Point = [number, number]
 
 export const clamp = (v: number) => (v < 0 ? 0 : v > 255 ? 255 : Math.round(v))
 
+/** pixels of 8 bits, or as unrounded numbers 0–255: rows of a file of 16 bits a channel */
+export type Samples = Omit<Pixels, 'data'> & { data: Uint8ClampedArray | Float64Array }
+
+const unrounded = (v: number) => (v < 0 ? 0 : v > 255 ? 255 : v)
+/** how a result goes into `dst`: rounded at 8 bits only */
+export const fitTo = (dst: Samples) => (dst.data instanceof Float64Array ? unrounded : clamp)
+
 /**
  * what an adjustment makes of a channel's value, both 0–255 and neither rounded nor clamped: the
  * 8-bit table and the 16-bit one (formats/deep.ts) come from the same sum
@@ -157,8 +164,8 @@ const hslPart = (n: number, h: number, l: number, a: number) => {
 
 /** hue −180° to 180°, saturation and lightness −100 to 100 (HSL, as the familiar dialog has it) */
 export function hueSaturation(
-  src: Pixels,
-  dst: Pixels,
+  src: Samples,
+  dst: Samples,
   hue: number,
   saturation: number,
   lightness: number,
@@ -179,13 +186,14 @@ interface HslShift {
 
 /**
  * The Hue/Saturation change, each pixel by the shift `shiftOf` sets from its hue (degrees,
- * 0–360; NaN for a grey)
+ * 0–360; NaN for a grey) and its chroma (0–1)
  */
 export function hslShift(
-  src: Pixels,
-  dst: Pixels,
-  shiftOf: (hue: number, out: HslShift) => void,
+  src: Samples,
+  dst: Samples,
+  shiftOf: (hue: number, out: HslShift, chroma: number) => void,
 ): void {
+  const fit = fitTo(dst)
   const s = src.data
   const o = dst.data
   const at: HslShift = { hue: 0, saturation: 0, lightness: 0 }
@@ -200,7 +208,7 @@ export function hslShift(
     let h = 0
     if (c0 > 0)
       h = max === r ? ((g - b) / c0 + 6) % 6 : max === g ? (b - r) / c0 + 2 : (r - g) / c0 + 4
-    shiftOf(c0 > 0 ? h * 60 : NaN, at)
+    shiftOf(c0 > 0 ? h * 60 : NaN, at, c0)
     // Master and a colour's shift add up, at most to the end of the scale
     const sat = Math.max(0, 1 + at.saturation / 100)
     const light = Math.max(-1, Math.min(1, at.lightness / 100))
@@ -220,19 +228,20 @@ export function hslShift(
       gg *= 1 + light
       bb *= 1 + light
     }
-    o[i] = clamp(rr * 255)
-    o[i + 1] = clamp(gg * 255)
-    o[i + 2] = clamp(bb * 255)
+    o[i] = fit(rr * 255)
+    o[i + 1] = fit(gg * 255)
+    o[i + 2] = fit(bb * 255)
     o[i + 3] = s[i + 3]!
   }
 }
 
 /** grey by luma (Rec. 601), alpha kept */
-export const desaturate: Render = (src, dst) => {
+export function desaturate(src: Samples, dst: Samples): void {
+  const fit = fitTo(dst)
   const s = src.data
   const o = dst.data
   for (let i = 0; i < s.length; i += 4) {
-    const y = Math.round(luma(s[i]!, s[i + 1]!, s[i + 2]!))
+    const y = fit(luma(s[i]!, s[i + 1]!, s[i + 2]!))
     o[i] = o[i + 1] = o[i + 2] = y
     o[i + 3] = s[i + 3]!
   }

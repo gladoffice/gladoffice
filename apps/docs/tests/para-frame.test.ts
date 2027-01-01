@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
+import { columnLayoutSpecs, type BlockBox } from '@gladoffice/docs-core/pagination'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { frameRowClasses, paraFrameCss, textFlowCss } from '@gladoffice/docs-core/editor/para-frame'
 
@@ -234,4 +235,90 @@ describe('w:framePr paragraph frames', () => {
     expect(p.classList.contains('doc-para-frame')).toBe(false)
     expect(p.style.writingMode).toBe('')
   })
+})
+
+it('a drop cap in a paragraph of its own stands beside the next one', () => {
+  const dropCap = JSON.stringify({ type: 'drop', lines: 3, hSpace: 144 })
+  const cap = (text: string, more: object[] = [], attrs = {}, joined: object[] = []) => {
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+      content: {
+        type: 'doc',
+        content: [
+          {
+            type: 'docParagraph',
+            attrs: { docxIndex: null, dropCap, ...attrs },
+            content: [
+              {
+                type: 'text',
+                text,
+                marks: [{ type: 'docTextStyle', attrs: { sizeHalfPoints: 106 } }],
+              },
+              ...joined,
+            ],
+          },
+          ...more,
+        ],
+      },
+    })
+    const p = editor.view.dom.querySelector('p')!.cloneNode(true) as HTMLParagraphElement
+    editor.destroy()
+    return p
+  }
+  const next = { type: 'docParagraph', content: [{ type: 'text', text: 'orem ipsum' }] }
+  const alone = cap('L', [next])
+  expect(alone.classList.contains('drop-cap-frame')).toBe(true)
+  expect(alone.classList.contains('doc-para-frame-float')).toBe(true)
+  expect(alone.classList.contains('has-drop-cap')).toBe(false)
+  expect(alone.style.marginRight).toBe('7.2pt')
+  expect(alone.style.cssFloat).toBe('left')
+  // the initial of a right-to-left paragraph stands where its lines begin
+  const rtl = cap('ש', [next], { bidi: true }).style
+  expect([rtl.cssFloat, rtl.marginLeft, rtl.marginRight]).toEqual(['right', '7.2pt', ''])
+  // Backspace has joined the paragraph to its initial
+  const joined = cap('I', [next], {}, [{ type: 'text', text: 'ntroduction' }])
+  expect(joined.classList.contains('drop-cap-frame')).toBe(false)
+  expect(joined.classList.contains('has-drop-cap')).toBe(true)
+  // nothing to stand beside, or a paragraph that holds its own text
+  expect(cap('L').classList.contains('has-drop-cap')).toBe(true)
+  expect(cap('Lorem ipsum', [next]).classList.contains('has-drop-cap')).toBe(true)
+})
+
+it('a drop cap moves into the column of its paragraph', () => {
+  const root = document.createElement('div')
+  root.innerHTML = '<p></p><p class="drop-cap-frame doc-para-frame-float"></p><p></p>'
+  const [first, cap, own] = [...root.children] as HTMLElement[]
+  const block = (el: HTMLElement, top: number): BlockBox => ({
+    top,
+    height: 20,
+    section: 0,
+    el,
+    ...(el === cap ? { floated: true } : {}),
+  })
+  const settings = {
+    pageWidth: 12240,
+    pageHeight: 15840,
+    marginTop: 1440,
+    marginRight: 1440,
+    marginBottom: 1440,
+    marginLeft: 1440,
+    columns: 2,
+    colSpace: 720,
+  }
+  const columns = [
+    { start: 0, end: 20 },
+    { start: 20, end: 40 },
+  ]
+  const specs = columnLayoutSpecs(
+    [block(first!, 0), block(cap!, 20), block(own!, 20)],
+    [{ start: 0, end: 40, section: 0, regions: [{ top: 0, height: 20, section: 0, columns }] }],
+    [{ settings }] as never,
+  )
+  const placeOf = (el: HTMLElement) => {
+    const spec = specs.find((one) => one.el === el)
+    return spec && [spec.dx, spec.dy]
+  }
+  expect(placeOf(own!)![0]).toBeGreaterThan(300)
+  expect(placeOf(cap!)).toEqual(placeOf(own!))
 })

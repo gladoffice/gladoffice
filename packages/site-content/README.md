@@ -17,9 +17,13 @@ describes it: read, checked and written so that what was not changed stays byte 
 - `./files`: `entriesIn`, `newEntryPath`, `pathInLocale`, `localeOf`, `mediaAddress`, `mediaPath`,
   `newMediaPath`, `slugOf`, `primaryField`.
 - `./list`: `rowsOf`, `columnsOf`, `searchRows`, `sortRows`.
+- `./places`: `placesOf(content)`, which field is the title, the text, the cover, the date; `isArticles`;
+  `websiteOf(content)`, the website's name and address, and those of an article.
 - `./drafts`: `draftsOf(storage, repository, branch)`, what is typed and not saved yet; `isOutdated`.
 - `./preview`: `openPreview(content, media, safe)`, an entry as a page in the site's own article design;
   `pictureReader`, pictures as `data:` addresses.
+- `./detect`: `findContent(content)`, what a website without `.pages.yml` holds, from the names of its files and at
+  most 40 texts; `configText(proposal, chosen)`, the file for it.
 - `./data`: `isData`, `Data`.
 - `./store`: `githubStore`, the repository at GitHub, on which `contentOf` works; `./desktop`: `desktopStore`,
   the same over the desktop app's main process.
@@ -35,7 +39,7 @@ No test reaches GitHub: `packages/cloud-storage/tests/fake-github.ts` plays it.
 
 - No DOM, no log, and no storage or sanitiser of its own: the caller hands them in. The token goes to `api.github.com` alone.
 - A new way to write a value is a proposal: `editData` returns only a text that reads back as the
-  values that were asked for.
+  values that were asked for; `editToml` does the same for front matter in TOML.
 
 ## Spec
 

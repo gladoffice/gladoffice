@@ -158,20 +158,33 @@ interface OpenedSvg {
   importMarkup: () => OpenedSvg
 }
 
-function parse(text: string): Document | null {
+const XLINK_NAMESPACE = 'http://www.w3.org/1999/xlink'
+
+/** The root's start tag; a comment before the drawing may name the tag too. */
+const ROOT_TAG = /^((?:\s|<!--[^]*?-->|<\?[^]*?\?>|<!DOCTYPE[^>]*>)*<svg)(?=[\s/>])([^>]*)/i
+
+/** The markup as XML, holding a `parsererror` when it is none. */
+function parsed(text: string): Document {
   const read = (svg: string) => new DOMParser().parseFromString(trustedHtml(svg), 'image/svg+xml')
-  let document = read(text)
-  const root = document.documentElement
-  // HTML needs no namespace on an inline <svg>, so a drawing copied from a page has none, and
-  // none of its elements would be a shape
-  if (root.localName === 'svg' && !root.namespaceURI)
-    document = read(
-      // a comment before the drawing may name the tag too
-      text.replace(
-        /^(?:\s|<!--[^]*?-->|<\?[^]*?\?>|<!DOCTYPE[^>]*>)*<svg(?=[\s/>])/i,
-        `$& xmlns="${SVG_NAMESPACE}"`,
-      ),
-    )
+  const failed = (document: Document) => !!document.querySelector('parsererror')
+  const document = read(text)
+  if (!failed(document) && document.documentElement.namespaceURI) return document
+  // HTML needs no namespace on an inline <svg>, so a drawing copied from a page has none (none
+  // of its elements would be a shape), nor one for its `xlink:` links (no XML at all)
+  const declared = text.replace(ROOT_TAG, (_, start: string, attributes: string) => {
+    const missing = (name: string, namespace: string) =>
+      new RegExp(`\\s${name}\\s*=`).test(attributes) ? '' : ` ${name}="${namespace}"`
+    const links = /\sxlink:/.test(text) ? missing('xmlns:xlink', XLINK_NAMESPACE) : ''
+    return `${start}${missing('xmlns', SVG_NAMESPACE)}${links}${attributes}`
+  })
+  if (declared === text) return document
+  const repaired = read(declared)
+  // the message is about the markup as it was given
+  return failed(repaired) ? document : repaired
+}
+
+function parse(text: string): Document | null {
+  const document = parsed(text)
   return document.querySelector('parsererror') ? null : document
 }
 
@@ -299,9 +312,7 @@ function markupOnly(text: string, fileName: string): OpenedSvg {
  * (docs/spec/svg-editor.md, Code mode). Markup that does not parse throws the parser's text.
  */
 export function drawingFromMarkup(text: string, name: string) {
-  const error = new DOMParser()
-    .parseFromString(trustedHtml(text), 'image/svg+xml')
-    .querySelector('parsererror')
+  const error = parsed(text).querySelector('parsererror')
   // Chromium wraps its message between two headings, in a div
   if (error) throw new Error((error.querySelector('div') ?? error).textContent?.trim())
   const opened = readSvgFile(text, `${name}.svg`)

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest'
-import { contentsOf, readConfig } from '../src/config'
-import { readDate, writeDate } from '../src/dates'
+import { expectBudget } from '../../../tools/testing/perf-gate.mjs'
+import { contentsOf, readConfig, type Field } from '../src/config'
+import { dateFormat, readDate, writeDate } from '../src/dates'
 import { problemsIn } from '../src/validate'
 
 const content = (fields: string, more = '') =>
@@ -91,6 +92,17 @@ it('a date is read and written in the field’s own form', () => {
   expect(writeDate('2026-12-31T09:05', form)).toBe('31.12.2026 at 09:05')
   expect(readDate('31.12.2026 at 09:05', form)).toBe('2026-12-31T09:05:00')
   expect(readDate('31.02.2026 at 09:05', form)).toBeUndefined()
+  // an offset is this device's in a new date, and any in one that is there
+  const zoned = "yyyy-MM-dd'T'HH:mm:ssXXX"
+  expect(dateFormat({ options: { format: zoned } } as unknown as Field)).toBe(zoned)
+  expect(writeDate('2026-12-31T09:05', zoned)).toMatch(/^2026-12-31T09:05:00(?:Z|[+-]\d\d:\d\d)$/)
+  expect(writeDate('2026-12-31T09:05', 'yyyy-MM-dd HH:mm:ss xx')).toMatch(/ [+-]\d{4}$/)
+  expect(readDate('2026-12-31T09:05:00-08:00', zoned)).toBe('2026-12-31T09:05:00')
+  expect(readDate('2026-12-31T09:05:00+01:60', zoned)).toBeUndefined()
+  // a file that has another form keeps it, but gets no other text
+  const date = '{ name: d, type: date }'
+  expect(said(date, { d: '2026/12/01' }, { d: '2026/12/01' })).toEqual([])
+  expect(said(date, { d: 'typo' }, { d: '2026/12/01' })).toEqual(['d type'])
 })
 
 it('a pattern that would take for ever does not', () => {
@@ -98,7 +110,7 @@ it('a pattern that would take for ever does not', () => {
     const { fields } = content(`{ name: t, type: string, pattern: '${regex}' }`)
     const began = Date.now()
     const found = problemsIn(fields, { t: value }).length
-    expect(Date.now() - began).toBeLessThan(3000)
+    expectBudget(expect, `the pattern ${regex}, ms`, Date.now() - began, 3000)
     return found
   }
   const title = 'A normal title of an article with some words: yes'

@@ -141,6 +141,16 @@
   "מוזיקת בארוק",
   "צ׳מבלו"
  ],
+ "style_birthday-party": [
+  "יום הולדת",
+  "יומולדת",
+  "birthday"
+ ],
+ "style_boogie-woogie": [
+  "boogie woogie",
+  "בוגי",
+  "boogie"
+ ],
  "style_c-pop": [
   "פופ סיני",
   "מנדופופ",
@@ -164,6 +174,19 @@
   "פסקול קולנועי",
   "מוזיקה תזמורתית"
  ],
+ "style_classroom-calm": [
+  "כיתה",
+  "בית ספר",
+  "עבודה בשקט",
+  "זמן קריאה",
+  "classroom"
+ ],
+ "style_contemporary-rnb": [
+  "rnb",
+  "אר אנד בי",
+  "ריתם אנד בלוז",
+  "slow jam"
+ ],
  "style_corporate": [
   "מוזיקה תאגידית",
   "רקע למצגת עסקית"
@@ -173,15 +196,30 @@
   "בלוגראס",
   "אמריקנה"
  ],
+ "style_disco": [
+  "disco",
+  "שנות ה-70"
+ ],
  "style_documentary": [
   "מוזיקה תיעודית",
   "פסקול דוקומנטרי",
   "סרט טבע",
   "סרט מדע"
  ],
+ "style_drum-and-bass": [
+  "drum and bass",
+  "dnb",
+  "drum n bass",
+  "ג'אנגל",
+  "breakbeat"
+ ],
  "style_east-asian": [
   "מוזיקה ממזרח אסיה",
   "מנגינות מזרח אסייתיות"
+ ],
+ "style_electro-swing": [
+  "electro swing",
+  "electroswing"
  ],
  "style_game-adventure": [
   "הרפתקת פנטזיה",
@@ -238,6 +276,11 @@
   "גוספל",
   "עוגב כנסייה"
  ],
+ "style_graduation-march": [
+  "טקס סיום",
+  "טקס הענקת תארים",
+  "graduation"
+ ],
  "style_hip-hop": [
   "היפ הופ",
   "ראפ",
@@ -251,6 +294,12 @@
   "האוס",
   "מוזיקת מועדונים",
   "edm"
+ ],
+ "style_indie-rock": [
+  "indie rock",
+  "אינדי",
+  "רוק אלטרנטיבי",
+  "indie"
  ],
  "style_inspirational": [
   "מוזיקה מעודדת",
@@ -284,6 +333,27 @@
   "לו פיי",
   "lofi"
  ],
+ "style_logo-ident": [
+  "אות לוגו",
+  "לוגו מוזיקלי",
+  "ג'ינגל",
+  "sonic logo",
+  "audio logo",
+  "jingle"
+ ],
+ "style_lullaby": [
+  "לילה טוב",
+  "לפני השינה",
+  "שיר הרדמה",
+  "lullaby"
+ ],
+ "style_medieval-renaissance": [
+  "ימי הביניים",
+  "רנסאנס",
+  "מוזיקה עתיקה",
+  "medieval",
+  "renaissance"
+ ],
  "style_meditation": [
   "מוזיקת מדיטציה",
   "מוזיקת זן"
@@ -297,9 +367,22 @@
   "אר אנד בי",
   "neo soul"
  ],
+ "style_news-bed": [
+  "חדשות",
+  "מבזק",
+  "מהדורה",
+  "news",
+  "news bed"
+ ],
  "style_pastoral": [
   "פולק כפרי",
   "פסטורלי"
+ ],
+ "style_podcast-intro": [
+  "פודקאסט",
+  "פתיח",
+  "אות פתיחה",
+  "podcast intro"
  ],
  "style_polka-waltz": [
   "פולקה",
@@ -310,18 +393,81 @@
   "מוזיקה לוובינר",
   "ליווי לקריינות"
  ],
+ "style_punk-pop": [
+  "פאנק",
+  "pop punk",
+  "punk",
+  "פאנק רוק"
+ ],
+ "style_quiz-show": [
+  "חידון",
+  "טריוויה",
+  "שעשועון",
+  "quiz",
+  "game show"
+ ],
+ "style_ragtime": [
+  "ragtime",
+  "rag"
+ ],
+ "style_ramadan-evening": [
+  "רמדאן",
+  "איפטאר",
+  "ramadan",
+  "iftar"
+ ],
  "style_reggaeton": [
   "רגאטון",
   "פריאו",
   "reggaeton"
  ],
+ "style_remembrance": [
+  "זיכרון",
+  "אזכרה",
+  "לוויה",
+  "פרידה",
+  "memorial",
+  "tribute"
+ ],
  "style_rock-indie": [
   "אינדי רוק",
   "פופ רוק"
  ],
+ "style_sea-shanty": [
+  "שאנטי",
+  "פיראטים",
+  "שיר ימאים",
+  "sea shanty"
+ ],
+ "style_soft-rock": [
+  "soft rock",
+  "רוק רך",
+  "בלדת רוק",
+  "power ballad"
+ ],
  "style_solo-keys": [
   "פסנתר סולו",
   "פסנתר לבד"
+ ],
+ "style_spooky-halloween": [
+  "ליל כל הקדושים",
+  "בית רדוף",
+  "מוזיקה מפחידה",
+  "halloween",
+  "spooky"
+ ],
+ "style_sports-anthem": [
+  "ספורט",
+  "אצטדיון",
+  "כדורגל",
+  "משחק",
+  "אוהדים",
+  "sports anthem"
+ ],
+ "style_surf-rock": [
+  "surf rock",
+  "surf",
+  "surf guitar"
  ],
  "style_suspense": [
   "מוזיקת מותחן",
@@ -336,6 +482,22 @@
   "רטרווייב",
   "סינתים משנות ה-80"
  ],
+ "style_techno": [
+  "techno",
+  "רייב",
+  "מוזיקת מועדונים"
+ ],
+ "style_trance": [
+  "trance",
+  "פסיטראנס",
+  "psytrance"
+ ],
+ "style_trap-beat": [
+  "טראפ",
+  "trap",
+  "trap beat",
+  "808"
+ ],
  "style_tropical-house": [
   "טרופיקל האוס",
   "האוס קיצי"
@@ -344,9 +506,21 @@
   "מוזיקה פופולרית קצבית",
   "להיטי מצעדים קצביים"
  ],
+ "style_waltz-orchestra": [
+  "ואלס",
+  "ריקודים סלוניים",
+  "ואלס וינאי",
+  "waltz"
+ ],
  "style_warm-acoustic": [
   "גיטרה אקוסטית",
   "פולק פופ"
+ ],
+ "style_wedding": [
+  "חופה",
+  "ריקוד ראשון",
+  "טקס חתונה",
+  "wedding"
  ],
  "tag_arcade": [
   "ארקייד",

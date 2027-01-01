@@ -114,6 +114,20 @@ describe('the show keys', () => {
     }
   })
 
+  it('Enter and Space on a focused button press it and do not turn the slide', () => {
+    present(3)
+    const exit = button('Exit presentation')
+    exit.focus()
+    for (const k of ['Enter', ' ']) {
+      const press = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })
+      exit.dispatchEvent(press)
+      flushSync()
+      // the browser presses the button unless the show took the key
+      expect(press.defaultPrevented, k).toBe(false)
+      expect(shown(), k).toBe('1 / 3')
+    }
+  })
+
   it('Ctrl+L shows the laser dot where the pointer is, and no ink', () => {
     present(2)
     key('l', { ctrlKey: true })

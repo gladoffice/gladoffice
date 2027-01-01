@@ -72,7 +72,10 @@ export default {
   Branch: 'ブランチ',
   'Default branch': '既定のブランチ',
   'Folder in the repository': 'リポジトリ内のフォルダー',
-  'Publish as an Astro project': 'Astroプロジェクトとして公開',
+  'Publish as': '公開する形式',
+  'Website files': 'ウェブサイトのファイル',
+  'Astro project': 'Astroプロジェクト',
+  'Hugo project': 'Hugoプロジェクト',
   'Publish with GitHub Actions': 'GitHub Actionsで公開',
   'Everyone can see the files of a public repository.':
     '公開リポジトリのファイルは誰でも閲覧できます。',
@@ -81,7 +84,6 @@ export default {
   'Add the secrets': 'シークレットを追加',
   'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.':
     '初回のみ：Cloudflareで、このリポジトリからアプリケーションを作成してください。以降は「公開」するたびにウェブサイトが更新されます。',
-  'How to connect the repository': 'リポジトリの接続方法',
   'Project name': 'プロジェクト名',
   'Build command': 'ビルドコマンド',
   'Root directory': 'ルートディレクトリ',

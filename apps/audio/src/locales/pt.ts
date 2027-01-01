@@ -172,7 +172,7 @@ export default {
     '{count, plural, one {# trecho rotulado exportado} many {# trechos rotulados exportados} other {# trechos rotulados exportados}}.',
   labelsNotKept:
     'Os rótulos como estão agora não estão neste arquivo. Para mantê-los, salve-o como WAV, FLAC ou projeto .gladaudio.',
-  // English until translated (docs/spec/audio.md, Project file)
+  // docs/spec/audio.md, Project file
   projectUnusedSources:
     '{count, plural, one {# som do projeto não é usado por nenhum clipe e será omitido ao salvar novamente.} many {# de sons do projeto não são usados por nenhum clipe e serão omitidos ao salvar novamente.} other {# sons do projeto não são usados por nenhum clipe e serão omitidos ao salvar novamente.}}',
   projectUnknownEntries:

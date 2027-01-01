@@ -19,12 +19,11 @@ import { extension, isGladFolder, preflightWrite, resolveInput } from '../fs'
 import { withReads } from '../read-files'
 import type { CommandDef } from '../registry'
 import type { CliError } from '../result'
+import type { Access } from '../sign-ins'
 import { publishOnGithub } from './publish-github'
-import { exists, sharedRefusal, usage } from './publish-refusal'
+import { accessOrRefusal, exists, sharedRefusal, usage } from './publish-refusal'
 
-const TOKEN = 'CLOUDFLARE_API_TOKEN'
-
-const GITHUB_ONLY = ['branch', 'folder', 'astro', 'actions']
+const GITHUB_ONLY = ['branch', 'folder', 'astro', 'hugo', 'actions']
 const CLOUDFLARE_ONLY = ['name', 'account']
 
 export const run: CommandDef['run'] = async (args, ctx) => {
@@ -86,13 +85,11 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     throw usage(`--account ${account} is not an account id`, {
       suggestion: 'copy the 32 characters from the account’s page in the Cloudflare dashboard',
     })
-  const token = ctx.env[TOKEN]?.trim()
-  if (!token)
-    throw usage(`the environment variable ${TOKEN} is not set`, {
-      reason: 'missing_argument',
-      suggestion:
-        'create a token with Workers Scripts, Edit, and Account Settings, Read, at https://dash.cloudflare.com/profile/api-tokens and set the variable; it is never an argument',
-    })
+  const access = await accessOrRefusal(
+    'cloudflare',
+    ctx.env,
+    'create a token with Workers Scripts, Edit, and Account Settings, Read, at https://dash.cloudflare.com/profile/api-tokens',
+  )
   await writable()
   const remember = (cloudflare: CloudflareSite) => keep({ cloudflare })
   const { bytes, fonts } = await designHtml(path, doc, { format: 'folder', exact: false }, ctx)
@@ -100,11 +97,11 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     const site = await publishToCloudflare({
       files: siteFiles(bytes),
       name,
-      token,
+      token: access.token,
       account,
       published,
       replace: flagBool(args, 'replace'),
-      fetch,
+      fetch: access.fetch,
       onProgress: (done, total) => ctx.progress?.('file', done, total),
     })
     await remember({ account: site.account, name, address: site.address })
@@ -113,24 +110,27 @@ export const run: CommandDef['run'] = async (args, ctx) => {
       detail: { ...site, fonts },
       summaryOnly: true,
     }
-  } catch (error) {
+  } catch (thrown) {
+    const error = await access.ended(thrown)
     if (!(error instanceof PublishError)) throw error
     const { placed } = error
     if (placed && (placed.account !== published?.account || placed.name !== published.name))
       await remember(placed)
-    throw refusal(error, name)
+    throw refusal(error, name, access)
   }
 }
 
-function refusal(error: PublishError, name: string): CliError {
+function refusal(error: PublishError, name: string, access: Access): CliError {
+  const { holder, signedIn } = access
   switch (error.reason) {
     case 'permission':
-      return usage(`the token in ${TOKEN} lacks a permission`, {
-        suggestion:
-          'give it Workers Scripts, Edit, and Account Settings, Read, for the account you publish to',
+      return usage(`${holder} lacks a permission`, {
+        suggestion: signedIn
+          ? 'run gladoffice login cloudflare again and choose the account you publish to'
+          : 'give it Workers Scripts, Edit, and Account Settings, Read, for the account you publish to',
       })
     case 'accounts':
-      return usage('the token reaches several accounts', {
+      return usage(`${holder} reaches several accounts`, {
         suggestion: 'name one with --account <id>',
       })
     case 'no-address':
@@ -146,7 +146,7 @@ function refusal(error: PublishError, name: string): CliError {
     default:
       return sharedRefusal(error, {
         name: 'Cloudflare',
-        token: TOKEN,
+        ...access,
         largest: '25 MB',
         tooMany: 'the website has more than 20,000 files',
       })

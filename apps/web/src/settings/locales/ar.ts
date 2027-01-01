@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-// English until translated (TR10d).
 import type { en } from './en'
 
 export default {
@@ -61,7 +60,6 @@ export default {
   settingsOfflineRemove: 'إزالة النسخة المحفوظة للاستخدام دون اتصال',
   settingsOfflineNoNetwork: 'العمل دون اتصال تمامًا (بلا شبكة)',
   settingsOfflineNoNetworkNote: 'لا يُنزَّل أي شيء، ولا يجري حتى التحقق من وجود تحديثات.',
-  // English until translated (Dot, next package: the quick bar, 2026-12-15)
   settingsQuickBar: 'شريط الأوامر السريع',
   settingsQuickBarNote: 'شريط صغير لتحويل الملفات وفتحها من أي برنامج.',
   settingsQuickBarOn: 'فتح شريط الأوامر السريع باختصار لوحة المفاتيح',

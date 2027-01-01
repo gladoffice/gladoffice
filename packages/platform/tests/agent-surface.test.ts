@@ -176,7 +176,17 @@ describe('agent surface helper', () => {
       let text = 'a'
       let late!: () => void
       const outcome: unknown[] = []
+      // what an editor shows over the document while a batch runs
+      let veiled = false
       const surface = createAgentSurface<string>({
+        async batch(work) {
+          veiled = true
+          try {
+            return await work()
+          } finally {
+            veiled = false
+          }
+        },
         domain: 'text',
         systemPrompt: () => '',
         tools: () => [
@@ -209,8 +219,10 @@ describe('agent surface helper', () => {
       expect(await surface.beginRun({ runId: 'r2', attachmentIds: [] })).toMatchObject({
         code: 'busy',
       })
+      expect(veiled).toBe(true)
       await vi.advanceTimersByTimeAsync(5000)
       expect(await waiting).toMatchObject({ ok: false, code: 'stale' })
+      expect(veiled).toBe(false)
       expect(await ended).toEqual({ ok: true, value: null })
       expect((await surface.beginRun({ runId: 'r2', attachmentIds: [] })).ok).toBe(true)
       late()

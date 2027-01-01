@@ -168,7 +168,7 @@ export function applyDiagramOp(
       return done(op.id)
     }
     case 'setLayout':
-      return { diagram: { layout: op.layout, nodes } }
+      return { diagram: { ...diagram, layout: op.layout, nodes } }
     case 'setText': {
       const i = indexOf(nodes, op.id)
       nodes[i] = { ...nodes[i]!, text: op.text }
@@ -217,7 +217,7 @@ export function applyDiagramOp(
       return done(op.id)
     }
     case 'setOutline':
-      return { diagram: diagramFromText(diagram.layout, op.text, diagram) }
+      return { diagram: { ...diagram, ...diagramFromText(diagram.layout, op.text, diagram) } }
   }
 }
 

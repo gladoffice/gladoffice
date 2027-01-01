@@ -19,7 +19,8 @@ function vmlWordArtPaint(
   shape: Attrs,
   fill: Attrs,
   stroke: Attrs,
-  tpStyle: string,
+  path: Attrs,
+  tpStyle = path['style'] ?? '',
 ): WordArtPaint {
   const family = vmlStyleProp(tpStyle, 'font-family')?.replace(/^["']|["']$/g, '')
   const filled = !off(shape['filled']) && !off(fill['on'])
@@ -35,6 +36,7 @@ function vmlWordArtPaint(
     ...(family ? { fontFamily: family } : {}),
     ...(/font-weight:\s*bold/.test(tpStyle) ? { bold: true } : {}),
     ...(/font-style:\s*italic/.test(tpStyle) ? { italic: true } : {}),
+    ...(/^(t|true|1)$/.test(path['trim'] ?? '') ? { trim: true } : {}),
   }
   if (stroked) {
     paint.strokeHex = vmlColorHex(shape['strokecolor']) ?? vmlColorHex(stroke['color']) ?? '000000'
@@ -52,7 +54,8 @@ export function pictWordArtPaint(text: string, pictXml: string, tpStyle: string)
       [...tag.matchAll(/\s([\w:.-]+)="([^"]*)"/g)].map(([, key, value]) => [key!, value!]),
     )
   }
-  return vmlWordArtPaint(text, attrs('v:shape'), attrs('v:fill'), attrs('v:stroke'), tpStyle)
+  const [shape, fill, stroke] = [attrs('v:shape'), attrs('v:fill'), attrs('v:stroke')]
+  return vmlWordArtPaint(text, shape, fill, stroke, attrs('v:textpath'), tpStyle)
 }
 
 /**
@@ -65,13 +68,7 @@ export function stretchWordArt(box: TextboxDisplay, shape: XNode, text: string):
   const fits = /_x0000_t136$/.test(attrs['type'] ?? '') || path['fitshape'] === 't'
   if (!box.floating || !fits || !box.widthPx || !box.heightPx) return
   const child = (name: string) => attrsOf(findChild(shape, name) ?? {})
-  box.wordArt = vmlWordArtPaint(
-    text,
-    attrs,
-    child('v:fill'),
-    child('v:stroke'),
-    path['style'] ?? '',
-  )
+  box.wordArt = vmlWordArtPaint(text, attrs, child('v:fill'), child('v:stroke'), path)
   const style = attrs['style'] ?? ''
   if (/z-index:\s*-/.test(style)) box.behind = true
   const rot = vmlRotationDeg(style)

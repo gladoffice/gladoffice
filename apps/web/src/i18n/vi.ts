@@ -717,7 +717,7 @@ export default {
   saveFormat_gladsheet: 'Bảng tính GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Thư mục bảng tính GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Thư mục thiết kế GladOffice (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
   saveFormat_gladsound: 'Âm thanh GladOffice (.gladsound)',
   saveFormat_gladaudio: 'Dự án âm thanh GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Thư mục dự án âm thanh GladOffice (.gladaudio)',
@@ -745,6 +745,7 @@ export default {
   saveFormat_hyperframes: 'Composition HyperFrames (.zip)',
   saveFormat_remotion: 'Dự án Remotion (.zip)',
   saveFormat_astro: 'Dự án Astro (.zip)',
+  saveFormat_hugo: 'Dự án Hugo (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Đã liên kết với {document}',
   linkedPictureUpdated: 'Hình ảnh đã được cập nhật từ thẻ chỉnh sửa',
@@ -805,7 +806,7 @@ export default {
   libraryPictures: 'Thư viện ảnh',
   librarySvgAssets: 'Thư viện tài nguyên SVG',
   librarySounds: 'Thư viện âm thanh',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: 'Khi bạn chọn một mục',
   libraryModeNew: 'Tệp mới',
   libraryModeInsert: 'Chèn vào {name}',
@@ -829,7 +830,7 @@ export default {
   versionsLoadFailed: 'Không tải được lịch sử phiên bản: {error}',
   versionKeepFailed: 'Không thể giữ lại phiên bản của “{name}” trong lịch sử: {error}',
   versionMissing: 'Phiên bản này không còn được lưu trên thiết bị này.',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: 'Lưu lịch sử vào thư mục…',
   gitFolderPickHolder: 'Chọn thư mục chứa {name} hoặc một thư mục cấp trên.',
   gitFolderLarge:
@@ -921,7 +922,7 @@ export default {
   openElsewhereEditHere: 'Chỉnh sửa tại đây',
   openElsewhereSaveBlocked:
     'Tệp “{name}” đang mở trong cửa sổ khác nên chưa được lưu ở đây. Trước tiên, hãy chọn “Chỉnh sửa tại đây”.',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: 'Cần GladOffice mới hơn để mở {name}',
   newerFile:
     'Tệp này được tạo bằng phiên bản GladOffice mới hơn. Hãy cập nhật GladOffice để mở tệp.',

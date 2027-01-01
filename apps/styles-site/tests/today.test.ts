@@ -159,10 +159,13 @@ describe("today's occasion", () => {
       movable: { easter: { '2026': ['04-05'] } },
       tables: {} as SiteData['today']['tables'],
     }
-    const { files } = buildToday(
+    const { files, head } = buildToday(
       { today, fonts: {} },
       { pageStyles: [], thumbUrl: '/thumb/__ID__.webp', years: [2026, 2027] },
     )
+    // every page carries it: minified
+    expect(head).not.toContain('\n')
+    expect(head).toContain('gladofficeToday')
     const calendar = JSON.parse(
       [...files].find(([path]) => path.startsWith('calendar-en-'))![1],
     ) as CalendarData

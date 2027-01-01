@@ -12,7 +12,11 @@ behind the feature switch `FEATURE_LIVING`; it goes into **Alpha** (2026-11-19),
 switch is on by default since 2026-12-31. Phase 1 uses no AI model beyond the one already shipped (U²-Net,
 `packages/cutout`). SegFormer and every ADE20K-trained weight are not usable (non-commercial
 licences); COCO-Stuff-trained and SA-1B-trained weights wait for the owner and are not used.
-Depth (phase 2) may only use Depth Anything V2 **Small** (Apache-2.0). Every model or data
+Depth uses no model (decision 2026-12-31): no depth model passes the rule that a model may not be
+trained on data for non-commercial or research use only. That includes Depth Anything V2 Small,
+whose weights are Apache-2.0: its teacher was trained on Virtual KITTI 2, its student on
+ImageNet-21K, Places365, Objects365 and SA-1B. If depth comes, it is made from layers: a near/far
+brush, the horizon and the sky Detect already finds. Every model or data
 licence is checked before use and recorded (ASSET-MODIFICATIONS.md, NOTICE.md, `/licenses`).
 There is no "code layer" element. Clouds: 15 s period by default, wobble amplitude 0.6,
 drift optional. Water detection is unreliable: water comes from the brush ("click to fill"),
@@ -440,6 +444,55 @@ with the long side at most MASK_SIDE`, `a stroke paints the chosen channel`, `er
 every channel`, `a fill replaces the channel, or adds to it with shift`; pack and unpack in
 the browser (E2E).
 
+### 4.5 The sound
+
+A page with a living picture can have one sound that goes on and on: rain, waves, a stream, a fire,
+birds. It is off by default. The panel's last row is the Sound row of the Animate panel
+(`SoundPicker`, with `only`): None and twelve loops of the built-in library (`AMBIENCE`,
+`components/panels/living/ambience.ts`), with ▶. A video document has no such row: its sounds are on
+its lanes.
+
+**The model has nothing new.** The sound is an ordinary audio clip with `loop` and a Play effect
+that starts it with the page, as background music is, placed under the music's icon when there is
+one; the media toolbar sets its volume. Which sound it is, its own WAV says (`sfxWav`'s mark; `loopSoundOf`
+in `sound/loop-sound.ts` reads it), so `.glad` needs no field and a `.pptx` opened again still has it.
+A built-in loop put on the page another way is the page's sound too; one in a group is the user's
+own, as with background music. A choice replaces the one before and keeps its place and volume; each
+is one undo step. It starts before the page's own effects, so it waits for none. Remove Living Photo
+takes the sound along when no other picture of the page lives. In every other way it is an ordinary
+looping sound: it stands still at a pause point, in Present and in a video.
+
+**No seam.** The library's loops join at a step no larger than their usual one (`loopSeam`). What
+plays them must not spoil that:
+
+- _Present and the website:_ Chromium's `<audio loop>` is silent for 3 to 8 ms at each join
+  (measured 2026-12-31 in Chromium 151; Firefox 153 has no gap), a tick in steady rain. So
+  `media/seamless.ts` lets Web Audio repeat the WAV's samples while the element stays the player.
+  This is for plain playback only: moved, at another speed, or where Web Audio cannot start (no click
+  yet, a folder opened from the disk) the element is heard as it is, with the browser's join. A pause,
+  as when the slide is left, stops the samples and the audio context. An exported page carries this
+  script only when it has such a sound.
+- _Video:_ the export renders the loop at the mix's 48 kHz (`planAudio` gives the sound's id, not its
+  file), so nothing is resampled across the join. "Export as video or animation…" takes the page's sound along; when that file itself is
+  repeated by a player, the sound starts over with it, since the picture's period and the loop's
+  length differ.
+- _PowerPoint_ gets the WAV as a looping clip that starts with its slide; how PowerPoint joins it is
+  PowerPoint's.
+
+Agents: not in the ops (`headless-parity.json`, `artboard:living.*`).
+
+Acceptance (`components/panels/living/ambience.test.ts`): `the Sound row is None at first, lists
+loops only, and a choice is one undo step`, `a second choice takes the first one's place and keeps its
+volume; None removes it`, `it starts with the page, before an entrance that waits`, `a choice that comes late is dropped: a newer one, or no living picture any
+more`, `Remove Living Photo takes the sound with the page's last living picture, in one step`, `a video
+document has no Sound row`, `a video export repeats the loop's own samples: no join is louder than
+the sound itself`, `an exported page repeats it without the browser's gap; one without it carries no
+script`; (`media/seamless.test.ts`): `the samples themselves repeat while the player plays, at its
+volume and mute`, `a pause, as when its slide is left, stops all it started; the next start goes on`,
+`moved or at another speed, the player itself is heard`, `the player is heard as it is where Web Audio cannot start or the file cannot be
+read`; (`packages/pptx-artboard/tests/living.test.ts`): `a sound goes over and over from the start of its
+slide, and is the same sound when opened`.
+
 ## 5. Export
 
 | Target                                                             | Phase 1                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
@@ -516,7 +569,7 @@ worked out from that box, again on a resize. A folder opened from the disk (`fil
 photo, since a browser gives a canvas no file there; the single file plays.
 
 **PowerPoint** (`export/living-pptx.ts`, `withLivingVideos`; phase 1b, budget 130 lines). In a
-PowerPoint export, never in a save onto an opened `.pptx`, a living picture becomes a video in
+PowerPoint export and in a save onto an opened `.pptx`, a living picture becomes a video in
 its place: one period at 1080p (short side; the long side at most 1920 px) and 30 fps, `loop`, the picture
 at rest as its poster (drawn as the page shows it: flips, filters and border), with
 the picture's name, alternative text, link and other effects; a Play effect starts it with
@@ -526,6 +579,24 @@ goes in its place when a clip cannot look like it (turned, rounded, masked, clip
 as an element or in its photo, in a group that is turned, faded, cut or blended,
 blended, recoloured, with film grain, a shadow, a glow, a soft edge or a reflection) and when
 this browser encodes no H.264 or draws no WebGL.
+
+**A `.pptx` opened again** (`export/living-mark.ts`, `packages/pptx-artboard/src/living.ts`). A living
+picture in a `.pptx`, as a clip or as its photo, carries a mark: our own extension
+(`<p:ext uri="{5B0E5C0B-…}">`) in the shape's `p:nvPr`, made by `livingMark` from the whole
+picture: the layers, horizon, sun and seed, the clock (length, delay, resting frame) and every other
+setting but its place, name, link and other effects. A picture without the clock has none. The painted
+masks, and for a clip the photo, are image parts the mark names. When the file is opened, a
+marked shape is the living picture again. The mark also has a checksum of the clip, the photo and
+the masks: where one is missing or another, as after Change Picture or a program that drops what
+it does not know, the shape stays the clip or photo it is. The photo and masks make the file larger by
+their size.
+
+A save onto the opened file has one rule (`withLivingVideos` with the file's deck). A picture whose
+mark is one of the file's (moved, grouped, renamed, resized in proportion, with another effect: all
+the same) keeps that clip or photo, and nothing is encoded. Any other goes the way of an export, with
+its new mark. Where no clip can be made of it, as offline or without H.264, the file keeps the clip it
+has while the photo is the same, with the new mark: PowerPoint shows the motion as it was until a
+save can make the clip, and GladOffice the new one.
 
 **Agents** (`agent/living-fields.ts`; phase 1b, budget 90 lines). `updateElement {set: {living}}`
 and `addElement` with `living`, on images: `{preset?, layers?, horizon?, sun?, seed?}` over what
@@ -542,7 +613,16 @@ inline`, `the live part of the photo follows a box the page fits it to`;
 slide`, `its poster is drawn as the picture shows: flipped, filtered and bordered`, `a see-through
 photo stays a photo`, `in a group that is turned, faded or cut the photo stays; in a plain one it
 plays`, `a panorama is at most 1920 px long, and a decorative picture stays marked so`, `the file plays it by itself, over and over, with its alternative text`, `a picture a
-clip cannot stand for, or a browser without MP4, keeps the photo`;
+clip cannot stand for, or a browser without MP4, keeps the photo`, `grouped with a shape, the picture
+keeps its clip, photo and masks`, `with a filter it keeps its clip and its own photo when something else
+changes`, `a photo has its new loop length in the file`, `a clip with a new delay or resting frame is
+made anew`, `the default motion opens living again, and a picture without motion gets none`, `where no
+clip can be made again, the file keeps the one it has, with the new settings`;
+(`packages/pptx-artboard/tests/living.test.ts`): `a clip with our mark opens as the living picture it
+was made of`, `a clip without the mark, or whose video is another now, stays a clip`, `a living picture
+that is a photo in the file keeps its settings and painted masks`, `a save keeps the clip, moved or
+with another effect on the slide, and it still plays`, `with another photo it is saved as that photo,
+living, without the old clip`, `the photo and the masks leave the file with the picture`;
 (`agent/living-fields.test.ts`): `updateElement makes a picture living with its clock step, and
 null removes both`, `a change keeps the painted masks and the loop length, and design read
 names them only`, `addElement takes living, and a layer that does not exist is refused`, `the
@@ -564,8 +644,14 @@ match`.
   present, video/GIF/APNG/WebP export, stills elsewhere.
 - **Phase 1b (built 2026-12-31):** the live runtime in exported HTML, the looping MP4 in
   PowerPoint, the ops for the assistant, the CLI and the MCP server (section 5).
-- **Phase 2:** Depth Anything V2 Small (2.5D parallax, depth fog, better sky), looping
-  ambient sounds, Docs/Sheets "insert as GIF" (not built on 2026-12-31: the panel
+- **Phase 2, built 2026-12-31:** the looping sound (4.5) and the clip in a `.pptx` read back (5).
+- **Phase 2, open:** depth from layers, without a model (small 2.5D parallax, depth fog),
+  Docs/Sheets "insert as GIF" (not built on 2026-12-31: the panel
   works on the artboard's document only, so Docs would need a second panel; until then: Export as
-  video or animation…, GIF, then Insert › Picture), PowerPoint read-back, an HTML embed snippet, one shared GL context with shader-bg.
+  video or animation…, GIF, then Insert › Picture), an HTML embed snippet.
+- **Not built: one GL context shared with the shader background.** All living pictures of a page
+  already share one, and each shader background has its own. Measured 2026-12-31: a page with one
+  shader background and six living pictures makes two contexts, one with four makes five. Chromium 151
+  drops the oldest at the 17th, so only a page with 16 shader backgrounds and a living picture
+  loses one; Firefox 153 lost none with 19. Sharing would save one context of 16.
 - **Not planned:** a "code layer" element (dropped by the owner), ADE20K/SegFormer weights.

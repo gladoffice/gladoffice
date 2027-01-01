@@ -119,7 +119,7 @@ export default {
     '«{name}» не является текстовым файлом, поэтому его нельзя редактировать здесь.',
   projectErrorMissing: 'Файла «{name}» больше нет в папке.',
   projectErrorOther: 'Не удалось выполнить операцию: {error}',
-  // English until translated (the shell's errorChangedOnDisk)
+  // the shell's errorChangedOnDisk
   projectChangedOnDisk:
     'Файл «{name}» изменён на диске другой программой после того, как был открыт здесь.',
 } satisfies CodeStrings

@@ -132,4 +132,5 @@ export default {
   'panel.status.fly-through':
     'gerakan kamera, kamera terbang, model 3D, latar slaid, jalan perspektif, permainan platform',
   'export.astro': 'Astro, laman web statik, projek laman web, kod sumber laman',
+  'export.hugo': 'Hugo, laman web statik, projek laman web, kod sumber laman',
 }

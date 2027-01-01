@@ -43,6 +43,7 @@ import {
   formatSheetQualifier,
 } from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import { fileNames, INDEX_AS_RANGE_END, RELATIVE_NAME } from './formula-parser'
+import { withCrossings } from './crossing-references'
 import { ANY_TABLE, expandTables } from './table-references'
 import type { UniverRuntime } from './univer-state'
 
@@ -364,7 +365,7 @@ function wrapTreeBuilder(lexer: LexerTreeBuilder): () => void {
             if (!found || fileNames.get(found.id)) return null
             if (fileNames.has(found.id) && /(?<![\p{L}\d_'])!/u.test(found.formulaOrRefString))
               return null
-            const says = nameDefinition(found.formulaOrRefString)
+            const says = nameDefinition(withCrossings(found.formulaOrRefString))
             // it may be LET's own name, which cannot be a function
             if (says !== found.formulaOrRefString && /\b(?:LET|LAMBDA)\s*\(/i.test(formula))
               return null

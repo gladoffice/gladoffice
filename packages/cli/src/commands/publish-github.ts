@@ -4,6 +4,8 @@
 import { publishToGithub } from '@gladoffice/cloud-storage/github-site'
 import { PublishError, siteFiles } from '@gladoffice/cloud-storage/site'
 import {
+  buildCommand,
+  frameworkOf,
   isBranchName,
   isFolderPath,
   isRepository,
@@ -13,10 +15,11 @@ import {
 import type { GithubPublished } from '@gladoffice/platform/publish-site'
 import type { PublishedSites } from '@gladoffice/platform/site-place'
 import { flagBool, flagString } from '../args'
-import { designAstro, designHtml } from '../exports/design'
+import { designHtml, designProject } from '../exports/design'
 import type { CommandDef } from '../registry'
 import type { CliError } from '../result'
-import { exists, githubRefusal, githubToken, usage } from './publish-refusal'
+import type { Access } from '../sign-ins'
+import { exists, githubAccess, githubRefusal, usage } from './publish-refusal'
 
 interface GithubCall {
   path: string
@@ -33,13 +36,14 @@ interface GithubCall {
 function next({ site, worker }: GithubPublished): string {
   if (site.actions)
     return `${worker ? `the workflow writes over the Cloudflare Worker ${worker}, if there is one\n` : ''}once: add the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID at https://github.com/${site.repository}/settings/secrets/actions and run the workflow again`
+  const build = buildCommand(site)
   const settings = [
     worker && `project name ${worker}`,
     `branch ${site.branch}`,
-    site.astro && 'build command npm run build',
+    build && `build command ${build}`,
     site.folder && `root directory ${site.folder}`,
   ]
-  return `once: connect the repository in Cloudflare (${settings.filter(Boolean).join(', ')}): https://developers.cloudflare.com/workers/ci-cd/builds/#connect-a-new-worker`
+  return `once: open https://dash.cloudflare.com/?to=/:account/workers-and-pages/create, choose GitHub and ${site.repository}, and press Save and Deploy (${settings.filter(Boolean).join(', ')})`
 }
 
 export async function publishOnGithub(call: GithubCall): ReturnType<CommandDef['run']> {
@@ -57,7 +61,9 @@ export async function publishOnGithub(call: GithubCall): ReturnType<CommandDef['
     throw usage(`--folder ${folder} is not a folder in the repository`, {
       suggestion: 'use letters, digits, dots, hyphens and slashes',
     })
-  const token = githubToken(ctx.env)
+  if (flagBool(args, 'astro') && flagBool(args, 'hugo'))
+    throw usage('--astro and --hugo exclude each other')
+  const access = await githubAccess(ctx.env)
   await call.writable()
 
   const site: GithubSite = {
@@ -65,19 +71,21 @@ export async function publishOnGithub(call: GithubCall): ReturnType<CommandDef['
     ...(branch ? { branch } : {}),
     ...(folder ? { folder } : {}),
     ...(flagBool(args, 'astro') ? { astro: true } : {}),
+    ...(flagBool(args, 'hugo') ? { hugo: true } : {}),
     ...(flagBool(args, 'actions') ? { actions: true } : {}),
   }
-  const { bytes, fonts } = site.astro
-    ? await designAstro(path, ctx)
+  const framework = frameworkOf(site)
+  const { bytes, fonts } = framework
+    ? await designProject(path, framework, ctx)
     : await designHtml(path, doc, { format: 'folder', exact: false }, ctx)
   try {
     const done = await publishToGithub({
       files: siteFiles(bytes),
       site,
       document: doc.id,
-      token,
+      token: access.token,
       replace: flagBool(args, 'replace'),
-      fetch,
+      fetch: access.fetch,
       onProgress: (sent, total) => ctx.progress?.('file', sent, total),
     })
     await call.keep({ github: done.site })
@@ -93,15 +101,16 @@ export async function publishOnGithub(call: GithubCall): ReturnType<CommandDef['
       detail: { ...place, ...rest, fonts },
       summaryOnly: true,
     }
-  } catch (error) {
+  } catch (thrown) {
+    const error = await access.ended(thrown)
     throw error instanceof PublishError
-      ? refusal(error, site, doc.site?.publish?.github?.actions)
+      ? refusal(error, site, access, doc.site?.publish?.github?.actions)
       : error
   }
 }
 
 /** `workflow`: the repository has ours, and taking it away needs Workflows too */
-function refusal(error: PublishError, site: GithubSite, workflow?: true): CliError {
+function refusal(error: PublishError, site: GithubSite, access: Access, workflow?: true): CliError {
   const { repository } = site
   switch (error.reason) {
     case 'content':
@@ -117,6 +126,7 @@ function refusal(error: PublishError, site: GithubSite, workflow?: true): CliErr
     default:
       return githubRefusal(error, {
         repository,
+        access,
         branch: site.branch,
         permission: `Contents, Read and write${site.actions || workflow ? ', and Workflows, Read and write,' : ''}`,
       })

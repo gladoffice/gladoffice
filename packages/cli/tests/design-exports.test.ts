@@ -521,6 +521,14 @@ describe('design and deck exports without the browser', () => {
     expect(r.json().suggestion).toContain('--to html')
   })
 
+  it('convert glad→hugo writes a website as a Hugo project', async () => {
+    const r = await convert([await siteFile(), '--to', 'hugo'])
+    expect(r.code, r.stderr).toBe(0)
+    expect(r.json().detail).toMatchObject({ format: 'Hugo project (zip)', kind: 'site' })
+    const files = Object.keys(unzipSync(readFileSync(join(dir, 'site-hugo.zip'))))
+    expect(files).toEqual(expect.arrayContaining(['hugo.toml', 'layouts/baseof.html']))
+  }, 120_000)
+
   it('convert refuses handouts of a design and an Astro project of a deck', async () => {
     const handouts = await convert([post, '--to', 'handouts'])
     expect(handouts.json()).toMatchObject({ code: 'unsupported' })

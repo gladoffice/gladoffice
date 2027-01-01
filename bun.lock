@@ -1411,6 +1411,7 @@
       "dependencies": {
         "@gladoffice/agent-core": "*",
         "@gladoffice/ooxml-repair": "*",
+        "@gladoffice/platform": "*",
         "@gladoffice/zip-gate": "*",
         "@noble/hashes": "^2.0.1",
         "buffer": "^6.0.3",
@@ -1506,6 +1507,7 @@
         "@gladoffice/platform": "*",
         "@tiptap/core": "3.31.0",
         "marked": "^17.0.6",
+        "smol-toml": "1.9.1",
         "yaml": "^2.9.1",
       },
       "devDependencies": {

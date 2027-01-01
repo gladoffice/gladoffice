@@ -259,7 +259,7 @@ export const ar = {
   ribbonPicture: 'صورة',
   ribbonPictureTip: 'إدراج صورة',
   ribbonPictureLabel: 'صورة ({name})',
-  // English until translated (docs/spec/docs-insert-ui.md, Picture)
+  // docs/spec/docs-insert-ui.md, Picture
   ribbonPictureUpload: 'رفع صورة…',
   ribbonPictureImageLibrary: 'مكتبة الصور…',
   ribbonPictureSvgLibrary: 'مكتبة موارد SVG…',

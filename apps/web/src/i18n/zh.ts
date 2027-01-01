@@ -673,7 +673,7 @@ export default {
   saveFormat_gladsheet: 'GladOffice工作簿(.gladsheet)',
   saveFormat_gladsheet_folder: 'GladOffice工作簿文件夹(.gladsheet)',
   saveFormat_glad_folder: 'GladOffice设计文件夹(.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
   saveFormat_gladsound: 'GladOffice声音(.gladsound)',
   saveFormat_gladaudio: 'GladOffice音频项目(.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOffice音频项目文件夹(.gladaudio)',
@@ -700,6 +700,7 @@ export default {
   saveFormat_hyperframes: 'HyperFrames合成(.zip)',
   saveFormat_remotion: 'Remotion项目(.zip)',
   saveFormat_astro: 'Astro项目(.zip)',
+  saveFormat_hugo: 'Hugo项目(.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: '已链接到{document}',
   linkedPictureUpdated: '已根据编辑标签页更新图片',
@@ -760,7 +761,7 @@ export default {
   libraryPictures: '图片库',
   librarySvgAssets: 'SVG素材库',
   librarySounds: '声音库',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: '选中素材时',
   libraryModeNew: '新建文件',
   libraryModeInsert: '插入到“{name}”',
@@ -782,7 +783,7 @@ export default {
   versionsLoadFailed: '无法加载版本历史记录：{error}',
   versionKeepFailed: '无法保留“{name}”的历史版本：{error}',
   versionMissing: '此版本已不再保存在此设备上。',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: '在文件夹中保留历史记录…',
   gitFolderPickHolder: '请选择包含“{name}”的文件夹，或其任意上级文件夹。',
   gitFolderLarge:
@@ -866,7 +867,7 @@ export default {
   openElsewhereText: '此文件已在另一个窗口中打开，在此窗口处于只读状态。',
   openElsewhereEditHere: '在此编辑',
   openElsewhereSaveBlocked: '“{name}”已在另一个窗口中打开，因此未在此处保存。请先选择“在此编辑”。',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: '{name}需要较新版本的GladOffice',
   newerFile: '此文件由较新版本的GladOffice创建。请更新GladOffice后再打开。',
   newerFileGet: '获取最新版GladOffice',

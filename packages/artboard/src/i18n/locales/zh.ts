@@ -2098,6 +2098,8 @@ export default {
     '桌面应用可以将网站直接发布到Cloudflare。',
   'Astro project (.zip)': 'Astro项目(.zip)',
   'Website code to build with Astro': '可用Astro构建的网站代码',
+  'Hugo project (.zip)': 'Hugo项目(.zip)',
+  'Website code to build with Hugo': '可用Hugo构建的网站代码',
   'Exported. Some motion is left out: {elements}': '已导出。部分动效已略过：{elements}',
   Resolution: '分辨率',
   'Page size': '页面尺寸',
@@ -2556,8 +2558,8 @@ export default {
   'Editable document (.docx)': '可编辑文档(.docx)',
   'Edit image in a new tab': '在新标签页中编辑图片',
   'Edit in the Music editor': '在音乐编辑器中编辑',
-  // ── 3D models (English until translated)
-  // ── the code layer: English until the translators run
+  // ── 3D models
+  // ── the code layer
   Code: '代码',
   'Insert code': '插入代码',
   'This code came from another file and has not run.': '这段代码来自其他文件，尚未运行。',
@@ -2742,7 +2744,7 @@ export default {
   'Upload video': '上传视频',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     '部分字体无法下载：{fonts}。已使用替代字体导出。',
-  // ── interactive slides (English until translated)
+  // ── interactive slides
   Interactive: '交互',
   'Calculated result': '计算结果',
   'Name|number input': '名称',
@@ -3006,7 +3008,7 @@ export default {
   'Show the next hidden slide': '显示下一张隐藏的幻灯片',
   'B / W': 'B / W',
   'Black / white screen': '黑屏 / 白屏',
-  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7)
   'The fly-through moves between scenes': '一镜到底通过移动镜头切换场景',
   'Drag a piece onto the scene to place it.|platformer palette': '将部件拖到场景中即可放置。',
   'Pose on this scene|3D object': '此场景中的姿态',
@@ -3138,7 +3140,7 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     '请使用文件更小的模型，或先移除一个模型。',
-  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10)
   '2D canvas|fly-through kind': '2D画布',
   'Slight depth|canvas fly-through': '轻微纵深',
   'Decorations|canvas fly-through': '装饰',
@@ -3153,7 +3155,7 @@ export default {
   'Canvas map|canvas fly-through': '画布布局图',
   'Scale|canvas map': '缩放',
   'Turn|canvas map': '旋转',
-  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5)
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint会省略：{list}',
   "the hero's walk and jumps|fly-through pptx loss": '角色的行走和跳跃',
   'the parallax layers|fly-through pptx loss': '视差图层',
@@ -3253,7 +3255,7 @@ export default {
   'Country or region|globe place type': '国家或地区',
   'Continent|globe place type': '大洲',
   'Ocean|globe place type': '海洋',
-  // ── hand-drawn fills and the two-pass outline (English until translated)
+  // ── hand-drawn fills and the two-pass outline
   sketch: '手绘',
   Hachure: '排线',
   'Cross-hatch': '交叉排线',
@@ -3423,10 +3425,11 @@ export default {
   'This text stays text: its font or its formatting cannot be converted to outlines.':
     '此文本保持为文本：其字体或格式无法转换为轮廓。',
   'Record the screen': '录制屏幕',
-  'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    '你共享的屏幕、窗口或标签页会成为此视频中的一个场景，最长10分钟。任何内容都不会离开此设备。',
+  'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
+    '你共享的屏幕、窗口或标签页会成为此视频中的一个场景；超过10分钟后会接着录到下一个场景。任何内容都不会离开此设备。',
   Microphone: '麦克风',
   'Zoom in where things happen': '在操作处放大',
+  'The recording stopped because it reached 380 MB.': '录制已停止，因为大小达到了380 MB。',
   'This browser could not record the screen.': '此浏览器无法录制屏幕。',
   'Nothing to zoom in on was found in the recording.': '录制内容中没有找到需要放大的地方。',
   'Zooms were added where things happen in the recording.': '已在录制内容的操作处添加缩放。',

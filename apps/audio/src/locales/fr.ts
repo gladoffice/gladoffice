@@ -173,7 +173,7 @@ export default {
     '{count, plural, one {# plage marquée exportée.} many {# plages marquées exportées.} other {# plages marquées exportées.}}',
   labelsNotKept:
     'Les marqueurs dans leur état actuel ne sont pas dans ce fichier. Pour les conserver, enregistrez-le au format WAV, FLAC ou comme projet .gladaudio.',
-  // English until translated (docs/spec/audio.md, Project file)
+  // docs/spec/audio.md, Project file
   projectUnusedSources:
     '{count, plural, one {# son du projet n’est utilisé par aucun clip et sera omis au prochain enregistrement.} many {# sons du projet ne sont utilisés par aucun clip et seront omis au prochain enregistrement.} other {# sons du projet ne sont utilisés par aucun clip et seront omis au prochain enregistrement.}}',
   projectUnknownEntries:

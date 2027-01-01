@@ -95,7 +95,6 @@ export default {
   generativeFillTip: '入力した説明に従い、AIプロバイダーを使って選択範囲を塗りつぶします',
   contentAwareFillTip: '周囲の内容で選択範囲を塗りつぶす',
   selectAreaFirst: '先に範囲を選択してください',
-  // English until translated
   autoButton: '自動',
   setBlackPoint: 'ブラックポイントを設定',
   setGrayPoint: 'グレーポイントを設定',
@@ -289,7 +288,7 @@ export default {
   lossLayers: 'Photoshopのレイヤー',
   lossBits: '1チャンネルあたり8ビットを超える階調',
   lossDeep:
-    'この画像は16ビット/チャンネルです。変更が明るさ・コントラスト、レベル補正、トーンカーブ、色を反転、色温度と色かぶり補正（いずれも調整レイヤーとして追加されます）だけであれば、PNGやTIFFでは16ビットのまま保存されます。それ以外の編集を行うと、8ビットで保存されます。',
+    'この画像は16ビット/チャンネルです。変更が調整レイヤー（マスクの有無は問いません。「しきい値」と「グラデーションマップ」を除く）だけであれば、PNGやTIFFでは16ビットのまま保存されます。「イメージ」メニューの色調補正は、この種のレイヤーとして追加されます。それ以外の編集を行うと、8ビットで保存されます。',
   lossCmyk: 'CMYKカラー',
   lossMetadata: 'EXIFまたはXMPのメタデータ',
   lossSmartObjects: 'スマートオブジェクト',

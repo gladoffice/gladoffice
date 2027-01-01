@@ -96,7 +96,6 @@ export default {
   generativeFillTip: 'Dùng AI của nhà cung cấp bạn chọn để lấp đầy vùng chọn theo mô tả',
   contentAwareFillTip: 'Lấp vùng chọn bằng nội dung xung quanh',
   selectAreaFirst: 'Hãy chọn một vùng trước',
-  // English until translated
   autoButton: 'Tự động',
   setBlackPoint: 'Đặt điểm đen',
   setGrayPoint: 'Đặt điểm xám',
@@ -287,7 +286,7 @@ export default {
   lossLayers: 'các lớp Photoshop',
   lossBits: 'độ sâu màu trên 8 bit mỗi kênh',
   lossDeep:
-    'Ảnh này có 16 bit mỗi kênh. Tệp PNG hoặc TIFF giữ nguyên độ sâu đó khi các thay đổi duy nhất là Độ sáng/Tương phản, Mức, Đường cong, Đảo ngược màu, và Nhiệt độ màu và sắc thái, được thêm dưới dạng lớp điều chỉnh. Sau bất kỳ chỉnh sửa nào khác, khi lưu sẽ ghi 8 bit.',
+    'Ảnh này có 16 bit mỗi kênh. Tệp PNG hoặc TIFF giữ nguyên độ sâu đó khi các thay đổi duy nhất là lớp điều chỉnh, có hoặc không có mặt nạ, ngoại trừ Ngưỡng và Bản đồ chuyển màu. Menu Ảnh thêm các điều chỉnh của nó dưới dạng những lớp như vậy. Sau bất kỳ chỉnh sửa nào khác, khi lưu sẽ ghi 8 bit.',
   lossCmyk: 'màu CMYK',
   lossMetadata: 'siêu dữ liệu EXIF hoặc XMP',
   lossSmartObjects: 'đối tượng thông minh',

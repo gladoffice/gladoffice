@@ -18,6 +18,7 @@ beforeAll(() => {
           actualBoundingBoxRight: 300,
           actualBoundingBoxAscent: 70,
           actualBoundingBoxDescent: 0,
+          fontBoundingBoxDescent: 21,
         }),
       }) as never,
   )
@@ -46,13 +47,24 @@ it('a WordArt textbox renders the stretched SVG string instead of its paragraphs
   expect(svg?.getAttribute('viewBox')).toBe('0 0 600 140')
   const text = svg?.querySelector('text')
   expect(text?.textContent).toBe('DEMO')
-  // ink 300 x 70 stretched onto 600 x 140
-  expect(text?.getAttribute('transform')).toBe('scale(2 2) translate(0 70)')
+  // a line of 300 x 100 on 600 x 140, its descent at the foot
+  expect(text?.getAttribute('transform')).toBe('scale(2 1.4) translate(0 79)')
   expect(text?.getAttribute('fill')).toBe('#e4e4e4')
   expect(text?.getAttribute('fill-opacity')).toBe('0.5')
   expect(dom.getAttribute('style')).toContain('rotate(315deg)')
   // an ordinary text box keeps its paragraphs
   expect(render(box(undefined)).querySelector('.doc-textbox-para')).not.toBeNull()
+})
+
+it('a trimmed WordArt and one with small letters fill the box with their ink', () => {
+  const dom = render(box({ text: 'DEMO', colorHex: 'e4e4e4', opacity: 0.5, trim: true }))
+  expect(dom.querySelector('svg text')?.getAttribute('transform')).toBe(
+    'scale(2 2) translate(0 70)',
+  )
+  const other = render(box({ text: 'Demo', colorHex: 'e4e4e4', opacity: 0.5 }))
+  expect(other.querySelector('svg text')?.getAttribute('transform')).toBe(
+    'scale(2 2) translate(0 70)',
+  )
 })
 
 it('the WordArt SVG carries the outline and fill opacity', () => {

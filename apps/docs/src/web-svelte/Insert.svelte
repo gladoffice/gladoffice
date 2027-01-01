@@ -297,7 +297,7 @@
   /** Insert › SmartArt: the layout's sample at the selection (docs/spec/smartart.md, Editing in Docs) */
   function insertSmartArt(layout: DiagramLayout) {
     command((editor) => {
-      const attrs = newSmartArtAttrs(sampleDiagram(layout, t('ribbonSmartArtText')))
+      const attrs = newSmartArtAttrs(sampleDiagram(layout, t('ribbonSmartArtText')), editor)
       insertTopLevelBlockAtSelection(editor, { type: 'docProtected', attrs })
     })
   }

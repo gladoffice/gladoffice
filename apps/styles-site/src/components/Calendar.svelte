@@ -214,7 +214,8 @@
             class:is-today={isToday(d.day)}
             aria-current={isToday(d.day) ? 'date' : undefined}
           >
-            <span class="calendar-date" aria-label={dayLabel(d.day)}>{d.day}</span>
+            <span class="calendar-date" aria-hidden="true">{d.day}</span>
+            <span class="sr">{dayLabel(d.day)}</span>
             {#if d.items.length}
               <ul class="calendar-items">
                 {#each d.items as i (i)}

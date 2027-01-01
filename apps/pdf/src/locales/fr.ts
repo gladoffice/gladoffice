@@ -559,7 +559,7 @@ export default {
   'edit.case.menu': 'Modifier la casse',
   'edit.case.sentence': 'Majuscule en début de phrase',
   'edit.image.insert': 'Image',
-  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  // docs/spec/pdf-image-tools.md, Insert image
   'edit.image.upload': 'Importer une image…',
   'edit.image.imageLibrary': 'Bibliothèque d’images…',
   'edit.image.svgLibrary': 'Bibliothèque de ressources SVG…',

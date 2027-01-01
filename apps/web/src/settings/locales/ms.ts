@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-// English until translated (TR10d).
 import type { en } from './en'
 
 export default {
@@ -59,7 +58,6 @@ export default {
   settingsOfflineRemove: 'Alih keluar salinan luar talian',
   settingsOfflineNoNetwork: 'Bekerja sepenuhnya di luar talian (tanpa rangkaian)',
   settingsOfflineNoNetworkNote: 'Tiada apa-apa dimuat turun dan kemas kini juga tidak disemak.',
-  // English until translated (Dot, next package: the quick bar, 2026-12-15)
   settingsQuickBar: 'Bar pantas',
   settingsQuickBarNote: 'Bar kecil untuk menukar dan membuka fail daripada mana-mana program.',
   settingsQuickBarOn: 'Buka bar pantas dengan pintasan papan kekunci',

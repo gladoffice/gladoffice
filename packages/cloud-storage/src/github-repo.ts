@@ -36,6 +36,8 @@ export interface RepositoryFile {
   sha: string
   bytes: Uint8Array
 }
+/** a file to commit; without `bytes` one whose content the repository has */
+export type CommitFile = Pick<RepositoryFile, 'sha'> & Partial<RepositoryFile>
 
 function refusal({ status, headers }: Response, message: string, reading: boolean): PublishError {
   const as = (reason: PublishError['reason'], detail?: string) => new PublishError(reason, detail)
@@ -52,6 +54,37 @@ function refusal({ status, headers }: Response, message: string, reading: boolea
   if (status === 403 || (status === 404 && !reading)) return as('permission')
   if (status === 404) return as('repository')
   return as('refused', message.slice(0, 300) || `HTTP ${status}`)
+}
+
+/** requests to GitHub's API with a user's token */
+export const githubRequests = (
+  options: Pick<RepositoryOptions, 'token' | 'fetch' | 'signal' | 'wait'>,
+) =>
+  requester({
+    ...options,
+    api: GITHUB_API,
+    headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2026-03-10' },
+    refusal: (answer, said, { method }) =>
+      refusal(answer, (said as { message?: string } | undefined)?.message ?? '', !method),
+  })
+
+/** the repositories a token opens and may write to, those that changed last first; a hundred at most */
+export async function repositoriesOf(
+  options: Parameters<typeof githubRequests>[0],
+): Promise<string[]> {
+  const found = await githubRequests(options).ask<
+    { full_name: string; permissions?: { push?: boolean } }[]
+  >('/user/repos?sort=pushed&per_page=100')
+  return found
+    .filter(({ full_name, permissions }) => permissions?.push && isRepository(full_name))
+    .map(({ full_name }) => full_name)
+}
+
+/** a build of a commit, as GitHub names its states */
+export interface BuildRun {
+  status: string
+  conclusion: string | null
+  html_url: string
 }
 
 /** git's own name of a file's content */
@@ -74,24 +107,19 @@ const moved = (error: unknown) =>
 
 export async function openRepository(options: RepositoryOptions) {
   const { onProgress, sent = new Set<string>() } = options
-  const requests = requester({
-    api: GITHUB_API,
-    token: options.token,
-    headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2026-03-10' },
-    fetch: options.fetch,
-    signal: options.signal,
-    wait: options.wait,
-    refusal: (answer, said, { method }) =>
-      refusal(answer, (said as { message?: string } | undefined)?.message ?? '', !method),
-  })
+  const { token, fetch, signal, wait } = options
+  const requests = githubRequests({ token, fetch, signal, wait })
   // a renamed repository answers from its new address
   const get = <T>(path: string) => requests.ask<T>(path, { redirect: 'follow' })
   const send = <T>(method: string, path: string, body: unknown) =>
     requests.ask<T>(path, jsonRequest(method, body))
 
-  const found = await get<{ full_name: string; default_branch: string }>(
-    `/repos/${options.repository}`,
-  )
+  const found = await get<{
+    full_name: string
+    default_branch: string
+    private?: boolean
+    homepage?: string | null
+  }>(`/repos/${options.repository}`)
   const repository = isRepository(found.full_name) ? found.full_name : options.repository
   const branch = options.branch ?? found.default_branch
   const git = `/repos/${repository}/git`
@@ -121,6 +149,25 @@ export async function openRepository(options: RepositoryOptions) {
   return {
     repository,
     branch,
+    /** everybody can read its files */
+    open: found.private === false,
+    homepage: found.homepage || undefined,
+
+    /**
+     * The builds of a commit. Builds of Cloudflare and of GitHub Actions are check runs, which a
+     * fine-grained token may not read of a private repository; those of Actions it may.
+     */
+    async builds(commit: string): Promise<BuildRun[]> {
+      const at = `/repos/${repository}`
+      try {
+        return (await get<{ check_runs: BuildRun[] }>(`${at}/commits/${commit}/check-runs`))
+          .check_runs
+      } catch (error) {
+        if (!/^(?:permission|repository)$/.test((error as PublishError).reason)) throw error
+        return (await get<{ workflow_runs: BuildRun[] }>(`${at}/actions/runs?head_sha=${commit}`))
+          .workflow_runs
+      }
+    },
 
     /** the branch as it is now; `first` is the file that starts an empty repository */
     async read(first?: First): Promise<RepositoryState> {
@@ -147,18 +194,21 @@ export async function openRepository(options: RepositoryOptions) {
      */
     async commit(
       state: RepositoryState,
-      { files, gone = [] }: { files: ReadonlyMap<string, RepositoryFile>; gone?: string[] },
+      { files, gone = [] }: { files: ReadonlyMap<string, CommitFile>; gone?: string[] },
       message: string,
     ): Promise<string> {
       const entries: object[] = gone.map((path) => ({ ...FILE, path, sha: null }))
       const single: [string, RepositoryFile][] = []
       let inline = 0
-      for (const [path, file] of files) {
-        const content =
-          inline + file.bytes.length <= MAX_INLINE_BYTES ? textOf(file.bytes) : undefined
-        if (content === undefined) single.push([path, file])
+      for (const [path, { sha, bytes }] of files) {
+        if (!bytes) {
+          entries.push({ ...FILE, path, sha })
+          continue
+        }
+        const content = inline + bytes.length <= MAX_INLINE_BYTES ? textOf(bytes) : undefined
+        if (content === undefined) single.push([path, { sha, bytes }])
         else {
-          inline += file.bytes.length
+          inline += bytes.length
           entries.push({ ...FILE, path, content })
         }
       }

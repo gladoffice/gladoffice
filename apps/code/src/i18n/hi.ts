@@ -118,7 +118,7 @@ export default {
   projectErrorNotText: '“{name}” टेक्स्ट फ़ाइल नहीं है, इसलिए इसे यहाँ संपादित नहीं किया जा सकता।',
   projectErrorMissing: '“{name}” अब फ़ोल्डर में नहीं है।',
   projectErrorOther: 'काम नहीं हुआ: {error}',
-  // English until translated (the shell's errorChangedOnDisk)
+  // the shell's errorChangedOnDisk
   projectChangedOnDisk:
     'यहाँ खोले जाने के बाद “{name}” को किसी दूसरे प्रोग्राम ने डिस्क पर बदल दिया है।',
 } satisfies CodeStrings

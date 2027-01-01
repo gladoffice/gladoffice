@@ -34,6 +34,8 @@ tests, each with a core, the desktop app, the dialog and a command; the budgets 
 File › Export design, for a website: below the formats, the row **Publish…** opens a
 dialog of its own. An app or another design has no such row.
 
+- **Sign in with Cloudflare** ([publish-sign-in.md](publish-sign-in.md)), and below it "Use an access
+  token instead", which brings the next field.
 - **API token**, only while none is kept, with a link to Cloudflare's page for a new token (its
   permissions chosen by the link) and the permissions it needs: Workers Scripts, Edit, and Account
   Settings, Read.
@@ -104,7 +106,8 @@ which alone talks to Cloudflare. What is protected: the token, and the user's na
    published before. Cancel is the default and the Escape answer. A script in the page or an agent
    can open the dialog but not answer it, as with an agent's permission (desktop-electron.md, Held
    commands). One publish at a time.
-2. **The page never gets the token.** `publish_status` says only whether there is one. It is kept in
+2. **The page never gets the token.** `publish_status` says only whether there is one, and who is signed
+   in. It is kept in
    the system keychain as `cloudflare-token`, once Cloudflare has accepted it; without a keychain,
    in memory until the app closes, and the dialog says so. The page's `keychain_*` commands take the
    AI entry and Google's sign-in (cloud-storage.md, 7) alone. Forget token and Clear all data remove it.
@@ -127,14 +130,15 @@ A malformed value is dropped on reading. The field is minor 1 of the format: a f
 ## 5. The command line
 
 `gladoffice publish <file.glad> --cloudflare --name <name> [--account <id>] [--replace]` exports the
-folder as `convert --to html` does (with a local browser) and prints the address. The token comes only from the
-environment, `CLOUDFLARE_API_TOKEN`: an argument would stay in the shell's history. `--name` may be
+folder as `convert --to html` does (with a local browser) and prints the address. The token comes from the
+environment, `CLOUDFLARE_API_TOKEN`, else from `gladoffice login cloudflare`
+([publish-sign-in.md](publish-sign-in.md), 5): an argument would stay in the shell's history. `--name` may be
 left out for a document that was published before. `--replace` writes over a Worker the document did
 not publish. The document's `site.publish` is written back into the file, which is read
 again for it: an edit saved during the upload stays.
 
-`gladoffice publish <file.glad> --github <owner/repository> [--branch] [--folder] [--astro]
-[--actions] [--replace]` makes the commit of part 7 with the token of `GITHUB_TOKEN` and prints the
+`gladoffice publish <file.glad> --github <owner/repository> [--branch] [--folder]
+[--astro | --hugo] [--actions] [--replace]` makes the commit of part 7 with the token of `GITHUB_TOKEN`, else of `gladoffice login github`, and prints the
 repository's address and what connects it to Cloudflare. `--replace` takes the place of another
 document's website there, never of other files.
 
@@ -158,11 +162,14 @@ app and the CLI.
 
 **The dialog.** The repository (`owner/name`, or its address pasted); the token, only while none is
 kept, with the link to GitHub's page for a fine-grained token and the permissions; and, folded,
-Options: branch (empty: the default one), folder, Publish as an Astro project, Publish with GitHub
+Options: branch (empty: the default one), folder, Publish as (Website files, Astro project or Hugo
+project; the form of the last publish), Publish with GitHub
 Actions, below which the project name stands while it is on: where the secrets are there already, the
 commit itself writes over the Worker of that name. GladOffice makes no repository: a token for one repository needs the repository first.
-After publishing the dialog names what is left to do once: for Cloudflare the project name, branch,
-root directory and (Astro) build command with a link to its guide, for Actions the project name (the
+In the desktop app **Sign in with GitHub** stands in the token's place, and then the repository is chosen from a
+list ([publish-sign-in.md](publish-sign-in.md), 2).
+After publishing the dialog names what is left to do once: for Cloudflare the button to press, the project name,
+branch, root directory and (for a project) build command with a link to its import page, for Actions the project name (the
 Worker the workflow writes over) and the two secrets with a link to the repository's page for them.
 
 **The token** needs Contents, Read and write, for that repository, and with the Actions option
@@ -170,25 +177,28 @@ Workflows, Read and write. In the web app the page keeps it: in memory, or with 
 `localStorage` (`gladoffice.publish.githubToken`, unencrypted as the dialog says; never in a settings
 backup). In the desktop app it is `github-token` in the keychain, and everything of part 3 holds: the
 native question each time, the token never back in the page, only `api.github.com` and only the paths
-below. It is in the `Authorization` header and nowhere else.
+below. It is in the `Authorization` header and nowhere else. The web app names three steps and links to
+GitHub's token page, which the link fills in.
 
 **In the repository**, at its root or in the chosen folder:
 
-- `public/`: the Website folder export. Or the Astro project's files, whose build goes to `dist/`.
+- `public/`: the Website folder export. Or the Astro project's files, whose build goes to `dist/`,
+  or the Hugo project's, whose build goes to `public/`.
 - `wrangler.jsonc`: the Worker's name (from the repository and folder) and which folder is the site.
   Cloudflare's build needs it. It is written when there is no Wrangler file, and again only while it
   is as GladOffice wrote it: one the user changed or brought is the user's.
 - `.gladoffice.json`: the document's id, the list of the files GladOffice wrote and, in `articles`,
   git's hash of each article as it wrote it last.
 - `.pages.yml`, at the root of the repository also for a site in a folder: Pages CMS reads it there
-  alone (pagescms.org/docs/configuration, read 2026-12-31). It is the Astro project's
+  alone (pagescms.org/docs/configuration, read 2026-12-31). It is the project's
   (editors/website-app.md, Astro project: standard pages), its paths with the site's folder before
   them. It is written when there is none, and again only while it is as GladOffice wrote it: one the
   user changed, removed or brought stays so, also one of another website in the repository, whose
   articles are then the only ones it describes. It goes when the site no longer has a blog.
 - With the Actions option `.github/workflows/gladoffice-website.yml` (with the folder's name for a
-  folder): builds an Astro project and deploys with the secrets `CLOUDFLARE_API_TOKEN` and
-  `CLOUDFLARE_ACCOUNT_ID`, its actions pinned by commit and Wrangler by version. GladOffice never sees those secrets.
+  folder): builds the project and deploys with the secrets `CLOUDFLARE_API_TOKEN` and
+  `CLOUDFLARE_ACCOUNT_ID`, its actions pinned by commit and Wrangler by version. Hugo is its official release at a pinned
+  version, checked against the checksum the workflow holds; no action of a third party installs it. GladOffice never sees those secrets.
 
 **Nothing of the user's is written over.**
 
@@ -203,7 +213,8 @@ below. It is in the `Authorization` header and nowhere else.
 4. The branch is never forced. If it moved meanwhile, everything is read again, once.
 
 **Articles belong to the repository, the design to GladOffice** (decision 2026-12-31;
-`github-articles.ts`). An article is a file below `src/content/posts/`; the design's own texts beside
+`github-articles.ts`). An article is a file below `src/content/posts/` (Hugo:
+`content/blog/`); the design's own texts beside
 it (`src/content/<page>.json`, `blog.json`) and its pages are written over as before.
 
 1. An article whose hash is neither the new one nor the one in the list was changed there, and one on
@@ -213,14 +224,22 @@ it (`src/content/<page>.json`, `blog.json`) and its pages are written over as be
    is removed only while it is as GladOffice wrote it. An article put back as it was follows the
    document again.
 2. A list without hashes claims no article: each that differs from the new one is the user's.
-3. A picture below `public/assets/` that was changed there stays while an article uses it, and one the
+3. A picture below `public/assets/` (Hugo: `static/assets/`) that was changed there stays while an article uses it, and one the
    site no longer has stays while an article of the repository uses it. One removed there stays away
    when only articles left alone used it. To know this the articles that are not GladOffice's are read,
-   only when such a picture exists. The Astro project names its `assets/` after their content
+   only when such a picture exists. The projects name their `assets/` after their content
    (`stableAssets`): numbered names would put another picture into an article left alone. An address on
    another website stays as it is (`an address on another website keeps its picture name, the site’s own
 follows`); a text that spells out `assets/1.png` is still changed.
-4. The dialog and the CLI say how many articles were left alone.
+4. When an Astro project becomes a Hugo project, or the other way (the list has the other's
+   `package.json` or `hugo.toml`), the articles and pictures on the list
+   move to the other's folders in the same commit (`placeIn`), then the rules above hold: a changed
+   article stays changed, a removed one removed. Those the user added are copied there and stay where
+   they are too. In the same form nothing moves. Their Markdown and front matter are the same in both;
+   `articlePath` (`packages/platform/src/github-place.ts`) names an article's file for the exports,
+   and for this move. As
+   HTML files the site shows no articles of the repository; those that are the user's stay where they are.
+5. The dialog and the CLI say how many articles were left alone.
 
 **Requests** (`github-repo.ts`, which knows nothing of a site), all below `https://api.github.com/repos/<owner>/<name>`: the repository, `git/ref`,
 `git/commits`, `git/trees` and the list's `git/blobs` to read; then `git/blobs` for each changed file
@@ -272,6 +291,10 @@ the Workflows permission, the first commit of an empty repository, and Cloudflar
 - `an article there that is the document’s own word for word is no obstacle`
 - `a list without hashes takes every article that differs as the user’s`
 - `a picture an article of the repository uses stays as it is there`
+- `the articles go along when the website becomes a Hugo project, and back`
+- `a publish in the same form moves nothing, whatever lies in the other form’s folders`
+- `an article named index that was removed in the repository stays away in the other form`
+- `the workflow builds Hugo from its own release, whose checksum it knows`
 - `.pages.yml lies at the root of the repository with the paths of the site’s folder`
 - `a .pages.yml the user changed, removed or brought is kept`
 - `the GitHub Actions workflow deploys with the repository’s secrets and pinned actions`
@@ -297,7 +320,7 @@ the Workflows permission, the first commit of an empty repository, and Cloudflar
 `apps/desktop/electron/publish.test.ts` also has
 `a commit to GitHub is agreed to in the same dialog, with a token of its own`,
 `packages/cli/tests/publish.test.ts` `publish --github commits the website and says what connects it to
-Cloudflare`, and `e2e/web/publish-github.spec.ts` `the web app publishes a website to a repository`.
+Cloudflare`, `publish --github --hugo commits the project, whose articles gladoffice content edits`, and `e2e/web/publish-github.spec.ts` `the web app publishes a website to a repository`.
 
 `apps/desktop/electron/publish.test.ts`:
 

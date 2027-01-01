@@ -259,7 +259,7 @@ export const vi = {
   ribbonPicture: 'Hình ảnh',
   ribbonPictureTip: 'Chèn hình ảnh',
   ribbonPictureLabel: 'Hình ảnh ({name})',
-  // English until translated (docs/spec/docs-insert-ui.md, Picture)
+  // docs/spec/docs-insert-ui.md, Picture
   ribbonPictureUpload: 'Tải ảnh lên…',
   ribbonPictureImageLibrary: 'Thư viện ảnh…',
   ribbonPictureSvgLibrary: 'Thư viện tài nguyên SVG…',

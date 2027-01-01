@@ -66,7 +66,7 @@
   <div class="record-screen" data-record-screen>
     <p class="hint">
       {t(
-        'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.',
+        'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
       )}
     </p>
     <Choice

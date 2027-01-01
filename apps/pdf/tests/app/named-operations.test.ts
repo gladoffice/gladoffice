@@ -7,10 +7,15 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { numberedPages } from '../engine/helpers/page-tools';
 import { FakePdfiumWorker, readable, sameId, stubPdfiumWorker } from './helpers/pdfium-worker';
 import { preparePdfOutput } from '@/app/ai/page-executor';
+import { annotationActions } from '@/app/annotations/annotationActions';
 import { operate, type OperationCall } from '@/app/document/operations';
 import { pageActions } from '@/app/document/pageActions';
 import { pdfEdits } from '@/app/document/edits';
 import { DocumentOpCancelled, redoDocumentOp, undoDocumentOp } from '@/app/document/runDocumentOp';
+import { saveDocument } from '@/app/document/saveDocument';
+import { bookmarkActions } from '@/app/navigation/bookmark-actions';
+import { protectActions } from '@/app/protect/protectActions';
+import { annotationStore } from '@/app/stores/annotationStore';
 import { documentStore } from '@/app/stores/documentStore';
 import { historyStore } from '@/app/stores/historyStore';
 import { uiStore } from '@/app/stores/uiStore';
@@ -18,10 +23,22 @@ import { formActions } from '@/app/forms/formActions';
 import { initI18n, t } from '@/app/i18n.svelte';
 import { PdfError } from '@/engine/errors';
 import { withLabels } from '@/engine/pdfdoc/page-labels';
-import { ANNOT, createAnnotation } from '@/engine/pdfium/annots';
+import {
+  addReply,
+  ANNOT,
+  createAnnotation,
+  deleteAnnotation,
+  updateAnnotation,
+  type AnnotationSpec,
+} from '@/engine/pdfium/annots';
 import { addAttachment } from '@/engine/pdfium/attachments';
+import { writeBookmarks } from '@/engine/pdfium/bookmarks';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { createField, FIELD, setFieldValue } from '@/engine/pdfium/forms';
+import { clearMetadata } from '@/engine/pdfium/metadata';
+import { markAreaRedaction, markTextRedaction } from '@/engine/pdfium/redact';
+import { createSelfSignedId, signDocument } from '@/engine/sign';
+import { sameBytes } from '@gladoffice/platform/same-bytes';
 import { getPlatform, setPlatform, type OpenedFile } from '@/platform';
 import { encryptDocument } from '@/engine/pdfium/security';
 import { extractPageText } from '@/engine/pdfium/text';
@@ -164,6 +181,116 @@ it('random operations, undos and redos have the bytes of the same done on the pa
     expect(new Set(asked).size).toBe(9);
   }
 }, 120_000);
+
+const RECT = { left: 20, bottom: 300, right: 120, top: 320 };
+const NOTE: AnnotationSpec = { subtype: ANNOT.HIGHLIGHT, quads: [RECT], contents: 'one' };
+const BOOKMARKS = [
+  { title: 'Two', pageIndex: 1, children: [{ title: 'One', pageIndex: 0, y: 300, children: [] }] },
+];
+/** What is asked for, and the same done as the page does it. */
+const SMALL_EDITS: [string, () => Promise<boolean>, (doc: PdfDocument) => unknown][] = [
+  [
+    'a highlight',
+    () => annotationActions.create(2, NOTE),
+    (doc) => createAnnotation(doc, 2, { author: '', ...NOTE }),
+  ],
+  [
+    'new words',
+    () => annotationActions.update(0, 0, { contents: 'other' }),
+    (doc) => updateAnnotation(doc, 0, 0, { contents: 'other' }),
+  ],
+  ['a reply', () => annotationActions.reply(0, 0, 'yes'), (doc) => addReply(doc, 0, 0, 'yes', '')],
+  ['a note deleted', () => annotationActions.remove(0, 0), (doc) => deleteAnnotation(doc, 0, 0)],
+  [
+    'marked text',
+    () => protectActions.markText(1, [RECT]),
+    (doc) => markTextRedaction(doc, 1, [RECT]),
+  ],
+  [
+    'a marked area',
+    () => protectActions.markArea(1, RECT),
+    (doc) => markAreaRedaction(doc, 1, RECT),
+  ],
+  ['bookmarks', () => bookmarkActions.write(BOOKMARKS), (doc) => writeBookmarks(doc, BOOKMARKS)],
+  ['no metadata', () => protectActions.removeMetadata(), (doc) => clearMetadata(doc)],
+];
+
+/** Annotations have a random name and the time. */
+const sameMade = (bytes: string) =>
+  bytes.replaceAll(/otp-[0-9a-f]{8}-[0-9a-f]{8}/g, 'otp').replaceAll(/D:\d{14}Z/g, 'D:');
+
+it.each(['plain', 'protected', 'signed'])(
+  'notes, marks, bookmarks and metadata of a %s document have the bytes of the same done on the page',
+  async (kind) => {
+    const password = kind === 'protected' ? 'secret' : undefined;
+    await open(password, (doc) => fill(doc, 'one'));
+    if (kind === 'signed') {
+      const { id } = await createSelfSignedId({ name: 'Ann', password: 'x', days: 1 });
+      const bytes = await signDocument(bytesNow(), { id, pageIndex: 0 });
+      await documentStore.getState().openBytes({ name: 'signed.pdf', bytes });
+    }
+    for (const [name, ask, change] of SMALL_EDITS) {
+      const before = bytesNow();
+      const doc = await PdfDocument.open(before, password);
+      change(doc);
+      const onPage = saveDocument(doc);
+      doc.dispose();
+      FakePdfiumWorker.did = [];
+      expect(await ask(), name).toBe(true);
+      expect(FakePdfiumWorker.did, name).toEqual(['edit']);
+      const [worker, page] = await Promise.all(
+        [bytesNow(), onPage].map(async (bytes) =>
+          sameMade(password ? await readable(bytes, password) : sameId(bytes)),
+        ),
+      );
+      expect(worker === page, name).toBe(true);
+      expect(historyStore.getState().past.at(-1)!.bytes === before, name).toBe(true);
+      if (kind === 'signed' && name !== 'no metadata')
+        expect(sameBytes(bytesNow().subarray(0, before.length), before), name).toBe(true);
+      await undoDocumentOp();
+    }
+  },
+  60_000,
+);
+
+it('a new annotation made in the worker is selected', async () => {
+  await open();
+  expect(await annotationActions.create(2, NOTE)).toBe(true);
+  expect(FakePdfiumWorker.did).toEqual(['edit']);
+  expect(annotationStore.getState().selected).toMatchObject({ pageIndex: 2, index: 0 });
+});
+
+it('a document protected in the worker opens with its password', async () => {
+  await open();
+  const options = { userPassword: 'a', ownerPassword: 'b', permissions: 4 };
+  expect(await protectActions.protect(options)).toBe(true);
+  expect(FakePdfiumWorker.did).toEqual(['edit']);
+  expect(documentStore.getState().password).toBe('a');
+  await expect(PdfDocument.open(bytesNow())).rejects.toMatchObject({ code: 'NEEDS_PASSWORD' });
+  expect(names()[0]).toBe('P01');
+});
+
+it('a note that the worker has no memory for is made on the page', async () => {
+  await open();
+  FakePdfiumWorker.hold = () => {
+    throw new PdfError('OUT_OF_MEMORY', 'full');
+  };
+  expect(await annotationActions.create(2, NOTE)).toBe(true);
+  expect([FakePdfiumWorker.ran, FakePdfiumWorker.did]).toEqual([['edit'], []]);
+  expect([steps(), uiStore.getState().errorDialog]).toEqual([1, null]);
+});
+
+it('text that needs a font is left to the page, as a worker has none', async () => {
+  await open();
+  const spec = { subtype: ANNOT.FREETEXT, rect: RECT, fontSize: 12, contents: '\u6c49' } as const;
+  const call = { name: 'edit', bytes: bytesNow(), password: undefined } as const;
+  vi.stubGlobal('document', undefined);
+  await expect(
+    operate({ ...call, args: ['annotate', [{ pageIndex: 0, spec }]] }),
+  ).rejects.toMatchObject({
+    code: 'UNSUPPORTED',
+  });
+});
 
 it('an operation in the worker is one step, and what is asked for meanwhile waits or is refused', async () => {
   await open();

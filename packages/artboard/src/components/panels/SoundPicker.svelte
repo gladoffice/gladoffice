@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { onDestroy } from 'svelte'
+  import { onDestroy, untrack } from 'svelte'
   import { Play } from 'lucide'
   import { isSfxId, type SfxId } from '@gladoffice/music-core/sfx-ids'
   import { blobToDataUrl } from '@gladoffice/platform/base64'
@@ -21,12 +21,15 @@
    * built-in sounds and the document's own by their name in the UI language, and an imported
    * sound when the value is one; ▶ plays the chosen sound once. Picking never plays anything.
    * The last rows take a `.gladsound` file, kept as its WAV, and any sound of the library.
+   * With `only`, it lists those sounds and the chosen one, and neither last row.
    */
   let {
     value,
     onChange,
     command,
+    only,
   }: {
+    only?: readonly SfxId[]
     value: EffectSound | undefined
     onChange: (sound: EffectSound | undefined) => void
     /** the start of its controls' coverage ids, as `data-command` (`<command>.Sound`) */
@@ -39,8 +42,8 @@
   const FILE = 'file'
   /** the row that opens the sound library */
   const LIBRARY = 'library'
-  const { openLibrary } = getEditorConfig()
-  const menu = soundMenu()
+  const openLibrary = untrack(() => only) ? undefined : getEditorConfig().openLibrary
+  const menu = soundMenu(() => only && (isSfxId(value) ? [...only, value] : only))
   const take = (sound: SfxId) => onChange(sound)
   onDestroy(() => dropSoundTarget(take))
   /** who made the chosen sound (docs/spec/sound-effects.md) */
@@ -80,7 +83,7 @@
             ? [{ value: IMPORTED, label: t('{name} (from the file)', { name: value.name }) }]
             : []),
           ...menu.sounds.map((o) => ({ value: o.id as string, label: o.label })),
-          { value: FILE, label: t('From a .gladsound file…') },
+          ...(only ? [] : [{ value: FILE, label: t('From a .gladsound file…') }]),
           ...(openLibrary ? [{ value: LIBRARY, label: t('Sound library') }] : []),
         ]}
         action

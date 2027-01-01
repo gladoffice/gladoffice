@@ -116,6 +116,6 @@ export default {
   projectErrorNotText: '״{name}״ אינו קובץ טקסט, ולכן לא ניתן לערוך אותו כאן.',
   projectErrorMissing: '״{name}״ כבר אינו בתיקייה.',
   projectErrorOther: 'הפעולה נכשלה: {error}',
-  // English until translated (the shell's errorChangedOnDisk)
+  // the shell's errorChangedOnDisk
   projectChangedOnDisk: 'תוכנה אחרת שינתה את “{name}” בדיסק מאז שנפתח כאן.',
 } satisfies CodeStrings

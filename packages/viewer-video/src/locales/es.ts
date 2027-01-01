@@ -30,10 +30,8 @@ export default {
     'Este navegador no puede codificar el sonido para {format}: el vídeo guardado no tiene sonido',
   scaledDown:
     'Este navegador no puede codificar {format} con este tamaño de vídeo: se guardó a {width} × {height}',
-  // English until translated
   opusSound:
     'El audio se codificó en Opus porque este navegador no puede codificar en AAC. Es posible que algunos reproductores y aplicaciones no puedan reproducirlo',
-  // English until translated
   gifTitle: 'Guardar como GIF',
   gifWidth: 'Ancho',
   gifFrameRate: 'Frecuencia de fotogramas',

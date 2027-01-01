@@ -173,7 +173,7 @@
     "scene3d:toolbar.modelFromFile": "switched off: 3D (D3); the CLI takes a model path as an asset, the in-app agent has no attachment route yet",
     "scene3d:props.setPicture": "switched off: 3D (D4); no AI tool yet",
     "scene3d:file.newFromTemplate*": "switched off: 3D (D5); no AI tool yet",
-    "artboard:living.*": "masks are painted on the canvas, and Detect and Freeze subject read the photo in the browser; everything else of the panel is updateElement {living} and setAnimation (living-photo.md, 5, Agents)",
+    "artboard:living.*": "masks are painted on the canvas, and Detect and Freeze subject read the photo in the browser; the page's sound is an audio clip, which no op adds outside a video (living-photo.md, 4.5); everything else of the panel is updateElement {living} and setAnimation (living-photo.md, 5, Agents)",
     "docs:picture.ribbonRemoveBg": "needs the cut-out model in the editor's picture session; Design and Image offer it, and a Word picture can be cut out in Image first (owner decision, 2026-12-09)",
     "sheets:context.appRemoveBackground": "picture editing belongs to the Image editor, which cuts out a picture; addImage takes the result (owner decision, 2026-12-09)",
     "sheets:context.appEditPicture": "picture editing belongs to the Image editor; addImage takes the edited picture (owner decision, 2026-12-09)",

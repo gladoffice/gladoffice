@@ -27,6 +27,7 @@ export default {
   'export.hyperframes': 'html video, composition, developer',
   'export.remotion': 'react, video project, developer',
   'export.astro': 'astro, static site, website project, developer',
+  'export.hugo': 'hugo, static site, website project, developer',
   'export.html': 'web page, webpage, website',
   'export.svg': 'vector, editable vector, drawing',
   'export.gladoffice': 'project file, glad, design file, re-editable, source',

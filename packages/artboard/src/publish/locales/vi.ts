@@ -68,7 +68,10 @@ export default {
   Branch: 'Nhánh',
   'Default branch': 'Nhánh mặc định',
   'Folder in the repository': 'Thư mục trong kho lưu trữ',
-  'Publish as an Astro project': 'Xuất bản dưới dạng dự án Astro',
+  'Publish as': 'Xuất bản dưới dạng',
+  'Website files': 'Tệp trang web',
+  'Astro project': 'Dự án Astro',
+  'Hugo project': 'Dự án Hugo',
   'Publish with GitHub Actions': 'Xuất bản bằng GitHub Actions',
   'Everyone can see the files of a public repository.':
     'Mọi người đều xem được tệp trong kho lưu trữ công khai.',
@@ -77,7 +80,6 @@ export default {
   'Add the secrets': 'Thêm secret',
   'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.':
     'Chỉ một lần: trong Cloudflare, tạo một ứng dụng từ kho lưu trữ này. Sau đó, mỗi lần “Xuất bản” sẽ cập nhật trang web.',
-  'How to connect the repository': 'Cách kết nối kho lưu trữ',
   'Project name': 'Tên dự án (Project name)',
   'Build command': 'Lệnh build (Build command)',
   'Root directory': 'Thư mục gốc (Root directory)',

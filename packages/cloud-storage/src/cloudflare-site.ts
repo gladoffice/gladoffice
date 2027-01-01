@@ -32,7 +32,7 @@ export interface CloudflareOptions {
   signal?: AbortSignal | undefined
   onProgress?: ((done: number, total: number) => void) | undefined
   wait?: ((seconds: number) => Promise<void>) | undefined
-  api?: string
+  api?: string | undefined
 }
 
 interface Answer<T> {
@@ -48,6 +48,23 @@ function refusal(status: number, said: Answer<unknown> | undefined): PublishErro
   return new PublishError('refused', error?.message?.slice(0, 300) || `HTTP ${status}`)
 }
 
+/** requests to Cloudflare's API with a user's token */
+export const cloudflareRequests = ({
+  api = CLOUDFLARE_API,
+  ...options
+}: Pick<CloudflareOptions, 'token' | 'fetch' | 'signal' | 'wait' | 'api'>) =>
+  requester({
+    ...options,
+    api,
+    refusal(answer, said, init) {
+      const error = refusal(answer.status, said as Answer<unknown> | undefined)
+      // an upload has a key of its own, which lasts an hour: the user's token is not at fault
+      return error.reason === 'token' && new Headers(init.headers).has('Authorization')
+        ? new PublishError('refused', 'the upload took longer than an hour')
+        : error
+    },
+  })
+
 /**
  * A file's key at Cloudflare: 32 hex digits of its content and its type, as the type a file is
  * served with is stored with the content.
@@ -57,7 +74,7 @@ const keyOf = async (bytes: Uint8Array, type: string): Promise<string> =>
 
 /** Puts the files on the web, sending only those Cloudflare does not have. */
 export async function publishToCloudflare(options: CloudflareOptions): Promise<PublishResult> {
-  const { name, token, published, api = CLOUDFLARE_API } = options
+  const { name, token, published, api } = options
   const files = new Map(options.files)
   // the export's notes for developers, with the document's own name: not a page of the site
   files.delete('README.md')
@@ -67,20 +84,8 @@ export async function publishToCloudflare(options: CloudflareOptions): Promise<P
   for (const [path, bytes] of files)
     if (bytes.length > MAX_FILE_BYTES) throw new PublishError('too-large', path)
 
-  const requests = requester({
-    api,
-    token,
-    fetch: options.fetch,
-    signal: options.signal,
-    wait: options.wait,
-    refusal(answer, said, init) {
-      const error = refusal(answer.status, said as Answer<unknown> | undefined)
-      // an upload has a key of its own, which lasts an hour: the user's token is not at fault
-      return error.reason === 'token' && new Headers(init.headers).has('Authorization')
-        ? new PublishError('refused', 'the upload took longer than an hour')
-        : error
-    },
-  })
+  const { fetch, signal, wait } = options
+  const requests = cloudflareRequests({ api, token, fetch, signal, wait })
   const ask = async <T>(path: string, init?: RequestInit) =>
     (await requests.ask<Answer<T>>(path, init)).result as T
 

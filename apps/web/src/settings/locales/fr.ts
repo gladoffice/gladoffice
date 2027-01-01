@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-// English until translated (TR10d).
 import type { en } from './en'
 
 export default {
@@ -61,7 +60,6 @@ export default {
   settingsOfflineRemove: 'Supprimer la copie hors ligne',
   settingsOfflineNoNetwork: 'Travailler entièrement hors ligne (sans réseau)',
   settingsOfflineNoNetworkNote: 'Aucun téléchargement ni aucune recherche de mises à jour.',
-  // English until translated (Dot, next package: the quick bar, 2026-12-15)
   settingsQuickBar: 'Barre rapide',
   settingsQuickBarNote:
     'Une petite barre pour convertir et ouvrir des fichiers depuis n’importe quel programme.',

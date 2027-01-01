@@ -143,7 +143,9 @@ The app's own routes are hash routes, so they never reach it.
   has a pointer cursor. A native `details`/`summary` contains real links to the same
   page in every page language, in the app's language order and each language's own
   script. The existing canonical and `hreflang` alternates stay unchanged. Language
-  links include `.html` so local files work too. On 404 they are root-absolute;
+  links include `.html` so local files work too, without a script as well. The host redirects
+  such an address, so on the web the inline script gives each link the address the site serves
+  (`data-web-href`). On 404 the links are root-absolute;
   the inline script changes them to relative paths when opened through `file://`.
   The small inline script adds Home's mouse-hover, tap, keyboard-focus, arrow-key,
   Home/End, Escape and outside-dismiss behaviour, without fetching anything.
@@ -173,8 +175,8 @@ The app's own routes are hash routes, so they never reach it.
   name as the brand wordmark (shell.md, Brand wordmark; owner, 2026-11-14): `aboutTitle` and
   `aboutIntro` have `{brand}` in every language, the `<title>` and the description fill it
   with the plain name, and the inline style sheet carries the two font subsets as data URLs.
-  The page's description (`aboutDescription`) is the app's description, which the app page
-  carries in English (architecture.md, Site metadata › Head tags; owner decision, 2026-12-16).
+  The page's description (`aboutDescription`) says what the page tells; the app's own
+  description is the app page's (architecture.md, Site metadata › Head tags; 2026-12-31).
 - **Privacy** (the owner's outline in `TODO.md`): what we don't have (analytics, ad and
   social tracking, accounts, cookies or similar sent to a server, external fonts,
   external resources; what stays in the browser: settings, including the name given for
@@ -323,6 +325,7 @@ Unit (`apps/web/tests/site-pages.test.ts`):
 - `every page language has every English key with the same placeholders`
 - `new site translations preserve product, project, company and licence names`
 - `site pages ship in all 21 languages in app menu order`
+- `every static page, 404 included, starts with a skip link to its content in the page language`
 - `each page is written once per page language at its clean URL`
 - `each page has a canonical link and hreflang alternates for every page language`
 - `pages link only to official credit destinations and existing site contacts without loading third-party resources`
@@ -332,6 +335,7 @@ Unit (`apps/web/tests/site-pages.test.ts`):
 - `pages need no external script and reserve upstream attribution for Licences`
 - `the site language dropdown uses Home's icon and links to the same page in every page language`
 - `the site language dropdown opens by hover and keyboard and dismisses like Home`
+- `the language links name the files, and on the web the addresses the host serves`
 - `the 404 language dropdown resolves local files without changing deployed root links`
 - `the site language dropdown supports all app languages and both text directions`
 - `the site CSP allows the exact theme and language scripts without arbitrary inline scripts`

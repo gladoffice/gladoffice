@@ -3,8 +3,9 @@
 // on a drawn node selects its block and names the node the node panel acts on; any other
 // selection forgets it. The picked node is outlined; the block's own DOM is static, so the
 // class is set again after every update.
-import { Extension } from '@tiptap/core'
+import { Extension, type Editor } from '@tiptap/core'
 import { NodeSelection, Plugin, PluginKey, type EditorState } from '@tiptap/pm/state'
+import type { ThemeColors } from '@gladoffice/docx-engine'
 import { diagramOfAttrs } from './smartart-attrs'
 
 type Pick = { pos: number; nodeId: string } | null
@@ -26,8 +27,33 @@ export function selectedSmartArt(state: EditorState) {
   return { pos: sel.from, attrs: sel.node.attrs, diagram, nodeId }
 }
 
-export const SmartArtPickExtension = Extension.create({
+interface SmartArtStorage {
+  /** the document theme's, for what is drawn in them (smartart.ts) */
+  themeColors: ThemeColors | null
+}
+declare module '@tiptap/core' {
+  interface Storage {
+    smartArtPick: SmartArtStorage
+  }
+}
+
+/** tells the editor the document's theme colours; the diagrams already drawn take them, those of
+ * the opened file only when the theme was `changed` since */
+export async function setSmartArtTheme(
+  editor: Editor,
+  colors: ThemeColors | null,
+  changed: boolean,
+): Promise<void> {
+  editor.storage.smartArtPick.themeColors = colors
+  const drawn = (attrs: Record<string, unknown>) =>
+    changed ? diagramOfAttrs(attrs) : attrs.genDiagram
+  if (editor.state.doc.children.some((node) => drawn(node.attrs)))
+    (await import('./smartart')).redrawSmartArt(editor, changed)
+}
+
+export const SmartArtPickExtension = Extension.create<object, SmartArtStorage>({
   name: 'smartArtPick',
+  addStorage: () => ({ themeColors: null }),
   addProseMirrorPlugins() {
     return [
       new Plugin<Pick>({

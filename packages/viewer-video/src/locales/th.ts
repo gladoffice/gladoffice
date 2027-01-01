@@ -28,10 +28,8 @@ export default {
   noSound: 'เบราว์เซอร์นี้ไม่สามารถเข้ารหัสเสียงสำหรับ {format} ได้ วิดีโอที่บันทึกจะไม่มีเสียง',
   scaledDown:
     'เบราว์เซอร์นี้ไม่สามารถเข้ารหัส {format} ที่ขนาดวิดีโอนี้ได้ จึงบันทึกที่ {width} × {height}',
-  // English until translated
   opusSound:
     'เสียงใช้ Opus เพราะเบราว์เซอร์นี้เข้ารหัส AAC ไม่ได้ เครื่องเล่นและแอปบางตัวจึงอาจเล่นเสียงไม่ได้',
-  // English until translated
   gifTitle: 'บันทึกเป็น GIF',
   gifWidth: 'ความกว้าง',
   gifFrameRate: 'อัตราเฟรม',

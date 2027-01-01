@@ -136,6 +136,7 @@ packages/templates/.render/
 /packages/ui/src/accessibility-strings/locales/zh-TW.ts
 /packages/ui/src/doc-info-strings/locales/zh-TW.ts
 /packages/ui/src/open-errors/zh-TW.ts
+/packages/ui/src/sign-in-strings/locales/zh-TW.ts
 /packages/ui/src/ai-mark-locales/zh-TW.ts
 /packages/ui/src/latex-errors/locales/zh-TW.ts
 /packages/ui/src/file-menu-locales/zh-TW.ts

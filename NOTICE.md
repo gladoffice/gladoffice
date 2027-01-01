@@ -481,7 +481,8 @@ writes WebM and MP4 with Mediabunny and GIFs with gifenc (both above).
 Code & Text (`apps/code`) converts between JSON, YAML, TOML, XML and CSV on Save As. YAML is
 read and written with yaml 2.9.1 (https://github.com/eemeli/yaml, ISC, Copyright Eemeli Aro)
 and TOML with smol-toml 1.9.1 (https://github.com/squirrelchat/smol-toml, BSD-3-Clause,
-Copyright (c) Squirrel Chat et al.), both loaded only when such a conversion runs.
+Copyright (c) Squirrel Chat et al.), both loaded only when such a conversion runs. The content
+manager for websites (`packages/site-content`) reads front matter with the same two.
 
 ### Picture formats
 
@@ -629,7 +630,9 @@ the Chinese speakers' data was licensed to its authors by LongMaoData
 (https://www.longmaosoft.com/). The pronunciation data is built from the CMU Pronouncing
 Dictionary (https://github.com/cmusphinx/cmudict, BSD-style licence, Copyright (c) Carnegie
 Mellon University), the jieba dictionary (https://github.com/fxsjy/jieba, MIT) and pypinyin's
-phrase and character readings (https://github.com/mozillazg/python-pinyin, MIT). The music
+phrase and character readings (https://github.com/mozillazg/python-pinyin, MIT); Traditional
+Chinese is looked up with a character table from OpenCC (https://github.com/BYVoid/OpenCC,
+Apache License 2.0). The music
 editor's robot singer reads words with parts of the CMU Pronouncing Dictionary and of
 pypinyin's readings (`packages/music-core/src/sing/lexicon-en.json`, `models/sing-zh.txt`).
 

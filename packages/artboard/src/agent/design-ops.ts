@@ -100,6 +100,7 @@ import {
   type EmbedError,
 } from '../embed/embed'
 import { designScaleOf, growSitePages, pageHeight, remapPageLinks } from '../utils/pages'
+import { plainCopy } from '../utils/plain-copy'
 import { isRtlDocument } from '../layout/direction'
 import { resolveKind } from '../export/html/kind'
 
@@ -972,7 +973,7 @@ export function applyDesignOps(
   rawOps: unknown[],
   context: OpContext = {},
 ): { doc: ArtboardDocument; records: DesignOpRecord[] } | { failure: OpFailure } {
-  const copy = JSON.parse(JSON.stringify(doc)) as ArtboardDocument
+  const copy = plainCopy(doc)
   const result = applyDesignOpsInPlace(copy, rawOps, context)
   return 'failure' in result ? result : { doc: copy, records: result.records }
 }

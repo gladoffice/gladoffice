@@ -130,8 +130,7 @@ export default {
   wayGuidesText:
     'Poradniki ({count}): pierwsze kroki, AI, prywatność, pliki pakietu Office i nie tylko',
   crumbShortcuts: 'Skróty klawiaturowe',
-  shortcutsTitle:
-    'Skróty klawiaturowe w aplikacji {app} w systemach Windows i Linux oraz na komputerach Mac | GladOffice',
+  shortcutsTitle: 'Skróty klawiaturowe {app} na Windows, Linux i Mac | GladOffice',
   shortcutsDescription:
     'Wszystkie skróty klawiaturowe w aplikacji {app} w GladOffice, pogrupowane tak jak w aplikacji, z klawiszami dla systemów Windows i Linux oraz dla komputerów Mac.',
   shortcutsH1: 'Skróty klawiaturowe w aplikacji {app}',

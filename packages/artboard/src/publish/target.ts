@@ -2,6 +2,7 @@
 // What a place a website can be published to gives the Publish dialog (docs/spec/publish-site.md, 1).
 import type { PublishedSites } from '@gladoffice/platform/site-place'
 import type { Component } from 'svelte'
+import type { Framework } from '../export/dialog-exports'
 
 export interface Sent {
   done: number
@@ -29,8 +30,8 @@ export interface PublishTarget {
   readonly Fields: Component<{ target: never; disabled: boolean }>
   /** what is left to do once it is published */
   readonly Done?: Component<{ target: never }>
-  /** the export it takes: the website's files, or its Astro project */
-  readonly form: 'folder' | 'astro'
+  /** the export it takes: the website's files, or its project of a framework */
+  readonly form: 'folder' | Framework
   /** whether the fields are filled in */
   readonly ready: boolean
   /** a token is kept, which Forget token removes */

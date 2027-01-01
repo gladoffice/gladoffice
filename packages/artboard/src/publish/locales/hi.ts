@@ -69,7 +69,10 @@ export default {
   Branch: 'ब्रांच',
   'Default branch': 'डिफ़ॉल्ट ब्रांच',
   'Folder in the repository': 'रिपॉज़िटरी में फ़ोल्डर',
-  'Publish as an Astro project': 'Astro प्रोजेक्ट के रूप में प्रकाशित करें',
+  'Publish as': 'इस रूप में प्रकाशित करें',
+  'Website files': 'वेबसाइट की फ़ाइलें',
+  'Astro project': 'Astro प्रोजेक्ट',
+  'Hugo project': 'Hugo प्रोजेक्ट',
   'Publish with GitHub Actions': 'GitHub Actions से प्रकाशित करें',
   'Everyone can see the files of a public repository.':
     'सार्वजनिक रिपॉज़िटरी की फ़ाइलें कोई भी देख सकता है।',
@@ -78,7 +81,6 @@ export default {
   'Add the secrets': 'सीक्रेट जोड़ें',
   'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.':
     'सिर्फ़ एक बार: Cloudflare में इस रिपॉज़िटरी से एक ऐप्लिकेशन बनाएँ। उसके बाद हर बार “प्रकाशित करें” से वेबसाइट अपडेट होगी।',
-  'How to connect the repository': 'रिपॉज़िटरी कैसे कनेक्ट करें',
   'Project name': 'प्रोजेक्ट का नाम (Project name)',
   'Build command': 'बिल्ड कमांड (Build command)',
   'Root directory': 'रूट डायरेक्टरी (Root directory)',

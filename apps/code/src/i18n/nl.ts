@@ -119,7 +119,7 @@ export default {
   projectErrorNotText: '“{name}” is geen tekstbestand en kan hier niet worden bewerkt.',
   projectErrorMissing: '‘{name}’ staat niet meer in de map.',
   projectErrorOther: 'Dat is niet gelukt: {error}',
-  // English until translated (the shell's errorChangedOnDisk)
+  // the shell's errorChangedOnDisk
   projectChangedOnDisk:
     '“{name}” is op de schijf gewijzigd door een ander programma sinds het hier is geopend.',
 } satisfies CodeStrings

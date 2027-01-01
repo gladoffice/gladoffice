@@ -16,6 +16,7 @@ import { XlsxEngineClient } from './xlsx-engine'
 import { workbookPackage } from './xlsx-package'
 import { CliError, EXIT, type Warning } from '../result'
 import { formulaReads, type Read } from '@gladoffice/sheets-core/formula-reads'
+import { namedFormulas } from '@gladoffice/xlsx-gateway/glad/table-references'
 import {
   type Scalar,
   INDEXING_DEADLINE_MS,
@@ -442,13 +443,18 @@ export async function countedResults(
     )
   }
   const readsOf = formulaReads(wb)
+  // what a name calculates reads the cells it is written out with, as for the engine
+  const writtenOut = namedFormulas(
+    wb.sheets.map(({ name }) => name),
+    wb.definedNames ?? [],
+  )
   let left = formulas.flatMap((cell) => {
     const computed =
       results.has(cellAt(cell)) &&
       // the engine reads the stored text as it is, its `_xHHHH_` escapes too
       encodeXlsxEscapes(cell.formula) === cell.formula &&
       !extractFunctionNames(cell.formula).some((name) => missing.has(name))
-    const reads = computed ? readsOf(cell.formula, cell.sheet) : undefined
+    const reads = computed ? readsOf(writtenOut(cell.formula, cell.sheet), cell.sheet) : undefined
     if (!reads) drop(cell)
     return reads ? [{ ...cell, reads }] : []
   })

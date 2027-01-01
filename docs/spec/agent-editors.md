@@ -1017,7 +1017,8 @@ say which lines changed, in the interface language`).
   as always ([agent-rpc.md](agent-rpc.md)). A screen reader hears it once for each batch that
   shows it. Stop takes the veil away at once; the batch then changes nothing (what one had
   already put in place stays), the panel's run ends as with its own Stop, and an outside AI is
-  told that the user pressed Stop, for every call until it ends its run (`tab_end_run`).
+  told that the user pressed Stop, for every call until it ends its run (`tab_end_run`). After the
+  panel's Stop the veil goes with the call, also when its work never ends (a stalled download).
   Work that holds the page itself, with no wait in it, cannot show the veil. Code:
   `agent/changes.ts`, `components/canvas/AgentVeil.svelte`; `batch` of the shared surface.
   Acceptance (`packages/artboard/src/components/canvas/AgentVeil.test.ts`): `a batch over half a

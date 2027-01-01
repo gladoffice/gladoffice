@@ -2183,6 +2183,8 @@ export default {
     'De desktop-app kan de website rechtstreeks naar Cloudflare publiceren.',
   'Astro project (.zip)': 'Astro-project (.zip)',
   'Website code to build with Astro': 'Websitecode om met Astro te bouwen',
+  'Hugo project (.zip)': 'Hugo-project (.zip)',
+  'Website code to build with Hugo': 'Websitecode om met Hugo te bouwen',
   'Exported. Some motion is left out: {elements}':
     'Geëxporteerd. Sommige bewegingen zijn weggelaten: {elements}',
   Resolution: 'Resolutie',
@@ -2689,8 +2691,8 @@ export default {
   'Editable document (.docx)': 'Bewerkbaar document (.docx)',
   'Edit image in a new tab': 'Afbeelding in een nieuw tabblad bewerken',
   'Edit in the Music editor': 'Bewerken in de muziekeditor',
-  // ── 3D models (English until translated)
-  // ── the code layer: English until the translators run
+  // ── 3D models
+  // ── the code layer
   Code: 'Code',
   'Insert code': 'Code invoegen',
   'This code came from another file and has not run.':
@@ -2883,7 +2885,7 @@ export default {
   'Upload video': 'Video uploaden',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     'Sommige lettertypen konden niet worden gedownload: {fonts}. Geëxporteerd met vervangende lettertypen.',
-  // ── interactive slides (English until translated)
+  // ── interactive slides
   Interactive: 'Interactief',
   'Calculated result': 'Berekend resultaat',
   'Name|number input': 'Naam',
@@ -3155,7 +3157,7 @@ export default {
   'Show the next hidden slide': 'Volgende verborgen dia weergeven',
   'B / W': 'B / W',
   'Black / white screen': 'Zwart / wit scherm',
-  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7)
   'The fly-through moves between scenes': 'De cameravlucht verbindt de scènes',
   'Drag a piece onto the scene to place it.|platformer palette':
     'Sleep een onderdeel naar de scène om het te plaatsen.',
@@ -3290,7 +3292,7 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'Gebruik een kleiner modelbestand of verwijder eerst een model.',
-  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10)
   '2D canvas|fly-through kind': '2D-canvas',
   'Slight depth|canvas fly-through': 'Subtiel diepte-effect',
   'Decorations|canvas fly-through': 'Decoraties',
@@ -3306,7 +3308,7 @@ export default {
   'Canvas map|canvas fly-through': 'Canvasoverzicht',
   'Scale|canvas map': 'Schalen',
   'Turn|canvas map': 'Roteren',
-  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5)
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint laat weg: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'het lopen en springen van het personage',
   'the parallax layers|fly-through pptx loss': 'de parallaxlagen',
@@ -3409,7 +3411,7 @@ export default {
   'Country or region|globe place type': 'Land of regio',
   'Continent|globe place type': 'Continent',
   'Ocean|globe place type': 'Oceaan',
-  // ── hand-drawn fills and the two-pass outline (English until translated)
+  // ── hand-drawn fills and the two-pass outline
   sketch: 'schets',
   Hachure: 'Parallelle arcering',
   'Cross-hatch': 'Kruisarcering',
@@ -3588,10 +3590,12 @@ export default {
   'This text stays text: its font or its formatting cannot be converted to outlines.':
     'Deze tekst blijft tekst: het lettertype of de opmaak kan niet naar contouren worden omgezet.',
   'Record the screen': 'Scherm opnemen',
-  'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'Het scherm, venster of tabblad dat je deelt, wordt in deze video een scène van maximaal 10 minuten. Niets verlaat dit apparaat.',
+  'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
+    'Het scherm, venster of tabblad dat je deelt, wordt een scène in deze video; na 10 minuten gaat de opname verder in de volgende. Niets verlaat dit apparaat.',
   Microphone: 'Microfoon',
   'Zoom in where things happen': 'Inzoomen waar iets gebeurt',
+  'The recording stopped because it reached 380 MB.':
+    'De opname is gestopt omdat die 380 MB heeft bereikt.',
   'This browser could not record the screen.': 'Deze browser kon het scherm niet opnemen.',
   'Nothing to zoom in on was found in the recording.':
     'Er is in de opname niets gevonden om op in te zoomen.',

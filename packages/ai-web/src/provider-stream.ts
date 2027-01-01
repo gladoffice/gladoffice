@@ -131,11 +131,12 @@ export function guardedText(key: string, emit: (text: string) => void) {
 }
 
 /**
- * How long an answer that has begun may send nothing. A model that thinks sends events or
- * comments, and one that sends a tool call whole is silent for a minute or two. Before the
- * first byte there is no limit: a local model may read a long request for longer.
+ * How long an answer that has begun may send nothing. Most providers send events or comments
+ * while a model thinks, but one that thinks hard has been silent for 8.5 minutes and then
+ * answered (openai/codex issue 39771). Before the first byte there is no limit: a local model
+ * may read a long request for longer.
  */
-const STALL_MS = 5 * 60_000
+const STALL_MS = 15 * 60_000
 
 /** The reader owns its lock, including mocked bodies that ignore fetch abort. */
 async function readBody(
