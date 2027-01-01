@@ -7,6 +7,8 @@ import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { FakePdfiumWorker, stubPdfiumWorker } from './helpers/pdfium-worker';
 import { makeFixture } from '../engine/helpers/fixtures';
+import Busy from '@/app/components/Busy.svelte';
+import Dialogs from '@/app/components/dialogs/Dialogs.svelte';
 import HiddenDataDialog from '@/app/components/dialogs/HiddenDataDialog.svelte';
 import { runDocumentOp, undoDocumentOp } from '@/app/document/runDocumentOp';
 import { initI18n, t } from '@/app/i18n.svelte';
@@ -73,6 +75,27 @@ it('Remove hidden data lists what the file holds, removes it in one step and und
   expect(extractPageText(doc(), 0)).toBe(text);
   await undoDocumentOp();
   expect(readMetadata(doc()).author).toBe('SECRET Author');
+});
+
+it('Remove hidden data opened from the ribbon shows its list, and says so when the file cannot be read now', async () => {
+  await open();
+  const parts = [Dialogs, Busy].map((part) => mount(part, { target: document.body }));
+  const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal');
+  const openings = () =>
+    showModal.mock.contexts.filter((card) => card.dataset.testid === 'hidden-data-dialog').length;
+  const ask = () => flushSync(() => uiStore.getState().openDialog('hiddenData'));
+  ask();
+  await waitFor(() => expect(removeButton()).toBeEnabled());
+  expect(inventory().map(([kind]) => kind)).toContain('comments');
+  expect(openings()).toBe(1);
+  flushSync(() => uiStore.getState().closeDialog());
+  uiStore.getState().setBusy('print');
+  ask();
+  await screen.findByText(t('dialogs.hiddenData.changed'));
+  uiStore.getState().setBusy(null);
+  uiStore.getState().closeDialog();
+  showModal.mockRestore();
+  for (const part of parts) await unmount(part);
 });
 
 it('Remove hidden data says why it refuses', async () => {

@@ -116,7 +116,9 @@ insertion captures its source and aborts pending pageNumbers on cancel`, and the
   request is cleared, so the editor's keys are free again, an error toast says so, and
   asking again loads again; a failed load clears only a request it served, checked
   against the request open at that moment, so it never closes a newer request or another
-  dialog, even one asked for before the page redraws. Acceptance
+  dialog, even one asked for before the page redraws. One opening mounts its dialog once, also when
+  the dialog starts work as it opens: a second copy found that work under way and closed Remove
+  hidden data without a word (editors/pdf.md). Acceptance
   (`apps/pdf/tests/app/dialog-on-use.test.ts`): `PDF page tools opened on one document
 never apply to another opened while they load`, `PDF dialog opened while another
 document loads closes when that document opens`, `PDF dialog asked for again on a new
