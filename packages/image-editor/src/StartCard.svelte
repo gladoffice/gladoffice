@@ -206,4 +206,8 @@
     font-size: 12px;
     color: var(--color-text-secondary);
   }
+  /* as wide as its number field, or the unit stands outside it in the wider column */
+  .pe-start-size :global(.gladoffice-unit-box) {
+    align-self: flex-start;
+  }
 </style>

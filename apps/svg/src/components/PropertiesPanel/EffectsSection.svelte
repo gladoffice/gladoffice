@@ -104,7 +104,7 @@
       />
     </div>
   {/if}
-  <div class="property-grid property-grid-single">
+  <div class="property-grid property-grid-single transform-rows">
     <NumericProperty
       fieldKey="blur"
       label={t('props.blur')}
@@ -136,7 +136,7 @@
   </div>
   {#if shadow}
     <div
-      class="property-grid property-grid-wide-labels"
+      class="property-grid property-grid-single transform-rows"
       role="group"
       aria-labelledby="{uid}-shadow"
     >
