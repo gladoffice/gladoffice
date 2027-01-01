@@ -4,7 +4,7 @@ import { regionLocale, writtenDate } from '@gladoffice/platform/region';
 import { PdfError } from '../errors';
 import { createBlankDocument } from './create';
 import { PdfDocument } from './document';
-import { createDecorationIdentity, placeMarks, type MarkTarget } from './decoration-groups';
+import { placeMarks, type DecorationIdentity, type MarkTarget } from './decoration-groups';
 import { DisplayTransform } from '../text/model/DisplayTransform';
 import {
   createImageObject,
@@ -48,6 +48,11 @@ async function prepareFonts(texts: string[]): Promise<void> {
   if (texts.some((t) => t && !isLatin1(t))) await ensureFallbackFontBytes(texts.join(' '));
 }
 
+const identity = (kind: DecorationIdentity['kind'], to: MarkTarget): DecorationIdentity => ({
+  id: to.groupId ?? crypto.randomUUID(),
+  kind,
+});
+
 /** Place objects laid out in visible-page points into PDF user space. */
 function toPageSpace(doc: PdfDocument, display: DisplayTransform, objects: number[]): void {
   if (display.isIdentity) return;
@@ -79,7 +84,7 @@ export async function addHeaderFooter(
   to: MarkTarget = {},
 ): Promise<void> {
   const ink = to.sheet?.doc ?? doc;
-  const group = createDecorationIdentity('header-footer');
+  const group = identity('header-footer', to);
   const all = [...Object.values(spec.header), ...Object.values(spec.footer)].filter(
     (s): s is string => !!s,
   );
@@ -88,6 +93,7 @@ export async function addHeaderFooter(
   // as written: a region's time may hold letters the template has not
   await prepareFonts(all.map((text) => expandMacros(text, { page: 1, total, file, date, region })));
   spec.pages.forEach((pageIndex, k) => {
+    if (to.takes?.(pageIndex) === false) return;
     const info = doc.pageInfo(pageIndex);
     const display = DisplayTransform.fromPage(doc.m, doc.page(pageIndex), info.width, info.height);
     const mac: Macros = {
@@ -236,13 +242,14 @@ async function drawWatermark(
   to: MarkTarget,
 ): Promise<void> {
   const ink = to.sheet?.doc ?? doc;
-  const group = createDecorationIdentity('watermark');
+  const group = identity('watermark', to);
   if (spec.kind === 'text') {
     const text = spec.text ?? '';
     if (/\p{Cc}/u.test(text)) throw new Error('Remove control characters from the watermark text.');
     await prepareFonts([text]);
   }
   for (const pageIndex of spec.pages) {
+    if (to.takes?.(pageIndex) === false) continue;
     const info = doc.pageInfo(pageIndex);
     const display = DisplayTransform.fromPage(doc.m, doc.page(pageIndex), info.width, info.height);
     if (to.sheet?.repeats(pageIndex, [info.width, info.height, display])) {
@@ -365,7 +372,11 @@ export function addBackground(doc: PdfDocument, spec: BackgroundSpec, to: MarkTa
   const ink = to.sheet?.doc ?? doc;
   for (const pageIndex of spec.pages) {
     const info = doc.pageInfo(pageIndex);
-    if (to.sheet?.repeats(pageIndex, [info.width, info.height])) continue;
+    const display = DisplayTransform.fromPage(doc.m, doc.page(pageIndex), info.width, info.height);
+    if (to.sheet?.repeats(pageIndex, [info.width, info.height, display])) {
+      doc.releasePage(pageIndex);
+      continue;
+    }
     const objects: number[] = [];
     if (spec.color)
       objects.push(
@@ -389,6 +400,7 @@ export function addBackground(doc: PdfDocument, spec: BackgroundSpec, to: MarkTa
       const on = to.sheet?.at ?? pageIndex;
       objects.push(createImageObject(ink, on, spec.image, x, y, w, h, 0, spec.opacity));
     }
+    toPageSpace(doc, display, objects);
     placeMarks(doc, pageIndex, objects, to, undefined, true);
   }
   doc.invalidatePageInfo();

@@ -6,7 +6,11 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { get, readCanonicalPdf, resolveValue } from '@/engine/pdfdoc/compact';
 import { addBatesNumbers } from '@/engine/pdfium/bates';
 import { decorate, type DecorationEdit } from '@/engine/pdfium/decorate';
-import { readDecorationGroups, removeDecorationGroup } from '@/engine/pdfium/decoration-groups';
+import {
+  markNames,
+  readDecorationGroups,
+  removeDecorationGroup,
+} from '@/engine/pdfium/decoration-groups';
 import {
   addBackground,
   addHeaderFooter,
@@ -39,9 +43,14 @@ const PAGES: [entries: string, ...contents: string[]][] = [
   ['/Rotate 180', `${text('closed twice')} Q Q 0 0 1 rg 1 0 0 1 9 9 cm`],
   [''],
 ];
-function source(pages = PAGES): Uint8Array {
-  const resources = '<< /Font << /F1 3 0 R >> >>';
+const FONTS = '<< /Font << /F1 3 0 R >> >>';
+function source(
+  pages = PAGES,
+  resources = FONTS,
+  more: { num: number; body: string }[] = [],
+): Uint8Array {
   const objects = [
+    ...more,
     { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
     { num: 3, body: '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>' },
     { num: 4, body: resources },
@@ -248,6 +257,90 @@ describe('marks drawn on one sheet', () => {
     const added = await decorated(signed, edit);
     expect(added.subarray(0, signed.length)).toEqual(signed);
     expect((await texts(added))[5]).toContain('p. 12');
+  });
+
+  const ID = '11111111-2222-4333-8444-555555555555';
+  const remove = { kind: 'remove', groupId: ID } as const;
+  const marked = (drawing: string) =>
+    `/GladOfficeDecoration-v1-watermark-${ID} BMC q ${drawing} Q EMC`;
+  const rgb = '/Width 1 /Height 1 /ColorSpace /DeviceRGB /BitsPerComponent 8';
+  const logo = {
+    num: 5,
+    body: streamBody(`/Type /XObject /Subtype /Image ${rgb}`, '\xff\x00\x00'),
+  };
+  const empty = (...entries: string[]) =>
+    drawings(source(entries.map((entry) => [entry, '']))).then((pages) => pages[0]!);
+
+  it('a letterhead that draws the picture of a removed mark from the page keeps it', async () => {
+    const form = '/Type /XObject /Subtype /Form /BBox [0 0 200 300]';
+    const letter = { num: 6, body: streamBody(form, 'q 40 0 0 40 10 200 cm /Logo Do Q') };
+    const table = '<< /XObject << /Logo 5 0 R /Letter 6 0 R >> >>';
+    const mark = marked('20 0 0 20 100 50 cm /Logo Do');
+    const page = (content: string) => source([['', content]], table, [logo, letter]);
+    const got = await decorated(page(`/Letter Do ${mark}`), remove);
+    expect(apart(await drawings(got), await drawings(page('/Letter Do')))).toEqual([0]);
+  });
+
+  it('the picture of a removed mark leaves the table that pages inherit', async () => {
+    const mark = marked('20 0 0 20 100 50 cm /Logo Do');
+    const pages: typeof PAGES = [
+      ['', mark],
+      ['', mark],
+    ];
+    const got = await decorated(source(pages, '<< /XObject << /Logo 5 0 R >> >>', [logo]), remove);
+    expect(toLatin1(await using(got, (doc) => doc.rawSave().bytes))).not.toContain('/Image');
+  });
+
+  it('a mark after a picture in the content whose bytes open a string is taken out', async () => {
+    const inline = 'q 9 0 0 9 0 0 cm BI /W 1 /H 1 /CS /RGB /BPC 8 ID (aa EI Q\n';
+    const mark = marked('0 0 0 rg 50 50 20 20 re f');
+    const got = await decorated(source([['', inline + mark]]), remove);
+    expect(apart(await drawings(got), await drawings(source([['', inline]])))).toEqual([0]);
+  });
+
+  it.each(['Q 1 0 0 1 250 0 cm q', '1 0 0 1 250 0 cm % end page', '1 0 0 1 250 0 cm q'])(
+    'a number stands in its place after %s',
+    async (content) => {
+      const edit = EDITS['page numbers'] as Extract<DecorationEdit, { kind: 'pageNumbers' }>;
+      const number: DecorationEdit = { ...edit, spec: { ...edit.spec, pages: [0] } };
+      const got = await drawings(await decorated(source([['', content]]), number));
+      expect(apart(got, await drawings(await decorated(source([['', '']]), number)))).toEqual([0]);
+      expect(apart(got, [await empty('')])).not.toEqual([0]);
+    },
+  );
+
+  it.each(['/Rotate 90', '/CropBox [20 30 180 190]'])(
+    'a background fills a page with %s',
+    async (entries) => {
+      const spec = { color: { r: 255, g: 0, b: 0, a: 255 }, opacity: 1, pages: [0] };
+      const got = await decorated(source([[entries, '']]), { kind: 'background', spec });
+      const [page] = await drawings(got);
+      expect(page!.every((value, i) => value === [255, 0, 0, 255][i % 4])).toBe(true);
+    },
+  );
+
+  it('marks are artifacts, for a tagged file', async () => {
+    for (const edit of Object.values(EDITS))
+      await using(await decorated(source(), edit), (doc) => {
+        const page = doc.page(0);
+        const objects = Array.from({ length: doc.m.FPDFPage_CountObjects(page) }, (_, index) =>
+          markNames(doc, doc.m.FPDFPage_GetObject(page, index)),
+        );
+        expect(objects.filter((names) => names.includes('Artifact')).length).toBeGreaterThan(0);
+        expect(objects.flat().filter((name) => name.startsWith('GladOfficePage'))).toEqual([]);
+      });
+  });
+
+  it('what is left of a mark that many pages share is in the file once', async () => {
+    const many = Array.from({ length: 40 }, () => PAGES[1]!);
+    const spec = { ...mark, kind: 'text', text: 'DRAFT', position: 'center' } as const;
+    const pages = many.map((_, index) => index);
+    const one = await decorated(source(many), { kind: 'watermark', spec: { ...spec, pages } });
+    const count = (bytes: Uint8Array) =>
+      using(bytes, (doc) => readCanonicalPdf(doc.rawSave().bytes).numbers.length);
+    const [group] = await using(one, readDecorationGroups);
+    const none = await decorated(one, { kind: 'remove', groupId: group!.id });
+    expect(await count(none)).toBeLessThanOrEqual(await count(one));
   });
 
   it('a content that cannot be read gets its marks all the same', async () => {

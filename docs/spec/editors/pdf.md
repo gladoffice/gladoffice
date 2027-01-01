@@ -259,12 +259,17 @@ whose code cannot load says so and creates nothing`.
       the square of its objects too. `addMarks` (`page-marks.ts`) then puts each page's part into the
       file as PDFium wrote it: a stream of its own before or after the page's, with resources under
       names no other has (`GladM<n>FX…`).
-      - What a page has is not written anew: its streams stay as they are, with as many `q` before
-        and `Q` after them as they leave open or close too often. So gradients and spot colours need
-        no help here, and the marks look as they did when PDFium wrote the page.
+      - What a page has is not written anew: its streams stay as they are, between one of ours with
+        `q` and one with `Q`, so gradients and spot colours need no help here. A page whose content
+        closes more than it opens, leaves something open or cannot be read (`isClosed`) gets its marks
+        from PDFium, in the same group; marks at the back need none of this.
+      - Every mark is an `/Artifact`, as a tagged file needs, and a background covers what is seen of a
+        turned or cropped page.
       - Pages of one size and turn share the drawing of a watermark or a background, and its picture.
-      - A group is taken out of the contents by its marks (`cutMarks`), also where PDFium wrote them,
-        with the fonts and pictures that only it drew with. Where a page's content cannot be read or
+      - A group is taken out of the contents by its marks (`cutMarks`), also where PDFium wrote them.
+        The fonts and pictures that nothing draws with any more then go by the rule of every deletion
+        (`dropUndrawn` in `scrub.ts`), from a table that pages inherit too; what a form without
+        resources of its own draws with stays. Where a page's content cannot be read or
         a mark ends in another stream, PDFium takes the group out.
       - **A signed or a protected file** is left to PDFium, page by page, as it may only be added to or
         its contents are encrypted: as slow as before, but in the worker, which has 5 minutes from each
@@ -272,10 +277,10 @@ whose code cannot load says so and creates nothing`.
       - The worker gets the page's address, its CJK region and its Region, for the fonts and the dates.
       - The command line and MCP do the same (`headless/edit-ops.ts`). A batch recipe still has PDFium
         write each page, and lets the page go on between two.
-      - On 500 pages of 40 lines that share their resources, in Node at load 50, page numbers took
-        0.6 to 2.1 s of processor time (16 s on the clock before), a header and footer 1.8 s, a
-        watermark 0.5 s, and taking the numbers out 0.9 s; in a protected file page numbers still
-        take 11 s. On the clock of that busy machine it was up to 4.5 s, and 26 s (2027-01-01).
+      - On 500 pages of 40 lines that share their resources, in Node, page numbers and a header
+        and footer take 1.0 s (the numbers 16 s before, at load 30), a watermark 0.3 s, and taking
+        the numbers out 0.7 s, at load 25; up to 4.5 s at load 50. In a protected file page numbers
+        still take 8 s (2027-01-01).
     - PDFium has no glyphs for the text of some text boxes, and only the page has the fonts for it: a
       worker refuses such a change before it is written, and never draws `?` instead.
     - The operation holds the document as any other, is one step to undo, and what the worker sends
@@ -445,7 +450,12 @@ counted more objects than the newest` (`tests/engine/text/rawPdf.test.ts`).
 picture once`, `the many marks of a page are one part, which sets its state once`, `a group is taken
 out with what it drew with, others stay, and more can be added`, `PDFium takes such a group out too,
 and a group that PDFium wrote is taken out here`, `a protected and a signed file get them from PDFium,
-and stay what they are`, `a content that cannot be read gets its marks all the same`
+and stay what they are`, `a content that cannot be read gets its marks all the same`, `a
+letterhead that draws the picture of a removed mark from the page keeps it`, `the picture of a removed
+mark leaves the table that pages inherit`, `a mark after a picture in the content whose bytes open a
+string is taken out`, `a number stands in its place after …`, `a background fills a page with …`,
+    `marks are artifacts, for a tagged file`, `what is left of a mark that many pages share is in the
+file once`
     (`tests/engine/page-marks.test.ts`); `a date is written as the page's Region writes it, and each page
 is reported`, `a font that does not arrive is named as such, for the page to word`
     (`tests/engine/decorate-in-worker.test.ts`); `every decoration and its removal is made in the worker,

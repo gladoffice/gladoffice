@@ -5,7 +5,7 @@
  * the whole document each time it writes a page's content, so on the pages themselves the time grows
  * with the square of their number.
  */
-import { addMarks, cutMarks } from '../pdfdoc/page-marks';
+import { addMarks, cutMarks, isClosed } from '../pdfdoc/page-marks';
 import { get, readCanonicalPdf, type EditablePdf } from '../pdfdoc/compact';
 import { finishSave } from '../pdfdoc/finish-save';
 import { addBatesNumbers, type BatesOptions } from './bates';
@@ -58,7 +58,8 @@ async function draw(doc: PdfDocument, edit: DecorationEdit, to: MarkTarget): Pro
 /**
  * The finished file with `edit` done, or null when it has no such decoration to remove. `doc` is
  * for nothing but closing after it. A signed file, which may only be added to, and a protected one,
- * whose contents are encrypted, are left to PDFium.
+ * whose contents are encrypted, are left to PDFium, and so is a page whose content would change
+ * what is drawn after it.
  */
 export async function decorate(
   doc: PdfDocument,
@@ -66,24 +67,33 @@ export async function decorate(
   progress?: () => void,
 ): Promise<Uint8Array | null> {
   const signed = countSignatures(doc) > 0;
-  const raw = signed ? null : doc.rawSave();
+  let raw = signed ? null : doc.rawSave();
+  const file = raw && readCanonicalPdf(raw.bytes);
   const pages = Array.from({ length: doc.pageCount }, (_, index) =>
     doc.m.EPDFDoc_GetPageObjectNumberByIndex(doc.handle, index),
   );
-  if (raw && !get(readCanonicalPdf(raw.bytes).trailer, 'Encrypt') && pages.every((n) => n > 0)) {
-    const finish = (change: (pdf: EditablePdf) => void) => finishSave({ ...raw, change });
+  if (raw && file && !get(file.trailer, 'Encrypt') && pages.every((n) => n > 0)) {
     if (edit.kind === 'remove') {
       let removed = false;
-      const bytes = finish((pdf) => (removed = cutMarks(pdf, new Set(pages), edit.groupId)));
+      const change = (pdf: EditablePdf) =>
+        void (removed = cutMarks(pdf, new Set(pages), edit.groupId));
+      const bytes = finishSave({ ...raw, scrub: { ...raw.scrub, undrawn: true }, change });
       if (removed) return bytes;
     } else {
+      const atBack = edit.kind === 'background' || (edit.kind === 'watermark' && edit.spec.behind);
+      const closed = (index: number) => isClosed(file, file.object(pages[index]!).value);
+      const open = new Set(atBack ? [] : edit.spec.pages.filter((index) => !closed(index)));
+      const groupId = crypto.randomUUID();
+      if (open.size) {
+        await draw(doc, edit, { groupId, takes: (index) => open.has(index), progress });
+        raw = doc.rawSave();
+      }
       const sheet = await MarkSheet.for(edit.spec.pages.length);
       try {
-        await draw(doc, edit, { sheet, progress });
+        await draw(doc, edit, { groupId, sheet, takes: (index) => !open.has(index), progress });
         const drawn = sheet.finish();
-        const atBack =
-          edit.kind === 'background' || (edit.kind === 'watermark' && edit.spec.behind);
-        return finish((pdf) => addMarks(pdf, drawn, pages, sheet.pages, !!atBack));
+        const change = (pdf: EditablePdf) => addMarks(pdf, drawn, pages, sheet.pages, !!atBack);
+        return finishSave({ ...raw, change });
       } finally {
         sheet.doc.dispose();
       }

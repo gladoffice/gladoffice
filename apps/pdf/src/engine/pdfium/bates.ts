@@ -67,8 +67,9 @@ export async function addBatesNumbers(
   if (!['top', 'bottom'].includes(vertical) || !['left', 'center', 'right'].includes(anchor))
     throw new Error('Invalid Bates position');
   for (let i = 0; i < options.pages.length; i++) {
-    const page = options.pages[i]!,
-      info = doc.pageInfo(page);
+    const page = options.pages[i]!;
+    if (to.takes?.(page) === false) continue;
+    const info = doc.pageInfo(page);
     const x =
       anchor === 'left'
         ? options.margin

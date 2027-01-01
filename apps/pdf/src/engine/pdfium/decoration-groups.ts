@@ -32,14 +32,6 @@ export const PAGE_MARK = 'GladOfficePage-';
 const MARK =
   /^GladOfficeDecoration-v1-(watermark|header-footer)-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
 
-export function createDecorationIdentity(kind: DecorationKind): DecorationIdentity {
-  return { id: crypto.randomUUID(), kind };
-}
-function markDecorationObject(doc: PdfDocument, object: number, group: DecorationIdentity): void {
-  if (!doc.m.FPDFPageObj_AddMark(object, `${DECORATION_MARK}${group.kind}-${group.id}`))
-    throw new PdfError('INTERNAL', 'Cannot mark decoration identity');
-}
-
 /** The time PDFium takes for a content grows with the square of its objects too. */
 const PAGES_ON_A_SHEET = 50;
 
@@ -62,15 +54,8 @@ export class MarkSheet {
     return Math.floor(this.placed / PAGES_ON_A_SHEET);
   }
 
-  place(pageIndex: number, objects: readonly number[], group?: DecorationIdentity): void {
-    for (const object of objects) {
-      // the outer one, so that each page's marks stand together
-      if (!this.doc.m.FPDFPageObj_AddMark(object, `${PAGE_MARK}${pageIndex}`))
-        throw new PdfError('INTERNAL', 'Cannot mark the page of a decoration');
-      if (group) markDecorationObject(this.doc, object, group);
-      insertObject(this.doc, this.at, object);
-    }
-    if (objects.length) this.pages.set(pageIndex, pageIndex);
+  done(pageIndex: number): void {
+    this.pages.set(pageIndex, pageIndex);
     this.placed++;
   }
 
@@ -93,6 +78,10 @@ export class MarkSheet {
 /** Where marks are drawn: on the pages themselves, or on a sheet for all of them. */
 export interface MarkTarget {
   sheet?: MarkSheet;
+  /** The pages to draw for; the others still count in the numbers. */
+  takes?: (pageIndex: number) => boolean;
+  /** The group that the marks are of, when they are drawn in two parts. */
+  groupId?: string;
   /** Called after every page. */
   progress?: () => void;
 }
@@ -106,14 +95,20 @@ export function placeMarks(
   group?: DecorationIdentity,
   atBack = false,
 ): void {
-  if (sheet) sheet.place(pageIndex, objects, group);
-  else {
-    objects.forEach((object, k) => {
-      if (group) markDecorationObject(doc, object, group);
-      insertObject(doc, pageIndex, object, atBack ? k : undefined);
-    });
-    if (objects.length) generateContent(doc, pageIndex);
-  }
+  const marks = [
+    // the outer one, so that each page's marks stand together
+    ...(sheet ? [`${PAGE_MARK}${pageIndex}`] : []),
+    ...(group ? [`${DECORATION_MARK}${group.kind}-${group.id}`] : []),
+    'Artifact',
+  ];
+  objects.forEach((object, k) => {
+    if (!marks.every((mark) => doc.m.FPDFPageObj_AddMark(object, mark)))
+      throw new PdfError('INTERNAL', 'Cannot mark a decoration');
+    if (sheet) insertObject(sheet.doc, sheet.at, object);
+    else insertObject(doc, pageIndex, object, atBack ? k : undefined);
+  });
+  if (sheet) sheet.done(pageIndex);
+  else if (objects.length) generateContent(doc, pageIndex);
   doc.releasePage(pageIndex);
   progress?.();
 }
