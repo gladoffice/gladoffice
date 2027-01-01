@@ -109,10 +109,10 @@ describe('AVIF encoding, native or WASM', () => {
     expect(bridge.invoke).not.toHaveBeenCalled()
   })
 
-  it('a graphic over 16 megapixels encodes natively, as WASM would take minutes', async () => {
+  it('a graphic over 2 megapixels encodes natively, as WASM would take too long', async () => {
     bridge.caps = { ...CAPS, imageEncode: ['avif'] }
     bridge.invoke.mockResolvedValue(NATIVE)
-    const [width, height] = [8192, 2049]
+    const [width, height] = [2048, 1025]
     const flat = { width, height, data: new Uint8ClampedArray(width * height * 4) }
     expect(await encodeAvif(flat, 60, async () => WASM)).toBe(NATIVE)
   })

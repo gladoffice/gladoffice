@@ -12,10 +12,10 @@ const MAX_SIDE = 16_384
 const MAX_PIXELS = 64 << 20
 
 // rav1e has no palette or block copy, so a screenshot or graphic comes out about 1.6 times the
-// web encoder's size. Over MAX_GRAPHIC pixels it stays native all the same, as one WASM thread
-// would take minutes (native-compute.md, Graphics go to the web encoder)
+// web encoder's size. Over MAX_GRAPHIC pixels (1920 × 1080 is under it) it stays native all the
+// same, as one WASM thread would keep the user waiting (native-compute.md, Graphics go to the web encoder)
 const SMOOTH_SHARE = 0.7
-const MAX_GRAPHIC = 16 << 20
+const MAX_GRAPHIC = 2 << 20
 
 /** Most pixels are like their left neighbour: a graphic, a screenshot or a photo on a plain ground. */
 function isGraphic({ width, height, data }: Pixels): boolean {

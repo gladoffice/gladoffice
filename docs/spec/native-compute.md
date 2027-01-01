@@ -1451,15 +1451,15 @@ its encoder (libjxl) is a C++ build with CMake, not a simple dependency.
   `nativeCaps().imageEncode` includes `avif`, through `withNativeFallback` to the format
   worker's WASM encoder. No worker needs a port: every AVIF request starts on the page
   (`encodeLayers`, which Save, Export and both batch dialogs use).
-- **Graphics go to the web encoder** (2027-01-01): a picture of at most 16 Mpx in which over
+- **Graphics go to the web encoder** (2027-01-01): a picture of at most 2 Mpx in which over
   70% of the pixels are within one level a channel of their left neighbour (two fully
   transparent pixels count as alike; about 256 rows are looked at, 5 to 8 ms) is a graphic,
   a screenshot or a photo on a plain ground. It is encoded with the WASM encoder also where
   a native one exists, so its file is the web's, byte for byte. rav1e has no palette and no
   block copy, which libaom uses for such pictures, and no setting of it makes up for that
-  (Measured, graphics). The price is time: about 1 to 5 s for most, half a minute for a
-  dense 2400 × 1530 screenshot. Over 16 Mpx the native encoder stays, as one WASM thread
-  could take minutes.
+  (Measured, graphics). The price is time: about 1 to 5 s. Over 2 Mpx (1920 × 1080 is under it) the
+  native encoder stays: a dense 2400 × 1530 screenshot took one WASM thread over half a minute
+  on a busy computer, and the native encoder under 2 s.
 - **Build:** rav1e's x86-64 assembly needs `nasm` at build time (Linux and Windows CI install
   it); the release profile builds rav1e at `opt-level = 3`, the rest of the app stays at
   `"s"`.
@@ -1477,8 +1477,8 @@ WASM and never asks the app`, `an app without a native AVIF encoder encodes with
   `a native failure falls back to WASM`, `a picture past the native limits encodes with WASM
 without asking or warning` (the page checks the command's size limits itself), `a graphic or
 screenshot encodes with WASM, a photo natively`, `pixels nobody sees count as smooth,
-whatever their colour`, `a graphic over 16 megapixels encodes natively, as WASM would take
-minutes`.
+whatever their colour`, `a graphic over 2 megapixels encodes natively, as WASM would take
+too long`.
 
 #### Measured (Image encoding, 2026-12-10)
 
