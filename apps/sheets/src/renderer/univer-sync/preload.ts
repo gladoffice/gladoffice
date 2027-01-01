@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { notifyCfStreamWindow } from '../cf-formula-fold'
 import { keepActiveSheet } from '../sheet-focus'
 import type { IRange } from '@univerjs/core'
 import { parseRange, rangeCellCount } from '@gladoffice/xlsx-gateway/domain/cell-address'
@@ -184,6 +185,7 @@ async function preloadEntireWorkbookInner(
       if (state.formulaMode) collectArrayFollowers(arrayFollowers, installable, ops)
       recordRowStyleKeys(state, sheetId, screen.rows)
       recordHiddenFileRows(state, sheetId, screen.rows, screenRange)
+      notifyCfStreamWindow(sheetId, screenRange.startRow, screenRange.endRow)
       patchWorksheetRange(
         worksheet,
         undefined,

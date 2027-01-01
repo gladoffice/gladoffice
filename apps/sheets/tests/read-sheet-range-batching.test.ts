@@ -135,14 +135,18 @@ describe('readSheetRangeMapped: over-cap reads are row-batched', () => {
   })
 
   it('a view far from the frozen panes reads the part of each that it shows', async () => {
-    const sheet = { ...sheetMeta, freeze: { frozenRows: 1, frozenColumns: 2 } }
     const worksheet = { getSheetId: () => 's1' } as never
-    const read = async (startRow: number, startColumn: number) => {
+    const read = async (
+      startRow: number,
+      startColumn: number,
+      freeze = { frozenRows: 1, frozenColumns: 2 },
+    ) => {
+      const sheet = { ...sheetMeta, freeze }
       readWorkbookRange.mockClear()
       // nothing indexed yet, so that nothing is drawn
       readWorkbookRange.mockResolvedValue({ indexedThroughRow: null } as never)
       const view = { startRow, endRow: startRow + 9, startColumn, endColumn: startColumn + 4 }
-      await loadFrozenStrips({ current: state() }, worksheet, sheet, view)
+      await loadFrozenStrips({} as never, { current: state() }, worksheet, sheet, view)
       return readWorkbookRange.mock.calls.map(([{ range }]) => [
         range.startRow,
         range.endRow,
@@ -157,6 +161,9 @@ describe('readSheetRangeMapped: over-cap reads are row-batched', () => {
     ])
     expect(await read(919, 0)).toEqual([[0, 0, 0, 4]])
     expect(await read(0, 0)).toEqual([])
+    // the rows read ahead of the view begin inside the frozen ones
+    expect(await read(1, 0, { frozenRows: 2, frozenColumns: 0 })).toEqual([[0, 0, 0, 4]])
+    expect(await read(919, 51, { frozenRows: 0, frozenColumns: 9 })).toEqual([[919, 928, 0, 8]])
   })
 
   it('keeps small ranges on a single request', async () => {

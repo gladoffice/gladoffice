@@ -11,7 +11,6 @@ import {
   WrapStrategy,
 } from '@univerjs/core'
 import { CENTER_ACROSS_END_KEY } from '../center-continuous'
-import { notifyCfStreamWindow } from '../cf-formula-fold'
 import type { WorkbookRangeResult, WorkbookCellStyle, WorkbookFile } from '../../shared/desktop-api'
 import {
   type EditJournal,
@@ -204,14 +203,6 @@ export function patchWorksheetRange(
   hiddenRows?: HiddenRowsInfo,
 ): void {
   noteFormulaStreamChunk()
-  // Windowed CF formula registrations follow the loaded row window; report
-  // it before the patch so rules installed right after see it. Best-effort:
-  // without a sheet id (unit-test worksheet doubles) windowing simply stays
-  // off and CF registrations keep their full folded ranges.
-  const streamSheetId = (worksheet as { getSheet?: () => { getSheetId?: () => string } })
-    .getSheet?.()
-    ?.getSheetId?.()
-  if (streamSheetId) notifyCfStreamWindow(streamSheetId, range.startRow, range.endRow)
   journalSuppression.active = true
   // Installing file content must keep every row at its stored height — Excel
   // does not re-measure on open — while leaving rows in auto mode for edits.
