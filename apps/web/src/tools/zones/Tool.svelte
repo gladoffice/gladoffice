@@ -146,9 +146,10 @@
   }
 
   const ownPlace = $derived(places?.of(home))
+  // once each: a link may name a zone twice, by two of its names
   const shown = $derived(
-    places && ownPlace
-      ? [ownPlace, ...others.map(places.of).filter(({ zone }) => zone !== ownPlace.zone)]
+    places
+      ? [...new Map([home, ...others].map(places.of).map((place) => [place.zone, place])).values()]
       : [],
   )
   // the days' drawings change with the day and the cities, not with the slider
