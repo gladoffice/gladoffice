@@ -69,7 +69,7 @@
           "text": "Setiap perubahan dari AI adalah pengeditan biasa yang bisa dikembalikan dengan Urungkan. **Urungkan seluruh proses** mengembalikan seluruh proses selama itu merupakan perubahan terakhir. Sebelum menghapus atau menimpa banyak konten, panel meminta izin dengan pilihan **Izinkan sekali** dan **Tolak**."
         },
         {
-          "text": "**Terjemahkan dokumen…** di Dokumen, Spreadsheet, Presentasi, Desain, dan PDF mengirim teks seluruh berkas."
+          "text": "**Terjemahkan dokumen…** di Dokumen, Spreadsheet, Presentasi, Desain, dan PDF mengirim teks seluruh berkas, kecuali jika Anda memilih **Perangkat ini** di bawah **Terjemahkan dengan**."
         },
         {
           "text": "**Buat gambar…** dan **Isian generatif…** bekerja dengan OpenAI dan Google Gemini, dan yang pertama juga dengan OpenRouter. Penyedia menerima deskripsi Anda, untuk isian juga bagian gambar di sekitar seleksi, serta gambar itu sendiri bila Anda memintanya diubah. Penyedia mengenakan biaya untuk tiap gambar, dan tidak ada yang dikirim sebelum Anda menekan **Buat**. Jika asisten menginginkan gambar, ia bertanya dulu kepada Anda."
@@ -109,7 +109,7 @@
           "text": "Di web, agen lokal memerlukan ekstensi browser dan konektor GladOffice. Aplikasi desktop memerlukan konektor. Pengaturan AI menampilkan perintah untuk menyiapkan konektor, `npx gladoffice setup`. Aplikasi seluler tidak menyediakan agen lokal."
         },
         {
-          "text": "Periksa ejaan, Terjemahkan slide, Terjemahkan dokumen, dan Buat gambar bertanya langsung ke penyedia, sehingga disembunyikan saat penyedianya adalah agen lokal."
+          "text": "Periksa ejaan, Terjemahkan slide, dan Buat gambar mengirim permintaan langsung ke penyedia, sehingga disembunyikan saat penyedianya adalah agen lokal. Terjemahkan dokumen tetap tersedia dan terjemahannya dikerjakan di perangkat Anda."
         }
       ]
     },
@@ -133,7 +133,7 @@
     {
       "h2": "Model AI bawaan",
       "paragraphs": [
-        "Beberapa alat menjalankan model AI di perangkat Anda. Di browser, tiap model diunduh satu kali dari situs GladOffice sendiri, saat alatnya pertama Anda pakai, dan setelah itu bekerja secara offline. Di aplikasi desktop model sudah tertanam, kecuali Pengurangan derau cerdas dan pengenalan ucapan, yang diunduh dengan cara yang sama. Model ini tidak memerlukan penyedia AI dan terpisah dari asisten AI."
+        "Beberapa alat menjalankan model AI di perangkat Anda. Di browser, tiap model diunduh satu kali dari situs GladOffice sendiri saat alatnya pertama kali dipakai, lalu bisa digunakan secara luring. Aplikasi desktop sudah menyertakan model-model itu, kecuali model untuk Pengurangan derau cerdas, pengenalan ucapan, dan penerjemahan, yang diunduh dengan cara yang sama. Model ini tidak memerlukan penyedia AI dan terpisah dari asisten AI."
       ],
       "list": [
         {
@@ -153,6 +153,9 @@
         },
         {
           "text": "**Perbesar dan sempurnakan secara cerdas…** dan **Pengurangan derau cerdas** di [aplikasi Gambar](apps/image) memperbesar gambar atau menghilangkan deraunya."
+        },
+        {
+          "text": "**Terjemahkan dokumen…** di aplikasi Dokumen, Spreadsheet, Presentasi, Desain, dan PDF menerjemahkan seluruh berkas antara bahasa Inggris, Mandarin Sederhana, Prancis, Jerman, dan Spanyol. Setiap pasangan bahasa memerlukan satu kali unduhan sebesar 27 hingga 65 MB, dan teks tetap di perangkat Anda. Terjemahan antara dua bahasa selain Inggris diproses lewat bahasa Inggris, sehingga kualitasnya sedikit berkurang. Daftar istilah dan bahasa lainnya memerlukan penyedia AI."
         }
       ]
     }

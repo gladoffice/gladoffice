@@ -27,17 +27,17 @@
     {
       "glyph": "chart-column",
       "title": "Wykresy i wykresy przebiegu w czasie",
-      "text": "Wstawiaj wykresy kolumnowe, słupkowe, liniowe, warstwowe, kołowe, punktowe, radarowe, pierścieniowe lub kombi. Możesz też wybrać Polecane wykresy na podstawie zaznaczonych danych. Karta Projekt wykresu zmienia typ, układ i kolory. W **Okienku formatowania** ustawisz legendę, etykiety danych, linie siatki i wartości graniczne osi. Wykres przebiegu w czasie wyświetla w komórce mały wykres liniowy, kolumnowy lub wygrana/przegrana."
+      "text": "Wstawiaj wykresy kolumnowe, słupkowe, liniowe, warstwowe, kołowe, punktowe, radarowe, pierścieniowe lub kombi. Możesz też wybrać Polecane wykresy na podstawie zaznaczonych danych. Karta Projekt wykresu pozwala zmieniać typ, układ i kolory. W panelu **Okienko formatowania** ustawisz legendę, etykiety danych, linie siatki oraz minimum i maksimum osi wartości. Wykresy z plików Excela pokazują też zapisane w nich linie trendu i słupki błędów. Wykres przebiegu w czasie wyświetla w komórce miniaturowy wykres liniowy, kolumnowy lub typu wygrana/przegrana."
     },
     {
       "glyph": "table",
       "title": "Tabele i tabele przestawne",
-      "text": "Formatuj zakres jako tabelę Excel, twórz tabelę lub wykres przestawny z zaznaczenia i filtruj fragmentatorami oraz osiami czasu. Odświeżanie pobiera nowe wiersze i elementy i rysuje wykresy przestawne od nowa; zanim usuniesz kolumnę używaną przez tabelę przestawną, aplikacja zapyta."
+      "text": "Formatuj zakres jako tabelę programu Excel, twórz tabele i wykresy przestawne z zaznaczenia i filtruj je za pomocą fragmentatorów lub osi czasu. Odświeżanie uwzględnia nowe wiersze i elementy oraz aktualizuje wykresy przestawne. Przed usunięciem kolumny używanej przez tabelę przestawną aplikacja zapyta o zgodę. Aby usunąć tabelę przestawną, zaznacz ją w całości i naciśnij Delete. Powiązane z nią wykresy staną się zwykłymi wykresami."
     },
     {
       "glyph": "paintbrush",
       "title": "Formatowanie jak w programie Excel",
-      "text": "Formaty liczb, style komórek, obramowania, wypełnienia, scalanie komórek, Malarz formatów oraz formatowanie warunkowe z paskami danych, skalami kolorów i zestawami ikon. Okno Formatuj komórki ma te same karty co Excel: Liczby, Wyrównanie, Czcionka, Obramowanie, Wypełnienie i Ochrona."
+      "text": "Formaty liczb, style komórek, obramowania, wypełnienia, scalanie komórek, Malarz formatów oraz formatowanie warunkowe z paskami danych, skalami kolorów i zestawami ikon. Okno Formatuj komórki ma te same karty co Excel: Liczby, Wyrównanie, Czcionka, Obramowanie, Wypełnienie i Ochrona. Wypełnienia gradientem liniowym z pliku Excela są widoczne na ekranie i na wydruku oraz zachowywane przy zapisie."
     },
     {
       "glyph": "funnel",
@@ -77,7 +77,7 @@
     {
       "glyph": "sparkles",
       "title": "Asystent AI",
-      "text": "Po dodaniu klucza własnego dostawcy AI przycisk AI na górnym pasku otwiera asystenta z poleceniami Kontrola AI i Analiza AI, a na karcie Recenzja pojawia się polecenie Przetłumacz, dla zaznaczenia lub, poleceniem **Przetłumacz dokument…**, dla całego skoroszytu. Teksty, z którymi porównuje formuła, filtr lub lista rozwijana, pozostają bez zmian i są wymieniane. Asystent lub agent podłączony przez MCP albo wiersz poleceń może też ustawić odstęp między znacznikami osi wykresu, przenieść serię na oś pomocniczą lub dodać liniową linię trendu."
+      "text": "Po dodaniu klucza własnego dostawcy AI przycisk AI na górnym pasku otwiera asystenta z poleceniami Kontrola AI i Analiza AI. Na karcie Recenzja pojawia się też polecenie Przetłumacz dla zaznaczenia. Polecenie **Przetłumacz dokument…** na tej samej karcie tłumaczy cały skoroszyt za pomocą twojego dostawcy lub, jeśli go nie masz, na twoim urządzeniu. Teksty, których używają do porównań formuły, filtry lub listy rozwijane, pozostają bez zmian, a aplikacja je wymienia. Asystent lub agent podłączony przez MCP albo wiersz poleceń może też ustawić odstęp między znacznikami osi wykresu, przenieść serię na oś pomocniczą albo dodać linie trendu i słupki błędów."
     },
     {
       "glyph": "image-off",

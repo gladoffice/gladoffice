@@ -44,7 +44,7 @@
     {
       "glyph": "table",
       "title": "Tableaux, images, formes et équations",
-      "text": "L’onglet **Insertion** permet d’ajouter tableaux, images, graphiques, diagrammes SmartArt, cartes mentales, organigrammes, formes, WordArt, zones de texte, lettrines, pages de garde, symboles, liens, signets et renvois, ainsi que des dessins ou icônes de la bibliothèque **Ressources SVG**. Les équations se saisissent en LaTeX et s’affichent en Cambria Math si votre appareil l’a, sinon en STIX Two Math, une police mathématique fournie par GladOffice. Le **Plan…** d’une carte mentale ou d’un organigramme accepte le texte Mermaid, et **Copier en Mermaid** vous y donne le diagramme sous cette forme."
+      "text": "L’onglet **Insertion** permet d’ajouter tableaux, images, graphiques, diagrammes SmartArt, cartes mentales, organigrammes, formes, WordArt, zones de texte, lettrines, pages de garde, symboles, liens, signets et renvois, ainsi que des dessins ou icônes de la **Bibliothèque de ressources SVG**. L’onglet Création de tableau propose cinq styles prédéfinis qui suivent les **Options de style de tableau** et s’appliquent aussi aux lignes ajoutées par la suite. Les équations se saisissent en LaTeX et s’affichent en Cambria Math si votre appareil l’a, sinon en STIX Two Math, une police mathématique fournie par GladOffice. Le **Plan…** d’une carte mentale ou d’un organigramme accepte le texte Mermaid, et **Copier en Mermaid** vous y donne le diagramme sous cette forme."
     },
     {
       "glyph": "image-minus",
@@ -74,7 +74,7 @@
     {
       "glyph": "sparkles",
       "title": "Assistant IA",
-      "text": "Une fois la clé de votre propre fournisseur d’IA ajoutée, l’assistant apparaît\u00a0: il rédige, traduit, résout des commentaires et résume les révisions, et ses modifications s’annulent comme les vôtres. Révision › Traduire › **Traduire le document…** traduit tout le document dans une nouvelle copie ou sur place, en conservant sa mise en page et sa mise en forme, avec votre propre liste de termes. Un agent que vous exécutez, comme Claude Code ou Codex, peut aussi travailler sur le document ouvert via MCP ou la ligne de commande. Supprimer l’arrière-plan n’a besoin ni de l’un ni de l’autre\u00a0: son modèle est intégré à l’application."
+      "text": "Une fois la clé de votre propre fournisseur d’IA ajoutée, l’assistant apparaît : il rédige, traduit, résout des commentaires et résume les révisions, et ses modifications s’annulent comme les vôtres. Révision › Traduire › **Traduire le document…** traduit tout le document dans une nouvelle copie ou sur place, en conservant sa mise en page et sa mise en forme. Avec l’IA, la traduction suit votre liste de termes. Sans fournisseur d’IA, votre appareil traduit entre les langues indiquées dans [Configurer l’IA](guides/ai). Un agent que vous exécutez, comme Claude Code ou Codex, peut aussi travailler sur le document ouvert via MCP ou la ligne de commande. Supprimer l’arrière-plan n’a besoin ni de l’un ni de l’autre : son modèle est intégré à l’application."
     },
     {
       "glyph": "contact",
@@ -112,7 +112,7 @@
     {
       "h2": "Avec les autres applications",
       "paragraphs": [
-        "Faites un clic droit sur une image et choisissez **Modifier l’image dans un nouvel onglet** pour travailler dans un onglet de l’[application Image](apps/image). L’enregistrement dans cet onglet remet l’image modifiée dans le document. Pour une image SVG, **Modifier dans l’éditeur SVG vectoriel** ouvre de même le dessin dans l’[application SVG](apps/svg)."
+        "Faites un clic droit sur une image et choisissez **Modifier l’image dans un nouvel onglet** pour travailler dans un onglet de l’[application Image](apps/image). L’enregistrement dans cet onglet remet l’image modifiée dans le document. Pour une image SVG, **Modifier dans l’éditeur SVG vectoriel** ouvre de même le dessin dans l’[application SVG](apps/svg). Dans le menu Fichier, **Publier comme article…** publie le document comme article sur votre site web. Voir [Rédiger les articles d’un site web](guides/website-content)."
       ]
     },
     {

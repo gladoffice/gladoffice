@@ -89,7 +89,7 @@
     {
       "h2": "Zapisywanie i eksport",
       "paragraphs": [
-        "Eksport miksuje każdy klip, efekt dźwiękowy i ścieżkę muzyczną w jedną ścieżkę audio. W MP4 jest to AAC, z kodera przeglądarki lub z kodera dołączonego do GladOffice. Jeśli przeglądarka nie potrafi kodować żadnego audio, film zapisuje się bez dźwięku, o czym informuje powiadomienie. Animowany GIF nigdy nie ma dźwięku."
+        "Podczas eksportu dźwięk z klipów, efektów i ścieżek muzycznych jest miksowany do jednej ścieżki audio. W MP4 jest ona zapisywana w formacie AAC przez koder przeglądarki lub koder dołączony do GladOffice. Jeśli przeglądarka nie potrafi zakodować dźwięku, film zapisuje się bez niego, o czym informuje powiadomienie. Animowany GIF nigdy nie ma dźwięku. Safari pomija niektóre rozmycia, cienie i zmiany kolorów w eksportowanym filmie. Powiadomienie wskazuje pominięte efekty, a Chrome, Edge i Firefox potrafią je zapisać."
       ]
     },
     {

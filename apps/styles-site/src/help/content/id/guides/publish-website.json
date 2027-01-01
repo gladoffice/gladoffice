@@ -56,7 +56,7 @@
       ],
       "paragraphs": [
         "Sejak itu, setiap publikasi memperbarui situs web.",
-        "Sebagai ganti langkah 5, Anda dapat mengaktifkan Opsi › **Publikasikan dengan GitHub Actions** dan menambahkan secret `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID` ke repositori. Token juga memerlukan izin Workflows, Read and write. Opsi › **Publikasikan sebagai** menentukan apa yang masuk ke repositori: file situs web, proyek Astro, atau proyek Hugo. Dengan proyek, Cloudflare membangun situs web dengan perintah build yang ditampilkan dialog (`npm run build` atau `hugo`), dan Anda dapat mengedit artikel: **Edit artikel…** di dialog Publikasikan membukanya di GladOffice, dan setiap penyimpanan masuk ke repositori. Jika Anda beralih dari satu proyek ke proyek lainnya, artikel Anda ikut dipindahkan."
+        "Sebagai ganti langkah 5, Anda dapat mengaktifkan Opsi › **Publikasikan dengan GitHub Actions** dan menambahkan secret `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID` ke repositori. Token juga memerlukan izin Workflows, Read and write. Opsi › **Publikasikan sebagai** menentukan apa yang masuk ke repositori: file situs web, proyek Astro, atau proyek Hugo. Untuk proyek Astro atau Hugo, Cloudflare membangun situs web dengan perintah yang ditampilkan di dialog (`npm run build` atau `hugo`). Pilih **Edit artikel…** di dialog Publikasikan untuk membuka artikel di GladOffice. Setiap kali disimpan, artikel masuk ke repositori, seperti dijelaskan di [Tulis artikel situs web](guides/website-content). Jika Anda beralih dari satu jenis proyek ke jenis lainnya, artikel Anda ikut dipindahkan."
       ]
     }
   ],

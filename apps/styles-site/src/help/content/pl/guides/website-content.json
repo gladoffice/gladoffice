@@ -1,0 +1,99 @@
+{
+  "title": "Pisz i edytuj artykuły swojej witryny na GitHubie | GladOffice",
+  "description": "Edytuj artykuły i obrazy witryny przechowywanej na GitHubie, utworzonej w GladOffice, Astro, Hugo lub Jekyll. Twórz też artykuły z plików Word i Markdown.",
+  "h1": "Pisanie artykułów do witryny",
+  "lead": "W sekcji **Treść witryny** możesz edytować artykuły i obrazy witryny zapisanej w twoim repozytorium GitHub, niezależnie od tego, czy została zaprojektowana w GladOffice. Jeśli dopiero chcesz umieścić swój projekt w sieci, zobacz przewodnik [Publikowanie witryny](guides/publish-website).",
+  "glyph": "pen-line",
+  "sections": [
+    {
+      "h2": "Połącz istniejącą witrynę",
+      "steps": [
+        {
+          "title": "Otwórz sekcję Treść witryny",
+          "text": "W aplikacji [Witryna i aplikacja](apps/site) wybierz Plik › **Połącz witrynę…**, a następnie **Mam już witrynę**."
+        },
+        {
+          "title": "Połącz się z GitHubem",
+          "text": "W aplikacji internetowej kliknij **Otwórz GitHub**, utwórz token dla repozytorium tej witryny i wklej go w GladOffice. W aplikacji komputerowej kliknij **Zaloguj się przez GitHub**."
+        },
+        {
+          "title": "Wybierz swoją witrynę",
+          "text": "Wybierz ją z listy. Jeśli jej tam nie ma, kliknij **Nie ma jej na liście** i wpisz jej nazwę w formacie `owner/name`."
+        },
+        {
+          "title": "Potwierdź znalezione artykuły",
+          "text": "Jeśli witryna nie była wcześniej skonfigurowana, GladOffice wyświetli listę znalezionych artykułów. Odznacz te, których nie chcesz edytować, i kliknij **Użyj tych**. Twój wybór zostanie zapisany w repozytorium w pliku `.pages.yml`. Pozostałe pliki nie ulegną zmianie."
+        }
+      ],
+      "list": [
+        {
+          "text": "GladOffice obsługuje witryny oparte na plikach Markdown, na przykład utworzone za pomocą Astro, Hugo lub Jekyll. Z formatu `.pages.yml` korzysta także [Pages CMS](https://pagescms.org), więc tę samą witrynę możesz edytować w obu programach."
+        },
+        {
+          "text": "Gdy już połączysz witrynę na swoim urządzeniu, na stronie głównej za kafelkiem Witryna i aplikacja pojawi się kafelek **Treść witryny**, który ją otwiera."
+        }
+      ]
+    },
+    {
+      "h2": "Utwórz nową witrynę z artykułami",
+      "paragraphs": [
+        "Na tej samej stronie wybierz **Nowa witryna**, a potem wybierz Astro lub Hugo jako program do budowania witryny. Kliknij **Wybierz szablon** lub **Zacznij od pustej strony**. Witryna otworzy się w aplikacji Witryna i aplikacja. Gdy projekt będzie gotowy, opublikuj go w swoim repozytorium GitHub. Od tej pory do artykułów przejdziesz poleceniem **Edytuj artykuły…** w oknie publikowania lub za pomocą kafelka na stronie głównej."
+      ]
+    },
+    {
+      "h2": "Napisz i opublikuj artykuł",
+      "list": [
+        {
+          "text": "Polecenie **Nowy artykuł** otwiera stronę, na której wpiszesz tytuł i tekst oraz dodasz obraz na okładkę. Obok, w sekcji **Ustawienia**, znajdziesz datę, streszczenie i adres."
+        },
+        {
+          "text": "Przycisk **Opublikuj** umieszcza artykuł w witrynie, **Zaktualizuj** publikuje późniejsze zmiany, a **Zapisz szkic** pozwala zachować artykuł poza witryną. Każda z tych czynności zapisuje zmiany w twoim repozytorium. Witryna pokaże je po kolejnym zbudowaniu, zwykle po kilku minutach."
+        },
+        {
+          "text": "Wpisywany tekst jest automatycznie zachowywany na twoim urządzeniu i oznaczany jako **Nieopublikowane zmiany**. Do repozytorium trafi dopiero po zapisaniu. Jeśli repozytorium jest publiczne, każdy może przeczytać zapisany w nim szkic."
+        },
+        {
+          "text": "Jeśli witryna powstała w GladOffice, **Podgląd** na bieżąco pokazuje, jak artykuł wygląda w jej układzie."
+        },
+        {
+          "text": "W sekcji **Multimedia** znajdziesz obrazy witryny i możesz przesłać nowe. Obraz możesz również upuścić lub wkleić bezpośrednio w tekście artykułu."
+        },
+        {
+          "text": "Jeśli ktoś w międzyczasie zmienił artykuł, zobaczysz obie wersje obok siebie i wybierzesz jedną z nich. Do tego czasu żadna z nich nie zostanie nadpisana."
+        },
+        {
+          "text": "Polecenie **Zdejmij z witryny** w menu artykułu zmienia opublikowany artykuł z powrotem w szkic. W sekcji Adres i plik polecenie **Wcześniejsze wersje** otwiera jego historię na GitHubie. W witrynie bez oznaczeń szkiców dostępne są tylko polecenia Opublikuj i Zaktualizuj."
+        }
+      ]
+    },
+    {
+      "h2": "Utwórz artykuły z plików",
+      "list": [
+        {
+          "text": "Polecenie **Dodaj z plików…** tworzy po jednym artykule z każdego wybranego pliku Word, `.odt`, `.rtf`, HTML lub Markdown. Tytuł, data, opis i obrazy pochodzą z pliku."
+        },
+        {
+          "text": "Przed zapisem przy każdym pliku zobaczysz, które elementy zostaną pominięte w artykule, np. komentarze, kolory tekstu lub kolumny. Następnie zapisz wszystkie artykuły jako szkice lub opublikuj je razem."
+        },
+        {
+          "text": "W [aplikacji Dokument](apps/doc) polecenie Plik › **Opublikuj jako artykuł…** działa tak samo dla otwartego dokumentu, także niezapisanego. Sam dokument się nie zmienia."
+        }
+      ]
+    },
+    {
+      "h2": "Ograniczenia",
+      "list": [
+        {
+          "text": "W sekcji Treść witryny możesz edytować artykuły, obrazy i pliki danych. Aby zmienić projekt utworzony w GladOffice, otwórz go w aplikacji Witryna i aplikacja i opublikuj ponownie. Twoje artykuły zostaną zachowane."
+        },
+        {
+          "text": "Nie można tu edytować artykułów w formatach AsciiDoc, Org ani reStructuredText."
+        },
+        {
+          "text": "GladOffice nie umożliwia zapraszania innych osób do współpracy. Przyznaj im dostęp do repozytorium bezpośrednio na GitHubie."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/publish-website", "guides/privacy", "guides/desktop"]
+}

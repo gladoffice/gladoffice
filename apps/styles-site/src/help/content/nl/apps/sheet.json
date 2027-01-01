@@ -27,17 +27,17 @@
     {
       "glyph": "chart-column",
       "title": "Grafieken en sparklines",
-      "text": "Voeg kolom-, staaf-, lijn-, vlak-, cirkel-, spreidings-, radar-, ring- en combinatiegrafieken toe of kies Aanbevolen grafieken op basis van de selectie. Op Grafiekontwerp wijzig je type, indeling en kleuren. Via het **Opmaakvenster** stel je de legenda, gegevenslabels, rasterlijnen en het minimum en maximum van de waardeas in. Sparklines tekenen een kleine lijn-, kolom- of winst/verliesgrafiek in een cel."
+      "text": "Voeg kolom-, staaf-, lijn-, vlak-, cirkel-, spreidings-, radar-, ring- en combinatiegrafieken toe of kies Aanbevolen grafieken op basis van de selectie. Op Grafiekontwerp wijzig je type, indeling en kleuren. Via het **Opmaakvenster** stel je de legenda, gegevenslabels, rasterlijnen en het minimum en maximum van de waardeas in. Ook trendlijnen en foutbalken in grafieken uit Excel-bestanden worden weergegeven. Sparklines tekenen een kleine lijn-, kolom- of winst/verliesgrafiek in een cel."
     },
     {
       "glyph": "table",
       "title": "Tabellen en draaitabellen",
-      "text": "Maak een bereik op als Excel-tabel, maak een draaitabel of draaigrafiek uit de selectie en filter die met slicers en tijdlijnen. Vernieuwen haalt nieuwe rijen en leden op en tekent de draaigrafieken opnieuw; voordat je een kolom verwijdert die een draaitabel gebruikt, vraagt de app het."
+      "text": "Maak een bereik op als Excel-tabel, maak een draaitabel of draaigrafiek uit de selectie en filter die met slicers en tijdlijnen. Vernieuwen haalt nieuwe rijen en leden op en tekent de draaigrafieken opnieuw; voordat je een kolom verwijdert die een draaitabel gebruikt, vraagt de app het. Selecteer de hele draaitabel en druk op Delete om deze te verwijderen. De bijbehorende draaigrafieken blijven als gewone grafieken bestaan."
     },
     {
       "glyph": "paintbrush",
       "title": "Opmaak zoals in Excel",
-      "text": "Getalnotaties, celstijlen, randen, opvullingen, samengevoegde cellen, Opmaak kopiëren/plakken en Voorwaardelijke opmaak met gegevensbalken, kleurenschalen en pictogrammensets. Celeigenschappen heeft dezelfde tabbladen als Excel: Getal, Uitlijning, Lettertype, Rand, Opvulling en Bescherming."
+      "text": "Getalnotaties, celstijlen, randen, opvullingen, samengevoegde cellen, Opmaak kopiëren/plakken en Voorwaardelijke opmaak met gegevensbalken, kleurenschalen en pictogrammensets. Celeigenschappen heeft dezelfde tabbladen als Excel: Getal, Uitlijning, Lettertype, Rand, Opvulling en Bescherming. Lineaire verloopvullingen uit Excel-bestanden worden weergegeven en blijven behouden bij afdrukken en opslaan."
     },
     {
       "glyph": "funnel",
@@ -77,7 +77,7 @@
     {
       "glyph": "sparkles",
       "title": "AI-assistent",
-      "text": "Nadat je de sleutel van je eigen AI-aanbieder hebt toegevoegd, open je met de AI-knop in de bovenbalk de assistent. Daar vind je AI-controle en AI-analyse. Vertalen staat op het tabblad Controleren, voor de selectie of, met **Document vertalen…**, voor de hele werkmap. Teksten waarmee een formule, filter of vervolgkeuzelijst vergelijkt, blijven zoals ze zijn en worden genoemd. De assistent of een agent die je via MCP of de opdrachtregel koppelt, kan ook het schaalinterval van een grafiekas instellen, een reeks naar een secundaire as verplaatsen of een lineaire trendlijn toevoegen."
+      "text": "Nadat je de sleutel van je eigen AI-aanbieder hebt toegevoegd, open je met de AI-knop in de bovenbalk de assistent. Daar vind je AI-controle en AI-analyse. Op het tabblad Controleren werkt Vertalen ook voor de selectie. Met **Document vertalen…** op datzelfde tabblad vertaal je de hele werkmap via je aanbieder of, zonder aanbieder, op je apparaat. Teksten waarmee een formule, filter of vervolgkeuzelijst vergelijkt, blijven zoals ze zijn en worden genoemd. De assistent of een agent die je via MCP of de opdrachtregel koppelt, kan ook het schaalinterval van een grafiekas instellen, een reeks naar een secundaire as verplaatsen of trendlijnen en foutbalken toevoegen."
     },
     {
       "glyph": "image-off",

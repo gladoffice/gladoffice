@@ -18,10 +18,10 @@
           "text": "Abra o arquivo com Ctrl+O (⌘O no Mac) ou solte-o em qualquer lugar da janela. Ele abre em uma guia própria, no aplicativo correspondente à extensão. Você também pode abrir um arquivo pelo menu **+** depois das guias."
         },
         {
-          "text": "Ctrl+K (⌘K) abre **Comandos**: você pode criar um documento de qualquer tipo, Converter em lote, abrir, salvar, mudar de guia, trocar o tema ou trocar o idioma. Nos aplicativos Documento e Planilha, Ctrl+K insere um link. Em Design, abre os comandos do próprio aplicativo."
+          "text": "Ctrl+K (⌘K) abre **Comandos**: você pode criar um documento de qualquer tipo, usar Conversão em lote e as outras [Ferramentas](guides/tools), abrir, salvar, mudar de guia, trocar o tema ou trocar o idioma. Nos aplicativos Documento e Planilha, Ctrl+K insere um link. Em Design, abre os comandos do próprio aplicativo."
         },
         {
-          "text": "**Conversão em lote**, o último cartão do Início, converte vários arquivos de uma vez, para um formato único ou um formato por tipo. **Usar uma receita** executa neles a sua própria lista de etapas: reconhecer texto, compactar, aplicar marca-d'água ou limpar PDFs; redimensionar, aplicar marca-d'água, compactar ou limpar imagens; ou substituir texto, compactar imagens e remover dados pessoais em arquivos do Word, Excel e PowerPoint, além de aplicar marca-d'água em arquivos do Word. Uma receita aceita um desses tipos de arquivo."
+          "text": "A opção **Conversão em lote** no cartão **Ferramentas** (o último do Início) converte vários arquivos de uma vez, para um formato único ou um formato por tipo. **Usar uma receita** executa neles a sua própria lista de etapas: reconhecer texto, compactar, aplicar marca-d'água ou limpar PDFs; redimensionar, aplicar marca-d'água, compactar ou limpar imagens; ou substituir texto, compactar imagens e remover dados pessoais em arquivos do Word, Excel e PowerPoint, além de aplicar marca-d'água em arquivos do Word. Uma receita aceita um desses tipos de arquivo."
         },
         {
           "text": "A marca-d'água de uma receita é um texto ou o seu logo. Em PDFs e imagens, ela fica em uma de nove posições ou se repete por toda a área, com o tamanho, o ângulo e a opacidade que você definir. Em um arquivo do Word, substitui a marca-d'água existente. Arquivos do Excel e do PowerPoint não podem receber uma."

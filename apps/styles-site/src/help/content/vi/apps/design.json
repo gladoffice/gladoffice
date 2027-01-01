@@ -103,12 +103,12 @@
     {
       "glyph": "sparkles",
       "title": "Trợ lý AI và ảnh tạo sinh",
-      "text": "Khi bạn đã kết nối nhà cung cấp AI của riêng mình, trợ lý có thể dựng và sửa thiết kế, và **Dịch tài liệu…** tạo một bản sao bằng ngôn ngữ khác. **Tạo ảnh…** vẽ một bức ảnh từ mô tả của bạn bằng OpenAI, Google Gemini hoặc OpenRouter, hoặc thay đổi ảnh trong khung đang chọn, khi đó ảnh cũng được gửi đi. Hộp thoại nêu rõ ai nhận dữ liệu và cho biết nhà cung cấp tính phí."
+      "text": "Khi bạn đã kết nối nhà cung cấp AI của riêng mình, trợ lý có thể dựng và sửa thiết kế. Lệnh **Dịch tài liệu…** cạnh các nút điều khiển trang tạo một bản sao bằng ngôn ngữ khác qua nhà cung cấp AI hoặc ngay trên thiết bị. **Tạo ảnh…** vẽ một bức ảnh từ mô tả của bạn bằng OpenAI, Google Gemini hoặc OpenRouter, hoặc thay đổi ảnh trong khung đang chọn, khi đó ảnh cũng được gửi đi. Hộp thoại nêu rõ ai nhận dữ liệu và cho biết nhà cung cấp tính phí."
     },
     {
       "glyph": "camera",
       "title": "Ảnh động",
-      "text": "Chọn một ảnh rồi chọn **Ảnh động** để ảnh chuyển động theo vòng lặp: mặt nước gợn sóng, mây trôi, mặt trời tỏa sáng, còn chủ thể chính đứng yên. Tô lên vùng nước và bầu trời, để **Nhận diện** tìm chúng trên thiết bị của bạn, hoặc dùng **Chọn trong trình sửa ảnh…** để đánh dấu bằng các công cụ chọn ở đó. Chuyển động phát khi trình chiếu và trong video hay trang web đã xuất, PowerPoint nhận nó dưới dạng video lặp; PNG, JPG hoặc PDF có ảnh tĩnh."
+      "text": "Chọn một ảnh rồi chọn **Ảnh động** để ảnh chuyển động theo vòng lặp: mặt nước gợn sóng, mây trôi, mặt trời tỏa sáng, còn chủ thể chính đứng yên. Tô lên vùng nước và bầu trời, để **Nhận diện** tìm chúng trên thiết bị của bạn, hoặc dùng **Chọn trong trình sửa ảnh…** để đánh dấu bằng các công cụ chọn ở đó. Bật **Độ sâu** để vật ở gần di chuyển nhiều hơn một chút so với vật ở xa. Dùng cọ **Gần** và **Xa** để đánh dấu lại vùng ở gần. Chuyển động phát khi trình chiếu và trong video hay trang web đã xuất, PowerPoint nhận nó dưới dạng video lặp; PNG, JPG hoặc PDF có ảnh tĩnh."
     }
   ],
   "sections": [

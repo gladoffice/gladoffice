@@ -27,17 +27,17 @@
     {
       "glyph": "chart-column",
       "title": "Gráficos e minigráficos",
-      "text": "Insira gráficos de colunas, barras, linhas, áreas, pizza, dispersão, radar, rosca ou combinação, ou use Gráficos recomendados para a seleção. A guia Design do Gráfico altera o tipo, o layout e as cores. O **Painel de Formatação** ajusta legenda, rótulos de dados, linhas de grade e limites mínimo e máximo do eixo de valores. Minigráficos mostram linhas, colunas ou ganhos e perdas em uma célula."
+      "text": "Insira gráficos de colunas, barras, linhas, áreas, pizza, dispersão, radar, rosca ou combinação, ou use Gráficos recomendados para a seleção. A guia Design do Gráfico altera o tipo, o layout e as cores. O **Painel de Formatação** ajusta legenda, rótulos de dados, linhas de grade e limites mínimo e máximo do eixo de valores. As linhas de tendência e as barras de erro dos gráficos de arquivos do Excel também aparecem. Minigráficos mostram linhas, colunas ou ganhos e perdas em uma célula."
     },
     {
       "glyph": "table",
       "title": "Tabelas e tabelas dinâmicas",
-      "text": "Formate um intervalo como tabela do Excel, crie uma tabela dinâmica ou um gráfico dinâmico a partir da seleção e filtre com segmentações de dados e linhas do tempo. Atualizar traz as novas linhas e os novos itens e redesenha os gráficos dinâmicos; antes de você excluir uma coluna usada por uma tabela dinâmica, o app pergunta."
+      "text": "Formate um intervalo como tabela do Excel, crie uma tabela dinâmica ou um gráfico dinâmico a partir da seleção e filtre com segmentações de dados e linhas do tempo. Atualizar traz as novas linhas e os novos itens e redesenha os gráficos dinâmicos; antes de você excluir uma coluna usada por uma tabela dinâmica, o app pergunta. Para excluir uma tabela dinâmica, selecione-a inteira e pressione Delete. Os gráficos dinâmicos dela passam a ser gráficos comuns."
     },
     {
       "glyph": "paintbrush",
       "title": "Formatação como no Excel",
-      "text": "Use formatos de número, estilos de célula, bordas, preenchimentos, células mescladas, Pincel de Formatação e Formatação Condicional com barras de dados, escalas de cor ou conjuntos de ícones. Formatar Células tem as mesmas guias do Excel: Número, Alinhamento, Fonte, Borda, Preenchimento e Proteção."
+      "text": "Use formatos de número, estilos de célula, bordas, preenchimentos, células mescladas, Pincel de Formatação e Formatação Condicional com barras de dados, escalas de cor ou conjuntos de ícones. Formatar Células tem as mesmas guias do Excel: Número, Alinhamento, Fonte, Borda, Preenchimento e Proteção. Os preenchimentos com degradê linear de um arquivo do Excel são exibidos e preservados ao imprimir ou salvar."
     },
     {
       "glyph": "funnel",
@@ -77,7 +77,7 @@
     {
       "glyph": "sparkles",
       "title": "Assistente de IA",
-      "text": "Depois de adicionar a chave do seu provedor de IA, o botão IA na barra superior abre o assistente, que oferece Verificar com IA e Analisar com IA, e Traduzir aparece na guia Revisão, para a seleção ou, com **Traduzir documento…**, para a pasta de trabalho inteira. Os textos com os quais uma fórmula, um filtro ou uma lista suspensa fazem comparações ficam como estão e são informados. O assistente ou um agente conectado por MCP ou pela linha de comando também pode definir o intervalo entre marcas no eixo de um gráfico, mover uma série para um eixo secundário ou adicionar uma linha de tendência linear."
+      "text": "Depois de adicionar a chave do seu provedor de IA, o botão IA na barra superior abre o assistente, que oferece Verificar com IA e Analisar com IA, e Traduzir, na guia Revisão, também funciona para a seleção. Nessa guia, **Traduzir documento…** traduz a pasta de trabalho inteira pelo seu provedor ou, sem provedor, no seu dispositivo. Os textos com os quais uma fórmula, um filtro ou uma lista suspensa fazem comparações ficam como estão e são informados. O assistente ou um agente conectado por MCP ou pela linha de comando também pode definir o intervalo entre marcas no eixo de um gráfico, mover uma série para um eixo secundário ou adicionar linhas de tendência e barras de erro."
     },
     {
       "glyph": "image-off",

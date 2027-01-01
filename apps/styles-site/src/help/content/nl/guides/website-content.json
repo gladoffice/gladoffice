@@ -1,0 +1,99 @@
+{
+  "title": "Artikelen voor je website op GitHub schrijven en bewerken | GladOffice",
+  "description": "Bewerk artikelen en afbeeldingen van een website op GitHub die is gemaakt met GladOffice, Astro, Hugo of Jekyll, en maak van Word- en Markdown-bestanden artikelen.",
+  "h1": "Artikelen voor een website schrijven",
+  "lead": "Met **Website-inhoud** bewerk je artikelen en afbeeldingen van een website waarvan de bestanden in je GitHub-repository staan, ook als je de website buiten GladOffice hebt ontworpen. In [Een website publiceren](guides/publish-website) lees je hoe je een ontwerp online zet.",
+  "glyph": "pen-line",
+  "sections": [
+    {
+      "h2": "Een bestaande website koppelen",
+      "steps": [
+        {
+          "title": "Website-inhoud openen",
+          "text": "Kies in de app [Website en app](apps/site) Bestand ` **Website koppelen…** en dan **Ik heb al een website**."
+        },
+        {
+          "title": "Verbinding maken met GitHub",
+          "text": "Klik in de webapp op **GitHub openen**, maak een token voor de repository van deze website en plak het. Klik in de desktopapp op **Aanmelden met GitHub**."
+        },
+        {
+          "title": "Je website kiezen",
+          "text": "Kies je website uit de lijst. Staat die er niet bij, klik dan op **Hij staat niet in de lijst** en typ de naam als `owner/name`."
+        },
+        {
+          "title": "Gevonden artikelen bevestigen",
+          "text": "Als een website nog niet is ingesteld, toont GladOffice de gevonden artikelen. Vink uit wat je niet wilt bewerken en klik op **Deze gebruiken**. Je keuze wordt in de repository opgeslagen als `.pages.yml`. Verder verandert er niets."
+        }
+      ],
+      "list": [
+        {
+          "text": "De functie werkt met websites die uit Markdown-bestanden bestaan, zoals die van Astro, Hugo en Jekyll. Het bestand `.pages.yml` gebruikt het formaat van [Pages CMS](https://pagescms.org). Beide programma’s kunnen dus dezelfde website bewerken."
+        },
+        {
+          "text": "Zodra je apparaat een website kent, verschijnt op de startpagina na Website en app de kaart **Website-inhoud** waarmee je de website-inhoud opent."
+        }
+      ]
+    },
+    {
+      "h2": "Een nieuwe website met artikelen maken",
+      "paragraphs": [
+        "Kies op dezelfde pagina **Nieuwe website**, dan Astro of Hugo om de site te bouwen en vervolgens **Kies een sjabloon** of **Begin met een lege pagina**. De website opent in Website en app. Als het ontwerp klaar is, publiceer je het naar je GitHub-repository. Daarna open je de artikelen via **Artikelen bewerken…** in het publicatievenster of via de kaart op de startpagina."
+      ]
+    },
+    {
+      "h2": "Een artikel schrijven en publiceren",
+      "list": [
+        {
+          "text": "**Nieuw artikel** opent een pagina voor de titel, de omslagafbeelding en de tekst. De datum, de samenvatting en het adres staan ernaast onder **Instellingen**."
+        },
+        {
+          "text": "**Publiceren** zet het artikel op de website, **Bijwerken** publiceert latere wijzigingen en **Concept opslaan** bewaart het artikel zonder het online te zetten. Alle drie slaan op in je repository. De wijziging is zichtbaar zodra de site opnieuw is gebouwd, meestal na een paar minuten."
+        },
+        {
+          "text": "Wat je typt, wordt automatisch op je apparaat bewaard en gemarkeerd als **Wijzigingen niet gepubliceerd**. Het komt pas in de repository als je opslaat. In een openbare repository kan iedereen opgeslagen concepten lezen."
+        },
+        {
+          "text": "Bij een website die met GladOffice is gemaakt, toont **Voorbeeld** tijdens het typen hoe het artikel eruitziet in het ontwerp van de site."
+        },
+        {
+          "text": "Bij **Media** staan de afbeeldingen van de site. Upload daar nieuwe afbeeldingen of sleep of plak een afbeelding in de tekst van een artikel."
+        },
+        {
+          "text": "Als iemand anders het artikel intussen heeft gewijzigd, staan beide versies naast elkaar en kies je welke je wilt behouden. Voor die tijd wordt niets overschreven."
+        },
+        {
+          "text": "Met **Van de website halen** in het artikelmenu maak je van een gepubliceerd artikel weer een concept. **Eerdere versies** onder Adres en bestand opent de geschiedenis op GitHub. Bij websites die geen conceptstatus hebben, zijn alleen Publiceren en Bijwerken beschikbaar."
+        }
+      ]
+    },
+    {
+      "h2": "Bestanden omzetten in artikelen",
+      "list": [
+        {
+          "text": "Met **Toevoegen uit bestanden…** maak je van elk gekozen bestand een artikel: Word, `.odt`, `.rtf`, HTML of Markdown. De titel, datum, beschrijving en afbeeldingen komen uit het bestand."
+        },
+        {
+          "text": "Voordat je opslaat, zie je per bestand welke onderdelen een artikel niet kan overnemen, zoals opmerkingen, tekstkleuren of kolommen. Sla daarna alle artikelen op als concept of publiceer ze samen."
+        },
+        {
+          "text": "In de [app Document](apps/doc) doet Bestand ` **Publiceren als artikel…** hetzelfde met het geopende document, ook als je het nog niet hebt opgeslagen. Het document zelf blijft intact."
+        }
+      ]
+    },
+    {
+      "h2": "Beperkingen",
+      "list": [
+        {
+          "text": "Je kunt hiermee artikelen, afbeeldingen en gegevensbestanden bewerken. Een ontwerp dat je in GladOffice hebt gemaakt, pas je aan in Website en app en publiceer je daarna opnieuw. Je artikelen blijven behouden."
+        },
+        {
+          "text": "Artikelen in AsciiDoc, Org of reStructuredText kun je hier niet bewerken."
+        },
+        {
+          "text": "Wil je anderen uitnodigen, geef ze dan op GitHub toegang tot de repository."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/publish-website", "guides/privacy", "guides/desktop"]
+}

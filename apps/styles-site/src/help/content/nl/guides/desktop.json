@@ -39,13 +39,13 @@
           "text": "Alles wat nodig is om een document te openen, te converteren en op te slaan zit in de app: de documentconverter, tekstherkenning in alle 21 talen en **Achtergrond verwijderen**. Niets daarvan wordt pas bij het eerste gebruik gedownload."
         },
         {
-          "text": "**Slimme ruisonderdrukking** in de afbeeldingseditor en spraakherkenning (**Spraak transcriberen…**, **Dicteren**) downloaden bij het eerste gebruik wel hun model van de site van GladOffice. Voor tekstherkenning en spraakherkenning biedt de app op een computer met genoeg vrij geheugen een groter model aan dat minder fouten maakt. De functie toont de grootte en downloadt niets tot je akkoord gaat; je kunt het model weer verwijderen in Instellingen."
+          "text": "**Slimme ruisonderdrukking** in de afbeeldingseditor en spraakherkenning (**Spraak transcriberen…**, **Dicteren**) downloaden bij het eerste gebruik wel hun model van de site van GladOffice. Dat geldt ook als je een document vertaalt zonder AI-aanbieder. Voor tekstherkenning en spraakherkenning biedt de app op een computer met genoeg vrij geheugen een groter model aan dat minder fouten maakt. De functie toont de grootte en downloadt niets tot je akkoord gaat; je kunt het model weer verwijderen in Instellingen."
         },
         {
           "text": "Sjablonen, afbeeldingen uit de bibliotheek en GladOffice-lettertypen komen bij het eerste gebruik nog steeds van de sites van GladOffice en blijven in de cache van de app. Een document dat alleen de lettertypen van je systeem en geen bibliotheekafbeeldingen gebruikt, werkt volledig zonder verbinding."
         },
         {
-          "text": "In **Instellingen** downloadt **Offlinegebruik** vooraf sjablonen, afbeeldingen en lettertypen. **Volledig offline werken (geen netwerk)** stopt elk verzoek naar internet, ook het controleren op updates."
+          "text": "In **Instellingen** downloadt **Offlinegebruik** vooraf sjablonen, afbeeldingen en lettertypen. De optie ‘Basisbestanden’ laat de grote afbeeldingen weg. Zonder internetverbinding zie je kleine versies in hun plaats. **Volledig offline werken (geen netwerk)** stopt elk verzoek naar internet, ook het controleren op updates."
         },
         {
           "text": "Openen en Opslaan gebruiken de dialoogvensters van je systeem, en Opslaan schrijft naar het bestand dat je hebt geopend. De app leest en schrijft alleen de bestanden en mappen die je hebt gekozen."

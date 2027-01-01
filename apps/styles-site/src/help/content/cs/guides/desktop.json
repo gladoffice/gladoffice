@@ -39,13 +39,13 @@
           "text": "Vše, co dokument potřebuje k otevření, převodu a uložení, je přímo v aplikaci: převodník dokumentů, rozpoznávání textu ve všech 21 jazycích a **Odstranit pozadí**. Nic z toho se nestahuje při prvním použití."
         },
         {
-          "text": "**Chytré odšumění** v editoru obrázků a rozpoznávání řeči (**Přepsat řeč…**, **Diktovat**) si ale při prvním použití stáhnou model z webu GladOffice. Pro rozpoznávání textu a řeči aplikace na počítači s dostatkem volné paměti nabízí větší model, který dělá méně chyb. Nástroj ukáže jeho velikost a nic nestáhne, dokud nesouhlasíte; později ho můžete odebrat v Nastavení."
+          "text": "**Chytré odšumění** v editoru obrázků a rozpoznávání řeči (**Přepsat řeč…**, **Diktovat**) si při prvním použití stáhnou model z webu GladOffice. Stejně funguje překlad dokumentu bez poskytovatele AI. Pro rozpoznávání textu a řeči nabízí aplikace na počítači s dostatkem volné paměti větší model, který dělá méně chyb. Nástroj ukáže jeho velikost a nic nestáhne, dokud nesouhlasíte. Později můžete model odebrat v Nastavení."
         },
         {
           "text": "Šablony, obrázky z knihovny a písma GladOffice se při prvním použití stále stahují z webů GladOffice a zůstávají v mezipaměti aplikace. Dokument, který používá jen písma vašeho systému a žádné obrázky z knihovny, funguje zcela bez připojení."
         },
         {
-          "text": "V **Nastavení** stáhne **Používání offline** šablony, obrázky a písma předem. **Pracovat zcela offline (bez sítě)** zastaví veškeré požadavky do internetu včetně kontroly aktualizací."
+          "text": "V **Nastavení** stáhne **Používání offline** šablony, obrázky a písma předem. Úspornější volba Základní soubory vynechá velké obrázky. Bez připojení se místo nich zobrazí menší verze. **Pracovat zcela offline (bez sítě)** zastaví všechny požadavky na internet včetně kontroly aktualizací."
         },
         {
           "text": "Otevření a uložení používají dialogová okna vašeho systému a ukládá se do souboru, který jste otevřeli. Aplikace čte a zapisuje jen soubory a složky, které jste vybrali."

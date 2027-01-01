@@ -18,10 +18,10 @@
           "text": "Mở tệp bằng Ctrl+O (⌘O trên Mac) hoặc thả tệp vào bất kỳ đâu trong cửa sổ. Tệp mở trong một thẻ riêng ở ứng dụng phù hợp với phần mở rộng của nó. Bạn cũng có thể mở tệp từ menu **+** sau dãy thẻ."
         },
         {
-          "text": "Ctrl+K (⌘K) mở **Lệnh**. Tại đây bạn có thể tạo tài liệu mới theo loại, Chuyển đổi hàng loạt, mở, lưu, chuyển thẻ, đổi chủ đề giao diện hoặc đổi ngôn ngữ. Trong Tài liệu và Bảng tính, Ctrl+K chèn liên kết. Trong Thiết kế, tổ hợp phím này mở các lệnh riêng của Thiết kế."
+          "text": "Ctrl+K (⌘K) mở **Lệnh**. Tại đây bạn có thể tạo tài liệu mới theo loại, chạy Chuyển đổi hàng loạt và các [Công cụ](guides/tools) khác, mở, lưu, chuyển thẻ, đổi chủ đề giao diện hoặc đổi ngôn ngữ. Trong Tài liệu và Bảng tính, Ctrl+K chèn liên kết. Trong Thiết kế, tổ hợp phím này mở các lệnh riêng của Thiết kế."
         },
         {
-          "text": "**Chuyển đổi hàng loạt**, thẻ cuối trên Trang chủ, chuyển đổi nhiều tệp cùng lúc, sang một định dạng chung hoặc mỗi loại một định dạng. **Dùng công thức** thì chạy danh sách các bước của riêng bạn trên chúng: nhận dạng văn bản, nén, đóng hình mờ hoặc làm sạch PDF; đổi kích thước, đóng hình mờ, nén hoặc làm sạch ảnh; hoặc thay văn bản, nén ảnh và xóa dữ liệu cá nhân trong tệp Word, Excel và PowerPoint, và đóng hình mờ cho tệp Word. Một công thức nhận một trong các loại tệp này."
+          "text": "Tính năng **Chuyển đổi hàng loạt** trong thẻ **Công cụ** (thẻ cuối trên Trang chủ) chuyển đổi nhiều tệp cùng lúc, sang một định dạng chung hoặc mỗi loại một định dạng. **Dùng công thức** thì chạy danh sách các bước của riêng bạn trên chúng: nhận dạng văn bản, nén, đóng hình mờ hoặc làm sạch PDF; đổi kích thước, đóng hình mờ, nén hoặc làm sạch ảnh; hoặc thay văn bản, nén ảnh và xóa dữ liệu cá nhân trong tệp Word, Excel và PowerPoint, và đóng hình mờ cho tệp Word. Một công thức nhận một trong các loại tệp này."
         },
         {
           "text": "Hình mờ của công thức là một đoạn chữ hoặc logo của bạn. Trên PDF và ảnh, nó nằm ở một trong chín vị trí hoặc lặp khắp trang, với kích thước, góc và độ mờ đục do bạn đặt. Trong tệp Word, nó thay hình mờ đã có. Tệp Excel và PowerPoint không thể có hình mờ."

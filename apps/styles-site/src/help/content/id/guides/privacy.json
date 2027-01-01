@@ -12,7 +12,7 @@
           "text": "File milik layanan itu sendiri: aplikasi dari gladoffice.com, serta font, templat, gambar pustaka, dan musik dari situs milik GladOffice di bawah domain gladoffice.com. Masing-masing dimuat saat pertama kali digunakan."
         },
         {
-          "text": "Konverter dokumen, data pengenalan teks, model untuk menghapus latar belakang, menghapus objek, memperbesar, mengurangi derau, dan mengenali ucapan, serta suara ucapan, dimuat dari situs GladOffice sendiri saat pertama kali Anda memakainya, kecuali sudah ada di aplikasi web lengkap atau aplikasi desktop. Yang diolahnya tetap berada di perangkat Anda."
+          "text": "Konverter dokumen, data pengenalan teks, model untuk menghapus latar belakang, menghapus objek, memperbesar gambar, mengurangi derau, mengenali ucapan, dan menerjemahkan, serta suara untuk pengubah teks menjadi ucapan, dimuat dari situs GladOffice sendiri saat pertama kali Anda memakainya, kecuali sudah ada di aplikasi web lengkap atau aplikasi desktop. Yang diolahnya tetap berada di perangkat Anda."
         },
         {
           "text": "Permintaan ke penyedia AI Anda hanya dikirim dengan cara yang dijelaskan di [Menyiapkan AI](guides/ai)."
@@ -42,10 +42,10 @@
           "text": "**Kendali via ponsel** pada peragaan slide, di aplikasi desktop, mengirim slide dan catatan Anda ke ponsel melalui jaringan Anda sendiri, tanpa enkripsi, sampai Anda menutup panelnya atau mengakhiri peragaan. Pakai hanya di jaringan yang Anda percayai."
         },
         {
-          "text": "Memublikasikan situs web mengirim filenya dan token akses atau info masuk Anda ke Cloudflare atau GitHub saat Anda menekan **Publikasikan**, seperti dijelaskan di [Publikasikan situs web](guides/publish-website). Saat masuk, serta saat membuka atau menyimpan artikel situs web yang dipublikasikan, layanan itu juga dihubungi."
+          "text": "Memublikasikan situs web mengirim filenya dan token akses atau info masuk Anda ke Cloudflare atau GitHub saat Anda menekan **Publikasikan**, seperti dijelaskan di [Publikasikan situs web](guides/publish-website). Aplikasi juga menghubungi layanan itu saat Anda masuk atau saat Anda membuka atau menyimpan artikel situs web."
         },
         {
-          "text": "Kamera, mikrofon, dan layar hanya dibaca saat Anda merekam atau mendikte, setelah browser atau sistem Anda meminta izin. Rekaman masuk ke dokumen Anda dan tidak ke tempat lain. Dari yang Anda diktekan, hanya kata-katanya yang masuk; suaranya tidak disimpan."
+          "text": "Kamera, mikrofon, dan layar hanya diakses saat Anda merekam, mendikte, atau memindai kode QR dengan kamera, setelah browser atau sistem meminta izin. Rekaman hanya masuk ke dokumen Anda. Saat Anda mendikte, hanya kata-katanya yang masuk ke dokumen. Suaranya tidak disimpan."
         }
       ]
     },

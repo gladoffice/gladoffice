@@ -92,7 +92,7 @@
     {
       "glyph": "languages",
       "title": "Terjemahkan seluruh PDF",
-      "text": "Dengan penyedia AI Anda sendiri terhubung, Tinjau › **Terjemahkan dokumen…** menulis teks dalam bahasa lain di tempat yang sama, pada salinan baru atau pada berkas yang terbuka. Dialognya mencantumkan apa yang terpaksa dibiarkan apa adanya. Teksnya dikirim ke penyedia Anda."
+      "text": "Tinjau › **Terjemahkan dokumen…** menempatkan teks dalam bahasa lain di lokasi yang sama, pada salinan baru atau pada berkas yang terbuka. Dialog mencantumkan bagian yang terpaksa dibiarkan apa adanya. Jika Anda memilih AI di **Terjemahkan dengan**, teks dikirim ke penyedia Anda. Jika Anda memilih **Perangkat ini** atau tidak memiliki penyedia, teks tetap di komputer Anda. [Menyiapkan AI](guides/ai) mencantumkan bahasa yang dapat diterjemahkan perangkat Anda."
     }
   ],
   "sections": [

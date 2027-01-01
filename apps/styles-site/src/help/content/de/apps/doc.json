@@ -44,7 +44,7 @@
     {
       "glyph": "table",
       "title": "Tabellen, Bilder, Formen und Formeln",
-      "text": "Unter **Einfügen** ergänzen Sie Tabellen, Bilder, Diagramme, SmartArt-Grafiken, Mindmaps, Flussdiagramme, Formen, WordArt, Textfelder, Initialen, Deckblätter, Symbole, Links, Lesezeichen und Querverweise sowie Zeichnungen und Symbole aus der **SVG-Asset-Bibliothek**. Formeln geben Sie in LaTeX ein. Sie werden in Cambria Math dargestellt, falls die Schrift installiert ist, andernfalls in STIX Two Math, einer von GladOffice bereitgestellten Mathematikschrift. Die **Gliederung…** einer Mindmap oder eines Flussdiagramms nimmt Mermaid-Text an, und **Als Mermaid kopieren** liefert dort das Diagramm in dieser Form."
+      "text": "Unter **Einfügen** ergänzen Sie Tabellen, Bilder, Diagramme, SmartArt-Grafiken, Mindmaps, Flussdiagramme, Formen, WordArt, Textfelder, Initialen, Deckblätter, Symbole, Links, Lesezeichen und Querverweise sowie Zeichnungen und Symbole aus der **SVG-Asset-Bibliothek**. Die Registerkarte „Tabellenentwurf“ bietet fünf fertige Tabellenstile, die sich nach den **Tabellenformatoptionen** richten und auch später hinzugefügte Zeilen formatieren. Formeln geben Sie in LaTeX ein. Sie werden in Cambria Math dargestellt, falls die Schrift installiert ist, andernfalls in STIX Two Math, einer von GladOffice bereitgestellten Mathematikschrift. Die **Gliederung…** einer Mindmap oder eines Flussdiagramms nimmt Mermaid-Text an, und **Als Mermaid kopieren** liefert dort das Diagramm in dieser Form."
     },
     {
       "glyph": "image-minus",
@@ -74,7 +74,7 @@
     {
       "glyph": "sparkles",
       "title": "KI-Assistent",
-      "text": "Sobald Sie den Schlüssel Ihres KI-Anbieters hinterlegen, erscheint der Assistent. Er schreibt, übersetzt, erledigt Kommentare und fasst Überarbeitungen zusammen. Seine Änderungen lassen sich wie Ihre eigenen rückgängig machen. Überprüfen › Übersetzen › **Dokument übersetzen…** übersetzt das ganze Dokument in eine neue Kopie oder an Ort und Stelle, behält Layout und Formatierung bei und berücksichtigt Ihre eigene Begriffsliste. Auch ein von Ihnen gestarteter Agent wie Claude Code oder Codex kann das geöffnete Dokument über MCP oder die Befehlszeile bearbeiten. „Hintergrund entfernen“ braucht beides nicht: Das Modell gehört zur App."
+      "text": "Sobald Sie den Schlüssel Ihres KI-Anbieters hinterlegen, erscheint der Assistent. Er schreibt, übersetzt, erledigt Kommentare und fasst Überarbeitungen zusammen. Seine Änderungen lassen sich wie Ihre eigenen rückgängig machen. Überprüfen › Übersetzen › **Dokument übersetzen…** übersetzt das ganze Dokument in eine neue Kopie oder an Ort und Stelle und behält Layout und Formatierung bei. Mit KI richtet sich die Übersetzung nach Ihrer Begriffsliste. Ohne KI-Anbieter übersetzt Ihr Gerät zwischen den unter [KI einrichten](guides/ai) aufgeführten Sprachen. Auch ein von Ihnen gestarteter Agent wie Claude Code oder Codex kann das geöffnete Dokument über MCP oder die Befehlszeile bearbeiten. „Hintergrund entfernen“ braucht beides nicht: Das Modell gehört zur App."
     },
     {
       "glyph": "contact",
@@ -112,7 +112,7 @@
     {
       "h2": "Zusammenspiel mit anderen Apps",
       "paragraphs": [
-        "Klicken Sie ein Bild rechts an und wählen Sie **Bild in neuem Tab bearbeiten**, um es in einem eigenen Tab der [Bild-App](apps/image) zu bearbeiten. Beim Speichern wird das Bild im Dokument aktualisiert. Bei SVG-Bildern öffnet **Im SVG-Vektorgrafik-Editor bearbeiten** die Zeichnung auf dieselbe Weise in der [SVG-App](apps/svg)."
+        "Klicken Sie ein Bild rechts an und wählen Sie **Bild in neuem Tab bearbeiten**, um es in einem eigenen Tab der [Bild-App](apps/image) zu bearbeiten. Beim Speichern wird das Bild im Dokument aktualisiert. Bei SVG-Bildern öffnet **Im SVG-Vektorgrafik-Editor bearbeiten** die Zeichnung auf dieselbe Weise in der [SVG-App](apps/svg). Datei › **Als Artikel veröffentlichen…** veröffentlicht das Dokument als Artikel auf Ihrer Website. Siehe [Artikel für eine Website schreiben](guides/website-content)."
       ]
     },
     {

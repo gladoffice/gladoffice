@@ -69,7 +69,7 @@
           "text": "Chaque modification de l’IA peut être annulée avec Annuler, comme toute autre modification. **Annuler l’exécution** annule une exécution entière si elle correspond à la dernière modification. Avant de supprimer ou d’écraser beaucoup de contenu, le panneau demande votre accord avec **Autoriser une fois** ou **Refuser**."
         },
         {
-          "text": "**Traduire le document…**, dans Document, Feuille de calcul, Présentation, Design et PDF, envoie les textes du fichier entier."
+          "text": "**Traduire le document…**, dans Document, Feuille de calcul, Présentation, Design et PDF, envoie les textes du fichier entier, sauf si vous choisissez **Cet appareil** sous **Traduire avec**."
         },
         {
           "text": "**Générer une image…** et **Remplissage génératif…** fonctionnent avec OpenAI et Google Gemini, et la première aussi avec OpenRouter. Le fournisseur reçoit votre description, pour un remplissage aussi la partie de l’image autour de la sélection, et l’image elle-même quand vous demandez de la modifier. Il facture chaque image, et rien n’est envoyé avant que vous appuyiez sur **Générer**. Quand l’assistant veut une image, il vous le demande d’abord."
@@ -109,7 +109,7 @@
           "text": "Sur le Web, un agent local nécessite l’extension de navigateur GladOffice et le connecteur. L’application de bureau n’a besoin que du connecteur. Les paramètres de l’IA affichent la commande de configuration, `npx gladoffice setup`. Les agents locaux ne sont pas proposés dans l’application mobile."
         },
         {
-          "text": "Vérifier l’orthographe, Traduire la diapositive, Traduire le document et Générer une image s’adressent directement à un fournisseur\u00a0; elles sont donc masquées quand un agent local tient lieu de fournisseur."
+          "text": "Vérifier l’orthographe, Traduire la diapositive et Générer une image s’adressent directement à un fournisseur et sont donc masqués quand un agent local tient lieu de fournisseur. La traduction de documents reste disponible et s’effectue sur votre appareil."
         }
       ]
     },
@@ -133,7 +133,7 @@
     {
       "h2": "Modèles d’IA intégrés",
       "paragraphs": [
-        "Quelques outils exécutent un modèle d’IA sur votre appareil. Dans un navigateur, chaque modèle est téléchargé une seule fois depuis le site de GladOffice, à la première utilisation de son outil, et fonctionne ensuite hors connexion. L’application de bureau les intègre, sauf le débruitage intelligent et la reconnaissance vocale, qu’elle télécharge de la même façon. Ils n’ont besoin d’aucun fournisseur d’IA et sont distincts de l’assistant IA."
+        "Quelques outils exécutent un modèle d’IA sur votre appareil. Dans un navigateur, chaque modèle est téléchargé une seule fois depuis le site de GladOffice, à la première utilisation de son outil, et fonctionne ensuite hors connexion. L’application de bureau les intègre, sauf les modèles de débruitage intelligent, de reconnaissance vocale et de traduction, qu’elle télécharge de la même façon. Ils n’ont besoin d’aucun fournisseur d’IA et sont distincts de l’assistant IA."
       ],
       "list": [
         {
@@ -153,6 +153,9 @@
         },
         {
           "text": "**Agrandissement et amélioration intelligents…** et **Débruitage intelligent**, dans l’[application Image](apps/image), agrandissent une image ou en retirent le bruit."
+        },
+        {
+          "text": "**Traduire le document…**, dans les applications Document, Feuille de calcul, Présentation, Design et PDF, traduit un fichier entier entre l’anglais, le chinois simplifié, le français, l’allemand et l’espagnol. Un téléchargement unique de 27 à 65 Mo est nécessaire par paire de langues. Le texte reste sur votre appareil. Entre deux langues autres que l’anglais, la traduction passe par l’anglais, ce qui réduit un peu la qualité. Les listes de termes et les autres langues nécessitent un fournisseur d’IA."
         }
       ]
     }

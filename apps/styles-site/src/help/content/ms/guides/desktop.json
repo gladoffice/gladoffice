@@ -39,13 +39,13 @@
           "text": "Semua yang diperlukan untuk membuka, menukar dan menyimpan dokumen ada di dalam apl: penukar dokumen, pengecaman teks dalam kesemua 21 bahasa dan **Alih keluar latar belakang**. Tiada satu pun dimuat turun semasa penggunaan pertama."
         },
         {
-          "text": "**Pengurangan hingar pintar** dalam editor imej dan pengecaman pertuturan (**Transkripsikan pertuturan…**, **Imlak**) memuat turun modelnya daripada laman GladOffice, kali pertama anda menggunakannya. Bagi pengecaman teks dan pengecaman pertuturan, pada komputer dengan memori bebas yang mencukupi, apl menawarkan model yang lebih besar yang membuat kurang kesilapan. Alat itu menunjukkan saiznya dan tidak memuat turun apa-apa sehingga anda bersetuju; anda boleh membuangnya semula dalam Tetapan."
+          "text": "Kali pertama anda menggunakan **Pengurangan hingar pintar** dalam editor imej, pengecaman pertuturan (**Transkripsikan pertuturan…**, **Imlak**) atau terjemahan dokumen tanpa penyedia AI, aplikasi memuat turun model berkenaan daripada laman GladOffice. Jika komputer anda mempunyai memori bebas yang mencukupi, aplikasi menawarkan model yang lebih besar dan lebih tepat untuk pengecaman teks dan pertuturan. Alat menunjukkan saiz model dan hanya memuat turunnya selepas anda bersetuju. Anda boleh membuangnya semula dalam Tetapan."
         },
         {
           "text": "Templat, imej pustaka dan fon GladOffice masih diambil dari tapak GladOffice semasa penggunaan pertama, lalu kekal dalam cache apl. Dokumen yang hanya menggunakan fon sistem anda dan tiada imej pustaka berfungsi sepenuhnya tanpa sambungan."
         },
         {
-          "text": "Dalam **Tetapan**, **Penggunaan luar talian** memuat turun templat, imej dan fon lebih awal. **Bekerja sepenuhnya di luar talian (tanpa rangkaian)** menghentikan setiap permintaan ke internet, termasuk semakan kemas kini."
+          "text": "Dalam **Tetapan**, **Penggunaan luar talian** memuat turun templat, imej dan fon lebih awal. Pilihan Fail penting memerlukan muat turun yang lebih kecil kerana gambar bersaiz besar tidak disertakan. Tanpa sambungan, versi kecil digunakan sebagai ganti. **Bekerja sepenuhnya di luar talian (tanpa rangkaian)** menghentikan semua permintaan ke internet, termasuk semakan kemas kini."
         },
         {
           "text": "Buka dan Simpan menggunakan dialog sistem anda, dan Simpan menulis ke fail yang anda buka. Apl hanya membaca dan menulis fail serta folder yang anda pilih."

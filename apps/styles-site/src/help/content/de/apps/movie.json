@@ -89,7 +89,7 @@
     {
       "h2": "Speichern und exportieren",
       "paragraphs": [
-        "Der Export mischt alle Clips, Effektklänge und Musikspuren zu einer Tonspur. In einer MP4 ist sie AAC, aus dem Encoder Ihres Browsers oder dem, der mit GladOffice geliefert wird. Kann der Browser kein Audio encodieren, wird das Video ohne Ton gespeichert, mit entsprechendem Hinweis. Ein animiertes GIF hat niemals Ton."
+        "Der Export mischt alle Clips, Effektklänge und Musikspuren zu einer Tonspur. In einer MP4 ist sie AAC, aus dem Encoder Ihres Browsers oder dem, der mit GladOffice geliefert wird. Kann der Browser kein Audio encodieren, wird das Video ohne Ton gespeichert, mit entsprechendem Hinweis. Ein animiertes GIF hat niemals Ton. Safari kann manche Weichzeichner, Schatten und Farbänderungen in exportierten Videos nicht darstellen. Der Hinweis nennt die betroffenen Effekte. Chrome, Edge und Firefox stellen sie dar."
       ]
     },
     {

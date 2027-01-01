@@ -27,17 +27,17 @@
     {
       "glyph": "chart-column",
       "title": "Graphiques et graphiques sparkline",
-      "text": "Insérez un histogramme, un graphique en barres, en courbes, en aires ou en secteurs, un nuage de points, un radar, un anneau ou un graphique combiné, ou choisissez Graphiques recommandés pour la sélection. L’onglet Création de graphique règle le type, la disposition et les couleurs. Le **Volet de mise en forme** règle la légende, les étiquettes de données, le quadrillage et les bornes de l’axe des valeurs. Les graphiques sparkline affichent une courbe, un histogramme ou un graphique de gains et pertes dans une cellule."
+      "text": "Insérez un histogramme, un graphique en barres, en courbes, en aires ou en secteurs, un nuage de points, un radar, un anneau ou un graphique combiné, ou choisissez Graphiques recommandés pour la sélection. L’onglet Création de graphique règle le type, la disposition et les couleurs. Le **Volet Format** règle la légende, les étiquettes de données, le quadrillage et les bornes de l’axe des valeurs. Les courbes de tendance et les barres d’erreur des graphiques Excel s’affichent aussi. Les graphiques sparkline affichent une courbe, un histogramme ou un graphique de gains et pertes dans une cellule."
     },
     {
       "glyph": "table",
       "title": "Tableaux et tableaux croisés dynamiques",
-      "text": "Mettez une plage en forme comme tableau Excel, créez un tableau ou un graphique croisé dynamique depuis la sélection et filtrez-le avec des segments et des chronologies. L’actualisation ajoute les nouvelles lignes et les nouveaux éléments et redessine les graphiques croisés dynamiques\u00a0; avant de supprimer une colonne qu’un tableau croisé dynamique utilise, l’application vous le demande."
+      "text": "Mettez une plage en forme comme tableau Excel, créez un tableau ou un graphique croisé dynamique depuis la sélection et filtrez-le avec des segments et des chronologies. L’actualisation ajoute les nouvelles lignes et les nouveaux éléments et redessine les graphiques croisés dynamiques ; avant de supprimer une colonne qu’un tableau croisé dynamique utilise, l’application vous le demande. Pour supprimer un tableau croisé dynamique, sélectionnez-le en entier et appuyez sur Suppr. Ses graphiques croisés dynamiques deviennent des graphiques ordinaires."
     },
     {
       "glyph": "paintbrush",
       "title": "Mise en forme comme Excel",
-      "text": "Formats de nombre, styles de cellule, bordures, remplissages, fusion de cellules, reproduction de la mise en forme et mise en forme conditionnelle avec barres de données, nuances de couleurs et jeux d’icônes. Format de cellule propose les mêmes onglets qu’Excel : Nombre, Alignement, Police, Bordure, Remplissage et Protection."
+      "text": "Formats de nombre, styles de cellule, bordures, remplissages, fusion de cellules, reproduction de la mise en forme et mise en forme conditionnelle avec barres de données, nuances de couleurs et jeux d’icônes. Format de cellule propose les mêmes onglets qu’Excel : Nombre, Alignement, Police, Bordure, Remplissage et Protection. Les remplissages en dégradé linéaire d’un fichier Excel s’affichent et sont conservés à l’impression et à l’enregistrement."
     },
     {
       "glyph": "funnel",
@@ -77,7 +77,7 @@
     {
       "glyph": "sparkles",
       "title": "Assistant IA",
-      "text": "Une fois la clé de votre propre fournisseur d’IA ajoutée, le bouton IA de la barre supérieure ouvre l’assistant, qui propose Vérification par IA et Analyse par IA, et Traduire apparaît dans l’onglet Révision, pour la sélection ou, avec **Traduire le document…**, pour le classeur entier. Les textes auxquels une formule, un filtre ou une liste déroulante se comparent restent tels quels et sont nommés. L’assistant, ou un agent que vous connectez via MCP ou la ligne de commande, peut aussi régler le pas d’un axe de graphique, déplacer une série sur un axe secondaire ou ajouter une courbe de tendance linéaire."
+      "text": "Une fois la clé de votre propre fournisseur d’IA ajoutée, le bouton IA de la barre supérieure ouvre l’assistant, qui propose Vérification par IA et Analyse par IA. Dans l’onglet Révision, Traduire fonctionne aussi sur la sélection. **Traduire le document…**, dans ce même onglet, traduit le classeur entier avec votre fournisseur ou, sans fournisseur, sur votre appareil. Les textes auxquels une formule, un filtre ou une liste déroulante se comparent restent tels quels et sont nommés. L’assistant, ou un agent que vous connectez via MCP ou la ligne de commande, peut aussi régler le pas d’un axe de graphique, déplacer une série sur un axe secondaire ou ajouter des courbes de tendance et des barres d’erreur."
     },
     {
       "glyph": "image-off",

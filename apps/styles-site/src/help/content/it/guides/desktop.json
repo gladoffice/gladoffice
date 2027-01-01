@@ -39,13 +39,13 @@
           "text": "Tutto ciò che serve per aprire, convertire e salvare un documento è dentro l’app: il convertitore di documenti, il riconoscimento del testo in tutte le 21 lingue e **Rimuovi sfondo**. Niente di tutto questo viene scaricato al primo utilizzo."
         },
         {
-          "text": "La **Riduzione rumore intelligente** dell’editor di immagini e il riconoscimento vocale (**Trascrivi parlato…**, **Dettatura**) scaricano invece il loro modello dal sito di GladOffice al primo utilizzo. Per il riconoscimento del testo e quello vocale, su un computer con abbastanza memoria libera l’app offre un modello più grande che fa meno errori. Lo strumento ne mostra le dimensioni e non scarica nulla finché non accetti; puoi rimuoverlo nelle Impostazioni."
+          "text": "La **Riduzione rumore intelligente** dell’editor di immagini e il riconoscimento vocale (**Trascrivi parlato…**, **Dettatura**) scaricano invece il loro modello dal sito di GladOffice al primo utilizzo. Lo stesso vale quando traduci un documento senza un fornitore di IA. Per il riconoscimento del testo e quello vocale, su un computer con abbastanza memoria libera l’app offre un modello più grande che fa meno errori. Lo strumento ne mostra le dimensioni e non scarica nulla finché non accetti; puoi rimuoverlo nelle Impostazioni."
         },
         {
           "text": "Modelli, immagini della libreria e font di GladOffice arrivano ancora dai siti di GladOffice al primo utilizzo e restano nella cache dell’app. Un documento che usa solo i font del tuo sistema e nessuna immagine della libreria funziona del tutto senza connessione."
         },
         {
-          "text": "In **Impostazioni**, **Uso offline** scarica in anticipo modelli, immagini e font. **Lavora solo offline (senza rete)** blocca ogni richiesta a internet, compresa la verifica degli aggiornamenti."
+          "text": "In **Impostazioni**, **Uso offline** scarica in anticipo modelli, immagini e font. L’opzione «File essenziali» esclude le immagini grandi. Senza connessione, al loro posto compaiono versioni piccole. **Lavora solo offline (senza rete)** blocca ogni richiesta a internet, compresa la verifica degli aggiornamenti."
         },
         {
           "text": "Apri e Salva usano le finestre di dialogo del tuo sistema, e Salva scrive nel file che hai aperto. L’app legge e scrive solo i file e le cartelle che hai scelto."

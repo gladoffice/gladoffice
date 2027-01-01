@@ -67,7 +67,7 @@
     {
       "glyph": "shield-check",
       "title": "Les scripts restent désactivés",
-      "text": "Un script à la racine d’un fichier SVG est conservé avec le dessin, mais ne s’exécute jamais dans l’éditeur, et l’enregistrement ou l’exportation le signale. **Affichage › Exécuter l’aperçu du script** lance le dessin avec son script dans une boîte de dialogue. Comme l’aperçu de l’animation originale, cet aperçu provient d’un site GladOffice séparé : il n’a accès ni à la page de l’éditeur ni au réseau et ne charge que les images et les polices contenues dans le fichier. Les gestionnaires d’événements et les scripts situés ailleurs dans un dessin sont supprimés à l’ouverture, et l’éditeur le signale."
+      "text": "Un script à la racine d’un fichier SVG est conservé avec le dessin, mais ne s’exécute jamais dans l’éditeur, et l’enregistrement ou l’exportation le signale. **Affichage › Exécuter l’aperçu du script** lance le dessin avec son script dans une boîte de dialogue. Comme l’aperçu de l’animation originale, cet aperçu provient d’un site GladOffice séparé : il n’a accès ni à la page de l’éditeur ni au réseau et ne charge que les images et les polices contenues dans le fichier. **Affichage › Enregistrer le script en animation** exécute le script une fois dans cet aperçu et convertit ce qui bouge en calques avec des images clés. Le dessin s’anime ainsi sans script. Si un mouvement ne se répète jamais, seules ses 10 premières secondes sont conservées. Les gestionnaires d’événements et les scripts situés ailleurs dans un dessin sont supprimés à l’ouverture, et l’éditeur le signale."
     },
     {
       "glyph": "file-code",

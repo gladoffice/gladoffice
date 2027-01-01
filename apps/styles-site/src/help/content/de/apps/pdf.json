@@ -92,7 +92,7 @@
     {
       "glyph": "languages",
       "title": "Ein ganzes PDF übersetzen",
-      "text": "Ist Ihr eigener KI-Anbieter verbunden, schreibt Überprüfen › **Dokument übersetzen…** den Text in einer anderen Sprache an dieselben Stellen, in eine neue Kopie oder in die geöffnete Datei. Der Dialog listet auf, was unverändert bleiben musste. Der Text geht an Ihren Anbieter."
+      "text": "Überprüfen › **Dokument übersetzen…** setzt den übersetzten Text an dieselben Stellen, in einer neuen Kopie oder in der geöffneten Datei. Der Dialog listet auf, was unverändert bleiben musste. Die KI-Option unter **Übersetzen mit** sendet den Text an Ihren Anbieter. Mit **Dieses Gerät** oder ohne Anbieter bleibt der Text auf Ihrem Computer. Unter [KI einrichten](guides/ai) finden Sie die Sprachen, die Ihr Gerät übersetzen kann."
     }
   ],
   "sections": [

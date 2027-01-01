@@ -1,0 +1,99 @@
+{
+  "title": "Tulis dan edit artikel situs web Anda di GitHub | GladOffice",
+  "description": "Edit artikel dan gambar situs web yang tersimpan di GitHub, baik yang dibuat dengan GladOffice, Astro, Hugo, maupun Jekyll. Ubah file Word dan Markdown menjadi artikel.",
+  "h1": "Tulis artikel situs web",
+  "lead": "Gunakan **Konten situs web** untuk mengedit artikel dan gambar situs yang filenya tersimpan di repositori GitHub Anda. Fitur ini juga mendukung situs yang dibuat di luar GladOffice. Untuk pertama kali menayangkan desain Anda di web, lihat [Publikasikan situs web](guides/publish-website).",
+  "glyph": "pen-line",
+  "sections": [
+    {
+      "h2": "Hubungkan situs web yang sudah Anda miliki",
+      "steps": [
+        {
+          "title": "Buka Konten situs web",
+          "text": "Di aplikasi [Situs Web & Aplikasi](apps/site), pilih File › **Hubungkan situs web…**, lalu **Saya sudah punya situs web**."
+        },
+        {
+          "title": "Hubungkan ke GitHub",
+          "text": "Di aplikasi web, tekan **Buka GitHub**, buat token untuk repositori situs web ini, lalu tempel tokennya. Di aplikasi desktop, tekan **Masuk dengan GitHub**."
+        },
+        {
+          "title": "Pilih situs web Anda",
+          "text": "Pilih situs web dari daftar. Jika situs Anda tidak ada, tekan **Tidak ada di daftar** dan tulis namanya dalam format `owner/name`."
+        },
+        {
+          "title": "Periksa artikel yang ditemukan",
+          "text": "Jika situs web belum pernah disiapkan, GladOffice menampilkan daftar artikel yang ditemukan. Hapus centang pada artikel yang tidak ingin Anda edit, lalu tekan **Gunakan ini**. Pilihan Anda disimpan sebagai `.pages.yml` di repositori. Isi repositori lainnya tetap seperti semula."
+        }
+      ],
+      "list": [
+        {
+          "text": "Fitur ini mendukung situs web berbasis file Markdown, seperti situs Astro, Hugo, dan Jekyll. `.pages.yml` adalah format [Pages CMS](https://pagescms.org), jadi Anda dapat mengedit situs web yang sama di kedua aplikasi."
+        },
+        {
+          "text": "Setelah Anda menghubungkan situs web di perangkat ini, kartu **Konten situs web** muncul setelah Situs Web & Aplikasi di Beranda. Gunakan kartu itu untuk membuka situs Anda."
+        }
+      ]
+    },
+    {
+      "h2": "Mulai situs web baru dengan artikel",
+      "paragraphs": [
+        "Di halaman yang sama, pilih **Situs web baru**, lalu tentukan Astro atau Hugo sebagai program untuk membangun situs. Tekan **Pilih templat** atau **Mulai dari halaman kosong**. Situs terbuka di aplikasi Situs Web & Aplikasi. Setelah desain siap, publikasikan ke repositori GitHub Anda. Anda kemudian dapat membuka artikelnya lewat **Edit artikel…** di dialog Publikasikan atau kartu di Beranda."
+      ]
+    },
+    {
+      "h2": "Tulis dan publikasikan artikel",
+      "list": [
+        {
+          "text": "**Artikel baru** membuka halaman untuk mengisi judul, gambar sampul, dan teks. Tanggal, ringkasan, dan alamat ada di sebelahnya, di bagian **Pengaturan**."
+        },
+        {
+          "text": "**Publikasikan** menayangkan artikel di situs web, **Perbarui** menayangkan perubahan terbaru, dan **Simpan draf** menyimpan artikel tanpa menayangkannya. Ketiganya menyimpan artikel ke repositori Anda. Perubahan terlihat setelah situs web selesai dibangun ulang, biasanya dalam beberapa menit."
+        },
+        {
+          "text": "Teks yang Anda ketik otomatis disimpan di perangkat dan ditandai **Perubahan belum dipublikasikan**. Teks baru masuk ke repositori setelah Anda menyimpannya. Siapa pun bisa membaca draf yang tersimpan di repositori publik."
+        },
+        {
+          "text": "Untuk situs yang dibuat dengan GladOffice, **Pratinjau** menampilkan artikel dengan desain situs tersebut saat Anda mengetik."
+        },
+        {
+          "text": "**Media** berisi gambar situs web. Unggah gambar baru di sana, atau seret atau tempel gambar ke dalam teks artikel."
+        },
+        {
+          "text": "Jika orang lain mengubah artikel saat Anda mengeditnya, kedua versi tampil berdampingan. Artikel ditimpa hanya setelah Anda memilih versi."
+        },
+        {
+          "text": "**Turunkan dari situs web** di menu artikel mengembalikan artikel yang sudah tayang menjadi draf. **Versi sebelumnya** di bagian Alamat dan file membuka riwayatnya di GitHub. Situs web yang tidak memiliki penanda draf hanya menyediakan Publikasikan dan Perbarui."
+        }
+      ]
+    },
+    {
+      "h2": "Ubah file menjadi artikel",
+      "list": [
+        {
+          "text": "**Tambahkan dari berkas…** membuat satu artikel untuk setiap file Word, `.odt`, `.rtf`, HTML, atau Markdown yang Anda pilih. Judul, tanggal, deskripsi, dan gambar diambil dari file."
+        },
+        {
+          "text": "Sebelum menyimpan, lihat bagian yang tidak dapat dimuat dalam artikel untuk setiap file, seperti komentar, warna teks, atau kolom. Setelah itu, simpan semuanya sebagai draf atau publikasikan sekaligus."
+        },
+        {
+          "text": "Di [aplikasi Dokumen](apps/doc), File › **Publikasikan sebagai artikel…** melakukan hal yang sama untuk dokumen terbuka, baik sudah disimpan maupun belum. Isi dokumen asli tetap sama."
+        }
+      ]
+    },
+    {
+      "h2": "Batasan",
+      "list": [
+        {
+          "text": "Di sini Anda dapat mengedit artikel, gambar, dan file data. Untuk mengubah desain situs yang dibuat dengan GladOffice, edit desainnya di aplikasi Situs Web & Aplikasi lalu publikasikan lagi. Artikel Anda tetap tersimpan."
+        },
+        {
+          "text": "Artikel dalam format AsciiDoc, Org, atau reStructuredText tidak dapat diedit di sini."
+        },
+        {
+          "text": "Untuk mengundang orang lain, beri mereka akses ke repositori di GitHub."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/publish-website", "guides/privacy", "guides/desktop"]
+}

@@ -44,7 +44,7 @@
     {
       "glyph": "table",
       "title": "Tabelas, imagens, formas e equações",
-      "text": "A guia **Inserir** adiciona tabelas, imagens, gráficos, diagramas SmartArt, mapas mentais, fluxogramas, formas, WordArt, caixas de texto, capitulares, capas, símbolos, links, indicadores e referências cruzadas, além de desenhos e ícones da **Biblioteca de recursos SVG**. Digite equações em LaTeX. Elas aparecem em Cambria Math se a fonte estiver instalada; caso contrário, em STIX Two Math, uma fonte matemática fornecida pelo próprio GladOffice. A opção **Estrutura…** de um mapa mental ou fluxograma aceita texto Mermaid, e **Copiar como Mermaid** entrega o diagrama nesse formato."
+      "text": "A guia **Inserir** adiciona tabelas, imagens, gráficos, diagramas SmartArt, mapas mentais, fluxogramas, formas, WordArt, caixas de texto, capitulares, capas, símbolos, links, indicadores e referências cruzadas, além de desenhos e ícones da **Biblioteca de recursos SVG**. A guia Design da Tabela oferece cinco estilos prontos de tabela. Eles seguem as **Opções de estilo de tabela** e também formatam as linhas que você adicionar depois. Digite equações em LaTeX. Elas aparecem em Cambria Math se a fonte estiver instalada; caso contrário, em STIX Two Math, uma fonte matemática fornecida pelo próprio GladOffice. A opção **Estrutura…** de um mapa mental ou fluxograma aceita texto Mermaid, e **Copiar como Mermaid** entrega o diagrama nesse formato."
     },
     {
       "glyph": "image-minus",
@@ -74,7 +74,7 @@
     {
       "glyph": "sparkles",
       "title": "Assistente de IA",
-      "text": "Ao adicionar a chave do seu provedor de IA, o assistente aparece e pode escrever, traduzir, resolver comentários e resumir revisões. As edições dele podem ser desfeitas como as suas. Revisão › Traduzir › **Traduzir documento…** traduz o documento inteiro em uma nova cópia ou no próprio arquivo, mantendo o layout e a formatação, com a sua própria lista de termos. Um agente que você executa, como Claude Code ou Codex, também pode trabalhar no documento aberto via MCP ou linha de comando. Remover plano de fundo não precisa de nenhum deles: o modelo faz parte do aplicativo."
+      "text": "Ao adicionar a chave do seu provedor de IA, o assistente aparece e pode escrever, traduzir, resolver comentários e resumir revisões. As edições dele podem ser desfeitas como as suas. Revisão › Traduzir › **Traduzir documento…** traduz o documento inteiro em uma nova cópia ou no próprio arquivo, mantendo o layout e a formatação. Com IA, a tradução segue a sua lista de termos. Sem provedor de IA, seu dispositivo traduz entre os idiomas listados em [Configurar a IA](guides/ai). Um agente que você executa, como Claude Code ou Codex, também pode trabalhar no documento aberto via MCP ou linha de comando. Remover plano de fundo não precisa de nenhum deles: o modelo faz parte do aplicativo."
     },
     {
       "glyph": "contact",
@@ -112,7 +112,7 @@
     {
       "h2": "Integração com outros aplicativos",
       "paragraphs": [
-        "Clique com o botão direito em uma imagem e escolha **Editar imagem em nova guia** para trabalhar em uma guia própria do [aplicativo Imagem](apps/image). Ao salvar nela, a imagem é atualizada no documento. Uma imagem SVG oferece também **Editar no editor de Vetor SVG**, que abre o desenho no [aplicativo SVG](apps/svg) da mesma forma."
+        "Clique com o botão direito na imagem e escolha **Editar imagem em uma nova guia** para trabalhar nela em uma guia do [aplicativo Imagem](apps/image). Ao salvar, a nova imagem volta para o documento. Para uma imagem SVG, **Editar no editor de vetor SVG** abre o desenho da mesma forma no [aplicativo SVG](apps/svg). Arquivo › **Publicar como artigo…** publica o documento como artigo no seu site. Consulte [Escrever os artigos de um site](guides/website-content)."
       ]
     },
     {

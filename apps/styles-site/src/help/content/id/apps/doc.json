@@ -44,7 +44,7 @@
     {
       "glyph": "table",
       "title": "Tabel, gambar, bentuk, dan persamaan",
-      "text": "Tab **Sisipkan** menambahkan tabel, gambar, bagan, diagram SmartArt, mindmap, flowchart, bentuk, WordArt, kotak teks, huruf awal besar, halaman sampul, simbol, tautan, markah, referensi silang, serta gambar atau ikon dari pustaka **Aset SVG**. Persamaan diketik dalam LaTeX dan digambar dengan Cambria Math jika perangkat Anda memilikinya, jika tidak dengan STIX Two Math, font matematika yang disediakan GladOffice sendiri. **Kerangka…** pada mindmap atau flowchart menerima teks Mermaid, dan **Salin sebagai Mermaid** di sana memberi Anda diagram dalam bentuk tersebut."
+      "text": "Tab **Sisipkan** menambahkan tabel, gambar, bagan, diagram SmartArt, mindmap, flowchart, bentuk, WordArt, kotak teks, huruf awal besar, halaman sampul, simbol, tautan, markah, referensi silang, serta gambar atau ikon dari **Pustaka aset SVG**. Tab Desain Tabel menyediakan lima gaya siap pakai yang mengikuti **Opsi Gaya Tabel** dan juga memformat baris yang Anda tambahkan nanti. Persamaan diketik dalam LaTeX dan ditampilkan dengan Cambria Math jika tersedia di perangkat Anda, atau dengan STIX Two Math, font matematika yang disediakan GladOffice sendiri. **Kerangka…** pada mindmap atau flowchart menerima teks Mermaid, dan **Salin sebagai Mermaid** di sana menyalin diagram dalam format itu."
     },
     {
       "glyph": "image-minus",
@@ -74,7 +74,7 @@
     {
       "glyph": "sparkles",
       "title": "Asisten AI",
-      "text": "Setelah Anda menambahkan kunci penyedia AI sendiri, asisten muncul dan bisa menulis, menerjemahkan, menyelesaikan komentar, dan meringkas revisi; editannya bisa diurungkan seperti editan Anda. Tinjau › Terjemahkan › **Terjemahkan dokumen…** menerjemahkan seluruh dokumen ke salinan baru atau di tempat, dengan tata letak dan format dipertahankan serta daftar istilah Anda sendiri. Agen yang Anda jalankan, seperti Claude Code atau Codex, juga bisa mengerjakan dokumen terbuka lewat MCP atau baris perintah. Hapus latar belakang tidak memerlukan keduanya: modelnya bagian dari aplikasi."
+      "text": "Setelah Anda menambahkan kunci penyedia AI sendiri, asisten muncul dan bisa menulis, menerjemahkan, menyelesaikan komentar, dan meringkas revisi. Editannya bisa diurungkan seperti editan Anda. Tinjau › Terjemahkan › **Terjemahkan dokumen…** menerjemahkan seluruh dokumen ke salinan baru atau langsung di dokumen terbuka, dengan tata letak dan format yang sama. Dengan AI, terjemahan mengikuti daftar istilah Anda. Tanpa penyedia AI, perangkat Anda menerjemahkan antarbahasa yang tercantum di [Menyiapkan AI](guides/ai). Agen yang Anda jalankan, seperti Claude Code atau Codex, juga bisa mengerjakan dokumen terbuka lewat MCP atau baris perintah. Hapus Latar Belakang menggunakan model yang sudah disertakan dalam aplikasi."
     },
     {
       "glyph": "contact",
@@ -112,7 +112,7 @@
     {
       "h2": "Dengan aplikasi lain",
       "paragraphs": [
-        "Klik kanan gambar dan pilih **Edit gambar di tab baru** untuk mengeditnya di tab [aplikasi Gambar](apps/image). Simpan di tab itu untuk memasukkan kembali gambar yang baru ke dokumen. Untuk gambar SVG, **Edit di editor Vektor SVG** membuka gambar di [aplikasi SVG](apps/svg) dengan cara yang sama."
+        "Klik kanan gambar dan pilih **Edit gambar di tab baru** untuk mengeditnya di tab [aplikasi Gambar](apps/image). Simpan di tab itu untuk memasukkan kembali gambar yang baru ke dokumen. Untuk gambar SVG, **Edit di editor vektor SVG** membuka gambar di [aplikasi SVG](apps/svg) dengan cara yang sama. File › **Publikasikan sebagai artikel…** menerbitkan dokumen sebagai artikel di situs web Anda. Lihat [Tulis artikel situs web](guides/website-content)."
       ]
     },
     {

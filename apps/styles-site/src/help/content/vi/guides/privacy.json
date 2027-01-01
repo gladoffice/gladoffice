@@ -12,7 +12,7 @@
           "text": "Các tệp của dịch vụ: ứng dụng từ gladoffice.com; phông chữ, mẫu, ảnh trong thư viện và nhạc từ các trang riêng của GladOffice thuộc tên miền gladoffice.com. Mỗi loại chỉ được tải khi dùng lần đầu."
         },
         {
-          "text": "Bộ chuyển đổi tài liệu, dữ liệu nhận dạng văn bản, các mô hình xóa nền, xóa đối tượng, phóng to, khử nhiễu và nhận dạng giọng nói, cùng các giọng đọc, được tải từ trang riêng của GladOffice khi bạn dùng lần đầu, trừ khi ứng dụng web đầy đủ hoặc ứng dụng máy tính đã có sẵn. Dữ liệu mà chúng xử lý ở lại trên thiết bị của bạn."
+          "text": "Bộ chuyển đổi tài liệu, dữ liệu nhận dạng văn bản, các mô hình xóa nền, xóa đối tượng, phóng to, khử nhiễu, nhận dạng giọng nói và dịch thuật, cùng các giọng đọc, được tải từ trang riêng của GladOffice khi bạn dùng lần đầu, trừ khi ứng dụng web đầy đủ hoặc ứng dụng máy tính đã có sẵn. Dữ liệu mà chúng xử lý ở lại trên thiết bị của bạn."
         },
         {
           "text": "Yêu cầu đến nhà cung cấp AI của bạn chỉ được gửi theo cách mô tả trong [Thiết lập AI](guides/ai)."
@@ -42,10 +42,10 @@
           "text": "**Điều khiển từ xa** của trình chiếu, trong ứng dụng máy tính, gửi trang chiếu và ghi chú của bạn đến điện thoại qua mạng của chính bạn, không mã hóa, cho đến khi bạn đóng bảng của nó hoặc kết thúc trình chiếu. Chỉ dùng trên mạng bạn tin cậy."
         },
         {
-          "text": "Việc xuất bản trang web gửi các tệp của trang và token truy cập hoặc thông tin đăng nhập của bạn tới Cloudflare hoặc GitHub khi bạn nhấn **Xuất bản**, như mô tả trong [Xuất bản trang web](guides/publish-website). Việc đăng nhập, cũng như mở hoặc lưu bài viết của trang web đã xuất bản, cũng liên hệ dịch vụ đó."
+          "text": "Khi bạn nhấn **Xuất bản**, ứng dụng gửi các tệp của trang web cùng token truy cập hoặc thông tin đăng nhập của bạn đến Cloudflare hoặc GitHub, như mô tả trong [Xuất bản trang web](guides/publish-website). Ứng dụng cũng liên hệ với dịch vụ đó khi bạn đăng nhập, mở hoặc lưu bài viết của trang web."
         },
         {
-          "text": "Camera, micrô và màn hình chỉ được đọc khi bạn ghi hoặc đọc chính tả, sau khi trình duyệt hoặc hệ thống đã hỏi bạn. Bản ghi đi vào tài liệu của bạn và không đi đâu khác. Với đọc chính tả, chỉ có chữ được đưa vào; âm thanh không được giữ lại."
+          "text": "Sau khi trình duyệt hoặc hệ thống hỏi quyền truy cập, ứng dụng chỉ dùng camera, micrô và màn hình khi bạn ghi, đọc chính tả hoặc quét mã QR bằng camera. Bản ghi chỉ được đưa vào tài liệu của bạn. Khi đọc chính tả, tài liệu chỉ nhận phần văn bản, còn âm thanh không được lưu."
         }
       ]
     },

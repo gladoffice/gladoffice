@@ -1,0 +1,143 @@
+{
+  "title": "Kalkulator, kod QR, zon waktu dan cuti umum | GladOffice",
+  "description": "Halaman Alat GladOffice menyediakan kalkulator, kod QR, zon waktu, pemasa, cuti umum dan pengiraan tarikh, alat unit dan teks, serta pintasan untuk PDF dan imej.",
+  "h1": "Alat",
+  "lead": "Halaman Alat menyediakan tujuh alat untuk kegunaan harian, Tukar kelompok dan pintasan untuk menjalankan fungsi editor pada fail.",
+  "glyph": "layout-grid",
+  "sections": [
+    {
+      "h2": "Cari alat",
+      "list": [
+        {
+          "text": "**Alat** ialah kad terakhir di Laman Utama. Anda juga boleh mencari setiap alat mengikut nama dalam **Arahan** (Ctrl+K, ⌘K pada Mac)."
+        },
+        {
+          "text": "Setiap alat mempunyai alamat yang boleh anda tandakan, seperti `gladoffice.com/#/tools/calculator`."
+        },
+        {
+          "text": "Apa yang anda taip kekal selagi GladOffice dibuka dan tidak disimpan selepas itu. Peranti anda mengingati pemasa, bandar yang anda tambah, unit yang terakhir digunakan serta negara atau rantau yang anda pilih."
+        }
+      ]
+    },
+    {
+      "h2": "Bekerja dengan fail",
+      "list": [
+        {
+          "text": "**Tukar kelompok** ialah jubin terbesar. Fungsinya diterangkan dalam [Cara bermula](guides/getting-started). Fail yang anda seret dan lepaskan di mana-mana bahagian halaman Alat masuk ke dalam senarainya."
+        },
+        {
+          "text": "**Gabung PDF** meminta anda memilih fail PDF, kemudian menggabungkannya dan membuka satu PDF baharu dalam [aplikasi PDF](apps/pdf)."
+        },
+        {
+          "text": "**Mampatkan imej** membuka Tukar kelompok dengan tetapan untuk menukar imej kepada WebP."
+        },
+        {
+          "text": "**Buang latar belakang** dan **Teks daripada imej** meminta anda memilih imej, membukanya dalam [aplikasi Imej](apps/image) dan memulakan fungsi berkenaan di situ."
+        },
+        {
+          "text": "**Teks daripada rakaman** meminta anda memilih fail audio, membukanya dalam [aplikasi Audio](apps/audio) dan memulakan **Transkripsikan pertuturan…**."
+        }
+      ]
+    },
+    {
+      "h2": "Kalkulator",
+      "list": [
+        {
+          "text": "Tab **Kalkulator** mengira ungkapan yang mengandungi tanda kurung dan peratus, lalu memaparkan hasil semasa anda menaip. Pengiraannya tepat: 0.1 + 0.2 ialah 0.3. Peratus selepas + atau − dikira daripada nilai sebelumnya, jadi 200 + 10 % ialah 220."
+        },
+        {
+          "text": "Tekan = atau Enter untuk menyimpan hasil. **Hasil terkini** menyenaraikan 20 hasil terbaharu. Klik mana-mana hasil untuk menggunakannya semula."
+        },
+        {
+          "text": "**Peratus** menjawab empat soalan: berapa nilai bagi peratusan tertentu daripada suatu jumlah, berapa peratus satu nombor daripada nombor yang lain, berapa perubahan antara dua nilai, dan berapa harga selepas diskaun."
+        },
+        {
+          "text": "**Pinjaman** mengira bayaran bulanan daripada jumlah pinjaman, atau jumlah pinjaman daripada bayaran bulanan. Alat ini juga mengira jumlah faedah. Kiraan mengandaikan bayaran sama pada setiap hujung bulan tanpa fi, jadi angka bank mungkin sedikit berbeza."
+        }
+      ]
+    },
+    {
+      "h2": "Kod QR",
+      "list": [
+        {
+          "text": "**Cipta** menjana kod untuk teks, alamat web, rangkaian Wi-Fi atau kenalan semasa anda menaip. Simpan kod sebagai PNG atau SVG, atau salin imejnya."
+        },
+        {
+          "text": "Kod Wi-Fi mengandungi kata laluan. Sesiapa yang mengimbas kod itu boleh membacanya."
+        },
+        {
+          "text": "**Pembetulan ralat** menentukan berapa banyak bahagian kod boleh kotor atau tertutup, antara 7% hingga 30%. Tahap yang lebih tinggi menjadikan kod lebih padat."
+        },
+        {
+          "text": "**Baca** mencari kod dalam imej yang anda pilih, seret masuk atau tampal. Untuk membaca kod dengan kamera, tekan **Guna kamera**. Imej kamera kekal pada peranti anda."
+        },
+        {
+          "text": "Alamat web dalam kod tidak dibuka secara automatik. Alat ini mula-mula memaparkan laman sebenar yang dituju dengan tulisan bersaiz besar."
+        }
+      ]
+    },
+    {
+      "h2": "Zon waktu",
+      "list": [
+        {
+          "text": "**Zon waktu** menunjukkan waktu pada saat yang sama di beberapa bandar, dengan waktu anda di atas. Tambah bandar lain dengan menaip nama bandar, negara atau rantau."
+        },
+        {
+          "text": "Paparan mengikut waktu semasa sehingga anda memilih tarikh atau waktu, atau menyeret peluncur. Tekan **Sekarang** untuk kembali ke waktu semasa. Jika jam di sesebuah bandar diawalkan atau dilewatkan dalam tempoh dua minggu sebelum atau selepas tarikh itu, perubahan tersebut ditunjukkan."
+        },
+        {
+          "text": "Waktu kerja (9:00 hingga 18:00) yang bertindih di semua bandar ditandakan supaya mudah mencari masa untuk panggilan. **Salin waktu pilihan di semua bandar** menyalin waktu itu dalam bentuk teks."
+        }
+      ]
+    },
+    {
+      "h2": "Pemasa",
+      "list": [
+        {
+          "text": "**Kira detik** menjalankan beberapa pemasa serentak, masing-masing sehingga 99:59:59. Kiraannya kekal tepat walaupun komputer memasuki mod tidur atau halaman dimuat semula."
+        },
+        {
+          "text": "Pemasa berbunyi apabila tamat jika **Bunyi apabila tamat** dihidupkan. **Pemberitahuan apabila tamat** memberitahu anda walaupun GladOffice tidak kelihatan. Pelayar meminta kebenaran terlebih dahulu. GladOffice perlu kekal dibuka untuk kedua-duanya."
+        },
+        {
+          "text": "**Jam randik** mengukur hingga seperseratus saat dan menyenaraikan masa setiap pusingan. **Skrin penuh** membesarkan paparan kira detik atau jam randik agar memenuhi skrin dan memastikan skrin kekal menyala semasa alat berjalan."
+        }
+      ]
+    },
+    {
+      "h2": "Tarikh dan cuti umum",
+      "list": [
+        {
+          "text": "**Kalendar** memaparkan satu bulan atau tahun berserta cuti umum bagi pilihan anda daripada 247 pilihan dalam **Negara atau rantau**. Jika negeri atau kawasan itu mempunyai cuti umum tersendiri, cuti tersebut turut dipaparkan."
+        },
+        {
+          "text": "Bagi Tanah Besar China, kalendar turut menandakan hari kerja ganti setakat yang telah diumumkan. Cuti yang bergantung pada kalendar lunar ditandakan sebagai anggaran kerana tarikhnya mungkin berubah sekitar sehari."
+        },
+        {
+          "text": "**Sela hari** mengira bilangan hari antara dua tarikh. Hasilnya juga ditunjukkan dalam minggu, bulan dan hari bekerja dengan mengecualikan hujung minggu serta cuti umum."
+        },
+        {
+          "text": "**Tambah atau tolak** menentukan tarikh beberapa tahun, bulan, minggu, hari atau hari bekerja sebelum atau selepas tarikh pilihan. **Umur** mengira umur pada mana-mana tarikh dan menunjukkan hari lahir seterusnya."
+        }
+      ]
+    },
+    {
+      "h2": "Unit",
+      "paragraphs": [
+        "**Unit** menukar unit panjang, berat, suhu, luas, isi padu, kelajuan dan data. Taip nilai di sebelah kiri atau kanan. Nilai setara dalam semua unit lain daripada jenis yang sama dipaparkan di bawah. Sukatan AS dan UK yang mempunyai nama sama, seperti pain dan galon, disenaraikan sebagai unit berasingan."
+      ]
+    },
+    {
+      "h2": "Teks",
+      "list": [
+        {
+          "text": "**Kira dan sunting** mengira perkataan, aksara, ayat, perenggan dan baris serta menganggarkan masa membaca. Gunakan butangnya untuk menukar huruf besar atau kecil, mengisih baris, membuang baris pendua atau kosong, serta membuang ruang di awal dan akhir. **Buat asal** membatalkan setiap perubahan."
+        },
+        {
+          "text": "**Banding** menunjukkan dua teks baris demi baris dan menandakan baris serta perkataan yang berbeza. Untuk membandingkan dokumen Word, gunakan Banding dalam [aplikasi Dokumen](apps/doc)."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/shortcuts", "guides/desktop"]
+}

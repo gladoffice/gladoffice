@@ -39,13 +39,13 @@
           "text": "Wszystko, czego potrzeba do otwarcia, konwersji i zapisania dokumentu, znajduje się w aplikacji: konwerter dokumentów, rozpoznawanie tekstu we wszystkich 21 językach i **Usuń tło**. Nic z tego nie jest pobierane przy pierwszym użyciu."
         },
         {
-          "text": "Natomiast **Inteligentne odszumianie** w edytorze obrazów i rozpoznawanie mowy (**Transkrybuj mowę…**, **Dyktuj**) przy pierwszym użyciu pobierają swój model ze strony GladOffice. Do rozpoznawania tekstu i mowy aplikacja oferuje na komputerze z wystarczającą ilością wolnej pamięci większy model, który robi mniej błędów. Narzędzie pokazuje jego rozmiar i niczego nie pobiera, dopóki się nie zgodzisz; możesz go potem usunąć w Ustawieniach."
+          "text": "**Inteligentne odszumianie** w edytorze obrazów, rozpoznawanie mowy (**Transkrybuj mowę…**, **Dyktuj**) i tłumaczenie dokumentów bez dostawcy AI pobierają modele z witryny GladOffice przy pierwszym użyciu. Jeśli komputer ma wystarczająco dużo wolnej pamięci, aplikacja oferuje większe modele do rozpoznawania tekstu i mowy, które popełniają mniej błędów. Narzędzie pokazuje rozmiar modelu i pobiera go dopiero za twoją zgodą. Pobrany model możesz usunąć w Ustawieniach."
         },
         {
           "text": "Szablony, obrazy z biblioteki i czcionki GladOffice nadal są pobierane z witryn GladOffice przy pierwszym użyciu i zostają w pamięci podręcznej aplikacji. Dokument, który używa tylko czcionek Twojego systemu i żadnych obrazów z biblioteki, działa w pełni bez połączenia."
         },
         {
-          "text": "W obszarze **Ustawienia** funkcja **Korzystanie offline** pobiera z wyprzedzeniem szablony, obrazy i czcionki. **Pracuj całkowicie offline (bez sieci)** blokuje wszystkie połączenia z internetem, także sprawdzanie aktualizacji."
+          "text": "W obszarze **Ustawienia** sekcja **Korzystanie offline** pozwala z wyprzedzeniem pobrać szablony, obrazy i czcionki. Opcja „Pliki podstawowe” zajmuje mniej miejsca, ponieważ pomija duże obrazy. Gdy nie ma połączenia, zamiast nich pojawiają się miniatury. **Pracuj całkowicie offline (bez sieci)** blokuje wszystkie połączenia z internetem, także sprawdzanie aktualizacji."
         },
         {
           "text": "Otwieranie i zapisywanie korzysta z okien dialogowych Twojego systemu, a zapis trafia do otwartego pliku. Aplikacja odczytuje i zapisuje tylko wybrane przez Ciebie pliki i foldery."

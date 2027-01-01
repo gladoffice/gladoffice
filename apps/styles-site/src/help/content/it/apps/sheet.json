@@ -27,17 +27,17 @@
     {
       "glyph": "chart-column",
       "title": "Grafici e grafici sparkline",
-      "text": "Inserisci grafici a colonne, a barre, a linee, ad area, a torta, a dispersione, radar, ad anello e combinati, oppure usa Grafici consigliati per la selezione. La scheda Struttura grafico cambia tipo, layout e colori. Il **Riquadro Formato** imposta legenda, etichette dei dati, griglia e valori minimo e massimo dell’asse dei valori. I grafici sparkline tracciano in una cella un piccolo grafico a linee, a colonne o positivo/negativo."
+      "text": "Inserisci grafici a colonne, a barre, a linee, ad area, a torta, a dispersione, radar, ad anello e combinati, oppure usa Grafici consigliati per la selezione. La scheda Struttura grafico cambia tipo, layout e colori. Il **Riquadro Formato** imposta legenda, etichette dei dati, griglia e valori minimo e massimo dell’asse dei valori. Vengono visualizzate anche le linee di tendenza e le barre di errore dei grafici nei file Excel. I grafici sparkline tracciano in una cella un piccolo grafico a linee, a colonne o positivo/negativo."
     },
     {
       "glyph": "table",
       "title": "Tabelle e tabelle pivot",
-      "text": "Formatta un intervallo come tabella Excel, crea una tabella pivot o un grafico pivot dalla selezione e filtralo con filtri dati e sequenze temporali. Aggiorna porta dentro nuove righe e nuovi elementi e ridisegna i grafici pivot; prima di eliminare una colonna usata da una tabella pivot, l’app chiede conferma."
+      "text": "Formatta un intervallo come tabella Excel, crea una tabella pivot o un grafico pivot dalla selezione e filtralo con filtri dati e sequenze temporali. Aggiorna porta dentro nuove righe e nuovi elementi e ridisegna i grafici pivot; prima di eliminare una colonna usata da una tabella pivot, l’app chiede conferma. Per eliminare una tabella pivot, selezionala per intero e premi Canc. I suoi grafici pivot restano come grafici normali."
     },
     {
       "glyph": "paintbrush",
       "title": "Formattazione come in Excel",
-      "text": "Formati numerici, stili di cella, bordi, riempimenti, celle unite, Copia formato e Formattazione condizionale con barre dei dati, scale di colori e set di icone. Formato celle ha le stesse schede di Excel: Numero, Allineamento, Carattere, Bordo, Riempimento e Protezione."
+      "text": "Formati numerici, stili di cella, bordi, riempimenti, celle unite, Copia formato e Formattazione condizionale con barre dei dati, scale di colori e set di icone. Formato celle ha le stesse schede di Excel: Numero, Allineamento, Carattere, Bordo, Riempimento e Protezione. I riempimenti a sfumatura lineare di un file Excel vengono visualizzati e mantenuti quando stampi o salvi."
     },
     {
       "glyph": "funnel",
@@ -77,7 +77,7 @@
     {
       "glyph": "sparkles",
       "title": "Assistente AI",
-      "text": "Dopo aver aggiunto la chiave del tuo fornitore di AI, il pulsante AI nella barra superiore apre l’assistente, che offre Controlla con AI e Analizza con AI. Traduci si trova nella scheda Revisione, per la selezione o, con **Traduci documento…**, per l’intera cartella di lavoro. I testi con cui una formula, un filtro o un elenco a discesa fa un confronto restano com’erano e vengono indicati. L’assistente, o un agente collegato tramite MCP o riga di comando, può anche impostare l’intervallo tra le tacche di un asse di un grafico, spostare una serie su un asse secondario o aggiungere una linea di tendenza lineare."
+      "text": "Dopo aver aggiunto la chiave del tuo fornitore di AI, il pulsante AI nella barra superiore apre l’assistente, che offre Controlla con AI e Analizza con AI. Nella scheda Revisione, Traduci funziona anche sulla selezione. Nella stessa scheda, **Traduci documento…** traduce l’intera cartella di lavoro con il tuo fornitore oppure, se non ne hai uno, sul tuo dispositivo. I testi con cui una formula, un filtro o un elenco a discesa fa un confronto restano com’erano e vengono indicati. L’assistente, o un agente collegato tramite MCP o riga di comando, può anche impostare l’intervallo tra le tacche di un asse di un grafico, spostare una serie su un asse secondario o aggiungere linee di tendenza e barre di errore."
     },
     {
       "glyph": "image-off",

@@ -103,12 +103,12 @@
     {
       "glyph": "sparkles",
       "title": "Assistente de IA e imagens geradas",
-      "text": "Depois de conectar o seu provedor de IA, o assistente pode criar e alterar um design, e **Traduzir documento…** faz uma cópia em outro idioma. **Gerar imagem…** desenha uma imagem a partir da sua descrição com OpenAI, Google Gemini ou OpenRouter, ou altera a imagem do quadro selecionado, que então também é enviada. A caixa de diálogo informa quem a recebe e que o provedor cobra por isso."
+      "text": "Depois de conectar o seu provedor de IA, o assistente pode criar e alterar um design. **Traduzir documento…**, junto aos controles de página, cria uma cópia em outro idioma pelo seu provedor ou diretamente no seu dispositivo. **Gerar imagem…** desenha uma imagem a partir da sua descrição com OpenAI, Google Gemini ou OpenRouter, ou altera a imagem do quadro selecionado, que então também é enviada. A caixa de diálogo informa quem a recebe e que o provedor cobra por isso."
     },
     {
       "glyph": "camera",
       "title": "Foto animada",
-      "text": "Selecione uma foto e escolha **Foto animada** para fazê-la se mover em um ciclo contínuo: a água ondula, as nuvens passam, o sol brilha e o assunto principal fica parado. Pinte onde estão a água e o céu, deixe **Detectar** procurá-los no seu dispositivo ou use **Selecionar no editor de imagens…** para marcá-los com as ferramentas de seleção dele. O movimento é reproduzido na apresentação e no vídeo ou site exportado, e o PowerPoint o recebe como um vídeo em loop; um PNG, JPG ou PDF leva a foto parada."
+      "text": "Selecione uma foto e escolha **Foto animada** para fazê-la se mover em um ciclo contínuo: a água ondula, as nuvens passam, o sol brilha e o assunto principal fica parado. Pinte onde estão a água e o céu, deixe **Detectar** procurá-los no seu dispositivo ou use **Selecionar no editor de imagens…** para marcá-los com as ferramentas de seleção dele. Ative **Profundidade** para fazer os elementos próximos se moverem um pouco mais do que os distantes. Os modos **Perto** e **Longe** do pincel permitem corrigir quais áreas são consideradas próximas. O movimento é reproduzido na apresentação e no vídeo ou site exportado, e o PowerPoint o recebe como um vídeo em loop; um PNG, JPG ou PDF leva a foto parada."
     }
   ],
   "sections": [

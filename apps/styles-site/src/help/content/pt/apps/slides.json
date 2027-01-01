@@ -47,7 +47,7 @@
     {
       "glyph": "table",
       "title": "Tabelas, gráficos, SmartArt e equações",
-      "text": "Insira tabelas e gráficos, diagramas SmartArt como Processo básico e Organograma, mapas mentais, fluxogramas e equações digitadas em LaTeX. O botão **Criar um infográfico** de uma tabela selecionada coloca no lugar dela um gráfico, números em destaque, uma linha do tempo ou cartões, sem IA. Um mapa mental ou fluxograma também pode vir de texto Mermaid colado em **Estrutura…**."
+      "text": "Insira tabelas e gráficos, diagramas SmartArt como Processo básico e Organograma, mapas mentais, fluxogramas e equações digitadas em LaTeX. O botão **Criar um infográfico** de uma tabela selecionada coloca no lugar dela um gráfico, números em destaque, uma linha do tempo ou cartões, sem IA. Um mapa mental ou fluxograma também pode vir de texto Mermaid colado em **Estrutura…**. No PowerPoint, o mapa mental ou fluxograma vira um conjunto de formas unidas por conectores. Se você mantiver a disposição no PowerPoint, ele volta a abrir aqui como diagrama."
     },
     {
       "glyph": "layout-template",
@@ -107,7 +107,7 @@
     {
       "glyph": "sparkles",
       "title": "Assistente de IA e tradução",
-      "text": "Com o seu provedor de IA conectado, o assistente redige e edita slides, e **Traduzir documento…** faz uma cópia da apresentação em outro idioma, com o layout, as anotações e os gráficos. **Gerar imagem…**, no painel Elementos, pede uma imagem à OpenAI, ao Google Gemini ou ao OpenRouter; esse provedor recebe a sua descrição e cobra por ela."
+      "text": "Com o seu provedor de IA conectado, o assistente redige e edita slides. **Traduzir documento…** faz uma cópia da apresentação em outro idioma, com o layout, as anotações e os gráficos. O comando também fica disponível sem provedor. Nesse caso, a tradução é feita no seu dispositivo. **Gerar imagem…**, no painel Elementos, pede uma imagem à OpenAI, ao Google Gemini ou ao OpenRouter; esse provedor recebe a sua descrição e cobra por ela."
     }
   ],
   "sections": [

@@ -44,7 +44,7 @@
     {
       "glyph": "table",
       "title": "Tabulky, obrázky, tvary a rovnice",
-      "text": "Karta **Vložení** přidává tabulky, obrázky, grafy, obrázky SmartArt, myšlenkové mapy, vývojové diagramy, tvary, WordArt, textová pole, iniciály, titulní strany, symboly, odkazy, záložky a křížové odkazy i kresby a ikony z nabídky **Knihovna grafiky SVG**. Rovnice se zadávají v LaTeX a zobrazují se písmem Cambria Math, pokud ho zařízení má. Jinak se použije matematické písmo STIX Two Math poskytované přímo GladOffice. **Osnova…** myšlenkové mapy nebo vývojového diagramu přijímá text Mermaid a příkazem **Kopírovat jako Mermaid** tam diagram v této podobě získáte."
+      "text": "Na kartě **Vložení** můžete přidávat tabulky, obrázky, grafy, diagramy SmartArt, myšlenkové mapy, vývojové diagramy, tvary, WordArt, textová pole, iniciály, titulní strany, symboly, odkazy, záložky a křížové odkazy. Příkazem **Knihovna grafiky SVG…** vložíte také kresby nebo ikony. Karta Návrh tabulky nabízí pět hotových stylů tabulek, které se řídí položkou **Možnosti stylu tabulky** a formátují i později přidané řádky. Rovnice se zadávají v LaTeX a zobrazují se písmem Cambria Math, pokud je v zařízení dostupné. Jinak se použije matematické písmo STIX Two Math, které poskytuje GladOffice. Do okna **Osnova…** u myšlenkové mapy nebo vývojového diagramu můžete vložit text Mermaid a příkazem **Kopírovat jako Mermaid** tam diagram v této podobě získáte."
     },
     {
       "glyph": "image-minus",
@@ -74,7 +74,7 @@
     {
       "glyph": "sparkles",
       "title": "Asistent AI",
-      "text": "Po přidání klíče vašeho poskytovatele AI se zobrazí asistent, který píše, překládá, označuje komentáře za vyřešené a shrnuje revize. Jeho úpravy lze vrátit stejně jako vaše. Revize › Přeložit › **Přeložit dokument…** přeloží celý dokument do nové kopie nebo na místě, zachová rozložení i formátování a řídí se vaším seznamem termínů. Agent, kterého spustíte, například Claude Code nebo Codex, také může pracovat s otevřeným dokumentem přes MCP nebo příkazový řádek. Odstranění pozadí je nepotřebuje: model je součástí aplikace."
+      "text": "Po přidání klíče vašeho poskytovatele AI se zobrazí asistent, který píše, překládá, označuje komentáře za vyřešené a shrnuje revize. Jeho úpravy lze vrátit stejně jako vaše. Revize › Přeložit › **Přeložit dokument…** přeloží celý dokument do nové kopie nebo přímo v otevřeném souboru a zachová jeho rozložení i formátování. S AI se překlad řídí vaším seznamem termínů. Bez poskytovatele AI překládá vaše zařízení mezi jazyky uvedenými v průvodci [Nastavení AI](guides/ai). Agent, kterého spustíte, například Claude Code nebo Codex, může také pracovat s otevřeným dokumentem přes MCP nebo příkazový řádek. Odstranění pozadí používá vestavěný model a obejde se bez poskytovatele i agenta."
     },
     {
       "glyph": "contact",
@@ -112,7 +112,7 @@
     {
       "h2": "Spolupráce s dalšími aplikacemi",
       "paragraphs": [
-        "Klikněte pravým tlačítkem na obrázek a zvolte **Upravit obrázek na nové kartě**. Otevře se vlastní karta [editoru obrázků](apps/image). Uložení vrátí nový obrázek do dokumentu. U obrázku SVG příkaz **Upravit v editoru vektorové grafiky SVG** stejným způsobem otevře kresbu v [editoru SVG](apps/svg)."
+        "Klikněte na obrázek pravým tlačítkem a vyberte **Upravit obrázek na nové kartě**. Otevře se na samostatné kartě [editoru obrázků](apps/image). Po uložení se upravený obrázek vrátí do dokumentu. U obrázku SVG můžete také zvolit **Upravit v editoru SVG vektoru** a stejným způsobem otevřít kresbu v [editoru SVG](apps/svg). Příkaz Soubor › **Publikovat jako článek…** zveřejní dokument na vašem webu jako článek. Postup najdete v průvodci [Psaní článků pro web](guides/website-content)."
       ]
     },
     {

@@ -69,7 +69,7 @@
           "text": "Setiap perubahan yang dibuat oleh AI ialah suntingan biasa yang boleh dibatalkan dengan Buat asal. **Buat asal seluruh pelaksanaan** membatalkan semua perubahan dalam satu pelaksanaan jika itulah perubahan terakhir. Sebelum memadamkan atau menulis ganti banyak kandungan, panel meminta izin dengan pilihan **Benarkan sekali** dan **Tolak**."
         },
         {
-          "text": "**Terjemah dokumen…** dalam Dokumen, Hamparan, Persembahan, Reka bentuk dan PDF menghantar teks seluruh fail."
+          "text": "Dalam aplikasi Dokumen, Hamparan, Persembahan, Reka bentuk dan PDF, **Terjemah dokumen…** menghantar teks seluruh fail kecuali jika anda memilih **Peranti ini** di bawah **Terjemah dengan**."
         },
         {
           "text": "**Jana gambar…** dan **Isian generatif…** berfungsi dengan OpenAI dan Google Gemini, dan yang pertama juga dengan OpenRouter. Penyedia menerima perihalan anda, bagi isian juga bahagian gambar di sekeliling pilihan, dan gambar itu sendiri apabila anda meminta untuk mengubahnya. Ia mengenakan caj bagi setiap gambar, dan tiada apa-apa yang dihantar sebelum anda menekan **Jana**. Apabila pembantu mahukan gambar, ia bertanya kepada anda dahulu."
@@ -109,7 +109,7 @@
           "text": "Di web, ejen setempat memerlukan sambungan pelayar dan penyambung GladOffice. Aplikasi desktop memerlukan penyambung. Tetapan AI memaparkan perintah untuk menyediakan penyambung, `npx gladoffice setup`. Aplikasi mudah alih tidak menyediakan ejen setempat."
         },
         {
-          "text": "Semak ejaan, Terjemahkan slaid, Terjemah dokumen dan Jana gambar menghubungi penyedia secara terus, jadi semuanya disembunyikan apabila ejen setempat ialah penyedianya."
+          "text": "Semak ejaan, Terjemahkan slaid dan Jana imej menghubungi penyedia secara terus, jadi ketiga-tiganya disembunyikan apabila anda menggunakan ejen setempat sebagai penyedia. Terjemah dokumen masih tersedia dan terjemahan dibuat pada peranti anda."
         }
       ]
     },
@@ -133,7 +133,7 @@
     {
       "h2": "Model AI terbina dalam",
       "paragraphs": [
-        "Beberapa alat menjalankan model AI pada peranti anda. Dalam pelayar, setiap model dimuat turun sekali daripada laman GladOffice sendiri, kali pertama anda menggunakan alatnya, dan berfungsi di luar talian selepas itu. Aplikasi desktop sudah mengandunginya, kecuali Pengurangan hingar pintar dan pengecaman pertuturan, yang dimuat turun dengan cara yang sama. Ia tidak memerlukan penyedia AI dan berasingan daripada pembantu AI."
+        "Beberapa alat menjalankan model AI pada peranti anda. Dalam pelayar, setiap model dimuat turun sekali daripada laman GladOffice sendiri pada kali pertama anda menggunakan alat berkenaan. Selepas itu, model berfungsi di luar talian. Aplikasi desktop sudah menyertakan model ini, kecuali model untuk Pengurangan hingar pintar, pengecaman pertuturan dan terjemahan, yang dimuat turun dengan cara yang sama. Alat ini boleh digunakan secara berasingan daripada pembantu AI dan tidak memerlukan penyedia AI."
       ],
       "list": [
         {
@@ -153,6 +153,9 @@
         },
         {
           "text": "**Pembesaran dan penambahbaikan pintar…** dan **Pengurangan hingar pintar** dalam [aplikasi Imej](apps/image) membesarkan gambar atau membuang hingar daripadanya."
+        },
+        {
+          "text": "**Terjemah dokumen…** dalam aplikasi Dokumen, Hamparan, Persembahan, Reka bentuk dan PDF menterjemah seluruh fail antara bahasa Inggeris, Cina Ringkas, Perancis, Jerman dan Sepanyol. Untuk setiap pasangan bahasa, 27 hingga 65 MB data dimuat turun sekali, dan teks kekal pada peranti anda. Terjemahan antara dua bahasa selain bahasa Inggeris melalui bahasa Inggeris terlebih dahulu, jadi mutunya sedikit berkurang. Penggunaan senarai istilah dan terjemahan yang melibatkan bahasa lain memerlukan penyedia AI."
         }
       ]
     }

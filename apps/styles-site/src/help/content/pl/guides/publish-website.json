@@ -56,7 +56,7 @@
       ],
       "paragraphs": [
         "Od tej pory każde publikowanie aktualizuje witrynę.",
-        "Zamiast kroku 5 możesz włączyć Opcje › **Opublikuj za pomocą GitHub Actions** i dodać do repozytorium sekrety `CLOUDFLARE_API_TOKEN` oraz `CLOUDFLARE_ACCOUNT_ID`. Token potrzebuje wtedy także uprawnienia Workflows, Read and write. Opcje › **Opublikuj jako** określa, co trafia do repozytorium: pliki witryny, projekt Astro lub projekt Hugo. W przypadku projektu Cloudflare buduje witrynę poleceniem kompilacji pokazanym w oknie dialogowym (`npm run build` lub `hugo`), a artykuły możesz edytować: **Edytuj artykuły…** w oknie publikowania otwiera je w GladOffice, a każdy zapis trafia do repozytorium. Jeśli przejdziesz z jednego projektu na drugi, Twoje artykuły zostaną przeniesione."
+        "Zamiast kroku 5 możesz włączyć Opcje › **Opublikuj za pomocą GitHub Actions** i dodać do repozytorium sekrety `CLOUDFLARE_API_TOKEN` oraz `CLOUDFLARE_ACCOUNT_ID`. Token potrzebuje wtedy także uprawnienia Workflows, Read and write. Opcje › **Opublikuj jako** określa, co trafia do repozytorium: pliki witryny, projekt Astro lub projekt Hugo. Jeśli wybierzesz projekt, Cloudflare zbuduje witrynę za pomocą polecenia podanego w oknie dialogowym (`npm run build` lub `hugo`). Polecenie **Edytuj artykuły…** w oknie publikowania otwiera artykuły w GladOffice, a każdy zapis trafia do repozytorium. Więcej szczegółów znajdziesz w przewodniku [Pisanie artykułów do witryny](guides/website-content). Jeśli przejdziesz z jednego projektu na drugi, twoje artykuły zostaną przeniesione."
       ]
     }
   ],

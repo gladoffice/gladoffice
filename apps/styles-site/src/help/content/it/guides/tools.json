@@ -1,0 +1,143 @@
+{
+  "title": "Calcolatrice, codici QR, fusi orari e festività | GladOffice",
+  "description": "La pagina Strumenti di GladOffice offre calcolatrice, codici QR, fusi orari, timer, festività e calcolo delle date, strumenti per le unità di misura e il testo e scorciatoie per PDF e immagini.",
+  "h1": "Strumenti",
+  "lead": "La pagina Strumenti riunisce sette utilità per tutti i giorni, la conversione in serie e scorciatoie per lavorare sui file negli editor.",
+  "glyph": "layout-grid",
+  "sections": [
+    {
+      "h2": "Trovare gli strumenti",
+      "list": [
+        {
+          "text": "**Strumenti** è l’ultima scheda della schermata iniziale. Puoi anche cercare ogni strumento per nome in **Comandi** (Ctrl+K, ⌘K su Mac)."
+        },
+        {
+          "text": "Ogni strumento ha un indirizzo che puoi salvare tra i preferiti, per esempio `gladoffice.com/#/tools/calculator`."
+        },
+        {
+          "text": "Quello che digiti rimane disponibile finché GladOffice è aperto e non viene salvato. Il dispositivo ricorda invece i timer, le città aggiunte, le ultime unità di misura e il Paese o la regione che hai scelto."
+        }
+      ]
+    },
+    {
+      "h2": "Lavorare sui file",
+      "list": [
+        {
+          "text": "**Conversione batch** è il riquadro più grande. La guida [Per iniziare](guides/getting-started) spiega come funziona. I file che trascini in qualsiasi punto della pagina Strumenti vengono aggiunti al suo elenco."
+        },
+        {
+          "text": "**Unisci PDF** ti chiede di scegliere i PDF e li riunisce in un nuovo PDF nell’[app PDF](apps/pdf)."
+        },
+        {
+          "text": "**Comprimi immagini** apre Conversione batch con la conversione delle immagini in WebP già impostata."
+        },
+        {
+          "text": "**Rimuovi sfondo** e **Estrai testo da un’immagine** ti chiedono di scegliere un’immagine, la aprono nell’[app Immagine](apps/image) e avviano lì la funzione."
+        },
+        {
+          "text": "**Trascrivi una registrazione** ti chiede di scegliere un file audio, lo apre nell’[app Audio](apps/audio) e avvia **Trascrivi parlato…**."
+        }
+      ]
+    },
+    {
+      "h2": "Calcolatrice",
+      "list": [
+        {
+          "text": "La scheda **Calcolatrice** calcola espressioni con parentesi e percentuali e mostra il risultato mentre digiti. Il calcolo è esatto: 0,1 + 0,2 fa 0,3. Dopo + o −, la percentuale si calcola sul valore precedente, quindi 200 + 10% fa 220."
+        },
+        {
+          "text": "Premi = o Invio per conservare un risultato. **Ultimi risultati** mostra i 20 più recenti. Fai clic su uno per riutilizzarlo."
+        },
+        {
+          "text": "**Percentuali** calcola una percentuale di un importo, un numero in percentuale rispetto a un altro, la variazione percentuale tra due valori e il prezzo dopo uno sconto."
+        },
+        {
+          "text": "**Prestito** calcola la rata mensile a partire dall’importo, o l’importo a partire dalla rata, e il totale degli interessi. Il calcolo presume rate uguali a fine mese e nessuna spesa, quindi la cifra della banca può differire un po’."
+        }
+      ]
+    },
+    {
+      "h2": "Codice QR",
+      "list": [
+        {
+          "text": "**Crea** crea un codice mentre inserisci un testo, un indirizzo web, una rete Wi-Fi o un contatto. Salvalo come PNG o SVG oppure copia l’immagine."
+        },
+        {
+          "text": "Un codice per una rete Wi-Fi contiene la password. Chiunque scansioni il codice può leggerla."
+        },
+        {
+          "text": "**Correzione degli errori** stabilisce quale parte del codice può essere sporca o coperta, dal 7% al 30%. Più alta è la percentuale, più denso è il codice."
+        },
+        {
+          "text": "**Leggi** trova i codici in un’immagine che scegli, trascini o incolli. Puoi anche leggerne uno con la videocamera dopo aver premuto **Usa videocamera**. L’immagine della videocamera rimane sul tuo dispositivo."
+        },
+        {
+          "text": "Un indirizzo web contenuto in un codice non si apre da solo. Lo strumento mostra prima, in caratteri grandi, il sito a cui porta davvero."
+        }
+      ]
+    },
+    {
+      "h2": "Fusi orari",
+      "list": [
+        {
+          "text": "**Fusi orari** mostra l’ora dello stesso istante in più città, a partire dalla tua. Aggiungine altre digitando una città, un Paese o una regione."
+        },
+        {
+          "text": "Gli orari seguono l’ora corrente finché non scegli una data o un’ora o sposti il cursore. **Adesso** torna all’ora corrente. Se in una città l’ora cambia entro due settimane dalla data scelta, viene segnalato."
+        },
+        {
+          "text": "Le fasce che rientrano nell’orario di lavoro di tutte le città (dalle 9:00 alle 18:00) sono evidenziate per aiutarti a fissare una chiamata. **Copia l’ora in tutte le città** copia gli orari come testo."
+        }
+      ]
+    },
+    {
+      "h2": "Timer",
+      "list": [
+        {
+          "text": "**Conto alla rovescia** avvia più timer in parallelo, ciascuno fino a 99:59:59. Continuano a segnare il tempo corretto anche se il computer va in sospensione o ricarichi la pagina."
+        },
+        {
+          "text": "Allo scadere si sente un avviso, a meno che **Suono allo scadere** non sia disattivato. **Notifica allo scadere** ti avverte anche se GladOffice è nascosto, dopo aver chiesto il permesso al browser. In entrambi i casi GladOffice deve restare aperto."
+        },
+        {
+          "text": "**Cronometro** misura al centesimo di secondo e mostra i tempi sul giro. **Schermo intero** ingrandisce al massimo un conto alla rovescia o il cronometro e tiene acceso lo schermo mentre è in funzione."
+        }
+      ]
+    },
+    {
+      "h2": "Date e festività",
+      "list": [
+        {
+          "text": "**Calendario** mostra un mese o un anno con le festività del **Paese o regione** che scegli tra 247 e, dove previste, quelle di uno Stato o di una zona."
+        },
+        {
+          "text": "Per la Cina continentale indica anche i giorni lavorativi di recupero man mano che vengono annunciati. Le festività che dipendono dalla luna sono segnate come approssimative, perché possono ancora spostarsi di circa un giorno."
+        },
+        {
+          "text": "**Giorni tra due date** calcola l’intervallo tra due date anche in settimane, mesi e giorni lavorativi, escludendo fine settimana e festività dal conteggio dei giorni lavorativi."
+        },
+        {
+          "text": "**Somma o sottrai** trova la data che cade un certo numero di anni, mesi, settimane, giorni o giorni lavorativi prima o dopo un’altra. **Età** indica l’età in un giorno qualsiasi e la data del prossimo compleanno."
+        }
+      ]
+    },
+    {
+      "h2": "Unità di misura",
+      "paragraphs": [
+        "**Unità di misura** converte lunghezza, peso, temperatura, superficie, volume, velocità e quantità di dati. Digita su uno dei due lati e vedrai sotto lo stesso valore in tutte le altre unità di quel tipo. Le unità statunitensi e britanniche con lo stesso nome, come pinte e galloni, sono distinte."
+      ]
+    },
+    {
+      "h2": "Testo",
+      "list": [
+        {
+          "text": "**Conta e modifica** conta parole, caratteri, frasi, paragrafi e righe e stima il tempo di lettura. I pulsanti cambiano maiuscole e minuscole, ordinano le righe, rimuovono quelle duplicate o vuote ed eliminano gli spazi superflui. **Annulla** annulla ogni modifica."
+        },
+        {
+          "text": "**Confronta** mostra due testi riga per riga ed evidenzia righe e parole diverse. Per confrontare documenti Word, usa Confronta nell’[app Documento](apps/doc)."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/shortcuts", "guides/desktop"]
+}

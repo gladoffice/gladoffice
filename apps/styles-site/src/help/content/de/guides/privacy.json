@@ -12,7 +12,7 @@
           "text": "Eigene Dateien: Die Apps stammen von gladoffice.com. Schriftarten, Vorlagen, Bilder aus der Bibliothek und Musik kommen von den Websites, die GladOffice unter gladoffice.com betreibt. Jede Ressource wird bei der ersten Nutzung geladen."
         },
         {
-          "text": "Den Dokumentkonverter, die Daten zur Texterkennung, die Modelle zum Entfernen von Hintergründen und Objekten, zum Vergrößern, Entrauschen und zur Spracherkennung sowie die Stimmen für die Sprachausgabe lädt die App beim ersten Gebrauch direkt von der Website von GladOffice. Das entfällt, wenn die vollständige Web-App oder die Desktop-App sie bereits enthält. Womit sie arbeiten, bleibt auf Ihrem Gerät."
+          "text": "Den Dokumentkonverter, die Daten zur Texterkennung, die Modelle zum Entfernen von Hintergründen und Objekten, zum Vergrößern, Entrauschen, zur Spracherkennung und zum Übersetzen sowie die Stimmen für die Sprachausgabe lädt die App beim ersten Gebrauch direkt von der Website von GladOffice. Das entfällt, wenn die vollständige Web-App oder die Desktop-App sie bereits enthält. Womit sie arbeiten, bleibt auf Ihrem Gerät."
         },
         {
           "text": "Ihr KI-Anbieter wird nur so kontaktiert, wie unter [KI einrichten](guides/ai) beschrieben."
@@ -42,10 +42,10 @@
           "text": "Die **Handy-Fernbedienung** einer Bildschirmpräsentation in der Desktop-App sendet die Folien und Ihre Notizen über Ihr eigenes Netzwerk ohne Verschlüsselung an das Handy, bis Sie ihr Panel schließen oder die Präsentation beenden. Nutzen Sie sie nur in einem Netzwerk, dem Sie vertrauen."
         },
         {
-          "text": "Beim Veröffentlichen einer Website werden ihre Dateien und Ihr Zugriffstoken oder Ihre Anmeldung an Cloudflare oder GitHub gesendet, wenn Sie auf **Veröffentlichen** klicken, wie [Eine Website veröffentlichen](guides/publish-website) beschreibt. Auch beim Anmelden sowie beim Öffnen und Speichern der Artikel einer veröffentlichten Website wird dieser Dienst kontaktiert."
+          "text": "Beim Veröffentlichen einer Website werden ihre Dateien und Ihr Zugriffstoken oder Ihre Anmeldung an Cloudflare oder GitHub gesendet, wenn Sie auf **Veröffentlichen** klicken, wie [Eine Website veröffentlichen](guides/publish-website) beschreibt. Auch beim Anmelden sowie beim Öffnen und Speichern der Artikel einer Website wird dieser Dienst kontaktiert."
         },
         {
-          "text": "Kamera, Mikrofon und Bildschirm werden nur gelesen, während Sie aufnehmen oder diktieren, nachdem Ihr Browser oder System Sie gefragt hat. Eine Aufnahme kommt in Ihr Dokument und nirgendwohin sonst. Vom Diktierten werden nur die Wörter eingefügt; der Ton wird nicht behalten."
+          "text": "GladOffice greift erst nach der Freigabe durch Ihren Browser oder Ihr System auf Kamera, Mikrofon und Bildschirm zu, und zwar nur, während Sie aufnehmen, diktieren oder mit der Kamera einen QR-Code scannen. Eine Aufnahme wird ausschließlich in Ihr Dokument eingefügt. Beim Diktieren wird nur der Text eingefügt. Der Ton wird nicht gespeichert."
         }
       ]
     },

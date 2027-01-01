@@ -67,7 +67,7 @@
     {
       "glyph": "shield-check",
       "title": "Skrypty pozostają wyłączone",
-      "text": "Skrypt na najwyższym poziomie pliku SVG jest zachowywany razem z rysunkiem, ale nigdy nie jest wykonywany w edytorze. Przy zapisie lub eksporcie pojawia się o tym informacja. **Widok › Uruchom podgląd ze skryptem** odtwarza rysunek wraz ze skryptem w oknie dialogowym. Ten podgląd, podobnie jak podgląd oryginalnej animacji, pochodzi z osobnej witryny GladOffice. Nie ma dostępu do strony edytora ani do sieci, a obrazy i czcionki wczytuje tylko z samego pliku. Przy otwieraniu rysunku edytor usuwa procedury obsługi zdarzeń i skrypty umieszczone w innych miejscach rysunku oraz informuje cię o tym."
+      "text": "Skrypt na najwyższym poziomie pliku SVG jest zachowywany razem z rysunkiem, ale nigdy nie jest wykonywany w edytorze. Przy zapisie lub eksporcie pojawia się o tym informacja. Polecenie **Widok › Uruchom podgląd ze skryptem** odtwarza rysunek wraz ze skryptem w oknie dialogowym. Ten podgląd, podobnie jak podgląd oryginalnej animacji, pochodzi z osobnej witryny GladOffice. Nie ma dostępu do strony edytora ani do sieci, a obrazy i czcionki wczytuje tylko z samego pliku. Polecenie **Widok › Nagraj skrypt jako animację** uruchamia tam skrypt raz i zamienia ruchome elementy w warstwy z klatkami kluczowymi. Dzięki temu rysunek porusza się bez skryptu. Jeśli ruch się nie powtarza, zostaje zachowane jego pierwsze 10 sekund. Przy otwieraniu rysunku edytor usuwa procedury obsługi zdarzeń i skrypty umieszczone w innych miejscach rysunku oraz informuje cię o tym."
     },
     {
       "glyph": "file-code",

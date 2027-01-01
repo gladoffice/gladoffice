@@ -69,7 +69,7 @@
           "text": "Każda zmiana wprowadzona przez AI jest zwykłą edycją, którą możesz cofnąć poleceniem Cofnij. Przycisk **Cofnij wykonanie** cofa wszystkie zmiany z tego wykonania, jeśli od tego czasu nie wprowadzono innych zmian. Zanim panel usunie lub zastąpi większą ilość treści, poprosi o zgodę, pokazując przyciski **Zezwól raz** i **Odmów**."
         },
         {
-          "text": "**Przetłumacz dokument…** w aplikacjach Dokument, Arkusz kalkulacyjny, Prezentacja, Projekt i PDF wysyła teksty całego pliku."
+          "text": "Polecenie **Przetłumacz dokument…** w aplikacjach Dokument, Arkusz kalkulacyjny, Prezentacja, Projekt i PDF wysyła teksty całego pliku. Aby tłumaczyć lokalnie, wybierz **To urządzenie** w polu **Sposób tłumaczenia**."
         },
         {
           "text": "**Wygeneruj obraz…** i **Wypełnienie generatywne…** działają z OpenAI i Google Gemini, a pierwsze także z OpenRouter. Dostawca otrzymuje twój opis, przy wypełnieniu także fragment obrazu wokół zaznaczenia, a gdy prosisz o zmianę obrazu, sam obraz. Pobiera opłatę za każdy obraz i nic nie jest wysyłane, zanim naciśniesz **Generuj**. Gdy asystent chce obrazu, najpierw cię pyta."
@@ -109,7 +109,7 @@
           "text": "W wersji internetowej agent lokalny wymaga rozszerzenia przeglądarki GladOffice i konektora. Aplikacja komputerowa potrzebuje tylko konektora. W ustawieniach AI znajdziesz polecenie do jego skonfigurowania: `npx gladoffice setup`. Aplikacja mobilna nie obsługuje lokalnych agentów."
         },
         {
-          "text": "Sprawdź pisownię, Przetłumacz slajd, Przetłumacz dokument i Wygeneruj obraz łączą się bezpośrednio z dostawcą, więc są ukryte, gdy rolę dostawcy pełni agent lokalny."
+          "text": "Polecenia Sprawdź pisownię, Przetłumacz slajd i Wygeneruj obraz łączą się bezpośrednio z dostawcą, więc są ukryte, gdy rolę dostawcy pełni agent lokalny. Polecenie Przetłumacz dokument jest nadal dostępne, a tłumaczenie odbywa się na twoim urządzeniu."
         }
       ]
     },
@@ -133,7 +133,7 @@
     {
       "h2": "Wbudowane modele AI",
       "paragraphs": [
-        "Niektóre narzędzia uruchamiają model AI na twoim urządzeniu. W przeglądarce każdy model pobiera się z własnej witryny GladOffice tylko raz, przy pierwszym użyciu narzędzia, a potem działa bez połączenia z internetem. Aplikacja komputerowa ma te modele wbudowane, z wyjątkiem Inteligentnego odszumiania i rozpoznawania mowy, które pobiera w ten sam sposób. Nie potrzebują dostawcy AI i działają niezależnie od asystenta AI."
+        "Niektóre narzędzia uruchamiają model AI na twoim urządzeniu. W przeglądarce każdy model pobiera się z witryny GladOffice tylko raz, przy pierwszym użyciu narzędzia, a potem działa bez połączenia z internetem. Aplikacja komputerowa ma te modele wbudowane, z wyjątkiem modeli do inteligentnego odszumiania, rozpoznawania mowy i tłumaczenia, które pobiera w ten sam sposób. Te narzędzia działają niezależnie od asystenta AI i nie wymagają dostawcy AI."
       ],
       "list": [
         {
@@ -153,6 +153,9 @@
         },
         {
           "text": "**Inteligentne powiększanie i ulepszanie…** i **Inteligentne odszumianie** w [aplikacji Obraz](apps/image) powiększają obraz lub usuwają z niego szum."
+        },
+        {
+          "text": "Polecenie **Przetłumacz dokument…** w aplikacjach Dokument, Arkusz kalkulacyjny, Prezentacja, Projekt i PDF tłumaczy cały plik między angielskim, chińskim uproszczonym, francuskim, niemieckim i hiszpańskim. Dla każdej pary języków aplikacja pobiera raz od 27 do 65 MB, a tekst pozostaje na twoim urządzeniu. Tłumaczenie między dwoma językami innymi niż angielski odbywa się za jego pośrednictwem, co nieco obniża jakość. Własne listy terminów i pozostałe języki wymagają dostawcy AI."
         }
       ]
     }

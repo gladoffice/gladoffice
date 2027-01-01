@@ -1,0 +1,143 @@
+{
+  "title": "Kalkulator, kody QR, strefy czasowe i dni wolne | GladOffice",
+  "description": "Strona Narzędzia w GladOffice zawiera kalkulator, narzędzie do kodów QR, strefy czasowe, minutnik, kalendarz dni wolnych, obliczanie dat, przelicznik jednostek, narzędzia tekstowe oraz skróty do pracy z plikami PDF i obrazami.",
+  "h1": "Narzędzia",
+  "lead": "Na stronie Narzędzia znajdziesz siedem narzędzi do codziennych zadań, Konwersję zbiorczą oraz skróty do funkcji edytorów, które przydają się przy pracy z plikami.",
+  "glyph": "layout-grid",
+  "sections": [
+    {
+      "h2": "Gdzie znaleźć narzędzia",
+      "list": [
+        {
+          "text": "**Narzędzia** to ostatni kafelek na stronie głównej. Każde narzędzie znajdziesz też po nazwie w menu **Polecenia** (Ctrl+K, na Macu ⌘K)."
+        },
+        {
+          "text": "Każde narzędzie ma własny adres, który możesz dodać do zakładek, np. `gladoffice.com/#/tools/calculator`."
+        },
+        {
+          "text": "To, co wpiszesz w narzędziu, pozostaje dostępne, dopóki GladOffice jest otwarty. Urządzenie zapamiętuje minutniki, dodane miasta, ostatnio używane jednostki oraz wybrany kraj lub region."
+        }
+      ]
+    },
+    {
+      "h2": "Praca z plikami",
+      "list": [
+        {
+          "text": "**Konwersja zbiorcza** to największy kafelek. Jej działanie opisuje przewodnik [Pierwsze kroki](guides/getting-started). Pliki upuszczone w dowolnym miejscu na stronie Narzędzia trafiają na listę plików do konwersji."
+        },
+        {
+          "text": "Po wybraniu plików PDF polecenie **Połącz PDF-y** łączy je w jeden nowy plik i otwiera go w [aplikacji PDF](apps/pdf)."
+        },
+        {
+          "text": "Polecenie **Kompresuj obrazy** otwiera Konwersję zbiorczą z ustawioną konwersją obrazów na WebP."
+        },
+        {
+          "text": "Polecenia **Usuń tło** i **Tekst z obrazu** proszą o wybranie obrazu, otwierają go w [aplikacji Obraz](apps/image) i uruchamiają odpowiednią funkcję."
+        },
+        {
+          "text": "Po wybraniu pliku dźwiękowego polecenie **Tekst z nagrania** otwiera go w [aplikacji Dźwięk](apps/audio) i uruchamia polecenie **Transkrybuj mowę…**."
+        }
+      ]
+    },
+    {
+      "h2": "Kalkulator",
+      "list": [
+        {
+          "text": "Na karcie **Kalkulator** wpiszesz działanie z nawiasami i procentami, a wynik zobaczysz na bieżąco. Kalkulator liczy dokładnie: 0,1 + 0,2 daje 0,3. Po znaku + lub − procent liczony jest od poprzedzającej go kwoty, więc 200 + 10% daje 220."
+        },
+        {
+          "text": "Naciśnij = lub Enter, aby zachować wynik. Lista **Ostatnie wyniki** mieści 20 najnowszych wyników. Kliknij jeden z nich, aby użyć go ponownie."
+        },
+        {
+          "text": "Na karcie **Procenty** obliczysz procent danej kwoty, stosunek jednej liczby do drugiej w procentach, zmianę procentową między dwiema wartościami i cenę po rabacie."
+        },
+        {
+          "text": "Karta **Kredyt** oblicza ratę miesięczną na podstawie kwoty kredytu lub kwotę kredytu na podstawie raty, a także sumę odsetek. Obliczenia zakładają równe raty płatne na koniec każdego miesiąca i brak dodatkowych opłat, więc wynik banku może się nieco różnić."
+        }
+      ]
+    },
+    {
+      "h2": "Kod QR",
+      "list": [
+        {
+          "text": "Na karcie **Utwórz** w trakcie wpisywania danych powstaje kod dla tekstu lub adresu internetowego, sieci Wi-Fi albo kontaktu. Zapisz go jako PNG lub SVG albo skopiuj obraz."
+        },
+        {
+          "text": "Kod Wi-Fi zawiera hasło. Może je odczytać każdy, kto zeskanuje ten kod."
+        },
+        {
+          "text": "Opcja **Korekcja błędów** określa, jaka część kodu może być zabrudzona lub zasłonięta (od 7% do 30%). Wyższy poziom zagęszcza kod."
+        },
+        {
+          "text": "Karta **Odczytaj** wykrywa kody na wybranym, upuszczonym lub wklejonym obrazie. Możesz też zeskanować kod po kliknięciu **Użyj kamery**. Obraz z kamery pozostaje na twoim urządzeniu."
+        },
+        {
+          "text": "Adres internetowy zapisany w kodzie nigdy nie otwiera się automatycznie. Narzędzie najpierw pokazuje dużymi literami, do jakiej witryny prowadzi."
+        }
+      ]
+    },
+    {
+      "h2": "Strefy czasowe",
+      "list": [
+        {
+          "text": "Narzędzie **Strefy czasowe** pokazuje, która godzina jest w tej samej chwili w kilku miastach. Twoje miasto jest pierwsze na liście. Inne możesz dodać, wpisując nazwę miasta, kraju lub regionu."
+        },
+        {
+          "text": "Godziny zmieniają się na bieżąco, dopóki nie wybierzesz daty lub godziny albo nie przesuniesz suwaka. Przycisk **Teraz** przywraca bieżący czas. Przy mieście pojawi się informacja o zmianie czasu, jeśli przypada ona w ciągu dwóch tygodni od wskazanej daty."
+        },
+        {
+          "text": "Narzędzie zaznacza godziny, które mieszczą się w godzinach pracy (9:00–18:00) we wszystkich miastach, co ułatwia ustalenie terminu rozmowy. Polecenie **Kopiuj czas we wszystkich miastach dla tej chwili** kopiuje godziny jako tekst."
+        }
+      ]
+    },
+    {
+      "h2": "Minutnik",
+      "list": [
+        {
+          "text": "Na karcie **Odliczanie** możesz uruchomić kilka minutników jednocześnie, każdy na maksymalnie 99:59:59. Odliczają prawidłowo także po uśpieniu komputera lub ponownym wczytaniu strony."
+        },
+        {
+          "text": "Po upływie czasu rozlega się sygnał, o ile opcja **Dźwięk na koniec** jest włączona. Opcja **Powiadomienie na koniec** daje znać także wtedy, gdy GladOffice nie jest na ekranie. Przeglądarka najpierw poprosi o zgodę. Obie funkcje wymagają, by GladOffice pozostał otwarty."
+        },
+        {
+          "text": "**Stoper** mierzy czas z dokładnością do setnej części sekundy i pokazuje listę okrążeń. Przycisk **Pełny ekran** maksymalnie powiększa odliczanie lub stoper i zapobiega wygaszeniu ekranu podczas pomiaru."
+        }
+      ]
+    },
+    {
+      "h2": "Daty i dni ustawowo wolne",
+      "list": [
+        {
+          "text": "**Kalendarz** pokazuje miesiąc lub rok z dniami ustawowo wolnymi dla jednej z 247 pozycji dostępnych w polu **Kraj lub region**. Jeśli dany stan lub obszar ma własne dni wolne, możesz je również wyświetlić."
+        },
+        {
+          "text": "W przypadku Chin kontynentalnych kalendarz zaznacza także dni odpracowywania wolnego w zakresie ogłoszonych terminów. Daty świąt zależnych od faz Księżyca są oznaczane jako przybliżone, ponieważ mogą się jeszcze przesunąć o mniej więcej jeden dzień."
+        },
+        {
+          "text": "Karta **Liczba dni** oblicza czas między dwiema datami w dniach, tygodniach i miesiącach oraz pokazuje liczbę dni roboczych z pominięciem weekendów i dni ustawowo wolnych od pracy."
+        },
+        {
+          "text": "Karta **Przesuń datę** oblicza datę przypadającą określoną liczbę lat, miesięcy, tygodni, dni lub dni roboczych przed inną datą albo po niej. Karta **Wiek** oblicza wiek w dowolnym dniu i podaje datę kolejnych urodzin."
+        }
+      ]
+    },
+    {
+      "h2": "Jednostki",
+      "paragraphs": [
+        "Narzędzie **Jednostki** przelicza jednostki długości, masy, temperatury, powierzchni, objętości, prędkości i ilości danych. Wpisz wartość po dowolnej stronie, a poniżej zobaczysz jej odpowiedniki we wszystkich pozostałych jednostkach tego rodzaju. Jednostki amerykańskie i brytyjskie o tej samej nazwie, takie jak pinty i galony, są traktowane osobno."
+      ]
+    },
+    {
+      "h2": "Tekst",
+      "list": [
+        {
+          "text": "Karta **Zliczanie i edycja** zlicza słowa, znaki, zdania, akapity i wiersze oraz szacuje czas czytania. Przyciski pozwalają zmieniać wielkość liter, sortować wiersze, usuwać powtórzenia i puste wiersze, a także usuwać spacje z początku i końca. Każdą zmianę możesz wycofać przyciskiem **Cofnij**."
+        },
+        {
+          "text": "Karta **Porównanie** pokazuje dwa teksty wiersz po wierszu i zaznacza różniące się wiersze i słowa. Dokumenty Worda możesz porównać poleceniem Porównaj w [aplikacji Dokument](apps/doc)."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/shortcuts", "guides/desktop"]
+}

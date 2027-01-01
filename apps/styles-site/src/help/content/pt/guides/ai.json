@@ -69,7 +69,7 @@
           "text": "Cada alteração feita pela IA é uma edição normal que você pode reverter com Desfazer. **Desfazer execução** reverte uma execução inteira enquanto ela for a alteração mais recente. Antes de excluir ou sobrescrever muita coisa, o painel pede confirmação com **Permitir uma vez** e **Negar**."
         },
         {
-          "text": "**Traduzir documento…** em Documento, Planilha, Apresentação, Design e PDF envia os textos do arquivo inteiro."
+          "text": "**Traduzir documento…** em Documento, Planilha, Apresentação, Design e PDF envia os textos do arquivo inteiro, a menos que você escolha **Este dispositivo** em **Traduzir com**."
         },
         {
           "text": "**Gerar imagem…** e **Preenchimento generativo…** funcionam com OpenAI e Google Gemini, e o primeiro também com OpenRouter. O provedor recebe a sua descrição, no preenchimento também a parte da imagem ao redor da seleção, e a própria imagem quando você pede para alterá-la. Ele cobra por cada imagem, e nada é enviado antes de você pressionar **Gerar**. Quando o assistente quer uma imagem, ele pergunta antes."
@@ -109,7 +109,7 @@
           "text": "Na web, um agente local precisa da extensão de navegador do GladOffice e do conector. O aplicativo para computador só precisa do conector. Configurações de IA mostra o comando para configurá-lo, `npx gladoffice setup`. O aplicativo para celular não oferece agentes locais."
         },
         {
-          "text": "Verificar ortografia, Traduzir slide, Traduzir documento e Gerar imagem consultam diretamente um provedor. Por isso, ficam ocultos quando um agente local é o provedor."
+          "text": "Verificar ortografia, Traduzir slide e Gerar imagem consultam diretamente um provedor. Por isso, ficam ocultos quando um agente local é o provedor. A tradução de documentos continua disponível e é feita no seu dispositivo."
         }
       ]
     },
@@ -133,7 +133,7 @@
     {
       "h2": "Modelos de IA integrados",
       "paragraphs": [
-        "Algumas ferramentas executam um modelo de IA no seu dispositivo. No navegador, cada modelo é baixado uma única vez do próprio site do GladOffice, quando você usa a ferramenta pela primeira vez, e depois funciona offline. O aplicativo para computador já os traz incluídos, exceto a Redução de ruído inteligente e o reconhecimento de fala, que ele baixa da mesma forma. Eles não precisam de provedor de IA e são independentes do assistente de IA."
+        "Algumas ferramentas executam um modelo de IA no seu dispositivo. No navegador, cada modelo é baixado uma única vez do próprio site do GladOffice, quando você usa a ferramenta pela primeira vez, e depois funciona offline. O aplicativo para computador já os traz incluídos, exceto os modelos de redução de ruído inteligente, reconhecimento de fala e tradução, que ele baixa da mesma forma. Eles não precisam de provedor de IA e são independentes do assistente de IA."
       ],
       "list": [
         {
@@ -153,6 +153,9 @@
         },
         {
           "text": "**Ampliação e aprimoramento inteligentes…** e **Redução de ruído inteligente**, no [app Imagem](apps/image), ampliam uma imagem ou tiram o ruído dela."
+        },
+        {
+          "text": "**Traduzir documento…**, nos aplicativos Documento, Planilha, Apresentação, Design e PDF, traduz um arquivo inteiro entre inglês, chinês simplificado, francês, alemão e espanhol. Cada par de idiomas requer um único download de 27 a 65 MB. O texto fica no seu dispositivo. Entre dois idiomas que não sejam o inglês, a tradução passa pelo inglês e perde um pouco de qualidade. Listas de termos e os demais idiomas exigem um provedor de IA."
         }
       ]
     }

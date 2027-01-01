@@ -92,7 +92,7 @@
     {
       "glyph": "languages",
       "title": "Překlad celého PDF",
-      "text": "Po připojení vlastního poskytovatele AI zapíše Revize › **Přeložit dokument…** text v jiném jazyce na stejná místa, do nové kopie nebo do otevřeného souboru. Dialog vyjmenuje, co musel nechat beze změny. Text se odešle vašemu poskytovateli."
+      "text": "Příkaz Revize › **Přeložit dokument…** zapíše text v jiném jazyce na stejná místa, a to do nové kopie nebo přímo do otevřeného souboru. Dialog vypíše, co muselo zůstat beze změny. Pokud v části **Způsob překladu** zvolíte AI, text se odešle vašemu poskytovateli. Při volbě **Toto zařízení** nebo bez poskytovatele text zůstává ve vašem počítači. Jazyky dostupné pro překlad ve vašem zařízení uvádí průvodce [Nastavení AI](guides/ai)."
     }
   ],
   "sections": [
