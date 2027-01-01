@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Trendlines of a chart's series, as Excel draws them (docs/spec/editors/spreadsheet.md, Trendlines)
 import type { ShownTrendline } from '@gladoffice/xlsx-gateway/glad/chart-statistics'
-import { withRegionMarks } from './chart-numbers'
+import { largest, smallest, withRegionMarks } from './chart-numbers'
 import { LINE_DASH_PATTERNS } from './chart-parts'
 import type { ChartSeries } from './chart-visual'
 
@@ -14,15 +14,16 @@ interface Trend {
 
 const SAMPLES = 100
 
-/** The factors of the powers that fit best (least squares); null where the points do not say. */
-function leastSquares(
-  us: readonly number[],
-  vs: readonly number[],
-  powers: readonly number[],
-): number[] | null {
-  const rows = powers.map((row) => [
-    ...powers.map((column) => us.reduce((sum, u) => sum + u ** (row + column), 0)),
-    us.reduce((sum, u, index) => sum + u ** row * vs[index]!, 0),
+/** What is less than this part of the whole is what rounding left of nothing. */
+const NOTHING = 1e-10
+
+/** The factors of the columns that fit best (least squares); null where the points do not say. */
+function leastSquares(columns: readonly number[][], vs: readonly number[]): number[] | null {
+  const product = (a: readonly number[], b: readonly number[]) =>
+    a.reduce((sum, one, index) => sum + one * b[index]!, 0)
+  const rows = columns.map((row) => [
+    ...columns.map((column) => product(row, column)),
+    product(row, vs),
   ])
   for (let at = 0; at < rows.length; at += 1) {
     const best = rows.slice(at).reduce((a, b) => (Math.abs(b[at]!) > Math.abs(a[at]!) ? b : a))
@@ -45,16 +46,15 @@ const number = (value: number): string =>
       : value.toExponential(0).replace('e', 'E'),
   )
 
-/** `factors` of x⁰, x¹, …, the highest power first, as Excel writes them. */
-function terms(factors: readonly number[], variable: string): string {
-  const largest = Math.max(...factors.map(Math.abs))
+/** `factors` of x⁰, x¹, …, the highest power first, as Excel writes them, without those that add
+ *  nothing to values of this `size` as far out as `reach`. */
+function terms(factors: readonly number[], variable: string, reach: number, size: number): string {
   const text = factors
     .map((factor, power) => {
-      // what rounding left of a zero
-      if (Math.abs(factor) < largest * 1e-12) return ''
-      const size = number(Math.abs(factor))
+      if (Math.abs(factor) * reach ** power <= size * NOTHING) return ''
+      const amount = number(Math.abs(factor))
       const powered = power === 0 ? '' : `${variable}${power === 1 ? '' : '⁰¹²³⁴⁵⁶'[power]}`
-      return `${factor < 0 ? '-' : '+'} ${size === '1' && powered ? '' : size}${powered}`
+      return `${factor < 0 ? '-' : '+'} ${amount === '1' && powered ? '' : amount}${powered}`
     })
     .filter(Boolean)
     .reverse()
@@ -81,26 +81,34 @@ export function trendOf(line: ShownTrendline, all: readonly Point[]): Trend | nu
   const fixed = intercept === undefined || logX ? undefined : logY ? Math.log(intercept) : intercept
   const mean = (list: readonly number[]) => list.reduce((sum, one) => sum + one, 0) / list.length
   // dates as x are large and close together: without this the high powers lose their digits
-  const centre = fixed === undefined ? mean(us) : 0
-  const scale = Math.max(...us.map((u) => Math.abs(u - centre))) || 1
-  const powers = Array.from({ length: order + 1 }, (_, power) => power)
-  const fitted = leastSquares(
-    us.map((u) => (u - centre) / scale),
+  const centre = mean(us)
+  const scale = largest(us.map((u) => Math.abs(u - centre))) || 1
+  const reach = largest(us.map(Math.abs)) || 1
+  const size = largest(vs.map(Math.abs))
+  // with a fixed intercept the line is that plus u times a polynomial of one power less
+  const lead = (u: number) => (fixed === undefined ? 1 : u / reach)
+  const powers = Array.from({ length: fixed === undefined ? order + 1 : order }, (_, at) => at)
+  const factors = leastSquares(
+    powers.map((power) => us.map((u) => lead(u) * ((u - centre) / scale) ** power)),
     vs.map((v) => v - (fixed ?? 0)),
-    fixed === undefined ? powers : powers.slice(1),
-  )
-  if (!fitted) return null
-  const factors = fixed === undefined ? fitted : [fixed, ...fitted]
+  )?.map((factor) => (Math.abs(factor) <= size * NOTHING ? 0 : factor))
+  if (!factors) return null
   const at = (u: number) =>
-    factors.reduceRight((sum, factor) => (sum * (u - centre)) / scale + factor, 0)
+    (fixed ?? 0) +
+    lead(u) * factors.reduceRight((sum, factor) => (sum * (u - centre)) / scale + factor, 0)
   const back = (v: number) => (logY ? Math.exp(v) : v)
   const estimates = us.map(at)
   const [meanV, meanE] = [mean(vs), mean(estimates)]
   const spread = (a: readonly number[], am: number, b: readonly number[], bm: number) =>
     a.reduce((sum, one, index) => sum + (one - am) * (b[index]! - bm), 0)
-  const square = spread(vs, meanV, vs, meanV) * spread(estimates, meanE, estimates, meanE)
+  const [spreadV, spreadE] = [
+    spread(vs, meanV, vs, meanV),
+    spread(estimates, meanE, estimates, meanE),
+  ]
+  const level = Math.min(spreadV, spreadE) <= all.length * (size * NOTHING) ** 2
+  const exact = vs.every((v, index) => Math.abs(v - estimates[index]!) <= size * NOTHING)
   // the same polynomial in x itself
-  const plain = factors.reduceRight<number[]>(
+  const expanded = factors.reduceRight<number[]>(
     (sum, factor) =>
       powers.map(
         (power) =>
@@ -108,9 +116,11 @@ export function trendOf(line: ShownTrendline, all: readonly Point[]): Trend | nu
       ),
     [],
   )
+  const plain =
+    fixed === undefined ? expanded : [fixed, ...expanded.map((factor) => factor / reach)]
   const xs = all.map(([x]) => x)
-  const from = Math.min(...xs) - (line.backward ?? 0)
-  const step = (Math.max(...xs) + (line.forward ?? 0) - from) / SAMPLES
+  const from = smallest(xs) - (line.backward ?? 0)
+  const step = (largest(xs) + (line.forward ?? 0) - from) / SAMPLES
   return {
     points: Array.from({ length: SAMPLES + 1 }, (_, index): Point => {
       const x = from + step * index
@@ -118,8 +128,10 @@ export function trendOf(line: ShownTrendline, all: readonly Point[]): Trend | nu
     }).filter((point) => point.every(Number.isFinite)),
     equation: logY
       ? `y = ${number(Math.exp(plain[0]!))}${logX ? `x^${number(plain[1]!)}` : `e^(${number(plain[1]!)}x)`}`
-      : `y = ${terms(plain, logX ? 'ln(x)' : 'x')}`,
-    rSquared: square ? spread(vs, meanV, estimates, meanE) ** 2 / square : 1,
+      : `y = ${terms(plain, logX ? 'ln(x)' : 'x', reach, size)}`,
+    rSquared: level
+      ? Number(exact)
+      : spread(vs, meanV, estimates, meanE) ** 2 / (spreadV * spreadE),
   }
 }
 

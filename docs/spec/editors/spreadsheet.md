@@ -2015,23 +2015,32 @@ the Excel 2007 beta`.
       finds its end, and stop at the axis. Amounts that name cells follow the cells, also when
       the file stored none. Not drawn: on stacked series, where no workbook of the corpus has them,
       and amounts in two or more ranges stay those of the file.
-      `editChart` has `errorBars` (sheets-agent.md, Chart axes). Acceptance: Rust
+      `editChart` has `errorBars` (sheets-agent.md, Chart axes). A change to a kind of chart that
+      holds neither these nor trendlines (pie, doughnut, area) drops those asked for before; Undo
+      brings them back. Acceptance: `a kind of chart without error bars and trendlines drops those
+asked for before` (`edit-journal.test.ts`), `a chart is redrawn once when its %s alone change`
+      (`chart-formula-results.test.ts`), Rust
       `error_bars_and_trendlines_are_read`; Sheets (`chart-error-bars.test.ts`)
       `error bars are as long as Excel draws them`,
       `standard deviations stand on the mean, and one amount is every point’s`,
       `scatter and bar charts draw error bars along their value axis`,
-      `the axis reaches over the error bars`, `amounts from cells move with their cells`.
+      `the axis reaches over the error bars`, `amounts from cells move with their cells`,
+      `a long series is drawn with its error bars, trendline and bubbles`.
     - **Trendlines (2027-01-01):** every `c:trendline` of a column, bar, line or scatter series is
       drawn: linear, exponential, logarithmic, power, polynomial (order 2 to 6) and the moving
       average, with the file's color, width and dash, its forecast (`forward`, `backward`) as far as
       the plot reaches, a fixed intercept, and the equation and R² Excel writes (compared with its
-      PDFs of 8 workbooks; only the linear one was drawn before). Categories count from 1. Not
+      PDFs of 8 workbooks; only the linear one was drawn before). The equation leaves out a term
+      only when it adds nothing at the x of the data, and a level line has an R² of 0 unless it
+      goes through every point. Categories count from 1. Not
       drawn: on stacked series and on the line series of a combo chart; a trendline's entry in the
       legend, its arrowheads, and a label moved or formatted by hand. The axis does not grow for a
       forecast. `editChart` has `trendlines` (sheets-agent.md, Chart axes). Acceptance: Rust
       `error_bars_and_trendlines_are_read`; Sheets (`chart-trendlines.test.ts`)
       `a polynomial trendline has the equation Excel writes`,
       `a polynomial over dates goes through its points`,
+      `the equation over close dates has the terms that count there, and only those`,
+      `a level line explains nothing of values that differ`,
       `a moving average begins at the point that fills its period`,
       `exponential, logarithmic and power trendlines are fitted as Excel fits them`,
       `a trendline wears the color and the dash of the file and stays in the plot`.
@@ -3602,7 +3611,8 @@ they are small`.
   cell, in the grid, in print and in a PDF; it was the middle color alone. The style's background
   carries the gradient beside that flat color (`cell-gradient.ts`), so a copy, a fill, Undo and the
   format painter take it along, a color put on the cell replaces it, and `formatRange`'s `fill`
-  (the assistant and the CLI) shows and saves the gradient it was given. Filters by color and the
+  (the assistant and the CLI) shows and saves the gradient it was given, a theme color in it as
+  one (`a theme color of a gradient is shown as its color and saved as the theme color`). Filters by color and the
   Fill Color button know the flat color. A gradient from the corners or the middle
   (`type="path"`, in no workbook of the corpus) still shows its flat color and is kept. Tests:
   `apps/sheets/tests/cell-gradient.test.ts` (`a gradient fill prints from its first color to its
@@ -4422,7 +4432,9 @@ among the rules and its stop`). "Blank" and "Not blank" are Excel's own
     border, direction, axis, automatic limits and all else stay the file's. Where a move splits a
     rule in the file, `moveSheetParts` gives the second pair an id of its own; when the grid has
     that rule whole and it is edited or resized, the first pair stands for all. A bar that is
-    deleted or becomes another kind of rule takes its part along. Known limit: a bar pasted or
+    deleted or becomes another kind of rule takes its part along, found by its id alone, whatever
+    prefix or attributes that has (`file-formats.test.ts`, `a deleted data bar leaves the other
+rules of its range, however its id is written`). Known limit: a bar pasted or
     moved to another sheet is a new one there, with what the grid knows of it; the border,
     direction and axis are Excel's own. On the same sheet,
     `both parts keep Excel settings when rows split an edited formula limit`. Acceptance

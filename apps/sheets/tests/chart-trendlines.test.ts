@@ -41,6 +41,26 @@ it('a polynomial over dates goes through its points', () => {
   expect(trend.points.at(-1)![1]).toBeCloseTo(cubic(44562), 6)
 })
 
+it('the equation over close dates has the terms that count there, and only those', () => {
+  const dates = Array.from({ length: 9 }, (_, day) => 45000 + day)
+  const over = (order: number, f: (x: number) => number, more = {}) =>
+    said(line('poly', { order, ...more }), points(dates, dates.map(f)))
+  const [cubic, fit] = over(3, (x) => (x - 45000) ** 3)
+  expect(cubic).toMatch(/^y = x³ - 135000(\.\d+)?x² \+ 6075\d{6}(\.\d+)?x - 9112\d{10}(\.\d+)?$/)
+  expect(fit).toBe('1.0000')
+  expect(over(3, (x) => 2 * x)).toEqual(['y = 2x', '1.0000'])
+  expect(over(3, (x) => (x * (x - 45000) ** 2) / 45000, { intercept: 0 })).toEqual([
+    'y = 2E-5x³ - 2x² + 45000x',
+    '1.0000',
+  ])
+})
+
+it('a level line explains nothing of values that differ', () => {
+  expect(said(line('linear'), points([1, 2, 3], [1, 2, 1]))).toEqual(['y = 1.3333', '0.0000'])
+  expect(said(line('linear'), points([1, 2, 3], [0.1, 0.1, 0.1]))).toEqual(['y = 0.1', '1.0000'])
+  expect(said(line('linear', { intercept: 0 }), points([1, 2, 3], [5, 5, 5]))[1]).toBe('0.0000')
+})
+
 it('a moving average begins at the point that fills its period', () => {
   const ys = [7.924175, 9.9553, 8.921957, 0.8666, 2.041154]
   const trend = trendOf(line('movingAvg', { period: 3 }), points([0, 0.5, 1, 1.5, 2], ys))!
