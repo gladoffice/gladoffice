@@ -1657,7 +1657,7 @@
       "surface": "panel",
       "defined": "apps/svg/src/components/LayersPanel/LayersPanel.svelte",
       "tests": [
-        "apps/svg/src/components/LayersPanel/LayersPanel.edits.test.ts › a click selects a layer and Shift-click adds it or takes it out",
+        "apps/svg/src/components/LayersPanel/LayersPanel.edits.test.ts › a click selects a layer and Shift- or Ctrl-click adds it or takes it out",
         "apps/svg/src/mount.test.ts › svg opens, edits and saves"
       ],
       "status": "covered",
