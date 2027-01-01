@@ -299,11 +299,14 @@ test.describe('a .pptx before the code after the opening is there', () => {
   const importWorker = (url: URL) => assetFile(url) && url.pathname.includes('/pptxImport.worker-')
   const saveWorker = (url: URL) =>
     assetFile(url) && url.pathname.includes('/pptxSave.worker-modules-')
+  // without what the save itself asks for (the repair of the written file): held for good, that
+  // save would wait for good
+  const savesWith = new Set(listed('save', 'slides'))
   const pagePptx = new Set(
     likelyFiles('slides').filter(
       (file) =>
         file.endsWith('.js') &&
-        !file.includes('/pptxSave.worker') &&
+        !savesWith.has(file) &&
         readFileSync(join(dist, file), 'utf8').includes('ppt/presentation.xml'),
     ),
   )
