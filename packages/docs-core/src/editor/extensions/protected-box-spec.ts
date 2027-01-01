@@ -147,8 +147,8 @@ export function diagramSpecOf(diagram: DiagramDisplay): DomSpec {
  *  anchor's clearance; a paragraph-relative offset below the anchor top starts
  *  the float (and its exclusion) there — above it Word would clamp the box
  *  onto the page, which the flow cannot express */
-export function sideWrappedBoxSpec(box: TextboxDisplay): DomSpec {
-  return sideWrappedDrawingSpec(box, renderTextboxSpec(box))
+export function sideWrappedBoxSpec(box: TextboxDisplay, inText?: boolean): DomSpec {
+  return sideWrappedDrawingSpec(box, renderTextboxSpec(box), inText)
 }
 
 /** an anchored chart over its paragraph's text (wrapNone) at its anchor offsets */
@@ -170,10 +170,13 @@ export function anchoredChartSpec(chart: ChartDisplay): DomSpec {
 export function sideWrappedDrawingSpec(
   box: Pick<TextboxDisplay, 'offsetYEmu' | 'wrapSide' | 'wrapEdgePx' | 'wrapGapPx'>,
   content: DomSpec,
+  inText = false,
 ): DomSpec {
   const px = (v: number) => `${v.toFixed(1)}px`
   const top = px(Math.max(0, (box.offsetYEmu ?? 0) / EMU_PER_PX))
-  const edge = px(box.wrapEdgePx ?? 0)
+  // among the words it floats inside the paragraph's indents, measured by run-picture-move.ts
+  const indent = `var(--pic-ind${box.wrapSide === 'right' ? '-r' : ''},0px)`
+  const edge = inText ? `calc(${px(box.wrapEdgePx ?? 0)} - ${indent})` : px(box.wrapEdgePx ?? 0)
   const gap = px(box.wrapGapPx ?? 12)
   const margin = box.wrapSide === 'right' ? `${top} ${edge} 0 ${gap}` : `${top} ${gap} 0 ${edge}`
   // a float excludes its whole margin box: the lines above the offset box stay full width

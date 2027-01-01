@@ -120,7 +120,8 @@ describe('textbox editing', () => {
     expect(box?.paras[1].styleId).toBe('KeyPoint')
   })
 
-  it('keeps the anchor paragraph text sharing its paragraph with a textbox as strayRuns', async () => {
+  // docs/spec/docs-page-pieces.md, Words beside an anchored text box
+  it('reads the words beside one textbox as their paragraph, with the box in its run', async () => {
     const withHeading = TEXTBOX_PARAGRAPH.replace(
       '<w:p><w:r><mc:AlternateContent',
       '<w:p><w:pPr><w:pStyle w:val="SectionHeading"/></w:pPr><w:r><mc:AlternateContent',
@@ -130,11 +131,11 @@ describe('textbox editing', () => {
     )
     const doc = await parseDocx(await buildDocx({ bodyXml: withHeading }))
     const block = doc.blocks[0]
-    expect(block.type).toBe('passthrough')
-    expect(block.textboxes).toHaveLength(1)
-    expect(block.strayRuns?.map((r) => r.text).join('')).toBe('Objective')
-    expect(block.strayStyleId).toBe('SectionHeading')
-    expect(block.previewText).toContain('Objective')
+    expect(block.type).toBe('paragraph')
+    expect(block.textboxes).toBeUndefined()
+    expect(block.styleId).toBe('SectionHeading')
+    expect(block.runs?.map((r) => r.text).join('')).toBe('Objective')
+    expect(block.runs?.filter((r) => r.image?.box)).toHaveLength(1)
     // untouched block still saves its original bytes
     expect(block.originalXml).toBe(withHeading)
   })

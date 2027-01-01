@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // What GladOffice uses of the engine beyond upstream's index.ts.
 export { injectIntoSectPr } from '../section'
-export { blockRunGroups } from '../parse-block-passes'
+export { blockRunGroups, boxesOf } from '../parse-block-passes'
 export { convertibleHyperlink, themedRFonts } from '../parse-props'
 export { countChanges, settleInBody } from './changes-outside'
 export { fieldsAsText, labelSheet, repeatRows } from './merge-markup'

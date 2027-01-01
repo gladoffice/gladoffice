@@ -7,7 +7,7 @@ import type { MoreOpRun } from './more-op-catalog'
 import { validateShape } from './ops/validate'
 import { markChanged, matchTarget, scopedRunPictures, targetOf } from './ops/targets'
 import { Z_ORDER_STEPS, zOrderAttrs, type ZOrderStep } from '../editor/floating-z-order'
-import { runPictureView, setPictureAttrs } from '../editor/run-picture'
+import { isBoxInText, runPictureView, setPictureAttrs } from '../editor/run-picture'
 
 const arrangeable = (attrs: Record<string, unknown>) =>
   attrs.blockType === 'image' || (Array.isArray(attrs.textboxes) && attrs.textboxes.length > 0)
@@ -32,10 +32,15 @@ export const ARRANGE_RUN: MoreOpRun = {
     for (const b of matched) {
       if (b.node.type.name !== 'docProtected') {
         // a text block: its run pictures (a picture keeps its size, so the positions hold)
-        const pictures = scopedRunPictures(b, target, sel)
-        for (const { pos } of pictures) {
+        const pictures = scopedRunPictures(b, target, sel).map(({ pos }) => pos)
+        // a text box among the words of a targeted block
+        b.node.forEach((node, offset) => {
+          if (isBoxInText(node)) pictures.push(b.pos + 1 + offset)
+        })
+        for (const pos of pictures) {
           const node = tr.doc.nodeAt(pos)!
-          setPictureAttrs(tr, pos, node, zOrderAttrs(tr.doc, runPictureView(node.attrs), step))
+          const attrs = isBoxInText(node) ? node.attrs : runPictureView(node.attrs)
+          setPictureAttrs(tr, pos, node, zOrderAttrs(tr.doc, attrs, step))
         }
         if (pictures.length) markChanged(tr, b.pos, ctx)
         changed += pictures.length

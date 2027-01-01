@@ -65,7 +65,7 @@ export function domLineRects(el: HTMLElement, zoomFactor: number): DomLineRect[]
   const raised: Array<{ r: DOMRect; node: Text }> = []
   const turn = linesDown(el)
   // the lines of a horizontal box beside vertical text are none of the text's
-  const skip = `.page-gap, .page-float-host${el.matches('.doc-vert-block') ? ', .doc-textbox' : ''}`
+  const skip = `.page-gap, .page-float-host, .doc-box-in-text${el.matches('.doc-vert-block') ? ', .doc-textbox' : ''}`
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     if (n.parentElement?.closest(skip)) continue
     const isRaised = !!n.parentElement?.closest(RAISED_RUN)
@@ -78,7 +78,7 @@ export function domLineRects(el: HTMLElement, zoomFactor: number): DomLineRect[]
   // in-flow inline pictures form lines too (a picture-only paragraph has no text
   // rect at all, which used to leave over-page image stacks without break points)
   for (const im of Array.from(el.querySelectorAll('img'))) {
-    if (im.closest('.page-gap, .page-float-host')) continue
+    if (im.closest('.page-gap, .page-float-host, .doc-box-in-text')) continue
     if (!inFlowWithin(im, el)) continue
     const r = im.getBoundingClientRect()
     if (r.height > 0 && r.width > 0) rects.push({ r: turn(r), node: im })

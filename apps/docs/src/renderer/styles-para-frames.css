@@ -35,3 +35,60 @@
 .doc-cell-boxes > * {
   pointer-events: auto;
 }
+
+/* a text box among its paragraph's words does not take their format (docs-page-pieces.md) */
+.doc-box-in-text {
+  position: static;
+  font-size: var(--doc-base-fs, 10pt);
+  font-weight: normal;
+  font-style: normal;
+  letter-spacing: normal;
+  text-align: start;
+  text-indent: 0;
+}
+.doc-box-in-text--over {
+  position: absolute;
+  top: calc(-1 * var(--doc-lead-shift, 0px));
+  left: calc(-1 * var(--pic-ind, 0px));
+  right: calc(-1 * var(--pic-ind-r, 0px));
+  height: 0;
+}
+.doc-box-in-text--band {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+.doc-box-in-text--over > .doc-textbox {
+  translate: 0 var(--page-float-dy, 0px);
+  max-width: none;
+}
+.pv-clip .doc-box-in-text--over > .doc-textbox {
+  translate: none;
+}
+.doc-box-in-text--band > .doc-textbox {
+  max-width: none;
+  margin-left: calc(var(--band-x, 0px) - var(--pic-ind, 0px));
+  pointer-events: auto;
+}
+.doc-box-in-text--line > .doc-textbox {
+  display: inline-block;
+}
+.doc-box-in-text:not(.doc-content-editing) .doc-textbox {
+  cursor: move;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.doc-box-in-text:hover :is(.doc-move-handle, .box-resize-handle),
+.ProseMirror-focused
+  .doc-box-in-text.ProseMirror-selectednode
+  :is(.doc-move-handle, .box-resize-handle) {
+  opacity: 1;
+  pointer-events: auto;
+}
+.doc-box-in-text.doc-content-editing :is(.doc-move-handle, .box-resize-handle) {
+  opacity: 0;
+  pointer-events: none;
+}
+.ProseMirror-focused .doc-box-in-text.ProseMirror-selectednode .doc-textbox {
+  outline: 1px solid var(--word-blue);
+}

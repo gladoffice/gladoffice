@@ -547,6 +547,7 @@ export function inlineToRuns(content: PmNode[]): Run[] {
             dataUrl,
             xml,
             ...(newImage ? { newImage } : {}),
+            ...(node.attrs?.retarget ? { retarget: node.attrs.retarget as Run[] } : {}),
             ...(rule ? { rule } : {}),
             ...(node.attrs?.widthPx ? { widthPx: Number(node.attrs.widthPx) } : {}),
             ...(node.attrs?.heightPx ? { heightPx: Number(node.attrs.heightPx) } : {}),

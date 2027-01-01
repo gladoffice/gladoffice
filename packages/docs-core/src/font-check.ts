@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import type { ParsedDoc } from '@gladoffice/docx-engine'
+import { boxesOf, type ParsedDoc } from '@gladoffice/docx-engine'
 import { BUNDLED_FONTS, cssFontFamily, isBundledFont } from './line-metrics'
 
 const GENERIC = new Set(['serif', 'sans-serif', 'monospace'])
@@ -13,7 +13,7 @@ export function collectDocFonts(parsed: ParsedDoc): string[] {
   }
   for (const b of parsed.blocks) {
     for (const r of b.runs ?? []) add(r.font)
-    for (const tb of b.textboxes ?? []) {
+    for (const tb of boxesOf(b)) {
       for (const p of tb.paras) for (const r of p.runs) add(r.font)
     }
   }
