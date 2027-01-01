@@ -560,13 +560,17 @@ export const docsPrintParts = /\/apps\/docs\/src\/web\/pdf-export\/[^/]+\.ts$/
  * (`renderer/paste-html.ts`), which a paste before it is in waits for; and Update Field on the
  * numbers of captions (`editor/caption-numbers.ts`), a new bookmark (`editor/new-bookmark.ts`),
  * what Dictate does (`dictation-run.ts`) and Accept and Reject of tracked changes
- * (`editor/settle-revisions.ts`, for the Review tab and the AI's ops). ONE chunk, `docs-text`,
+ * (`editor/settle-revisions.ts`, for the Review tab and the AI's ops); and the checks and changes
+ * of the AI's own text and table ops (`ai/ops/{runners,validate}.ts`, `ai/table-ops.ts`,
+ * `ai/table-cells.ts`, `ai/inherit-formatting.ts`, `ai/more-op-catalog.ts`), which the ops here
+ * import: the ribbon's ops and table commands open with `ai/ops/{shape,paragraph-runners}.ts`
+ * and `editor/table-grid.ts` alone. ONE chunk, `docs-text`,
  * fetched while idle (shell-registry.ts, `likelyAfterOpen`), so they stay out of Docs' first open without
  * waiting for pdf-lib (owner, 2026-11-28; docs/spec/docs-word-fidelity.md, Budgets). They were
  * in `docs-print` from 2026-11-25, where a chart or an .md file cost about 208 KiB cold.
  */
 export const docsTextParts =
-  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:dictation-run|doc-bytes|engine-on-use|file-export-more|html-export|markdown-files|html-import|paste-html|paste-html-cleanup|multilevel-library|numbering-dialog-actions|replace-elsewhere)|packages\/docs-core\/src\/(?:accessibility(?:\/fake-heading)?|chart-part-patches|docx-data-binding(?:-write)?|i18n\/(?:strings-paste|paste\/zh(?:-TW)?)|editor\/protected-render\/chart-(?:svg|axes|plots)|editor\/(?:convert\/(?:save-plan|cell-writer)|unsettled-changes|settle-(?:current|revisions)|numbering-overlay|list-formats|own-copy|caption-numbers|field-runs|char-line|new-bookmark|nested-changes|paste-(?:picture|text|web-html|word)|markdown-paste)|ai\/(?:more-ops|field-ops|list-ops|tab-ops|table-row-ops|cover-op|arrange-op|bookmark-delete-op|find-replace-op|alt-text-op|accessibility-tool)))\.ts$/
+  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:dictation-run|doc-bytes|engine-on-use|file-export-more|html-export|markdown-files|html-import|paste-html|paste-html-cleanup|multilevel-library|numbering-dialog-actions|replace-elsewhere)|packages\/docs-core\/src\/(?:accessibility(?:\/fake-heading)?|chart-part-patches|docx-data-binding(?:-write)?|i18n\/(?:strings-paste|paste\/zh(?:-TW)?)|editor\/protected-render\/chart-(?:svg|axes|plots)|editor\/(?:convert\/(?:save-plan|cell-writer)|unsettled-changes|settle-(?:current|revisions)|numbering-overlay|list-formats|own-copy|caption-numbers|field-runs|char-line|new-bookmark|nested-changes|paste-(?:picture|text|web-html|word)|markdown-paste)|ai\/(?:ops\/(?:runners|validate)|table-ops|table-cells|inherit-formatting|more-op-catalog|more-ops|field-ops|list-ops|tab-ops|table-row-ops|cover-op|arrange-op|bookmark-delete-op|find-replace-op|alt-text-op|accessibility-tool)))\.ts$/
 
 /**
  * The LaTeX parser of equations and the OMML → LaTeX reader (`@gladoffice/math-latex/parse`,

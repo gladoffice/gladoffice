@@ -18,7 +18,7 @@ import { mergeCells } from './merged-cells'
 import { alignAttrAt } from './direction'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { t } from '../i18n/locale'
-import { insertColumns, insertRows } from '../ai/table-ops'
+import { insertColumns, insertRows } from './table-grid'
 
 /** Word's Table menu operations that prosemirror-tables has no command for.
  *  Structural edits rebuild the whole table node from a placed-cell grid: a

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { dirname, join } from 'node:path/posix'
 import { describe, expect, it } from 'vitest'
 import {
   dialogShared,
@@ -711,6 +712,27 @@ describe("PDF's idle part", () => {
       expect(readFileSync(resolve(repo, file), 'utf8'), file).not.toMatch(
         /^import (?!type )[^\n]*from '[^']*\/(?:field-ops|more-ops)'/m,
       )
+  })
+
+  it("the agent's table and text ops are in Docs' idle chunk, never in its first open", () => {
+    const docsCore = 'packages/docs-core/src'
+    const late = [
+      ...['ai/ops/runners', 'ai/ops/validate', 'ai/table-ops', 'ai/table-cells'],
+      ...['ai/inherit-formatting', 'ai/more-op-catalog'],
+    ]
+    for (const file of late)
+      expect(sharedLibraryChunk(`/repo/${docsCore}/${file}.ts`), file).toBe('docs-text')
+    // the ribbon's ops and the editor's table commands, and what they import of the ops
+    for (const file of [
+      ...['ai/ui-ops', 'ai/ops/shape', 'ai/ops/targets', 'ai/ops/paragraph-runners'],
+      ...['editor/table-ops', 'editor/table-grid'],
+    ]) {
+      const path = `${docsCore}/${file}.ts`
+      expect(sharedLibraryChunk(`/repo/${path}`), file).toBeUndefined()
+      const source = readFileSync(resolve(repo, path), 'utf8')
+      for (const [, from] of source.matchAll(/^(?:import|export|\}) (?!type )[^\n]*'(\.[^']+)'/gm))
+        expect(late, `${file} imports ${from}`).not.toContain(join(dirname(file), from!))
+    }
   })
 
   it('Docs checks accessibility in the idle chunk, never in its first open', () => {

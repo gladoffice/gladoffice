@@ -6,7 +6,7 @@ import { TableMap } from '@tiptap/pm/tables'
 import { findComposed } from '@gladoffice/platform/composed-text'
 import { liveText } from '../doc-utils'
 import { runPicturesIn } from '../../editor/run-picture'
-import { cellsInRect, rectOf } from '../table-ops'
+import { cellsInRect, rectOf } from '../../editor/table-grid'
 import type { Target, Op, OpContext, SelRange } from '../ops'
 
 /** the changed-block highlight belongs to AI edits only */
