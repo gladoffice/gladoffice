@@ -63,19 +63,19 @@ export function ageOn(birth: string, on: string): Age | null {
   const total = daysBetween(birth, on)
   if (total < 0) return null
   const span = spanBetween(birth, on)
-  const { year, month, day } = isoParts(birth)!
+  const { year } = isoParts(birth)!
+  // the birthday of 29 February in a year without that day is 1 March, a day after the month's last
+  const inYear = (text: string) => {
+    const day = `${text}-${birth.slice(5)}`
+    return isoParts(day) ? day : `${text}-03-01`
+  }
+  if (!span.months && inYear(on.slice(0, 4)).slice(5) !== birth.slice(5)) span.days--
   const age = span.years + 1
-  const text = `${String(year + age).padStart(4, '0')}-${birth.slice(5)}`
-  // the 29 February of a year without one is 1 March
-  const date = isoParts(text)
-    ? text
-    : month === 2 && day === 29
-      ? `${text.slice(0, 5)}03-01`
-      : undefined
+  const date = inYear(String(year + age).padStart(4, '0'))
   return {
     ...span,
     total,
-    ...(date && year + age <= 9999 ? { next: { date, days: daysBetween(on, date), age } } : {}),
+    ...(year + age <= 9999 ? { next: { date, days: daysBetween(on, date), age } } : {}),
   }
 }
 
@@ -84,11 +84,13 @@ export function ageOn(birth: string, on: string): Age | null {
  * Monday on (week 1 has the year's first Thursday), else week 1 is the one with 1 January.
  */
 export function weekNumber(date: string, first: number): number {
-  const weekday = isoWeekday(date)
-  const start = addDays(date, -((weekday - (first % 7) + 7) % 7))
+  // in days since 1970, a Thursday: a week at either end of the calendar reaches over it
+  const day = serial(date)
+  const start = day - ((((day + 4 - first) % 7) + 7) % 7)
   // the day of the week that says which year the week belongs to
-  const mark = addDays(start, first === 1 ? 3 : 6)
-  return Math.floor(daysBetween(`${mark.slice(0, 4)}-01-01`, mark) / 7) + 1
+  const mark = new Date((start + (first === 1 ? 3 : 6)) * DAY)
+  const newYear = new Date(mark).setUTCMonth(0, 1)
+  return Math.floor((mark.getTime() - newYear) / DAY / 7) + 1
 }
 
 export interface WorkingDays {

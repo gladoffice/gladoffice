@@ -81,6 +81,19 @@ describe('age', () => {
     expect(ageOn('2004-02-29', '2025-03-01')?.years).toBe(21)
     expect(ageOn('2004-02-29', '2027-06-01')?.next?.date).toBe('2028-02-29')
   })
+
+  it('of somebody born on 29 February counts its days from that 1 March on', () => {
+    const age = (on: string) => {
+      const { years, months, days } = ageOn('2000-02-29', on)!
+      return [years, months, days]
+    }
+    expect(age('2023-02-28')).toEqual([22, 11, 30])
+    expect(age('2023-03-01')).toEqual([23, 0, 0])
+    expect(age('2023-03-02')).toEqual([23, 0, 1])
+    expect(age('2023-03-29')).toEqual([23, 1, 0])
+    expect(age('2024-02-29')).toEqual([24, 0, 0])
+    expect(age('2024-03-01')).toEqual([24, 0, 1])
+  })
 })
 
 describe('week numbers', () => {
@@ -96,6 +109,12 @@ describe('week numbers', () => {
     expect(weekNumber('2027-01-02', 7)).toBe(1)
     expect(weekNumber('2027-01-03', 7)).toBe(2)
     expect(weekNumber('2026-12-26', 7)).toBe(52)
+  })
+
+  it('are right in the first and the last week of the calendar, also for the days a month shows before it', () => {
+    expect([1, 6, 7].map((first) => weekNumber('0001-01-01', first))).toEqual([1, 1, 1])
+    expect(weekNumber('0000-12-31', 7)).toBe(1)
+    expect([1, 6, 7].map((first) => weekNumber('9999-12-31', first))).toEqual([52, 53, 1])
   })
 })
 
