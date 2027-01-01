@@ -136,17 +136,17 @@ export interface ClockChange {
   after: number
 }
 
-/** A zone's clock changes within a span, in order. */
+/** A zone's clock changes within a span, in order; one at its beginning is in it, one at its end is not. */
 export function changesIn(zone: string, { from, to }: Span): ClockChange[] {
   const changes: ClockChange[] = []
-  let before = offsetAt(zone, from)
+  // clocks change on a whole minute: the one before a moment still has the time before it
+  let before = offsetAt(zone, from - MINUTE)
   for (let start = from; start < to; start += DAY) {
     const end = Math.min(start + DAY, to)
-    const after = offsetAt(zone, end)
+    const after = offsetAt(zone, end - MINUTE)
     if (after === before) continue
-    // clocks change on a whole minute
-    let low = Math.floor(start / MINUTE)
-    let high = Math.ceil(end / MINUTE)
+    let low = Math.floor(start / MINUTE) - 1
+    let high = Math.ceil(end / MINUTE) - 1
     while (high - low > 1) {
       const middle = Math.floor((low + high) / 2)
       if (offsetAt(zone, middle * MINUTE) === before) low = middle

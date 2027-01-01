@@ -117,6 +117,13 @@ describe('clock changes', () => {
     ).toEqual([-30, 30])
     expect(changesIn('Asia/Tokyo', year)).toEqual([])
   })
+  it('at midnight belong to the day they begin', () => {
+    const changes = (day: string) => changesIn('Asia/Beirut', dayOf('Asia/Beirut', day))
+    expect(changes('2026-03-28')).toEqual([])
+    expect(changes('2026-03-29')).toEqual([
+      { at: utc('2026-03-28T22:00'), before: 120, after: 180 },
+    ])
+  })
   it('near a date are told two weeks before and after', () => {
     const near = (day: string) => changeNear('Europe/Paris', utc(`${day}T12:00`))?.at
     const change = utc('2027-03-28T01:00')
