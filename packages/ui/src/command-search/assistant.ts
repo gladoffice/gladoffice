@@ -81,6 +81,22 @@ export async function showControlIn(
   }
 }
 
+/** Presses control `id` where it lives, as Run on its row does; `unavailable` while it is off. */
+async function runControlIn(target: SearchTarget, id: string): Promise<ShownControl | undefined> {
+  const { index } = await read(target)
+  const command = index.entries.find((entry) => entry.command.id === id)?.command
+  if (!command) return undefined
+  const element = command.disabled
+    ? undefined
+    : ((await locateIn(index, target.group, id)) as HTMLElement | null | undefined)
+  element?.click()
+  return {
+    ...described(command),
+    shown: !!element,
+    outcome: element ? 'shown' : 'unavailable',
+  }
+}
+
 /** The search of the editor drawn in `root` (the quick access that keeps one), if it has one. */
 async function editorIn(root: Node): Promise<SearchTarget | undefined> {
   for (const group of (root as ParentNode).querySelectorAll?.<CommandSearchHost>(
@@ -116,11 +132,11 @@ export async function showControl(
   root: Node | undefined,
   request: unknown,
 ): Promise<Reply<ShownControl>> {
-  const id = (request as { id?: unknown } | undefined)?.id
+  const { id, run } = (request ?? {}) as { id?: unknown; run?: unknown }
   if (typeof id !== 'string' || !id || id.length > 300)
     return fail('invalid', 'Give a control id from find_control.')
   const target = root && (await editorIn(root))
   if (!target) return fail('unsupported', NO_INDEX)
-  const shown = await showControlIn(target, id)
+  const shown = await (run === true ? runControlIn : showControlIn)(target, id)
   return shown ? ok(shown) : fail('invalid', 'There is no such control here; see find_control.')
 }

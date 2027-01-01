@@ -924,7 +924,7 @@ EPUB writes every picture of the document`.
 
 One tool converts many files of mixed types at once, through the same code as a manual
 open and Save As or Export in each editor and viewer. It is a shell page, **Batch
-convert**, at `#/convert` (shell.md, Home › Batch convert card; Batch convert page). It
+convert**, at `#/convert` (shell.md, Batch convert page), reached from Home's Tools card ([tools.md](tools.md)). It
 also converts a single file.
 
 ### 10.1 The capability table (`@gladoffice/platform/conversions`)
@@ -1199,8 +1199,8 @@ fonts` (artboard).
 - E2E (`e2e/web/batch-convert.spec.ts`): `Batch convert turns a DOCX, an XLSX, a PNG and an
 MP3 into one ZIP and reports a skipped file` (DOCX → PDF, XLSX → CSV, PNG → WebP, or PNG
   where the browser does not write WebP, MP3 → WAV; a `.bin` file is listed as skipped with
-  its reason; selectors are the page's data attributes), `the Home card opens Batch convert
-at #/convert`, `#/convert?to=pdf preselects PDF for all`.
+  its reason; selectors are the page's data attributes), `the largest tile of Tools opens
+Batch convert at #/convert`, `#/convert?to=pdf preselects PDF for all`.
 
 ### 10.6 Budgets
 
