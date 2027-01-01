@@ -3,6 +3,7 @@
 import { effectsOf, type CanvasElement, type GroupElement } from '@gladoffice/artboard/model'
 import { elementSpid, type OpenedPptx } from '@gladoffice/pptx-engine'
 import { withAlt } from './alt-text'
+import { outlineOf, withOutlineTag } from './diagram-outline'
 import type { Written } from './export'
 import { offset } from './export-paint'
 import { groupWritten, renamed, reparseGrouped } from './export-shapes'
@@ -54,6 +55,7 @@ export function writeGroups(
   for (const g of groups) {
     const members = g.children.flatMap((c) => written.filter((w) => w.el.id === c.id))
     const ids = new Map(slide.elements.map((e) => [elementSpid(e), e.id]))
+    const outline = outlineOf(slide, g, new Map(members.map((m) => [m.el.id, m.spid])))
     const made = groupWritten(
       opened,
       index,
@@ -66,9 +68,12 @@ export function writeGroups(
     if (g.name) xml = renamed(xml, g.name)
     if (g.rotation)
       xml = xml.replace('<a:xfrm>', () => `<a:xfrm rot="${Math.round(g.rotation! * 60000)}">`)
-    made.anchor.originalXml = xml
+    made.anchor.originalXml = outline ? withOutlineTag(opened, slide, xml, outline) : xml
     if (g.hidden) setHidden(slide, new Map([[spid, true]]))
-    written.splice(written.indexOf(members[0]!), 0, { spid, el: g, top: members[0]!.top })
+    written.splice(written.indexOf(members[0]!), 0, {
+      ...{ spid, el: g, top: members[0]!.top },
+      ...(outline ? { outline: true } : {}),
+    })
     for (const m of members) m.inGroup = true
     glue()
   }

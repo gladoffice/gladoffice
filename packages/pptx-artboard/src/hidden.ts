@@ -12,7 +12,7 @@ const idOf = (tag: string) => Number(/\sid\s*=\s*["'](\d+)["']/.exec(tag)?.[1] ?
 const isHidden = (tag: string) => /\shidden\s*=\s*["'](?:1|true)["']/.test(tag)
 
 /** Rewrites the `cNvPr` tags of `slide`; true when one changed. */
-function eachTag(slide: Slide, change: (tag: string) => string): boolean {
+function eachTag(slide: Pick<Slide, 'elements'>, change: (tag: string) => string): boolean {
   let changed = false
   for (const { anchor } of slide.elements) {
     const xml = anchor.originalXml.replace(TAG, (tag) =>
@@ -26,7 +26,7 @@ function eachTag(slide: Slide, change: (tag: string) => string): boolean {
 }
 
 /** The ids of the shapes of a slide that are hidden, in groups too. */
-export function hiddenIds(slide: Slide): Set<number> {
+export function hiddenIds(slide: Pick<Slide, 'elements'>): Set<number> {
   const ids = new Set<number>()
   eachTag(slide, (tag) => {
     if (isHidden(tag)) ids.add(idOf(tag))

@@ -176,6 +176,9 @@ function graphParts(
   ]
 }
 
+/** a colour read from a file is in small letters, a theme's in capitals */
+const spelled = (value: unknown) => JSON.stringify(value)?.toLowerCase()
+
 /**
  * A mind map's or a flowchart's children (docs/spec/diagrams.md, Look): what the user changed
  * of a child, seen by drawing `was` (the diagram before the op) again, stays; without `was` the
@@ -214,7 +217,7 @@ function drawGraph(
       PLACED.has(key)
         ? false
         : was
-          ? JSON.stringify(value) !== JSON.stringify(first?.[key])
+          ? spelled(value) !== spelled(first?.[key])
           : !LAYOUT_LOOK.has(key),
     )
     const next = Object.assign(el, Object.fromEntries(own)) as CanvasElement

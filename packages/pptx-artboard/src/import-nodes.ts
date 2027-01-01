@@ -85,6 +85,8 @@ import {
 } from './import-fill'
 import { runStyle, textElement, hasWords } from './import-text'
 import { diagramFromData } from '@gladoffice/diagram-core/ooxml'
+import { readOutline, restoreOutline } from './diagram-outline'
+import { hiddenIds } from './hidden'
 
 function inTextRect(shape: ShapeElement, text: TextElement) {
   for (const [side, px] of Object.entries(shapeTextBox(shape, text)))
@@ -124,8 +126,10 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
   // the text of an unseen shape is alone, unless its preset has a place for it in the shape; a
   // pair has no effects by paragraph
   const parts = !!src && !!ctx.byParagraph?.has(elementSpid(src) ?? -1)
+  const ofDiagram = !!ctx.nodes?.has(node.sourceId)
   const ruled =
-    !!body && hasWords(body) && !node.placeholder && !parts && !!prst && !!textRectOf(prst, w, h)
+    ofDiagram ||
+    (!!body && hasWords(body) && !node.placeholder && !parts && !!prst && !!textRectOf(prst, w, h))
   if (unseen && !ruled) {
     if (!body && !linked) return null
     // an empty placeholder comes as an empty box; one without a role goes (markPlaceholders)
@@ -233,7 +237,7 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
       shape.stroke = stroke.slice(0, 7)
     }
   }
-  const text = body ? textElement(body, node.text, local, ctx, name) : null
+  const text = body ? textElement(body, node.text, local, ctx, name, ofDiagram) : null
   if (node.placeholder && text) note(ctx, 'placeholder.flattened', 'info')
   if (!text) return placed(shape, node)
   // a shape with text is the shape and its text, grouped (Decisions 6)
@@ -566,6 +570,15 @@ function groupNode(node: GroupRenderNode, ctx: SlideContext): CanvasElement | nu
   const source = ctx.byId.get(node.sourceId)
   if (source?.type === 'passthrough' && source.kind === 'smartart')
     note(ctx, 'object.smartart', 'approx')
+  // a mind map or flowchart of ours; a master's is its shapes, as on the slides that show it
+  const kept =
+    source?.type === 'group' && ctx.tagPart && !node.decoration
+      ? readOutline(source.anchor.originalXml, ctx.tagPart)
+      : undefined
+  const engine = node.children.flatMap((c) => ctx.byId.get(c.sourceId) ?? [])
+  if (kept)
+    for (const c of engine)
+      if (kept.children.get(Number(c.nvId))?.kind === 'node') (ctx.nodes ??= new Set()).add(c.id)
   const children: CanvasElement[] = []
   for (const c of node.children) {
     const el = nodeElement(c, ctx)
@@ -607,7 +620,7 @@ function groupNode(node: GroupRenderNode, ctx: SlideContext): CanvasElement | nu
       const mime = path ? MIME[extOf(path)] : undefined
       return bytes && mime ? `data:${mime};base64,${toBase64(bytes)}` : undefined
     })
-  return {
+  const group: GroupElement = {
     id: uid(),
     type: 'group',
     x: round(node.box.x),
@@ -620,6 +633,9 @@ function groupNode(node: GroupRenderNode, ctx: SlideContext): CanvasElement | nu
     ...(src?.name ? { name: src.name } : {}),
     ...(diagram ? { diagram } : {}),
   }
+  if (kept && !node.box.flipH && !node.box.flipV)
+    restoreOutline(group, kept, ctx, hiddenIds({ elements: engine }))
+  return group
 }
 
 function tableNode(node: TableRenderNode, ctx: SlideContext): CanvasElement | null {
