@@ -32,7 +32,7 @@ const PERMISSIONS = new Set([
 /**
  * Whether the page at `url` (Electron hands over an origin or the frame's full URL) gets
  * `permission`. Media is the microphone (hum to score, recording) and the camera (a recorded
- * talk's picture); a request that does not say which is refused.
+ * talk's picture, the QR code tool); a request that does not say which is refused.
  */
 export function permissionAllowed(
   permission: string,
