@@ -634,6 +634,16 @@ export const visualObjectSchema = z
               plot: z.string().optional(),
               secondaryAxis: z.boolean().optional(),
               ...seriesStatisticsShape,
+              /// A bubble chart's sizes, `scale` in percent of Excel's usual size.
+              bubbles: z
+                .object({
+                  sizes: z.array(z.number().finite()),
+                  sizesRef: z.string().optional(),
+                  scale: z.number().finite(),
+                  byWidth: z.boolean(),
+                })
+                .strict()
+                .optional(),
               /// c:hiLowLines and c:upDownBars of the series' line or stock plot, and which plot.
               rangeMarks: z
                 .object({ highLow: z.boolean(), upDown: z.boolean(), plot: z.number().int() })

@@ -42,6 +42,21 @@ import {
   formatScatterTick,
 } from './chart-numbers'
 
+/** Each point's radius in a plot of 520 × 240: Excel draws the largest bubble of all the series a
+ *  quarter as wide as the plot is high, and none for a size of 0 or less. */
+function bubbleRadii(seriesList: readonly ChartSeries[]): number[][] | null {
+  const all = seriesList.flatMap((series) => series.bubbles?.sizes ?? [])
+  if (!seriesList.some((series) => series.bubbles)) return null
+  const largest = Math.max(...all, 0)
+  return seriesList.map(({ bubbles, values }) => {
+    const full = (240 / 4 / 2) * ((bubbles?.scale ?? 100) / 100)
+    return values.map((_, index) => {
+      const share = Math.max(0, bubbles?.sizes[index] ?? 0) / (largest || 1)
+      return full * (bubbles?.byWidth ? share : Math.sqrt(share))
+    })
+  })
+}
+
 export function ScatterChart({
   seriesList,
   axisTitles,
@@ -81,7 +96,7 @@ export function ScatterChart({
 } & ChartElementProps): React.JSX.Element {
   const date1904 = useContext(ChartDates1904)
   const points = seriesList.map((series) => {
-    const read = series.categories.map((value) => Number.parseFloat(value))
+    const read = series.values.map((_, index) => Number.parseFloat(series.categories[index] ?? ''))
     // Blank cache slots are 0 fillers, not data — Excel plots no point.
     const blankSet = new Set(series.blanks ?? [])
     // no number at all: the points are counted, as Excel does
@@ -100,8 +115,32 @@ export function ScatterChart({
     ...errorValues(seriesList),
   ]
   if (allY.length === 0) return <></>
-  const boundsX = scatterAxisBounds(allX, xAxis)
-  const boundsY = scatterAxisBounds(allY, valueAxis)
+  const radii = bubbleRadii(seriesList)
+  const placed = points.flatMap(({ series, xValues, blankSet }, at) =>
+    series.values.flatMap((y, index) => {
+      const radius = radii?.[at]?.[index]
+      return radius && !blankSet.has(index) ? [{ x: xValues[index]!, y, radius }] : []
+    }),
+  )
+  const axisBounds = (
+    values: readonly number[],
+    axis: 'x' | 'y',
+    length: number,
+    explicit: Parameters<typeof scatterAxisBounds>[1],
+  ) => {
+    let bounds = scatterAxisBounds(values, explicit)
+    // Excel's axes hold the whole of a bubble, which covers more once the axis is longer
+    for (let round = 0; round < 3 && placed.length; round += 1) {
+      const unit = (bounds.max - bounds.min) / length
+      const ends = placed.flatMap((bubble) =>
+        [-1, 1].map((side) => bubble[axis] + side * bubble.radius * unit),
+      )
+      bounds = scatterAxisBounds([...values, ...ends], explicit)
+    }
+    return bounds
+  }
+  const boundsX = axisBounds(allX, 'x', 520, xAxis)
+  const boundsY = axisBounds(allY, 'y', 240, valueAxis)
   // lineMarker / smoothMarker / line / smooth connect the points; a series
   // whose spPr line is an explicit noFill stays marker-only.
   const styleWantsLines = scatterStyle !== undefined && scatterStyle !== 'marker'
@@ -230,9 +269,15 @@ export function ScatterChart({
                   key={index}
                   cx={plotX(xValues[index] ?? 0)}
                   cy={plotY(value)}
-                  r={isSelectedPoint(selectedEl, seriesIndex, index) ? 6 : 4}
+                  r={
+                    radii
+                      ? (radii[seriesIndex]![index] ?? 0)
+                      : isSelectedPoint(selectedEl, seriesIndex, index)
+                        ? 6
+                        : 4
+                  }
                   fill={seriesColor(series, seriesIndex)}
-                  opacity="0.85"
+                  opacity={radii ? 0.75 : 0.85}
                   {...(isSelectedPoint(selectedEl, seriesIndex, index)
                     ? { stroke: '#107C41', strokeWidth: 2 }
                     : {})}

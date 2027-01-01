@@ -811,7 +811,8 @@ are `src/glad/*_tests.rs`; "reader tests" below means `src/glad/reader_tests.rs`
 - `src/main.rs`, `src/protocol.rs`, `.cargo/config.toml`: left out, as nothing here runs a program.
 - `src/workbook.rs`, `src/worksheet.rs`, `src/types.rs`: the cell and the place a workbook was saved at
   (`src/glad/saved_view.rs`), its first window's sheet, and the sheets that hide zeros; `src/visuals.rs`, `src/visuals/charts.rs`:
-  high-low lines, up-down bars, error bars, all of a trendline and which series the second value axis measures.
+  high-low lines, up-down bars, error bars, all of a trendline, the sizes of bubbles and which series
+  the second value axis measures.
   Tests: reader tests, `src/glad/visuals_tests.rs`.
 - `src/visuals.rs`, `src/visuals/styles.rs`: a cell style also carries its gradient fill
   (`src/glad/gradients.rs`, with its test).

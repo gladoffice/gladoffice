@@ -48,6 +48,7 @@ interface SeriesFromCells {
   categories: readonly string[] | null
   name: string | null
   errorBars: ChartSeries['errorBars']
+  bubbles: ChartSeries['bubbles']
 }
 
 const CHART_TYPE_OPTIONS = [
@@ -139,6 +140,7 @@ export function ChartVisual({
       (series.values.length === 0 && series.valuesRef) ||
       (series.categories.length === 0 && series.categoriesRef) ||
       series.errorBars?.some((bars) => bars.plusRef || bars.minusRef) ||
+      series.bubbles?.sizesRef ||
       series.nameRef,
   )
   const [hydration, setHydration] = useState<ReadonlyMap<number, SeriesFromCells> | null>(null)
@@ -157,10 +159,13 @@ export function ChartVisual({
         )
         const name = await read(series.nameRef)
         const errorBars = series.errorBars && (await errorBarsFromCells(series.errorBars, read))
-        if (values === null && categories === null && name === null && !errorBars) continue
+        const sizes = (await read(series.bubbles?.sizesRef))?.vector.map((v) => Number(v) || 0)
+        if (values === null && categories === null && name === null && !errorBars && !sizes)
+          continue
         const nameText = String(name?.vector[0] ?? '').slice(0, 255)
         entries.set(index, {
           errorBars,
+          bubbles: series.bubbles && { ...series.bubbles, sizes: sizes ?? series.bubbles.sizes },
           ...blanksOf(values?.vector ?? []),
           values:
             values?.vector.map((value) => {
@@ -193,6 +198,7 @@ export function ChartVisual({
               : {}),
             ...(entry.name !== null ? { name: entry.name } : {}),
             ...(entry.errorBars ? { errorBars: entry.errorBars } : {}),
+            ...(entry.bubbles ? { bubbles: entry.bubbles } : {}),
           }
         }),
       }
@@ -231,7 +237,7 @@ export function ChartVisual({
   const types = chart.chartTypes
   const isDoughnut = types.includes('doughnutChart')
   const isPie = types.includes('pieChart') || isDoughnut
-  const isScatter = types.includes('scatterChart')
+  const isScatter = types.includes('scatterChart') || types.includes('bubbleChart')
   const isCombo = types.includes('barChart') && types.includes('lineChart')
   const comboLineIdx = isCombo ? comboLineIndices(populated) : new Set<number>()
   const comboBarIdx = comboBarIndices(populated, comboLineIdx)

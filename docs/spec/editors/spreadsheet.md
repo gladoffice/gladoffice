@@ -2001,7 +2001,7 @@ the Excel 2007 beta`.
       (`onSecondaryAxis`) are measured by that axis, whose values stand at the right; the longest
       series says how many categories there are. Its
       series take no edit of their own ranges, as before. A stock chart with columns of volume still
-      shows all series as columns; surface, bubble and bar-of-pie charts show as columns.
+      shows all series as columns; surface and bar-of-pie charts show as columns.
       Acceptance: Rust `a_stock_chart_tells_its_kind_and_what_joins_its_series`; Sheets
       `a stock chart draws each day from its highest to its lowest value, and its body from open to close`
       (`chart-range-marks.test.ts`), `a day without its opening price has no body`, `the marks of one plot pass over the series of another`,
@@ -2035,6 +2035,18 @@ the Excel 2007 beta`.
       `a moving average begins at the point that fills its period`,
       `exponential, logarithmic and power trendlines are fitted as Excel fits them`,
       `a trendline wears the color and the dash of the file and stays in the plot`.
+    - **Bubble charts (2027-01-01):** `c:bubbleChart` is its own kind (`bubbleChart` in the chart's
+      types, `bubbles` of a series) and drawn on two value axes; it was columns. The largest bubble
+      of all series is a quarter as wide as the plot is high, times the chart's scale, the others
+      by their area (or width, `sizeRepresents`); a size of 0 or less has none, and the axes reach
+      around the bubbles. Sizes that name cells follow the cells. Series take no edit of their own
+      ranges, and a copy of the chart within the editor is a column chart, as before; the
+      file's own chart is kept as it is. Bubbles with a 3-D look are flat; `showNegBubbles` and size labels are
+      not shown. Acceptance: Rust `a_bubble_chart_tells_the_sizes_of_its_points`; Sheets
+      (`chart-bubbles.test.ts`)
+      `the largest bubble of all series is a quarter of the plot, the others by their area`,
+      `the scale of the chart, sizes as widths and sizes of no bubble are kept`,
+      `points without x values are counted, and the sizes follow their cells`.
     - The browser bridge builds a workbook's metadata from the engine's open result and
       checks it against the strict schema, with a real engine in its test (the bridge
       test mocks the schema). Acceptance: `a workbook opened through the browser bridge

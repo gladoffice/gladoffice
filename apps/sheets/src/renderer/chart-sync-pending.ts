@@ -83,6 +83,7 @@ interface ChartSeriesRefsLike {
   readonly categories: readonly unknown[]
   readonly errorBars?:
     readonly { plusRef?: string | undefined; minusRef?: string | undefined }[] | undefined
+  readonly bubbles?: { sizesRef?: string | undefined } | undefined
 }
 
 /// Touched refs whose file vector is empty (no strCache/numCache): the
@@ -98,9 +99,9 @@ export function cacheLessRefs(
   if (series.categoriesRef && series.categories.length === 0 && touched(series.categoriesRef)) {
     refs.push(series.categoriesRef)
   }
-  // the amounts of error bars always come from the grid
-  for (const { plusRef, minusRef } of series.errorBars ?? [])
-    for (const ref of [plusRef, minusRef]) if (ref && touched(ref)) refs.push(ref)
+  // the amounts of error bars and the sizes of bubbles always come from the grid
+  const live = (series.errorBars ?? []).flatMap((bars) => [bars.plusRef, bars.minusRef])
+  for (const ref of [...live, series.bubbles?.sizesRef]) if (ref && touched(ref)) refs.push(ref)
   return refs
 }
 

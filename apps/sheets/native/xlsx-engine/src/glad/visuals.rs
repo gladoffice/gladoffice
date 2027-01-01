@@ -130,6 +130,43 @@ fn stroke_color(node: Node<'_, '_>, colors: &ColorContext) -> Option<String> {
     drawing_fill_color(child(child(node, "spPr")?, "ln")?, colors)
 }
 
+/// The numbers a part keeps of its cells, a blank one as 0.
+fn cached_numbers(node: Node<'_, '_>) -> Vec<f64> {
+    let number = |value: Option<String>| {
+        let value = value.and_then(|value| value.trim().parse::<f64>().ok());
+        value.filter(|value| value.is_finite()).unwrap_or(0.0)
+    };
+    cached_points(node).into_iter().map(number).collect()
+}
+
+/// The sizes of a bubble series, with what its plot says of them.
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ChartBubbles {
+    pub sizes: Vec<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sizes_ref: Option<String>,
+    /// Percent of the usual size.
+    pub scale: f64,
+    /// A size is the bubble's width, not its area.
+    pub by_width: bool,
+}
+
+pub(crate) fn bubbles(series: Node<'_, '_>) -> Option<ChartBubbles> {
+    let plot = series
+        .parent()
+        .filter(|plot| plot.has_tag_name("bubbleChart"))?;
+    let sizes = child(series, "bubbleSize");
+    Some(ChartBubbles {
+        sizes: sizes.map(cached_numbers).unwrap_or_default(),
+        sizes_ref: sizes.and_then(formula_ref),
+        scale: child_value(plot, "bubbleScale")
+            .and_then(|scale| scale.trim_end_matches('%').parse::<f64>().ok())
+            .map_or(100.0, |scale| scale.clamp(0.0, 300.0)),
+        by_width: child_value(plot, "sizeRepresents") == Some("w"),
+    })
+}
+
 pub(crate) fn error_bars(
     series: Node<'_, '_>,
     colors: &ColorContext,
@@ -140,13 +177,7 @@ pub(crate) fn error_bars(
         .map(|bars| {
             let amounts = |name| {
                 let node = child(bars, name);
-                let values = node.map(cached_points).unwrap_or_default();
-                // a blank amount is none
-                let number = |value: Option<String>| {
-                    let value = value.and_then(|value| value.trim().parse::<f64>().ok());
-                    value.filter(|value| value.is_finite()).unwrap_or(0.0)
-                };
-                let numbers = values.into_iter().map(number).collect::<Vec<_>>();
+                let numbers = node.map(cached_numbers).unwrap_or_default();
                 (
                     (!numbers.is_empty()).then_some(numbers),
                     node.and_then(formula_ref),

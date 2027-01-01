@@ -58,6 +58,8 @@ export interface ChartSeriesVisualState extends SeriesStatistics {
   categoryFormat?: string | undefined
   color?: string | undefined
   trendline?: string | undefined
+  bubbles?:
+    { sizes: number[]; sizesRef?: string | undefined; scale: number; byWidth: boolean } | undefined
   valuesRef?: string | undefined
   categoriesRef?: string | undefined
   pointColors?: { index: number; color: string }[] | undefined

@@ -153,6 +153,25 @@ fn error_bars_and_trendlines_are_read() {
 }
 
 #[test]
+fn a_bubble_chart_tells_the_sizes_of_its_points() {
+    let xml = r#"<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart><c:plotArea><c:bubbleChart><c:ser><c:idx val="0"/><c:yVal><c:numLit><c:ptCount val="2"/><c:pt idx="0"><c:v>3</c:v></c:pt><c:pt idx="1"><c:v>4</c:v></c:pt></c:numLit></c:yVal><c:bubbleSize><c:numRef><c:f>Sheet1!$C$1:$C$2</c:f><c:numCache><c:ptCount val="2"/><c:pt idx="1"><c:v>9</c:v></c:pt></c:numCache></c:numRef></c:bubbleSize></c:ser><c:bubbleScale val="30"/><c:sizeRepresents val="w"/></c:bubbleChart></c:plotArea></c:chart></c:chartSpace>"#;
+    let chart = chart_metadata(
+        &Document::parse(xml).unwrap(),
+        &ColorContext::default(),
+        &mut |_| None,
+    );
+    let chart = serde_json::to_value(chart).unwrap();
+    assert_eq!(chart["chartTypes"], serde_json::json!(["bubbleChart"]));
+    let series = &chart["series"][0];
+    assert_eq!(series["values"], serde_json::json!([3.0, 4.0]));
+    assert_eq!(
+        series["bubbles"],
+        serde_json::json!({ "sizes": [0.0, 9.0], "sizesRef": "Sheet1!$C$1:$C$2", "scale": 30.0, "byWidth": true })
+    );
+    assert!(series.get("plot").is_none());
+}
+
+#[test]
 fn chart_data_table_flags_are_read() {
     let bytes = include_bytes!(concat!(
         env!("CARGO_MANIFEST_DIR"),
