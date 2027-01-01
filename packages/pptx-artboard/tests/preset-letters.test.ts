@@ -222,6 +222,49 @@ describe('PowerPoint presets on text (docs/spec/pptx-mapping.md, Animation prese
     expect(el.animations![0]!.delay).toBe(durMs + build!.stepMs! * (LETTERS - 1))
   })
 
+  it('a shape with text plays as one shape, and its text letter by letter inside it', async () => {
+    const shape = createShape({ shapeId: 'rect', x: 0, y: 0, width: 192, height: 108 })
+    const group = (text: CanvasElement) =>
+      ({
+        ...createShape({ x: 96, y: 108, width: 192, height: 108 }),
+        ...{ type: 'group', children: [shape, text] },
+      }) as unknown as CanvasElement
+    for (const effect of ['drop', 'dropOut'] as const) {
+      const bytes = await deck([{ effect }], group(label({ x: 0, y: 0, width: 192 })))
+      const { doc, report } = await importPptx(bytes)
+      expect(listed(report), effect).toBe(0)
+      const own = doc.pages[0]!.elements[0]!
+      const [body, text] = own.type === 'group' ? own.children : []
+      const timeline = timelineOf(doc)
+      const at = (ms: number) => sampleTimeline(timeline, ms, { clicks: [0] })
+      const file = program(bytes)
+      const all = file.durMs + file.build!.stepMs * (LETTERS - 1)
+      for (const ms of [200, 700, file.durMs - 50]) {
+        const now = at(ms)
+        const box = { x: 0.2, y: 0.3, w: 0.2, h: 0.2 }
+        const f = animFrameAt(file, ms, box)
+        expect(now.get(body!.id)!.y ?? 0, `${effect} ${ms}`).toBeCloseTo(f.dy * PAGE.height, 0)
+        expect(now.get(own.id)!.y ?? 0).toBe(0)
+        expect(now.get(text!.id)!.y ?? 0).toBe(0)
+        expect(new Set(now.get(text!.id)!.segments!.map((l) => l.y ?? 0)).size).toBeGreaterThan(1)
+      }
+      // the last letter is still on its way when the shape is done
+      expect(at(all - 20).get(own.id)!.visible).toBe(true)
+      expect(at(all - 20).get(text!.id)!.segments).toHaveLength(LETTERS)
+      expect(at(all + 20).get(own.id)!.visible).toBe(effect === 'drop')
+      expect(program((await exportPptx(doc)).bytes)).toEqual(file)
+    }
+    // shown again after it has left, or a group of anything else: it moves whole
+    const back = await importPptx(
+      await deck([{ effect: 'dropOut' }, { effect: 'drop' }], group(label())),
+    )
+    expect(timelineOf(back.doc).clicks.map((c) => c.length)).toEqual([1, 1])
+    const el = back.doc.pages[0]!.elements[0]!
+    if (el.type === 'group') el.children.push({ ...shape, id: 'more' })
+    delete el.animations
+    expect(timelineOf(back.doc).clicks[0]).toHaveLength(1)
+  })
+
   it('a turned text moves its letters along the slide, and warped text plays whole', async () => {
     const straight = (await importPptx(await deck([{ effect: 'whip' }]))).doc
     const turned = (await importPptx(await deck([{ effect: 'whip' }], label({ rotation: 90 })))).doc

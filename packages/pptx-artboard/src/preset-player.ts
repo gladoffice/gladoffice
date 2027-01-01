@@ -19,6 +19,7 @@ import { keptPreset } from './anim-presets'
 import { tint, tinted, tinting } from './preset-colours'
 import {
   inLine,
+  isShapeText,
   letterContext,
   letterCount,
   lettersWait,
@@ -229,20 +230,24 @@ export const presetMotion: PptxPlayerModule['presetMotion'] = (a) => {
     }
     return made.list
   }
-  // a shape with text is a group here, and a colour change is of all it holds
-  const members = ({ kids = [], duration }: EffectContext) =>
-    kids.flatMap(({ type }, index) =>
+  // a shape with text is a group here: the shape plays as one and its text by letters, and a
+  // colour change is of all a group holds
+  const inside = ({ kids = [], returns }: EffectContext) =>
+    wait !== undefined && !inLine(program) && !returns && isShapeText(kids)
+  const members = (ctx: EffectContext) =>
+    (ctx.kids ?? []).flatMap(({ type }, index) =>
+      inside(ctx) ||
       (styled && type === 'text') ||
       colours.some((b) =>
         type === 'text'
           ? b.target === 'text'
           : /^(?:shape|line)$/.test(type) && b.target !== 'text',
       )
-        ? [{ index, at: 0, duration }]
+        ? [{ index, at: 0, duration: ctx.duration }]
         : [],
     )
   return {
-    ...((colours.length || styled) && { members }),
+    ...((inLine(program) || wait !== undefined) && { members }),
     lasts: (text) =>
       letterCount(text) && wait !== undefined
         ? Math.max(1, duration) + lettersWait(wait, text)
@@ -258,7 +263,8 @@ export const presetMotion: PptxPlayerModule['presetMotion'] = (a) => {
             tinted(program, ctx.paint).length > 0 &&
             of(ctx).every(({ v }) => !v.some(Number.isNaN))
           : !styled || letters(ctx) > 0),
-    keyframes: (ctx) => (letters(ctx) ? [] : keyframesOf(of(ctx), tinted(program, ctx.paint))),
+    keyframes: (ctx) =>
+      letters(ctx) || inside(ctx) ? [] : keyframesOf(of(ctx), tinted(program, ctx.paint)),
     runtime: (ctx) => {
       const n = letters(ctx)
       if (!n) return {}

@@ -18,6 +18,7 @@ import {
 } from './easing'
 import { filled, frameAt, withEnds, type MotionFrame, type MotionKeyframe } from './frame'
 import type { EffectContext, Kid, Member, MotionEffect, RuntimePlan } from './registry'
+import { animationKind, effectsOf } from './effects'
 import { effectOf } from './effects/index'
 import { presetEffect, type SlidePlace } from './preset-player'
 import { seedOf } from './random'
@@ -37,6 +38,15 @@ const bareOf = (el: CompileInput[1] | CanvasElement): { bare?: true } =>
   el.type === 'shape' && 'strokeWidth' in el && el.strokeWidth === 0 ? { bare: true } : {}
 
 type CompileInput = Parameters<typeof compileEffect>
+
+/** whether one of its effects shows an element again after another took it away */
+function comesBack(el: Parameters<typeof effectsOf>[0]): boolean {
+  const kinds = effectsOf(el)
+    .sort((a, b) => a.order - b.order)
+    .map((a) => animationKind(a.effect))
+  const left = kinds.indexOf('exit')
+  return left >= 0 && kinds.lastIndexOf('entrance') > left
+}
 
 /** what an effect is computed from for one target (registry.ts EffectContext) */
 function effectContext(
@@ -72,6 +82,7 @@ function effectContext(
     ...(a.easing ? { easing: a.easing } : {}),
     ...(extra.chart ? { chart: extra.chart } : {}),
     ...(extra.kids ? { kids: extra.kids } : {}),
+    ...(a.pptxPreset && comesBack(el as CanvasElement) ? { returns: true as const } : {}),
     ...(extra.band ? { band: extra.band } : {}),
     // the compiled element is whole (the narrower type is what the rest reads)
     ...(effect.outline ? outlineClip(el as CanvasElement) : {}),
@@ -144,7 +155,7 @@ export function memberSteps(
   const kids = kidsOf(group)
   if (!effect.members || !kids?.length || group.type !== 'group') return []
   const list: Member[] = effect.members(effectContext(a, group, ctx, { kids }))
-  return list.flatMap((m) => {
+  const steps = list.flatMap((m) => {
     const child = group.children.find((c) => c.id === kids[m.index]?.id)
     if (!child) return []
     const id = m.effect ?? a.effect
@@ -164,7 +175,7 @@ export function memberSteps(
         step: {
           id: child.id,
           effect: own.effect,
-          duration: own.duration,
+          duration: presetEffect(own)?.lasts(textOf(child)) ?? own.duration,
           delay: Math.max(0, Math.round(m.at)),
           ...(step.index !== undefined ? { index: step.index } : {}),
           member: true as const,
@@ -174,6 +185,10 @@ export function memberSteps(
       },
     ]
   })
+  // a preset's exit takes the group away only when the last letter in it has gone
+  if (presetEffect(a))
+    step.duration = Math.max(step.duration, ...steps.map((s) => s.step.delay + s.step.duration))
+  return steps
 }
 
 /**

@@ -715,6 +715,11 @@ video, HTML, HyperFrames and Remotion exports and the CLI's pages all play the s
   done. The letters are the segments the text effects already have (`Step.seg`, by grapheme), so the
   show, the video, GIF and HTML exports play them as they play those. A preset set otherwise than the
   gallery's (`#` in its key) plays its text whole, as its wait is not read.
+- **The letters of a shape's text** (2027-01-01): a shape with text is a group of the two (Decisions 6);
+  its shape plays the preset as one and its text by letters inside it, each on its own box, as the
+  children of a group play an effect (`MotionEffect.members`). The group's step lasts until the last
+  letter is done, so an exit takes nothing away before. Any other group moves whole, and so does a
+  shape that is shown again after it has left: its children would stay hidden.
 - **Text styles**: three frame fields of a letter, `fs` (a factor on its size), `fw` (1 bold, −1
   regular, 0 its own) and `ul` (1 underlined), and its colour `fc`. Such letters stay inline
   (`SegmentPlan.i`), the space after each with it, so the browser lays the text out again as it grows,
@@ -730,10 +735,9 @@ video, HTML, HyperFrames and Remotion exports and the CLI's pages all play the s
   the preset's from the text box's.
 - An automatic By Paragraph build is written with the letters' wait in the delay of each later paragraph,
   and read back as one build.
-- Known limits: a paragraph moves as if it stood where its text box does. PowerPoint moves a shape's
-  letters inside it, where the shape moves whole here. An effect with no wait (Swivel, Grow & Turn) may
-  turn each letter about itself. So an effect on a group or a paragraph, one of those on a text box, and
-  one set otherwise than the gallery's stay in the import report. The time nodes in the file are the
+- Known limits: a paragraph moves as if it stood where its text box does. An effect with no wait (Swivel,
+  Grow & Turn) may turn each letter about itself. So an effect on a group other than a shape with text or
+  on a paragraph, one of those on a text, and one set otherwise than the gallery's stay in the import report. The time nodes in the file are the
   only reference: no recording of PowerPoint was compared.
 
 Acceptance (`packages/pptx-artboard/tests/preset-player.test.ts`): `before the player has loaded, and in
@@ -761,7 +765,7 @@ other`, `a text style stays, under a later effect of the same text too, and at o
 `what follows a preset played by letters waits for its last letter`, `a By Paragraph build of letters
 keeps its paragraphs apart in the file, and comes back as one`, `a letter that waits keeps the colour it
 has: its run’s, or an earlier effect’s`, `what follows a text style on a shape with text waits for its
-last letter`, `a turned text moves its letters
+last letter`, `a shape with text plays as one shape, and its text letter by letter inside it`, `a turned text moves its letters
 along the slide, and warped text plays whole`, `a text style on a shape without text, on a group and on
 a paragraph`, `a preset of letters is saved as the file had it`;
 `packages/artboard/src/animation/text-looks-dom.test.ts`: `each is an inline span with the space after

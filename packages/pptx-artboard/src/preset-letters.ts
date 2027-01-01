@@ -37,17 +37,19 @@ export const letterCount = (text: string | undefined) =>
 export const lettersWait = (wait: number | undefined, text: string | undefined) =>
   (wait ?? 0) * Math.max(0, letterCount(text) - 1)
 
-/**
- * ms the letters of an element's text, or of one paragraph, wait for one another. A shape with
- * text is a group: its text plays by letters where only their look changes, else it moves whole.
- */
+/** whether a group's children are a shape and its text (Decisions 6), whose letters play inside it */
+export const isShapeText = (kids: readonly { type: string }[]) =>
+  kids.length === 2 && kids[0]!.type === 'shape' && kids[1]!.type === 'text'
+
+/** ms the letters of an element's text, or of one paragraph, wait for one another */
 export function textWait(
   el: CanvasElement,
   program: AnimEffectProgram,
   wait: number | undefined,
   paragraph?: number,
 ): number {
-  const texts = el.type !== 'group' ? [el] : inLine(program) ? el.children : []
+  const inside = el.type === 'group' && (inLine(program) || isShapeText(el.children))
+  const texts = el.type !== 'group' ? [el] : inside ? el.children : []
   return Math.max(
     0,
     ...texts.map((t) =>

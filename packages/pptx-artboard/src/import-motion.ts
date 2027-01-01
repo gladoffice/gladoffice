@@ -25,7 +25,7 @@ import { effectStarts, readEffectSounds } from './sounds'
 import { type SlideContext, note } from './import-context'
 import { movedPath, pagePath, pathEnd, playedAs, type Point } from './anim-presets'
 import { tinting } from './preset-colours'
-import { letterWait, styling, textWait } from './preset-letters'
+import { inLine, isShapeText, letterWait, styling, textWait } from './preset-letters'
 import { uncovers } from './preset-masks'
 import { remember } from './file-effects'
 import { asMain, presets, repeats, triggerSequences } from './triggers'
@@ -62,11 +62,14 @@ function playsWhole(
   { effect, variant, paragraph }: SlideAnimation,
   { theme }: SlideContext,
 ): boolean {
-  if (el.type === 'group' || paragraph != null) return false
+  if (paragraph != null) return false
   const program = presetProgram(effect, variant)!
-  if (el.type === 'text') {
+  const [, inside] = el.type === 'group' && isShapeText(el.children) ? el.children : []
+  if (el.type === 'group' && (!inside || inLine(program))) return false
+  const text = inside ?? el
+  if (text.type === 'text') {
     // letters that start together may each turn about themselves: here the text does
-    if (el.warp || (program.build && !program.build.stepMs && !styling(program))) return false
+    if (text.warp || (program.build && !program.build.stepMs && !styling(program))) return false
   } else if (styling(program) && !tinting(program).length) return false
   if (uncovers(program) && !(el.width && el.height)) return false
   const colours = tinting(program)
