@@ -61,7 +61,7 @@ const printed = (text: string) => text.replace(/\n$/, '')
 const WORDS: Record<Problem['reason'], string> = {
   required: 'is required',
   type: 'has another type of value',
-  pattern: 'does not have the right form',
+  pattern: 'does not have the right form:',
   short: 'has fewer characters than',
   long: 'has more characters than',
   few: 'has fewer items than',
@@ -106,6 +106,12 @@ async function list(call: Call): Promise<CommandResult> {
   const { repository, branch } = site
   const name = flagString(args, 'collection')
   if (name === undefined) {
+    if (flagString(args, 'search') !== undefined)
+      throw refused(
+        'missing_argument',
+        '--search looks through one collection',
+        'name it with --collection; without --search the collections are listed',
+      )
     const content = contentsOf(config.items).map((each) => ({
       name: each.name,
       label: each.label,
@@ -257,7 +263,9 @@ async function write(call: Call): Promise<CommandResult> {
   if (problems.length)
     throw usage(
       problems
-        .map(({ at, reason, detail = '' }) => `${at} ${WORDS[reason]} ${detail}`.trim())
+        .map(({ at, reason, detail = '' }) =>
+          `${at} ${WORDS[reason]} ${detail}`.replace(/:? $/, ''),
+        )
         .join('; '),
     )
 

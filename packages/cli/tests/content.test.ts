@@ -68,6 +68,10 @@ it('gladoffice content lists, reads and writes entries', async () => {
   expect(found.detail.entries).toEqual([
     { path: 'posts/bread.md', title: 'Bread', values: { date: '2026-01-02' } },
   ])
+  // a search that nothing looks through is not passed over
+  const nowhere = await content('list', '--search', 'bre')
+  expect(nowhere.code).toBe(1)
+  expect(nowhere.stderr).toContain('--collection')
 
   expect(`${(await content('read', 'posts/bread.md')).stdout}\n`).toBe(bread)
   const read = (await content('read', 'posts/bread.md', '--json')).json().detail
