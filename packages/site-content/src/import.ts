@@ -135,7 +135,7 @@ function titled(text: string, said: string | undefined, info: DocumentInfo, name
     const level = '#'.repeat(Math.min(6, each.depth + shift))
     return `${level} ${String(each.text).replace(/\n/g, ' ')}${/\n*$/.exec(each.raw)![0]}`
   })
-  return { title, text: made.join('').replace(/^\n+/, '') }
+  return { title, text: made.join('').trim() ? `${made.join('').replace(/^\n+|\n+$/g, '')}\n` : '' }
 }
 
 const TYPES: Record<string, string> = { jpeg: 'jpg', 'svg+xml': 'svg' }
