@@ -13,6 +13,7 @@ export default {
   'Preparing the files…': '파일 준비 중…',
   '{done} of {total} files sent': '파일 {total}개 중 {done}개 전송됨',
   'Forget token': '토큰 삭제',
+  'The token could not be removed: {error}': '토큰을 삭제할 수 없습니다: {error}',
   'Your website is online.': '웹사이트가 온라인에 게시되었습니다.',
   'A new address can take a minute to answer.': '새 주소는 응답하기까지 1분 정도 걸릴 수 있습니다.',
   Open: '열기',

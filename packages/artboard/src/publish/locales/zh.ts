@@ -13,6 +13,7 @@ export default {
   'Preparing the files…': '正在准备文件…',
   '{done} of {total} files sent': '已发送{done}/{total}个文件',
   'Forget token': '忘记令牌',
+  'The token could not be removed: {error}': '无法删除令牌：{error}',
   'Your website is online.': '你的网站已上线。',
   'A new address can take a minute to answer.': '新地址可能需要一分钟才能访问。',
   Open: '打开',

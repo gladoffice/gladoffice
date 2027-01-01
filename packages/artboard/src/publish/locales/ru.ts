@@ -13,6 +13,7 @@ export default {
   'Preparing the files…': 'Подготовка файлов…',
   '{done} of {total} files sent': 'Отправлено файлов: {done} из {total}',
   'Forget token': 'Забыть токен',
+  'The token could not be removed: {error}': 'Не удалось удалить токен: {error}',
   'Your website is online.': 'Ваш сайт опубликован в интернете.',
   'A new address can take a minute to answer.':
     'Новый адрес может начать отвечать только через минуту.',

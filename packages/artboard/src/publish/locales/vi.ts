@@ -13,6 +13,7 @@ export default {
   'Preparing the files…': 'Đang chuẩn bị tệp…',
   '{done} of {total} files sent': 'Đã gửi {done}/{total} tệp',
   'Forget token': 'Quên token',
+  'The token could not be removed: {error}': 'Không thể xóa token: {error}',
   'Your website is online.': 'Trang web của bạn đã trực tuyến.',
   'A new address can take a minute to answer.': 'Địa chỉ mới có thể mất một phút mới phản hồi.',
   Open: 'Mở',

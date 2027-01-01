@@ -13,6 +13,7 @@ export default {
   'Preparing the files…': 'הקבצים בהכנה…',
   '{done} of {total} files sent': 'נשלחו {done} מתוך {total} קבצים',
   'Forget token': 'מחיקת האסימון',
+  'The token could not be removed: {error}': 'לא ניתן היה למחוק את האסימון: {error}',
   'Your website is online.': 'האתר שלך באוויר.',
   'A new address can take a minute to answer.': 'ייתכן שיעברו כדקה עד שהכתובת החדשה תגיב.',
   Open: 'פתיחה',

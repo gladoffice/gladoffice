@@ -14,6 +14,7 @@ export default {
   'Preparing the files…': 'Menyediakan fail…',
   '{done} of {total} files sent': '{done} daripada {total} fail dihantar',
   'Forget token': 'Lupakan token',
+  'The token could not be removed: {error}': 'Token tidak dapat dibuang: {error}',
   'Your website is online.': 'Tapak web anda sudah dalam talian.',
   'A new address can take a minute to answer.':
     'Alamat baharu mungkin mengambil masa seminit untuk bertindak balas.',
