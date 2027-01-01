@@ -182,6 +182,23 @@ Astro project` (and its Hugo project has the pictures), `a plain website exports
   - **Publish…** (decision 2026-12-31): the website folder on the web in the user's
     own Cloudflare account (desktop app and CLI) or, or its Astro or Hugo project, in their GitHub repository
     ([publish-site.md](../publish-site.md)).
+  - **Connect a website…** (decision 2027-01-01): three links to the content manager (`#/content`,
+    [site-content.md](../site-content.md), 1) for a website that exists already and was not made
+    here, on a website only (no mobile app, design, deck or video) and where Publish… is offered
+    (`components/connect-site.ts`). The document stays open in its tab.
+    1. **File › Connect a website…**, directly after Export design.
+    2. On an empty page, below Choose a template, the quiet text link **Connect an existing
+       website…**; it goes with that hint once the page has content.
+    3. In the top bar, directly after Search commands, an icon button with the tooltip and name
+       "Connect a website…". Its icon is our own, drawn as lucide draws (`ConnectSiteIcon`): a globe
+       with a link, so that it reads as neither language nor website. Below a 1024 px wide window
+       it is the first to go; the File menu still has it.
+
+    Acceptance (`packages/artboard/src/components/toolbar/top-bar.test.ts`): `File › Connect a
+website… and its button are a website's alone and open the content manager`, (`.../library/TemplateLibrary.test.ts`): `an
+empty website's page links to a website that exists already, and no other kind's does`; E2E
+    (`e2e/web/site-content.spec.ts`): `the top bar's Connect a website goes first in a narrow window`.
+
   - **Website and app exports never use JavaScript for layout or scaling** (owner
     decision, 2026-10-22). The page's scale is CSS, right from the first paint, so a page
     never shows at its designed size and then jumps: the body is an inline-size container
@@ -870,7 +887,10 @@ back (a generated page copies the home page's footer as it is).
 - **Off by default.** Many users want a landing page only. The document option
   `site.standardPages` turns each type on: **Article & text pages** and **List pages (blog,
   categories, tags)**, both off for a new document. A template's own `article` or `archive`
-  page is an ordinary page and shows regardless of the switches.
+  page is an ordinary page and shows regardless of the switches. A website begun under "New website"
+  on the Website content page has both on and its project, Astro or Hugo, set for Publish
+  (`DesignBlank.project`; [../site-content.md](../site-content.md), 1); test: `a new website with a
+project has its standard pages on and the project set` (`packages/artboard/src/open-design.test.ts`).
 - **Template-defined wins.** A template with a page of role `article` (or `archive`, or
   `not-found`) uses that page's design for every page of that type; nothing is generated for
   it. A `not-found` page is exported as `404.html` whatever the switches. Otherwise the

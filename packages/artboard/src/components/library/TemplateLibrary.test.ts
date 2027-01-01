@@ -201,6 +201,24 @@ it("the empty page's Choose a template opens the library", async () => {
   expect(ui.templateLibrary).toEqual({})
 })
 
+it("an empty website's page links to a website that exists already, and no other kind's does", async () => {
+  const find = (host: HTMLElement) =>
+    host.querySelector<HTMLAnchorElement>('.artboard-empty-hint a[target="_top"]')
+  const size = { width: 1440, height: 1024 }
+  for (const kind of ['design', 'app'] as const) {
+    const { host } = await open({ ...createDocument(size), kind }, [])
+    await vi.waitFor(() => expect(host.querySelector('.artboard-empty-hint')).not.toBeNull())
+    expect(find(host), kind).toBeNull()
+  }
+  const { host } = await open({ ...createDocument(size), kind: 'site' }, [])
+  await vi.waitFor(() => expect(find(host)).not.toBeNull())
+  expect(find(host)!.textContent).toBe('Connect an existing website…')
+  expect(find(host)!.hash).toBe('#/content')
+  editor.addElements([createText({ text: 'Bakery' })])
+  flushSync()
+  expect(find(host)).toBeNull()
+})
+
 it("the empty deck's Or Choose a template shows only while the deck is empty", async () => {
   const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as DocKind }
   doc.pages[0]!.elements = [createText({ text: '', placeholder: 'title', y: 100, height: 200 })]

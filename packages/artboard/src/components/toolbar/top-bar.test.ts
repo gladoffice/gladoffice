@@ -347,3 +347,27 @@ describe('File menu', () => {
     expect(saveExport.mock.calls[0]![1]).toBe(`${saved.name} template.glad`)
   })
 })
+
+it("File › Connect a website… and its button are a website's alone and open the content manager", async () => {
+  const link = (id: string) => document.querySelector<HTMLAnchorElement>(`[data-command="${id}"]`)
+  const row = () => link('file.connectSite')
+  const button = () => link('toolbar.top.Connect a website…')
+  for (const kind of ['app', 'design', 'deck', 'video'] as const) {
+    open(kind)
+    expect([row(), button()], kind).toEqual([null, null])
+    bar!.unmount()
+  }
+  open('site')
+  expect(row()!.textContent!.trim()).toBe('Connect a website…')
+  expect(button()!.getAttribute('aria-label')).toBe('Connect a website…')
+  expect(button()!.title).toBe('Connect a website…')
+  expect(button()!.target).toBe('_top')
+  // directly after Search commands
+  expect(button()!.previousElementSibling!.lastElementChild).toBe(
+    document.querySelector('[data-command="quick.search"]'),
+  )
+  for (const way of [row()!, button()!]) expect(way.href).toBe(`${location.origin}/#/content`)
+  onTestFinished(() => void (location.hash = ''))
+  await press(row()!)
+  expect(location.hash).toBe('#/content')
+})

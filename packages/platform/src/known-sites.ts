@@ -28,6 +28,10 @@ export function knownSites(): KnownSite[] {
   }
 }
 
+/** the address of its list in the content manager */
+export const contentRoute = ({ repository, branch }: Pick<KnownSite, 'repository' | 'branch'>) =>
+  `#/content?${new URLSearchParams({ repository, ...(branch ? { branch } : {}) })}`
+
 const same = (a: Pick<KnownSite, 'repository' | 'branch'>, b: typeof a) =>
   a.repository.toLowerCase() === b.repository.toLowerCase() && a.branch === b.branch
 

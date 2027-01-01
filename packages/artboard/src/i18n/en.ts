@@ -2272,6 +2272,8 @@ export const en = {
   'Remotion project (.zip)': 'Remotion project (.zip)',
   'React code to render with Remotion': 'React code to render with Remotion',
   // ── a website published (docs/spec/publish-site.md)
+  'Connect a website…': 'Connect a website…',
+  'Connect an existing website…': 'Connect an existing website…',
   'Publish…': 'Publish…',
   'The desktop app can publish the website straight to Cloudflare.':
     'The desktop app can publish the website straight to Cloudflare.',

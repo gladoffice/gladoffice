@@ -21,7 +21,7 @@
   import { createNew } from '../lib/new-link.svelte'
   import { agentDock, toggleAgentDock } from '../lib/agent-dock.svelte'
   import { openHomePage } from '../lib/ui.svelte'
-  import { homePageCards } from '../shell-registry'
+  import { pageCards } from '../page-cards'
   import { appUpdatesEntry, install, installEntry, openInstall } from '../lib/install.svelte'
 
   let { open = $bindable(false) }: { open: boolean } = $props()
@@ -37,6 +37,8 @@
   let selected = $state(0)
 
   const commands = $derived.by((): Command[] => {
+    // a website can have become known since the palette was last open, and no event says so
+    void open
     const tab = activeTab()
     return [
       // Home's create cards, so New Website and New Video are here too (docs/spec/shell.md,
@@ -46,13 +48,16 @@
         label: t(`action_${category.id}`),
         run: () => createNew(category),
       })),
-      // then Batch convert (docs/spec/shell.md, Batch convert page)
-      ...homePageCards
+      // then Website content and Batch convert (docs/spec/shell.md, Command palette)
+      ...pageCards()
         .filter((card) => 'palette' in card)
         .map((card) => ({
           id: `page-${card.id}`,
           label: t(`label_${card.id}`),
-          run: () => openHomePage(card.id),
+          run: () => {
+            activate('home', false)
+            openHomePage(card.id)
+          },
         })),
       { id: 'open-pdf', label: t('openPdf'), run: () => void openFiles(['.pdf']) },
       { id: 'open', label: t('openFile'), run: () => void openFiles() },

@@ -6,6 +6,7 @@ import type {
   FontSubstitution,
   ImportSummary,
 } from '@gladoffice/platform'
+import type { Framework } from '@gladoffice/platform/github-place'
 import type { EditorConfig, TemplateLibrary } from './components/config'
 import type { DesignService } from './restyle/service'
 import type { StylePickerService } from './stylepicker/types'
@@ -118,9 +119,17 @@ export interface ArtboardEditorContext extends EditorContext {
   pickLibraryModel?: () => Promise<{ name: string; bytes: Uint8Array } | null>
   /**
    * a new blank's size, name and kind, and the style it starts in (editors.md, Start blank in
-   * a style); with `template`, only its name, the shell's "Untitled …" of the template's kind
+   * a style); with `template`, only its name, the shell's "Untitled …" of the template's kind,
+   * and the project a new website is for (site-content.md, 1)
    */
-  blank?: { width: number; height: number; name?: string; kind?: DocKind; style?: string }
+  blank?: {
+    width: number
+    height: number
+    name?: string
+    kind?: DocKind
+    style?: string
+    project?: Framework
+  }
 }
 
 export interface ArtboardEditorHandle extends EditorHandle {

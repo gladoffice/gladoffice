@@ -49,6 +49,18 @@ it("each library's address round-trips its category, search and origin", () => {
   })
 })
 
+it('the template gallery keeps the project a new website is for', () => {
+  const address = '#/templates?category=website&project=astro'
+  expect(withOrigin('#/templates?category=website', { project: 'astro' })).toBe(address)
+  expect(splitOrigin(address.split('?')[1]!)).toEqual({
+    params: 'category=website',
+    origin: { project: 'astro' },
+  })
+  expect(splitOrigin('project=next').origin).toEqual({})
+  // the overlay libraries have no websites
+  expect(parse('#/image-lib?project=astro')).toEqual({ library: 'pictures' })
+})
+
 it('the former from is read as new', () => {
   expect(parse('#/image-lib?category=nature&from=tab-1')).toEqual({
     library: 'pictures',

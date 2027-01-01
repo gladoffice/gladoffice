@@ -4968,6 +4968,16 @@
       "status": "covered"
     },
     {
+      "id": "toolbar.top.Connect a website…",
+      "label": "Connect a website…",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
+      "tests": [
+        "packages/artboard/src/components/toolbar/top-bar.test.ts › File › Connect a website… and its button are a website's alone and open the content manager"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "toolbar.top.Website settings…",
       "label": "Website settings…",
       "surface": "toolbar",

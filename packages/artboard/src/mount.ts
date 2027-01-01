@@ -4,7 +4,7 @@
  * `mountEditor(container, context)` opens a `.glad` file (or a blank design, or a design
  * made from a template) in the host page and returns an `EditorHandle`.
  */
-import { layoutElements, layoutsOf } from './layouts/layouts'
+import { DEFAULT_BLANK, openDesign } from './open-design'
 import { flushSync, mount, unmount } from 'svelte'
 import '@gladoffice/ui/tokens.css'
 import './styles.css'
@@ -25,7 +25,7 @@ export type {
   Theme,
 } from './mount-context'
 import { setTheme } from './components/host.svelte'
-import { closeOverlays, missingPictures, toast } from './components/overlays.svelte'
+import { closeOverlays, toast } from './components/overlays.svelte'
 import { documentLosses, exportNotice, gladLossNotice, pptxLossNotice } from './export/pptx-notice'
 import { ui } from './components/uiState.svelte'
 import { hasMacros } from '@gladoffice/ooxml-repair/has-macros'
@@ -38,9 +38,7 @@ import { storedMimetype } from '@gladoffice/platform/zip-head'
 import { annotate } from '@gladoffice/annotate/state'
 import { toggleAnnotate, watchAnnotate } from '@gladoffice/annotate/report'
 import { withFontsAndInfo } from './export/pptx-write'
-import { fillDeco } from './utils/deco'
 import type { GladMediaCache } from './export/glad-package'
-import type { GladReadNotes } from './export/glad-files'
 import { locale, setLang, t } from './i18n'
 import { htmlLang } from '@gladoffice/i18n'
 import { exportSettingsFor } from '@gladoffice/platform/export-settings'
@@ -48,15 +46,10 @@ import { designEdits } from './store/edit-stamp'
 import { editor } from './store/editorStore.svelte'
 import { pictureStart } from './components/canvas/placeholders'
 import type { ArtboardDocument, AudioClip } from './types'
-import { templateApplied, templateMusic } from './utils/template-sound'
+import { templateApplied } from './utils/template-sound'
 import { startTemplateMusic } from './components/template-taken'
 import { templateMusicReady } from './components/template-music-wait.svelte'
-import {
-  createDocument,
-  docFromTemplate,
-  gladofficeFileName,
-  UNTITLED_DESIGN,
-} from './utils/factory'
+import { createDocument, gladofficeFileName, UNTITLED_DESIGN } from './utils/factory'
 import { exportStem, firstPageTitle } from './utils/first-title'
 import { plainCopy } from './utils/plain-copy'
 export { gladofficeFileName }
@@ -78,7 +71,6 @@ import {
   writableFormats,
   type ConvertedFormat,
 } from './export/formats'
-import { inlineTemplateImages } from './utils/inlineImages'
 import { createLazyArtboardAgentSurface } from './agent/lazy'
 import { showConversionProgress, type ConversionProgress } from './pptx/conversionProgress'
 import { watchSound } from './media/audible'
@@ -87,7 +79,6 @@ import { model3dHost } from './model3d/host'
 // the 3D model library for the island's host context, loaded on use (model3d/host.ts)
 export { pickFromLibrary } from './model3d/host'
 import { ensureDocumentFonts, retryDocumentFonts } from './fonts/loader'
-import { adoptFileFonts } from './fonts/deck-fonts'
 import { loadTextFonts } from './keep/measure'
 
 export { GLADOFFICE_MIME }
@@ -123,8 +114,6 @@ const PART_TOO_LARGE = 'This file cannot be opened: one of its parts is larger t
 const TOO_SLOW = 'This file cannot be opened: reading it takes too long.'
 /** How long a PowerPoint import runs before it shows the slide it is on. */
 const SLIDES_AFTER_MS = 250
-
-const DEFAULT_BLANK: NonNullable<ArtboardEditorContext['blank']> = { width: 1080, height: 1080 }
 
 let active: { dispose: () => void } | null = null
 
@@ -331,56 +320,6 @@ async function convertPresentation(
     progress.close()
     context.onOpeningProgress?.(false)
   }
-}
-
-async function openDesign(
-  context: ArtboardEditorContext,
-): Promise<{ doc: ArtboardDocument; music?: AudioClip[] }> {
-  if (context.file) {
-    const { readGlad } = await import('./export/glad-package')
-    // no `resets` in the notes: naming them clones the document (design.md, Forward safety)
-    const notes: GladReadNotes = { ignored: [] }
-    const doc = await readGlad(context.file.bytes, notes)
-    // a newer minor's file opens read-only: the shell makes its first save a Save As
-    if (notes.newer) context.onImportReport?.({ compat: [], items: [], newer: notes.newer })
-    // the file's own fonts, before anything draws (docs/spec/font-embedding.md, 5)
-    await adoptFileFonts(doc)
-    // a file saved before decoration kinds existed gets the sure ones
-    fillDeco(doc)
-    return { doc }
-  }
-  if (context.template) {
-    if (!context.templates) throw new Error('A template id needs a template library')
-    // in the language its preview chose, else the reader's, when it has a translation
-    const template = await context.templates.load(
-      context.template,
-      context.templateLang ?? context.lang,
-    )
-    const doc = docFromTemplate(await inlineTemplateImages(template, fetch, missingPictures))
-    // the shell's "Untitled …" of its kind, never the template's name (shell.md, Names never
-    // come from a template)
-    doc.name = context.blank?.name ?? UNTITLED_DESIGN
-    // a video template's library music is rendered once the editor is up (video.md, 1)
-    return { doc, music: templateMusic(template) }
-  }
-  const blank = context.blank ?? DEFAULT_BLANK
-  const doc = createDocument(blank)
-  if (blank.kind) doc.kind = blank.kind
-  // a new presentation starts on a Title Slide, as PowerPoint's does; so does a blank in a
-  // style, whose title and subtitle show its fonts (docs/spec/editors.md, Start blank in a style)
-  if (blank.kind === 'deck' || blank.style) {
-    const title = layoutsOf(doc).find((l) => l.id === 'title-slide')
-    if (title) {
-      doc.pages[0]!.elements = layoutElements(title)
-      doc.pages[0]!.layout = title.id
-    }
-  }
-  if (blank.style && context.design?.startBlank) {
-    // a style that cannot be applied leaves the plain blank
-    const styled = await context.design.startBlank(doc, blank.style).catch(() => undefined)
-    if (styled) return { doc: styled.doc }
-  }
-  return { doc }
 }
 
 /** Slide Master view takes no marks for the AI: an AI is sent the slides. */

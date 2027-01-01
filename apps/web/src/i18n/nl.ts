@@ -394,6 +394,9 @@ export default {
   action_web: 'Nieuwe website',
   description_web: 'Websites en mobiele apps ontwerpen en websites publiceren',
   untitled_web: 'Naamloze website',
+  label_content: 'Website content',
+  description_content:
+    'Write articles, change pictures, import Word files, publish to your website',
   label_movie: 'Video',
   action_movie: 'Nieuwe video',
   description_movie: 'Geanimeerde video’s en motion graphics, met tijdlijn en geluid',

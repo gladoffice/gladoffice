@@ -2196,6 +2196,8 @@ export default {
   'Remotion project (.zip)': 'Projet Remotion (.zip)',
   'React code to render with Remotion': 'Code React à rendre avec Remotion',
   // ── a website published to Cloudflare (docs/spec/publish-site.md)
+  'Connect a website…': 'Connect a website…',
+  'Connect an existing website…': 'Connect an existing website…',
   'Publish…': 'Publier…',
   'The desktop app can publish the website straight to Cloudflare.':
     'L’application de bureau peut publier le site web directement sur Cloudflare.',

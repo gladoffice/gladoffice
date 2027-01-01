@@ -2907,6 +2907,11 @@ case-insensitively (`/new/DOCX` is `/new/docx`):
   catalogue does not know, or a piece that cannot load, leaves Home with a notice
   (`musicPieceNotFound`). Test: `a music new link may name a library piece`
   (`apps/web/tests/new-links.test.ts`).
+- **A website with articles** (decision 2027-01-01). `#/new/site?project=astro` (or `hugo`) opens a
+  blank website with its standard pages on and that project set for Publish (site-content.md, 1);
+  the template gallery takes the same `project` (libraries.md, 1). Another value, or another type, is a
+  plain new document. Test: `a website new link may name the project it is published as`
+  (`apps/web/tests/new-links.test.ts`).
 - **Libraries** (owner, 2026-11-18): `#/new/image?library`, `#/new/svg?assets` and
   `#/new/audio?sounds` are rewritten to the library addresses `#/image-lib`, `#/svg-lib` and
   `#/sound-lib` (libraries.md, 1); the two items below describe them before that change.
@@ -2935,6 +2940,31 @@ opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
   `/new/md saves as .md`, `/new/music opens a new song`, `an unknown /new type opens Home`,
   `/new opens Home`, `a viewer's new link without a click opens the Other viewers/editors page`.
 
+## Website content card (decision 2027-01-01)
+
+- **The card.** "Website content" (`label_content`, `description_content` "Write articles, change
+  pictures, import Word files, publish to your website"), a link to the content manager
+  ([site-content.md](site-content.md), 1), directly after Website & App. Its glyph is a newspaper on
+  Website & App's green. No format bubbles, no template count; Hide and Move like the other cards.
+- **Only with a website.** The card is there only while this device knows a website
+  (`knownSites()`); everybody else's Home stays as it is. It comes in when Home is shown again after a
+  website was opened or published, without a reload, and at once after that happened in another browser
+  tab (the `storage` event).
+- **One website** opens at once, at its list (`contentRoute`); more open "Your websites".
+- **In the registry.** Its entry of `homePageCards` has `after: 'web'`, its place among the create
+  cards, and `needs: 'website'`, its condition. `pageCards()` (`apps/web/src/page-cards.ts`) gives the
+  page cards this device has now, each with the address it opens; Home, its hidden items, the
+  layout's card list and the command palette (after the New entries, before Batch convert) read that.
+  A saved layout keeps its order and gets the card after Website & App, wherever that stands.
+- Tests: `a page card that needs a website is there once one is known, after Website & App`,
+  `a layout with its own order gets Website content after Website & App`
+  (`apps/web/tests/home-layout.test.ts`), `Website content comes in when Home is shown again after a
+website was connected` and `Home shows a website that another browser tab connected`
+  (`apps/web/tests/components/home.test.ts`), `the command palette offers Website
+content once a website is known` (`apps/web/tests/components/command-palette.test.ts`), `palette Website
+content and Batch convert leave the editor for their page` (`command-palette-run.test.ts` there); E2E `Home has
+Website content once a website is known, and it opens its list` (`e2e/web/site-content.spec.ts`).
+
 ## Batch convert page (owner, 2026-11-16, Alpha)
 
 - **Home card.** The last create card, after Other viewers/editors: **Batch convert** (`label_convert`,
@@ -2943,8 +2973,8 @@ opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
   diagonally**, and its icon two arcs that convert back and forth (owner, 2026-11-17; Kind
   colours below). No format
   bubbles, no template count; Hide and Move like the other cards; a layout saved before it
-  existed gets it after Other viewers/editors. Other viewers/editors and Batch convert are the two **page
-  cards**: each is one entry of `homePageCards` in `apps/web/src/shell-registry.ts` (`id`,
+  existed gets it after Other viewers/editors. Other viewers/editors, Batch convert and Website content
+  (above) are the **page cards**: each is one entry of `homePageCards` in `apps/web/src/shell-registry.ts` (`id`,
   `route`, `icon`), which Home, its hidden-items list, the layout's card list
   (`home-layout.ts`) and the command palette read; nothing else names them one by one.
 - **Command palette.** "Batch convert" (`label_convert`) after the New entries goes to
@@ -5464,7 +5494,7 @@ command-search.md, which replaced the design editor's own Commands palette on 20
 the editor's meaning wins, as
 in the desktop suites, and the palette opens from any editor that leaves the key
 unused. It offers: a new document for each of Home's create cards and for the Subtitle editor, in Home's order, with the
-card's name and action, then Batch convert (Batch convert page, above) (`homeCategories`, `createNew`: New Website opens a blank website as the
+card's name and action, then Website content where a website is known (Website content card, above) and Batch convert (Batch convert page, above) (`homeCategories`, `createNew`: New Website opens a blank website as the
 Website & App card does, New Video a blank video; owner decision, 2026-11-14), open file (any, or a PDF), Install
 app (see Install), save and save as (while an editor tab is active), Home, switch tab, theme, language,
 and one AI entry, "Open AI assistant" or "Close AI assistant", which does what the AI button

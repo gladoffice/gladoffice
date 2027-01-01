@@ -56,8 +56,8 @@ vi.mock('@gladoffice/svg/samples', () => svgAssets)
 
 import Home from '../../src/components/Home.svelte'
 import { homeCategories as allCategories } from '../../src/file-kind'
-import { homeCards, readHomeLayout } from '../../src/home-layout'
-import { homePageCards } from '../../src/shell-registry'
+import { listHomeCards, readHomeLayout } from '../../src/home-layout'
+import { rememberSite } from '@gladoffice/platform/known-sites'
 import { setLanguage, t } from '../../src/i18n/runtime.svelte'
 import { en } from '../../src/i18n/en'
 import { musicLibrary } from '../../src/lib/music-library.svelte'
@@ -66,6 +66,7 @@ import { install } from '../../src/lib/install.svelte'
 import { ui } from '../../src/lib/ui.svelte'
 import { libraries } from '../../src/lib/libraries.svelte'
 
+const homeCards = listHomeCards()
 /** the categories with a Home card: the Subtitle editor is on the Other viewers/editors page */
 const homeCategories = allCategories.filter(({ id }) => homeCards.some((card) => card === id))
 
@@ -1227,9 +1228,7 @@ it('the Other viewers/editors card is a link to the viewers page and has no form
 it('Home ends with Other viewers/editors and Batch convert, both page cards from the registry', () => {
   const target = showHome()
   const cards = [...target.querySelectorAll<HTMLAnchorElement>('.create-card')]
-  expect(cards.slice(-2).map((card) => card.dataset.kind)).toEqual(
-    homePageCards.map(({ id }) => id),
-  )
+  expect(cards.slice(-2).map((card) => card.dataset.kind)).toEqual(['viewers', 'convert'])
   const card = target.querySelector<HTMLAnchorElement>('.create-card.convert')!
   expect(card.getAttribute('href')).toBe('#/convert')
   expect(card.querySelector('.card-title')?.textContent).toBe('Batch convert')
@@ -1250,6 +1249,41 @@ it('Home ends with Other viewers/editors and Batch convert, both page cards from
   expect(ui.page).toBe('convert')
   expect(location.hash).toBe('#/convert')
   expect(createTab).not.toHaveBeenCalled()
+})
+
+it('Website content comes in when Home is shown again after a website was connected', () => {
+  const target = showHome()
+  const card = () => target.querySelector<HTMLAnchorElement>('.create-card.content')
+  expect(card()).toBeNull()
+  ui.page = 'convert'
+  flushSync()
+  rememberSite({ repository: 'ada/bakery' })
+  ui.page = undefined
+  flushSync()
+  const kinds = [...target.querySelectorAll<HTMLElement>('.create-card')].map((c) => c.dataset.kind)
+  expect(kinds[kinds.indexOf('web') + 1]).toBe('content')
+  expect(card()!.getAttribute('href')).toBe('#/content?repository=ada%2Fbakery')
+  expect(card()!.querySelector('.file-icon svg.content')).not.toBeNull()
+  fireEvent.click(card()!)
+  expect([ui.page, ui.pageQuery]).toEqual(['content', 'repository=ada%2Fbakery'])
+  expect(location.hash).toBe('#/content?repository=ada%2Fbakery')
+  expect(createTab).not.toHaveBeenCalled()
+})
+
+it('Home shows a website that another browser tab connected', () => {
+  const target = showHome()
+  const href = () =>
+    target.querySelector('.create-card[data-kind="content"]')?.getAttribute('href')
+  const elsewhere = (repository: string) => {
+    rememberSite({ repository })
+    window.dispatchEvent(new StorageEvent('storage', { key: 'gladoffice.content.sites' }))
+    flushSync()
+  }
+  expect(href()).toBeUndefined()
+  elsewhere('ada/bakery')
+  expect(href()).toBe('#/content?repository=ada%2Fbakery')
+  elsewhere('ada/shop')
+  expect(href()).toBe('#/content')
 })
 
 it('a Home layout saved before Audio, SVG, 3D and Video gets them in place and Other viewers/editors last', () => {
