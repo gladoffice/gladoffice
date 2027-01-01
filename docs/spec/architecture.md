@@ -895,8 +895,8 @@ servers answer 404 and keep running when a page or _headers vanishes during a re
   (`tools/tests/serve-static.test.mjs`: `serve-static answers 404 and keeps running when a
 file or _headers is missing`).
 - **Asset sites** stay on their subdomains (`tmpl0`, `font0`, `font1`, `img0`, `img1`,
-  `img2`, `thumb0`, `preview0`), each a free Pages project under 20,000 files; a site that
-  grows splits again (`img3`, `font2`, …). `check-web-build` fails a site over its limit and
+  `img2`, `img3`, `thumb0`, `preview0`), each a free Pages project under 20,000 files; a site
+  that grows splits again (`img4`, `font2`, …). `check-web-build` fails a site over its limit and
   warns at 90 % of it (`nearLimitWarnings`, `tools/check-web-build/sites.mjs`; 18,000 files on
   an asset site, 89,100 in a Worker's folder), the time to open the next site
   (`tools/tests/check-web-build.test.mjs`: `a site at 90 % of its file limit warns to open the
@@ -2157,7 +2157,9 @@ one` (`e2e/web/template-card-shapes.spec.ts`).
     and site. When `img2` nears 20,000 files, raise `NEW_PICTURE_SITE` to 4 and open `img4`
     the same way: `img3` (`OFFLINE_THUMB_SITE`) is kept for the desktop app's offline
     thumbnails (desktop.md, Offline mode), which the build writes from
-    `assets/img/offline-thumb/` to `thumb/` there once `GLADOFFICE_IMAGES_URL` lists it
+    `assets/img/offline-thumb/` to `thumb/` there once `GLADOFFICE_IMAGES_URL` lists it, as the
+    release and the apps do since 2027-01-01 (19,678 files with `_headers`, so the next 322
+    thumbnails fill it)
     (`writes the offline thumbnails to their own site, once the build lists it`,
     `apps/web/tests/picture-site.test.ts`; `an offline thumbnail is checked on its own site, once
 the build lists it`, `tools/tests/check-web-build-packs.test.mjs`). Style pictures follow the same rule (2026-11-22; until then their names

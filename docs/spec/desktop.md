@@ -82,7 +82,7 @@ model piece the site does not answer at its size` (`tools/tests/check-app-models
   site serving the pieces through the offline store, `smart denoise downloads its model from our
 site in the app, checked and kept` (`e2e/desktop/denoise.spec.ts`).
 - **The sites.** `app-web.mjs` sets `GLADOFFICE_TEMPLATES_URL`, `GLADOFFICE_IMAGES_URL`
-  (`img0`, `img1`, then `img2`, as the deploy) and `GLADOFFICE_FONTS_URL` (`font0`, then
+  (`img0` to `img3` in order, as the deploy) and `GLADOFFICE_FONTS_URL` (`font0`, then
   `font1`) to our own sites unless
   the environment names others (a local test), so `dist` has no `templates/` and no
   `fonts/` folder. The build's `dist-tmpl`, `dist-img*` and `dist-font*` folders are not
@@ -120,7 +120,7 @@ require-corp`, as `_headers` does on the web; the picture, template and font sit
 ## Offline mode
 
 The desktop app can work with no network at all (owner decision, 2026-12-11, Alpha): every
-file the app takes from our sites (`tmpl0`, `img0`–`img2`, `font0`, `font1` and
+file the app takes from our sites (`tmpl0`, `img0`–`img3`, `font0`, `font1` and
 `gladoffice.com/models/`) is checked against a list pinned in the app and kept on disk.
 
 - **The pinned list.** The desktop build (`node scripts/app-web.mjs --desktop`) writes
@@ -151,8 +151,10 @@ file the app takes from our sites (`tmpl0`, `img0`–`img2`, `font0`, `font1` an
   other large WebP pictures that templates use get one of at most 320 px a side from
   `node tools/offline-thumbs.mjs`, in `assets/img/offline-thumb/` of the picture pack, served as
   `thumb/<name>` by a picture site of their own, `img3`; a picture that only the picture library
-  has gets none. Until that pack and site are live, those pictures are missing offline until they
-  were used once.
+  has gets none. They are 19,677 files and 228 MB more in Essentials (decision 2027-01-01). In a
+  build that does not list the site (an earlier version, a local test), those pictures are
+  missing offline until they were used once (`the offline thumbnails of img3 count in the sizes,
+and a list without that site works as before`, `apps/desktop/electron/offline.test.ts`).
   Download shows progress and can be paused; downloading again resumes, as each kept file is
   skipped. Before it starts the app checks the free disk space against what is missing; a disk
   (or a user's quota) that fills up while it runs stops it with the same message instead of

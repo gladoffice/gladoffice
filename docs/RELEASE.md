@@ -88,7 +88,7 @@ a Windows release of `alpha.0` or an `alpha.0.dev.N` has the installer and no St
    for you: open it, check that the tag and commit are the release you meant, and press
    Review deployments › Approve (the Environment `production`, set up once in
    [deploy-cloudflare.md](deploy-cloudflare.md), step 4). The job then verifies the
-   attestation and every file, uploads the nine asset sites and the four Workers in the
+   attestation and every file, uploads the ten asset sites and the four Workers in the
    order of that file's steps 6 and 8, and checks the live sites against the manifest; a red
    job means the release is not (fully) online: read the log, fix, and run the failed job
    again (a deploy of the same files is harmless to repeat; approve it again). To deploy by
@@ -295,14 +295,14 @@ the release gate (`release-gate.yml`, as `desktop-release.yml` does), on GitHub'
       [deploy-cloudflare.md](deploy-cloudflare.md) asks, since a Pages upload replaces the
       site's files. These pages are not in this release's manifest (the live check lists no extra
       file of a site); each is vouched for by the previous release's attested one;
-   5. in one step, which alone holds the two secrets: refuse to start unless all nine asset
+   5. in one step, which alone holds the two secrets: refuse to start unless all ten asset
       folders are there, then `wrangler pages deploy` each of `dist-font` → `dist-font1` →
-      `dist-img` → `dist-img1` → `dist-img2` → `dist-tmpl` → `dist-styles-thumb` →
-      `dist-styles-preview` → `dist-usercontent` to the Pages project
+      `dist-img` → `dist-img1` → `dist-img2` → `dist-img3` → `dist-tmpl` →
+      `dist-styles-thumb` → `dist-styles-preview` → `dist-usercontent` to the Pages project
       `gladoffice-<subdomain>` with `--branch main` (the production deployment), then
       `wrangler deploy` the style site's, the Help site's, the docs' and the app's Worker, the
       order of `bun run deploy` ([deploy-cloudflare.md](deploy-cloudflare.md), steps 6 and 8);
-   6. check all ten live hosts against the manifest, up to three times 30 s apart (a site can
+   6. check all eleven live hosts against the manifest, up to three times 30 s apart (a site can
       need a moment to serve the new files everywhere), and gladoffice.com once more against
       `gladoffice-kept-manifest.txt`, the list of `dist` with the kept files that step 4 wrote;
       the job fails loudly with the files that differ when the last try does not match;
@@ -341,13 +341,13 @@ folder that holds them. A file name with a line break is refused.
 from a copy of the file:
 
 ```bash
-# write (the workflow does this; no folder named means all twelve, and each must exist)
+# write (the workflow does this; no folder named means all fourteen, and each must exist)
 node tools/release-manifest.mjs --out gladoffice-web-manifest.txt [FOLDER ...]
 
 # check the live sites, one address each (a site answers for the folders it serves)
 node tools/release-manifest.mjs --check https://gladoffice.com/ https://tmpl0.gladoffice.com/ \
   https://img0.gladoffice.com/ https://img1.gladoffice.com/ https://img2.gladoffice.com/ \
-  https://font0.gladoffice.com/ https://font1.gladoffice.com/ https://thumb0.gladoffice.com/ \
+  https://img3.gladoffice.com/ https://font0.gladoffice.com/ https://font1.gladoffice.com/ https://thumb0.gladoffice.com/ \
   https://preview0.gladoffice.com/ https://usercontent.gladoffice.com/ \
   --manifest gladoffice-web-manifest.txt
 # check a local copy: a folder that holds the deployed folders by name

@@ -806,10 +806,10 @@ test("the Cloudflare secrets reach only the deploy step, and the targets follow 
   const runbook = read('docs/deploy-cloudflare.md')
   const order = runbook.slice(
     runbook.indexOf('must exist first:'),
-    runbook.indexOf('Create the Pages projects'),
+    runbook.indexOf('New pictures are named'),
   )
   const subdomains = [...order.matchAll(/`([a-z0-9]+)`/g)].map((match) => match[1])
-  assert.equal(subdomains.length, 9)
+  assert.equal(subdomains.length, 10)
   const folderOf = (subdomain) =>
     Object.entries(SITES).find(
       ([, url]) => new URL(url).host === `${subdomain}.gladoffice.com`,

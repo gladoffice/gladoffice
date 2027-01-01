@@ -20,7 +20,7 @@
  *   --font <url>   the font site [GLADOFFICE_SMOKE_FONT] (https://font0.gladoffice.com/)
  *   --tmpl <url>   the template site [GLADOFFICE_SMOKE_TMPL] (https://tmpl0.gladoffice.com/)
  *   --img <urls>   the picture sites in order, comma-separated [GLADOFFICE_SMOKE_IMG]
- *                  (https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/)
+ *                  (https://img0.gladoffice.com/ to https://img3.gladoffice.com/)
  *   --usercontent <url>  the content origin [GLADOFFICE_SMOKE_USERCONTENT]
  *                  (https://usercontent.gladoffice.com/); its pages are read from dist-usercontent/
  *   --no-convert-open  skip opening a .doc through the converter (it downloads ~35 MB)
@@ -42,7 +42,7 @@ const PRODUCTION = {
   main: 'https://gladoffice.com/',
   font: 'https://font0.gladoffice.com/',
   tmpl: 'https://tmpl0.gladoffice.com/',
-  img: 'https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/',
+  img: 'https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/,https://img3.gladoffice.com/',
   usercontent: 'https://usercontent.gladoffice.com/',
 }
 
@@ -377,7 +377,7 @@ const CHECKS = {
     const seen = []
     for (const [n, site] of sites.img.entries()) {
       const name = pictures[n]
-      // a site opened before any template uses it (img2 on 2026-11-19) has nothing to show yet
+      // no template names a picture of the last site: img3 holds only the offline thumbnails
       if (!name && n === sites.img.length - 1 && seen.length) {
         seen.push(`${origin(site)} (no picture used yet)`)
         continue

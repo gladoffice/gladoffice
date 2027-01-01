@@ -32,7 +32,8 @@ export function needsThumb(root) {
       for (const [, name] of readFileSync(join(root, 'templates', file), 'utf8').matchAll(
         /asset:([^"'\\)\s]+\.webp)/g,
       ))
-        used.add(name)
+        // A copy: V8's slice would keep the whole template's text, gigabytes over all of them.
+        used.add(Buffer.from(name).toString())
   const img = join(root, 'assets/img')
   const have = new Set(webpIn(join(img, 'thumb')))
   return [...used]

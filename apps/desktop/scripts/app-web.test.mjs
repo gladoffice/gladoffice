@@ -26,7 +26,7 @@ test('the apps load templates, pictures and fonts from our own sites', () => {
   assert.deepEqual(OWN_SITES, {
     templates: 'https://tmpl0.gladoffice.com/',
     images:
-      'https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/',
+      'https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/,https://img3.gladoffice.com/',
     fonts: 'https://font0.gladoffice.com/,https://font1.gladoffice.com/',
     models: 'https://gladoffice.com/',
   })
@@ -36,7 +36,7 @@ test('the apps load templates, pictures and fonts from our own sites', () => {
     assert.equal(env.GLADOFFICE_TEMPLATES_URL, 'https://tmpl0.gladoffice.com/')
     assert.equal(
       env.GLADOFFICE_IMAGES_URL,
-      'https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/',
+      'https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/,https://img3.gladoffice.com/',
     )
     assert.equal(
       env.GLADOFFICE_FONTS_URL,
@@ -153,6 +153,7 @@ test('the mobile app builds with the sites and allows only them in the CSP', () 
     'https://img0.gladoffice.com',
     'https://img1.gladoffice.com',
     'https://img2.gladoffice.com',
+    'https://img3.gladoffice.com',
   ])
   assert.deepEqual(added['font-src'], [
     'https://font0.gladoffice.com',
@@ -163,6 +164,7 @@ test('the mobile app builds with the sites and allows only them in the CSP', () 
     'https://img0.gladoffice.com',
     'https://img1.gladoffice.com',
     'https://img2.gladoffice.com',
+    'https://img3.gladoffice.com',
     'https://font0.gladoffice.com',
     'https://font1.gladoffice.com',
     'https://gladoffice.com',

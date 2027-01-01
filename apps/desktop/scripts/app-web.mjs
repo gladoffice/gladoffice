@@ -19,7 +19,8 @@ import { fileURLToPath } from 'node:url'
 /** The deployed sites (docs/spec/architecture.md, Templates, Pictures site, Fonts site). */
 export const OWN_SITES = Object.freeze({
   templates: 'https://tmpl0.gladoffice.com/',
-  images: 'https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/',
+  images:
+    'https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/,https://img3.gladoffice.com/',
   fonts: 'https://font0.gladoffice.com/,https://font1.gladoffice.com/',
   // the web app's own site: the models the apps do not carry, Colorize's and Smart Denoise's,
   // load from its `cutout/<hash>/` (owner decision D4, 2026-12-10; docs/spec/desktop.md)

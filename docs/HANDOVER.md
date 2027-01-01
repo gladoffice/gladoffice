@@ -44,7 +44,7 @@ desktop app offers larger AI models to download (`desktop.md`).
   (`docs/spec/architecture.md` → Feature switches), and `node tools/check-web-build.mjs` proves
   that it stays out of the build. The 3D editor is off.
 - **Sites and deploy order.** Fonts (`font0`, `font1`), pictures (`img0`, `img1`, `img2`; new
-  pictures go to `img2`), templates (`tmpl0`), the style site's pictures (`thumb0`,
+  pictures go to `img2`; `img3` holds the desktop app's offline thumbnails), templates (`tmpl0`), the style site's pictures (`thumb0`,
   `preview0`), `usercontent`, then the four Workers on gladoffice.com. Details:
   `docs/deploy-cloudflare.md` and `docs/spec/architecture.md` → Build and hosting.
 - **Kept outside the repository, never to be deleted in clean-ups:** reference recordings in
