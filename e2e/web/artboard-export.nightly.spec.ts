@@ -155,7 +155,9 @@ test('SVG from the Export dialog reads back: the current page alone, or every pa
   )
   const one = await download(page, dialog, testInfo)
   expect(one.name).toBe('Readback.svg')
-  const read = await page.evaluate((text) => {
+  // an empty page parses it: the app's Trusted Types let no script of its page parse markup
+  const blank = await page.context().newPage()
+  const read = await blank.evaluate((text) => {
     const svg = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement
     const fills = [...svg.querySelectorAll('[fill]')].map((n) =>
       n.getAttribute('fill')!.toLowerCase(),
@@ -168,6 +170,7 @@ test('SVG from the Export dialog reads back: the current page alone, or every pa
       error: !!svg.querySelector('parsererror'),
     }
   }, one.bytes.toString('utf8'))
+  await blank.close()
   expect(read.error).toBe(false)
   expect(read.root).toBe('svg')
   expect(read.size.map((v) => parseFloat(v!))).toEqual([400, 400])

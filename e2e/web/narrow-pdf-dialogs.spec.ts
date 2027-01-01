@@ -114,7 +114,8 @@ test('PDF phone decoration dialogs apply and undo changes', async ({ page }, inf
   await inspectPhoneDialog(dialog)
   await dismissPhoneDialog(dialog)
   await command(frame, en['ribbon.layout.headerFooter'])
-  dialog = frame.getByRole('dialog')
+  // by its name: while Apply works, the progress is a dialog over this one
+  dialog = frame.getByRole('dialog', { name: en['dialogs.headerFooter.title'], exact: true })
   await inspectPhoneDialog(dialog)
   await dialog
     .getByRole('textbox', { name: en['dialogs.headerFooter.headerLeft'], exact: true })
