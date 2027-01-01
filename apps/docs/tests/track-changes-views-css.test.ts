@@ -101,12 +101,12 @@ it('a paragraph with moved text is styled by its runs only, in every view', asyn
 
 it('a paragraph whose mark is deleted runs on into the next one in the final views', () => {
   const joined = declsFor(
-    '.rev-display-simple :is(p, h1, h2, h3, h4, h5, h6).doc-para-mark-del:not(.doc-para-del-collapse) + :is(p, h1, h2, h3, h4, h5, h6)',
+    '.rev-display-simple .doc-para-mark-del:not(.doc-para-del-collapse, .doc-li) + :is(p, h1, h2, h3, h4, h5, h6)',
   )
   expect(joined).toMatch(/display:\s*inline/)
   // Original shows an inserted mark as rejected
   const rejected = declsFor(
-    '.rev-display-original :is(p, h1, h2, h3, h4, h5, h6).doc-para-mark-ins:not(.doc-para-ins-collapse) + :is(p, h1, h2, h3, h4, h5, h6)',
+    '.rev-display-original .doc-para-mark-ins:not(.doc-para-ins-collapse, .doc-li) + :is(p, h1, h2, h3, h4, h5, h6)',
   )
   expect(rejected).toMatch(/display:\s*inline/)
   expect(declsFor('.rev-display-original .doc-para-ins-collapse')).toMatch(/display:\s*none/)
