@@ -1784,7 +1784,7 @@
       "defined": "apps/docs/src/web-svelte/Find.svelte:347",
       "tests": [
         "apps/docs/tests/svelte-find.test.ts › Docs Svelte Find refreshes options, validates patterns and navigates capped results",
-        "apps/docs/tests/find-replace.test.ts › whole word respects CJK-adjacent and underscore boundaries"
+        "apps/docs/tests/find-replace.test.ts › whole word respects underscore boundaries, and a CJK character beside a word is not part of it"
       ],
       "status": "covered"
     },

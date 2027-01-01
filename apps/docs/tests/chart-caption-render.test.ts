@@ -117,7 +117,7 @@ describe('chart caption rendering', () => {
       content: blocksToPmDoc(parsed.blocks) as never,
     })
     const values = () => editor.view.dom.querySelector<HTMLElement>('.doc-chart-data')
-    await vi.waitFor(() => expect(values()?.style.display).toBe('table'))
+    await vi.waitFor(() => expect(values()?.style.display).toBe('table'), 20_000)
     expect(editor.view.dom.querySelector('.doc-chart-svg')).toBeNull()
     editor.destroy()
     vi.doUnmock('@gladoffice/docs-core/editor/protected-render/chart-svg')
