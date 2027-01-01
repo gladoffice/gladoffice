@@ -13,6 +13,8 @@ import { AFTER_CELL_EDIT, BEFORE_CELL_EDIT, SheetInterceptorService } from '@uni
 import { DATE_1904_OFFSET, isCalendarDatePattern } from '@gladoffice/sheets-core/number-format'
 import { regionFormats, type RegionFormats } from '@gladoffice/sheets-core/region-formats'
 import { csvAmount, regionValue, type RegionValue } from '@gladoffice/sheets-core/region-input'
+import { halfWidthFormula } from '@gladoffice/sheets-core/typed-formula'
+import { LexerTreeBuilder } from '@univerjs/engine-formula'
 import type { UniverRuntime } from './univer-state'
 
 type Cell = ICellData | null | undefined
@@ -124,14 +126,24 @@ export function regionCsvCell(
   return numberCell({}, hides ? { v: read.v } : read, undefined, date1904)
 }
 
+/** The cell with the formula its full-width text stands for; the cell itself where it is none. */
+function typedFormula(cell: Cell, lexer: LexerTreeBuilder): Cell {
+  const typed = cell?.f ?? (cell?.t ? undefined : cell?.v)
+  const half = typeof typed === 'string' ? halfWidthFormula(typed) : null
+  if (!half) return cell
+  const f = half + ')'.repeat(lexer.checkIfAddBracket(half))
+  // a row of full-width equals signs is a line drawn in text
+  return typeof lexer.treeBuilder(f) === 'string' ? cell : { ...cell, f, v: null, si: null }
+}
+
 /** Shows and reads the edited cell by the Region, around Univer's own reading. */
 export function installRegionTyping(
   runtime: UniverRuntime,
   date1904: () => boolean,
 ): { dispose(): void } {
-  const service = (runtime.univer as unknown as { __getInjector(): { get<T>(token: unknown): T } })
-    .__getInjector()
-    .get<SheetInterceptorService>(SheetInterceptorService)
+  const injector = runtime.univer.__getInjector()
+  const service = injector.get(SheetInterceptorService)
+  const lexer = injector.get(LexerTreeBuilder)
   // Univer's own handlers take priority 0, its last one -1 ends the chain: shown after
   // sheets-numfmt-ui chose the raw number, read before it reads en-US
   const shown = service.writeCellInterceptor.intercept(BEFORE_CELL_EDIT, {
@@ -142,7 +154,8 @@ export function installRegionTyping(
     priority: 10,
     handler: (value, context, next) => {
       const pattern = context.worksheet.getComposedCellStyle(context.row, context.col)?.n?.pattern
-      const read = regionTypedCell(value as Cell, pattern, date1904())
+      const entered = isTextFormat(pattern) ? value : typedFormula(value as Cell, lexer)
+      const read = regionTypedCell(entered as Cell, pattern, date1904())
       // Univer keeps a text by the cell's own Text format, not by its row's or column's
       const keep = read !== value && read?.t === CellValueType.STRING
       return next((keep ? { ...read, t: CellValueType.FORCE_STRING } : read) as typeof value)

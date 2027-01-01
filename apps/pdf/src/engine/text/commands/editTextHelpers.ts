@@ -524,7 +524,16 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
       }
       // Some chars are outside base-14's Latin-1 range.
       if ([...text].length > [...base14Text].length) {
-        const fp = emitFallbackTextObject(opts.doc, opts.page, text, size, opts.fill, x, opts.y);
+        const fp = emitFallbackTextObject(
+          opts.doc,
+          opts.page,
+          text,
+          size,
+          opts.fill,
+          x,
+          opts.y,
+          family,
+        );
         if (fp) return fp;
         const own = emitInLineFont();
         if (own) return own;
@@ -885,7 +894,7 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
         canReuse &&
         charcodesResolveFully(m, opts.originalFontPtr, ch, opts.page.pagePtr, opts.doc.docPtr),
     );
-    const segments = fallbackSegments(opts.text, embedFamily);
+    const segments = fallbackSegments(opts.text, family);
     if (
       (covered.some(Boolean) && covered.some((yes) => !yes)) ||
       (!covered.every(Boolean) && segments.length > 1)
@@ -908,7 +917,8 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
         const font = m.FPDFTextObj_GetFont(ptr);
         // A subset the editor embedded is addressed by glyph id, not code point.
         const program =
-          (embedFamily ? familyFontFor(embedFamily, piece) : null) ?? fallbackFontFor(piece);
+          (embedFamily ? familyFontFor(embedFamily, piece) : null) ??
+          fallbackFontFor(piece, family);
         const ours = !!program && opts.doc.ownedFont(program.id)?.pointer === font;
         const metric = m.pdfium.wasmExports.malloc(4);
         let advance = lineFontAdvance;

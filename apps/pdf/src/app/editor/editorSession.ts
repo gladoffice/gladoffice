@@ -24,7 +24,7 @@ import {
   FallbackFontError,
   ensureFamilyFont,
   ensureFontsForText,
-  fallbackFontFor,
+  fallbackReady,
   familyFontFor,
   familyFontReady,
   familyNeeds,
@@ -74,7 +74,7 @@ export function withTextFonts(
     !pendingTextEdits &&
     !needsFamily &&
     (!needsFallback() ||
-      [...text].every((ch) => /\s/u.test(ch) || familyDraws(ch) || fallbackFontFor(ch)))
+      [...text].every((ch) => /\s/u.test(ch) || familyDraws(ch) || fallbackReady(ch, family)))
   ) {
     edit();
     return;
@@ -87,7 +87,7 @@ export function withTextFonts(
     // The run's own face when it can be had; else the fallbacks draw the rest.
     if (needsFamily) await ensureFamilyFont(family, text);
     if (needsFallback())
-      await ensureFontsForText([...text].filter((ch) => !familyDraws(ch)).join(''));
+      await ensureFontsForText([...text].filter((ch) => !familyDraws(ch)).join(''), family);
     if (editorStore.document !== doc) return false;
     edit();
     return true;

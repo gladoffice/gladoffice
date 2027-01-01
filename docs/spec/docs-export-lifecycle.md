@@ -75,6 +75,9 @@ the style's, also after an edit and a save`).
   another list there, with the other sign (`5)`) to part the two (2026-12-31, `convert keeps the
 numbers of Word lists right after another in Markdown`, `keeps the numbers of a list that starts
 again right after another in Markdown`).
+- A list number with Chinese, Japanese or Korean signs, or in a circle, stays as Word shows it: in
+  HTML as the item's `list-style-type`, in Markdown, whose lists have Arabic numbers alone, as the
+  start of a paragraph (`convert keeps the Chinese numbers of a Word list`).
 - Superscript and subscript are `<sup>` and `<sub>` in HTML, in what an assistant reads and in what
   it or `insertContent` writes, in a quotation and a table cell too, whose bold, italic, underlined,
   struck and linked text stays as well (`a table cell keeps the marks and links of its text as they

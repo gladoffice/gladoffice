@@ -15,7 +15,7 @@ import {
   type PDFRef,
 } from 'pdf-lib'
 import type { Subsetter } from './subset'
-import type { FaceLoader, PageLink, Word } from './words'
+import { isQuote, type FaceLoader, type PageLink, type Word } from './words'
 import { pdfDestination, type PdfPlace, type PdfTarget } from './outline'
 import { embedShapedFont, type EncodedShape } from './shaped-font'
 
@@ -125,10 +125,14 @@ export async function drawWords(
       ? (shape.advance * sizePt) / shape.unitsPerEm
       : laid!.width * sizePt + spacing * letters
     const room = word.width * pxToPt - natural
-    // letters the browser fitted keep their shape: room goes between them, a blank half away
-    const fitted = word.fit === 'gap' ? room > 0 : !!word.fit && room < 0
-    if (fitted && room > 0) spacing += room / letters
-    const x = word.x * pxToPt + (fitted && word.fit === 'start' ? room : 0)
+    // letters the browser fitted keep their shape: room goes between them, a blank half away;
+    // a Latin quote for a full-width one stands at the side of the square where that has its ink
+    const quote = !!word.fit && isQuote(word.text)
+    const fitted = word.fit === 'gap' ? room > 0 : !!word.fit && (quote || room < 0)
+    if (word.fit === 'gap' && fitted) spacing += room / letters
+    // a justified line's gap comes after the square
+    const before = quote ? Math.min(room, sizePt - natural) : room
+    const x = word.x * pxToPt + (fitted && word.fit === 'start' ? before : 0)
     const squeeze =
       natural > 0 && !word.spread && !fitted ? (word.width * pxToPt * 100) / natural : 100
     const baseline = (word.top + word.height * (word.baseline ?? face.baseline)) * pxToPt

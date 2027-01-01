@@ -212,6 +212,19 @@ test('a middle click on a Home card opens a new document in the app unless the b
   await expect(tabs).toHaveCount(2)
 })
 
+test('a choice of two lines stands beside its checkbox on a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 })
+  await page.goto('/#/settings')
+  const choice = settingsDialog(page).locator('label', {
+    has: page.locator('#settings-export-documents'),
+  })
+  await expect(choice).toBeVisible()
+  const box = (await choice.locator('input').boundingBox())!
+  const text = (await choice.locator('span').first().boundingBox())!
+  expect(text.height).toBeGreaterThan(box.height * 1.8)
+  expect(text.x).toBeGreaterThanOrEqual(box.x + box.width)
+})
+
 test('settings export and import round trip in the browser', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.evaluate(() => {

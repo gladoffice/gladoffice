@@ -760,6 +760,9 @@ files, with the font for rare Chinese characters kept and, downloads off, missin
     font lacks are drawn bold, from the bold face of a GladOffice or Office family too. An
     italic run's come from the italic face, or from the upright one of a family that has none
     here (the faces for Calibri and the other Office families), never from a standard PDF font.
+    Chinese and Japanese letters added to a bold run come from the bold face of the regional
+    fallback, or from its regular one when the bold cannot be had (`Chinese added to bold text is
+bold`, `familyFonts.test.ts`).
   - A device font that cannot be read (Local Font Access not granted) or whose license
     forbids embedding is drawn in the nearest standard PDF font, and a notice names it;
     an Office family with a metric-compatible face embeds that face instead (above).
