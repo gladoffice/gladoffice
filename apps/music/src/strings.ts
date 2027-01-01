@@ -750,11 +750,20 @@ export function translate(strings: MusicStrings, key: MusicKey, params?: Params)
   return format(strings[key] ?? en[key], params)
 }
 
-/** What the status line says when Play or Record fails. */
-export const playFailed = async (error: unknown, lang: string): Promise<MusicMessage> => ({
-  ...renderFailed(error),
-  ...(error instanceof SoundOutputError ? { text: await soundOutputText(error, lang) } : {}),
-})
+/**
+ * Says in the status line why Play or Record failed, unless the player was asked for something
+ * else while the words loaded.
+ */
+export async function playFailed(
+  error: unknown,
+  lang: string,
+  player: { readonly plays: number },
+  say: (message: MusicMessage) => void,
+): Promise<void> {
+  const { plays } = player
+  const text = error instanceof SoundOutputError ? await soundOutputText(error, lang) : undefined
+  if (plays === player.plays) say({ ...renderFailed(error), ...(text ? { text } : {}) })
+}
 
 /** What it says when a render fails. */
 export const renderFailed = (error: unknown): MusicMessage => ({

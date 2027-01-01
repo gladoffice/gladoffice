@@ -3,4 +3,5 @@
 
 export function pictureSite(name: string): number
 export const NEW_PICTURE_SITE: number
+export const OFFLINE_THUMB_SITE: number
 export function newPictureName(name: string, site?: number): string

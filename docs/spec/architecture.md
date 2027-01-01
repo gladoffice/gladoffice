@@ -2145,8 +2145,13 @@ one` (`e2e/web/template-card-shapes.spec.ts`).
     imported before keeps its `img1-` name). `assertNewName` (`tools/images/lib.mjs`), which
     every tool that writes a picture calls, refuses a new picture on a site below
     `NEW_PICTURE_SITE`; replacing a picture (`--force` on an existing name) keeps its name
-    and site. When `img2` nears 20,000 files, raise `NEW_PICTURE_SITE` to 3 and open `img3`
-    the same way. Style pictures follow the same rule (2026-11-22; until then their names
+    and site. When `img2` nears 20,000 files, raise `NEW_PICTURE_SITE` to 4 and open `img4`
+    the same way: `img3` (`OFFLINE_THUMB_SITE`) is kept for the desktop app's offline
+    thumbnails (desktop.md, Offline mode), which the build writes from
+    `assets/img/offline-thumb/` to `thumb/` there once `GLADOFFICE_IMAGES_URL` lists it
+    (`writes the offline thumbnails to their own site, once the build lists it`,
+    `apps/web/tests/picture-site.test.ts`; `an offline thumbnail is checked on its own site, once
+the build lists it`, `tools/tests/check-web-build-packs.test.mjs`). Style pictures follow the same rule (2026-11-22; until then their names
     were fixed, `<style>--<theme>.webp`, and every new style added two files a picture to
     `img0`, which had 392 left): a row of the stylepick stimuli manifest
     (`packages/stylepick/stimuli/manifest.json`) may carry `site` (N ≥ 1), and its picture

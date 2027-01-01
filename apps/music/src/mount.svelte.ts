@@ -657,8 +657,9 @@ export async function mountEditor(
       else if (isSilent(controller.doc) && !controller.doc.reference)
         props.failure = { key: 'nothingToPlay' }
       else
-        void player.play().catch(async (error: unknown) => {
-          if (!player.error) props.failure = await playFailed(error, props.lang)
+        void player.play().catch((error: unknown) => {
+          if (!player.error)
+            void playFailed(error, props.lang, player, (said) => (props.failure = said))
         })
     },
     saved(file: OfficeFile, savedRev?: number) {

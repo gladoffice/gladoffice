@@ -812,8 +812,8 @@
       message = { key: 'nothingToPlay' }
     else {
       if (message?.key === 'renderFailed') message = null
-      void player.play().catch(async (error) => {
-        if (!player.error) message = await playFailed(error, lang)
+      void player.play().catch((error) => {
+        if (!player.error) void playFailed(error, lang, player, (said) => (message = said))
       })
     }
   }
