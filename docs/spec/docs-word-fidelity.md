@@ -57,6 +57,10 @@ its line`
   beside a SET field is edited like any other; the field stays with the value it sets.
   So is a paragraph of form fields nobody filled in (`tdf149507`): `form fields nobody filled in are
 an empty line, not a chip` in `packages/docx-engine/tests/field-display.test.ts`.
+  So is a custom or built-in property without a value (`DOCPROPERTY`; `same_as_previous_numbering`,
+  `DOCPROP_builtin`): `a document property without a value is an empty line, not a chip` there. The
+  text "Error! Unknown document property name." in Word's PDF is Word updating a header's fields as it
+  prints; the result stored in the file is shown.
 - A Phonetic Guide written as an EQ field, as the older formats do (`EQ \* jc0 \* hps16 \o(\s\up
 19(reading),text)`), shows its reading over its text and keeps its field (`tdf138779`): `a phonetic
 guide written as an EQ field is one run that keeps its field` in
