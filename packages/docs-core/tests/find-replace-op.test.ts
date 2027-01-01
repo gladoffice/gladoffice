@@ -87,9 +87,30 @@ it('findReplace on a selection inside a table cell changes that cell only', () =
   }
 })
 
+it('target.cells reaches a merged cell from any slot, in the table the other conditions leave', () => {
+  const editor = editorWith(
+    '<table><tbody><tr><td><p>a</p></td><td><p>b</p></td></tr></tbody></table><p>x</p>' +
+      '<table><tbody><tr><td colspan="2"><p>Costs</p></td><td><p>c</p></td><td><p>d</p></td></tr></tbody></table>',
+  )
+  const bold = (col: number) => {
+    const target = { nodeType: 'table', containsText: 'Costs', cells: { row: 0, col } }
+    const done = executeOps(editor, [{ op: 'setFont', bold: true, target }])
+    expect(done.ok, JSON.stringify(done)).toBe(true)
+    const out: string[] = []
+    editor.state.doc.descendants((node) => {
+      if (node.isText && node.marks.some((m) => m.type.name === 'bold')) out.push(node.text!)
+    })
+    return out
+  }
+  expect(bold(1)).toEqual(['Costs'])
+  expect(bold(3)).toEqual(['Costs', 'd'])
+  editor.destroy()
+})
+
 it.each([
   { op: 'findReplace', find: 'TBD', replace: 'done' },
   { op: 'changeCase', mode: 'lower' },
+  { op: 'setFont', bold: true },
 ])('$op refuses a selection of several table cells and changes nothing', (op) => {
   const editor = editorWith(
     '<table><tbody><tr><td><p>TBD</p></td><td><p>TBD</p></td></tr></tbody></table>',

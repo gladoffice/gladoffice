@@ -6,7 +6,7 @@ import { TableMap } from '@tiptap/pm/tables'
 import { findComposed } from '@gladoffice/platform/composed-text'
 import { liveText } from '../doc-utils'
 import { runPicturesIn } from '../../editor/run-picture'
-import { rectOf } from '../table-ops'
+import { cellsInRect, rectOf } from '../table-ops'
 import type { Target, Op, OpContext, SelRange } from '../ops'
 
 /** the changed-block highlight belongs to AI edits only */
@@ -51,11 +51,7 @@ export function matchTarget(doc: PmDocNode, target: Target, sel: SelRange): TopB
     } else if (target.nodeType === 'table') {
       if (b.node.type.name !== 'docTable') return false
     }
-    if (target.cells) {
-      if (b.node.type.name !== 'docTable') return false
-      const map = TableMap.get(b.node)
-      b.cells = new Set(map.cellsInRect(rectOf(target.cells, map, 'target.cells')))
-    }
+    if (target.cells && b.node.type.name !== 'docTable') return false
     if (target.containsText) {
       const matchCase = target.matchCase !== false
       if (!findComposed(blockText(b.node), target.containsText, matchCase).length) return false
@@ -74,6 +70,11 @@ export function matchTarget(doc: PmDocNode, target: Target, sel: SelRange): TopB
         const clipTo = Math.min(scoped.to, contentTo)
         if (clipFrom > contentFrom || clipTo < contentTo) b.clip = { from: clipFrom, to: clipTo }
       }
+    }
+    // last: a table another condition leaves out may be too small for the range
+    if (target.cells) {
+      const map = TableMap.get(b.node)
+      b.cells = new Set(cellsInRect(map, rectOf(target.cells, map, 'target.cells')))
     }
     return true
   })

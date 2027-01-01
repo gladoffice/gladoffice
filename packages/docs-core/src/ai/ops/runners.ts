@@ -191,6 +191,7 @@ export function runSetFont(op: Op, env: RunEnv): OpResult {
   const boolKeys = present(op, Object.keys(BOOL_MARK_TYPES))
   const markPatch = buildTextMarkPatch(op)
   const scoped = scopedRange(targetOf(op), sel)
+  refuseCells('setFont', scoped, sel)
   // a caret stands for the paragraph it is in
   const clip = scoped && scoped.from < scoped.to ? scoped : null
   let changed = 0
