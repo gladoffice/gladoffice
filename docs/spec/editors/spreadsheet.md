@@ -188,6 +188,12 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     out-of-sheet ADDRESS coordinates give #VALUE! and PERMUTATIONA(0,2) gives #NUM!.
     The headless engine by itself holds unions in AREAS (Reference operators below), binary searches and lookup vectors with blanks or errors in XMATCH,
     fractional MULTINOMIAL arguments and ranges in scalar positions even under IFERROR (`everyday_excel_held`).
+  - ASC, DBCS, LENB, LEFTB, RIGHTB, MIDB, REPLACEB, FINDB and SEARCHB answer alike in both engines,
+    a letter past U+00FF as two bytes (`packages/sheets-core/tests/east-asian-text.json`,
+    `east_asian_text`). The headless engine holds what the grid may answer otherwise than Excel
+    (`east_asian_text_held`): a count that ends inside a letter, a start behind full-width letters,
+    katakana in ASC and DBCS. It also holds NUMBERSTRING, whose numerals follow the language of
+    the Excel that wrote the file, and PHONETIC.
   - In live recalculation ROWS and COLUMNS count every line of a whole column or row, SUMPRODUCT of
     areas of different shapes is #VALUE!, and VALUE reads `(5)` as -5 (`whole columns, unequal areas
 and numbers in brackets count as in Excel`). The headless engine has not been compared on these.
@@ -3949,7 +3955,10 @@ saves its drawing and undoes`;
   (their Univer UI is otherwise English): the clipboard permission note ("Please allow
   GladOffice to access your clipboard."), the Name Manager panel title (the en pack
   says "Manager named") and the data validation panel's "Advanced options" (the en pack
-  says "Advance options"). Acceptance (`univer-locale-switch.test.ts`):
+  says "Advance options"). The bar of a calculation longer than a second is labelled Calculation:
+  no pack of Univer 0.25 has its labels, in any language, so it showed
+  `sheets-formula.progress.done` (`the progress of a long calculation has a label in every
+language`). Acceptance (`univer-locale-switch.test.ts`):
   `no Univer string names Univer in any language`,
   `Univer's clipboard note, Name Manager title and Advanced options come from the Sheets dictionaries`.
 - **Existing settings.** Accepting a dialog without editing a file's settings leaves the
