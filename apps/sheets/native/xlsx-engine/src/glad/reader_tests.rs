@@ -81,6 +81,27 @@ fn a_sheet_tells_its_active_cell_and_where_its_view_starts() {
 }
 
 #[test]
+fn a_workbook_with_two_windows_opens_on_the_sheet_of_the_first() {
+    let active = |windows: &str| {
+        let workbook = format!(
+            r#"<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews>{windows}</bookViews><sheets><sheet name="A" sheetId="1" r:id="rId1"/><sheet name="B" sheetId="2" r:id="rId1"/></sheets></workbook>"#
+        );
+        let mut entries = rich_data_fixture_entries();
+        entries.retain(|(name, _)| *name != "xl/workbook.xml");
+        entries.push(("xl/workbook.xml", &workbook));
+        let (_dir, path) = open_fixture(&entries);
+        WorkbookSessions::new().open(&path).unwrap().active_tab
+    };
+    assert_eq!(active(r#"<workbookView activeTab="1"/>"#), 1);
+    // a window on the first sheet does not name it
+    assert_eq!(active(r#"<workbookView/><workbookView activeTab="1"/>"#), 0);
+    assert_eq!(
+        active(r#"<workbookView activeTab="1"/><workbookView activeTab="0"/>"#),
+        1
+    );
+}
+
+#[test]
 fn spill_and_implicit_intersection_storage_forms_read_as_excel_shows_them() {
     assert_eq!(
         strip_future_function_markers("ROWS(_xlfn.ANCHORARRAY(F2))"),

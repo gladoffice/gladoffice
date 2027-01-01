@@ -31,6 +31,7 @@ import {
   visibleCategoryGroups,
   categoryTicksWrap,
   VerticalAxis,
+  SecondaryAxisLabels,
   lineStroke,
   smoothLinePath,
   AUTO_MARKER_SYMBOLS,
@@ -145,22 +146,27 @@ function LineChartFrame({
   )
 }
 
+type Bounds = ReturnType<typeof axisBounds>
+
+const plotY = (value: number, { min, max }: Bounds): number =>
+  280 - Math.max(0, Math.min(1, (value - min) / (max - min || 1))) * 240
+
 /** Excel's lines from the highest series of a plot to the lowest, and its bars from the first to
  *  the last: white where the value rose, dark where it fell. */
 function RangeMarks({
   seriesList,
+  count,
   bounds,
   isSkippedBlank,
 }: {
   seriesList: readonly ChartSeries[]
-  bounds: ReturnType<typeof axisBounds>
+  count: number
+  bounds: Bounds
   isSkippedBlank: (series: ChartSeries, index: number) => boolean
 }): React.JSX.Element {
   const marks = seriesList[0]?.rangeMarks
-  const count = seriesList[0]?.values.length ?? 0
   const slot = 500 / Math.max(1, count - 1)
-  const y = (value: number): number =>
-    280 - Math.max(0, Math.min(1, (value - bounds.min) / (bounds.max - bounds.min || 1))) * 240
+  const y = (value: number): number => plotY(value, bounds)
   const barWidth = Math.min(40, slot * 0.4)
   return (
     <g stroke="#404040" strokeWidth="1">
@@ -204,6 +210,7 @@ export function LineChart(
     readonly lineMarkers?: boolean | undefined
     readonly dispBlanksAs?: ChartMetadata['dispBlanksAs']
     readonly rangeMarks?: boolean
+    readonly secondaryAxis?: ChartValueAxis
   },
 ): React.JSX.Element {
   const date1904 = useContext(ChartDates1904)
@@ -217,11 +224,16 @@ export function LineChart(
     categoryHidden = false,
     lineMarkers,
     dispBlanksAs,
+    secondaryAxis,
     onElement,
     selectedEl,
   } = props
-  const primary = seriesList[0]
-  if (!primary) return <></>
+  const labelled = seriesList[0]
+  if (!labelled) return <></>
+  // the series may have unequal lengths, and the longest has all the categories
+  const primary = seriesList.reduce((longest, series) =>
+    series.values.length > longest.values.length ? series : longest,
+  )
   const isStacked =
     (grouping === 'stacked' || grouping === 'percentStacked') && seriesList.length > 1
   const isPercent = grouping === 'percentStacked' && seriesList.length > 1
@@ -245,21 +257,30 @@ export function LineChart(
     const totals = stackTotals[seriesIndex] ?? []
     return isPercent ? totals.map((value, index) => value / (percentTotals[index] ?? 1)) : totals
   }
+  const isSecondary = (series: ChartSeries): boolean =>
+    secondaryAxis !== undefined && !isStacked && series.onSecondaryAxis === true
+  const primaryValues = seriesList.flatMap((series) => (isSecondary(series) ? [] : series.values))
   const bounds = isPercent
     ? { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1] }
     : axisBounds(
         isStacked
           ? Math.max(...(stackTotals[stackTotals.length - 1] ?? [0]), 0)
-          : Math.max(...seriesList.flatMap((series) => [...series.values]), 0),
+          : Math.max(...primaryValues, 0),
         isStacked ? undefined : valueAxis,
         // Stack totals clamp negatives to 0; only the plain branch goes below.
-        isStacked ? 0 : Math.min(...seriesList.flatMap((series) => [...series.values])),
+        isStacked ? 0 : Math.min(...primaryValues),
       )
-  const span = bounds.max - bounds.min
+  const secondarySeries = seriesList.filter(isSecondary)
+  const secondaryValues = secondarySeries.flatMap((series) => series.values)
+  const secondaryBounds = secondarySeries.length
+    ? axisBounds(Math.max(...secondaryValues, 0), secondaryAxis, Math.min(...secondaryValues))
+    : bounds
+  const boundsOf = (series: ChartSeries): Bounds => (isSecondary(series) ? secondaryBounds : bounds)
   const categories = primary.categories.map((value) =>
     formatCategory(value, categoryFormat, date1904),
   )
   const count = Math.max(1, primary.values.length - 1)
+  const plotX = (index: number): number => 60 + (index / count) * 500
   // Stacked lines keep the 0 fillers (a blank contributes nothing to the
   // stack); only flat lines honor gap/span.
   const seriesSegments = (series: ChartSeries): number[][] =>
@@ -291,24 +312,25 @@ export function LineChart(
       : []
   return (
     <LineChartFrame chart={props} layout={layout} bounds={bounds} isPercent={isPercent}>
-      {[...markedPlots].map((plot) => (
-        <RangeMarks
-          key={plot}
-          seriesList={seriesList.filter((series) => series.rangeMarks?.plot === plot)}
-          bounds={bounds}
-          isSkippedBlank={isSkippedBlank}
-        />
-      ))}
+      {[...markedPlots].map((plot) => {
+        const marked = seriesList.filter((series) => series.rangeMarks?.plot === plot)
+        return (
+          <RangeMarks
+            key={plot}
+            seriesList={marked}
+            count={primary.values.length}
+            bounds={boundsOf(marked[0]!)}
+            isSkippedBlank={isSkippedBlank}
+          />
+        )
+      })}
       {seriesList.map((series, seriesIndex) => {
         const stroke = lineStroke(series, seriesIndex)
         if (stroke === null) return null
         const width = series.lineWidth ?? 3
         const values = displayValues(seriesIndex)
-        const denominator = Math.max(1, values.length - 1)
         const pointAt = (index: number): string =>
-          `${60 + (index / denominator) * 500},${
-            280 - Math.max(0, Math.min(1, ((values[index] ?? 0) - bounds.min) / (span || 1))) * 240
-          }`
+          `${plotX(index)},${plotY(values[index] ?? 0, boundsOf(series))}`
         const PlotLine = series.smooth ? 'path' : 'polyline'
         return seriesSegments(series).map((segment, segmentIndex) => (
           <PlotLine
@@ -343,7 +365,6 @@ export function LineChart(
             ? series.marker
             : (AUTO_MARKER_SYMBOLS[seriesIndex % AUTO_MARKER_SYMBOLS.length] ?? 'circle')
         const values = displayValues(seriesIndex)
-        const pointCount = Math.max(1, values.length - 1)
         // Markers match the polyline stroke; an explicit noFill line keeps
         // its markers in the series color.
         const color = lineStroke(series, seriesIndex) ?? seriesColor(series, seriesIndex)
@@ -353,8 +374,8 @@ export function LineChart(
               isSkippedBlank(series, index) ? null : (
                 <MarkerGlyph
                   key={index}
-                  x={60 + (index / pointCount) * 500}
-                  y={280 - Math.max(0, Math.min(1, (value - bounds.min) / (span || 1))) * 240}
+                  x={plotX(index)}
+                  y={plotY(value, boundsOf(series))}
                   symbol={symbol}
                   color={color}
                 />
@@ -368,18 +389,25 @@ export function LineChart(
           <TrendLine
             key={`trend-${seriesIndex}`}
             values={displayValues(seriesIndex)}
-            minimum={bounds.min}
-            maximum={bounds.max}
+            minimum={boundsOf(series).min}
+            maximum={boundsOf(series).max}
             color={seriesColor(series, seriesIndex)}
-            xFor={(index) => 60 + (index / Math.max(1, series.values.length - 1)) * 500}
+            xFor={plotX}
           />
         ) : null,
+      )}
+      {secondarySeries.length > 0 && (
+        <SecondaryAxisLabels
+          axis={secondaryAxis}
+          bounds={secondaryBounds}
+          numberFormat={secondarySeries[0]?.numberFormat}
+        />
       )}
       {!categoryHidden &&
         primary.values.map((_, index) => (
           <CategoryTick
             key={index}
-            x={60 + (index / count) * 500}
+            x={plotX(index)}
             label={categories[index] ?? String(index + 1)}
             slotWidth={500 / Math.max(1, count)}
             stride={categoryTickStride(
@@ -402,28 +430,29 @@ export function LineChart(
         ))}
       {dataLabels === 'value' &&
         displayValues(0).map((displayed, index) =>
-          isSkippedBlank(primary, index) ? null : (
+          isSkippedBlank(labelled, index) ? null : (
             <text
               key={`label-${index}`}
-              x={60 + (index / count) * 500}
-              y={272 - Math.max(0, Math.min(1, (displayed - bounds.min) / span)) * 240}
+              x={plotX(index)}
+              y={plotY(displayed, boundsOf(labelled)) - 8}
               textAnchor="middle"
               className="data-label"
             >
-              {formatAxisValue(primary.values[index] ?? 0, primary.numberFormat, date1904)}
+              {formatAxisValue(labelled.values[index] ?? 0, labelled.numberFormat, date1904)}
             </text>
           ),
         )}
       <CategoryGroupBand
         spans={categoryGroups.map((group) => {
-          const xAt = (index: number): number => 60 + (index / count) * 500
           // Group edges fall midway between the last point of one group
           // and the first point of the next (plot edges at the ends).
           return {
             label: group.label,
-            xStart: group.start === 0 ? 60 : (xAt(group.start - 1) + xAt(group.start)) / 2,
+            xStart: group.start === 0 ? 60 : (plotX(group.start - 1) + plotX(group.start)) / 2,
             xEnd:
-              group.end >= primary.values.length ? 560 : (xAt(group.end - 1) + xAt(group.end)) / 2,
+              group.end >= primary.values.length
+                ? 560
+                : (plotX(group.end - 1) + plotX(group.end)) / 2,
           }
         })}
         charUnits={CHAR_EM * catFont}

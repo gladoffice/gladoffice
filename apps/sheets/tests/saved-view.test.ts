@@ -11,7 +11,7 @@ import { restoreSavedViews } from '../src/renderer/univer-sync/saved-view'
 import type { UniverRuntime } from '../src/renderer/univer-state'
 import type { WorkbookFile } from '../src/shared/desktop-api'
 
-it('every sheet opens at the cell and the place it was saved at', () => {
+it('every sheet opens at the cell and the place it was saved at', async () => {
   const univer = new Univer({ logLevel: LogLevel.SILENT })
   const places = vi.fn()
   univer.__getInjector().add([
@@ -48,12 +48,16 @@ it('every sheet opens at the cell and the place it was saved at', () => {
   } as unknown as WorkbookFile
   const runtime = { univer, univerAPI } as unknown as UniverRuntime
 
+  const service = univer.__getInjector().get(SheetsSelectionsService)
+  const announced: unknown[] = []
+  service.selectionSet$.subscribe((set) => {
+    const primary = set?.at(-1)?.primary
+    announced.push(primary && [primary.actualRow, primary.actualColumn])
+  })
+
   expect(restoreSavedViews(runtime, workbook, file)).toEqual({ row: 39, column: 9 })
 
-  const selections = univer
-    .__getInjector()
-    .get(SheetsSelectionsService)
-    .getWorkbookSelections('book')
+  const selections = service.getWorkbookSelections('book')
   const cell = (id: string) => {
     const primary = selections.getSelectionsOfWorksheet(id)?.[0]?.primary
     return primary && [primary.actualRow, primary.actualColumn]
@@ -71,4 +75,8 @@ it('every sheet opens at the cell and the place it was saved at', () => {
     ['two', 4, 0],
     ['short', 0, 0],
   ])
+  // the grid goes to another sheet some tasks after a command selects there
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  expect(workbook.getActiveSheet().getSheetId()).toBe('one')
+  expect(announced.at(-1)).toEqual([44, 11])
 })

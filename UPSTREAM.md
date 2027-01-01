@@ -22,7 +22,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-ops     | `6f20ab6380`    | 106           |
 | pptx-render  | `6f20ab6380`    | 91            |
 | xlsx-gateway | `6f20ab6380`    | 3831          |
-| xlsx-engine  | `6f20ab6380`    | 7617          |
+| xlsx-engine  | `6f20ab6380`    | 7630          |
 | docx-engine  | `6f20ab6380`    | 4711          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
@@ -805,7 +805,8 @@ are `src/glad/*_tests.rs`; "reader tests" below means `src/glad/reader_tests.rs`
 
 - `src/main.rs`, `src/protocol.rs`, `.cargo/config.toml`: left out, as nothing here runs a program.
 - `src/workbook.rs`, `src/worksheet.rs`, `src/types.rs`: the cell and the place a workbook was saved at
-  (`src/glad/saved_view.rs`); `src/visuals.rs`, `src/visuals/charts.rs`: high-low lines and up-down bars.
+  (`src/glad/saved_view.rs`), and its first window's sheet; `src/visuals.rs`, `src/visuals/charts.rs`:
+  high-low lines, up-down bars and which series the second value axis measures.
   Tests: reader tests, `src/glad/visuals_tests.rs`.
 - `src/recalc.rs`: left out for `src/glad/recalc.rs`, as upstream's needs IronCalc 0.9 and ours is the
   patched 0.7.1 in `packages/xlsx-wasm/vendor`. Goes when that is updated. Test:

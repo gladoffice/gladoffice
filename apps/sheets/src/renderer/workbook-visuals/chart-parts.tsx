@@ -614,6 +614,39 @@ export function VerticalAxis({
   )
 }
 
+/** The values of the second value axis, at the right edge of the plot. */
+export function SecondaryAxisLabels({
+  axis,
+  bounds: { min, max, ticks },
+  numberFormat,
+}: {
+  readonly axis: ChartValueAxis
+  readonly bounds: ReturnType<typeof axisBounds>
+  readonly numberFormat: string | undefined
+}): React.JSX.Element {
+  const date1904 = useContext(ChartDates1904)
+  if (!axis || axis.hidden) return <></>
+  return (
+    <>
+      {ticks.map((tick, index) => (
+        <text
+          key={index}
+          x="596"
+          y={284 - ((tick - min) / (max - min || 1)) * 240}
+          textAnchor="end"
+          className="axis-label"
+        >
+          {formatAxisValue(
+            axis.displayUnit ? tick / axis.displayUnit : tick,
+            axis.numFmt ?? numberFormat,
+            date1904,
+          )}
+        </text>
+      ))}
+    </>
+  )
+}
+
 export type ChartValueAxis =
   | ({
       min?: number | undefined

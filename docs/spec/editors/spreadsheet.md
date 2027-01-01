@@ -1996,12 +1996,17 @@ the Excel 2007 beta`.
       (`c:hiLowLines`) and a bar from the first series to the last (`c:upDownBars`), white where
       the value rose and dark where it fell. Line charts that have them draw them too, each plot
       across its own series only. A category whose first or last series is blank has no bar, one
-      with no value no line (a chart that plots blanks as zero has both); a change of type leaves the marks out, as the save does. Its
+      with no value no line (a chart that plots blanks as zero has both); a change of type leaves the marks out, as the save does.
+      In a line chart with a second value axis, the lines and marks of the plot on it
+      (`onSecondaryAxis`) are measured by that axis, whose values stand at the right; the longest
+      series says how many categories there are. Its
       series take no edit of their own ranges, as before. A stock chart with columns of volume still
       shows all series as columns; surface, bubble and bar-of-pie charts show as columns.
       Acceptance: Rust `a_stock_chart_tells_its_kind_and_what_joins_its_series`; Sheets
       `a stock chart draws each day from its highest to its lowest value, and its body from open to close`
-      (`chart-range-marks.test.ts`), `a day without its opening price has no body`, `the marks of one plot pass over the series of another`.
+      (`chart-range-marks.test.ts`), `a day without its opening price has no body`, `the marks of one plot pass over the series of another`,
+      `the lines and the marks of a plot on the second axis are measured by that axis`,
+      `a day the first series has no value for keeps its line`.
     - The browser bridge builds a workbook's metadata from the engine's open result and
       checks it against the strict schema, with a real engine in its test (the bridge
       test mocks the schema). Acceptance: `a workbook opened through the browser bridge
@@ -3557,10 +3562,16 @@ they are small`.
   was left. The reader gives both as the sheet's `savedView`, left out at A1
   (`native/xlsx-engine/src/glad/saved_view.rs`): the active cell is the one of the active pane,
   the place is the frozen pane's `topLeftCell`, else the view's own; a saved custom view says
-  nothing about them, nor about frozen panes, and of a sheet open in two windows the first
-  window's view counts. Frozen rows and columns away from the place are read on their own, for
-  the columns and rows it shows
-  (`a view far from the frozen panes reads the part of each that it shows`). Only the active cell is selected, not a saved range
+  nothing about them, nor about frozen panes, and of a workbook saved with two windows the first
+  one says both the sheet and the places
+  (`a_workbook_with_two_windows_opens_on_the_sheet_of_the_first`). What the view does not cover
+  of the frozen rows and columns is read on its own, for the columns and rows the view shows
+  (`a view far from the frozen panes reads the part of each that it shows`), and installed as
+  any other range, with its hidden rows, merges and formulas (`frozen-panes.test.ts`); the
+  conditional formats stay with the rows in view
+  (`reading the frozen rows leaves the conditional formats with the rows in view`). Cells filled
+  into a sheet in the background leave the selection of the one in view, so that the formula bar
+  shows its cell (`background-sheet-selection.test.ts`). Only the active cell is selected, not a saved range
   around it, so that Delete right after opening clears one cell. A right-to-left sheet gets its
   cell, not its place, and a cell outside the grid is passed over. A save without a move of the
   person's leaves the file's selection (`a_sheet_tells_its_active_cell_and_where_its_view_starts`,

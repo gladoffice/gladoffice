@@ -71,6 +71,30 @@ pub(crate) fn range_marks(series: Node<'_, '_>) -> Option<ChartRangeMarks> {
     })
 }
 
+/// Whether the series' plot is measured by the axis `axis_infos` gives as the secondary one.
+pub(crate) fn on_secondary_axis(series: Node<'_, '_>) -> bool {
+    let Some(plot) = series.parent() else {
+        return false;
+    };
+    let value = |node: Node<'_, '_>, name| {
+        let child = node.children().find(|child| child.has_tag_name(name));
+        child.and_then(|child| child.attribute("val").map(str::to_owned))
+    };
+    let (left, right): (Vec<_>, Vec<_>) = plot
+        .next_siblings()
+        .filter(|node| ["valAx", "catAx", "dateAx"].contains(&node.tag_name().name()))
+        .map(|axis| (axis, value(axis, "axPos").unwrap_or_default()))
+        .filter(|(axis, side)| side == "l" || (side == "r" && axis.has_tag_name("valAx")))
+        .partition(|(_, side)| side == "l");
+    let secondary = right.get(usize::from(left.is_empty()));
+    secondary
+        .and_then(|(axis, _)| value(*axis, "axId"))
+        .is_some_and(|id| {
+            plot.children()
+                .any(|node| node.has_tag_name("axId") && node.attribute("val") == Some(&id))
+        })
+}
+
 /// A flag of a series' trendline (`dispEq`, `dispRSqr`).
 pub(crate) fn trendline_flag(series: Node<'_, '_>, name: &str) -> Option<bool> {
     series
