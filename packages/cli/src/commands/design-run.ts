@@ -713,11 +713,7 @@ function checkOutcome(errors: number, detail: Record<string, unknown>) {
   const { count: samples = 0 } = (detail.sampleText ?? {}) as { count?: number }
   const notes = [
     ...(unplaced ? [`${unplaced} text(s) found no slot (detail.unplaced)`] : []),
-    ...(samples
-      ? [
-          `${samples} sample text(s) of the template still in place (detail.sampleText: replace or remove them)`,
-        ]
-      : []),
+    ...(samples ? [`${samples} sample text(s) of the template in place (detail.sampleText)`] : []),
     ...(empty ? [`${empty} template section(s) left without text (detail.emptySections)`] : []),
     ...(errors ? [`${errors} check error(s)`] : []),
   ]
