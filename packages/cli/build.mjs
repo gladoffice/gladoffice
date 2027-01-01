@@ -129,11 +129,11 @@ const notRun = {
   },
 }
 
-// lucide's `main` is one CommonJS table of every icon; its ES build gives the four the maps
-// name. Not an alias: that would take lucide's subpaths too.
+// lucide's `main` is a CommonJS table of every icon, held beside the ES icons the drawings'
+// catalogue imports: one build for both. Not an alias: that would take lucide's subpaths too.
 const LUCIDE = join(repo, 'node_modules/lucide/dist/esm/lucide.mjs')
-const lucideByName = {
-  name: 'lucide-by-name',
+const lucideOnce = {
+  name: 'lucide-once',
   setup(b) {
     b.onResolve({ filter: /^lucide$/ }, () => ({ path: LUCIDE, sideEffects: false }))
   },
@@ -430,7 +430,7 @@ export function esbuildOptions() {
       // the image editor's dialogs, which the adjustments load in the app only
       '.svelte': 'empty',
     },
-    plugins: [rawText, assetUrl, eagerGlobs, noZhTw, notRun, lucideByName, jszipOnUse],
+    plugins: [rawText, assetUrl, eagerGlobs, noZhTw, notRun, lucideOnce, jszipOnUse],
   }
 }
 

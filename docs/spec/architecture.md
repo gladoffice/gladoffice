@@ -2649,7 +2649,8 @@ TypeScript compiler and no OpenCC`.
   - **What it leaves out** (decision 2027-01-01). The chunks are minified but keep their names,
     so a stack trace still says where; there are no source maps. The Docs and SVG Vector editors'
     dictionaries beside English are stubs that throw (the CLI speaks English), as is
-    node-fetch; lucide's icons come by name, not as its whole CommonJS table.
+    node-fetch; lucide's icons, all of which a drawing may name, are there once (its ES build),
+    not a second time as its CommonJS table.
     `packages/cli/tests/dist.test.ts`: `the package carries nothing no command reads`;
     `packages/cli/tests/packed-commands.test.ts` runs every command from the packed tarball in
     an empty folder, and `no command is left out` of it.

@@ -106,12 +106,22 @@ const put = (name: string, text: string | Uint8Array) => writeFileSync(join(dir,
 const size = (name: string) => readFileSync(join(dir, name)).length
 
 beforeAll(() => {
-  const installed = process.env.GLADOFFICE_PACKED ?? install()
+  const given = process.env.GLADOFFICE_PACKED
+  const installed = given ? resolve(given) : install()
   bin = join(installed, 'bin', 'gladoffice')
   dir = tempDir()
   env = {
     ...process.env,
+    // `setup` writes agents' and browsers' settings: nothing of the real home (startup.test.ts)
     HOME: dir,
+    USERPROFILE: dir,
+    GLADOFFICE_HOME: dir,
+    XDG_CONFIG_HOME: join(dir, '.config'),
+    XDG_CACHE_HOME: join(dir, '.cache'),
+    CLAUDE_CONFIG_DIR: '',
+    CODEX_HOME: '',
+    LOCALAPPDATA: join(dir, 'AppData', 'Local'),
+    APPDATA: join(dir, 'AppData', 'Roaming'),
     GLADOFFICE_CACHE_DIR: join(dir, 'cache'),
     GLADOFFICE_CONFIG_DIR: join(dir, 'config'),
     GLADOFFICE_AUDIT_LOG: 'off',
