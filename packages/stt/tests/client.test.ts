@@ -161,8 +161,11 @@ it('the larger model gets the app’s runtime, and leaves memory when nothing is
   const posted = (id: number) => vi.waitFor(() => expect(sent).toHaveBeenCalledTimes(id))
   const ask = (model: 'base' | 'turbo') =>
     transcriber.transcribe({ audio: new Float32Array(1), model })
-  const answer = (id: number) =>
+  const answer = (id: number) => {
+    const progress = { stage: 'transcribe', done: 0.1 }
+    workers[0]!.onmessage({ data: { type: 'progress', id, progress } })
     workers[0]!.onmessage({ data: { type: 'result', id, transcript: {} } })
+  }
   const small = ask('base')
   answer(1)
   await small
@@ -212,6 +215,35 @@ it('the larger model gets the app’s runtime, and leaves memory when nothing is
   expect(sent.mock.lastCall![0]).toMatchObject({ unfit: true })
   expect(workers).toHaveLength(2)
   vi.useRealTimers()
+})
+
+it('a larger model cancelled while it opens still needs the memory the next time', async () => {
+  serve.mockClear()
+  larger.state = 'ready'
+  const sent = vi.fn()
+  vi.stubGlobal(
+    'Worker',
+    class {
+      postMessage(message: unknown) {
+        sent(message)
+      }
+      terminate() {}
+    },
+  )
+  const transcriber = await client([])
+  const cancel = new AbortController()
+  const ask = (signal?: AbortSignal) =>
+    transcriber.transcribe({ audio: new Float32Array(1), model: 'turbo' }, { signal })
+  const first = ask(cancel.signal)
+  await vi.waitFor(() => expect(serve).toHaveBeenCalledOnce())
+  cancel.abort()
+  await expect(first).rejects.toMatchObject({ name: 'AbortError' })
+  larger.state = 'unfit'
+  expect(await transcriber.availability('turbo')).toMatchObject({ unfit: true })
+  void ask()
+  await vi.waitFor(() =>
+    expect(sent.mock.lastCall![0]).toMatchObject({ type: 'transcribe', unfit: true }),
+  )
 })
 
 it('a larger model that fails with no smaller one on the device is not offered again', async () => {

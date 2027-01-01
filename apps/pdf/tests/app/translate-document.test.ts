@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Translate document in the open PDF (docs/spec/translate-document.md, PDFs).
+import { PDFDocument, rgb } from 'pdf-lib';
 import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import '../engine/helpers/pdfium';
@@ -112,6 +113,32 @@ it('the device translates a PDF, from the language of its first pages', async ()
   );
   expect(device).toHaveBeenCalled();
   expect(result).toMatchObject({ count: 2, failed: [] });
+});
+
+it('the language of a PDF is that of the words it shows', async () => {
+  const pdf = await PDFDocument.create();
+  const page = pdf.addPage([400, 400]);
+  page.drawText('Bonjour tout le monde', { x: 50, y: 300, size: 12 });
+  page.drawRectangle({ x: 45, y: 295, width: 200, height: 20, color: rgb(1, 1, 1) });
+  page.drawText('Good morning', { x: 50, y: 300, size: 12 });
+  await open(await pdf.save());
+  expect(firstWords()).toBe('Good morning');
+});
+
+it('a paragraph that comes back unchanged is not written', async () => {
+  await open();
+  const same = async (texts: readonly { id: string; text: string }[]) =>
+    new Map(texts.map(({ id, text }) => [id, text === 'Page one' ? text : 'Deux']));
+  const run = (translate: typeof same) =>
+    translateOpenPdf(
+      'en',
+      { lang: 'fr', terms: '', replace: false, translate },
+      { signal: new AbortController().signal, onProgress() {} },
+    );
+  expect(await run(same)).toMatchObject({ count: 1, failed: [] });
+  const none = await run(async (texts) => new Map(texts.map(({ id, text }) => [id, text])));
+  expect(none).toMatchObject({ count: 0, failed: [] });
+  expect(none.open).toBeUndefined();
 });
 
 it('Replace is one undo step', async () => {

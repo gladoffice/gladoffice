@@ -23,6 +23,8 @@ import type { SttReply, SttRequest } from './protocol'
 
 /** the worker has its port to the desktop app's runtime */
 let served = false
+/** the larger model is open in the worker: its own memory is missing from what is free */
+let loaded = false
 /** the larger model could not run: it is not tried again in this visit */
 let failed = false
 
@@ -30,7 +32,7 @@ const ask = workerClient<SttProgress, SttReply>(
   () =>
     new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'transcription' }),
   'The transcription worker failed',
-  () => (served = false),
+  () => (served = loaded = false),
 )
 
 export const transcriber: Transcriber = {
@@ -39,7 +41,7 @@ export const transcriber: Transcriber = {
       // its download is its own, offered beside the choice (docs/spec/desktop.md, Larger AI models)
       const { state, bytes } = await largerState('speech')
       if (failed || (state !== 'ready' && state !== 'unfit')) return { state: 'missing' }
-      return { state: 'ready', bytes, ...(state === 'unfit' && !served ? { unfit: true } : {}) }
+      return { state: 'ready', bytes, ...(state === 'unfit' && !loaded ? { unfit: true } : {}) }
     }
     // a list that cannot be fetched rejects: a failed download, which the dialog can retry
     const [list, runtime] = await Promise.all([readDownloads(modelFolder()), readOrt(ortFolder())])
@@ -58,8 +60,7 @@ export const transcriber: Transcriber = {
 
   async transcribe(request, options = {}): Promise<Transcript> {
     const large = request.model === LARGE_MODEL
-    // once it runs, its own memory is missing from what is free
-    const unfit = large && (failed || (!served && (await largerState('speech')).state !== 'ready'))
+    const unfit = large && (failed || (!loaded && (await largerState('speech')).state !== 'ready'))
     const message = {
       type: 'transcribe',
       request,
@@ -73,10 +74,15 @@ export const transcriber: Transcriber = {
       serveNativeOnnx(worker, { cpu: true })
       served = true
     }
+    const onProgress = (progress: SttProgress) => {
+      // a Cancel before this leaves nothing open
+      if (large && !unfit && progress.stage === 'transcribe') loaded = true
+      options.onProgress?.(progress)
+    }
     try {
       // transferred: an hour is 230 MB, and the caller hands it over (api.ts)
       const transfer = [request.audio.buffer]
-      const { transcript } = await ask(message, { ...options, prepare, transfer })
+      const { transcript } = await ask(message, { ...options, onProgress, prepare, transfer })
       if (transcript.instead && !unfit) failed = true
       return transcript
     } catch (error) {
