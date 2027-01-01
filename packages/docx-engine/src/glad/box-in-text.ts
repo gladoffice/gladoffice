@@ -18,6 +18,8 @@ export function wordsBesideBox(boxes: TextboxDisplay[], words: () => Block): Blo
   const [box] = boxes
   if (boxes.length !== 1 || !box || !fromParagraph(box)) return null
   const block = words()
+  // on a line grid the box would lose the grid with its paragraph
+  if (block.format?.snapToGrid === false) return null
   const drawings = (block.runs ?? []).filter(({ image }) => image && !image.rule)
   const [held] = drawings
   if (drawings.length !== 1 || held!.image!.dataUrl || MARKED.test(held!.image!.xml)) return null

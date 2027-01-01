@@ -23,7 +23,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-render  | `6f20ab6380`    | 91            |
 | xlsx-gateway | `6f20ab6380`    | 3831          |
 | xlsx-engine  | `6f20ab6380`    | 7617          |
-| docx-engine  | `6f20ab6380`    | 4711          |
+| docx-engine  | `6f20ab6380`    | 4756          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -599,6 +599,11 @@ grows only its table`).
 - `src/parse.ts`, `src/types.ts`: the picture or texture behind every page (`src/glad/page-picture.ts`).
   Test: `tests/page-picture.test.ts`. `src/parse-fields.ts`: a document property without a value is an
   empty line. Test: `tests/field-display.test.ts`.
+- `src/parse.ts`, `src/types.ts`, `src/parse-block-passes.ts`, `src/compare.ts`: the words beside one
+  text box are read as their paragraph, the box in the run that holds it (`src/glad/box-in-text.ts`).
+  Test: `apps/docs/tests/box-among-words.test.ts`. Upstream's `tests/textbox-edit.test.ts`,
+  `tests/page-anchored-wrap.test.ts` and `tests/textbox-side-wrap.test.ts` ask for the locked block
+  with the words as `strayRuns`; they now ask for this reading.
 - `src/zip-load.ts`, `src/parse.ts`: one call each into `src/glad/cut-lists.ts`, for a list part that ends in
   the middle. Test: `tests/glad/cut-lists.test.ts`.
 - `src/parse.ts`, `src/parse-props.ts`, `src/types.ts`, `src/generate.ts`: carry partial and

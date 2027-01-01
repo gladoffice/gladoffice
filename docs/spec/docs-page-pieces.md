@@ -154,7 +154,8 @@ run that holds it (2027-01-01).
 - **What stays a locked block** (`docProtected` with `strayRuns`): several boxes or a group, a box placed
   from the page or the margins, a picture or WordArt as the box, tracked changes or comments in the box, a
   box that is itself inserted or deleted with Track Changes, a page break in the paragraph, and a box
-  that text runs round but that is turned or does not stand before the words.
+  that text runs round but that is turned or does not stand before the words. Also a paragraph that is off
+  the line grid, as its box would lose the grid with it.
 - **Saving.** An opened paragraph that is not changed keeps its bytes. An edit of the words leaves the
   box's run as it is. An edit of the box (text, size, fill, outline, wrap, rank, place) is written into
   its drawing by the same patches as a locked block's (`convert/box-xml.ts`), and into nothing else:
@@ -163,7 +164,16 @@ run that holds it (2027-01-01).
 - **Track Changes** records the words and a box put in or taken out. A change of the box or of its text
   is not recorded, as on a locked block: a box that changed twice would be two drawings.
 - **Drawing.** In front of or behind the text it takes no room, a square one floats at its side, a
-  top-and-bottom one is a band across the column. It does not take the paragraph's indents or format.
+  top-and-bottom one is a band across the column. It does not take the paragraph's indents.
+- **Format.** The text in the box has the box's own styles, never those of the paragraph around it. A locked
+  block had that because it stands beside the paragraphs and inherits from the page alone; a box among
+  words stands inside its paragraph. So all inheritance ends at the box (`all: initial`), and each rule that
+  formats the page also formats the box (`doc-style-box-css.ts`). What only the page or a section sets, such
+  as the language or the line grid, still comes in. The test asks that no computed style in the box differs
+  from that of the same box in a locked block.
+- **Beside a float of another paragraph** a paragraph with a box in front of or behind the text begins below
+  the float, as the locked block did: text does not flow on both sides of a float here yet, so the box would
+  cover words that stay clear of it in Word (`5c73e81c7692`).
 - **Pages.** A paragraph whose text runs round its box, or above and below it, is not cut at a page or
   column end: box and words stay together, as in a locked block. One with the box in front of or behind
   the text is cut like any other.
@@ -174,10 +184,6 @@ the paragraph's first lines and puts the box at the top of the next column
 (`31-newsletter-layout.docx`: three lines stay, 2 pages; here 1 page). It is the only file of the corpus
 with such a box beside words. The slicer would have to place the box as a piece that is not cut, with
 the lines above it left behind: about 90 lines, not built (decision 2027-01-01).
-
-**Open, before this is released: the format of the box's text.** In a heading the text of the box takes the
-heading's size and colour (corpus file `6e88c0f7f95b`), which the locked block did not. The box has to
-start from the document's own format again, for every paragraph style, or such paragraphs stay locked.
 
 `apps/docs/tests/box-among-words.test.ts`:
 
@@ -196,8 +202,13 @@ start from the document's own format again, for every paragraph style, or such p
 - `arranging the selected words leaves a box outside the selection alone`
 - `a letter typed while the box is selected goes behind it`
 - `a page end does not cut the words that run round a box`
-- `two boxes, a box placed from the page and a turned one in the text stay a locked block`
+- `two boxes, a box placed from the page, a turned one and one off the line grid stay a locked block`
 - `find, export, arrange and compare still see the text in the box`
+
+`e2e/web/docs-box-in-text.spec.ts`:
+
+- `the text of a box does not take the format of a heading`, and of a style with a format of its own, and of
+  a paragraph with its own lines, side and direction; each also on a line grid
 
 ## The property
 

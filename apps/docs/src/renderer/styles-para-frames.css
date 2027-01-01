@@ -36,20 +36,61 @@
   pointer-events: auto;
 }
 
-/* a text box among its paragraph's words does not take their format (docs-page-pieces.md) */
+/* A text box among its paragraph's words starts from the page's format, as a locked block does
+   that stands beside the paragraphs: nothing the paragraph sets comes in, then follows what
+   .doc-page sets (styles.css here, the document's own rules in doc-style-box-css.ts). What only
+   the page or a section sets is still inherited (docs-page-pieces.md). */
 .doc-box-in-text {
-  position: static;
-  font-size: var(--doc-base-fs, 10pt);
-  font-weight: normal;
-  font-style: normal;
-  letter-spacing: normal;
-  text-align: start;
-  text-indent: 0;
+  all: initial;
+  --doc-east-asian-font: initial;
+  --doc-grid-strut-tail: initial;
+  --doc-latin-chain: initial;
+  --doc-lead-top: initial;
+  --doc-lh-cap: initial;
+  --doc-line-factor: initial;
+  --doc-line-factor-cjk: initial;
+  --doc-line-factor-kr: initial;
+  --doc-line-factor-latin: initial;
+  --doc-line-mult: initial;
+  --doc-autospace-pad: 0.125em;
+  direction: ltr;
+  writing-mode: inherit;
+  text-orientation: inherit;
+  visibility: inherit;
+  color-scheme: inherit;
+  line-break: inherit;
+  print-color-adjust: inherit;
+  -webkit-font-smoothing: inherit;
+  -webkit-locale: inherit;
+  overflow-wrap: break-word;
+  font-family: Calibri, 'DengXian', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: 11pt;
+  font-kerning: none;
+  font-variant-ligatures: none;
+  font-feature-settings: 'liga' 0;
+  line-height: 1.35;
+  letter-spacing: var(--doc-char-space, normal);
+  color: var(--docs-paper-ink);
+  text-autospace: normal;
+}
+/* The line rules for the text in a paragraph (.doc-lh-fixed span in styles.css, the grid's in
+   doc-style-css.ts) also match through the paragraph around the box: these give a paragraph in
+   the box the rule of its own kind back. */
+.doc-page .doc-box-in-text .doc-textbox-para.doc-lh-fixed span {
+  line-height: min(calc(var(--doc-line-factor, 1.2) * 1em), var(--doc-lh-cap, 9999px));
+}
+.doc-box-in-text .doc-textbox-para:where(:not(.doc-lh-fixed)) span:where(:not(.doc-run-lf)) {
+  line-height: inherit;
 }
 /* ProseMirror's caret helper before the box would open the first line, which then did not
    make room for the box any more */
 .doc-page img.ProseMirror-separator:has(+ .doc-box-in-text) {
   position: absolute;
+}
+/* Text does not flow on both sides of a float yet: beside one, such a box would cover words it does
+   not cover in Word. Its paragraph begins below, as the locked block did. */
+.doc-page > :has(.doc-box-in-text--over) {
+  clear: both;
 }
 .doc-box-in-text--over {
   position: absolute;

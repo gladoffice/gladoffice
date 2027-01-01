@@ -47,6 +47,7 @@ import {
 } from '@gladoffice/docs-core/editor/dark-page'
 import { fillInk } from '@gladoffice/docs-core/editor/shading-ink'
 import { blankFontFaceSrc } from './blank-font-face'
+import { withBoxesInText } from './doc-style-box-css'
 import { chainReachesDefault, spacedAs, styleRunDecls } from './doc-style-run-css'
 import { textOutlineDecl } from '@gladoffice/docs-core/editor/text-outline'
 import { textAlignDecl } from '@gladoffice/docs-core/editor/text-effects'
@@ -129,7 +130,6 @@ export function docThemeCss(
     // docStyleCss already resolved theme references into it)
     // .pv-page too: preview header/footer strips live outside the body clone
     rules.push(`.doc-page, .pv-page { font-family:${cssFontFamily(fonts.minor)} }`)
-    // .page-wrap too: header/footer areas are .doc-page siblings inside it
     rules.push(
       `.page-wrap, .doc-page, .pv-page { --doc-latin-chain:${docLatinChainCss(fonts.minor)} }`,
     )
@@ -143,7 +143,7 @@ export function docThemeCss(
     // come from its DOCX style; a theme palette alone does not make headings blue.
     rules.push(`.doc-page { --theme-accent:#${colors.accent1} }`)
   }
-  return rules.join('\n')
+  return withBoxesInText(rules).join('\n')
 }
 
 /**
@@ -1069,6 +1069,6 @@ export function docStyleCss(parsed: ParsedDocFull): string {
       `.doc-page :is(${eaStrut ? '.doc-grid-strut,.doc-ea-strut' : '.doc-grid-strut'}) { font-family:'GladOffice Grid Strut',var(--doc-grid-strut-tail,serif) }`,
     )
   }
-  if (darkRules.length > 0) rules.push(`@media screen {\n${darkRules.join('\n')}\n}`)
-  return rules.join('\n')
+  const dark = withBoxesInText(darkRules).join('\n')
+  return [...withBoxesInText(rules), dark && `@media screen {\n${dark}\n}`].join('\n').trim()
 }
