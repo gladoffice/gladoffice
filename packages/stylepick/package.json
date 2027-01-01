@@ -43,7 +43,7 @@
   "devDependencies": {
     "@phosphor-icons/core": "2.1.1",
     "@types/node": "^24.19.5",
-    "esbuild": "^0.28.2",
+    "esbuild": "^0.25.12",
     "lucide": "^1.48.0",
     "typescript": "~6.0.3",
     "vitest": "^4.1.12"
