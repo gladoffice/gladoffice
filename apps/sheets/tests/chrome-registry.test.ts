@@ -119,12 +119,14 @@ describe('the ribbon renders every tab from the command registry', () => {
     expect(mounted.commands).toEqual(['freeze-top-row'])
   })
 
-  it('marks every AI control so it stays hidden until a provider is configured', () => {
+  it('no control names AI until a provider is configured', () => {
     mounted = mountChromePart(Chrome, {})
     // Home has no AI group (the shell's AI button opens the panel)
     expect(document.querySelector('[aria-label="AI assistant"], .ai-entry')).toBeNull()
     click(tabButtons().find((button) => button.textContent === 'Review')!)
-    const ai = () => document.querySelector('[data-ribbon-body] .gladoffice-ai')
+    // Translate itself stays, for the device (docs/spec/translate-offline.md)
+    const ai = () =>
+      document.querySelector('[data-ribbon-body] :is(.gladoffice-ai, [data-tip*="with AI"])')
     expect(ai()).toBeNull()
     mounted.chrome.aiAvailable = true
     flushSync()
