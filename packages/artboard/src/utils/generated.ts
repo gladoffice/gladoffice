@@ -14,7 +14,8 @@ export { isViewBox, paintAccent } from './generated-icon'
  */
 
 // encode non-ASCII payloads (URLs with accents, CJK names…) as UTF-8
-qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8']
+// (the package's types still name its `stringToBytesFuncs`, which its ES module lacks)
+qrcode.stringToBytes = (text) => [...new TextEncoder().encode(text)]
 
 /** the most bytes of text a QR code holds at error correction M */
 const QR_BYTES = 2331
