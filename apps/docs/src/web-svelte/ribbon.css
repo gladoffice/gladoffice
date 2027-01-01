@@ -3,6 +3,10 @@
   min-width: 0;
   max-width: 100%;
 }
+/* an SVG letter starts at its x: right to left it would end there, outside its icon */
+.docs-ribbon svg[aria-hidden='true'] text {
+  direction: ltr;
+}
 .docs-ribbon .ribbon-tabs {
   min-width: 0;
   gap: 2px;

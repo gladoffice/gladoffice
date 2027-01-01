@@ -247,6 +247,26 @@ it('Svelte Table Design retains shading and every border pen option', () => {
   expect(attrs(editor, 1).borders.bottom.color).toBe('FF0000')
 })
 
+it('a new row or column has the fill and lines of the one beside it', () => {
+  const design = setup('design'),
+    { editor } = design.props
+  click(button(design.target, translate('en', 'ribbonTablePresetBlueHeader')))
+  const layout = setup('layout', editor)
+  for (const [name, caret, added, like] of [
+    ['ribbonInsertAbove', 3, 3, 6],
+    ['ribbonInsertBelow', 0, 3, 0],
+    ['ribbonInsertLeft', 1, 1, 2],
+    ['ribbonInsertRight', 1, 2, 1],
+  ] as const) {
+    select(editor, caret)
+    click(button(layout.target, translate('en', name)))
+    const { fill, borders } = attrs(editor, like)
+    expect(borders.top, name).toBeTruthy()
+    expect(attrs(editor, added), name).toMatchObject({ fill, borders })
+    flushSync(() => editor.commands.undo())
+  }
+})
+
 it('Svelte Table Layout retains structure, selection and dialog commands', () => {
   const view = setup('layout'),
     editor = view.props.editor

@@ -878,7 +878,7 @@ export const fr = {
   appRealExcelTable: 'Vrai tableau Excel',
   appGroupIllustrations: 'Illustrations',
   appPictures: 'Images',
-  appPictureTypes: 'PNG, JPEG, GIF',
+  appPictureTypes: 'PNG, JPEG, GIF, WebP, AVIF',
   appShapes: 'Formes',
   appInsertShapeTitle: 'Insérer une forme à la sélection',
   ribbonShapeGroupLines: 'Lignes',

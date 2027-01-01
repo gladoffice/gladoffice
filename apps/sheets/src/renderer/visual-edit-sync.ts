@@ -510,12 +510,14 @@ export function applyShapeEdit(
   }
   if (changes.intoCell) {
     const { url, ...cell } = changes.intoCell
-    if (isCellPicture(url))
-      return placeInCell(runtime, state, cell, url, () =>
-        applyShapeEdit(ctx, visualId, { remove: true }),
-      )
-    ctx.setMessage(t('appPictureBadType'))
-    return false
+    const readable = isCellPicture(url)
+    const placed =
+      readable &&
+      placeInCell(runtime, state, cell, url, () => applyShapeEdit(ctx, visualId, { remove: true }))
+    // leaving its place over the cells has just been reported as a deletion
+    if (placed) ctx.setMessage(t('appPictureInserted'))
+    else if (!readable) ctx.setMessage(t('appPictureBadType'))
+    return placed
   }
   const chartPath = state.file.visuals.find((candidate) => candidate.id === visualId)?.chartPath
   const before = captureVisualJournal(state, visualId, chartPath)

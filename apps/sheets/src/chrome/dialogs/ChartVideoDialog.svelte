@@ -192,7 +192,7 @@
       />
     </label>
     <div class="dialog-span">
-      <button type="button" data-earlier onclick={() => void takeEarlier()}
+      <button type="button" class="secondary" data-earlier onclick={() => void takeEarlier()}
         >{t('dlgFilmAgain')}</button
       >
     </div>

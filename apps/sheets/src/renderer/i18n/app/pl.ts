@@ -844,7 +844,7 @@ export const pl = {
   appRealExcelTable: 'Prawdziwa tabela programu Excel',
   appGroupIllustrations: 'Ilustracje',
   appPictures: 'Obrazy',
-  appPictureTypes: 'PNG, JPEG, GIF',
+  appPictureTypes: 'PNG, JPEG, GIF, WebP, AVIF',
   appShapes: 'Kształty',
   appInsertShapeTitle: 'Wstaw kształt w miejscu zaznaczenia',
   ribbonShapeGroupLines: 'Linie',

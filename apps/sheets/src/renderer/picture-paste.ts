@@ -10,7 +10,14 @@
 import { isGridKeyTarget } from './clear-selection-keyboard'
 
 export const PICTURE_MAX_BYTES = 20 * 1024 * 1024
-const PICTURE_MEDIA_TYPES = new Set(['image/png', 'image/jpeg', 'image/gif'])
+/// WebP and AVIF are converted on their way in (handleInsertPicture)
+export const PICTURE_MEDIA_TYPES: ReadonlySet<string> = new Set([
+  'image/png',
+  'image/jpeg',
+  'image/gif',
+  'image/webp',
+  'image/avif',
+])
 
 export interface PictureAnchor {
   readonly row: number

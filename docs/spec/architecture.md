@@ -677,8 +677,8 @@ characters, as Excel does with a repair message`.
     Without a decoder (no browser API, no local browser) the picture stays WebP and the
     CLI says so on stderr. Where a writer's own model holds only PNG, JPEG and GIF, the
     picture is converted as it comes in, with the same decoder: Docs Insert image, paste
-    and drop (`insertImageFromDataUrl`), the Code editor's Word export of Markdown, and the
-    CLI's picture sources for Word, Excel and slide specs (`readImageSource`, `addImage`,
+    and drop (`insertImageFromDataUrl`), Sheets Insert › Pictures, paste and drop
+    (`handleInsertPicture`), the Code editor's Word export of Markdown, and the CLI's picture sources for Word, Excel and slide specs (`readImageSource`, `addImage`,
     Markdown images). A picture the Docs agent inserts (`insert_picture` and
     `insert_image`: the in-app agent, CLI `docs apply`, MCP `docs_apply`) that is wider or
     taller than twice its displayed size in pixels (96 per inch) is drawn at twice that

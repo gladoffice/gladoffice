@@ -504,7 +504,8 @@ summary:is(.language-button, .info-button)::-webkit-details-marker {
   .brand:not(.brand-section) {
     box-sizing: content-box;
     /* the 20 px logo's mark; with the brand's end padding the clip stops short of the
-       wordmark */
+       wordmark, right to left too: the logo is not mirrored */
+    direction: ltr;
     width: 18px;
     overflow: hidden;
   }
@@ -739,6 +740,7 @@ summary.bar-menu-button::-webkit-details-marker {
 @media (max-width: 639.98px) {
   .shell-bar:has(.tab-strip > .tab) .brand:not(.brand-section) {
     box-sizing: content-box;
+    direction: ltr;
     width: 18px;
     overflow: hidden;
   }

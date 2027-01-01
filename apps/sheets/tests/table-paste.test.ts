@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterAll, expect, it, vi } from 'vitest'
+import { CellValueType } from '@univerjs/core'
 import { UniverSheetsDataValidationUIPlugin } from '@univerjs/preset-sheets-data-validation'
 import { controllers } from './helpers/format-grid'
 import { TableManager } from '@univerjs/preset-sheets-table'
@@ -16,6 +17,7 @@ import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { cellImagesNow } from '../src/renderer/workbook-visuals/cell-images-now'
 import { installCellClipboard } from '../src/renderer/clipboard-tsv'
 import { installCopyMaterialize } from '../src/renderer/copy-materialize'
+import { installRegionPaste } from '../src/renderer/region-paste'
 import { loadWorkbookVisuals } from '../src/renderer/visuals-loader'
 import { refuseTablePaste, TABLE_ON_TABLE } from '../src/renderer/line-moves'
 import { applyChangePlan, planFromOps } from '../src/renderer/op-executor'
@@ -61,6 +63,26 @@ it('Fill Down refuses the whole row when it would replace a picture', async ({
   expect(sheet.getRange('A2').getValue()).toBe('Logo')
   expect(cellImagesNow(f.state, 'data')).toHaveLength(3)
   expect(f.messages).toEqual([refusal])
+})
+
+it('a text copied into another workbook stays text, whatever it looks like', async ({
+  onTestFinished,
+}) => {
+  const { f, sheet, write, clipboard } = await pictureSheet()
+  onTestFinished(f.dispose)
+  installRegionPaste(f.runtime, () => false)
+  const texts = ['=A1', '00123', '1-2', 'TRUE', 'Logo "A" & 2']
+  for (const [i, v] of texts.entries())
+    sheet.getRange(9 + i, 3).setValue({ v, t: CellValueType.STRING })
+  sheet.getRange('D10:D14').activate()
+  await clipboard.copy!()
+  const [, html] = write.mock.lastCall as unknown as [string, string]
+  sheet.getRange('F10').activate()
+  // the other workbook does not know the copy by its id
+  await clipboard.legacyPaste!(html.replace(/ data-copy-id="[^"]*"/, ''), '')
+  const pasted = texts.map((_, i) => sheet.getSheet().getCellRaw(9 + i, 5))
+  expect(pasted.map((cell) => cell?.v)).toEqual(texts)
+  expect(pasted.every((cell) => !cell?.f)).toBe(true)
 })
 
 it('Fill skips pictures and their destinations and explains once', async ({ onTestFinished }) => {

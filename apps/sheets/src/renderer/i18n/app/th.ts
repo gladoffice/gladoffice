@@ -779,7 +779,7 @@ export const th = {
   appRealExcelTable: 'ตาราง Excel จริง',
   appGroupIllustrations: 'ภาพประกอบ',
   appPictures: 'รูปภาพ',
-  appPictureTypes: 'PNG, JPEG, GIF',
+  appPictureTypes: 'PNG, JPEG, GIF, WebP, AVIF',
   appShapes: 'รูปร่าง',
   appInsertShapeTitle: 'แทรกรูปร่างที่ตำแหน่งที่เลือก',
   ribbonShapeGroupLines: 'เส้น',
