@@ -51,11 +51,7 @@ const FRAMES: Array<[number, number]> = [
 const vp = makeViewport({ cx: 12192000, cy: 6858000 }, 1280)
 const face = (name: string): OpentypeFontLike => {
   const file = fileURLToPath(new URL(`../../ui/src/fonts/Carlito-${name}.ttf`, import.meta.url))
-  const font = opentype.parse(new Uint8Array(readFileSync(file)).buffer)
-  // the line counts below are of unkerned text: opentype.js kerns Carlito only since 2.0.2
-  font.getAdvanceWidth = (text, size) =>
-    Object.getPrototypeOf(font).getAdvanceWidth.call(font, text, size, { kerning: false })
-  return font as unknown as OpentypeFontLike
+  return opentype.parse(new Uint8Array(readFileSync(file)).buffer) as unknown as OpentypeFontLike
 }
 const faces = { regular: face('Regular'), bold: face('Bold') }
 const metrics = new OpentypeMetrics((style) => (style.bold ? faces.bold : faces.regular))
