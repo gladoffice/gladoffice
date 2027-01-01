@@ -2,7 +2,7 @@
 <script lang="ts">
   import { copyText } from '@gladoffice/platform/error-report'
   import type { Media } from '@gladoffice/site-content/config'
-  import { entriesIn, mediaAddress } from '@gladoffice/site-content/files'
+  import { entriesIn, mediaAddress, shownIn } from '@gladoffice/site-content/files'
   import { listedFile, rowsOf } from '@gladoffice/site-content/list'
   import { inView } from '@gladoffice/ui/in-view'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
@@ -14,7 +14,7 @@
   import { askConfirm } from '../lib/dialogs.svelte'
   import { notify } from '../lib/notices.svelte'
   import type { EntryForm } from './entry.svelte'
-  import { addressOf, mentions, sayFailure, type Site } from './site.svelte'
+  import { addressOf, sayFailure, type Site } from './site.svelte'
   import { t } from './strings'
   import Thumbnail from './Thumbnail.svelte'
 
@@ -83,7 +83,6 @@
 
   /** the entries that show a file */
   async function usersOf(path: string): Promise<{ title: string; href: string }[]> {
-    const address = addressIn(path)
     const all = site.contents.flatMap((each) => {
       const at = { ...site.place, at: each.name }
       if (each.type === 'file')
@@ -99,7 +98,7 @@
       .filter((each) =>
         each.files.some((file) => {
           const text = site.content.textAt(file)
-          return text !== undefined && mentions(text, address)
+          return !!text && shownIn(text, [{ path }], [media]).length > 0
         }),
       )
       .map(({ title, view }) => ({ title: title(), href: addressOf(view) }))

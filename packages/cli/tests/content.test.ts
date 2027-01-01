@@ -186,7 +186,7 @@ content:
     path: page.json
     i18n: { scheme: fields }
     fields:
-      - { name: title, type: string, i18n: true }
+      - { name: title, type: string, localized: true }
       - name: seo
         type: object
         fields:

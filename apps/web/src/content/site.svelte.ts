@@ -32,6 +32,7 @@ import { SvelteSet } from 'svelte/reactivity'
 import { formatBytes } from '../file-kind'
 import { currentLang } from '../i18n/runtime.svelte'
 import { notify } from '../lib/notices.svelte'
+import type { Adding } from './add-files.svelte'
 import { t } from './strings'
 
 interface Place {
@@ -48,9 +49,17 @@ export interface View extends Place {
   from?: string | undefined
   /** which draft a new one is: several may wait on this device */
   draft?: string | undefined
+  /** files become articles */
+  add?: string | undefined
 }
 
-const NAMES = ['repository', 'branch', 'at', 'entry', 'from', 'draft'] as const
+const NAMES = ['repository', 'branch', 'at', 'entry', 'from', 'draft', 'add'] as const
+
+/** what becomes an article, and the pictures of Markdown files (docs/spec/site-content.md, 12) */
+export const ARTICLE_FILES = [
+  '.docx,.docm,.dotx,.dotm,.gladdoc,.doc,.odt,.rtf,.html,.htm,.md,.markdown',
+  'image/*',
+]
 
 export function viewIn(query: string): View {
   const params = new URLSearchParams(query)
@@ -109,16 +118,6 @@ export interface Failure {
 export const isTokenFailure = (error: unknown): error is PublishError =>
   error instanceof PublishError && /^(?:token|permission|signed-out)$/.test(error.reason)
 
-/** whether a text has an address as a whole, not as the start or the end of another file's */
-export function mentions(text: string, address: string): boolean {
-  const own = [address, encodeURI(address)].map((each) =>
-    each.replace(/[$()*+.?[\\\]^{|}]/g, '\\$&'),
-  )
-  const before = String.raw`(?:(?<=://[^\s/]+)|(?<![\p{L}\p{N}_%~-]))`
-  const after = String.raw`(?![.-]*[\p{L}\p{N}_%~+@$/])`
-  return new RegExp(`${before}(?:${own.join('|')})${after}`, 'u').test(text)
-}
-
 /** what the drafts that were set aside in a conflict are called, before their time; no path has a line end */
 export const asideOf = (entry: string) => `aside\n${entry}\n`
 
@@ -173,6 +172,10 @@ export class Site {
     | undefined
   /** the token reads no builds: nobody asks for them again in this visit */
   blind = false
+  /** the files that become articles, until they are saved */
+  adding: Adding | undefined
+  /** those that were picked or dropped in the list, on their way there */
+  chosen: File[] = []
 
   constructor(
     private readonly store: Awaited<ReturnType<typeof contentOf>>,

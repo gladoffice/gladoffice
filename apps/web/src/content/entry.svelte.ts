@@ -14,7 +14,7 @@ import {
   writeEntry,
   type Data,
 } from '@gladoffice/site-content/entry'
-import { localeOf, mediaAddress, newEntryPath, pathInLocale } from '@gladoffice/site-content/files'
+import { localeOf, newEntryPath, pathInLocale, shownIn } from '@gladoffice/site-content/files'
 import type { Added } from '@gladoffice/site-content/preview'
 import { isData } from '@gladoffice/site-content/data'
 import { placesOf, type Places } from '@gladoffice/site-content/places'
@@ -23,7 +23,7 @@ import { problemsIn, type Problem } from '@gladoffice/site-content/validate'
 import { SvelteSet } from 'svelte/reactivity'
 import { messageForError } from '../lib/error-message'
 import { notify, dismiss } from '../lib/notices.svelte'
-import { asideOf, blame, failureText, mentions, sayFailure, type Site } from './site.svelte'
+import { asideOf, blame, failureText, sayFailure, type Site } from './site.svelte'
 import { t, type EntryState } from './strings'
 
 /** the notice of a save that did not reach GitHub, until one does */
@@ -100,7 +100,7 @@ export class EntryForm {
     if (places.draft && isData(started) && started[places.draft.name] === true) return 'draft'
     return this.dirty ? 'changed' : 'live'
   }
-  private get draftKey(): string {
+  get draftKey(): string {
     return this.path || this.newKey
   }
   /** waits until every field has handed over what it shows */
@@ -286,12 +286,7 @@ export class EntryForm {
       else if (content.format !== 'other') readEntry(said, content)
       if (this.problems.length) return undefined
       const text = this.written()
-      const used = this.files.filter((each) =>
-        site.config.media.some((media) => {
-          const address = mediaAddress(each.path, media)
-          return address && mentions(text, address)
-        }),
-      )
+      const used = shownIn(text, this.files, site.config.media)
       const name = this.name.trim() || undefined
       const send = async (): Promise<string> => {
         const taken = site.content.paths()

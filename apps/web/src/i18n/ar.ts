@@ -855,6 +855,7 @@ export default {
   fontEmbedScopeFont: 'الخط بالكامل',
   fontEmbedScopeSlices: 'نطاقات الأحرف المستخدمة',
   fontEmbedScopeCharacters: 'الأحرف المستخدمة',
+  publishArticleMenu: 'Publish as article…',
   inspectDocumentMenu: 'فحص المستند…',
   inspectDocument: 'فحص المستند',
   hiddenDataInspecting: 'يجري البحث عن البيانات المخفية والمعلومات الشخصية…',

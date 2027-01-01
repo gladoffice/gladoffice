@@ -242,3 +242,41 @@ export const en = {
   dropHere: 'You can also drop pictures anywhere here.',
   usedIn: 'Used in',
 }
+
+/** not translated yet: shown in English until each language has them, then a part of `en` */
+export const added = {
+  // files and documents that become articles
+  addFromFiles: 'Add from files…',
+  addFilesTitle: 'Articles from files',
+  addFilesAbout:
+    'Choose Word, OpenDocument, Markdown or HTML files, or drop them here. Each one becomes an article. Nothing is published before you say so.',
+  chooseFiles: 'Choose files…',
+  notAnArticle: 'No article can be made from this kind of file.',
+  waiting: 'Waiting',
+  readingFile: 'Reading…',
+  language: 'Language',
+  leftOut: 'Left out: {what}.',
+  left_comments: 'comments',
+  left_headers: 'page headers and footers',
+  left_hidden: 'hidden text',
+  left_colors: 'text colors',
+  left_columns: 'columns',
+  left_boxes: 'text boxes (their text stays)',
+  left_changes: 'tracked changes (the newest text stays)',
+  left_formulas: 'formulas (they stay as LaTeX)',
+  left_pictures: 'pictures ({names})',
+  left_details: 'details without a field here ({names})',
+  nameTaken: 'This name is taken already: {file}',
+  keepBoth: 'Keep both',
+  replaceIt: 'Replace it',
+  replaceNote:
+    'It keeps its date and its address. If it is on the website, people see the new text there.',
+  saveDrafts: '{n, plural, one {Save # draft} other {Save # drafts}}',
+  publishArticles: '{n, plural, one {Publish # article} other {Publish # articles}}',
+  needAnswers:
+    '{n, plural, one {# article lacks something and stays here.} other {# articles lack something and stay here.}}',
+  draftsSaved: '{n, plural, one {# draft was saved.} other {# drafts were saved.}}',
+  willBeArticle: 'Choose the website where “{name}” becomes an article.',
+  whereTo: 'Where does “{name}” go?',
+  noPlace: 'This website has no place for articles.',
+}

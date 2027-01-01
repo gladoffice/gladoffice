@@ -11,6 +11,7 @@
   import { Check, ChevronRight, ExternalLink, Globe, Plus } from 'lucide'
   import { tick, untrack } from 'svelte'
   import { currentLang } from '../i18n/runtime.svelte'
+  import { handed } from '../lib/handed-article.svelte'
   import {
     addressOf,
     failureText,
@@ -213,6 +214,9 @@
 <div class="start" bind:this={element} data-content-open>
   <header>
     <h1 tabindex="-1">{t(known.length ? 'yourSites' : 'editSite')}</h1>
+    {#if handed.file}
+      <p role="status" data-content-handed>{t('willBeArticle', { name: handed.file.name })}</p>
+    {/if}
     {#if !known.length}<p>{t('editSiteAbout')}</p>{/if}
   </header>
 

@@ -6,7 +6,7 @@ import { fakeElectron, removeFakeElectron } from '../../../../packages/platform/
 import { MemoryStorage } from '../../../../packages/platform/tests/memory-storage'
 import { dialogs } from '../../src/lib/dialogs.svelte'
 import { notices } from '../../src/lib/notices.svelte'
-import { addressOf, mentions, viewIn } from '../../src/content/site.svelte'
+import { addressOf, viewIn } from '../../src/content/site.svelte'
 import { find, GITHUB_TOKEN, harness, POSTS, signIn, type } from './content-harness.svelte'
 
 const storage = vi.hoisted(() => ({ value: undefined as unknown }))
@@ -458,23 +458,6 @@ it('an address without a branch opens the default one, not the one that was open
   await vi.waitFor(() => expect(titles()).toContain('Staged'))
   site.go(LIST)
   await vi.waitFor(() => expect(titles()).toEqual(['Two', 'One']))
-})
-
-it('a file is used where its whole address stands', () => {
-  const uses = (text: string) => mentions(text, '/assets/my photo.jpg')
-  for (const text of [
-    '![](/assets/my%20photo.jpg)',
-    'image: /assets/my photo.jpg',
-    '<img src="https://ada.example/assets/my%20photo.jpg?w=2">',
-    '../assets/my photo.jpg.',
-  ])
-    expect(uses(text), text).toBe(true)
-  for (const text of [
-    '![](/assets/my%20photo.jpg.webp)',
-    '/assets/my photo.jpg-old',
-    '/old/assets/my photo.jpg',
-  ])
-    expect(uses(text), text).toBe(false)
 })
 
 it('an entry is deleted after a question, and renamed with its text', async () => {

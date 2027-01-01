@@ -898,6 +898,7 @@ export default {
   fontEmbedScopeFont: 'Vollständige Schriftart',
   fontEmbedScopeSlices: 'Verwendete Zeichenbereiche',
   fontEmbedScopeCharacters: 'Verwendete Zeichen',
+  publishArticleMenu: 'Publish as article…',
   inspectDocumentMenu: 'Dokument prüfen…',
   inspectDocument: 'Dokument prüfen',
   hiddenDataInspecting: 'Suche nach ausgeblendeten Daten und persönlichen Informationen…',

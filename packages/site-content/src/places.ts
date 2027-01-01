@@ -54,6 +54,13 @@ export function placesOf(content: Collection | SingleFile): Places {
   }
 }
 
+/** whether files can become entries of it (12) */
+export const takesFiles = (content: Collection | SingleFile): content is Collection =>
+  content.type === 'collection' &&
+  content.may.create &&
+  content.format !== 'other' &&
+  !!placesOf(content).text
+
 /** whether a collection holds what a person calls articles */
 export const isArticles = ({ name }: Pick<Collection, 'name'>): boolean =>
   /^(?:posts?|blog|articles?|news)$/i.test(name)

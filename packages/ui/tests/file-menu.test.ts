@@ -398,6 +398,32 @@ it('File lists Inspect document after Version history when the shell offers it',
   expect(rows().list).not.toContain('file.inspect-document')
 })
 
+it('Publish as article follows the offer, asks the shell, and waits for Save As', () => {
+  // docs/spec/site-content.md, 12
+  Object.assign(HTMLElement.prototype, { showPopover() {}, hidePopover() {}, togglePopover() {} })
+  const row = (canSaveAs: boolean, offer: object) => {
+    globalThis.gladofficeFileMenu = { app: false, fromTemplate: false, openWith: [], ...offer }
+    const target = document.body.appendChild(document.createElement('div'))
+    const props = { lang: 'en' as const, canSaveAs, onOpen() {}, onSave() {}, onSaveAs() {} }
+    const menu = mount(FileMenu, { target, props })
+    flushSync()
+    const found = target.querySelector<HTMLButtonElement>('[data-command="file.publish-article"]')
+    let asked = 0
+    const count = () => asked++
+    window.addEventListener('gladoffice-publish-article-request', count)
+    found?.click()
+    window.removeEventListener('gladoffice-publish-article-request', count)
+    unmount(menu)
+    target.remove()
+    globalThis.gladofficeFileMenu = undefined
+    return found && { label: found.textContent?.trim(), disabled: found.disabled, asked }
+  }
+  const offer = { publishArticle: 'Publish as article…' }
+  expect(row(true, offer)).toEqual({ label: 'Publish as article…', disabled: false, asked: 1 })
+  expect(row(false, offer)).toMatchObject({ disabled: true, asked: 0 })
+  expect(row(true, {})).toBeNull()
+})
+
 it('Inspect document is disabled while Save As is', () => {
   // docs/spec/office-hidden-data.md, Editors: it reads the capture Save As would write
   Object.assign(HTMLElement.prototype, { showPopover() {}, hidePopover() {}, togglePopover() {} })

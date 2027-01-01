@@ -860,6 +860,7 @@ export default {
   fontEmbedScopeFont: '전체 글꼴',
   fontEmbedScopeSlices: '사용 문자가 속한 범위',
   fontEmbedScopeCharacters: '사용한 문자만',
+  publishArticleMenu: 'Publish as article…',
   inspectDocumentMenu: '문서 검사…',
   inspectDocument: '문서 검사',
   hiddenDataInspecting: '숨겨진 데이터와 개인 정보를 찾는 중…',
