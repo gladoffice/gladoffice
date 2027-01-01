@@ -100,6 +100,19 @@ describe('parsePageSpec', () => {
     expect(r.spec.elements[1]).toMatchObject({ x: 760, y: 0, w: 520, h: 540 })
   })
 
+  it('takes the text written as the title is for the title before one that differs in signs', async () => {
+    const r = parsePageSpec(
+      JSON.stringify({ title: 'C++', elements: [textSpec('C'), textSpec('C++')] }),
+    )
+    if (!r.ok) throw new Error(r.error)
+    const built = await buildPagePptx(r.spec, { fetchImage: async () => null })
+    const boxes = (await openPptx(built.bytes)).deck.slides[0]!.elements
+    expect(boxes.map((e) => e.anchor.originalXml.includes('<p:ph type="title"/>'))).toEqual([
+      false,
+      true,
+    ])
+  })
+
   it('writes the text box that says the page title as the title placeholder', async () => {
     const r = parsePageSpec(
       JSON.stringify({

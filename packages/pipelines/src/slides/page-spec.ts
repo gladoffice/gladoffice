@@ -439,13 +439,15 @@ function normalizeText(text: string): string {
 /** The text box that says the page's title, alone or first among more words. */
 function titleElement({ title, elements }: PageSpec): SpecElement | undefined {
   const wanted = normalizeText(title ?? '')
-  const said = (el: SpecElement) =>
-    el.type === 'text'
-      ? normalizeText(el.paragraphs.map((p) => p.runs.map((r) => r.text).join('')).join(' '))
-      : ''
+  const words = (el: SpecElement) =>
+    el.type === 'text' ? el.paragraphs.map((p) => p.runs.map((r) => r.text).join('')).join(' ') : ''
+  const said = (el: SpecElement) => normalizeText(words(el))
   if (!wanted) return undefined
   return (
-    elements.find((el) => said(el) === wanted) ?? elements.find((el) => said(el).startsWith(wanted))
+    // as written first: without their signs C++ and C are the same
+    elements.find((el) => words(el).trim() === title!.trim()) ??
+    elements.find((el) => said(el) === wanted) ??
+    elements.find((el) => said(el).startsWith(wanted))
   )
 }
 

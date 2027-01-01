@@ -373,8 +373,9 @@ export function auditSlideFindings(
     if (findings.length >= budgetFor(3)) break
     const off = offSlide(e)
     const parts = off ? outside(e, 0) : outside(e)
-    // a shape without words may bleed off the page
-    if (!parts.length || (!off && e.type === 'shape' && !e.hasText)) continue
+    // a shape without words may bleed off the page, as long as some of it shows
+    const shows = e.x < W && e.y < H && e.x + e.w > 0 && e.y + e.h > 0
+    if (!parts.length || (shows && e.type === 'shape' && !e.hasText)) continue
     findings.push({
       code: off ? 'off_slide' : 'out_of_bounds',
       level: 'error',
