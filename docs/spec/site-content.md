@@ -219,7 +219,9 @@ while it was saved is said in a notice, with the commit.
 the repository's `homepage`. That of an article is known for GladOffice's own projects alone: the Astro project
 (`/blog/<slug>/`, where the repository has `src/pages/blog/[...slug]/index.astro`) and the Hugo project (where it has
 `layouts/blog/page.html`: the `url` of the article's front matter, else its path below `content/` in small letters with
-hyphens for spaces). Elsewhere the link goes to the website's first page.
+hyphens for spaces). Elsewhere the link goes to the website's first page. With several projects in one repository, the
+name and the address are those of the project that holds the articles (`projectAt`), else of the first one found. An
+entry of another project has no link: the address of that website is not read.
 
 **Failures** use Publish's reasons and texts, and add:
 

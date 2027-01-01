@@ -23,7 +23,7 @@ it('PDF toasts go through the shared toast', async () => {
   expect(Object.keys(import.meta.glob('/src/**/Toasts.svelte'))).toEqual([]);
   host = mount(ToastHost, { target: document.body });
   flushSync();
-  documentStore.setState({ doc: null, openBytes: vi.fn(async () => {}) });
+  documentStore.setState({ doc: null, openBytes: vi.fn(async () => true) });
   setPlatform({ openFiles: vi.fn(), saveAs: vi.fn(), openExternal: vi.fn() });
   const big: OpenedFile = { name: 'big.pdf', bytes: { length: 300 * 2 ** 20 } as Uint8Array };
   await fileActions().openFile(big);

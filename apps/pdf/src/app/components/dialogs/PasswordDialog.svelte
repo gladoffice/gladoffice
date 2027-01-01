@@ -2,13 +2,17 @@
 <script lang="ts">
   import './form.css';
   import { t } from '@/web-svelte/reactive';
+  import { documentStore } from '@/app/stores/documentStore';
   import { uiStore } from '@/app/stores/uiStore';
   import { openFile } from '@/app/hooks/fileActions';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   const ui = uiStore;
   const prompt = $derived(ui.current.passwordPrompt);
-  const cancel = () => uiStore.getState().setPasswordPrompt(null);
+  const cancel = () => {
+    documentStore.getState().cancelOpen();
+    uiStore.getState().setPasswordPrompt(null);
+  };
   let passwordInput = $state<HTMLInputElement>();
 </script>
 

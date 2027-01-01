@@ -5,6 +5,7 @@
  * DOM-free.
  */
 
+import { atOnce } from '@gladoffice/platform/slices'
 import { decodeText } from '@gladoffice/platform/text'
 
 export interface ContentLine {
@@ -41,7 +42,10 @@ export async function fileText(bytes: Uint8Array): Promise<string> {
 }
 
 /** the file's content lines, unfolded; quoted-printable 2.1 values joined at their soft breaks */
-export function contentLines(text: string): ContentLine[] {
+export const contentLines = (text: string): ContentLine[] => atOnce(lineSteps(text))
+
+/** `contentLines` in small steps (`inSlices`) */
+export function* lineSteps(text: string): Generator<void, ContentLine[]> {
   const raw = text.split(/\r\n|\n|\r/)
   const out: ContentLine[] = []
   let current: string | null = null
@@ -53,6 +57,7 @@ export function contentLines(text: string): ContentLine[] {
     current = null
   }
   for (const line of raw) {
+    yield
     if ((line.startsWith(' ') || line.startsWith('\t')) && current !== null) {
       current += line.slice(1)
       continue
@@ -66,11 +71,7 @@ export function contentLines(text: string): ContentLine[] {
       continue
     }
     // quoted-printable soft line break (vCard 2.1): the value goes on, unindented
-    if (
-      current !== null &&
-      /ENCODING=QUOTED-PRINTABLE/i.test(current.split(':')[0]!) &&
-      current.endsWith('=')
-    ) {
+    if (current?.endsWith('=') && /ENCODING=QUOTED-PRINTABLE/i.test(current.split(':')[0]!)) {
       current = current.slice(0, -1) + line
       continue
     }

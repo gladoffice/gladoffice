@@ -1071,6 +1071,8 @@ export default {
   'Screen recording': '画面録画',
   Recording: '録画中',
   'Stop recording': '録画を停止',
+  'Looking for places to zoom in on… {percent}%': 'ズームする箇所を探しています…{percent}%',
+  'This browser cannot decode the video.': 'このブラウザーではこの動画をデコードできません。',
   'Smart Upscale': 'スマート拡大',
   'Remove background': '背景の削除',
   'Edit image': '画像を編集',

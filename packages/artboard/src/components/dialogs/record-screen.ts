@@ -167,7 +167,10 @@ async function scenesOf(
 
 /** a recording that cannot be decoded has no marks */
 const watch = async (file: Blob) =>
-  (await import('../../video/watch-clip')).watchClip(file).catch(() => [])
+  (await import('../../video/watch-clip')).watchClip(file).then(
+    ({ marks }) => marks,
+    () => [],
+  )
 
 /** what the video cannot take, as files */
 async function offerAll(

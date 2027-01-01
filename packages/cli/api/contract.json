@@ -12058,7 +12058,6 @@
             },
             "maxItems": 31,
             "minItems": 1,
-            "required": true,
             "type": "array"
           }
         },
@@ -17418,7 +17417,7 @@
             "type": "number"
           }
         },
-        "group": "picture"
+        "group": "filter"
       },
       "smudge": {
         "fields": {

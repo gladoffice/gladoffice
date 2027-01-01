@@ -46,6 +46,10 @@ export function trimPreloads(): {
           cache.clear()
         },
       },
+      // the output's code is not kept while the static output is written (after-build.ts)
+      closeBundle() {
+        bundle = {}
+      },
     },
     resolveDependencies(_file, deps, { hostId, hostType }) {
       if (hostType !== 'js' || !bundle[hostId]) return deps

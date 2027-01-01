@@ -6,6 +6,7 @@ import type { Collection, Field, SingleFile } from './config'
 import { isData } from './data'
 import { BODY, readEntry } from './entry'
 import { localeOf, primaryField } from './files'
+import { projectAt } from './project'
 import type { OpenContent } from './repository'
 
 export interface Places {
@@ -57,11 +58,9 @@ export function placesOf(content: Collection | SingleFile): Places {
 export const isArticles = ({ name }: Pick<Collection, 'name'>): boolean =>
   /^(?:posts?|blog|articles?|news)$/i.test(name)
 
-const CONFIGURATION = /(?:^|\/)astro\.config\.(?:mjs|js|ts)$/
-const TEXTS = /(?:^|\/)src\/content\/blog\.json$/
-const ARTICLE = /(?:^|\/)src\/pages\/blog\/\[\.\.\.slug\]\/index\.astro$/
-/** the same page of the Hugo project, behind the project's folder */
-const HUGO_ARTICLE = /^(.*\/)?layouts\/blog\/page\.html$/
+/** the page of an article in GladOffice's two projects, or Astro's settings, behind the project's folder */
+const PROJECT =
+  /^(.*\/)?(?:src\/pages\/blog\/\[\.\.\.slug\]\/index\.astro|layouts\/blog\/page\.html|astro\.config\.(?:mjs|js|ts))$/
 
 /** where Hugo puts the page of a content file: at its `url`, else at its path below `content/` */
 function hugoPlace(below: string, text: string | undefined, collection: Collection): string {
@@ -80,29 +79,35 @@ function hugoPlace(below: string, text: string | undefined, collection: Collecti
     .replace(/\s+/g, '-')}/`
 }
 
-/** what the website is called and where it is; what is not known is left out */
+/**
+ * What the website of `contents` is called and where it is; what is not known is left out. Of several
+ * projects in the repository it is the one that holds the articles.
+ */
 export async function websiteOf(
   content: Pick<OpenContent, 'paths' | 'load' | 'textAt' | 'homepage' | 'repository'>,
+  contents: (Collection | SingleFile)[],
 ) {
   const paths = content.paths()
-  const ours = paths.some((path) => ARTICLE.test(path))
-  const page = ours ? undefined : paths.find((path) => HUGO_ARTICLE.test(path))
-  /** the folder of the Hugo project, '' at the root */
-  const hugo = page?.replace(HUGO_ARTICLE, '$1')
-  const [configuration, texts] =
-    hugo === undefined
-      ? [CONFIGURATION, TEXTS].map((name) => paths.find((path) => name.test(path)))
-      : [`${hugo}hugo.toml`, `${hugo}assets/blog.json`]
+  const folderOf = (each?: Collection | SingleFile) => each && projectAt(paths, each.path)?.folder
+  /** '' at the root */
+  const folder =
+    folderOf(contents.find(isArticles) ?? contents[0]) ??
+    paths.map((path) => PROJECT.exec(path)).find(Boolean)?.[1] ??
+    ''
+  const has = (name: string) => paths.includes(folder + name)
+  const ours = has('src/pages/blog/[...slug]/index.astro')
+  const hugo = !ours && has('layouts/blog/page.html')
+  const settings = ['mjs', 'js', 'ts'].map((type) => `astro.config.${type}`)
+  const configuration = folder + (hugo ? 'hugo.toml' : (settings.find(has) ?? settings[0]!))
+  const texts = folder + (hugo ? 'assets/blog.json' : 'src/content/blog.json')
   // without them the website still opens, by the repository's name
-  await content
-    .load([configuration, texts].filter((path) => path !== undefined))
-    .catch(() => undefined)
+  await content.load([configuration, texts]).catch(() => undefined)
   const site = /^\s*(?:site:|baseURL\s*=)\s*(["'])(https?:\/\/[^"'\s]+)\1/m.exec(
-    (configuration && content.textAt(configuration)) || '',
+    content.textAt(configuration) ?? '',
   )?.[2]
   let name: unknown
   try {
-    const said: unknown = JSON.parse((texts && content.textAt(texts)) || '')
+    const said: unknown = JSON.parse(content.textAt(texts) ?? '')
     name = isData(said) ? said.site : undefined
   } catch {
     // the repository's name does
@@ -112,14 +117,18 @@ export async function websiteOf(
   return {
     name: typeof name === 'string' && name.trim() ? name.trim() : content.repository.split('/')[1]!,
     ...(address ? { address } : {}),
-    /** where an entry is on the website: known for the projects GladOffice makes */
-    addressOf(path: string, collection: Collection): string | undefined {
-      if (!address || !isArticles(collection)) return address
+    /**
+     * Where an entry is on the website: known for the projects GladOffice makes, and for no entry of
+     * another project.
+     */
+    addressOf(path: string, collection: Collection | SingleFile): string | undefined {
+      if ((folderOf(collection) ?? folder) !== folder) return undefined
+      if (!address || collection.type === 'file' || !isArticles(collection)) return address
       const own = localeOf(path, collection).path
-      const root = `${hugo}content/`
+      const root = `${folder}content/`
       let place: string
       if (ours) place = `blog/${own.slice(collection.path.length + 1).replace(/\.[^./]+$/, '')}/`
-      else if (hugo !== undefined && own.startsWith(root))
+      else if (hugo && own.startsWith(root))
         place = hugoPlace(own.slice(root.length), content.textAt(path), collection)
       else return address
       const parts = place.split('/').map(encodeURIComponent)

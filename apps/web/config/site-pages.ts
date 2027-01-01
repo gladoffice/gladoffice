@@ -940,8 +940,19 @@ export async function sectionChrome(options: {
 
 /** Emits the pages into the build and serves them from the dev server. */
 export function sitePages(options: SiteOptions): Plugin {
+  let made: Promise<Record<string, string>> | undefined
+  const pages = () =>
+    (made ??= (async () => ({
+      ...(await sitePageFiles(options)),
+      ...(await notFoundFiles(options)),
+    }))())
   return {
     name: 'gladoffice-site-pages',
+    // before the modules are loaded: beside them V8 rarely collects, and the pages' dropped
+    // strings came to 1.2 GiB (docs/spec/architecture.md, Build memory)
+    async buildStart() {
+      if (!this.meta.watchMode) await pages()
+    },
     transformIndexHtml: {
       order: 'pre',
       // the dev server's CSS arrives with the script, too late to hide the HTML's heading
@@ -973,8 +984,7 @@ export function sitePages(options: SiteOptions): Plugin {
     },
     async generateBundle() {
       const files = {
-        ...(await sitePageFiles(options)),
-        ...(await notFoundFiles(options)),
+        ...(await pages()),
         ...CONNECTOR_SCRIPTS,
       }
       for (const [fileName, source] of Object.entries(files))

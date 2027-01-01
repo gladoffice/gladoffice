@@ -97,7 +97,7 @@ to links to it. For people who take GladOffice or a part of it and change it: [F
 | [mobile.md](mobile.md)                         | The Android (and later iOS) app: what differs, keys, building                                                     |
 | [quality.md](quality.md)                       | Tests, CI, budgets, licensing, release checks                                                                     |
 | [accessibility.md](accessibility.md)           | The interface's own accessibility: keyboard, focus, names and roles, the axe scan, screen-reader checks           |
-| [doc accessibility](document-accessibility.md) | The accessibility checkers of Docs, Slides, Sheets and PDF, the PDF repairs, and tagged PDF from Docs             |
+| [doc accessibility](document-accessibility.md) | The accessibility checkers of Docs, Slides, Sheets and PDF, the PDF repairs, and the tags of our PDFs             |
 | [site-pages.md](site-pages.md)                 | The static About, Privacy and Licences pages                                                                      |
 | [styles-site.md](styles-site.md)               | gladoffice.com/styles: a page per visual style, templates, live previews                                          |
 

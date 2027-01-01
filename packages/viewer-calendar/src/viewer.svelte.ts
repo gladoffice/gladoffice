@@ -2,10 +2,11 @@
 /** The Calendar and contacts viewer's content and converters (docs/spec/viewers.md). */
 import { mount, unmount } from 'svelte'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
+import { inSlices } from '@gladoffice/platform/slices'
 import type { Converter, Viewer } from '@gladoffice/viewer-kit'
 import { CALENDAR_FORMATS } from './formats'
 import { en, stringsFor, text, uiLang, type Strings } from './i18n'
-import { parseIcs } from './ics'
+import { icsSteps } from './ics'
 import { fileText } from './lines'
 import { contactRows, eventRows, writeCsv } from './table'
 import { parseVcf } from './vcard'
@@ -15,7 +16,7 @@ import ContactsView from './ContactsView.svelte'
 export async function openCalendar(file: OfficeFile, context: EditorContext): Promise<Viewer> {
   const source = await fileText(file.bytes)
   const isCalendar = /^BEGIN:VCALENDAR/im.test(source)
-  const { events, todos } = isCalendar ? parseIcs(source) : { events: [], todos: 0 }
+  const { events, todos } = isCalendar ? await inSlices(icsSteps(source)) : { events: [], todos: 0 }
   // a calendar that holds no event and never ends is not one (viewers.md, The viewer frame)
   const broken = isCalendar && !events.length && !/^END:VCALENDAR/im.test(source)
   if (broken || (!isCalendar && !/^BEGIN:VCARD/im.test(source))) {

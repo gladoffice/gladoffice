@@ -40,7 +40,7 @@ export function projectAt(paths: Iterable<string>, at: string) {
       if (!match || !at.startsWith(folder)) return []
       const sheets = styles.map((name) => folder + name)
       const design = all.has(sheets.at(-1)!) ? { styles: sheets, texts: folder + texts } : undefined
-      return { framework, design, holds: `${at}/`.startsWith(folder + content) }
+      return { framework, folder, design, holds: `${at}/`.startsWith(folder + content) }
     })
   })
   return found.find(({ holds }) => holds) ?? found.find(({ design }) => design)

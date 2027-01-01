@@ -275,8 +275,9 @@ whose code cannot load says so and creates nothing`.
         its contents are encrypted: as slow as before, but in the worker, which has 5 minutes from each
         page on. The overlay's Cancel, the dialog's closing and the assistant's Stop end it at once.
       - The worker gets the page's address, its CJK region and its Region, for the fonts and the dates.
-      - The command line and MCP do the same (`headless/edit-ops.ts`). A batch recipe still has PDFium
-        write each page, and lets the page go on between two.
+      - The command line and MCP do the same (`headless/edit-ops.ts`), and so do the watermark
+        and the Bates numbers of a batch (`engine/batch`), one operation for all pages of a file. Its
+        progress names the file during them, not the page, and its Cancel ends them at once.
       - On 500 pages of 40 lines that share their resources, in Node, page numbers and a header
         and footer take 1.0 s (the numbers 16 s before, at load 30), a watermark 0.3 s, and taking
         the numbers out 0.7 s, at load 25; up to 4.5 s at load 50. In a protected file page numbers
@@ -459,7 +460,8 @@ file once`
     (`tests/engine/page-marks.test.ts`); `a date is written as the page's Region writes it, and each page
 is reported`, `a font that does not arrive is named as such, for the page to word`
     (`tests/engine/decorate-in-worker.test.ts`); `every decoration and its removal is made in the worker,
-in a small file too`, `one that … stops changes nothing, and the next has a new worker` (its dialog, the overlay's Cancel)
+in a small file too`, `one that … stops changes nothing, and the next has a new worker` (its dialog, the overlay's Cancel),
+    `a batch has its watermark and Bates numbers made in the worker, and its Cancel ends that`
     (`tests/app/decoration-worker.test.ts`).
   - Acceptance of the copy that is drawn: `the PDFium mirror renders, searches and rasterizes a copy opened from
 bytes` (`tests/engine/pdfium-mirror.test.ts`); `PDF pages are drawn on the page thread
@@ -717,13 +719,15 @@ document whose pages it may write, `liftResources` changes what the pages' resou
   extract or split can hold the mark, and a spot colour stays one. A colour the user chose is the user's, in RGB.
 
 This is done for the text editor (`prepareForEditing`), for a background, header and footer, page numbers, Bates numbers, watermark,
-Compress, OCR, a redaction, the split into a grid and a batch, and for every document the command line changes (`openToWrite`). The file that the app holds
+Compress, OCR, a redaction, flattened form fields, the split into a grid and a batch, and for every document the command line changes (`openToWrite`). The file that the app holds
 is never the changed one: without an edit the saved bytes are the opened ones. A file without object streams
 that names no gradient, pattern or such colour space is not parsed at all; of any other, the cross-references, the page tree and
 the pages' resources are read, and the content of the pages that name an `Indexed` or `Lab` space.
 
 Not kept:
 
+- **What only a form without resources of its own draws** with its page's, such as a letterhead's logo: gone from the saved file. No
+  real file was found that needs this (TODO.md has the numbers).
 - **Signed files** are never changed before they are opened, and neither are files over 96 MB.
 - **Protected files** whose objects are in object streams, and in any protected file an inline value that holds a string.
 - `DeviceN` of 2 or more than 4 inks, as no ICC profile has that many: still black. `Indexed` and `Lab` also stay when a picture

@@ -3,10 +3,14 @@
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { setFlagsFromString } from 'node:v8'
+import { runInNewContext } from 'node:vm'
 import { rollup, type OutputChunk } from 'rollup'
 import { build, type Plugin } from 'vite'
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
+import { afterBuild } from '../config/after-build'
 import { phosphorWeights } from '../config/phosphor-weights'
+import { trimPreloads } from '../config/preload-deps'
 import { workerBuildsInTurn } from '../config/worker-builds-in-turn'
 import { loadPhosphor } from '../../../packages/artboard/src/icons/library'
 
@@ -36,6 +40,47 @@ it.each(['regular', 'duotone'] as const)(
   60_000,
 )
 type Built = { default: Record<string, string> }
+
+it("the static output is written after the build command has let go of the page's modules", async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'gladoffice-after-'))
+  folders.push(dir)
+  writeFileSync(
+    join(dir, 'main.js'),
+    "import('./lazy.js')\nconsole.log(import.meta.glob('./*.js'))\n",
+  )
+  writeFileSync(join(dir, 'lazy.js'), 'export default 1\n')
+  setFlagsFromString('--expose-gc')
+  vi.stubGlobal('gc', runInNewContext('gc'))
+  const modules: WeakRef<object>[] = []
+  const left: number[] = []
+  const known = process.listeners('beforeExit')
+  const preloads = trimPreloads()
+  await build({
+    configFile: false,
+    root: dir,
+    logLevel: 'silent',
+    build: {
+      modulePreload: { resolveDependencies: preloads.resolveDependencies },
+      rollupOptions: { input: join(dir, 'main.js') },
+    },
+    plugins: [
+      { name: 'modules', moduleParsed: (info) => void modules.push(new WeakRef(info)) },
+      preloads.plugin,
+      afterBuild({
+        name: 'late',
+        closeBundle: async () => void left.push(modules.filter((ref) => ref.deref()).length),
+      }),
+    ],
+  })
+  expect(modules.length).toBeGreaterThan(1)
+  expect(left).toEqual([])
+  for (const run of process.listeners('beforeExit').filter((run) => !known.includes(run))) {
+    process.off('beforeExit', run)
+    run(0)
+  }
+  vi.unstubAllGlobals()
+  expect(left).toEqual([0])
+})
 
 it('at most three worker builds run at once, and a worker inside a worker does not wait', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'gladoffice-workers-'))

@@ -25,8 +25,21 @@ export interface KeyInfo {
   signature: string
 }
 
-/** "D major", "B minor", "Eb", "F#m": the key, or undefined when tonal does not know it. */
+const keys = new Map<string, KeyInfo>()
+
+/**
+ * "D major", "B minor", "Eb", "F#m": the key, or undefined when tonal does not know it. Each
+ * is made once: the layout of a symphony asks for thousands.
+ */
 export function parseKey(text: string): KeyInfo | undefined {
+  const known = keys.get(text)
+  if (known) return known
+  const key = makeKey(text)
+  if (key) keys.set(text, key)
+  return key
+}
+
+function makeKey(text: string): KeyInfo | undefined {
   const match = /^\s*([A-Ga-g](?:#{1,2}|b{1,2})?)\s*(major|minor|maj|min|m)?\s*$/i.exec(text)
   if (!match) return undefined
   const tonic = match[1]![0]!.toUpperCase() + match[1]!.slice(1)

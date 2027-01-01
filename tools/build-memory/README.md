@@ -8,7 +8,12 @@ own build with the same config and output, plus:
 - a memory log every 2 seconds with the build phase (`mem.jsonl`, `preload.mjs`),
 - heap sampling profiles of the live objects as the heap grows (`heap-*.json`),
 - every plugin's hooks timed (`plugins.json`) and the loaded modules by package
-  (`modules.json`, `modules.tsv`, with `BM_STOP=buildEnd`).
+  (`modules.json`, `modules.tsv`, with `BM_STOP=buildEnd`),
+- each loaded module's characters and how many of them the output has (`kept.tsv`), and how many
+  modules of the finished worker builds are still in memory (`build.log`).
+
+`BM_NODE_FLAGS=--trace-gc` adds V8's collections to `build.log`. Resident memory far above
+`heapTotal` is mostly V8's `pooled` pages there: freed, but not given back.
 
 ```bash
 # one build, about 25 minutes (the last ten are the static output's compression)
@@ -29,3 +34,19 @@ as each finishes. What the build loads is what costs memory: it loaded 22,500 lu
 (12 packages x 1,869), the 55 M characters of the dev-only template loaders and the 13 M characters
 of `@fluentui/react-icons`' sized icons for nothing. Peak resident 8,753,584 KB before, 7,304,808 KB
 after (docs/spec/architecture.md, Build memory). Look at `modules.json` for the next such group.
+
+What it showed on 2027-01-01 (beta/line-1230 `81ab765405`, 12 GiB heap, all packs fetched), GiB
+resident at most by phase, and the build's peak from `time.txt`:
+
+|        | load | render | generate | after the bundle | peak  |
+| ------ | ---- | ------ | -------- | ---------------- | ----- |
+| before | 7.62 | 8.67   | 9.12     | 9.93             | 10.00 |
+| after  | 6.54 | 7.62   | 7.65     | 2.97             | 7.71  |
+
+The heap is 5.8 GiB once all modules are loaded and 6.5 after tree-shaking (16,170 modules, 125 M
+characters, some 13 M syntax nodes). Nothing large is loaded for nothing (3,322 modules with
+6.8 M characters are not in the output), and no package has more than a tenth of the nodes, so what
+was taken out is what lay beside the modules: the AI models' bytes, source maps, the static pages'
+strings, and the modules themselves after the bundle was written. A garbage collection that moved
+objects together left 2.5 GiB of emptied pages in one build, hence `--no-compact`. Two builds
+of the base differed by 0.6 GiB in the generate phase, as V8's collections fall differently.

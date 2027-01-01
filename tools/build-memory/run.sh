@@ -12,7 +12,7 @@ cd "$root"
 node tools/zh-tw.mjs > /dev/null
 cd apps/web
 export BUILD_MEM_DIR=$out
-/usr/bin/time -v -o "$out/time.txt" node --expose-gc --max-old-space-size="$heap" --import "$root/tools/build-memory/preload.mjs" \
+/usr/bin/time -v -o "$out/time.txt" node --expose-gc --no-compact $BM_NODE_FLAGS --max-old-space-size="$heap" --import "$root/tools/build-memory/preload.mjs" \
   "$root/node_modules/vite/bin/vite.js" build --config "$root/tools/build-memory/vite.config.mjs" > "$out/build.log" 2>&1 &
 tpid=$!
 (

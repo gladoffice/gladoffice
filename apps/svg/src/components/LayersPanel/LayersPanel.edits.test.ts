@@ -130,6 +130,48 @@ describe('Layers panel edits', () => {
     expect(row('c')).toBeDefined()
   })
 
+  it('a long layer list makes only the rows in view, and keeps the one with the focus or the drag', async () => {
+    const ids = Array.from({ length: 3000 }, (_, i) => `n${i}`)
+    const editor = new Editor()
+    editor.document.replaceProject(
+      makeProject({
+        bones: [],
+        nodes: [...ids.map((id) => rect(id, {})), group('g', ids.slice(0, 1000), {})],
+      }),
+      true,
+    )
+    const view = render(LayersPanel, { context: editorContext(editor) })
+    const panel = view.container.querySelector<HTMLElement>('.layers-panel')!
+    const rows = () => [...view.container.querySelectorAll<HTMLElement>('.layer-row')]
+    const names = () => rows().map((row) => row.querySelector('.layer-name')!.textContent)
+    const scrollTo = async (row: number) => {
+      panel.scrollTop = row * 30
+      fireEvent.scroll(panel)
+      await tick()
+    }
+    // the top row is the last layer: the group, then its children, topmost first
+    expect(names().slice(0, 3)).toEqual(['g', 'n999', 'n998'])
+    expect(rows().length).toBeLessThan(60)
+    view.getByRole('button', { name: 'n998' }).focus()
+    await scrollTo(2000)
+    expect(rows().length).toBeLessThan(60)
+    expect(names()).toContain('n2000')
+    // the row with the focus, and the two Tab goes to from it
+    expect(names().slice(0, 3)).toEqual(['n999', 'n998', 'n997'])
+    expect(document.activeElement!.textContent).toBe('n998')
+    // what is not drawn takes its room: the group's row, then those up to the next one drawn
+    const next = 4000 - Number(names()[3]!.slice(1))
+    expect(rows()[0]!.style.marginTop).toBe('30px')
+    expect(rows()[3]!.style.marginTop).toBe(`${(next - 4) * 30}px`)
+    view.getByRole('button', { name: 'n998' }).blur()
+    await tick()
+    expect(names()).not.toContain('n998')
+    fireEvent.dragStart(rows().at(-1)!, transfer())
+    const dragged = names().at(-1)!
+    await scrollTo(0)
+    expect(names()).toContain(dragged)
+  })
+
   it('dragging a layer onto a group moves it inside, as one undo step', () => {
     const { editor, row, project } = setup()
     fireEvent.dragStart(row('a'), transfer())

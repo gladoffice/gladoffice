@@ -116,6 +116,25 @@ test('a dropped bound is additive, an added bound breaking', () => {
   ])
 })
 
+test('an input that takes any name instead of those of a list is an addition', () => {
+  const field = (sound) => {
+    const c = contract()
+    c.ops.design.removeElement.fields.sound = sound
+    return c
+  }
+  const open = field({ type: ['string', 'null'] })
+  const named = field({ anyOf: [{ enum: ['click', 'pop'] }, { type: 'null' }] })
+  assert.ok(classes(named, open).every((line) => line.startsWith('additive')))
+  const listed = field({ type: 'string', enum: ['click', 'pop'] })
+  assert.ok(classes(listed, field({ type: 'string' })).every((l) => l.startsWith('additive')))
+  // one name of the list gone is not the list gone
+  assert.ok(
+    classes(listed, field({ type: 'string', enum: ['click'] })).some((l) =>
+      l.startsWith('breaking'),
+    ),
+  )
+})
+
 test('a name moved to aliases is neither breaking nor additive', () => {
   const renamed = contract({
     ops: {
