@@ -884,7 +884,7 @@ export default {
   fontEmbedScopeFont: 'Весь шрифт',
   fontEmbedScopeSlices: 'Используемые диапазоны символов',
   fontEmbedScopeCharacters: 'Используемые символы',
-  publishArticleMenu: 'Publish as article…',
+  publishArticleMenu: 'Опубликовать как статью…',
   inspectDocumentMenu: 'Проверить документ…',
   inspectDocument: 'Проверка документа',
   hiddenDataInspecting: 'Поиск скрытых и персональных данных…',

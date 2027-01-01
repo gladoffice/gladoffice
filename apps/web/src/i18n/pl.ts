@@ -879,7 +879,7 @@ export default {
   fontEmbedScopeFont: 'Cała czcionka',
   fontEmbedScopeSlices: 'Użyte zakresy znaków',
   fontEmbedScopeCharacters: 'Użyte znaki',
-  publishArticleMenu: 'Publish as article…',
+  publishArticleMenu: 'Opublikuj jako artykuł…',
   inspectDocumentMenu: 'Inspekcja dokumentu…',
   inspectDocument: 'Inspekcja dokumentu',
   hiddenDataInspecting: 'Wyszukiwanie ukrytych danych i informacji osobistych…',

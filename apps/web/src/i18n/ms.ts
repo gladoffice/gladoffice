@@ -876,7 +876,7 @@ export default {
   fontEmbedScopeFont: 'Seluruh fon',
   fontEmbedScopeSlices: 'Julat aksara yang diperlukan',
   fontEmbedScopeCharacters: 'Aksara yang digunakan sahaja',
-  publishArticleMenu: 'Publish as article…',
+  publishArticleMenu: 'Terbitkan sebagai artikel…',
   inspectDocumentMenu: 'Periksa dokumen…',
   inspectDocument: 'Periksa dokumen',
   hiddenDataInspecting: 'Sedang mencari data tersembunyi dan maklumat peribadi…',

@@ -241,10 +241,6 @@ export const en = {
   uploadPicture: 'Upload',
   dropHere: 'You can also drop pictures anywhere here.',
   usedIn: 'Used in',
-}
-
-/** not translated yet: shown in English until each language has them, then a part of `en` */
-export const added = {
   // files and documents that become articles
   addFromFiles: 'Add from files…',
   addFilesTitle: 'Articles from files',

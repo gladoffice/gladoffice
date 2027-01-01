@@ -876,7 +876,7 @@ export default {
   fontEmbedScopeFont: 'Celé písmo',
   fontEmbedScopeSlices: 'Potřebné rozsahy znaků',
   fontEmbedScopeCharacters: 'Použité znaky',
-  publishArticleMenu: 'Publish as article…',
+  publishArticleMenu: 'Publikovat jako článek…',
   inspectDocumentMenu: 'Zkontrolovat dokument…',
   inspectDocument: 'Kontrola dokumentu',
   hiddenDataInspecting: 'Vyhledávají se skrytá data a osobní údaje…',

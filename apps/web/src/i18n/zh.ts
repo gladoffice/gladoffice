@@ -819,7 +819,7 @@ export default {
   fontEmbedScopeFont: '完整字体',
   fontEmbedScopeSlices: '所用字体切片',
   fontEmbedScopeCharacters: '仅嵌入所用字符',
-  publishArticleMenu: 'Publish as article…',
+  publishArticleMenu: '发布为文章…',
   inspectDocumentMenu: '检查文档…',
   inspectDocument: '检查文档',
   hiddenDataInspecting: '正在查找隐藏数据和个人信息…',

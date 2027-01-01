@@ -870,7 +870,7 @@ export default {
   fontEmbedScopeFont: 'पूरा फ़ॉन्ट',
   fontEmbedScopeSlices: 'ज़रूरी वर्ण रेंज',
   fontEmbedScopeCharacters: 'इस्तेमाल किए गए वर्ण',
-  publishArticleMenu: 'Publish as article…',
+  publishArticleMenu: 'लेख के रूप में प्रकाशित करें…',
   inspectDocumentMenu: 'दस्तावेज़ की जाँच करें…',
   inspectDocument: 'दस्तावेज़ की जाँच',
   hiddenDataInspecting: 'छिपे हुए डेटा और व्यक्तिगत जानकारी की तलाश जारी है…',

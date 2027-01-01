@@ -875,7 +875,7 @@ export default {
   fontEmbedScopeFont: 'Font utuh',
   fontEmbedScopeSlices: 'Rentang yang memuat karakter terpakai',
   fontEmbedScopeCharacters: 'Hanya karakter yang digunakan',
-  publishArticleMenu: 'Publish as article…',
+  publishArticleMenu: 'Publikasikan sebagai artikel…',
   inspectDocumentMenu: 'Periksa dokumen…',
   inspectDocument: 'Periksa dokumen',
   hiddenDataInspecting: 'Sedang mencari data tersembunyi dan informasi pribadi…',

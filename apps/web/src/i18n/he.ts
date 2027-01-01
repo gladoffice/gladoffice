@@ -844,7 +844,7 @@ export default {
   fontEmbedScopeFont: 'גופן מלא',
   fontEmbedScopeSlices: 'טווחי תווים נדרשים',
   fontEmbedScopeCharacters: 'תווים בשימוש',
-  publishArticleMenu: 'Publish as article…',
+  publishArticleMenu: 'פרסום כמאמר…',
   inspectDocumentMenu: 'בדיקת מסמך…',
   inspectDocument: 'בדיקת מסמך',
   hiddenDataInspecting: 'מחפש נתונים מוסתרים ומידע אישי…',
