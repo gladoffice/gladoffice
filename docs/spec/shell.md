@@ -2666,7 +2666,10 @@ saved` (`e2e/web/stale-chunk.spec.ts`).
       for offline use like the likely parts, and follow every rule of the idle preload:
       unmetered only, low priority, after 10 s idle, paused by user activity (`the idle
 preload fetches the on-use parts of open editors first`, `an editor's on-use files
-are prefetched for offline use and not part of its opening`).
+are prefetched for offline use and not part of its opening`). The player of PowerPoint's own
+      animations is such a part of Slides and Design (2027-01-01; `Slides and Design open without
+the player of PowerPoint's own animations, and keep it offline`,
+      `apps/web/tests/editor-preload.test.ts`).
     - A worker script is an emitted file that the build puts on every list whose code
       names it. One that an editor starts only on use is listed with its reason
       (`workersOnUse` in its `kindBuild` entry) and is one of its on-use parts, never part
