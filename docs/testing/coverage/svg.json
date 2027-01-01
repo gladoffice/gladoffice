@@ -591,6 +591,16 @@
       "status": "covered"
     },
     {
+      "id": "menu.view.recordScript",
+      "label": "Record script as animation",
+      "surface": "menu",
+      "defined": "apps/svg/src/components/MenuBar/menus.ts",
+      "tests": [
+        "e2e/web/svg-record.spec.ts › Record script as animation keeps what the script draws and moves, without the script"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "topbar.modeSwitch",
       "label": "Design / Animate switch",
       "surface": "toolbar",
@@ -3259,6 +3269,17 @@
         "apps/svg/src/agent/markup-op.test.ts › replaces the drawing as Code mode's Apply does",
         "apps/svg/src/agent/markup-op.test.ts › rejects markup that does not parse",
         "packages/cli/tests/svg.test.ts › svg apply replaceMarkup replaces the drawing headless, as Code mode's Apply does"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.svg_apply.recordScript",
+      "label": "recordScript",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/record/record.test.ts › recordScript replaces the drawing, keeps its name and says what was lost",
+        "packages/cli/tests/svg-record.test.ts › svg apply recordScript keeps what the script draws and moves, without the script"
       ],
       "status": "covered"
     },

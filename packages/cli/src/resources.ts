@@ -538,21 +538,31 @@ export function designPageScript(): Promise<string> {
   return designPage
 }
 
-let codePage: Promise<string> | undefined
+const contentScripts = new Map<string, Promise<string>>()
 
-/** the code layer page's script: `dist/code-page.js`, or a checkout's built in memory (design-page.mjs) */
-export function codePageScript(): Promise<string> {
-  codePage ??= (async () => {
-    const bundled = firstExisting([join(scriptDir(), 'code-page.js')])
+/** a content page's script: `dist/<file>`, or a checkout's built in memory (design-page.mjs) */
+function contentScript(file: string, build: 'bundleCodePage' | 'bundleSvgRecordPage') {
+  const known = contentScripts.get(file)
+  if (known) return known
+  const script = (async () => {
+    const bundled = firstExisting([join(scriptDir(), file)])
     if (bundled) return readFileSync(bundled, 'utf8')
     const builder = pathToFileURL(join(packageRoot(), 'design-page.mjs')).href
-    return (
-      (await import(/* @vite-ignore */ builder)) as { bundleCodePage(): Promise<string> }
-    ).bundleCodePage()
+    const page = (await import(/* @vite-ignore */ builder)) as Record<
+      typeof build,
+      () => Promise<string>
+    >
+    return page[build]()
   })()
-  codePage.catch(() => (codePage = undefined))
-  return codePage
+  contentScripts.set(file, script)
+  script.catch(() => contentScripts.delete(file))
+  return script
 }
+
+/** the code layer page's (docs/spec/code-layer.md, 8) */
+export const codePageScript = () => contentScript('code-page.js', 'bundleCodePage')
+/** the recorder of a drawing's own script (docs/spec/svg-record.md) */
+export const svgRecordPageScript = () => contentScript('svg-record-page.js', 'bundleSvgRecordPage')
 
 /**
  * A website runtime the design page's HTML export fetches by name (`fly-through-strip`'s

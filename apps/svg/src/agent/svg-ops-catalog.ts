@@ -919,6 +919,11 @@ export const OPS = {
     required: ['file'],
     examples: ['{"op":"importVector","file":"logo.ai","page":1}'],
   },
+  recordScript: {
+    group: 'document',
+    note: 'Run the drawing’s own script once, sandboxed, and keep its motion as keys; first in a batch',
+    fields: {},
+  },
 } satisfies Record<string, OpDef>
 
 export type SvgOpName = keyof typeof OPS

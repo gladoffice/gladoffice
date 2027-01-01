@@ -35,7 +35,12 @@ import { brotliCompressSync, constants as zlib } from 'node:zlib'
 import { loadCatalog } from '@gladoffice/templates/validate-core'
 import { carriedPackages, requireLicense, rustComponents } from '../../tools/gen-web-notices.mjs'
 import { bundleDiagramPage } from './diagram-page.mjs'
-import { bundleCodePage, bundleDesignPage, bundleSiteRuntime } from './design-page.mjs'
+import {
+  bundleCodePage,
+  bundleDesignPage,
+  bundleSiteRuntime,
+  bundleSvgRecordPage,
+} from './design-page.mjs'
 import { bundleOfficePages, FEATURE_DEFINES } from './office-page.mjs'
 import { PDF_FALLBACK_FAMILIES } from './src/bundled-font-families.mjs'
 
@@ -483,6 +488,8 @@ async function bundle() {
   writeFileSync(join(dist, 'design-page.js'), designPage.code)
   // the code layer's page, which that page frames for --run-code (src/code-page.ts)
   writeFileSync(join(dist, 'code-page.js'), await bundleCodePage())
+  // the page that runs a drawing's own script for svg apply's recordScript (same file)
+  writeFileSync(join(dist, 'svg-record-page.js'), await bundleSvgRecordPage())
   // the website runtimes that page names: the fly-through runtimes and the 3D model viewer, one
   // self-contained module each, which the HTML export writes into a site (src/resources.ts)
   const runtimes = join(dist, 'site-runtimes')

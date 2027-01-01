@@ -32,6 +32,7 @@ import { inPlaceOutput } from '../in-place-output'
 import { svgAssetLibrary, type SvgAssetFiles } from '../resources'
 import { findBrowser } from '../formats/diagrams'
 import { pictureBrowser } from '../formats/image-browser'
+import { svgScriptRunner } from '../formats/svg-record'
 import { svgTracer } from '../formats/svg-trace'
 import { opFailure, opSuggestion } from '../op-errors'
 import { runApplyBatch } from '../batch'
@@ -240,6 +241,7 @@ async function apply(
           inlineImportFiles(inlinePictureSources(some, ctx, null, 'href'), ctx),
           tracer,
           readVectorPages,
+          svgScriptRunner(ctx),
         )
       } catch (err) {
         if (!(err instanceof PictureSourceError || err instanceof ImportFileError)) throw err

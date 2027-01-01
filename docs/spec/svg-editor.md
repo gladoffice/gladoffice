@@ -1275,7 +1275,10 @@ open`.
     takes it back (`translate(-origin)` last), with its gradients and its filter region
     there too. An unmoved layer is so written with its source `x` and `y` and no transform; a
     move, turn or scale carries the reference along, as in a browser. A layer without a kept
-    reference has no `origin`.
+    reference has no `origin`, but in a drawing with a script of its own every layer has one:
+    the script sets `x`, `cx` or `rotate(40 100 20)` by the values the file had
+    (`io/svg-source-space.test.ts`: `a drawing with a script is saved with the coordinates its
+script reads`).
   - A path made from such a layer (Convert to Path) keeps the `origin` and its `x` and `y`; its
     `d` is written at that point. A boolean's result has none, and replacing the last kept
     reference (a new fill, say) drops it.
@@ -2514,6 +2517,8 @@ Lottie file in one undo step`). `replaceMarkup {markup}` replaces the drawing wi
     name; the importer's notes are `svg_import` warnings; markup that does not parse is
     rejected with the parser's message; `replaceMarkup replaces the drawing as Code mode's
 Apply does`, `replaceMarkup rejects markup that does not parse`).
+    `recordScript` runs the drawing's own script once in the sandbox and keeps its motion as
+    tracks ([svg-record.md](svg-record.md)).
 - **In the app:** `EditorHandle.agent` is the shared `AgentSurface` with the tools
   `svg_read`, `svg_apply` and `guide {topic}`. A batch of ops is ONE undo step through
   the editor's command history, like the user's own edits; the selection and playhead are
