@@ -18,6 +18,11 @@ Delete Cells/Columns/Rows/Table, four insertion directions and Insert Cells,
 Merge Cells, Split Cells and Split Table, row height and column width with exact
 twips/unit parsing, all three AutoFit modes, row/column distribution, all nine
 alignments, three text directions, cell margins and repeating header rows.
+A new row or column looks like the one beside it, as in Word, whether the ribbon, the context menu,
+the dialog, the agent or Tab in the last cell adds it: each new cell takes its neighbour's own fill,
+lines and margins, a row also the height, and a wider table still fits the text column
+(`apps/docs/tests/svelte-table-tabs.test.ts`: `a new row or column has the fill and lines of the one
+beside it`).
 A merge starting in a leading grid gap creates a Word cell across the selected columns.
 Its text survives saving and reopening, including through `mergeTableCells`
 (`packages/docs-core/tests/table-properties-op.test.ts`: `merging across a leading grid gap keeps the text after reopening`).
