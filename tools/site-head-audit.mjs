@@ -227,10 +227,10 @@ export function siteErrors({ pages, sitemaps, follow, siteUrl = SITE }) {
 
   const own = pages.filter((p) => !p.noindex && p.canonicals[0] === siteUrl + p.path)
   const byUrl = new Map(own.map((p) => [siteUrl + p.path, p]))
-  for (const [check, valueOf] of [
-    ['title unique', (p) => p.titles[0]],
-    ['description unique', (p) => p.meta.description?.[0]],
-  ]) {
+  for (const [check, valueOf] of Object.entries({
+    'title unique': (p) => p.titles[0],
+    'description unique': (p) => p.meta.description?.[0],
+  })) {
     const seen = new Map()
     for (const page of own) {
       const key = `${page.lang} ${valueOf(page)}`
@@ -312,6 +312,7 @@ const redirectRules = (text) =>
 export function auditFolders(folders, siteUrl = SITE) {
   const workers = readSiteWorkers(ROOT)
   const pages = []
+  /** @type {Record<string, string[]>} */
   const sitemaps = {}
   const served = {}
   const rules = {}
@@ -378,8 +379,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   )
   const { pages, errors } = auditFolders(folders)
   console.log(`${pages.length} pages, ${pages.filter((p) => p.noindex).length} of them noindex`)
-  const byCheck = Map.groupBy(errors, ([check]) => check)
-  for (const [check, list] of byCheck) {
+  for (const check of new Set(errors.map((e) => e[0]))) {
+    const list = errors.filter((e) => e[0] === check)
     console.log(
       `\n${check}: ${list.length} findings on ${new Set(list.map((e) => e[1])).size} pages`,
     )
