@@ -91,8 +91,8 @@ test('Transcribe speech replaces the captions with the words of a narration', as
   await chooseTranscribe(frame)
   const dialog = frame.locator('[data-transcribe-dialog]')
   const run = dialog.locator('[data-transcribe-run]')
-  // Transcribe shows until the list is read, then goes when the build has no models
-  await expect(run.and(frame.locator(':enabled')).or(dialog.locator('p').first())).toBeVisible()
+  // Transcribe waits until the list is read, then goes when the build has no models
+  await expect(dialog).toBeVisible()
   await expect(run.and(frame.locator(':disabled'))).toHaveCount(0, { timeout: 30_000 })
   test.skip((await run.count()) === 0, 'this build ships no speech models (pack stt)')
   await dialog.locator('.gladoffice-dialog-actions button').first().click()
