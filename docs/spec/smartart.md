@@ -306,7 +306,10 @@ assistants go. It is one undo step, and nothing changes before it.
 - A SmartArt block (docs-core `editor/smartart.ts`) keeps an inserted or edited outline in
   `genDiagram` and shows `diagramDisplay` drawn by our layout (`diagramDrawing` in
   diagram-core: the shapes Slides draws, as flat boxes with the shared colours
-  `DIAGRAM_COLORS`, in a 624 × 360 px box for a new one). Node actions are diagram-core's
+  `DIAGRAM_COLORS`, in a 624 × 360 px box for a new one, smaller where the text column is narrower,
+  as on A4: `Docs Svelte Insert fits a new SmartArt in the text column`,
+  apps/docs/tests/svelte-insert.test.ts, and `docs apply insertSmartArt fits the diagram in the text
+column of a narrower page`, packages/cli/tests/docx-smartart.test.ts). Node actions are diagram-core's
   `actionOp` and `canApplyAction`, the ones Slides' node panel uses. Docs draws chevrons,
   arrows and polygons with a clip path and diagonal lines as rotated rules. Text keeps its side
   and direction, and on an arrow that Word turned half round it stands upright

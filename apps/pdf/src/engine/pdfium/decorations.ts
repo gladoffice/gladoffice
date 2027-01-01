@@ -9,15 +9,14 @@ import { DisplayTransform } from '../text/model/DisplayTransform';
 import {
   createImageObject,
   createRectObject,
-  createTextObjects,
-  ensureFallbackFontBytes,
   generateContent,
   insertObject,
-  isLatin1,
+  markTexts,
   objectsBounds,
   objectsFitPage,
   type Bounds,
   type ImageSource,
+  type MarkTexts,
   type RGBA,
   type TextStyle,
 } from './objects';
@@ -42,10 +41,6 @@ export function expandMacros(template: string, mac: Macros): string {
     .replace(/\{date\}/gi, writtenDate(d, {}, locale))
     .replace(/\{time\}/gi, writtenDate(d, { timeStyle: 'medium' }, locale))
     .replace(/\{year\}/gi, String(d.getFullYear()));
-}
-
-async function prepareFonts(texts: string[]): Promise<void> {
-  if (texts.some((t) => t && !isLatin1(t))) await ensureFallbackFontBytes(texts.join(' '));
 }
 
 const identity = (kind: DecorationIdentity['kind'], to: MarkTarget): DecorationIdentity => ({
@@ -90,52 +85,52 @@ export async function addHeaderFooter(
   );
   const total = doc.pageCount;
   const { file, region, date = new Date() } = spec;
-  // as written: a region's time may hold letters the template has not
-  await prepareFonts(all.map((text) => expandMacros(text, { page: 1, total, file, date, region })));
-  spec.pages.forEach((pageIndex, k) => {
-    if (to.takes?.(pageIndex) === false) return;
-    const info = doc.pageInfo(pageIndex);
-    const display = DisplayTransform.fromPage(doc.m, doc.page(pageIndex), info.width, info.height);
-    const mac: Macros = {
-      page: (spec.startNumber ?? 1) + k,
-      total,
-      file,
-      date,
-      region,
-    };
-    const slots: [string | undefined, 'left' | 'center' | 'right', number, number][] = [
-      [spec.header.left, 'left', spec.margin, info.height - spec.margin - spec.style.size],
-      [spec.header.center, 'center', info.width / 2, info.height - spec.margin - spec.style.size],
-      [
-        spec.header.right,
-        'right',
-        info.width - spec.margin,
-        info.height - spec.margin - spec.style.size,
-      ],
-      [spec.footer.left, 'left', spec.margin, spec.margin],
-      [spec.footer.center, 'center', info.width / 2, spec.margin],
-      [spec.footer.right, 'right', info.width - spec.margin, spec.margin],
-    ];
-    const placed: number[] = [];
-    for (const [template, anchor, x, y] of slots) {
-      if (!template) continue;
-      const objects = createTextObjects(ink, expandMacros(template, mac), spec.style, {
-        x,
-        y,
-        anchor,
-      });
-      if (checkNumberBounds && !objectsFitPage(doc, objects, info)) {
-        for (const obj of objects) doc.m.FPDFPageObj_Destroy(obj);
-        doc.releasePage(pageIndex);
-        throw new Error(
-          `The number does not fit on page ${pageIndex + 1}. Adjust the margin or font size.`,
-        );
-      }
-      toPageSpace(doc, display, objects);
-      placed.push(...objects);
-    }
-    placeMarks(doc, pageIndex, placed, to, group);
+  const macros = (k: number): Macros => ({
+    page: (spec.startNumber ?? 1) + k,
+    total,
+    file,
+    date,
+    region,
   });
+  const taken = [...spec.pages.entries()].filter(([, page]) => to.takes?.(page) !== false);
+  const texts = await markTexts(
+    ink,
+    taken.flatMap(([k]) => all.map((text) => expandMacros(text, macros(k)))),
+    spec.style,
+  );
+  try {
+    for (const [k, pageIndex] of taken) {
+      const info = doc.pageInfo(pageIndex);
+      const page = doc.page(pageIndex);
+      const display = DisplayTransform.fromPage(doc.m, page, info.width, info.height);
+      const top = info.height - spec.margin - spec.style.size;
+      const slots: [string | undefined, 'left' | 'center' | 'right', number, number][] = [
+        [spec.header.left, 'left', spec.margin, top],
+        [spec.header.center, 'center', info.width / 2, top],
+        [spec.header.right, 'right', info.width - spec.margin, top],
+        [spec.footer.left, 'left', spec.margin, spec.margin],
+        [spec.footer.center, 'center', info.width / 2, spec.margin],
+        [spec.footer.right, 'right', info.width - spec.margin, spec.margin],
+      ];
+      const placed: number[] = [];
+      for (const [template, anchor, x, y] of slots) {
+        if (!template) continue;
+        const objects = texts.objects(expandMacros(template, macros(k)), { x, y, anchor });
+        if (checkNumberBounds && !objectsFitPage(doc, objects, info)) {
+          for (const obj of objects) doc.m.FPDFPageObj_Destroy(obj);
+          doc.releasePage(pageIndex);
+          throw new Error(
+            `The number does not fit on page ${pageIndex + 1}. Adjust the margin or font size.`,
+          );
+        }
+        toPageSpace(doc, display, objects);
+        placed.push(...objects);
+      }
+      placeMarks(doc, pageIndex, placed, to, group);
+    }
+  } finally {
+    texts.close();
+  }
   doc.invalidatePageInfo();
 }
 
@@ -226,28 +221,35 @@ export async function addWatermark(
   to: MarkTarget = {},
 ): Promise<void> {
   const ink = to.sheet?.doc ?? doc;
-  const picture =
-    spec.kind === 'image' && spec.image && (await pictureForm(ink, spec.image, spec.opacity));
+  if (spec.kind === 'image') {
+    if (!spec.image) return drawWatermark(doc, spec, {}, to);
+    const picture = await pictureForm(ink, spec.image, spec.opacity);
+    try {
+      drawWatermark(doc, spec, { picture }, to);
+    } finally {
+      doc.m.FPDF_CloseXObject(picture.form);
+    }
+    return;
+  }
+  const text = spec.text ?? '';
+  if (/\p{Cc}/u.test(text)) throw new Error('Remove control characters from the watermark text.');
+  const grey = { r: 128, g: 128, b: 128, a: 255 };
+  const style = spec.style ?? { font: 'Helvetica', size: 48, color: grey };
+  const texts = await markTexts(ink, [text], style, spec.opacity);
   try {
-    await drawWatermark(doc, spec, picture || undefined, to);
+    drawWatermark(doc, spec, { texts }, to);
   } finally {
-    if (picture) doc.m.FPDF_CloseXObject(picture.form);
+    texts.close();
   }
 }
 
-async function drawWatermark(
+function drawWatermark(
   doc: PdfDocument,
   spec: WatermarkSpec,
-  picture: Awaited<ReturnType<typeof pictureForm>> | undefined,
+  { texts, picture }: { texts?: MarkTexts; picture?: Awaited<ReturnType<typeof pictureForm>> },
   to: MarkTarget,
-): Promise<void> {
-  const ink = to.sheet?.doc ?? doc;
+): void {
   const group = identity('watermark', to);
-  if (spec.kind === 'text') {
-    const text = spec.text ?? '';
-    if (/\p{Cc}/u.test(text)) throw new Error('Remove control characters from the watermark text.');
-    await prepareFonts([text]);
-  }
   for (const pageIndex of spec.pages) {
     if (to.takes?.(pageIndex) === false) continue;
     const info = doc.pageInfo(pageIndex);
@@ -261,20 +263,14 @@ async function drawWatermark(
     /** the mark about (x, y), made smaller where it would leave `area` */
     const place = (x: number, y: number, area = page) => {
       let objects: number[] = [];
-      if (spec.kind === 'text') {
-        objects = createTextObjects(
-          ink,
-          spec.text ?? '',
-          spec.style ?? { font: 'Helvetica', size: 48, color: { r: 128, g: 128, b: 128, a: 255 } },
-          {
-            x,
-            y,
-            anchor: 'center',
-            vertical: 'middle',
-            rotation: spec.rotation,
-            opacity: spec.opacity,
-          },
-        );
+      if (texts) {
+        objects = texts.objects(spec.text ?? '', {
+          x,
+          y,
+          anchor: 'center',
+          vertical: 'middle',
+          rotation: spec.rotation,
+        });
       } else if (picture) {
         const mark = doc.m.FPDF_NewFormObjectFromXObject(picture.form);
         if (!mark) throw new PdfError('INTERNAL', 'Cannot place the watermark picture');
