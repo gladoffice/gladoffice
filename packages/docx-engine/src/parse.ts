@@ -68,7 +68,14 @@ import { readZoteroDocumentData } from './zotero-doc-props'
 import { emptyDocumentProperties, readDocumentProperties } from './doc-properties'
 import { computeListMarkerInfos, type ListItemRef } from './list-markers'
 import { FONT_TABLE_PART_PATH, parseFontTable, readEmbeddedFonts } from './font-table'
-import { DEFAULT_THEME_COLORS, THEME_PART_PATH, readThemeColors, readThemeFonts } from './theme'
+import {
+  DEFAULT_THEME_COLORS,
+  THEME_PART_PATH,
+  readThemeColors,
+  readThemeFonts,
+  readThemeFormat,
+} from './theme'
+import { themeStyle } from './glad/theme-styles'
 import {
   COMBINE_BRACKETS,
   PAGE_MARK,
@@ -703,6 +710,7 @@ export async function parseDocx(
     noteNumFmts,
     compatibilityMode,
     themeColors: theme.colors,
+    themeFormat: theme.format,
     themeFonts: theme.rFonts,
     mediaByRid,
     oleMathByRid,
@@ -1049,6 +1057,8 @@ interface BuildContext {
   noteNumFmts?: Map<string, string>
   /** live palette for w:themeColor resolution (built-in Office palette when the doc has no theme part) */
   themeColors?: ThemeColors | null
+  /** the theme's a:fmtScheme: the fills and effects its gallery shapes point at */
+  themeFormat?: XNode | undefined
   /** theme font scheme for w:asciiTheme/... resolution */
   themeFonts?: ThemeFonts | null
   /** pre-resolved a:blip rId -> data/external URL for pictures inside w:tbl (extractCell is sync, media reads are async) */
@@ -3798,9 +3808,18 @@ function extractTextboxes(
         if (!box.fill && !box.fillImageDataUrl && !findChild(spPr, 'a:noFill')) {
           const ref = findChild(styleNode, 'a:fillRef')
           if (parseInt(attrsOf(ref ?? {})['idx'] ?? '0', 10) > 0) {
-            const fill = colorNodeHex(ref, ctx.themeColors)
+            const styled = themeStyle(styleNode, 'a:fillRef', ctx.themeFormat)
+            const blend = styled && gradFillApproxHex(styled, ctx.themeColors)
+            const fill = blend ?? colorNodeHex(ref, ctx.themeColors)
             if (fill) box.fill = fill
+            const gradient = blend && shapeGradient(styled, blend, ctx.themeColors)
+            if (gradient) box.gradient = gradient
           }
+        }
+        if (!findChild(spPr, 'a:effectLst')) {
+          const styled = themeStyle(styleNode, 'a:effectRef', ctx.themeFormat)
+          const shadow = styled && shapeShadow(styled, ctx.themeColors)
+          if (shadow) box.shadow = shadow
         }
         if (!box.borderColor && !(ln && findChild(ln, 'a:noFill'))) {
           const ref = findChild(styleNode, 'a:lnRef')
@@ -9615,6 +9634,8 @@ async function parseTheme(zip: JSZip): Promise<{
   rFonts: ThemeFonts
   /** w:themeFontLang of a document with no theme part */
   lang?: Pick<ThemeFonts, 'eaLang' | 'bidiLang'>
+  /** a:fmtScheme */
+  format?: XNode
 }> {
   // no theme part: Word still resolves schemeClr/themeColor references
   // against the built-in Office palette, so a missing part must not null out
@@ -9628,7 +9649,9 @@ async function parseTheme(zip: JSZip): Promise<{
   if (bidiLang) rFonts.bidiLang = bidiLang
   const colors = xml ? readThemeColors(xml) : { ...DEFAULT_THEME_COLORS }
   const lang = !fonts && (eaLang || bidiLang) ? { eaLang, bidiLang } : undefined
-  return { fonts, colors, rFonts, ...(lang ? { lang } : {}) }
+  const formatXml = xml && readThemeFormat(xml)?.xml
+  const format = formatXml ? (xmlParser.parse(formatXml) as XNode[])[0] : undefined
+  return { fonts, colors, rFonts, ...(lang ? { lang } : {}), ...(format ? { format } : {}) }
 }
 
 /** settings.xml w:themeFontLang w:eastAsia / w:bidi */

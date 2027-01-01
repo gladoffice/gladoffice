@@ -570,8 +570,11 @@ their VML twins, as Word draws them.
 - **Shadows.** A shape or text box with a fill or an outline, and a picture, has its outer shadow
   (`a:outerShdw`, VML `v:shadow`) at its distance, direction, blur, colour and opacity; it falls the
   same way when the shape is turned. Display only, saved as it was. Not yet: shadows that are scaled
-  or slanted (`sx`, `kx`, a VML `matrix`), those of the theme's effect styles, of shapes in a header and
-  of text alone.
+  or slanted (`sx`, `kx`, a VML `matrix`), those of shapes in a header and of text alone.
+- **Shapes in the theme's styles.** A gallery shape without a fill or effect of its own has the
+  gradient and the shadow its `a:fillRef` and `a:effectRef` point at in the theme
+  (`glad/theme-styles.ts`), in the colour the reference names. `a:satMod` is not counted, so a pale
+  stop is a little greyer than Word's.
 - **Pictures in a line of text** show their colours (`a:lum`, `a:grayscl`, `a:biLevel`) and only what
   their crop leaves (`a:srcRect`), like a picture with a paragraph of its own. The crop is drawn with
   `object-view-box`, which Chromium has: Firefox and Safari show the whole picture squeezed, as
@@ -623,7 +626,8 @@ also anchors a picture and a box`
 - `packages/docx-engine/tests/vml-textbox.test.ts`: `reads a place in whole inches and a nought
 without a unit, as Word writes them`
 - `a linear gradient is read with its stops, its angle and the one colour it stands for`, `a VML
-gradient has the colours between its two, and a VML fill its opacity`, `a shadow is read with its
+gradient has the colours between its two, and a VML fill its opacity`, `a shape in the
+theme's styles has the theme's gradient in its own colour, and its shadow`, `a shadow is read with its
 offset, blur and colour, and a slanted one is left out`, `a preset shape keeps its own
 adjustments`; in `apps/docs/tests/shape-svg.test.ts` `a gradient is painted until the fill is
 another colour`, `a clear fill lets what is behind it show`, `a shadow falls the same way beside a

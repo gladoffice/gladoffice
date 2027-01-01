@@ -280,6 +280,44 @@ describe('shape fills', () => {
     expect((await boxOf(vml('<v:fill opacity="32768f"/>')))?.fillAlpha).toBe(0.5)
   })
 
+  it("a shape in the theme's styles has the theme's gradient in its own colour, and its shadow", async () => {
+    const stop = (pos: number, shade: number) =>
+      `<a:gs pos="${pos}"><a:schemeClr val="phClr"><a:shade val="${shade}"/></a:schemeClr></a:gs>`
+    const theme =
+      '<a:theme name="T"><a:themeElements><a:clrScheme name="T"><a:accent2><a:srgbClr val="C86432"/>' +
+      '</a:accent2></a:clrScheme><a:fmtScheme name="T"><a:fillStyleLst><a:solidFill>' +
+      '<a:schemeClr val="phClr"/></a:solidFill><a:gradFill><a:gsLst>' +
+      `${stop(0, 50000)}${stop(100000, 100000)}</a:gsLst><a:lin ang="5400000"/></a:gradFill>` +
+      '</a:fillStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle>' +
+      '<a:effectStyle><a:effectLst><a:outerShdw dist="95250" dir="5400000"><a:srgbClr val="000000"/>' +
+      '</a:outerShdw></a:effectLst></a:effectStyle></a:effectStyleLst></a:fmtScheme></a:themeElements></a:theme>'
+    const styled = async (fill: number, effect: number, own = '') => {
+      const ref = (name: string, idx: number) =>
+        `<a:${name} idx="${idx}"><a:schemeClr val="accent2"/></a:${name}>`
+      const shape = anchoredShape({ text: 'box' })
+        .replace(solid, own)
+        .replace(
+          '</wps:spPr>',
+          `</wps:spPr><wps:style>${ref('fillRef', fill)}${ref('effectRef', effect)}</wps:style>`,
+        )
+      const contentType = 'application/vnd.openxmlformats-officedocument.theme+xml'
+      const extraParts = [{ path: 'word/theme/theme1.xml', xml: theme, contentType }]
+      const doc = await parseDocx(await buildDocx({ bodyXml: `<w:p>${shape}</w:p>`, extraParts }))
+      return doc.blocks[0].textboxes![0]
+    }
+    const blended = await styled(2, 2)
+    expect(blended.gradient).toMatchObject({
+      of: blended.fill,
+      angle: 90,
+      stops: [{ hex: '643219' }, { hex: 'C86432' }],
+    })
+    expect(blended.shadow).toMatchObject({ yPx: 10, hex: '000000' })
+    const plain = await styled(1, 1)
+    expect([plain.fill, plain.gradient, plain.shadow]).toEqual(['C86432', undefined, undefined])
+    // the shape's own fill goes before the style's
+    expect((await styled(2, 0, solid)).gradient).toBeUndefined()
+  })
+
   it('a shadow is read with its offset, blur and colour, and a slanted one is left out', async () => {
     const effects = (attrs: string) =>
       anchoredShape({ text: 'box' }).replace(
