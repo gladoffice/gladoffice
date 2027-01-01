@@ -28,6 +28,7 @@ function format(zone: string): Intl.DateTimeFormat {
       calendar: 'gregory',
       numberingSystem: 'latn',
       hourCycle: 'h23',
+      era: 'short',
       year: 'numeric',
       month: 'numeric',
       day: 'numeric',
@@ -51,11 +52,13 @@ export function isZone(zone: string): boolean {
 
 /** the clock's reading as if it were UTC */
 function reading(zone: string, at: number): number {
-  const fields: Record<string, number> = {}
-  for (const { type, value } of format(zone).formatToParts(at)) fields[type] = Number(value)
+  const fields: Record<string, string> = {}
+  for (const { type, value } of format(zone).formatToParts(at)) fields[type] = value
   const date = new Date(0)
-  date.setUTCFullYear(fields.year!, fields.month! - 1, fields.day)
-  return date.setUTCHours(fields.hour!, fields.minute, fields.second)
+  // the year before 1 is 1 BC
+  const year = fields.era === 'BC' ? 1 - +fields.year! : +fields.year!
+  date.setUTCFullYear(year, +fields.month! - 1, +fields.day!)
+  return date.setUTCHours(+fields.hour!, +fields.minute!, +fields.second!)
 }
 
 /** A zone's offset from UTC at a moment, in minutes, east positive. */
@@ -70,7 +73,7 @@ export function offsetText(offset: number): string {
   return `UTC${offset < 0 ? '−' : '+'}${Math.floor(size / 60)}${minutes ? `:${String(minutes).padStart(2, '0')}` : ''}`
 }
 
-const isoOf = (utc: number) => new Date(utc).toISOString().slice(0, 10)
+const isoOf = (utc: number) => new Date(utc).toISOString().split('T')[0]!
 const utcOf = (day: string) => Date.parse(`${day}T00:00:00Z`)
 
 /** What a zone's clock and calendar show at a moment. */

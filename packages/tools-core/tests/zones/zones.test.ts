@@ -59,6 +59,14 @@ describe('days whose clocks change', () => {
     expect(hours(dayOf('Australia/Lord_Howe', '2027-04-04'))).toBe(24.5)
     expect(hours(dayOf('Europe/Paris', '2027-01-01'))).toBe(24)
   })
+  it('are whole at both ends of the calendar too', () => {
+    for (const day of ['0001-01-01', '9999-12-31']) {
+      const span = dayOf('Europe/Paris', day)
+      expect(hours(span)).toBe(24)
+      expect(commonWork(['Europe/Paris', 'Pacific/Kiritimati'], span)).toBeDefined()
+      expect(changeNear('Europe/Paris', span.from)).toBeUndefined()
+    }
+  })
   it('begin at one when midnight is skipped', () => {
     const { from } = dayOf('Africa/Cairo', '2027-04-30')
     expect(clockAt('Africa/Cairo', from)).toEqual({ day: '2027-04-30', minutes: 60 })

@@ -108,7 +108,7 @@ it('copies the moment in all zones', async () => {
 
 it('a link opens its cities, and zones nobody knows are left out', async () => {
   localStorage.setItem(KEY, 'Asia/Tokyo')
-  location.hash = '#/tools/zones?with=Asia%2FKolkata,Mars%2FBase'
+  location.hash = '#/tools/zones?with=Asia%2FKolkata,Mars%2FBase,Asia%2FCalcutta'
   await open()
   expect(rows()).toHaveLength(2)
   expect(text(rows()[1]!)).toContain('Kolkata')
