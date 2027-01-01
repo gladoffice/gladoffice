@@ -14,7 +14,6 @@ import {
   type OpEntry,
 } from '../op-catalog'
 import { REFUSED_DSL_OPS } from './xlsx-gateway-ops'
-import { deletePivotSchema } from './xlsx-pivots'
 import { DOC_INFO_OP, docInfoEntry } from './doc-info'
 import { TEXTS_OP, writeTextsEntry } from './office-texts'
 
@@ -253,7 +252,7 @@ function opSchemas(): Map<string, JsonSchema> {
     io: 'input',
     unrepresentable: 'any',
   }) as JsonSchema
-  const out = new Map<string, JsonSchema>([['deletePivot', deletePivotSchema]])
+  const out = new Map<string, JsonSchema>()
   for (const variant of json.oneOf ?? json.anyOf ?? []) {
     const name = variant.properties?.op?.const
     if (typeof name === 'string') out.set(sheetOpName(name), cliSurface(variant))

@@ -112,6 +112,8 @@ export function layoutOpLabel(op: LayoutOperation): string {
         `values: ${op.values.map((value) => `${value.agg} ${value.field}`).join(', ')})`
       )
     }
+    case 'delete_pivot':
+      return op.name ? `Delete PivotTable "${op.name}"` : `Delete the PivotTable at ${op.cell}`
     case 'clear_filter':
       if (!op.tableName) break
       return `Clear the filter of table "${op.tableName}"`

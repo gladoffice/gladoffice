@@ -51,6 +51,7 @@ import {
   lazyCellEditable,
   shownRangeValues,
 } from './univer-sync'
+import { pivotToDelete } from './pivot-delete'
 import { pivotAreas, pivotDefinition, sheetPivots } from './sheet-pivots'
 import { tablesOn } from './table-references'
 import { visualDescribable } from './visual-edit-sync'
@@ -428,6 +429,13 @@ export function proposeOperations(
           }
           const target = editPivotTarget(state, ctx.univerRef.current, operation)
           if ('error' in target) return { ok: false, error: target.error }
+          continue
+        }
+        if (operation.op === 'delete_pivot') {
+          if (!state.flags.preloadComplete)
+            return { ok: false, error: 'delete_pivot: the workbook is still loading — retry shortly.' }
+          const pivot = pivotToDelete(state, operation)
+          if ('error' in pivot) return { ok: false, error: pivot.error }
           continue
         }
         if (operation.op === 'refresh_pivot') {

@@ -19,6 +19,8 @@ import {
   tableOverlapping,
 } from '../sheet-gates'
 import { bringForCommand, filterModelOf } from '../univer-sync/grid-filters'
+import type { PivotActionContext } from '../pivot-actions'
+import { deletePivots, pivotsCleared } from '../pivot-delete'
 import { lostPivotFields, changesPivotCells, pivotAreas, pivotMoveRefusal } from '../sheet-pivots'
 import type { SheetsChrome } from '../../chrome/store.svelte'
 import { CanceledError, LocaleService, type IMutationInfo, type IRange } from '@univerjs/core'
@@ -67,6 +69,7 @@ interface StructuralListenerDeps {
   readonly lazyWorkbookRef: RefObject<LazyWorkbookState | null>
   readonly setMessage: Dispatch<SetStateAction<string>>
   readonly chrome: SheetsChrome
+  readonly pivotContext: () => PivotActionContext
 }
 
 function refused(deps: StructuralListenerDeps, sheetId: string, cells: unknown) {
@@ -112,7 +115,7 @@ export function installFormulaGates(deps: StructuralListenerDeps) {
 }
 
 export function installStructuralListener(deps: StructuralListenerDeps) {
-  const { runtime, lazyWorkbookRef, setMessage, chrome } = deps
+  const { runtime, lazyWorkbookRef, setMessage, chrome, pivotContext } = deps
   /** the person agreed that the columns being deleted take fields from a PivotTable */
   let fieldsMayGo = false
   return runtime.univerAPI.addEvent(runtime.univerAPI.Event.BeforeCommandExecute, (event) => {
@@ -239,6 +242,15 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
     if (changesPivotCells(runtime, state, event)) {
       event.cancel = true
       setMessage(t('appPivotCellNoEdit'))
+      return
+    }
+    const cleared = pivotsCleared(runtime, state, event)
+    if (cleared.pivots.length > 0) {
+      // once they are out, the command finds only cells
+      event.cancel = true
+      deletePivots(pivotContext(), cleared.sheetId, cleared.pivots, () => {
+        runtime.univerAPI.syncExecuteCommand(event.id, event.params)
+      })
       return
     }
     if (

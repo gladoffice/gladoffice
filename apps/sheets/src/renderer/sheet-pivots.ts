@@ -45,8 +45,11 @@ export const newPivotIndex = ({ editJournal }: LazyWorkbookState, path: string):
 const newPivots = ({ editJournal }: LazyWorkbookState, sheetId: string) =>
   editJournal.pivotAdds.filter((pivot) => pivot.sheetId === sheetId)
 
+const filePivots = (state: LazyWorkbookState, sheet: FileSheet | undefined) =>
+  (sheet?.pivotTables ?? []).filter(({ path }) => !state.editJournal.pivotRemovals.has(path))
+
 export const sheetPivots = (state: LazyWorkbookState, sheetId: string): SheetPivot[] => [
-  ...(sheetOf(state, sheetId)?.pivotTables ?? []),
+  ...filePivots(state, sheetOf(state, sheetId)),
   ...newPivots(state, sheetId).map(({ name, location }) => ({
     path: newPath(name),
     cachePath: newPath(name),
@@ -56,10 +59,16 @@ export const sheetPivots = (state: LazyWorkbookState, sheetId: string): SheetPiv
 ]
 
 /** The cells of the sheet that are a PivotTable's, which only the PivotTable changes. */
-export const pivotAreas = (state: LazyWorkbookState, sheetId: string): FileSheet['pivotRanges'] => [
-  ...(sheetOf(state, sheetId)?.pivotRanges ?? []),
-  ...newPivots(state, sheetId).map(({ location }) => location),
-]
+export function pivotAreas(state: LazyWorkbookState, sheetId: string): FileSheet['pivotRanges'] {
+  const sheet = sheetOf(state, sheetId)
+  const gone = (sheet?.pivotTables ?? [])
+    .filter(({ path }) => state.editJournal.pivotRemovals.has(path))
+    .map(({ outputRef }) => outputRef)
+  return [
+    ...(sheet?.pivotRanges ?? []).filter((area) => !gone.includes(areaText(area))),
+    ...newPivots(state, sheetId).map(({ location }) => location),
+  ]
+}
 
 /** Whether a command clears or sorts cells of a PivotTable. As in Excel, a whole one can be cleared. */
 export function changesPivotCells(
@@ -165,6 +174,7 @@ export function pivotDefinition(
   const add = state.editJournal.pivotAdds[newPivotIndex(state, path)]
   if (add)
     return newPivotDefinition(withSource(state, add), sheetOf(state, add.sourceSheetId)?.name ?? '')
+  if (state.editJournal.pivotRemovals.has(path)) return undefined
   // state.pivotDefinitions names the source where the file has it
   const definition = state.pivotDefinitions.get(path)
   const table = definition && fileSource(state, definition)
@@ -258,8 +268,8 @@ export function pivotsReading(
   const { pivotAdds, pivotRefreshUpdates, sheets } = state.editJournal
   // one of the file that was edited has its definition in the journal until the save
   const made = [...pivotRefreshUpdates.values()].flatMap(({ relayout }) => relayout ?? [])
-  const ofFile = state.file.sheets.flatMap(({ pivotTables = [] }) =>
-    pivotTables.flatMap(({ path }) => {
+  const ofFile = state.file.sheets.flatMap((sheet) =>
+    filePivots(state, sheet).flatMap(({ path }) => {
       if (pivotRefreshUpdates.get(path)?.relayout) return []
       const definition = pivotDefinition(state, path)
       if (!definition || pivotSourceSheetId(state, path) !== sheetId) return []

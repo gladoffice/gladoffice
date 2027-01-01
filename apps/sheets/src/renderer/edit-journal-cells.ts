@@ -535,7 +535,7 @@ export function journalSize(journal: EditJournal): number {
   for (const sheetId of journal.noteDirty) {
     if (!isSheetRemoved(journal, sheetId)) total += 1
   }
-  total += journal.pivotCacheRefresh.size
+  total += journal.pivotCacheRefresh.size + journal.pivotRemovals.size
   for (const [sheetId, links] of journal.hyperlinks) {
     if (!isSheetRemoved(journal, sheetId)) total += links.size
   }
