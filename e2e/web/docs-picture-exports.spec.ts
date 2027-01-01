@@ -84,10 +84,10 @@ for (const format of ['md', 'html'] as const)
     await code.getByRole('menuitemcheckbox', { name: 'Document' }).click()
     const reopened = await editor(page, 'docs')
     await expect(reopened.locator('.editor-scroll .tiptap')).toContainText('Inline Pictures')
-    // a Markdown session shows a picture in a table cell as its marked placeholder, which
-    // keeps the picture in the file (docs/spec/docs-markdown-ui.md); the others are shown
+    // a Markdown session shows a picture in a table cell as its marked placeholder with its
+    // alternative text, which keeps the picture in the file (docs/spec/docs-markdown-ui.md); the others are shown
     const cellPictures = reopened.locator('.editor-scroll .tiptap :is(td, th) span', {
-      hasText: /^\[Image\]$/,
+      hasText: /^\[(Site manager|Logo with transparent background)\]$/,
     })
     await expect(cellPictures).toHaveCount(2)
     await expect(editorPictures(reopened)).toHaveCount(PICTURES - 2)
