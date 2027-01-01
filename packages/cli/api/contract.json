@@ -17418,7 +17418,7 @@
             "type": "number"
           }
         },
-        "group": "picture"
+        "group": "filter"
       },
       "smudge": {
         "fields": {
