@@ -680,6 +680,10 @@ Batch SVG-GAPS1 (1 January 2027) added 175 drawings of everyday things (office, 
 travel, household, workshop, garden). Claude Opus 5.6 at medium effort drew them for GladOffice as
 original work under CC0-1.0.
 
+Batch SVG-GAPS2 (1 January 2027) added 173 drawings of tools and industry, laboratory, food,
+sport and games, music instruments, festivals and customs, weather and maps. Claude Opus 5.6 at
+medium effort drew them for GladOffice as original work under CC0-1.0.
+
 `symbols-world-map-in-six-colours-flat-cut` (batch SVG-MORE1, 31 December 2026) is the outline
 of `symbols-map-world-mono-line`, so Natural Earth's land, thinned and coloured by continent (the
 line between Europe and Asia is a rough one along the Urals and the Caucasus). Its author field
