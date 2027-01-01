@@ -489,11 +489,11 @@ manager for websites (`packages/site-content`) reads front matter with the same 
 The Image editor (`packages/image-editor`) loads its extra formats only when a file of that
 format is opened or saved, each served from our own origin: TIFF with UTIF.js (utif2 4.1.0,
 https://github.com/photopea/UTIF.js, MIT, Copyright (c) 2017 Photopea, with pako, MIT AND
-Zlib), PSD with ag-psd 34.1.0 (https://github.com/Agamnentzar/ag-psd, MIT, Copyright (c) 2016
+Zlib), PSD with ag-psd 34.4.6 (https://github.com/Agamnentzar/ag-psd, MIT, Copyright (c) 2016
 Agamnentzar, with pako (MIT AND Zlib) and base64-js (MIT)), animated GIF with gifenc 1.0.3,
 the frames of an animated GIF with gifuct-js 2.1.2 (https://github.com/matt-way/gifuct-js,
 MIT, Copyright (c) 2015 Matt Way, with js-binary-schema-parser 2.0.3, MIT, by the same
-author), and AVIF with the encoder of jSquash 2.1.1 (https://github.com/jamsinclair/jSquash,
+author), and AVIF with the encoder of jSquash 3.0.0 (https://github.com/jamsinclair/jSquash,
 Apache License 2.0), a WebAssembly build of libavif 1.0.1 (BSD-2-Clause) and libaom 3.7.0
 (BSD-2-Clause, with the Alliance for Open Media Patent License 1.0). A page of a PDF is drawn
 by the PDF editor's PDFium build (@embedpdf/pdfium 2.15.1,
@@ -511,7 +511,7 @@ listed with their full licences in the desktop's native notices
 ### QR codes
 
 The QR code tool and the Design editor make QR codes (`packages/tools-core`) with
-qrcode-generator 1.5.2 (https://github.com/kazuhikoarase/qrcode-generator, MIT, Copyright (c)
+qrcode-generator 2.0.4 (https://github.com/kazuhikoarase/qrcode-generator, MIT, Copyright (c)
 2009 Kazuhiko Arase). The tool reads them with zxing-wasm 3.1.9
 (https://github.com/Sec-ant/zxing-wasm, MIT, Copyright (c) 2023 Ze-Zheng Wu), a WebAssembly
 build of ZXing-C++ 3.2.2 (https://github.com/zxing-cpp/zxing-cpp, Apache License 2.0) with

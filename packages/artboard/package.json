@@ -108,7 +108,7 @@
     "@gladoffice/ui": "*",
     "@gladoffice/zip-gate": "*",
     "@phosphor-icons/core": "2.1.1",
-    "fflate": "^0.8.3",
+    "fflate": "^0.8.4",
     "gifenc": "1.0.3",
     "immer": "^11.2.26",
     "lucide": "^1.98.0",

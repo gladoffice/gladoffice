@@ -53,12 +53,12 @@
   "dependencies": {
     "@gladoffice/gladformat": "*",
     "@gladoffice/platform": "*",
-    "@tonaljs/chord": "6.2.1",
-    "@tonaljs/key": "4.11.4",
-    "@tonaljs/note": "4.12.3",
+    "@tonaljs/chord": "6.9.2",
+    "@tonaljs/key": "4.15.2",
+    "@tonaljs/note": "4.14.3",
     "zod": "^4.6.7",
     "@gladoffice/zip-gate": "*",
-    "fflate": "^0.8.3",
+    "fflate": "^0.8.4",
     "fast-xml-parser": "^5.3.4"
   },
   "devDependencies": {

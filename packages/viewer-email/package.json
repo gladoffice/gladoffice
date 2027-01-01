@@ -28,7 +28,7 @@
     "@gladoffice/ui": "*",
     "@gladoffice/viewer-kit": "*",
     "cfb": "^1.2.2",
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.3",
     "pdf-lib": "^1.17.1",
     "svelte": "^5.64.0"
   },

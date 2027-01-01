@@ -217,10 +217,10 @@
         "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
       }
     ],
-    "qrcode-generator@1.5.2": [
+    "qrcode-generator@2.0.4": [
       {
         "file": "licenses/qrcode-generator-MIT.txt",
-        "source": "https://github.com/kazuhikoarase/qrcode-generator/blob/js1.5.2/LICENSE (Git blob 150770c0fc2994865ccdbef6662735cc083e780d)",
+        "source": "https://github.com/kazuhikoarase/qrcode-generator/blob/js2.0.4/LICENSE (Git blob 150770c0fc2994865ccdbef6662735cc083e780d)",
         "sha256": "3a850fa5f08101db6f40676c2786e10bd2cd5fff7b12ffdf1e0c434d4e49d90c"
       }
     ],
@@ -323,7 +323,7 @@
         "sha256": "c79a7fea0e3cac04cd43f20e7b648e5a0ff8fa5344e644b0ee09ca1162b62747"
       }
     ],
-    "@jsquash/avif@2.1.1": [
+    "@jsquash/avif@3.0.0": [
       {
         "file": "licenses/libavif-LICENSE.txt",
         "source": "https://github.com/AOMediaCodec/libavif/blob/v1.0.1/LICENSE (libavif v1.0.1, the version jSquash's AVIF encoder README names)",

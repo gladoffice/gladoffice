@@ -4,7 +4,8 @@ import qrcode from 'qrcode-generator'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 
 // what every reader takes text for, Chinese and accents too
-const utf8 = qrcode.stringToBytesFuncs['UTF-8']!
+// (the package's types still name its `stringToBytesFuncs`, which its ES module lacks)
+const utf8 = (text: string) => [...new TextEncoder().encode(text)]
 
 /** how much of a code may be covered or dirty: about 7, 15, 25 and 30 percent of it */
 export const qrLevels = ['L', 'M', 'Q', 'H'] as const

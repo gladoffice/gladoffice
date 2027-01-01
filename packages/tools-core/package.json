@@ -24,7 +24,7 @@
     "@gladoffice/geo": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/platform": "*",
-    "qrcode-generator": "^1.5.2",
+    "qrcode-generator": "^2.0.4",
     "zxing-wasm": "3.1.9"
   },
   "devDependencies": {

@@ -62,7 +62,7 @@
     "@gladoffice/trace-wasm": "*",
     "@gladoffice/ui": "*",
     "@lezer/javascript": "1.5.8",
-    "fflate": "^0.8.3",
+    "fflate": "^0.8.4",
     "pdf-lib": "^1.17.1",
     "polygon-clipping": "^0.15.7",
     "svelte": "^5.64.0",
