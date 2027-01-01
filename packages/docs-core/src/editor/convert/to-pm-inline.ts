@@ -5,7 +5,6 @@ import { charScaleEm, textHasComplexScript, wordKerns } from '../../line-metrics
 import { inlineMathML } from '../equation'
 import { charScaleXAttr } from '../text-effects'
 import type { PmMark, PmNode } from '../convert'
-import { boxInTextAttrs } from '../floating-z-order'
 import { symDisplayText } from './generated-blocks'
 import { FLAG_MARKS, withoutFormatRecord } from '../revision-fields'
 import { keptOf, keptOfLink } from './run-kept'
@@ -93,7 +92,6 @@ export function runsToInline(runs: Run[]): PmNode[] {
     // A run can carry both w:t text and a w:drawing; generate.ts writes the
     // text before the drawing, so emit the image after the text segments
     if (run.image) {
-      const { box } = run.image
       nodes.push({
         type: 'docInlineImage',
         ...around,
@@ -129,7 +127,6 @@ export function runsToInline(runs: Run[]): PmNode[] {
               }
             : null,
           rawRPr: run.rawRPr ?? null,
-          ...(box ? { ...boxInTextAttrs([box]), boxRead: box } : {}),
         },
       })
     }

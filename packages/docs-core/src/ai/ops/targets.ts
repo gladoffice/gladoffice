@@ -94,16 +94,15 @@ export function refuseCells(op: string, scoped: SelRange | null, sel: SelRange):
     )
 }
 
-/** the editable run pictures (or the `wanted`) of a matched block an op reaches: with a selection
- *  scope or a range, only those inside it */
+/** the editable run pictures of a matched block an op reaches: with a selection scope or a
+ *  range, only those inside it */
 export function scopedRunPictures(
   block: TopBlock,
   target: Target,
   sel: SelRange,
-  wanted?: (node: PmDocNode) => boolean,
 ): { pos: number; node: PmDocNode }[] {
   const scoped = scopedRange(target, sel)
-  return runPicturesIn(block.node, block.pos, wanted).filter(
+  return runPicturesIn(block.node, block.pos).filter(
     ({ pos }) => !scoped || scoped.from === scoped.to || (pos >= scoped.from && pos < scoped.to),
   )
 }

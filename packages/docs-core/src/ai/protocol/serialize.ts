@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import type { TextboxDisplay } from '@gladoffice/docx-engine'
 import type { Editor } from '@tiptap/core'
 import { effectiveBidi } from '../../editor/direction'
 import type { PmMark, PmNode } from '../../editor/convert'
@@ -66,9 +65,7 @@ function inlineAtomToHtml(node: PmNode, kept?: KeptInline): string {
   ) {
     const mark = keepMark(node)
     kept.set(mark, [...(kept.get(mark) ?? []), node])
-    const boxes = node.attrs?.textboxes as TextboxDisplay[] | null | undefined
-    const text = boxes?.flatMap((box) => box.paras.map((p) => p.runs.map((r) => r.text).join('')))
-    return `<img data-keep="${mark}"${text ? ` alt="${escapeHtml(`text box: ${text.join(' / ')}`)}"` : ''}>`
+    return `<img data-keep="${mark}">`
   }
   if (node.type === 'hardBreak') return node.attrs?.softBreak ? ' ' : '<br>'
   if (node.type === 'docInlineMath') {

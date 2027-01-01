@@ -13,9 +13,7 @@ import {
   patchImageParagraphXml,
   type ImageWrap,
   type InlinePictureXmlOptions,
-  type TextboxDisplay,
 } from '@gladoffice/docx-engine'
-import { boxInTextAttrs } from './floating-z-order'
 
 export type Attrs = Record<string, unknown>
 
@@ -178,15 +176,11 @@ function rewrap(xml: string, was: ImageWrap | null, wrap: ImageWrap | null): str
   return out
 }
 
-/** the editable run pictures (or the `wanted`) in a top-level block at `blockPos`, in document order */
-export function runPicturesIn(
-  block: PmNode,
-  blockPos: number,
-  wanted = isEditableRunPicture,
-): { pos: number; node: PmNode }[] {
+/** the editable run pictures inside a top-level block at `blockPos`, in document order */
+export function runPicturesIn(block: PmNode, blockPos: number): { pos: number; node: PmNode }[] {
   const out: { pos: number; node: PmNode }[] = []
   block.descendants((node, offset) => {
-    if (wanted(node)) out.push({ pos: blockPos + 1 + offset, node })
+    if (isEditableRunPicture(node)) out.push({ pos: blockPos + 1 + offset, node })
   })
   return out
 }
@@ -200,13 +194,8 @@ export function selectedPicture(
   const { node, from: pos } = selection
   if (node.type.name === 'docProtected' && node.attrs.blockType === 'image')
     return { pos, node, attrs: node.attrs }
-  if (isBoxInText(node)) return { pos, node, attrs: { ...node.attrs, imageWrap: node.attrs.wrap } }
   return isEditableRunPicture(node) ? { pos, node, attrs: runPictureView(node.attrs) } : null
 }
-
-/** a text box among its paragraph's words (docs-page-pieces.md), which the shape commands edit */
-export const isBoxInText = ({ type, attrs }: PmNode): boolean =>
-  type.name === 'docInlineImage' && Array.isArray(attrs.textboxes)
 
 /** a block picture without a place of its own: no alignment, no offset and no base to count one from */
 export const NO_OWN_PLACE = {
@@ -227,20 +216,12 @@ export function setPictureAttrs(
   changes: Attrs,
 ): Transaction {
   const selected = tr.selection instanceof NodeSelection && tr.selection.from === pos
-  const box =
-    isBoxInText(node) && changes.textboxes
-      ? boxInTextAttrs(changes.textboxes as TextboxDisplay[])
-      : null
-  // a new rank or wrap has every other anchor of the file ranked anew (save-plan.ts)
-  if (box && (box.wrap !== node.attrs.wrap || box.z !== node.attrs.z)) box.zNormalized = false
   tr.setNodeMarkup(
     pos,
     undefined,
-    box
-      ? { ...node.attrs, ...box }
-      : node.type.name === 'docInlineImage'
-        ? runPictureAttrs(node.attrs, changes)
-        : { ...node.attrs, ...changes, ...(changes.imageWrap === null && NO_OWN_PLACE) },
+    node.type.name === 'docInlineImage'
+      ? runPictureAttrs(node.attrs, changes)
+      : { ...node.attrs, ...changes, ...(changes.imageWrap === null && NO_OWN_PLACE) },
   )
   // a leaf is replaced whole, which would drop the picture's selection
   return selected ? tr.setSelection(NodeSelection.create(tr.doc, pos)) : tr

@@ -42,8 +42,7 @@ describe('in-column wrapSquare textbox: side wrap', () => {
 
   it('floats a left-hand box on the left', async () => {
     const doc = await parseDocx(await buildDocx({ bodyXml: callout({ x: 0, cx: 2000000 }) }))
-    // its words are their own paragraph, the box is in a run (docs-page-pieces.md)
-    const box = doc.blocks[0].runs!.find((run) => run.image)!.image!.box!
+    const [box] = doc.blocks[0].textboxes!
     expect(box.wrapSide).toBe('left')
     expect(box.wrapEdgePx).toBe(0)
   })

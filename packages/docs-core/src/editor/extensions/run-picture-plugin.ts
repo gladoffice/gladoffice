@@ -52,10 +52,7 @@ export function runPicturePlugin(): Plugin {
       let indents: ((view: EditorView) => void) | null | undefined
       const update = () => {
         if (indents) indents(view)
-        else if (
-          indents === undefined &&
-          view.dom.querySelector('.doc-inline-img, .doc-box-in-text')
-        ) {
+        else if (indents === undefined && view.dom.querySelector('.doc-inline-img')) {
           indents = null
           import('./run-picture-move').then(
             (m) => {
@@ -67,7 +64,7 @@ export function runPicturePlugin(): Plugin {
         }
         if (handles) return handles.update()
         const picture = selectedPicture(view.state)
-        if (loading || !view.editable || !picture || !isEditableRunPicture(picture.node)) return
+        if (loading || !view.editable || picture?.node.type.name !== 'docInlineImage') return
         loading = true
         import('./run-picture-handles').then(
           (m) => {
