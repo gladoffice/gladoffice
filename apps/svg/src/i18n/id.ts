@@ -827,7 +827,6 @@ export default {
   'io.lottie.markersIgnored':
     'Penanda ujung garis diabaikan karena tidak termasuk dalam fitur Lottie yang didukung.',
   'shortcuts.regions': 'Beralih antara bilah atas dan editor',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'mode.code': 'Mode Kode',
   'menu.view.codeMode': 'Mode Kode',
   'code.region': 'Kode',
@@ -879,7 +878,6 @@ export default {
     'File terlalu besar untuk membaca gradien, mode paduan, dan masker lembut; gambar ditampilkan tanpa efek tersebut.',
   'io.vector.picture': 'Satu gambar tidak dapat dibaca dan tidak disertakan.',
   'io.vector.rotated': 'Halaman diputar dalam file; halaman diimpor tanpa rotasi.',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'io.vector.text': 'Sebagian teks tidak dapat diimpor dan tidak disertakan.',
   'io.vector.simplified':
     'Beberapa efek tidak dapat diimpor secara persis sehingga digambar lebih sederhana.',

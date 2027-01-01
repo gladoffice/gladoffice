@@ -8,6 +8,7 @@ import { fitInto } from '../fit-into'
 import { blank, type Layer, type Pixels } from '../pixels'
 import type { CommandSurface, ToolContext } from '../tools/context'
 import { analyse, autoColor, autoTone } from './auto'
+import { DEEP_MAPS } from './maps'
 import { bounds, masked, type Render } from './maths'
 import { applyWhole, filterWhole } from '../outside'
 import {
@@ -204,13 +205,14 @@ class LayerSession implements AdjustSession {
 }
 
 /**
- * whether an adjustment without a selection goes in as a layer: on a picture that still has the 16
- * bits a channel of its file, as on the pixels it would end them (16 bits a channel)
+ * whether an adjustment goes in as a layer, a selection as its mask: on a picture that still has
+ * the 16 bits a channel of its file, as on the pixels it would end them (16 bits a channel)
  */
-const asLayer = async (ctx: ToolContext, surface: CommandSurface) =>
-  !surface.selection &&
+const asLayer = async (ctx: ToolContext, surface: CommandSurface, { id }: AdjustmentDef) =>
+  DEEP_MAPS.has(id) &&
+  !!ctx.doc.deep &&
   surface.target() === surface.stackLayer &&
-  !!(await import('../formats/deep')).deepTables(ctx.doc)
+  !!(await import('../formats/deep')).deepSteps(ctx.doc)
 
 /** the active pixel layer an auto adjustment acts on, or undefined (a locked one says so) */
 function autoTarget(ctx: ToolContext, surface: CommandSurface) {
@@ -231,14 +233,15 @@ export async function autoLevels(
   const layer = autoTarget(ctx, surface)
   if (!layer) return
   const channels = (kind === 'autoTone' ? autoTone : autoColor)(layer.pixels, surface.selection)
-  if (ctx.doc.deep && (await asLayer(ctx, surface))) {
+  const levels = adjustmentDef('levels')!
+  if (await asLayer(ctx, surface, levels)) {
     const { addAdjustmentLayer, install } = await import('../layers/model')
     install(ctx.doc)
     const index = ctx.doc.layers.indexOf(layer)
-    addAdjustmentLayer(ctx.doc, 'levels', { channels }, ctx.t(kind), index, null)
+    addAdjustmentLayer(ctx.doc, 'levels', { channels }, ctx.t(kind), index, surface.selection)
     return
   }
-  new Session(ctx, kind, surface).ok(renderOf(adjustmentDef('levels')!, { channels }))
+  new Session(ctx, kind, surface).ok(renderOf(levels, { channels }))
 }
 
 /** Image › Auto Enhance…: the layer analysed, its dialog run through the filter dialog's session */
@@ -270,8 +273,8 @@ export async function openAdjustment(
   // a locked layer refuses, and says so (Layer model › Lock)
   const layer = surface.target()
   if (!def || !layer || ctx.doc.lockedLayer(layer)) return
-  if (def.tones && ctx.doc.deep && (await asLayer(ctx, surface)))
-    return (await import('../layers/adjustment.svelte')).newAdjustmentLayer(ctx, id, surface)
+  if (await asLayer(ctx, surface, def))
+    return (await import('../layers/adjustment.svelte')).menuAdjustmentLayer(ctx, def, surface)
   const session = new Session(ctx, def.name, surface)
   if (!def.dialog) return session.ok(renderOf(def, def.defaults(ctx)))
   const { default: Dialog } = await def.dialog()

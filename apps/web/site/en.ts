@@ -1,6 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // The About, Privacy and not-found pages (docs/spec/site-pages.md): English defines the keys; every
 // other page language is checked against them. {placeholders} become links or values.
+
+/**
+ * The app in one sentence: Home's description, the install manifest's and the Linux packages'
+ * (docs/spec/architecture.md, Site metadata › Head tags). English only: each of them takes one
+ * language.
+ */
+export const APP_DESCRIPTION =
+  'Privacy-first, open-source office app for web browser and desktop: docs, sheets, slides, PDF, design, video, images, music, etc. No sign-up, no tracking'
+
 export const en = {
   // shared
   openApp: 'Open {brand}',
@@ -22,7 +31,7 @@ export const en = {
   // About
   aboutTitle: 'About {brand}',
   aboutDescription:
-    'Privacy-first, open-source office app for web browser and desktop: docs, sheets, slides, PDF, design, video, images, music, etc. No sign-up, no tracking',
+    'What this app is and what it does, which version is online, where its source code and licences are, and how to contact us.',
   aboutIntro: '{brand} is a free, open-source office suite for your browser and desktop.',
   aboutApps:
     'It has documents, spreadsheets, presentations, PDF, design, web and app mockups, video, images, vector drawings, music, audio, and code and text.',
@@ -170,7 +179,7 @@ export const en = {
     'No external resources. Templates and other files are hosted on our own domain; we do not hotlink or embed content from other sites.',
   documentsHeading: 'Your documents',
   documentsText:
-    'The documents you open, create and edit never leave your device. Besides what goes to an AI provider (below), there are two exceptions, and you start both. When another website sends a file to GladOffice and you agree to open it, saving sends the edited file back to that website. The desktop app’s Phone remote sends the slides and your speaker notes to the phone over the local network, without encryption. The list of recent files and the recovery copies that protect unsaved work are kept in your browser’s storage (IndexedDB). The offline cache holds only the app and the files it downloads from our own sites (templates, images, music and fonts, and the converter, text recognition data, AI models and voices once you have used them), never your documents.',
+    'The documents you open, create and edit never leave your device. Besides what goes to an AI provider (below), there are three exceptions, and you start them all. When another website sends a file to GladOffice and you agree to open it, saving sends the edited file back to that website. The desktop app’s Phone remote sends the slides and your speaker notes to the phone over the local network, without encryption. When you publish a website, its files go to the service you chose (below). The list of recent files and the recovery copies that protect unsaved work are kept in your browser’s storage (IndexedDB). The offline cache holds only the app and the files it downloads from our own sites (templates, images, music and fonts, and the converter, text recognition data, AI models and voices once you have used them), never your documents.',
   aiHeading: 'AI',
   aiText:
     'AI is off by default. After you configure your own AI provider, content goes to it, directly from your browser, only when you press Send or start an AI command, such as Translate document, Check spelling or Generate a picture. Test connection and Use these settings send a short test. There is no server of ours in between, and your keys stay on your device. Text recognition, speech recognition, background removal, object removal with AI, Smart Upscale & Enhance, Smart Denoise and text to speech need no provider: they run on your device, with models and data downloaded from our own site the first time you use them, and what they process stays on your device.',
@@ -201,7 +210,7 @@ export const en = {
     'GladOffice Bridge’s use of information complies with the Chrome Web Store User Data Policy, including the Limited Use requirements.',
   desktopHeading: 'Desktop and mobile apps, command line',
   desktopText:
-    'The desktop and mobile apps and the command-line tool collect nothing. In the apps, AI works as described above, except that requests go out from the app rather than from a browser, and keys you choose to remember are kept in the system’s secure storage. The desktop app looks for a new version on GitHub, where its releases are published, about once a day, sending no identifier beyond its version number; in Updates & storage you can choose to be told first or not to check at all. The command-line tool downloads only pictures whose address you give it, and templates, music, pictures and text recognition files from our own sites when a command needs them; its verify-site command also reads the site you name and the list of releases on GitHub.',
+    'The desktop and mobile apps and the command-line tool collect nothing. In the apps, AI works as described above, except that requests go out from the app rather than from a browser, and keys you choose to remember are kept in the system’s secure storage. The desktop app looks for a new version on GitHub, where its releases are published, about once a day, sending no identifier beyond its version number; in Updates & storage you can choose to be told first or not to check at all. The command-line tool downloads only pictures whose address you give it, and templates, music, pictures and text recognition files from our own sites when a command needs them; its verify-site command also reads the site you name and the list of releases on GitHub. Its publish and content commands connect to Cloudflare or GitHub with your access token when you run them, to publish a website or to read and save its articles.',
   changesHeading: 'Changes',
   changesText: 'When this page changes, we update the date at its end.',
   questionsHeading: 'Suggestions and questions',

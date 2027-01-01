@@ -145,6 +145,15 @@
   "하프시코드",
   "클래식"
  ],
+ "style_birthday-party": [
+  "생일",
+  "생일 축하",
+  "돌잔치"
+ ],
+ "style_boogie-woogie": [
+  "부기",
+  "boogie"
+ ],
  "style_c-pop": [
   "중국어 팝",
   "씨팝",
@@ -168,6 +177,19 @@
   "영화 음악",
   "영화 스코어"
  ],
+ "style_classroom-calm": [
+  "교실",
+  "학교",
+  "수업",
+  "자습",
+  "독서 시간"
+ ],
+ "style_contemporary-rnb": [
+  "알앤비",
+  "rnb",
+  "r&b",
+  "리듬 앤 블루스"
+ ],
  "style_corporate": [
   "기업 홍보",
   "비즈니스 음악"
@@ -176,14 +198,28 @@
   "컨트리",
   "블루그래스"
  ],
+ "style_disco": [
+  "disco",
+  "70년대 댄스"
+ ],
  "style_documentary": [
   "다큐 음악",
   "자연 다큐",
   "과학 다큐"
  ],
+ "style_drum-and-bass": [
+  "드럼앤베이스",
+  "dnb",
+  "정글",
+  "브레이크비트"
+ ],
  "style_east-asian": [
   "동아시아풍",
   "동아시아 음악"
+ ],
+ "style_electro-swing": [
+  "일렉트로스윙",
+  "electro swing"
  ],
  "style_game-adventure": [
   "판타지 모험",
@@ -234,6 +270,12 @@
   "교회 오르간",
   "찬송가"
  ],
+ "style_graduation-march": [
+  "졸업",
+  "졸업식",
+  "입장곡",
+  "퇴장곡"
+ ],
  "style_hip-hop": [
   "힙합",
   "랩",
@@ -247,6 +289,11 @@
   "하우스",
   "댄스 음악",
   "EDM"
+ ],
+ "style_indie-rock": [
+  "인디",
+  "얼터너티브 록",
+  "모던 록"
  ],
  "style_inspirational": [
   "동기 부여 음악",
@@ -278,6 +325,23 @@
   "lofi",
   "칠합"
  ],
+ "style_logo-ident": [
+  "사운드 로고",
+  "징글",
+  "효과음 로고",
+  "오디오 로고"
+ ],
+ "style_lullaby": [
+  "잠자리 음악",
+  "수면 음악",
+  "굿나잇"
+ ],
+ "style_medieval-renaissance": [
+  "중세",
+  "르네상스",
+  "고음악",
+  "음유시인"
+ ],
  "style_meditation": [
   "명상곡",
   "힐링 음악"
@@ -291,9 +355,21 @@
   "네오솔",
   "neo soul"
  ],
+ "style_news-bed": [
+  "뉴스",
+  "뉴스 bgm",
+  "속보",
+  "헤드라인"
+ ],
  "style_pastoral": [
   "전원풍 포크",
   "포크 음악"
+ ],
+ "style_podcast-intro": [
+  "팟캐스트",
+  "오프닝",
+  "인트로 음악",
+  "시그널 음악"
  ],
  "style_polka-waltz": [
   "폴카",
@@ -303,17 +379,72 @@
   "프레젠테이션 배경음악",
   "발표 반주"
  ],
+ "style_punk-pop": [
+  "펑크",
+  "펑크 록",
+  "네오 펑크"
+ ],
+ "style_quiz-show": [
+  "퀴즈",
+  "게임 쇼",
+  "퀴즈 프로그램"
+ ],
+ "style_ragtime": [
+  "래그",
+  "ragtime"
+ ],
+ "style_ramadan-evening": [
+  "라마단",
+  "이프타르",
+  "단식월"
+ ],
  "style_reggaeton": [
   "레게톤",
   "라틴 어반"
+ ],
+ "style_remembrance": [
+  "추모식",
+  "장례식",
+  "작별",
+  "헌정",
+  "영결식"
  ],
  "style_rock-indie": [
   "인디 록",
   "팝 록"
  ],
+ "style_sea-shanty": [
+  "뱃노래",
+  "시 샨티",
+  "섄티",
+  "선원 노래",
+  "해적"
+ ],
+ "style_soft-rock": [
+  "파워 발라드",
+  "록 발라드"
+ ],
  "style_solo-keys": [
   "피아노 독주",
   "피아노 솔로"
+ ],
+ "style_spooky-halloween": [
+  "핼러윈",
+  "할로윈",
+  "귀신의 집",
+  "공포"
+ ],
+ "style_sports-anthem": [
+  "스포츠",
+  "경기장",
+  "축구",
+  "응원",
+  "경기"
+ ],
+ "style_surf-rock": [
+  "서프",
+  "서핑",
+  "서프 기타"
  ],
  "style_suspense": [
   "미스터리",
@@ -329,6 +460,20 @@
   "레트로웨이브",
   "80년대풍 신스 음악"
  ],
+ "style_techno": [
+  "techno",
+  "레이브",
+  "클럽"
+ ],
+ "style_trance": [
+  "trance",
+  "사이트랜스"
+ ],
+ "style_trap-beat": [
+  "트랩",
+  "trap",
+  "808"
+ ],
  "style_tropical-house": [
   "트로피컬 하우스",
   "여름 하우스"
@@ -337,9 +482,22 @@
   "신나는 팝",
   "발랄한 팝"
  ],
+ "style_waltz-orchestra": [
+  "왈츠",
+  "무도회",
+  "비엔나",
+  "원무곡"
+ ],
  "style_warm-acoustic": [
   "어쿠스틱 기타",
   "통기타"
+ ],
+ "style_wedding": [
+  "결혼식",
+  "웨딩 음악",
+  "축가",
+  "신부 입장",
+  "첫 춤"
  ],
  "tag_arcade": [
   "아케이드",

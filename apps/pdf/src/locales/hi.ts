@@ -547,7 +547,7 @@ export default {
   'edit.case.menu': 'केस बदलें',
   'edit.case.sentence': 'वाक्य केस',
   'edit.image.insert': 'छवि',
-  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  // docs/spec/pdf-image-tools.md, Insert image
   'edit.image.upload': 'इमेज अपलोड करें…',
   'edit.image.imageLibrary': 'इमेज लाइब्रेरी…',
   'edit.image.svgLibrary': 'SVG एसेट लाइब्रेरी…',

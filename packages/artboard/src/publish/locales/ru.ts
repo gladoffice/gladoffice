@@ -70,7 +70,10 @@ export default {
   Branch: 'Ветка',
   'Default branch': 'Ветка по умолчанию',
   'Folder in the repository': 'Папка в репозитории',
-  'Publish as an Astro project': 'Опубликовать как проект Astro',
+  'Publish as': 'Опубликовать как',
+  'Website files': 'Файлы сайта',
+  'Astro project': 'Проект Astro',
+  'Hugo project': 'Проект Hugo',
   'Publish with GitHub Actions': 'Опубликовать через GitHub Actions',
   'Everyone can see the files of a public repository.': 'Файлы публичного репозитория видны всем.',
   'Only once: add the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to the repository, then run the workflow again. After that every Publish updates the website.':
@@ -78,7 +81,6 @@ export default {
   'Add the secrets': 'Добавить секреты',
   'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.':
     'Только один раз: создайте в Cloudflare приложение из этого репозитория. После этого каждая публикация будет обновлять сайт.',
-  'How to connect the repository': 'Как подключить репозиторий',
   'Project name': 'Название проекта',
   'Build command': 'Команда сборки',
   'Root directory': 'Корневой каталог',

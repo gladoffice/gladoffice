@@ -64,7 +64,10 @@ export default {
   Branch: '分支',
   'Default branch': '默认分支',
   'Folder in the repository': '仓库中的文件夹',
-  'Publish as an Astro project': '发布为Astro项目',
+  'Publish as': '发布形式',
+  'Website files': '网站文件',
+  'Astro project': 'Astro项目',
+  'Hugo project': 'Hugo项目',
   'Publish with GitHub Actions': '使用GitHub Actions发布',
   'Everyone can see the files of a public repository.': '任何人都能看到公开仓库中的文件。',
   'Only once: add the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to the repository, then run the workflow again. After that every Publish updates the website.':
@@ -72,7 +75,6 @@ export default {
   'Add the secrets': '添加密钥',
   'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.':
     '仅需一次：在Cloudflare中基于此仓库创建应用。此后每次“发布”都会更新网站。',
-  'How to connect the repository': '如何连接仓库',
   'Project name': '项目名称',
   'Build command': '构建命令',
   'Root directory': '根目录',

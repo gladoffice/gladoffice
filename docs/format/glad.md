@@ -280,7 +280,7 @@ times its minified size).
 | `captions`    | no | a video's captions, at most 2000 cues (below) |
 | `film`        | no | a video's motion blur, grade and grain ([docs/spec/motion/film-post.md](../spec/motion/film-post.md)) |
 | `colorScheme` | no | the light and dark colour schemes by role ([docs/spec/editors/design-styles.md](../spec/editors/design-styles.md), Light and dark colours) |
-| `site`        | no | a website's settings: `title`, `description`, `shareImage`, `favicon`, `lang`, `url`, `form`, `standardPages` (`{article?: true, lists?: true}`: the standard pages that are on; absent: both off), `publish` (minor 1: where the site was last published, an entry for each target, [docs/spec/publish-site.md](../spec/publish-site.md); `cloudflare`: `{account, name, address?}`, the account and the Worker; `github`: `{repository, branch?, folder?, astro?: true, actions?: true}`; a malformed entry is dropped) |
+| `site`        | no | a website's settings: `title`, `description`, `shareImage`, `favicon`, `lang`, `url`, `form`, `standardPages` (`{article?: true, lists?: true}`: the standard pages that are on; absent: both off), `publish` (minor 1: where the site was last published, an entry for each target, [docs/spec/publish-site.md](../spec/publish-site.md); `cloudflare`: `{account, name, address?}`, the account and the Worker; `github`: `{repository, branch?, folder?, astro?: true, hugo?: true, actions?: true}`, `astro` and `hugo` never both; a malformed entry is dropped) |
 | `fonts`       | no | embedded fonts: `embed`, `scope`, `families` and `files` (Embedded fonts, below) |
 | `info`        | no | Document properties › Info: the common metadata and `subject`, `category`, `company` (Info, below) |
 | `app`         | no | GladOffice's own fields (App fields, below) |
@@ -499,7 +499,8 @@ Each type adds its own fields. The required ones decide whether the file opens:
 | `code`       | `src` (the script, a `media/` `.js` file), `runtime` | `poster`, `params`, `seek`, `posterTime`, `posterOf` (The code element, below) |
 
 A diagram: a group with `diagram` (minor 1) is a SmartArt diagram. `diagram` is
-`{layout, nodes}`: `layout` is one of `basic-list`, `vertical-bullet-list`,
+`{layout, nodes, rtl?}`: `rtl` says that it runs from the right (`true`) or the left (`false`);
+absent, the first letter with a direction in the outline says it. `layout` is one of `basic-list`, `vertical-bullet-list`,
 `basic-process`, `chevron-process`, `basic-cycle`, `org-chart`, `basic-pyramid`,
 `basic-matrix`, `basic-venn`, `radial`, `mind-map`, `flowchart-down` and `flowchart-right`, and
 `nodes` is the outline in order, 1 to 500 of `{id, text, level, picture?, kind?, label?, links?, collapsed?}`.

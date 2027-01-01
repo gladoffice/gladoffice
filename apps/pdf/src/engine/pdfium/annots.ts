@@ -657,7 +657,7 @@ export function createAnnotation(
           );
           if (!m.FPDFAnnot_AppendObject(annot, obj))
             throw new PdfError('INTERNAL', 'FPDFAnnot_AppendObject failed');
-          if (spec.name === undefined) setStr(doc, annot, 'Name', '#Image');
+          setStr(doc, annot, 'Name', '#Image');
         } else {
           const text = spec.text ?? 'DRAFT';
           const color = spec.stampColor ?? { r: 200, g: 0, b: 0 };

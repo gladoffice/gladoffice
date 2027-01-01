@@ -816,7 +816,6 @@ export default {
   'props.marker.bar': '막대',
   'io.lottie.markersIgnored': '이 Lottie 내보내기는 선 끝 마커를 지원하지 않아 제외했습니다.',
   'shortcuts.regions': '상단 표시줄과 편집기 사이에서 포커스 이동',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'mode.code': '코드 모드',
   'menu.view.codeMode': '코드 모드',
   'code.region': '코드',
@@ -865,7 +864,6 @@ export default {
     '파일이 너무 커서 그라디언트, 혼합 모드 및 소프트 마스크를 읽을 수 없습니다. 해당 효과 없이 그려집니다.',
   'io.vector.picture': '읽을 수 없는 이미지를 제외했습니다.',
   'io.vector.rotated': '파일 안에서는 페이지가 회전되어 있지만 회전을 적용하지 않고 가져왔습니다.',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'io.vector.text': '가져올 수 없는 일부 텍스트를 제외했습니다.',
   'io.vector.simplified': '일부 효과는 정확하게 가져올 수 없어 단순하게 그려집니다.',
   'export.area': '영역',

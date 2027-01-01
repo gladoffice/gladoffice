@@ -41,7 +41,13 @@ import { overBudget, readIndex, writeIndex, type IndexSizes } from './library-fi
 import { PACKAGE, SOURCES } from './names'
 
 const DEFAULT_SOURCE = SOURCES
-const STYLE_FILES = ['styles.json', 'styles-2.json', 'styles-3.json', 'styles-4.json']
+const STYLE_FILES = [
+  'styles.json',
+  'styles-2.json',
+  'styles-3.json',
+  'styles-4.json',
+  'styles-5.json',
+]
 
 const readJson = <T>(path: string): T | undefined =>
   existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as T) : undefined

@@ -2149,6 +2149,8 @@ export default {
     'デスクトップアプリでは、ウェブサイトをCloudflareに直接公開できます。',
   'Astro project (.zip)': 'Astroプロジェクト(.zip)',
   'Website code to build with Astro': 'Astroでビルドできるサイトコード',
+  'Hugo project (.zip)': 'Hugoプロジェクト(.zip)',
+  'Website code to build with Hugo': 'Hugoでビルドできるサイトコード',
   'Exported. Some motion is left out: {elements}':
     '書き出しました。一部のモーションは省略されました：{elements}',
   Resolution: '解像度',
@@ -2652,8 +2654,8 @@ export default {
   'Editable document (.docx)': '編集可能なドキュメント(.docx)',
   'Edit image in a new tab': '画像を新しいタブで編集',
   'Edit in the Music editor': '音楽エディターで編集',
-  // ── 3D models (English until translated)
-  // ── the code layer: English until the translators run
+  // ── 3D models
+  // ── the code layer
   Code: 'コード',
   'Insert code': 'コードを挿入',
   'This code came from another file and has not run.':
@@ -2843,7 +2845,7 @@ export default {
   'Upload video': 'ビデオをアップロード',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     '一部のフォントをダウンロードできませんでした：{fonts}。代替フォントで書き出しました。',
-  // ── interactive slides (English until translated)
+  // ── interactive slides
   Interactive: 'インタラクティブ',
   'Calculated result': '計算結果',
   'Name|number input': '名前',
@@ -3115,7 +3117,7 @@ export default {
   'Show the next hidden slide': '次の非表示スライドを表示',
   'B / W': 'B / W',
   'Black / white screen': '黒画面／白画面',
-  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7)
   'The fly-through moves between scenes':
     'カメラで巡るステージでは、カメラの移動でシーンが切り替わります',
   'Drag a piece onto the scene to place it.|platformer palette':
@@ -3250,7 +3252,7 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'ファイルサイズの小さいモデルを使うか、先にモデルを1つ削除してください。',
-  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10)
   '2D canvas|fly-through kind': '2Dキャンバス',
   'Slight depth|canvas fly-through': '軽い奥行き効果',
   'Decorations|canvas fly-through': '装飾',
@@ -3265,7 +3267,7 @@ export default {
   'Canvas map|canvas fly-through': 'キャンバスマップ',
   'Scale|canvas map': '拡大・縮小',
   'Turn|canvas map': '回転',
-  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5)
   'PowerPoint leaves out: {list}|fly-through pptx notice':
     'PowerPointでは次の要素が省略されます：{list}',
   "the hero's walk and jumps|fly-through pptx loss": 'キャラクターの歩行とジャンプ',
@@ -3367,7 +3369,7 @@ export default {
   'Country or region|globe place type': '国または地域',
   'Continent|globe place type': '大陸',
   'Ocean|globe place type': '大洋',
-  // ── hand-drawn fills and the two-pass outline (English until translated)
+  // ── hand-drawn fills and the two-pass outline
   sketch: '手描き',
   Hachure: 'ハッチング',
   'Cross-hatch': 'クロスハッチング',
@@ -3543,10 +3545,11 @@ export default {
   'This text stays text: its font or its formatting cannot be converted to outlines.':
     'このテキストはテキストのままです。フォントまたは書式をアウトラインに変換できません。',
   'Record the screen': '画面を録画',
-  'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    '共有する画面、ウィンドウ、またはタブが、この動画のシーンになります（最長10分）。データが端末の外に出ることはありません。',
+  'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
+    '共有する画面、ウィンドウ、またはタブが、この動画のシーンになります。10分を超えると次のシーンに続きます。データが端末の外に出ることはありません。',
   Microphone: 'マイク',
   'Zoom in where things happen': '操作した箇所をズーム',
+  'The recording stopped because it reached 380 MB.': '380 MBに達したため、録画を停止しました。',
   'This browser could not record the screen.': 'このブラウザーでは画面を録画できませんでした。',
   'Nothing to zoom in on was found in the recording.':
     '録画内にズームする箇所は見つかりませんでした。',

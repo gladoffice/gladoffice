@@ -169,7 +169,7 @@ export default {
   labelsExported: '레이블 구간 {count, plural, other {#개}}를 내보냈습니다.',
   labelsNotKept:
     '현재 상태의 레이블은 이 파일에 없습니다. 레이블을 유지하려면 WAV, FLAC 또는 .gladaudio 프로젝트로 저장하세요.',
-  // English until translated (docs/spec/audio.md, Project file)
+  // docs/spec/audio.md, Project file
   projectUnusedSources:
     '{count, plural, other {프로젝트에 어떤 클립에서도 사용하지 않는 오디오가 #개 있습니다. 다음에 저장할 때 제외됩니다.}}',
   projectUnknownEntries:

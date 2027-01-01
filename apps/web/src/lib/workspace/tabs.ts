@@ -144,9 +144,12 @@ export async function closeTab(tab: Tab, options: CloseOptions = {}): Promise<bo
   // asked again: the editor took edits while the recovery copy was removed
   if (options.canClose?.() === false) return copyAgain(tab)
   tab.closing = true
+  const copying = tab.recovery.running && !options.keepRecovery
   await tab.agentMount?.dispose()
   const wasActive = workspace.active === tab.id
   removeTab(tab)
+  // a first copy still being made goes once it is written; the close never waits for its editor
+  if (copying) void tab.recovery.discard(() => removeCopies(tab, copiesOf(tab))).catch(() => {})
   return wasActive
 }
 

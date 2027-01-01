@@ -29,10 +29,8 @@ export default {
     'Este navegador não consegue codificar o áudio para {format}: o vídeo salvo fica sem áudio',
   scaledDown:
     'Este navegador não consegue codificar {format} neste tamanho de vídeo: ele foi salvo em {width} × {height}',
-  // English until translated
   opusSound:
     'O áudio está em Opus porque este navegador não consegue codificar AAC. Alguns reprodutores e aplicativos podem não reproduzi-lo',
-  // English until translated
   gifTitle: 'Salvar como GIF',
   gifWidth: 'Largura',
   gifFrameRate: 'Taxa de quadros',

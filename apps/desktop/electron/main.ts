@@ -47,6 +47,7 @@ import {
   ownOrigins,
   permissionAllowed,
   publishMayReach,
+  signInMayReach,
   updaterMayReach,
   updateTrust,
 } from './policy'
@@ -560,11 +561,14 @@ function startPublisher(native: Addon): { publisher: Publisher; content: Content
     ...shared,
     addon: native as unknown as ConstructorParameters<typeof Publisher>[0]['addon'],
     progress: (sent) => send('publish-progress', sent),
+    open: (address) => shell.openExternal(address),
   })
-  const content = new ContentEditor({ ...shared, tokens: publisher })
+  const { signIns } = publisher
+  const content = new ContentEditor({ ...shared, tokens: signIns.keeper })
   publisher.onForget = () => content.close()
   network.webRequest.onBeforeRequest((details, callback) => {
-    callback({ cancel: !publishMayReach(details, publisher, content) })
+    const allowed = publishMayReach(details, publisher, content) || signInMayReach(details, signIns)
+    callback({ cancel: !allowed })
   })
   return { publisher, content }
 }
@@ -780,7 +784,14 @@ if (!app.requestSingleInstanceLock() || asksToClose(process.argv)) {
   app.on('quit', (_, exitCode) => {
     if (exitCode === 0) updates?.quitting()
   })
-  app.on('will-quit', () => {
+  let waited = false
+  app.on('will-quit', (event) => {
+    const written = waited ? undefined : publisher?.signIns.writing()
+    if (written) {
+      waited = true
+      event.preventDefault()
+      return void written.then(() => app.quit())
+    }
     phone.stop()
     quickbar?.stop()
     compute.stop()

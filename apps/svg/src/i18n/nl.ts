@@ -837,7 +837,6 @@ export default {
   'io.lottie.markersIgnored':
     'Markeringen aan lijnuiteinden zijn weggelaten omdat deze Lottie-export ze niet ondersteunt.',
   'shortcuts.regions': 'Wisselen tussen de bovenbalk en de editor',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'mode.code': 'Codemodus',
   'menu.view.codeMode': 'Codemodus',
   'code.region': 'Code',
@@ -891,7 +890,6 @@ export default {
   'io.vector.picture': 'Een afbeelding kon niet worden gelezen en is weggelaten.',
   'io.vector.rotated':
     'De pagina is gedraaid in het bestand, maar is zonder draaiing geïmporteerd.',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'io.vector.text': 'Sommige tekst kon niet worden geïmporteerd en is weggelaten.',
   'io.vector.simplified':
     'Sommige effecten konden niet exact worden geïmporteerd en worden vereenvoudigd weergegeven.',

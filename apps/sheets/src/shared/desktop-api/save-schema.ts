@@ -547,6 +547,8 @@ export const workbookPivotAddSchema = z
     sourceSheetId: z.string().min(1),
     /// Source data range, header row included (final coordinates).
     sourceArea: cellAreaSchema,
+    /// The table it reads instead, where that stands now; the save finds it by the area.
+    sourceTable: z.string().optional(),
     /// Baked output area, headers and grand totals included.
     location: cellAreaSchema,
     name: z.string().min(1).max(255),

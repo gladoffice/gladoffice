@@ -260,7 +260,7 @@ export const pt = {
   ribbonPicture: 'Imagem',
   ribbonPictureTip: 'Inserir uma imagem',
   ribbonPictureLabel: 'Imagem ({name})',
-  // English until translated (docs/spec/docs-insert-ui.md, Picture)
+  // docs/spec/docs-insert-ui.md, Picture
   ribbonPictureUpload: 'Enviar imagem…',
   ribbonPictureImageLibrary: 'Biblioteca de imagens…',
   ribbonPictureSvgLibrary: 'Biblioteca de recursos SVG…',

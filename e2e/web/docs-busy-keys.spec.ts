@@ -3,6 +3,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { dropFile, editor, fallbackFileApis } from './helpers'
+import { caretKey } from './helpers/keyboard'
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 const p = (text: string) => `<w:p><w:r><w:t>${text}</w:t></w:r></w:p>`
@@ -23,7 +24,8 @@ async function open(page: Page, bodyXml: string) {
   const frame = await editor(page, 'docs')
   const paragraphs = frame.locator('.editor-scroll .tiptap p')
   await paragraphs.nth(0).click()
-  await page.keyboard.press('End')
+  // on a Mac, End scrolls the click's paragraph out of the window
+  await page.keyboard.press(caretKey('End'))
   return { frame, paragraphs }
 }
 

@@ -2181,6 +2181,8 @@ export default {
     'Aplikacja komputerowa może opublikować witrynę bezpośrednio w Cloudflare.',
   'Astro project (.zip)': 'Projekt Astro (.zip)',
   'Website code to build with Astro': 'Kod witryny do zbudowania za pomocą Astro',
+  'Hugo project (.zip)': 'Projekt Hugo (.zip)',
+  'Website code to build with Hugo': 'Kod witryny do zbudowania za pomocą Hugo',
   'Exported. Some motion is left out: {elements}':
     'Wyeksportowano. Część ruchu pominięto: {elements}',
   Resolution: 'Rozdzielczość',
@@ -2692,8 +2694,8 @@ export default {
   'Editable document (.docx)': 'Edytowalny dokument (.docx)',
   'Edit image in a new tab': 'Edytuj obraz w nowej karcie',
   'Edit in the Music editor': 'Edytuj w edytorze muzyki',
-  // ── 3D models (English until translated)
-  // ── the code layer: English until the translators run
+  // ── 3D models
+  // ── the code layer
   Code: 'Kod',
   'Insert code': 'Wstaw kod',
   'This code came from another file and has not run.':
@@ -2886,7 +2888,7 @@ export default {
   'Upload video': 'Prześlij wideo',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     'Nie udało się pobrać niektórych czcionek: {fonts}. Wyeksportowano z czcionkami zastępczymi.',
-  // ── interactive slides (English until translated)
+  // ── interactive slides
   Interactive: 'Interaktywne',
   'Calculated result': 'Wynik obliczeń',
   'Name|number input': 'Nazwa',
@@ -3156,7 +3158,7 @@ export default {
   'Show the next hidden slide': 'Pokaż następny ukryty slajd',
   'B / W': 'B / W',
   'Black / white screen': 'Czarny / biały ekran',
-  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7)
   'The fly-through moves between scenes': 'Przelot kamery tworzy przejścia między scenami',
   'Drag a piece onto the scene to place it.|platformer palette':
     'Przeciągnij element na scenę, aby go umieścić.',
@@ -3291,7 +3293,7 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'Użyj modelu o mniejszym rozmiarze pliku lub najpierw usuń jeden z modeli.',
-  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10)
   '2D canvas|fly-through kind': 'Płótno 2D',
   'Slight depth|canvas fly-through': 'Subtelny efekt głębi',
   'Decorations|canvas fly-through': 'Dekoracje',
@@ -3307,7 +3309,7 @@ export default {
   'Canvas map|canvas fly-through': 'Mapa płótna',
   'Scale|canvas map': 'Skaluj',
   'Turn|canvas map': 'Obróć',
-  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5)
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint pomija: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'chód i skoki postaci',
   'the parallax layers|fly-through pptx loss': 'warstwy paralaksy',
@@ -3408,7 +3410,7 @@ export default {
   'Country or region|globe place type': 'Kraj lub region',
   'Continent|globe place type': 'Kontynent',
   'Ocean|globe place type': 'Ocean',
-  // ── hand-drawn fills and the two-pass outline (English until translated)
+  // ── hand-drawn fills and the two-pass outline
   sketch: 'szkic',
   Hachure: 'Kreskowanie',
   'Cross-hatch': 'Kreskowanie krzyżowe',
@@ -3588,10 +3590,12 @@ export default {
   'This text stays text: its font or its formatting cannot be converted to outlines.':
     'Ten tekst pozostaje tekstem: jego czcionki lub formatowania nie można przekonwertować na kontury.',
   'Record the screen': 'Nagraj ekran',
-  'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'Udostępniony ekran, okno lub karta staje się w tym wideo sceną o długości maksymalnie 10 minut. Nic nie opuszcza tego urządzenia.',
+  'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
+    'Udostępniony ekran, okno lub karta staje się sceną w tym wideo; po 10 minutach nagranie przechodzi do następnej. Nic nie opuszcza tego urządzenia.',
   Microphone: 'Mikrofon',
   'Zoom in where things happen': 'Przybliżaj tam, gdzie coś się dzieje',
+  'The recording stopped because it reached 380 MB.':
+    'Nagrywanie zatrzymano, ponieważ osiągnięto 380 MB.',
   'This browser could not record the screen.': 'Ta przeglądarka nie mogła nagrać ekranu.',
   'Nothing to zoom in on was found in the recording.':
     'W nagraniu nie znaleziono niczego do przybliżenia.',

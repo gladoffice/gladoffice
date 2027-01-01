@@ -461,6 +461,16 @@
    "description": "Campanas saltarinas, ágiles sonidos pulsados y un bajo en octavas forman un ritmo panyabí juguetón para juegos, vídeos y cierres alegres.",
    "source": "4f1fe8c04f5a"
   },
+  "birthday-party-01": {
+   "name": "La tarta de las cuatro",
+   "description": "Una melodía de fiesta original y pícara: acordeón y glockenspiel se lanzan llamadas cortas sobre un ukelele rasgueado, un bajo saltarín y palmas, para niños, fiestas en el jardín y vídeos de desempaquetado.",
+   "source": "1e45489e5ecb"
+  },
+  "birthday-party-02": {
+   "name": "Lluvia de confeti",
+   "description": "Un shuffle bailable para un cumpleaños de mayores: una alegre melodía de saxofón sobre tresillos de piano machacones, bajo caminante y batería, con gritos de metales, un descanso para dar palmas y un gran final.",
+   "source": "590d13f02b94"
+  },
   "blues-01": {
    "name": "Luz de lámpara sobre lino",
    "description": "Un piano eléctrico aterciopelado y un órgano suave comparten un shuffle lento para estudiar con calma, meditar y acompañar delicadas demostraciones de productos.",
@@ -560,6 +570,16 @@
    "name": "Desfile de la caja de botones",
    "description": "Un ágil motivo de órgano salta sobre tambores de mano, con respuestas de campanas y un puente luminoso para diapositivas y vlogs juguetones.",
    "source": "842709ac1279"
+  },
+  "boogie-woogie-01": {
+   "name": "Zapatos de estación de carga",
+   "description": "Piano barrelhouse a todo vapor: una mano izquierda que rueda ocho notas por compás, un riff de blues de pregunta y respuesta que crece de notas sueltas a tresillos machacados, una vuelta con cortes y un último acorde pícaro.",
+   "source": "1e0fb2209021"
+  },
+  "boogie-woogie-02": {
+   "name": "Boogie del ascensor de terciopelo",
+   "description": "Un boogie de jump band, fresco y en menor: saxo tenor sobre una figura rodante de guitarra y bajo caminante, piano a contratiempo, una trompeta que replica y un puente más luminoso antes de que la melodía vuelva deslizándose.",
+   "source": "8d5644a715a9"
   },
   "bossa-nova-01": {
    "name": "Barquito de papel limón",
@@ -12186,6 +12206,36 @@
    "description": "Brevísimo lied alemán para voz y piano, el último de una serie de seis. Para estudiar canto o escuchar con calma.",
    "source": "b37b1ed611a5"
   },
+  "classroom-calm-01": {
+   "name": "Seis lápices afilados",
+   "description": "Trabajo tranquilo en las mesas: una marimba mantiene un dibujo ligero y regular, un vibráfono deja ideas breves bien espaciadas, un clarinete toma el relevo un rato y un bajo suave con shaker mantiene a todos al mismo ritmo.",
+   "source": "87e7b12c606c"
+  },
+  "classroom-calm-02": {
+   "name": "Un cojín para cada uno",
+   "description": "La calma de después del recreo: un vals de piano sencillo y cálido con aire alrededor de cada frase, un violonchelo que se suma en la segunda estrofa y lleva la parte central, cuerdas suaves por debajo y un final claro y sereno cuando el aula ya está quieta.",
+   "source": "5080173062a1"
+  },
+  "classroom-calm-03": {
+   "name": "Impermeables en el perchero",
+   "description": "Una hora de lectura en un día de lluvia: una viola suave se mece en compás de seis sobre piano eléctrico y arpa, una flauta se asoma a la ventana en la parte central y la música sigue su curso sin pedir atención.",
+   "source": "cd1d11623b6a"
+  },
+  "contemporary-rnb-01": {
+   "name": "Cocina a media luz",
+   "description": "Un saxofón de madrugada conversa sobre un piano eléctrico suave, un lento bajo 808 y discretos redobles de charles, y un colchón de coro abre la parte central.",
+   "source": "0682047a1a8a"
+  },
+  "contemporary-rnb-02": {
+   "name": "Carta sin prisa",
+   "description": "Una balada lenta en doce por ocho para trompeta suave, con piano mecido, órgano sostenido y un amplio contratiempo, que se va frenando hasta un final sereno.",
+   "source": "fb4a1ddc4abd"
+  },
+  "contemporary-rnb-03": {
+   "name": "Gabardina de neón",
+   "description": "Una suave voz solista de onda cuadrada brinca en semicorcheas con swing entre golpes de piano eléctrico, con bajo de sintetizador, una caja grande y respuestas de vibráfono.",
+   "source": "246dbeaf0481"
+  },
   "corporate-01": {
    "name": "Charla a la luz del porche",
    "description": "Un piano eléctrico cálido y punteos de timbre de arce intercambian frases radiantes sobre un pulso relajado para eventos, pódcast y anuncios.",
@@ -12551,6 +12601,21 @@
    "description": "Una melodía corta de pulsos y rápidas respuestas de cuerdas pulsadas rebotan en un rondó compacto para anuncios y cierres juguetones.",
    "source": "1a2246398323"
   },
+  "disco-01": {
+   "name": "Diecisiete espejos",
+   "description": "La sección de cuerdas lleva una melodía deslizante sobre bajo en octavas, guitarra entrecortada en semicorcheas y charles abierto, y los metales responden desde el borde de la pista.",
+   "source": "8b609324f604"
+  },
+  "disco-02": {
+   "name": "Escalera de raso",
+   "description": "Una flauta asciende sobre bajo con slap, piano eléctrico y congas, con cuerdas que crecen detrás, un descanso de percusión en el centro y una última nota sostenida.",
+   "source": "6903d99575b7"
+  },
+  "disco-03": {
+   "name": "Cometa sobre ruedas",
+   "description": "Un sintetizador de onda de sierra llama y responde sobre un bajo sintético a la carrera, destellos pulsados y un cencerro; después desaparece el suelo y el ritmo se reconstruye.",
+   "source": "a702b243abf4"
+  },
   "documentary-01": {
    "name": "Sondeos en el azul",
    "description": "El pulso irregular de una guitarra de sonido limpio se desvanece bajo una melodía inquisitiva de viola y deja que la narración acompañe el descenso.",
@@ -12635,6 +12700,21 @@
    "name": "Cartografía pausada",
    "description": "Un pulso sereno de marimba sobre cuerdas graves con un breve motivo de violonchelo pone un fondo curioso a documentales narrados de ciencia y naturaleza.",
    "source": "6ce7a1620f25"
+  },
+  "drum-and-bass-01": {
+   "name": "Río lento, agua rápida",
+   "description": "Un saxofón se toma su tiempo sobre breakbeats rápidos y ligeros, con suaves acordes de piano eléctrico y un largo subgrave redondo que lo lleva río abajo. Liquid drum and bass para películas urbanas, vlogs de viajes y pódcast nocturnos.",
+   "source": "8f58c0e1c93d"
+  },
+  "drum-and-bass-02": {
+   "name": "Protocolo de resaca",
+   "description": "Un sintetizador grave y gruñón habla en frases cortas y amenazantes mientras un bajo desafinado responde a latigazos en los huecos y una batería dura corre bajo cuerdas frías y agudas. Drum and bass oscuro para juegos de disparos, persecuciones y avances sobre ciberseguridad.",
+   "source": "4ac3b7c11e39"
+  },
+  "drum-and-bass-03": {
+   "name": "Limonada y breakbeat",
+   "description": "Luminosos acordes de piano rave rebotan sobre ritmos troceados y saltarines, bongós y un subgrave profundo, con un coro que eleva la amplia parte central. Jungle soleado de la vieja escuela para vídeos de skate, menús de juegos y anuncios juguetones.",
+   "source": "20d4eff15d88"
   },
   "east-asian-01": {
    "name": "Ferri de farolillos de papel",
@@ -12735,6 +12815,21 @@
    "name": "Musgo bajo el alero",
    "description": "Serenas frases graves de cítara y campanas de porcelana dan paso a un puente más cálido para diapositivas reflexivas e introducciones de juegos.",
    "source": "e3b60e883145"
+  },
+  "electro-swing-01": {
+   "name": "El salón del desván",
+   "description": "Un travieso motivo de clarinete brinca sobre piano stride y contrabajo pulsado, mientras un bombo de club mantiene la pista y los metales lanzan golpes desde el palco. Electro swing para anuncios excéntricos, fiestas y cortos de aire antiguo.",
+   "source": "a73a05ae0e2f"
+  },
+  "electro-swing-02": {
+   "name": "Polainas y chispas",
+   "description": "Una trompeta presumida guía un breakbeat pesado y desgarbado; el banjo marca el dos y el cuatro, el trombón contesta abriéndose paso a codazos y un bajo redondo se contonea detrás. Desparpajo con guiño para vídeos de moda, intros y comedia.",
+   "source": "4f40ecfe8dbf"
+  },
+  "electro-swing-03": {
+   "name": "El tranvía de última hora",
+   "description": "Un riff de saxofón salta por un blues de doce compases sobre un bombo de club contundente, el trombón se queda la segunda vuelta y la última estalla con bajo caminante, plato ride y piano a golpes. Prisa de buen humor para niveles de juegos, vídeos de cocina y montajes de fiesta.",
+   "source": "65e1b87f7539"
   },
   "ethiopian-01": {
    "name": "Pasos de farol de papel: ecos",
@@ -13966,6 +14061,16 @@
    "description": "Un piano eléctrico y un órgano de tiradores intercambian frases sincopadas antes de unirse sobre un elegante ritmo de bajo para vídeos con estilo.",
    "source": "96462a7558b7"
   },
+  "graduation-march-01": {
+   "name": "Cruzando el patio de honor",
+   "description": "Una procesión solemne en fa mayor para ir hacia los asientos: las cuerdas inician la amplia melodía, los metales la recogen sobre bajos caminantes y timbales, una trompa canta la parte central y se repite en bucle mientras dure la fila.",
+   "source": "949a05491eea"
+  },
+  "graduation-march-02": {
+   "name": "Birretes sobre la fuente",
+   "description": "Una marcha rápida para la salida: una luminosa melodía de flauta salta sobre tuba, trompetas y una caja nítida, el trombón pone una parte central sonriente y todos corren hacia un último acorde limpio.",
+   "source": "a5284146175b"
+  },
   "greek-01": {
    "name": "Patio de albaricoque: interludio",
    "description": "Juguetones giros de cuerdas pulsadas reúnen la calidez del acordeón y una ligera percusión de mano para estudiar, acompañar escenas de juego y crear introducciones acogedoras.",
@@ -14430,6 +14535,21 @@
    "name": "Horizonte hilado",
    "description": "Una frase constante con timbre de armonio reúne pasos de cuerdas pulsadas, tambores de mano y ecos discretos, y se aligera para trabajar con concentración y acompañar cierres reflexivos.",
    "source": "ba79af15a0a5"
+  },
+  "indie-rock-01": {
+   "name": "Faros prestados",
+   "description": "Una figura de guitarra limpia que resuena, una guitarra solista saturada que canta y un estribillo que se abre sobre una batería firme: indie rock para conducir de noche, con un puente a medio tiempo y un final de verdad.",
+   "source": "4681cd80d669"
+  },
+  "indie-rock-02": {
+   "name": "Estrellas de lavandería",
+   "description": "Una suave melodía de órgano se mece en seis por ocho sobre guitarra limpia punteada; los estribillos florecen con acordes saturados y pandereta. Indie rock de madrugada, cálido y melancólico, en bucle.",
+   "source": "dc821e392934"
+  },
+  "indie-rock-03": {
+   "name": "Ascensor a la azotea",
+   "description": "Un nervioso riff de guitarra en staccato, respuestas saturadas y un bajo que salta de octava sobre un bombo a negras con charles a contratiempo: indie rock fresco y bailable en bucle.",
+   "source": "2cdeeb06f727"
   },
   "inspirational-01": {
    "name": "Una planta de ventanales",
@@ -14931,6 +15051,41 @@
    "description": "Una melodía saltarina de glockenspiel con ecos de xilófono, rasgueos de ukelele, bajo en pizzicato y palmas, que termina un tono más arriba, para vídeos infantiles, escolares y familiares.",
    "source": "bdcf4764e500"
   },
+  "kids-04": {
+   "name": "¿Cuántos botones hay?",
+   "description": "Un juego de contar para manos pequeñas: el xilófono toca una nota, luego dos, tres y cuatro, las palmas responden con el mismo número y un clarinete tararea sobre ukelele y bajo pulsado antes de que todos cuenten hacia atrás.",
+   "source": "0b88430137a9"
+  },
+  "kids-05": {
+   "name": "Desfile sobre la alfombra",
+   "description": "Juguetes de cuerda marchan por la alfombra: gira una llave con sus clics, una flauta se pavonea con ritmo de puntillo sobre tuba, cuerdas pulsadas y una pequeña caja, una trompeta de juguete responde, la parte central va de puntillas con glockenspiel y al final se acaba la cuerda.",
+   "source": "8f6690819db5"
+  },
+  "kids-06": {
+   "name": "Elefante, ratón y rana",
+   "description": "Tres animales por turnos: el elefante se balancea en el trombón, el ratón corretea en una flauta aguda y la rana salta en la marimba. Luego se encuentran, y resulta que sus tres melodías encajan.",
+   "source": "d23ca2784a45"
+  },
+  "kids-07": {
+   "name": "Capitán de la bañera",
+   "description": "La hora del baño como travesía marina: una melodía marinera al acordeón con ukelele y bongós, burbujas de marimba en los huecos, dos grandes chapuzones con palmas y una inmersión de ensueño bajo la espuma con flauta y arpa.",
+   "source": "c2a8d3d18c9b"
+  },
+  "kids-08": {
+   "name": "¿Y si los mezclamos?",
+   "description": "Un programa de ciencia para niños: una curiosa pregunta de vibráfono sobre cuerdas pulsadas y bongós, un clarinete que burbujea en el tubo de ensayo, una mezcla que sube paso a paso y un brillante hallazgo en mayor antes de la siguiente pregunta.",
+   "source": "43c621756fea"
+  },
+  "kids-09": {
+   "name": "Una vela más",
+   "description": "Una melodía de cumpleaños original: una trompeta guía una canción saltarina sobre piano, tuba, caja y palmas, flauta y clarinete dan la vuelta a la tarta, todos contienen la respiración ante las velas y un último hurra la remata.",
+   "source": "471822f97c5b"
+  },
+  "kids-10": {
+   "name": "El zorro que se llevó la luna",
+   "description": "Hora del cuento: arpa y celesta abren el libro, un violonchelo narra la historia en un suave vals en modo menor, una flauta astuta hace de zorro que se cuela por el jardín y, cuando devuelve la luna, la melodía regresa en un cálido modo mayor.",
+   "source": "95be080c46e1"
+  },
   "kids-f2": {
    "name": "Rayuela entre charcos",
    "description": "Un shuffle saltarín con melodía de marimba, respuestas juguetonas de clarinete grave y ukelele para vídeos infantiles y diapositivas de clase.",
@@ -15326,6 +15481,61 @@
    "description": "Una frase descendente de piano suave flota sobre una batería con escobillas y un bajo cálido, para el estudio en calma, la reflexión y la meditación.",
    "source": "6dc620c7049d"
   },
+  "logo-ident-01": {
+   "name": "La lámpara encendida",
+   "description": "Una cálida bienvenida de cinco notas al piano eléctrico, sostenida por una línea de violonchelo, cuerdas suaves y un eco de celesta.",
+   "source": "33fa921d7f40"
+  },
+  "logo-ident-02": {
+   "name": "Relevo limpio",
+   "description": "Cuerdas pulsadas como un reloj en quintas abiertas, charles que hacen tictac y una firma de sintetizador de cinco notas que encaja en su sitio.",
+   "source": "5fdefacecb9c"
+  },
+  "logo-ident-03": {
+   "name": "Salta, salta, botón",
+   "description": "Un clarinete sube brincando una melodía sobre ukelele y bajo pulsado, espera un tiempo y el xilófono hace estallar las dos últimas notas.",
+   "source": "4023d96f9b07"
+  },
+  "logo-ident-04": {
+   "name": "Escalones de granito",
+   "description": "Una trompa sube cinco peldaños sobre trombón grave, cuerdas, octavas de piano y timbales, y se detiene en el quinto.",
+   "source": "5a4e82bbd69a"
+  },
+  "logo-ident-05": {
+   "name": "Broche de terciopelo",
+   "description": "Un arpa se abre como un telón, un violín se inclina sobre una séptima mayor y el vibráfono cierra el broche.",
+   "source": "39ab6b33d6df"
+  },
+  "logo-ident-06": {
+   "name": "Helecho que se despliega",
+   "description": "Una flauta llama con un adorno de pájaro sobre guitarra de cuerdas de nailon y marimba en círculos lentos, con un bordón de violonchelo debajo.",
+   "source": "db0d6057a2d4"
+  },
+  "logo-ident-07": {
+   "name": "Buenas noches, telespectadores",
+   "description": "Una orquesta de estudio de los años 1950 en miniatura: melodía de vibráfono, respuestas de metales, bajo caminante y plato ride, rematados con un acorde de sexta.",
+   "source": "940b25ef2a3b"
+  },
+  "logo-ident-08": {
+   "name": "A toda máquina",
+   "description": "Guitarra distorsionada y metales empujan tres veces a contratiempo, un redoble de toms responde y todo cae en un solo acorde.",
+   "source": "562c395b2a9e"
+  },
+  "lullaby-01": {
+   "name": "La barca de la manta",
+   "description": "Una nana que se mece como una barquita: un violonchelo suave canta grave sobre guitarra de nailon, la celesta deja caer unas estrellas en el agua y un coro a boca cerrada lleva la parte central antes de que la melodía vuelva a dormirse.",
+   "source": "e90a63404c5f"
+  },
+  "lullaby-02": {
+   "name": "Luz en el rellano",
+   "description": "Un lento vals de buenas noches: un clarinete grave y cálido sube la escalera sobre el arpa, una viola responde desde el cuarto de al lado, una caja de música repite las últimas palabras y la luz se apaga nota a nota.",
+   "source": "b59806ca6263"
+  },
+  "lullaby-03": {
+   "name": "La luna se pone gorro de lana",
+   "description": "Muy lento y muy suave: una flauta grave respira largos arcos sobre un piano somnoliento, un coro discreto y unas estrellas de glockenspiel, con un violonchelo que toma la melodía en el centro. El final se inclina suavemente hacia el principio.",
+   "source": "6e5f2916f36e"
+  },
   "mariachi-01": {
    "name": "Lana junto a la ventana",
    "description": "Un dúo de suaves trompetas y cuerdas rozadas se mecen en una acogedora ranchera para introducciones infantiles y despedidas delicadas.",
@@ -15425,6 +15635,21 @@
    "name": "Pequeño farol verde: variación",
    "description": "Una melodía redonda de flauta asciende entre patrones entrelazados de campanas y cuerdas pulsadas, aportando esperanza serena a vídeos, meditación y juegos tranquilos.",
    "source": "519c43e7d85a"
+  },
+  "medieval-renaissance-01": {
+   "name": "La pavana de la garza",
+   "description": "Una majestuosa danza cortesana con el antiguo color dórico: una flauta semejante a la flauta dulce avanza sobre acordes pulsados y arpegiados, viola y violonchelo, repite cada sección con rápidos adornos y termina en un brillante acorde mayor.",
+   "source": "ee1adef9ec72"
+  },
+  "medieval-renaissance-02": {
+   "name": "Tres zorros en la feria",
+   "description": "Un saltarín corro medieval para violín popular sobre un bordón continuo de lengüetas, cuerdas rasgueadas, tambor de mano y pandereta; cada estrofa es nueva pero todas comparten los mismos dos finales, y una flauta aguda se une a la última.",
+   "source": "aa48d24b572f"
+  },
+  "medieval-renaissance-03": {
+   "name": "Almanaque de agua de rosas",
+   "description": "Un sereno aire renacentista en compás ternario: una melodía pulsada al estilo del laúd sobre arpa y violonchelo, una segunda sección más clara con réplicas de flauta y un suave coro sin palabras que lleva las últimas estrofas.",
+   "source": "b96ccee294a9"
   },
   "meditation-01": {
    "name": "Porcelana al sol: estribillo",
@@ -15776,6 +16001,21 @@
    "description": "Una campana suave dibuja tiernas frases descendentes sobre un cálido piano eléctrico y un bajo delicado, acompañando vídeos nostálgicos y escenas de infancia.",
    "source": "8b4658830d13"
   },
+  "news-bed-01": {
+   "name": "Titulares en punto",
+   "description": "El informativo principal: cuerdas en carrera, una llamada de metales como un telégrafo, un amplio pasaje de trompas y un tramo más ligero de pulsos de piano que deja sitio a los titulares.",
+   "source": "456423bed767"
+  },
+  "news-bed-02": {
+   "name": "Cifras antes del desayuno",
+   "description": "Mercados y tecnología: notas pulsadas y brillantes en grupos de tres y de dos, frases cortas de piano eléctrico, una marimba en el centro y un ritmo electrónico seco.",
+   "source": "9d2f9c5454ea"
+  },
+  "news-bed-03": {
+   "name": "Cartas desde la provincia",
+   "description": "Gente y lugares: clarinete y violín comparten una amable melodía en tres tiempos sobre piano fluido, violonchelo y shaker ligero, para noticias locales, el tiempo y la cultura.",
+   "source": "94c67ba28144"
+  },
   "nordic-folk-01": {
    "name": "Cometa de abedul",
    "description": "Una esperanzadora melodía de cuerdas frotadas se eleva sobre bordones abiertos y punteos amaderados, ideal para introducciones delicadas y escenas infantiles tranquilas.",
@@ -16026,6 +16266,36 @@
    "description": "Teclas percutidas de sonido apagado dibujan un patrón modal constante sobre un bordón grave, dejando espacio para la narración y el trabajo que exige concentración.",
    "source": "e3ddf2e2bffa"
   },
+  "podcast-intro-01": {
+   "name": "Dos sillas y una tetera",
+   "description": "Una amistosa melodía de armónica sobre guitarra acústica punteada, bajo suave y cajón para conversaciones largas; termina en un acorde abierto, listo para el primer saludo.",
+   "source": "f37e0b17e7b2"
+  },
+  "podcast-intro-02": {
+   "name": "Cuarenta pestañas abiertas",
+   "description": "Bajo con slap, palmas y un riff de sintetizador recortado con golpes de piano eléctrico para un programa de tecnología y negocios; se detiene en seco con un golpe.",
+   "source": "2493c59f3794"
+  },
+  "podcast-intro-03": {
+   "name": "La puerta lateral sin cerrojo",
+   "description": "Una figura de piano que da vueltas, una línea de violonchelo interrogante y cuerdas graves para misterios e historias reales; la última nota de campana deja la pregunta abierta.",
+   "source": "49d2cd2dc0c8"
+  },
+  "podcast-intro-04": {
+   "name": "El micrófono resbaladizo",
+   "description": "Un trombón cuenta el chiste, la tuba y el banjo le ríen la gracia y el xilófono tropieza con sus propios pies: una entrada para un programa de humor.",
+   "source": "3ed88d48e804"
+  },
+  "podcast-intro-05": {
+   "name": "Pregúntale al telescopio",
+   "description": "Marimba en un ligero compás de siete y una flauta que no deja de mirar arriba, con cuerdas y shaker, para ciencia, naturaleza y preguntas curiosas.",
+   "source": "79120c97c5e0"
+  },
+  "podcast-intro-06": {
+   "name": "Después del último pase",
+   "description": "Una frase de saxofón de madrugada sobre piano, bajo caminante y plato ride con escobillas, para hablar de libros, cine y música.",
+   "source": "9e496d5fb8c8"
+  },
   "polka-waltz-01": {
    "name": "Cartas a la luz del candil: nueva mirada",
    "description": "Una melancólica polca de órgano con delicadas respuestas de campanas acompaña pódcast íntimos, eventos tranquilos y meditación reflexiva.",
@@ -16170,6 +16440,56 @@
    "name": "La pregunta queda abierta",
    "description": "Acordes desgranados y espaciados de piano con fieltro, un fondo cálido de sintetizador, una nota grave sostenida de violonchelo y alguna nota de celesta alternan entre la menor y do mayor. Lenta y espaciosa, sin batería ni melodía, es una pieza en bucle para charlas sobre investigación, docencia o temas serios.",
    "source": "833127de3669"
+  },
+  "punk-pop-01": {
+   "name": "Tiempo de monopatín",
+   "description": "Rápido, gamberro y luminoso: acordes de guitarra cortantes bajo una estrofa de notas repetidas, una subida y un estribillo saturado para corear, con un respiro a medio tiempo antes de la última vuelta.",
+   "source": "18260754c63a"
+  },
+  "punk-pop-02": {
+   "name": "Fuegos artificiales castigados",
+   "description": "Un gancho de sintetizador zumbón salta sobre guitarras apretadas en las estrofas en menor, y un enorme estribillo a medio tiempo pasa a mayor; el último dobla la velocidad. Pop punk con filo de neón, en bucle.",
+   "source": "ab7b7cdbd0a9"
+  },
+  "punk-pop-03": {
+   "name": "Chicle bajo el pupitre",
+   "description": "Una trompeta descarada y su compinche el trombón se pavonean sobre guitarra a contratiempo y bajo caminante, hasta que irrumpe la guitarra saturada en un estribillo a toda pastilla: pop punk con sabor a ska y final seco.",
+   "source": "716c5cff0daf"
+  },
+  "quiz-show-01": {
+   "name": "Dedos en el pulsador",
+   "description": "La apertura del programa: trompeta y saxofón sobre bajo con slap, órgano y golpes de metales, un glockenspiel en tictac en el centro y un corte limpio al final.",
+   "source": "dd6cc15e7207"
+  },
+  "quiz-show-02": {
+   "name": "A pensar contra el reloj",
+   "description": "Tiempo para pensar: un tic y un tac de madera, un vibráfono que da vueltas a una pequeña pregunta, cuerdas pulsadas, gotas de celesta y un clarinete que casi sabe la respuesta.",
+   "source": "5b6820fbe07d"
+  },
+  "quiz-show-03": {
+   "name": "Queda un solo sobre",
+   "description": "La última pregunta: un latido, una viola que suspira, un bajo que sube por semitonos bajo cuerdas y toms, después solo el reloj, un redoble y una revelación luminosa.",
+   "source": "e44515813b25"
+  },
+  "ragtime-01": {
+   "name": "Tirantes de sábado",
+   "description": "Un rag para piano solo a la manera clásica en cuatro secciones: una pícara melodía sincopada sobre una mano izquierda en stride, una sección en menor de notas veloces, un trío cantabile y la primera melodía de vuelta en octavas.",
+   "source": "378f8f1cd99a"
+  },
+  "ragtime-02": {
+   "name": "Paseo a la luz del farol",
+   "description": "Una banda de ragtime vuelve a casa sin prisas: clarinete sobre tuba, banjo y piano de salón, un violín que llena la parte central y una trompeta con aire de corneta que contesta en los huecos y se une en la última sección.",
+   "source": "f92d26daf017"
+  },
+  "ragtime-03": {
+   "name": "El trote de los bigotes de lata",
+   "description": "Un rag de fantasía veloz para xilófono: dibujos de tres notas que saltan por encima del pulso, una sección en menor con paradas y arranques, una canción de banjo en el centro y una carrera final sobre tuba y piano.",
+   "source": "efe0b4abe826"
+  },
+  "ramadan-evening-01": {
+   "name": "Ya se han encendido las luces",
+   "description": "Una pieza instrumental serena para la hora que sigue a la puesta de sol: un oud abre en solitario y luego guía un lento estribillo en diez tiempos con violonchelo, arpa y un suave pulso de tambor de marco, delicada y respetuosa de principio a fin.",
+   "source": "ae9fc3645f1b"
   },
   "reggae-01": {
    "name": "Mango de cuerda",
@@ -16321,6 +16641,16 @@
    "description": "Notas pulsadas apagadas, respuestas de piano de timbre afieltrado y un dembow profundo crean un bucle acogedor para anuncios, introducciones y tráileres relajados.",
    "source": "61889f82755e"
   },
+  "remembrance-01": {
+   "name": "Un sitio aún en la mesa",
+   "description": "Para una despedida o un vídeo de homenaje: un violonchelo canta una melodía lenta en re menor sobre un piano discreto, pasa a fa mayor cuando entran las cuerdas y termina en paz con un coro suave.",
+   "source": "41d05038b6ed"
+  },
+  "remembrance-02": {
+   "name": "Luces sobre el río",
+   "description": "Una pieza agradecida y sin prisas en tres tiempos para un acto en memoria o un año en imágenes: una dulce melodía de trompa sobre arpa y órgano grave, una flauta que alza la vista en el centro y luego ambas juntas, una y otra vez.",
+   "source": "dc4caf6821b2"
+  },
   "rock-indie-01": {
    "name": "Carrera al sol",
    "description": "Riffs de guitarra saturada, una guitarra de sonido limpio y brillante y una batería contundente dan paso a un estribillo pegadizo que invita a cantar, para vlogs, anuncios y resúmenes deportivos.",
@@ -16381,6 +16711,31 @@
    "description": "Un ligero motivo de campanas reúne cuerdas pulsadas, percusión de samba y respuestas de piano antes de un suave aterrizaje para demostraciones juguetonas.",
    "source": "72b09044438d"
   },
+  "sea-shanty-01": {
+   "name": "Halad el barril de galletas",
+   "description": "Un canto de faena instrumental: el acordeón llama en solitario, violín, trombón y pisotones responden a una, y entra un amplio estribillo con mandolina, palmas y pandereta antes del último acorde largamente sostenido.",
+   "source": "9c473e140435"
+  },
+  "sea-shanty-02": {
+   "name": "El cabrestante de la gaviota gris",
+   "description": "Un canto marinero sin palabras, ondulante y en menor: armónica sobre guitarra y acordeón que se mecen, un violín que toma la segunda melodía y se suma en armonía, y un tambor lento como pasos alrededor del cabrestante.",
+   "source": "4f4c490affc4"
+  },
+  "ska-01": {
+   "name": "Merienda a cuadros",
+   "description": "Trompeta, saxofón y trombón desfilan sobre una guitarra a contratiempo y un bajo caminante, con un solo de saxofón y tres golpes para terminar.",
+   "source": "bfa862ca2a5e"
+  },
+  "ska-02": {
+   "name": "La cometa del muelle",
+   "description": "Un trombón canta una melodía en menor sobre piano a contratiempo y contrabajo caminante en un shuffle tranquilo, y una trompeta responde desde el otro lado del puerto.",
+   "source": "ee8696b39bc9"
+  },
+  "ska-03": {
+   "name": "Telegrama efervescente",
+   "description": "Un rápido gancho de órgano sobre guitarra a contratiempo estalla en estribillos distorsionados doblados por el saxofón, con un respiro a medio tiempo antes de la última vuelta.",
+   "source": "ed503d92a3cc"
+  },
   "slavic-folk-01": {
    "name": "Un bolsillo de enebro",
    "description": "Una ágil melodía de cuerdas pulsadas se despliega en una suave danza antes de reposar delicadamente para estudiar, acompañar introducciones y disfrutar de pausas tranquilas.",
@@ -16430,6 +16785,21 @@
    "name": "Cartas a la luz del candil: retorno",
    "description": "Tiernas llamadas de cuerdas percutidas y respuestas de cuerdas pulsadas se encuentran en una danza nostálgica para escenas íntimas de juego, diapositivas y vídeos.",
    "source": "db3bc3cb69fa"
+  },
+  "soft-rock-01": {
+   "name": "Domingo por la costa",
+   "description": "Una cálida melodía de armónica flota sobre piano eléctrico, guitarra limpia punteada y un ritmo sin prisas; el puente toma prestados dos acordes más oscuros antes de que vuelva el sol. Soft rock fácil y soleado en bucle.",
+   "source": "6228b49914d6"
+  },
+  "soft-rock-02": {
+   "name": "Cartas al puerto",
+   "description": "Una power ballad lenta: piano y una guitarra saturada que canta, cuerdas que entran con el estribillo y un último estribillo que sube un tono antes del final sereno.",
+   "source": "54228cf1c55d"
+  },
+  "soft-rock-03": {
+   "name": "Ventanillas bajadas sin prisa",
+   "description": "Una guitarra eléctrica limpia canta sobre un shuffle a medio tiempo con oleadas de órgano y acordes ligeramente saturados; el puente se sale de la tonalidad y regresa. Soft rock relajado y rodante en bucle.",
+   "source": "9a7560e48ff6"
   },
   "solo-keys-01": {
    "name": "Lago de farolillos de papel: bis",
@@ -16585,6 +16955,56 @@
    "name": "Circuito de la hora azul",
    "description": "Un motivo apagado de sintetizador y notas pulsadas entrelazadas se deslizan sobre un bajo constante de timbre de tambor de tronco, creando un ambiente de concentración para anuncios, redes sociales y meditación.",
    "source": "6dc5f33cf71e"
+  },
+  "spooky-halloween-01": {
+   "name": "El vals de las telarañas",
+   "description": "Un vals chirriante, de miedo amable, en mi menor: la celesta puntea una melodía torcida sobre cuerdas pulsadas, un clarinete grave se cuela por el centro y da vueltas y vueltas sin fin.",
+   "source": "f56f5ccaaf4a"
+  },
+  "spooky-halloween-02": {
+   "name": "Esqueletos de puntillas",
+   "description": "Una melodía cómica y sigilosa: la tuba camina de puntillas, el xilófono hace sonar sus huesos en una respuesta con swing, un clarinete suelta risitas, todos contienen el aliento y llegan el susto y una última carcajada.",
+   "source": "7111ea2e17e2"
+  },
+  "spooky-halloween-03": {
+   "name": "Alguien en la escalera",
+   "description": "Una vieja película de miedo en blanco y negro en bucle: un sintetizador tembloroso gime sobre un órgano grave y cuerdas trémulas, los golpes de tambor suben peldaño a peldaño y un coro vaga entre acordes extraños.",
+   "source": "c7207733fab6"
+  },
+  "sports-anthem-01": {
+   "name": "Graderío de hormigón",
+   "description": "Un coro que suena a multitud entona un cántico sin palabras sobre grandes tambores, palmas y guitarras distorsionadas; una guitarra lleva la parte central y todos vuelven para el final.",
+   "source": "5701c278767b"
+  },
+  "sports-anthem-02": {
+   "name": "Salida de los equipos",
+   "description": "La entrada de los equipos: melodía de trompeta con respuestas de trompa sobre tambores militares, timbales y tuba, una amplia parte central de trompas en una tonalidad más oscura y cuerdas en carrera para el regreso.",
+   "source": "7bfdaf373e52"
+  },
+  "sports-anthem-03": {
+   "name": "Las mejores jugadas a tope",
+   "description": "El resumen de lo mejor: un gancho de sintetizador en grupos de tres sobre bombo bailable y bajo a contratiempo, una parte central a medio tiempo para la cámara lenta y una subida de vuelta al gancho.",
+   "source": "7991c9eb5715"
+  },
+  "sports-anthem-04": {
+   "name": "Última vuelta al amanecer",
+   "description": "Una victoria a cámara lenta: la melodía empieza en un piano solo, un violonchelo y un violín la llevan más lejos, luego metales, coro y batería la elevan antes de que el piano tenga la última palabra.",
+   "source": "e2c952187f2d"
+  },
+  "surf-rock-01": {
+   "name": "El bulevar de la resaca",
+   "description": "Una guitarra en trémolo empapada de reverberación corre por los graves sobre un ritmo surf al galope, se abre en una parte central brillante y vibrante y vuelve una octava más arriba tras un solo de toms.",
+   "source": "3419bd84f59f"
+  },
+  "surf-rock-02": {
+   "name": "La cabaña del flamenco",
+   "description": "Una descarada melodía de saxofón sobre ritmo de twist con palmas y pandereta, a la que responde una guitarra vibrante con su propio solo: un bucle soleado de fiesta en la playa.",
+   "source": "4cb78fb120c7"
+  },
+  "surf-rock-03": {
+   "name": "Rompientes bajo la luna",
+   "description": "Una lenta melodía de guitarra con eco en modo menor sobre toms de rumba y shaker, con destellos de vibráfono y un giro a mayor en el centro: música surf para la noche, en bucle.",
+   "source": "a9b735a47c54"
   },
   "suspense-01": {
    "name": "Faroles en lo alto",
@@ -16896,6 +17316,21 @@
    "description": "Una grave melodía con timbre de clarinete se enrosca entre cuerdas secas y un bajo discreto, aportando la acogedora calidez del tango a pódcast y juegos.",
    "source": "bd1d2dc86ce5"
   },
+  "techno-01": {
+   "name": "Mareas de hormigón",
+   "description": "Una retorcida línea acid pelea con un bajo retumbante y un duro bombo a negras, se abre sobre acordes oscuros y regresa una octava más arriba. Empuje implacable para montajes deportivos, juegos de carreras y tráileres de productos.",
+   "source": "f684bbd84a82"
+  },
+  "techno-02": {
+   "name": "Depósito Paralaje",
+   "description": "Una melodía de vibráfono se balancea entre acordes de piano eléctrico a contratiempo, las cuerdas se deslizan despacio por encima y un bajo redondo sigue caminando. Techno urbano, cálido y con la vista puesta en el futuro, para vídeos de tecnología, demos de productos y pódcast.",
+   "source": "580e59bdf88b"
+  },
+  "techno-03": {
+   "name": "Catedral de nueve voltios",
+   "description": "Un coro flota como humo de órgano sobre un bombo machacón mientras un sintetizador hueco salmodia la misma figura oscura, cada vez un poco más alto. Techno tenso e imponente para tráileres, combates contra jefes y secuencias de títulos.",
+   "source": "4667b4de0e73"
+  },
   "thai-southeast-asian-01": {
    "name": "Golondrinas de papel: interludio",
    "description": "Brillantes campanas de madera y respuestas de lengüeta saltan entre variaciones pentatónicas juguetonas para diapositivas infantiles e introducciones alegres.",
@@ -16945,6 +17380,36 @@
    "name": "Lluvia sobre lino: ecos",
    "description": "Un órgano suave y campanas de sonido redondo llevan una nostálgica canción pentatónica a través de estrofas sombrías y estribillos abiertos.",
    "source": "ffd1cc471e79"
+  },
+  "trance-01": {
+   "name": "La luz más larga",
+   "description": "Un tema amplio y esperanzado despierta con suaves notas pulsadas, suma un bajo rodante y estalla en un enorme supersaw sobre cuerdas que bombean, y vuelve a casa en un luminoso tono mayor. Trance eufórico para aperturas, películas de viajes y líneas de meta.",
+   "source": "89595e6810a2"
+  },
+  "trance-02": {
+   "name": "Meridiano de sal",
+   "description": "Una figura pulsada se mece de tres en tres contra un bombo constante, con la nota más alta subiendo en cada compás, mientras parpadean acordes entrecortados y un coro que respira ocupa el centro. Trance progresivo que da movimiento a montajes largos, vídeos de viajes y sesiones de programación.",
+   "source": "210b47593adf"
+  },
+  "trance-03": {
+   "name": "Escalera de vapor",
+   "description": "Un sintetizador gomoso trepa peldaño a peldaño por una escala exótica sobre un bajo que galopa sin descanso, un sintetizador de onda cuadrada responde desde un lado y un coro abre el cielo en el centro. Trance psicodélico para juegos, montajes deportivos y resúmenes de festivales.",
+   "source": "4570738bda8d"
+  },
+  "trap-beat-01": {
+   "name": "El farol de hierro",
+   "description": "Una flauta airosa serpentea por una escala menor y oscura sobre una figura de arpa, un profundo bajo 808, palmadas a medio tiempo y charles en redoble.",
+   "source": "3a2e2b685a96"
+  },
+  "trap-beat-02": {
+   "name": "La hora de granito",
+   "description": "Metales pesados marchan sobre cuerdas cortas y machaconas, coro, timbales y bajo 808, con un descanso para el coro solo antes del regreso al completo y un final tajante.",
+   "source": "784e1131e730"
+  },
+  "trap-beat-03": {
+   "name": "Planeta de papel",
+   "description": "Una nítida melodía de vibráfono flota sobre una guitarra limpia rodante, un amplio colchón de sintetizador y un cálido bajo 808, luminosa en el estribillo y casi inmóvil en el centro.",
+   "source": "2b610860180e"
   },
   "tropical-house-01": {
    "name": "Calzada de cristal",
@@ -18186,6 +18651,16 @@
    "description": "Ágiles frases de onda cuadrada y respuestas de cítara se abren en un estribillo ligero para cierres, vlogs y diapositivas.",
    "source": "b7efce971cd5"
   },
+  "waltz-orchestra-01": {
+   "name": "Noche de arañas de cristal",
+   "description": "Un arrollador vals de salón: los violines saltan y se deslizan sobre bajos pulsados y suaves acordes de trompa, las maderas charlan en una ligera melodía central, los metales se vuelven tormentosos y el comienzo regresa de gala.",
+   "source": "73201ac53c04"
+  },
+  "waltz-orchestra-02": {
+   "name": "El último baile del relojero",
+   "description": "Un vals lento y melancólico para pequeña orquesta: el clarinete suspira sobre el tictac de la celesta y el arpa, los violines abren una cálida parte central en mayor y el violonchelo toma la melodía en los graves antes de que regrese al principio.",
+   "source": "65b4226ec023"
+  },
   "warm-acoustic-01": {
    "name": "Umbral de albaricoque",
    "description": "Un piano soleado y cuerdas pulsadas intercambian frases amables para introducciones acogedoras, vídeos y diapositivas.",
@@ -18295,6 +18770,21 @@
    "name": "La tetera a fuego lento",
    "description": "Bucle acústico sin prisa en si bemol mayor, con guitarra de cuerdas de acero punteada, suaves acordes de piano, bajo redondo tocado con los dedos, cajón y sonajero. Una discreta respuesta de guitarra de nailon y un breve motivo de flauta acompañan diapositivas, videoblogs, pódcast, demos y sitios web.",
    "source": "61dfa4839c0c"
+  },
+  "wedding-01": {
+   "name": "Peonías blancas",
+   "description": "Música para la entrada: un violín solo canta un tema ascendente de tres notas sobre arpa y cuerdas suaves, un violonchelo responde en el centro y la melodía vuelve una octava más arriba con un órgano discreto debajo.",
+   "source": "603ddb9095fe"
+  },
+  "wedding-02": {
+   "name": "El primer giro lento",
+   "description": "Un primer baile en tiempo de vals: una cálida melodía de clarinete sobre guitarra de nailon, contrabajo pulsado y escobillas suaves, con cuerdas y vibráfono en la parte central más sombría y un final delicado.",
+   "source": "b9a02ac0ef14"
+  },
+  "wedding-03": {
+   "name": "Aceitunas a la luz de las velas",
+   "description": "Música ligera para la cena de una boda: vibráfono y piano se pasan una melodía sincopada sobre guitarra limpia, contrabajo pulsado y un shaker suave, en bucle sin cortes.",
+   "source": "9e2c651529fc"
   }
  }
 }

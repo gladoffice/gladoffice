@@ -822,7 +822,6 @@ export default {
   'io.lottie.markersIgnored':
     'このLottie書き出し機能は線端のマーカーに対応していないため、省略しました。',
   'shortcuts.regions': '上部バーとエディターの間でフォーカスを移動',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'mode.code': 'コードモード',
   'menu.view.codeMode': 'コードモード',
   'code.region': 'コード',
@@ -877,7 +876,6 @@ export default {
   'io.vector.picture': '読み込めなかった画像を省略しました。',
   'io.vector.rotated':
     'ファイル内ではページが回転していますが、回転を適用せずにインポートしました。',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'io.vector.text': 'インポートできなかった一部のテキストを省略しました。',
   'io.vector.simplified': '一部の効果は正確にインポートできないため、簡略化して描画します。',
   'export.area': '範囲',

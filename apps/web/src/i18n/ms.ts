@@ -721,7 +721,7 @@ export default {
   saveFormat_gladsheet: 'Hamparan GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Folder hamparan GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Folder reka bentuk GladOffice (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
   saveFormat_gladsound: 'Bunyi GladOffice (.gladsound)',
   saveFormat_gladaudio: 'Projek audio GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Folder projek audio GladOffice (.gladaudio)',
@@ -750,6 +750,7 @@ export default {
   saveFormat_hyperframes: 'Komposisi HyperFrames (.zip)',
   saveFormat_remotion: 'Projek Remotion (.zip)',
   saveFormat_astro: 'Projek Astro (.zip)',
+  saveFormat_hugo: 'Projek Hugo (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Dipautkan ke {document}',
   linkedPictureUpdated: 'Imej dikemas kini daripada tab penyuntingannya',
@@ -810,7 +811,7 @@ export default {
   libraryPictures: 'Pustaka imej',
   librarySvgAssets: 'Pustaka aset SVG',
   librarySounds: 'Pustaka bunyi',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: 'Apabila item dipilih',
   libraryModeNew: 'Fail baharu',
   libraryModeInsert: 'Sisipkan ke dalam {name}',
@@ -834,7 +835,7 @@ export default {
   versionsLoadFailed: 'Sejarah versi tidak dapat dimuatkan: {error}',
   versionKeepFailed: 'Tidak dapat menyimpan versi “{name}” dalam sejarah versi: {error}',
   versionMissing: 'Versi ini tidak lagi disimpan pada peranti ini.',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: 'Simpan sejarah dalam folder…',
   gitFolderPickHolder: 'Pilih folder yang mengandungi {name} atau folder di atasnya.',
   gitFolderLarge:
@@ -928,7 +929,7 @@ export default {
   openElsewhereEditHere: 'Edit di sini',
   openElsewhereSaveBlocked:
     'Fail “{name}” sudah dibuka dalam tetingkap lain, jadi fail itu tidak disimpan di sini. Pilih “Edit di sini” dahulu.',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: '{name} memerlukan GladOffice yang lebih baharu',
   newerFile:
     'Fail ini dibuat dengan versi GladOffice yang lebih baharu. Kemas kini GladOffice untuk membukanya.',

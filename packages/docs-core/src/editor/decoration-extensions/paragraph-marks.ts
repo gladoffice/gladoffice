@@ -63,6 +63,30 @@ function textDecorationState(
 
 const dropCapPluginKey = new PluginKey<DecorationSet>('dropCap')
 
+const runSize = (n: ProseMirrorNode | null): number | undefined =>
+  n?.isText
+    ? ((n.marks.find((m) => m.type.name === 'docTextStyle')?.attrs.sizeHalfPoints as
+        number | undefined) ?? undefined)
+    : undefined
+
+/**
+ * Word writes a drop cap as a paragraph of its own, a frame beside the paragraph after it
+ * (docs/spec/docs-word-fidelity.md, 18). The longest is a short word; Insert › Drop Cap keeps
+ * the letter in its paragraph.
+ */
+function standsAlone(node: ProseMirrorNode, doc: ProseMirrorNode, offset: number): boolean {
+  const text = node.textContent.trim()
+  const size = runSize(node.firstChild)
+  return (
+    // all of it at the initial's size: ordinary text joined to it makes it a paragraph
+    node.children.every((child) => !child.isText || runSize(child) === size) &&
+    text !== '' &&
+    text.length <= 12 &&
+    !/\s/.test(text) &&
+    !!doc.nodeAt(offset + node.nodeSize)?.isTextblock
+  )
+}
+
 export const DropCapExtension = Extension.create({
   name: 'dropCap',
   addProseMirrorPlugins() {
@@ -83,20 +107,27 @@ export const DropCapExtension = Extension.create({
               // than the paragraph's other text (or 24pt+ when the cap letter
               // is the whole paragraph) — an ordinary explicit body size on
               // the letter still gets the 3em scale (Bugbot).
-              const szOf = (n: ProseMirrorNode | null): number | undefined =>
-                n?.isText
-                  ? ((n.marks.find((m) => m.type.name === 'docTextStyle')?.attrs.sizeHalfPoints as
-                      number | undefined) ?? undefined)
-                  : undefined
-              const firstSz = szOf(node.firstChild)
+              const firstSz = runSize(node.firstChild)
               let restSz: number | undefined
               node.forEach((child, _off, i) => {
                 if (i === 0 || restSz !== undefined || !child.isText) return
-                restSz = szOf(child) ?? 0
+                restSz = runSize(child) ?? 0
               })
               const ownSize =
                 firstSz !== undefined &&
                 (restSz !== undefined ? firstSz >= Math.max(restSz, 20) * 1.8 : firstSz >= 48)
+              if (ownSize && standsAlone(node, state.doc, offset)) {
+                const rtl = node.attrs.bidi || node.attrs.bidiInferred
+                const side = rtl ? 'right' : 'left'
+                const gap = /"hSpace":(\d+)/.exec(raw)?.[1]
+                decos.push(
+                  Decoration.node(offset, offset + node.nodeSize, {
+                    class: 'drop-cap-frame doc-para-frame-float',
+                    style: `float:${side};margin-${rtl ? 'left' : 'right'}:${Number(gap ?? 0) / 20}pt`,
+                  }),
+                )
+                return
+              }
               decos.push(
                 Decoration.node(offset, offset + node.nodeSize, {
                   'data-drop-cap': raw,

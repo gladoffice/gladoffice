@@ -60,6 +60,19 @@ it('the preview shows an entry in the article design of the site', async () => {
   expect(content.bytes.mock.calls.filter(([path]) => path.endsWith('a.png'))).toHaveLength(1)
 })
 
+it('the preview shows an article of a Hugo project in its design', async () => {
+  const names: Record<string, string> = {
+    'web/src/styles/article.css': 'web/static/css/article.css',
+    'web/src/styles/site.css': 'web/static/css/site.css',
+    'web/src/content/blog.json': 'web/assets/blog.json',
+  }
+  const files = Object.entries(FILES).map(([path, text]) => [names[path] ?? path, text])
+  const made = await (await openPreview(site(Object.fromEntries(files)), MEDIA, safe))!({})
+  expect(made).toContain('color:blue')
+  expect(made).toContain('color:red')
+  expect(made).toContain('lang="fr"')
+})
+
 it('the preview runs no script of the repository', async () => {
   const page = (await openPreview(site(), MEDIA, safe))!
   const made = await page({

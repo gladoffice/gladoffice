@@ -118,6 +118,6 @@ export default {
   projectErrorNotText: '“{name}”은(는) 텍스트 파일이 아니므로 여기서 편집할 수 없습니다.',
   projectErrorMissing: '“{name}”이(가) 폴더에 더 이상 없습니다.',
   projectErrorOther: '실패했습니다: {error}',
-  // English until translated (the shell's errorChangedOnDisk)
+  // the shell's errorChangedOnDisk
   projectChangedOnDisk: '“{name}”은(는) 여기에서 연 이후 다른 프로그램이 디스크에서 변경했습니다.',
 } satisfies CodeStrings

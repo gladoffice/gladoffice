@@ -735,7 +735,7 @@ export default {
   saveFormat_gladsheet: 'GladOffice-spreadsheet (.gladsheet)',
   saveFormat_gladsheet_folder: 'GladOffice-spreadsheetmap (.gladsheet)',
   saveFormat_glad_folder: 'GladOffice-ontwerpmap (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
   saveFormat_gladsound: 'GladOffice-geluid (.gladsound)',
   saveFormat_gladaudio: 'GladOffice-audioproject (.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOffice-audioprojectmap (.gladaudio)',
@@ -765,6 +765,7 @@ export default {
   saveFormat_hyperframes: 'HyperFrames-compositie (.zip)',
   saveFormat_remotion: 'Remotion-project (.zip)',
   saveFormat_astro: 'Astro-project (.zip)',
+  saveFormat_hugo: 'Hugo-project (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Gekoppeld aan {document}',
   linkedPictureUpdated: 'Afbeelding bijgewerkt vanuit het bewerkingstabblad',
@@ -825,7 +826,7 @@ export default {
   libraryPictures: 'Afbeeldingenbibliotheek',
   librarySvgAssets: 'SVG-materiaalbibliotheek',
   librarySounds: 'Geluidsbibliotheek',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: 'Bij het kiezen van een item',
   libraryModeNew: 'Nieuw bestand',
   libraryModeInsert: 'Invoegen in {name}',
@@ -850,7 +851,7 @@ export default {
   versionKeepFailed:
     'Er kon geen versie van ‘{name}’ in de versiegeschiedenis worden bewaard: {error}',
   versionMissing: 'Deze versie is niet meer op dit apparaat opgeslagen.',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: 'Geschiedenis bewaren in een map…',
   gitFolderPickHolder: 'Kies de map waarin {name} staat, of een bovenliggende map.',
   gitFolderLarge:
@@ -943,7 +944,7 @@ export default {
   openElsewhereEditHere: 'Hier bewerken',
   openElsewhereSaveBlocked:
     '‘{name}’ is geopend in een ander venster en is daarom hier niet opgeslagen. Kies eerst ‘Hier bewerken’.',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: '{name} vereist een nieuwere versie van GladOffice',
   newerFile:
     'Dit bestand is gemaakt met een nieuwere versie van GladOffice. Werk GladOffice bij om het te openen.',

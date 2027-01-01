@@ -10,7 +10,7 @@ import { containsUnresolvedNames, parseReferenceToken } from './formula-closure'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 
 /** Whether the formula reads a cell of the file that the grid does not have, or may. */
-function readsPastGrid(
+export function readsPastGrid(
   runtime: UniverRuntime,
   state: LazyWorkbookState,
   own: string,

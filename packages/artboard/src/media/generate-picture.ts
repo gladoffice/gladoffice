@@ -6,6 +6,7 @@ import { pictureForAgent } from '@gladoffice/ai-web/picture-agent'
 import { imageTarget, locate } from '../agent/op-common'
 import type { AgentProgress } from '@gladoffice/platform'
 import { importImageFile } from '../export/images'
+import { isGenerated } from '../site/standard'
 import type { editor } from '../store/editorStore.svelte'
 import type { ArtboardDocument, ImageElement } from '../types'
 import { GENERATED_MARK, takePicture } from '../utils/crop'
@@ -63,7 +64,7 @@ let unplaced: { asked: string; picture: Drawn } | undefined
  * document, or why there is none in fixed English.
  */
 export async function drawForAgent(
-  store: Pick<typeof editor, 'documentNow' | 'pageIndex'>,
+  store: Pick<typeof editor, 'documentNow' | 'page' | 'pageIndex'>,
   input: Record<string, unknown>,
   run: { signal: AbortSignal; progress(progress: AgentProgress): void },
 ): Promise<{ put(draft: ArtboardDocument): void; id: string } | { error: string }> {
@@ -77,6 +78,10 @@ export async function drawForAgent(
   if (changed && !frame?.el.src)
     return { error: 'change needs the id of an element with a picture' }
   const { pageIndex } = store
+  // it takes no edit, and the picture would be paid for before the edit is refused
+  // (`documentNow` leaves such pages out, so a frame is never on one)
+  if (!frame && isGenerated(store.page))
+    return { error: 'auto-generated pages cannot be edited: nothing was drawn' }
   try {
     const aspect = frame
       ? frame.el.width / frame.el.height

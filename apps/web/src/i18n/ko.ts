@@ -707,7 +707,7 @@ export default {
   saveFormat_gladsheet: 'GladOffice 통합 문서 (.gladsheet)',
   saveFormat_gladsheet_folder: 'GladOffice 통합 문서 폴더 (.gladsheet)',
   saveFormat_glad_folder: 'GladOffice 디자인 폴더 (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
   saveFormat_gladsound: 'GladOffice 사운드 (.gladsound)',
   saveFormat_gladaudio: 'GladOffice 오디오 프로젝트 (.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOffice 오디오 프로젝트 폴더 (.gladaudio)',
@@ -736,6 +736,7 @@ export default {
   saveFormat_hyperframes: 'HyperFrames 컴포지션 (.zip)',
   saveFormat_remotion: 'Remotion 프로젝트 (.zip)',
   saveFormat_astro: 'Astro 프로젝트 (.zip)',
+  saveFormat_hugo: 'Hugo 프로젝트 (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: '{document}에 연결됨',
   linkedPictureUpdated: '편집 탭에서 이미지가 업데이트되었습니다',
@@ -796,7 +797,7 @@ export default {
   libraryPictures: '이미지 라이브러리',
   librarySvgAssets: 'SVG 에셋 라이브러리',
   librarySounds: '사운드 라이브러리',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: '항목 선택 시',
   libraryModeNew: '새 파일',
   libraryModeInsert: '{name}에 삽입',
@@ -819,7 +820,7 @@ export default {
   versionsLoadFailed: '버전 기록을 불러올 수 없습니다: {error}',
   versionKeepFailed: '“{name}”의 버전을 기록에 보관할 수 없습니다: {error}',
   versionMissing: '이 버전은 더 이상 이 기기에 저장되어 있지 않습니다.',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: '폴더에 기록 보관…',
   gitFolderPickHolder: '“{name}”이 들어 있는 폴더나 그 상위 폴더를 선택하세요.',
   gitFolderLarge:
@@ -911,7 +912,7 @@ export default {
   openElsewhereEditHere: '여기서 편집',
   openElsewhereSaveBlocked:
     '“{name}” 파일이 다른 창에 열려 있어 이 창에서는 저장되지 않았습니다. 먼저 “여기서 편집”을 선택하세요.',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: '{name}을 열려면 더 최신 GladOffice가 필요합니다',
   newerFile:
     '이 파일은 더 최신 버전의 GladOffice에서 만들었습니다. 파일을 열려면 GladOffice를 업데이트하세요.',

@@ -68,7 +68,10 @@ export default {
   Branch: 'บรานช์',
   'Default branch': 'บรานช์เริ่มต้น',
   'Folder in the repository': 'โฟลเดอร์ในรีโพซิทอรี',
-  'Publish as an Astro project': 'เผยแพร่เป็นโปรเจกต์ Astro',
+  'Publish as': 'เผยแพร่เป็น',
+  'Website files': 'ไฟล์เว็บไซต์',
+  'Astro project': 'โปรเจกต์ Astro',
+  'Hugo project': 'โปรเจกต์ Hugo',
   'Publish with GitHub Actions': 'เผยแพร่ด้วย GitHub Actions',
   'Everyone can see the files of a public repository.': 'ทุกคนสามารถดูไฟล์ในรีโพซิทอรีสาธารณะได้',
   'Only once: add the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to the repository, then run the workflow again. After that every Publish updates the website.':
@@ -76,7 +79,6 @@ export default {
   'Add the secrets': 'เพิ่ม secret',
   'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.':
     'ทำเพียงครั้งเดียว: ใน Cloudflare ให้สร้างแอปพลิเคชันจากรีโพซิทอรีนี้ หลังจากนั้นการ “เผยแพร่” ทุกครั้งจะอัปเดตเว็บไซต์',
-  'How to connect the repository': 'วิธีเชื่อมต่อรีโพซิทอรี',
   'Project name': 'ชื่อโปรเจกต์ (Project name)',
   'Build command': 'คำสั่งบิลด์ (Build command)',
   'Root directory': 'ไดเรกทอรีราก (Root directory)',

@@ -172,7 +172,7 @@ export default {
   labelsExported: '{count, plural, other {#件のラベル範囲を書き出しました。}}',
   labelsNotKept:
     '現在のラベルはこのファイルに含まれていません。ラベルを残すには、WAV、FLAC、または.gladaudioプロジェクトとして保存してください。',
-  // English until translated (docs/spec/audio.md, Project file)
+  // docs/spec/audio.md, Project file
   projectUnusedSources:
     '{count, plural, other {どのクリップでも使われていない音声が#件あります。次回の保存時にプロジェクトから除外されます。}}',
   projectUnknownEntries:

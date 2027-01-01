@@ -2887,6 +2887,16 @@
       "status": "covered"
     },
     {
+      "id": "export.hugo",
+      "label": "hugo",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/export-formats.ts",
+      "tests": [
+        "packages/artboard/src/export/html/hugo.test.ts › a website exports as a Hugo project without a theme, a module or Node"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "export.publish",
       "label": "Publish…",
       "surface": "dialog",

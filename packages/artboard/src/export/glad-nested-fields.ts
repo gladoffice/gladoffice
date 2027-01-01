@@ -96,7 +96,7 @@ export const NESTED_FIELDS: Readonly<Record<string, string>> = {
   'doc.site.form': 'action method',
   'doc.site.publish': 'cloudflare github',
   'doc.site.publish.cloudflare': 'account address name',
-  'doc.site.publish.github': 'actions astro branch folder repository',
+  'doc.site.publish.github': 'actions astro branch folder hugo repository',
   'doc.site.standardPages': 'article lists',
   'doc.theme': 'colors fonts name',
   'doc.theme.colors':
@@ -139,7 +139,7 @@ export const NESTED_FIELDS: Readonly<Record<string, string>> = {
   'group.assetSwatches[].tones': 'deep light rim shade',
   'group.autoLayout': 'align direction gap justify lineGap padding swipe wrap',
   'group.autoLayout.padding': 'b l r t',
-  'group.diagram': 'layout nodes',
+  'group.diagram': 'layout nodes rtl',
   'group.diagram.nodes[]': 'collapsed id kind label level links picture text',
   'group.diagram.nodes[].links[]': 'label to',
   'group.honeycomb': 'columns gap',

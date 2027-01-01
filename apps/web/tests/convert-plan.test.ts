@@ -100,16 +100,16 @@ it('a design reaches APNG, animated WebP and HyperFrames, a Video document and a
   expect(choiceFor(deck, 'remotion')?.target.via).toBe('export')
 })
 
-it('a website or app reaches the Astro project as a ZIP export', () => {
+it.each(['astro', 'hugo'])('a website or app reaches the %s project as a ZIP export', (id) => {
   const file = new File([], 'a.glad')
   for (const kind of ['site', 'app']) {
-    expect(choiceFor(listFile(file, kind), 'astro')?.target).toMatchObject({
-      id: 'astro',
+    expect(choiceFor(listFile(file, kind), id)?.target).toMatchObject({
+      id,
       file: 'zip',
       via: 'export',
     })
   }
   for (const kind of ['design', 'deck', 'video']) {
-    expect(choiceFor(listFile(file, kind), 'astro')).toBeUndefined()
+    expect(choiceFor(listFile(file, kind), id)).toBeUndefined()
   }
 })

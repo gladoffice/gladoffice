@@ -2,8 +2,8 @@
 
 # Music library
 
-A searchable, playable library of ready-made `.gladmusic` pieces: 1,270 originals
-and 232 classical imports (2026-11-20), 233 with Happy Birthday to You (2026-12-03). A reader finds a piece by words or tags, listens to it in the
+A searchable, playable library of ready-made `.gladmusic` pieces: 1,385 originals in 127
+styles, 201 video scores and 2,171 classical pieces, 3,757 in all (2026-12-31). A reader finds a piece by words or tags, listens to it in the
 browser and opens a copy in the music editor ([music.md](music.md)). The pieces were
 composed by models; each names its author as templates do. Classical pieces restored
 from public-domain sources name their composer (Classical pieces, below).
@@ -38,7 +38,7 @@ and `@gladoffice/i18n`.
 `GLADOFFICE_MUSIC_LIBRARY`, or `music-library/` beside the checkout):
 `out/<job>/<id>.gladmusic`, `<id>.meta.json` and `<id>.report.json`, `out/<job>/MODEL`
 ("`<model> <effort>`") and the style definitions `styles.json`, `styles-2.json`,
-`styles-3.json` and `styles-4.json`. It rewrites the generated files in `library/`, preserving `LICENSE-CONTENT`, so a second run with the same input
+`styles-3.json`, `styles-4.json` and `styles-5.json`. It rewrites the generated files in `library/`, preserving `LICENSE-CONTENT`, so a second run with the same input
 gives the same bytes, and prints what it took, dropped and renamed.
 
 1. **Gate.** A piece is taken only when its report says `ok`, has no warnings and
@@ -103,6 +103,24 @@ Children's style had two pieces, both fast and in 4/4. It is a gentle 6/8 clarin
 celesta echoes, a flute middle section, ukulele, harp and pizzicato bass, F major, 92 BPM,
 70.4 s, balanced to the library level before the import. Its name and description come with
 the next translation batch.
+
+**98 pieces in 31 styles by Claude Opus 5.6 (2026-12-31).** New pieces by Claude Opus 5.6 at
+medium effort (jobs `more2-<style>`), 91 of them in 30 styles the library lacked and seven more
+for Children's (`kids-04` to `kids-10`), which had three. The new styles:
+
+- Background: Calm classroom, Logo ident, Lullaby, News bed, Podcast intro;
+- Genres: Birthday party, Contemporary R&B, Disco, Drum and bass, Electro swing, Graduation
+  march, Indie rock, Punk pop, Quiz show, Ramadan evening, Remembrance, Ska, Soft rock, Spooky
+  Halloween, Sports anthem, Surf rock, Techno, Trance, Trap beat, Wedding (the ceremonies and
+  occasions stand here beside Holiday);
+- World: Boogie-woogie and Ragtime (North America), Medieval and Renaissance, Orchestral waltz
+  and Sea shanty (Europe).
+
+The idents last 3 to 6 seconds and the podcast openings 10 to 12, all others 48 to 109; 47 pieces
+loop. All passed the gate of `--add`, and none is a near-duplicate of any library piece or of
+another new one, compared across all styles. The new styles are
+defined in `styles-5.json`. Style labels and search words are translated in every language,
+names and descriptions in fr, zh, es, ja and ko.
 
 **M1 (owner approval, 2026-11-19).** The 1,100 pieces of the first three generator authors
 ("GPT 6 Astra high", "GPT 6 Astra xhigh", "GPT 6.1 Sol xhigh") were composed again by GPT-6.2
@@ -1736,7 +1754,8 @@ in the view and agents through the search, in every context where it works.
   carries that scene. A game style is named after its scene, so its pieces carry the
   style's tags (`STYLE_TAGS`: `game-battle` → `game-battle`, `game-adventure` →
   `game-overworld` and `fantasy`, `game-jingles` → `game-stinger`, `chiptune` → `pixel`,
-  `chinese-festive` → `lunar-new-year`, `corporate` → `business`, and the next game styles
+  `chinese-festive` → `lunar-new-year`, `corporate` → `business`, an occasion's style → the occasion
+  (`wedding` → `wedding`), and the next game styles
   already listed); `writeIndex` writes them into `search.json` (Served files) and the search
   and the filters add them for a style not yet written. The loop flag stays its own filter (Loops), shown beside the
   Games filter.

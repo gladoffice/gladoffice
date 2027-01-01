@@ -52,7 +52,7 @@ export default {
   'only word': 'Esta receta admite archivos de Word',
   'office notFound': 'No se encontró «{find}»',
   'office left':
-    '«{find}» sigue en {n} lugares que este paso no cambia, como fórmulas, números, campos o vínculos',
+    '«{find}» sigue en {n, plural, one {# lugar} other {# lugares}} que este paso no cambia, como fórmulas, números, campos o vínculos',
   'office signature': 'Se quitó la firma digital porque el archivo cambió',
   noQuality: '{format} no tiene calidad que reducir; conviértelo a JPEG, WebP o AVIF',
   animated: 'Una imagen animada perdería sus fotogramas',

@@ -2,15 +2,15 @@
 /**
  * Machine-readable site metadata (docs/spec/architecture.md, Site metadata): the
  * home page's JSON-LD, the sitemaps and the JSON Schemas of `.glad`, `.gladmusic`, `.gladdoc`,
- * `.gladsheet` and `.gladaudio`, all made at build time from the code they describe. `llms.txt` and `agents.md`
- * are plain files in `public/`.
+ * `.gladsheet` and `.gladaudio`, all made at build time from the code they describe, and `llms.txt` with
+ * the build's version and counts. `agents.md` is a plain file in `public/`.
  */
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { OutputBundle } from 'rollup'
 import type { Plugin } from 'vite'
 // relative: the config bundle externalizes workspace packages, and Node cannot load their .ts
-import { LANGS } from '../../../packages/i18n/src/index'
+import { LANGS, type Lang } from '../../../packages/i18n/src/index'
 // the schemas as data (tools/gen-glad-schema.ts, tools/gen-gladmusic-schema.ts): their code
 // reaches packages Node cannot load
 import GLAD_SCHEMA from '../../../packages/artboard/src/export/glad-schema.json'
@@ -31,9 +31,13 @@ import {
 import { gladsoundSchema } from '../../../packages/music-core/src/sfx/sound-schema'
 import { gladaudioSchema } from '../../../packages/audio-core/src/project-schema'
 import { METADATA_JSON_SCHEMA } from '../../../packages/gladformat/src/metadata'
-import { sitePagePath } from '../src/site-links'
-import { en as siteEn } from '../site/en'
+import { TRANSLATE_LANGUAGES } from '../../../packages/i18n/src/translate-languages'
+import { isVideoCategory } from '../../../packages/platform/src/video-categories'
+import { helpSitePath, sitePagePath, stylesSitePath } from '../src/site-links'
+import { APP_DESCRIPTION } from '../site/en'
+import { featureVideo } from './build-env'
 import {
+  DEFAULT_SITE_URL,
   headTags,
   hreflang,
   lowPriorityScripts,
@@ -107,6 +111,53 @@ export const ENVELOPE_SCHEMA_FILES = ENVELOPE_SCHEMAS.flatMap(([name, major, min
 export const envelopeSchemaFile = (siteUrl: string, file: string): Record<string, unknown> =>
   ENVELOPE_SCHEMAS.find(([name]) => file.startsWith(`schema/${name}`))![3](siteUrl + file)
 
+/** what this build's libraries hold, from their generated files, down to the full hundred */
+export function libraryCounts(withVideo = featureVideo) {
+  const read = (file: string) =>
+    JSON.parse(readFileSync(resolve('../../packages/templates/src', file), 'utf8'))
+  const hundreds = (n: number) => (Math.floor(n / 100) * 100).toLocaleString('en')
+  // a column of the catalogue: its values, and each template's place among them
+  const { v, i } = read('index.json').category as { v: string[]; i: number[] }
+  return {
+    // as `shownLibrary` (src/template-counts.ts), which the config cannot load
+    templates: hundreds(i.filter((at) => withVideo || !isVideoCategory(v[at]!)).length),
+    styles: hundreds(read('counts.json').styles),
+  }
+}
+// once: the development server makes every file of siteMetaFiles for each request
+let counts: ReturnType<typeof libraryCounts> | undefined
+const buildCounts = () => (counts ??= libraryCounts())
+
+/** `[French](…/fr/about), [German](…)`: a page in each language but English */
+const languageLinks = (langs: Lang[], path: (lang: Lang) => string) =>
+  langs
+    .filter((lang) => lang !== 'en')
+    .map((lang) => {
+      const { english } = TRANSLATE_LANGUAGES.find((l) => l.lang === lang)!
+      return `[${english}](${DEFAULT_SITE_URL}${path(lang)})`
+    })
+    .join(', ')
+
+/** `site/llms.txt` with this build's version, counts and languages */
+function llmsText(): string {
+  const { version } = JSON.parse(readFileSync(resolve('../../package.json'), 'utf8')) as {
+    version: string
+  }
+  const pages = siteLangs()
+  const values: Record<string, string> = {
+    version,
+    ...buildCounts(),
+    aboutLanguages: languageLinks(pages, (lang) => sitePagePath('about', lang, pages)),
+    privacyLanguages: languageLinks(pages, (lang) => sitePagePath('privacy', lang, pages)),
+    stylesLanguages: languageLinks([...LANGS], stylesSitePath),
+    helpLanguages: languageLinks([...LANGS], helpSitePath),
+  }
+  return readFileSync(resolve('site/llms.txt'), 'utf8').replace(
+    /\{(\w+)\}/g,
+    (whole, key: string) => values[key] ?? whole,
+  )
+}
+
 /** what the home page says about the app to search engines (schema.org) */
 export function siteJsonLd(siteUrl: string): Record<string, unknown> {
   return {
@@ -114,7 +165,7 @@ export function siteJsonLd(siteUrl: string): Record<string, unknown> {
     '@type': 'WebApplication',
     name: 'GladOffice',
     url: siteUrl,
-    description: siteEn.aboutDescription,
+    description: APP_DESCRIPTION,
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Any (web browser)',
     browserRequirements: 'Requires JavaScript and a current web browser.',
@@ -136,8 +187,8 @@ export function siteJsonLd(siteUrl: string): Record<string, unknown> {
       'Audio: record, cut and clean up, MP3 and WAV',
       'Code and Markdown',
       'File viewers (e-books, archives, fonts, email and more) and batch conversion',
-      'Over 11,000 templates, plus built-in pictures, vector assets, music and sound effects',
-      'Interface in 21 languages',
+      `Over ${buildCounts().templates} templates, plus built-in pictures, vector assets, music and sound effects`,
+      `Interface in ${LANGS.length} languages`,
       'No account and no tracking; files stay on your device',
       'Works offline once installed',
       'Optional AI with your own Anthropic, OpenAI, Gemini or OpenAI-compatible key, or your own AI agent through MCP or the command line',
@@ -155,8 +206,8 @@ function appHeadTags(siteUrl: string, html: string): string {
     siteUrl,
     path: '',
     title: title.replace(/&amp;/g, '&'),
-    // one head serves every language, so the English of the text each About page carries translated
-    description: siteEn.aboutDescription,
+    // one head serves every language
+    description: APP_DESCRIPTION,
     lang: 'en',
     langs: LANGS,
   })
@@ -197,9 +248,10 @@ export function siteMetaFiles(siteUrl: string): Record<string, string> {
     // an index: the app's sitemap, and the style, Help and docs sites' (tools/sitemap-index.mjs)
     'sitemap.xml': sitemapIndexXml(siteUrl, ['sitemap-app.xml']),
     'sitemap-app.xml': sitemapXml(siteUrl),
+    'llms.txt': llmsText(),
     // llms.txt, then agents.md, in one file for agents that read one (the build and the
     // tests run in apps/web)
-    'llms-full.txt': `${readFileSync(resolve('public/llms.txt'), 'utf8')}\n---\n\n${readFileSync(resolve('public/agents.md'), 'utf8')}`,
+    'llms-full.txt': `${llmsText()}\n---\n\n${readFileSync(resolve('public/agents.md'), 'utf8')}`,
     ...Object.fromEntries(
       GLAD_SCHEMA_FILES.map((file) => [
         file,

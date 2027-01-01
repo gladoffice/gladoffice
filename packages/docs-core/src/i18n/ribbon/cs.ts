@@ -259,7 +259,7 @@ export const cs = {
   ribbonPicture: 'Obrázek',
   ribbonPictureTip: 'Vložit obrázek',
   ribbonPictureLabel: 'Obrázek ({name})',
-  // English until translated (docs/spec/docs-insert-ui.md, Picture)
+  // docs/spec/docs-insert-ui.md, Picture
   ribbonPictureUpload: 'Nahrát obrázek…',
   ribbonPictureImageLibrary: 'Knihovna obrázků…',
   ribbonPictureSvgLibrary: 'Knihovna grafiky SVG…',

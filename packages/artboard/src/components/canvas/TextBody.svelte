@@ -243,6 +243,14 @@
       if (range) bridge?.onTextSelection(id, range)
     }
     document.addEventListener('selectionchange', onSelection)
+    // a press beside the lines would give the canvas the focus, and with it the keys
+    const element = box.closest<HTMLElement>('[data-el-id]')
+    const keepFocus = (e: MouseEvent) => {
+      if (e.button !== 0 || box.contains(e.target as Node)) return
+      e.preventDefault()
+      if (document.activeElement !== box) box.focus()
+    }
+    element?.addEventListener('mousedown', keepFocus)
     // a text laid out by auto layout: its height flows on as you type, so the layout frame
     // hugging it grows and shrinks with it (docs/spec/editors.md, Layout frames)
     let measured = () => {}
@@ -263,6 +271,7 @@
       measured()
       cancelAnimationFrame(frame)
       document.removeEventListener('selectionchange', onSelection)
+      element?.removeEventListener('mousedown', keepFocus)
       editBox = null
       composing = false
     }

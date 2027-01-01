@@ -117,7 +117,7 @@ describe('template catalog', () => {
   // that break the rule, no more (a fixed, moved or renamed one leaves it) and no fewer
   it('the templates that break their category size are exactly the pending ones', () => {
     const breaking = templates.filter(({ data }) => categorySizeProblem(data)).map((t) => t.data.id)
-    expect(breaking.sort()).toEqual([...SIZE_PENDING].sort())
+    expect(breaking.sort()).toEqual([...SIZE_PENDING.keys()].sort())
   })
 
   it('every category referenced by a template is a known category', () => {

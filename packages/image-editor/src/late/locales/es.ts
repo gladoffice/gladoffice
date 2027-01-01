@@ -97,7 +97,6 @@ export default {
   generativeFillTip: 'Rellena la selección a partir de una descripción con tu proveedor de IA',
   contentAwareFillTip: 'Rellenar la selección con su entorno',
   selectAreaFirst: 'Primero selecciona una zona',
-  // English until translated
   autoButton: 'Automático',
   setBlackPoint: 'Definir punto negro',
   setGrayPoint: 'Definir punto gris',
@@ -288,7 +287,7 @@ export default {
   lossLayers: 'capas de Photoshop',
   lossBits: 'más de 8 bits por canal',
   lossDeep:
-    'Esta imagen tiene 16 bits por canal. Un PNG o TIFF los conserva mientras los únicos cambios sean Brillo/contraste, Niveles, Curvas, Invertir colores y Temperatura y matiz, que se añaden como capas de ajuste. Tras cualquier otra edición, al guardar se escriben 8 bits.',
+    'Esta imagen tiene 16 bits por canal. Un PNG o TIFF los conserva mientras los únicos cambios sean capas de ajuste, con o sin máscaras, salvo Umbral y Mapa de degradado. El menú Imagen añade sus ajustes como capas de este tipo. Tras cualquier otra edición, al guardar se escriben 8 bits.',
   lossCmyk: 'colores CMYK',
   lossMetadata: 'metadatos EXIF o XMP',
   lossSmartObjects: 'objetos inteligentes',

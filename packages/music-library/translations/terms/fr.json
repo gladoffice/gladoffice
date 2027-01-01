@@ -142,6 +142,15 @@
   "clavecin",
   "classique"
  ],
+ "style_birthday-party": [
+  "anniversaire",
+  "joyeux anniversaire",
+  "anniv"
+ ],
+ "style_boogie-woogie": [
+  "boogie",
+  "barrelhouse"
+ ],
  "style_c-pop": [
   "cpop",
   "pop mandarine"
@@ -163,6 +172,19 @@
   "bande originale",
   "musique de film"
  ],
+ "style_classroom-calm": [
+  "salle de classe",
+  "école",
+  "travail au calme",
+  "temps de lecture",
+  "musique pour la classe"
+ ],
+ "style_contemporary-rnb": [
+  "rnb",
+  "r’n’b",
+  "rhythm and blues",
+  "slow jam"
+ ],
  "style_corporate": [
   "musique d’entreprise",
   "corporate"
@@ -172,14 +194,29 @@
   "bluegrass",
   "americana"
  ],
+ "style_disco": [
+  "années 70",
+  "dance 70s"
+ ],
  "style_documentary": [
   "musique de reportage",
   "documentaire animalier",
   "film scientifique"
  ],
+ "style_drum-and-bass": [
+  "drum n bass",
+  "dnb",
+  "d&b",
+  "jungle",
+  "breakbeat"
+ ],
  "style_east-asian": [
   "musique d’Asie de l’Est",
   "musique est-asiatique"
+ ],
+ "style_electro-swing": [
+  "électro swing",
+  "electroswing"
  ],
  "style_game-adventure": [
   "musique d’aventure",
@@ -235,6 +272,13 @@
   "gospel",
   "orgue d’église"
  ],
+ "style_graduation-march": [
+  "remise de diplômes",
+  "cérémonie des diplômes",
+  "diplôme",
+  "cortège",
+  "procession"
+ ],
  "style_hip-hop": [
   "hip hop",
   "rap",
@@ -248,6 +292,12 @@
   "house",
   "dance",
   "edm"
+ ],
+ "style_indie-rock": [
+  "indie rock",
+  "indé",
+  "rock alternatif",
+  "guitare indé"
  ],
  "style_inspirational": [
   "musique motivante",
@@ -280,6 +330,26 @@
   "lo fi",
   "chillhop"
  ],
+ "style_logo-ident": [
+  "identité sonore",
+  "logo audio",
+  "virgule sonore",
+  "jingle"
+ ],
+ "style_lullaby": [
+  "coucher",
+  "bonne nuit",
+  "dodo",
+  "comptine pour dormir"
+ ],
+ "style_medieval-renaissance": [
+  "médiéval",
+  "moyen âge",
+  "renaissance",
+  "musique ancienne",
+  "ménestrel",
+  "troubadour"
+ ],
  "style_meditation": [
   "musique zen",
   "relaxation méditative"
@@ -292,9 +362,22 @@
   "neo soul",
   "rnb"
  ],
+ "style_news-bed": [
+  "journal télévisé",
+  "jt",
+  "actualités",
+  "flash info",
+  "infos"
+ ],
  "style_pastoral": [
   "folk champêtre",
   "musique pastorale"
+ ],
+ "style_podcast-intro": [
+  "podcast",
+  "générique de podcast",
+  "générique d’émission",
+  "générique"
  ],
  "style_polka-waltz": [
   "valse viennoise",
@@ -305,17 +388,75 @@
   "musique pour voix off",
   "fond de conférence"
  ],
+ "style_punk-pop": [
+  "punk",
+  "punk rock",
+  "punk pop",
+  "skate punk"
+ ],
+ "style_quiz-show": [
+  "quiz",
+  "quizz",
+  "jeu télé",
+  "émission de jeu",
+  "culture générale"
+ ],
+ "style_ragtime": [
+  "rag"
+ ],
+ "style_ramadan-evening": [
+  "ramadan",
+  "iftar",
+  "ftour"
+ ],
  "style_reggaeton": [
   "reggaeton",
   "perreo"
+ ],
+ "style_remembrance": [
+  "mémorial",
+  "funérailles",
+  "obsèques",
+  "enterrement",
+  "commémoration",
+  "adieu"
  ],
  "style_rock-indie": [
   "rock indé",
   "pop rock"
  ],
+ "style_sea-shanty": [
+  "shanty",
+  "chanson de marin",
+  "pirate"
+ ],
+ "style_soft-rock": [
+  "power ballad",
+  "rock doux",
+  "ballade rock"
+ ],
  "style_solo-keys": [
   "piano solo",
   "piano seul"
+ ],
+ "style_spooky-halloween": [
+  "halloween",
+  "épouvante",
+  "maison hantée",
+  "horreur",
+  "des bonbons ou un sort"
+ ],
+ "style_sports-anthem": [
+  "sport",
+  "stade",
+  "football",
+  "foot",
+  "jour de match"
+ ],
+ "style_surf-rock": [
+  "surf",
+  "surf music",
+  "guitare surf"
  ],
  "style_suspense": [
   "thriller",
@@ -329,6 +470,21 @@
   "retrowave",
   "années 80"
  ],
+ "style_techno": [
+  "rave",
+  "club"
+ ],
+ "style_trance": [
+  "psytrance",
+  "psy trance",
+  "transe"
+ ],
+ "style_trap-beat": [
+  "trap",
+  "808",
+  "prod trap",
+  "type beat"
+ ],
  "style_tropical-house": [
   "tropical house",
   "house tropicale"
@@ -338,9 +494,21 @@
   "pop ensoleillée",
   "pop feel good"
  ],
+ "style_waltz-orchestra": [
+  "valse",
+  "bal",
+  "valse viennoise",
+  "viennois"
+ ],
  "style_warm-acoustic": [
   "guitare acoustique",
   "folk acoustique"
+ ],
+ "style_wedding": [
+  "noces",
+  "ouverture de bal",
+  "première danse",
+  "cérémonie de mariage"
  ],
  "tag_arcade": [
   "Salle d'arcade"

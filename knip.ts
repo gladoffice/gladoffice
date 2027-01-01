@@ -72,7 +72,7 @@ const config: KnipConfig = {
         'tools/*.mjs',
         'tools/*/*.mjs',
         // the speech G2P data builders (tools/tts/zh, tools/tts/en)
-        'tools/tts/*/build.mjs',
+        'tools/tts/*/{build,traditional}.mjs',
         // the speech model's WebAssembly check, run by hand (tools/tts/model/README.md)
         'tools/tts/model/web/run.mjs',
         'tools/**/tests/*.test.mjs',
@@ -84,7 +84,7 @@ const config: KnipConfig = {
         // the overflow walk (docs/testing/overflow.md): its own config, and two Bun scripts
         'e2e/web/{overflow.*.walk,overflow.config,overflow-dump,overflow-report}.ts',
         // the accessibility scan, a manual release check (docs/spec/accessibility.md)
-        'e2e/a11y/{scan.spec,playwright.config}.ts',
+        'e2e/a11y/{scan.spec,playwright.config,sites.spec,sites.config}.ts',
         // Loaded by e2e specs as a separate Node process.
         'e2e/web/fixtures/*.mjs',
         // Run as a separate Bun process (e2e specs via execFileSync, e.g. scripts/moving-cube.ts;
@@ -112,9 +112,11 @@ const config: KnipConfig = {
       // tools/sheets-fidelity/univer-editor.mjs bundles apps/sheets's own Univer packages, which
       // resolve through the hoisted node_modules (declaring them at the root moves other hoists);
       // e2e/web/long-session/image.ts makes a PSD with the image editor's own ag-psd, and
-      // tools/font-shapes/measure.ts reads its pictures with the web app's sharp, both hoisted too
+      // tools/font-shapes/measure.ts reads its pictures with the web app's sharp, and
+      // tools/fuzz-smoke opens drawings with the editors' jsdom, all hoisted too
       ignoreDependencies: [
         'jscpd',
+        'jsdom',
         'axe-core',
         'ag-psd',
         'sharp',

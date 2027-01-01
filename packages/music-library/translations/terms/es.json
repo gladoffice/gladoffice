@@ -145,6 +145,15 @@
   "clavecín",
   "música clásica"
  ],
+ "style_birthday-party": [
+  "cumpleaños",
+  "cumple",
+  "feliz cumpleaños"
+ ],
+ "style_boogie-woogie": [
+  "boogie",
+  "barrelhouse"
+ ],
  "style_c-pop": [
   "cpop",
   "pop en mandarín"
@@ -166,6 +175,20 @@
   "banda sonora",
   "música de cine"
  ],
+ "style_classroom-calm": [
+  "aula",
+  "clase",
+  "colegio",
+  "escuela",
+  "trabajo en silencio",
+  "lectura"
+ ],
+ "style_contemporary-rnb": [
+  "rnb",
+  "r&b",
+  "rhythm and blues",
+  "slow jam"
+ ],
  "style_corporate": [
   "música corporativa",
   "música empresarial"
@@ -175,14 +198,28 @@
   "bluegrass",
   "música del oeste"
  ],
+ "style_disco": [
+  "música disco",
+  "años 70"
+ ],
  "style_documentary": [
   "música para documentales",
   "documental de naturaleza",
   "documental científico"
  ],
+ "style_drum-and-bass": [
+  "drum n bass",
+  "dnb",
+  "jungle",
+  "breakbeat"
+ ],
  "style_east-asian": [
   "música de Asia oriental",
   "música de Asia del Este"
+ ],
+ "style_electro-swing": [
+  "electroswing",
+  "swing electrónico"
  ],
  "style_game-adventure": [
   "aventura fantástica",
@@ -238,6 +275,12 @@
   "góspel",
   "órgano de iglesia"
  ],
+ "style_graduation-march": [
+  "graduación",
+  "egresados",
+  "acto de grado",
+  "desfile académico"
+ ],
  "style_hip-hop": [
   "hip hop",
   "rap",
@@ -251,6 +294,12 @@
   "house",
   "dance",
   "edm"
+ ],
+ "style_indie-rock": [
+  "indie rock",
+  "indie",
+  "guitarra indie",
+  "rock alternativo"
  ],
  "style_inspirational": [
   "música motivadora",
@@ -283,6 +332,26 @@
   "lo fi",
   "chillhop"
  ],
+ "style_logo-ident": [
+  "identidad sonora",
+  "audiologo",
+  "logotipo sonoro",
+  "sintonía de marca",
+  "jingle"
+ ],
+ "style_lullaby": [
+  "nana",
+  "arrullo",
+  "hora de dormir",
+  "buenas noches"
+ ],
+ "style_medieval-renaissance": [
+  "medieval",
+  "edad media",
+  "renacimiento",
+  "música antigua",
+  "juglar"
+ ],
  "style_meditation": [
   "música zen",
   "música para meditar"
@@ -295,9 +364,23 @@
   "neo soul",
   "rnb"
  ],
+ "style_news-bed": [
+  "noticias",
+  "noticiero",
+  "informativo",
+  "boletín",
+  "titulares"
+ ],
  "style_pastoral": [
   "folk campestre",
   "música pastoril"
+ ],
+ "style_podcast-intro": [
+  "podcast",
+  "pódcast",
+  "sintonía",
+  "cabecera",
+  "entrada de programa"
  ],
  "style_polka-waltz": [
   "vals vienés",
@@ -308,17 +391,72 @@
   "música para seminarios",
   "fondo de narración"
  ],
+ "style_punk-pop": [
+  "punk",
+  "punk pop",
+  "punk rock",
+  "skate punk"
+ ],
+ "style_quiz-show": [
+  "concurso",
+  "quiz",
+  "trivia",
+  "programa de preguntas"
+ ],
+ "style_ragtime": [
+  "rag"
+ ],
+ "style_ramadan-evening": [
+  "ramadán",
+  "iftar"
+ ],
  "style_reggaeton": [
   "reguetón",
   "perreo"
+ ],
+ "style_remembrance": [
+  "memorial",
+  "funeral",
+  "despedida",
+  "homenaje",
+  "entierro"
  ],
  "style_rock-indie": [
   "rock indie",
   "pop rock"
  ],
+ "style_sea-shanty": [
+  "shanty",
+  "salomas",
+  "canción de marineros",
+  "pirata"
+ ],
+ "style_soft-rock": [
+  "power ballad",
+  "rock suave",
+  "balada rock"
+ ],
  "style_solo-keys": [
   "piano solo",
   "piano solista"
+ ],
+ "style_spooky-halloween": [
+  "halloween",
+  "noche de brujas",
+  "miedo",
+  "casa encantada",
+  "truco o trato"
+ ],
+ "style_sports-anthem": [
+  "deportes",
+  "estadio",
+  "fútbol",
+  "día de partido"
+ ],
+ "style_surf-rock": [
+  "surf",
+  "música surf",
+  "guitarra surf"
  ],
  "style_suspense": [
   "música de misterio",
@@ -333,6 +471,21 @@
   "años 80",
   "synthwave"
  ],
+ "style_techno": [
+  "tecno",
+  "rave",
+  "club"
+ ],
+ "style_trance": [
+  "psytrance",
+  "psy trance"
+ ],
+ "style_trap-beat": [
+  "trap",
+  "808",
+  "beat de trap",
+  "instrumental de trap"
+ ],
  "style_tropical-house": [
   "house tropical",
   "tropical house"
@@ -342,9 +495,22 @@
   "pop optimista",
   "pop para vlogs"
  ],
+ "style_waltz-orchestra": [
+  "vals",
+  "baile de salón",
+  "vals vienés",
+  "vienés"
+ ],
  "style_warm-acoustic": [
   "guitarra acústica",
   "folk acústico"
+ ],
+ "style_wedding": [
+  "nupcial",
+  "primer baile",
+  "ceremonia de boda",
+  "casamiento",
+  "matrimonio"
  ],
  "tag_arcade": [
   "Recreativa",

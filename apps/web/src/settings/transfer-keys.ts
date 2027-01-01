@@ -31,6 +31,7 @@ export const LOCAL_KEYS: Record<Exclude<Category, 'ai' | 'updates'>, readonly Ke
     'gladoffice.docs.defaultPaper',
     'gladoffice.ui.motion',
     'gladoffice.gitFolder.askNote',
+    'gladoffice.content.table',
   ],
   home: ['gladoffice.home.layout'],
   appearance: ['gladoffice.ui.theme', 'gladoffice.ui.language'],
@@ -109,6 +110,8 @@ export const EXCLUDED_KEYS: readonly Key[] = [
   'ai-configuration',
   // the GitHub token of Publish (publish-site.md, 7)
   'gladoffice.publish.githubToken',
+  // the websites opened on this device, by their repositories (site-content.md, 1)
+  'gladoffice.content.sites',
   // the AI settings revision older builds kept: this browser's own
   'gladoffice.ai.revision',
   // grants the app was given

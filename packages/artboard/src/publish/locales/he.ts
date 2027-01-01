@@ -66,7 +66,10 @@ export default {
   Branch: 'ענף',
   'Default branch': 'ענף ברירת המחדל',
   'Folder in the repository': 'תיקייה במאגר',
-  'Publish as an Astro project': 'פרסום כפרויקט Astro',
+  'Publish as': 'פרסום בתור',
+  'Website files': 'קובצי האתר',
+  'Astro project': 'פרויקט Astro',
+  'Hugo project': 'פרויקט Hugo',
   'Publish with GitHub Actions': 'פרסום באמצעות GitHub Actions',
   'Everyone can see the files of a public repository.': 'כולם יכולים לראות את הקבצים במאגר ציבורי.',
   'Only once: add the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to the repository, then run the workflow again. After that every Publish updates the website.':
@@ -74,7 +77,6 @@ export default {
   'Add the secrets': 'הוספת הסודות',
   'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.':
     'פעם אחת בלבד: ב-Cloudflare, יש ליצור יישום מהמאגר הזה. לאחר מכן כל “פרסום” מעדכן את האתר.',
-  'How to connect the repository': 'איך מחברים את המאגר',
   'Project name': 'שם הפרויקט (Project name)',
   'Build command': 'פקודת הבנייה (Build command)',
   'Root directory': 'ספריית השורש (Root directory)',

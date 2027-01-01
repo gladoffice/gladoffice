@@ -117,7 +117,7 @@ accent(r`\mathring{A}`, '<mover')
 
 // ---- fonts and text ----
 const font = add('font')
-font(r`\text{if } x > 0`, '<mtext>if </mtext>')
+font(r`\text{if } x > 0`, '<mtext>if\u00a0</mtext>')
 font(r`\mathrm{d}x`, 'mathvariant="normal"')
 font(r`\mathbb{R}^n`, 'ℝ')
 font(r`\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q}`, 'ℕ', 'ℤ', 'ℚ')
@@ -134,7 +134,7 @@ font(r`\mathfrak{g}`, '𝔤')
 font(r`\mathscr{F}`, 'ℱ')
 font(r`\textbf{Note}`, '<mtext style="font-weight:bold">Note</mtext>')
 font(r`\textit{and}`, '<mtext style="font-style:italic">and</mtext>')
-font(r`x \text{ for all } x \in A`, '<mtext> for all </mtext>')
+font(r`x \text{ for all } x \in A`, '<mtext>\u00a0for all\u00a0</mtext>')
 font(r`\mbox{area} = l \times w`, '<mtext>area</mtext>')
 
 // ---- Greek and symbols ----
@@ -240,7 +240,7 @@ const piece = add('cases')
 piece(r`f(x) = \begin{cases} x & x \ge 0 \\ -x & x < 0 \end{cases}`, '<mtable', '{')
 piece(
   r`|x| = \begin{cases} x, & \text{if } x \geq 0 \\ -x, & \text{otherwise} \end{cases}`,
-  '<mtext>if </mtext>',
+  '<mtext>if\u00a0</mtext>',
 )
 piece(r`\delta_{ij} = \begin{cases} 1 & i = j \\ 0 & i \neq j \end{cases}`, '<mtable')
 piece(r`\begin{dcases} a & b \\ c & d \end{dcases}`, '<mtable')

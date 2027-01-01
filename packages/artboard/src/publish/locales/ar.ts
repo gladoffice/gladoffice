@@ -68,7 +68,10 @@ export default {
   Branch: 'الفرع',
   'Default branch': 'الفرع الافتراضي',
   'Folder in the repository': 'المجلد في المستودع',
-  'Publish as an Astro project': 'النشر كمشروع Astro',
+  'Publish as': 'النشر بصيغة',
+  'Website files': 'ملفات الموقع',
+  'Astro project': 'مشروع Astro',
+  'Hugo project': 'مشروع Hugo',
   'Publish with GitHub Actions': 'النشر باستخدام GitHub Actions',
   'Everyone can see the files of a public repository.': 'يمكن للجميع رؤية ملفات المستودع العام.',
   'Only once: add the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to the repository, then run the workflow again. After that every Publish updates the website.':
@@ -76,7 +79,6 @@ export default {
   'Add the secrets': 'إضافة الأسرار',
   'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.':
     'مرة واحدة فقط: في Cloudflare، أنشئ تطبيقًا من هذا المستودع. بعد ذلك يؤدي كل «نشر» إلى تحديث الموقع.',
-  'How to connect the repository': 'كيفية ربط المستودع',
   'Project name': 'اسم المشروع (Project name)',
   'Build command': 'أمر البناء (Build command)',
   'Root directory': 'الدليل الجذر (Root directory)',

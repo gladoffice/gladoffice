@@ -139,6 +139,17 @@
   "muzik barok",
   "klasik"
  ],
+ "style_birthday-party": [
+  "hari jadi",
+  "hari lahir",
+  "selamat hari jadi",
+  "birthday"
+ ],
+ "style_boogie-woogie": [
+  "boogie",
+  "boogie woogie",
+  "barrelhouse"
+ ],
  "style_c-pop": [
   "mandopop",
   "pop mandarin"
@@ -159,6 +170,19 @@
   "muzik filem",
   "skor filem"
  ],
+ "style_classroom-calm": [
+  "bilik darjah",
+  "sekolah",
+  "muzik belajar",
+  "masa membaca",
+  "classroom"
+ ],
+ "style_contemporary-rnb": [
+  "rnb",
+  "r and b",
+  "rhythm and blues",
+  "slow jam"
+ ],
  "style_corporate": [
   "muzik korporat",
   "muzik pembentangan"
@@ -167,14 +191,27 @@
   "country",
   "bluegrass"
  ],
+ "style_disco": [
+  "disco",
+  "tarian 70-an"
+ ],
  "style_documentary": [
   "muzik dokumentari",
   "dokumentari alam",
   "dokumentari sains",
   "iringan narasi dokumentari"
  ],
+ "style_drum-and-bass": [
+  "drum n bass",
+  "dnb",
+  "jungle",
+  "breakbeat"
+ ],
  "style_east-asian": [
   "muzik asia timur"
+ ],
+ "style_electro-swing": [
+  "electroswing"
  ],
  "style_game-adventure": [
   "muzik pengembaraan",
@@ -232,6 +269,13 @@
   "gospel",
   "muzik gereja"
  ],
+ "style_graduation-march": [
+  "konvo",
+  "konvokesyen",
+  "graduasi",
+  "tamat pengajian",
+  "graduation"
+ ],
  "style_hip-hop": [
   "hip hop",
   "rap",
@@ -244,6 +288,11 @@
  "style_house": [
   "muzik house",
   "edm"
+ ],
+ "style_indie-rock": [
+  "indie",
+  "rock alternatif",
+  "alternative rock"
  ],
  "style_inspirational": [
   "muzik motivasi",
@@ -274,6 +323,25 @@
   "lofi",
   "rentak lofi"
  ],
+ "style_logo-ident": [
+  "sonic logo",
+  "logo bunyi",
+  "jingle",
+  "sting",
+  "logo ident"
+ ],
+ "style_lullaby": [
+  "dodoi",
+  "lagu tidur",
+  "selamat malam",
+  "lullaby"
+ ],
+ "style_medieval-renaissance": [
+  "zaman pertengahan",
+  "renaissance",
+  "muzik lama",
+  "medieval"
+ ],
  "style_meditation": [
   "muzik meditasi",
   "zen"
@@ -286,9 +354,22 @@
   "neo soul",
   "rnb"
  ],
+ "style_news-bed": [
+  "berita",
+  "siaran berita",
+  "tajuk utama",
+  "news",
+  "news bed"
+ ],
  "style_pastoral": [
   "folk desa",
   "muzik rakyat desa"
+ ],
+ "style_podcast-intro": [
+  "podcast",
+  "muzik pembukaan",
+  "lagu tema",
+  "intro"
  ],
  "style_polka-waltz": [
   "polka",
@@ -301,18 +382,78 @@
   "iringan suara latar",
   "iringan ceramah"
  ],
+ "style_punk-pop": [
+  "punk",
+  "punk pop",
+  "pop-punk",
+  "skate punk"
+ ],
+ "style_quiz-show": [
+  "kuiz",
+  "pertandingan teka-teki",
+  "game show",
+  "quiz",
+  "trivia"
+ ],
+ "style_ragtime": [
+  "rag"
+ ],
+ "style_ramadan-evening": [
+  "ramadan",
+  "ramadhan",
+  "iftar",
+  "berbuka puasa"
+ ],
  "style_reggaeton": [
   "reggaeton",
   "urban latin"
+ ],
+ "style_remembrance": [
+  "in memoriam",
+  "pengebumian",
+  "perpisahan",
+  "penghormatan",
+  "memorial",
+  "tribute"
  ],
  "style_rock-indie": [
   "rock indie",
   "pop rock"
  ],
+ "style_sea-shanty": [
+  "sea shanty",
+  "shanty",
+  "lanun",
+  "nyanyian kelasi"
+ ],
+ "style_soft-rock": [
+  "rock lembut",
+  "slow rock",
+  "power ballad",
+  "easy rock"
+ ],
  "style_solo-keys": [
   "solo piano",
   "piano solo",
   "persembahan piano solo"
+ ],
+ "style_spooky-halloween": [
+  "halloween",
+  "muzik seram",
+  "rumah hantu",
+  "spooky"
+ ],
+ "style_sports-anthem": [
+  "sukan",
+  "stadium",
+  "bola sepak",
+  "perlawanan",
+  "penyokong",
+  "sports anthem"
+ ],
+ "style_surf-rock": [
+  "surf",
+  "surf guitar"
  ],
  "style_suspense": [
   "muzik misteri",
@@ -327,6 +468,19 @@
   "retrowave",
   "synth 80-an"
  ],
+ "style_techno": [
+  "rave",
+  "muzik kelab"
+ ],
+ "style_trance": [
+  "psytrance",
+  "muzik trance"
+ ],
+ "style_trap-beat": [
+  "trap",
+  "trap beat",
+  "808"
+ ],
  "style_tropical-house": [
   "tropical house",
   "house tropika"
@@ -336,9 +490,22 @@
   "pop riang",
   "muzik pop bertenaga"
  ],
+ "style_waltz-orchestra": [
+  "waltz",
+  "tarian ballroom",
+  "viennese"
+ ],
  "style_warm-acoustic": [
   "gitar akustik",
   "folk pop"
+ ],
+ "style_wedding": [
+  "majlis kahwin",
+  "kahwin",
+  "pengantin",
+  "persandingan",
+  "tarian pertama",
+  "wedding"
  ],
  "tag_arcade": [
   "Arked",

@@ -84,7 +84,7 @@ export const vi = {
   aiSumApplyCommands: 'Áp dụng các lệnh định dạng',
   aiSumCheckAccessibility: 'Kiểm tra trợ năng',
   aiSumFindText: 'Đã tìm trong tài liệu',
-  // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
+  // docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF
   aiSumPictureSearch: 'Đã tìm “{query}” trong thư viện ảnh',
   aiSumSvgAssetSearch: 'Đã tìm “{query}” trong thư viện tài nguyên SVG',
   aiSumReadGuide: 'Đã đọc hướng dẫn chỉnh sửa',

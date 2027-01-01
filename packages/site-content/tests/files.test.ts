@@ -28,6 +28,7 @@ it('the entries of a collection are its files, without others', () => {
     'content/posts/a.png',
     'content/posts2/c.md',
     'content/posts/.x.md',
+    'content/posts/.drafts/d.md',
   ]
   const found = (more: string) => entriesIn(posts(more), paths).map(({ path }) => path)
   expect(found('exclude: [README.md],')).toEqual(['content/posts/a.md', 'content/posts/in/b.md'])
@@ -47,6 +48,15 @@ it('a new entry is named by the template, in every script, and never takes a nam
     name('A', "filename: '{primary}.md',", ['content/posts/a.md', 'content/posts/A-2.md']),
   ).toBe('content/posts/a-3.md')
   expect(name('A', "filename: '{primary}.md',", [], 'My Name')).toBe('content/posts/my-name.md')
+})
+
+it('no new entry is called index, which Hugo takes for the whole folder', () => {
+  const name = (title: string, template: string, own?: string) =>
+    newEntryPath(posts(`filename: '${template}',`), { title }, NOW, [], own)
+  expect(name('Index', '{primary}.md')).toBe('content/posts/index_.md')
+  expect(name('A', '{primary}.md', 'Index')).toBe('content/posts/index_.md')
+  expect(name('Index', '{year}-{primary}.md')).toBe('content/posts/2026-index.md')
+  expect(name('A', '{primary}/index.md')).toBe('content/posts/a/index.md')
 })
 
 it('a new entry of the default language has that language’s mark', () => {

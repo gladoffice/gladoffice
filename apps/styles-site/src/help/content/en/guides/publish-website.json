@@ -17,10 +17,11 @@
           ]
         },
         {
-          "title": "Add a token",
-          "text": "The first time, choose **Create a token**, create it on Cloudflare’s page and paste it. It needs Workers Scripts, Edit, and Account Settings, Read.",
+          "title": "Sign in",
+          "text": "The first time, press **Sign in with Cloudflare**, agree in your browser and go back to GladOffice. With several accounts, choose one. Or choose **Use an access token instead** and paste a token with Workers Scripts, Edit, and Account Settings, Read.",
           "src": [
             "docs/spec/publish-site.md › 1. What the user does",
+            "docs/spec/publish-sign-in.md › 2. What the user sees",
             "packages/artboard/src/publish/CloudflareFields.svelte"
           ]
         },
@@ -66,10 +67,11 @@
           ]
         },
         {
-          "title": "Name the repository and add a token",
-          "text": "Write the repository as `owner/name`. The first time, choose **Create a token**, select only this repository and the permission Contents, Read and write, and paste the token.",
+          "title": "Sign in and choose the repository",
+          "text": "In the desktop app, press **Sign in with GitHub**, enter the code on GitHub’s page and choose the repository from the list. If it is not there, press **Let GladOffice use a repository**. In the web app, write the repository as `owner/name`, open GitHub’s token page from the dialog, select only this repository there, and paste the token.",
           "src": [
             "docs/spec/publish-site.md › 7. A GitHub repository (The token)",
+            "docs/spec/publish-sign-in.md › 2. What the user sees",
             "packages/artboard/src/publish/GithubFields.svelte"
           ]
         },
@@ -83,7 +85,7 @@
         },
         {
           "title": "Connect Cloudflare, only once",
-          "text": "In Cloudflare, open Workers & Pages, choose Create application, then GitHub, and select the repository. Use the project name, branch, root directory and build command the dialog shows.",
+          "text": "Follow the dialog’s link to Cloudflare, choose GitHub and the repository, and press Save and Deploy. If the dialog shows a branch, root directory or build command, enter it there.",
           "src": [
             "docs/spec/publish-site.md › 7. A GitHub repository (The dialog)",
             "packages/artboard/src/publish/GithubDone.svelte",
@@ -93,7 +95,7 @@
       ],
       "paragraphs": [
         "From then on every Publish updates the website.",
-        "Instead of step 5 you can turn on Options › **Publish with GitHub Actions** and add the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to the repository. The token then also needs Workflows, Read and write."
+        "Instead of step 5 you can turn on Options › **Publish with GitHub Actions** and add the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to the repository. The token then also needs Workflows, Read and write. Options › **Publish as** chooses what goes into the repository: the website's files, an Astro project or a Hugo project. With a project, Cloudflare builds the website with the build command the dialog shows (`npm run build` or `hugo`), and you can edit the articles in the repository. If you change from one project to the other, your articles move along."
       ],
       "src": [
         "docs/spec/publish-site.md › 7. A GitHub repository (The dialog, The token)",

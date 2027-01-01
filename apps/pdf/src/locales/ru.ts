@@ -549,7 +549,7 @@ export default {
   'edit.case.menu': 'Регистр',
   'edit.case.sentence': 'Как в предложениях',
   'edit.image.insert': 'Изображение',
-  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  // docs/spec/pdf-image-tools.md, Insert image
   'edit.image.upload': 'Загрузить изображение…',
   'edit.image.imageLibrary': 'Библиотека изображений…',
   'edit.image.svgLibrary': 'Библиотека ресурсов SVG…',

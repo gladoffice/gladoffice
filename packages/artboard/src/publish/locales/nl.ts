@@ -71,7 +71,10 @@ export default {
   Branch: 'Branch',
   'Default branch': 'Standaardbranch',
   'Folder in the repository': 'Map in de repository',
-  'Publish as an Astro project': 'Publiceren als Astro-project',
+  'Publish as': 'Publiceren als',
+  'Website files': 'Websitebestanden',
+  'Astro project': 'Astro-project',
+  'Hugo project': 'Hugo-project',
   'Publish with GitHub Actions': 'Publiceren met GitHub Actions',
   'Everyone can see the files of a public repository.':
     'Iedereen kan de bestanden van een openbare repository zien.',
@@ -80,7 +83,6 @@ export default {
   'Add the secrets': 'Secrets toevoegen',
   'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.':
     'Eenmalig: maak in Cloudflare een applicatie op basis van deze repository. Daarna werkt elke publicatie de website bij.',
-  'How to connect the repository': 'De repository koppelen',
   'Project name': 'Projectnaam',
   'Build command': 'Build-opdracht',
   'Root directory': 'Hoofdmap',

@@ -143,6 +143,15 @@
   "barocco",
   "clavicembalo"
  ],
+ "style_birthday-party": [
+  "compleanno",
+  "buon compleanno",
+  "tanti auguri"
+ ],
+ "style_boogie-woogie": [
+  "boogie",
+  "barrelhouse"
+ ],
  "style_c-pop": [
   "cpop",
   "pop mandarino"
@@ -164,6 +173,18 @@
   "colonna sonora",
   "musica orchestrale"
  ],
+ "style_classroom-calm": [
+  "aula",
+  "scuola",
+  "lavoro silenzioso",
+  "ora di lettura"
+ ],
+ "style_contemporary-rnb": [
+  "rnb",
+  "r and b",
+  "rhythm and blues",
+  "slow jam"
+ ],
  "style_corporate": [
   "musica aziendale",
   "corporate"
@@ -173,14 +194,29 @@
   "bluegrass",
   "western"
  ],
+ "style_disco": [
+  "disco music",
+  "anni 70",
+  "dance anni 70"
+ ],
  "style_documentary": [
   "musica per documentari",
   "documentario naturalistico",
   "documentario scientifico"
  ],
+ "style_drum-and-bass": [
+  "drum n bass",
+  "dnb",
+  "jungle",
+  "breakbeat"
+ ],
  "style_east-asian": [
   "musica dell’Asia orientale",
   "musica est-asiatica"
+ ],
+ "style_electro-swing": [
+  "electroswing",
+  "elettro swing"
  ],
  "style_game-adventure": [
   "avventura fantasy",
@@ -236,6 +272,13 @@
   "inni religiosi",
   "musica sacra"
  ],
+ "style_graduation-march": [
+  "laurea",
+  "diploma",
+  "consegna dei diplomi",
+  "proclamazione",
+  "corteo"
+ ],
  "style_hip-hop": [
   "hip hop",
   "rap",
@@ -249,6 +292,11 @@
   "edm",
   "dance",
   "house"
+ ],
+ "style_indie-rock": [
+  "indie",
+  "chitarra indie",
+  "rock alternativo"
  ],
  "style_inspirational": [
   "musica ispiratrice",
@@ -280,6 +328,26 @@
   "lofi",
   "lofi hip hop"
  ],
+ "style_logo-ident": [
+  "logo audio",
+  "sound logo",
+  "identità sonora",
+  "jingle",
+  "stacchetto"
+ ],
+ "style_lullaby": [
+  "ninnananna",
+  "buonanotte",
+  "ora di dormire",
+  "nanna"
+ ],
+ "style_medieval-renaissance": [
+  "medievale",
+  "rinascimentale",
+  "musica antica",
+  "menestrello",
+  "giullare"
+ ],
  "style_meditation": [
   "musica zen",
   "musica per meditare"
@@ -293,9 +361,22 @@
   "soul",
   "rhythm and blues"
  ],
+ "style_news-bed": [
+  "notiziario",
+  "telegiornale",
+  "tg",
+  "notizie",
+  "titoli"
+ ],
  "style_pastoral": [
   "folk",
   "musica campestre"
+ ],
+ "style_podcast-intro": [
+  "podcast",
+  "sigla podcast",
+  "sigla",
+  "apertura programma"
  ],
  "style_polka-waltz": [
   "valzer viennese",
@@ -306,17 +387,71 @@
   "musica per formazione online",
   "base per voce narrante"
  ],
+ "style_punk-pop": [
+  "punk",
+  "punk pop",
+  "punk rock",
+  "skate punk"
+ ],
+ "style_quiz-show": [
+  "quiz",
+  "game show",
+  "gioco a premi",
+  "telequiz",
+  "trivia"
+ ],
+ "style_ragtime": [
+  "rag"
+ ],
+ "style_ramadan-evening": [
+  "ramadan",
+  "iftar"
+ ],
  "style_reggaeton": [
   "perreo",
   "urban latino"
+ ],
+ "style_remembrance": [
+  "memoriale",
+  "funerale",
+  "addio",
+  "tributo",
+  "omaggio"
  ],
  "style_rock-indie": [
   "indie rock",
   "pop rock"
  ],
+ "style_sea-shanty": [
+  "shanty",
+  "canzone dei marinai",
+  "pirati"
+ ],
+ "style_soft-rock": [
+  "power ballad",
+  "rock leggero",
+  "ballata rock"
+ ],
  "style_solo-keys": [
   "pianoforte solo",
   "piano solo"
+ ],
+ "style_spooky-halloween": [
+  "halloween",
+  "spaventoso",
+  "casa stregata",
+  "dolcetto o scherzetto"
+ ],
+ "style_sports-anthem": [
+  "sport",
+  "stadio",
+  "calcio",
+  "giorno della partita"
+ ],
+ "style_surf-rock": [
+  "surf",
+  "surf music",
+  "chitarra surf"
  ],
  "style_suspense": [
   "thriller",
@@ -331,6 +466,20 @@
   "retrowave",
   "anni 80"
  ],
+ "style_techno": [
+  "rave",
+  "club"
+ ],
+ "style_trance": [
+  "psytrance",
+  "psy trance"
+ ],
+ "style_trap-beat": [
+  "trap",
+  "808",
+  "beat trap",
+  "strumentale trap"
+ ],
  "style_tropical-house": [
   "house tropicale",
   "summer house"
@@ -340,9 +489,22 @@
   "pop solare",
   "pop spensierato"
  ],
+ "style_waltz-orchestra": [
+  "valzer",
+  "ballo da sala",
+  "valzer viennese",
+  "viennese"
+ ],
  "style_warm-acoustic": [
   "chitarra acustica",
   "folk pop"
+ ],
+ "style_wedding": [
+  "nozze",
+  "nuziale",
+  "primo ballo",
+  "cerimonia di nozze",
+  "sposi"
  ],
  "tag_arcade": [
   "Sala giochi"

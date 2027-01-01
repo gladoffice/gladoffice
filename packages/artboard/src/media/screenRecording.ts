@@ -26,8 +26,13 @@ interface RecordingOptions {
   videoBitsPerSecond?: number
   /** ms after which it ends by itself */
   limit?: number
+  /** whether it ends by itself at so many bytes */
+  full?: (bytes: number) => boolean
   onstart?: () => void
 }
+
+/** A recorder's option only Chrome has, and TypeScript not yet; the others pass it over. */
+export const keyFramesEvery = (ms: number) => ({ videoKeyFrameIntervalDuration: ms })
 
 /** Record what is shared: WebM where the browser writes it, else MP4 (Safari). */
 export function recordScreen(stream: MediaStream, options: RecordingOptions = {}): ScreenRecording {
@@ -42,7 +47,7 @@ export function recordScreen(stream: MediaStream, options: RecordingOptions = {}
 
 function record(
   stream: MediaStream,
-  { limit = Infinity, onstart, videoBitsPerSecond }: RecordingOptions,
+  { limit = Infinity, full, onstart, videoBitsPerSecond }: RecordingOptions,
 ): ScreenRecording {
   const type = ['video/webm;codecs=vp9,opus', 'video/webm', 'video/mp4'].find((t) =>
     MediaRecorder.isTypeSupported(t),
@@ -50,17 +55,22 @@ function record(
   const recorder = new MediaRecorder(stream, {
     ...(type ? { mimeType: type } : {}),
     ...(videoBitsPerSecond ? { videoBitsPerSecond } : {}),
+    // a screen at rest has few of its own, and a long recording is cut at one
+    ...keyFramesEvery(5000),
   })
   const chunks: Blob[] = []
   let since = 0
+  let bytes = 0
   recorder.onstart = () => {
     since = performance.now()
     onstart?.()
   }
   recorder.ondataavailable = (e) => {
     if (e.data.size) chunks.push(e.data)
+    bytes += e.data.size
     // a timer would hardly run: the page is in the background while another window is recorded
-    if (since && performance.now() - since >= limit) stop()
+    if (recorder.state === 'inactive') return
+    if ((since && performance.now() - since >= limit) || full?.(bytes)) stop()
   }
   const done = new Promise<File | null>((resolve) => {
     recorder.onstop = () => {

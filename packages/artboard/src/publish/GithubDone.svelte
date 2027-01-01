@@ -1,10 +1,14 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import type { Params } from '@gladoffice/i18n'
+  import { signInText, type SignInText } from '@gladoffice/ui/svelte/sign-in-strings'
+  import { locale } from '../i18n'
   import { t } from './strings'
   import type { GithubTarget } from './github.svelte'
 
   /** What is left to do once, so that each commit reaches the web */
   let { target }: { target: GithubTarget } = $props()
+  const text = (key: SignInText, params?: Params) => signInText(locale.current, key, params)
 </script>
 
 <div class="next note" data-publish-next>
@@ -31,10 +35,13 @@
       {t(
         'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.',
       )}
+      {text('importSteps', { repository: target.repository })}
+      <!-- Cloudflare has no address for one repository's import -->
       <a
-        href="https://developers.cloudflare.com/workers/ci-cd/builds/#connect-a-new-worker"
+        href="https://dash.cloudflare.com/?to=/:account/workers-and-pages/create"
         target="_blank"
-        rel="noopener noreferrer">{t('How to connect the repository')}</a
+        rel="noopener noreferrer"
+        data-publish-import>{text('openService', { service: 'Cloudflare' })}</a
       >
     </p>
   {/if}
@@ -49,9 +56,9 @@
         <dt>{t('Branch')}</dt>
         <dd>{target.branch}</dd>
       {/if}
-      {#if target.astro}
+      {#if target.build}
         <dt>{t('Build command')}</dt>
-        <dd>npm run build</dd>
+        <dd>{target.build}</dd>
       {/if}
       {#if target.folder}
         <dt>{t('Root directory')}</dt>

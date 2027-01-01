@@ -11,11 +11,13 @@ import '@gladoffice/ui/wordmark.css'
 import '@gladoffice/ui/icon-motion.css'
 import '@gladoffice/web/src/site-footer.css'
 import { htmlDir } from '@gladoffice/i18n'
+import { metaDescription } from '../../lib/meta-description'
 import { hreflangOf, ogLocale } from '../../lib/seo'
 import { docsPathOf } from '../lib/links'
 import { pageTitle, type DocsPage } from '../lib/model'
 import {
   LANGS,
+  OG_IMAGE,
   PAGES,
   SCRIPT_SRC,
   THEME_SCRIPT,
@@ -35,12 +37,15 @@ interface Props {
   /** the page id (`''`, `cli`, `file-formats/glad`) */
   id: string
   title: string
+  /** the title out of the docs, where the page's section is not beside it; `title` without one */
+  headTitle?: string
   description: string
   /** the not-found page: noindex, no canonical, hreflang or contents */
   notFound?: boolean
   toc?: { id: string; text: string }[]
 }
-const { lang, id, title, description, notFound = false, toc = [] } = Astro.props
+const { lang, id, title, headTitle = title, notFound = false, toc = [] } = Astro.props
+const description = metaDescription(Astro.props.description, lang)
 const s = docsStrings(lang)
 const chrome = chromeOf(lang, id === '')
 const bar = LANGS.reduce(
@@ -65,7 +70,7 @@ const graph = JSON.stringify({
   '@type': 'TechArticle',
   headline: title,
   description,
-  inLanguage: lang,
+  inLanguage: hreflangOf(lang as never),
   url: canonical,
   isPartOf: { '@type': 'WebSite', name: 'GladOffice', url: absolute('/') },
 }).replace(/</g, '\\u003c')
@@ -78,18 +83,32 @@ const graph = JSON.stringify({
     <script is:inline set:html={THEME_SCRIPT} />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>{`${title} | GladOffice Docs`}</title>
+    <title>{headTitle.includes('GladOffice') ? headTitle : `${headTitle} | GladOffice Docs`}</title>
     <meta name="description" content={description} />
     {notFound && <meta name="robots" content="noindex" />}
     {!notFound && <link rel="canonical" href={canonical} />}
     {!notFound && alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="GladOffice" />
-    <meta property="og:title" content={title} />
+    <meta property="og:title" content={headTitle} />
     <meta property="og:description" content={description} />
     {!notFound && <meta property="og:url" content={canonical} />}
     <meta property="og:locale" content={ogLocale(lang as never)} />
-    <meta name="twitter:card" content="summary" />
+    {
+      !notFound &&
+        LANGS.filter((l) => l !== lang).map((l) => (
+          <meta property="og:locale:alternate" content={ogLocale(l as never)} />
+        ))
+    }
+    <meta property="og:image" content={OG_IMAGE.url} />
+    <meta property="og:image:width" content={String(OG_IMAGE.width)} />
+    <meta property="og:image:height" content={String(OG_IMAGE.height)} />
+    <meta property="og:image:alt" content={OG_IMAGE.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={headTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={OG_IMAGE.url} />
+    <meta name="twitter:image:alt" content={OG_IMAGE.alt} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href={wordmarkGlad} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={wordmarkOffice} as="font" type="font/woff2" crossorigin />
@@ -129,6 +148,20 @@ const graph = JSON.stringify({
     </div>
     <Fragment set:html={chrome.footer} />
     <Fragment set:html={chrome.hint} />
+    {/* only a block that scrolls sideways is a Tab stop: an operations page has hundreds of blocks */}
+    <script is:inline>
+      ;(function () {
+        var blocks = document.querySelectorAll('.docs-main pre, .docs-main .tbl-wrap')
+        var mark = function () {
+          blocks.forEach(function (block) {
+            if (block.scrollWidth > block.clientWidth) block.tabIndex = 0
+            else block.removeAttribute('tabindex')
+          })
+        }
+        mark()
+        addEventListener('resize', mark)
+      })()
+    </script>
     <script is:inline src={SCRIPT_SRC} defer></script>
   </body>
 </html>

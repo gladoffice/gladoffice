@@ -133,4 +133,5 @@ export default {
   'panel.status.fly-through':
     'movimento de câmera, sobrevoo, modelo 3D, cena contínua, jogo de plataforma, estrada em perspectiva, cenário atrás dos slides',
   'export.astro': 'Astro, site estático, projeto de site, desenvolvimento web',
+  'export.hugo': 'Hugo, site estático, projeto de site, desenvolvimento web',
 }

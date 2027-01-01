@@ -68,10 +68,6 @@
 .frame-lang[aria-expanded='true'] {
   background: color-mix(in srgb, var(--g) 20%, transparent);
 }
-.frame-lang:focus-visible {
-  outline: 3px solid var(--a2);
-  outline-offset: 2px;
-}
 .frame-lang-list {
   position: absolute;
   top: calc(100% + 6px);

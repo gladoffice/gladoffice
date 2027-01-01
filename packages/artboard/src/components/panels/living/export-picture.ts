@@ -5,6 +5,8 @@
 import { editor } from '../../../store/editorStore.svelte'
 import { LIVING_EXPORT_PERIODS, livingPictureDocument } from '../../../export/video/living-picture'
 import { ui, type ExportPreset } from '../../uiState.svelte'
+import { isVideo } from '../../../video/model'
+import { ambienceOf } from './ambience'
 import { livingPicture } from './edit'
 
 /** a GIF's short side keeping its long side at most 640 px where 480 or 360 can */
@@ -27,7 +29,14 @@ export function exportLivingPicture(id: string, periods = LIVING_EXPORT_PERIODS)
     fps: 30,
     gif: { resolution: livingGifResolution(el.width, el.height), fps: 15 },
   }
-  ui.exportDoc = livingPictureDocument(editor.doc, el, periods)
+  const doc = livingPictureDocument(editor.doc, el, periods)
+  // the page's sound is heard with it, its icon outside the frame
+  const sound = isVideo(editor.doc) ? undefined : ambienceOf(editor.page)
+  if (sound) {
+    const copy = JSON.parse(JSON.stringify(sound)) as typeof sound
+    doc.pages[0]!.elements.push({ ...copy, x: -2 * sound.width, rotation: 0 })
+  }
+  ui.exportDoc = doc
   ui.exportPreset = preset
   ui.dialog = 'export'
 }

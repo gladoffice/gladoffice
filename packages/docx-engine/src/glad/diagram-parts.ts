@@ -2,7 +2,7 @@
 // SmartArt with one of our layouts: read as its outline, and written as Office's diagram parts
 // (docs/spec/smartart.md, Word files).
 import type JSZip from 'jszip'
-import { pictureBytes, type Diagram } from '@gladoffice/diagram-core'
+import { pictureBytes, themePalette, type Diagram } from '@gladoffice/diagram-core'
 import {
   diagramFromData,
   relIdsXml,
@@ -13,7 +13,7 @@ import {
 import { parseLazyMediaUrl } from '../lazy-media'
 import { parseRels, resolveRelationshipTargetPath } from '../parse-package'
 import { EMU_PER_PX } from '../parse-xml-text'
-import type { NewImage } from '../types'
+import type { NewImage, ThemeColors } from '../types'
 
 const IMAGE_REL_TYPE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/image'
 
@@ -60,11 +60,14 @@ interface DiagramHost {
   /** the path of the media part that holds the bytes */
   landMedia(image: { base64: string; mime: NewImage['mime']; sourcePart?: string }): string
   docPrId(): number
+  /** the theme's colours after this save */
+  themeColors: ThemeColors
 }
 
 /** writes diagrams; `parts` collects their files */
 export function diagramWriter(host: DiagramHost) {
   const parts: { path: string; xml: string; type?: string }[] = []
+  const palette = themePalette(host.themeColors)
   /** lands a diagram's parts and returns what its paragraph's dgm:relIds names */
   const embedDiagram = ({ diagram, extentPx }: SizedDiagram) => {
     const names = Object.keys(SMARTART_PARTS) as SmartArtPart[]
@@ -92,7 +95,8 @@ export function diagramWriter(host: DiagramHost) {
       const target = host.landMedia(bytes).replace(/^word\//, '../')
       rels.push(`<Relationship Id="${rId}" Type="${IMAGE_REL_TYPE}" Target="${target}"/>`)
     }
-    const xmls = smartArtPartXmls(diagram, n, extentPx.w, extentPx.h, ids.drawing, pictures)
+    const { w, h } = extentPx
+    const xmls = smartArtPartXmls(diagram, n, w, h, ids.drawing, pictures, palette)
     if (rels.length) {
       const relsXml =
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +

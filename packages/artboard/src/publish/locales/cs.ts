@@ -70,7 +70,10 @@ export default {
   Branch: 'Větev',
   'Default branch': 'Výchozí větev',
   'Folder in the repository': 'Složka v repozitáři',
-  'Publish as an Astro project': 'Publikovat jako projekt Astro',
+  'Publish as': 'Publikovat jako',
+  'Website files': 'Soubory webu',
+  'Astro project': 'Projekt Astro',
+  'Hugo project': 'Projekt Hugo',
   'Publish with GitHub Actions': 'Publikovat pomocí GitHub Actions',
   'Everyone can see the files of a public repository.': 'Soubory veřejného repozitáře vidí každý.',
   'Only once: add the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to the repository, then run the workflow again. After that every Publish updates the website.':
@@ -78,7 +81,6 @@ export default {
   'Add the secrets': 'Přidat tajné klíče',
   'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.':
     'Jen jednou: v Cloudflare vytvořte z tohoto repozitáře aplikaci. Potom už každé publikování web aktualizuje.',
-  'How to connect the repository': 'Jak připojit repozitář',
   'Project name': 'Název projektu',
   'Build command': 'Příkaz sestavení',
   'Root directory': 'Kořenový adresář',

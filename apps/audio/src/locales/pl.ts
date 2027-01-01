@@ -173,7 +173,7 @@ export default {
     '{count, plural, one {Wyeksportowano # zakres etykiety.} few {Wyeksportowano # zakresy etykiet.} many {Wyeksportowano # zakresów etykiet.} other {Wyeksportowano # zakresu etykiety.}}',
   labelsNotKept:
     'Etykiet w obecnym stanie nie ma w tym pliku. Aby je zachować, zapisz go jako WAV, FLAC lub projekt .gladaudio.',
-  // English until translated (docs/spec/audio.md, Project file)
+  // docs/spec/audio.md, Project file
   projectUnusedSources:
     '{count, plural, one {W projekcie jest # dźwięk, którego nie odtwarza żaden klip. Zostanie pominięty przy następnym zapisie.} few {W projekcie są # dźwięki, których nie odtwarza żaden klip. Zostaną pominięte przy następnym zapisie.} many {W projekcie jest # dźwięków, których nie odtwarza żaden klip. Zostaną pominięte przy następnym zapisie.} other {Liczba dźwięków w projekcie, których nie odtwarza żaden klip: #. Zostaną pominięte przy następnym zapisie.}}',
   projectUnknownEntries:

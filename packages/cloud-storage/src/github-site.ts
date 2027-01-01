@@ -2,6 +2,7 @@
 // A website as one commit in the user's own GitHub repository, from which Cloudflare publishes it
 // (docs/spec/publish-site.md, 7).
 import {
+  frameworkOf,
   isBranchName,
   isFolderPath,
   isRepository,
@@ -9,13 +10,14 @@ import {
   type GithubSite,
 } from '@gladoffice/platform/github-place'
 import type { GithubPublished } from '@gladoffice/platform/publish-site'
-import { isArticle, leftAlone } from './github-articles'
-import { LIST, PAGES_CMS, projectFiles, WRANGLER } from './github-project'
+import { isArticle, leftAlone, placeIn, projectOf } from './github-articles'
+import { LIST, PAGES_CMS, projectFiles, PROJECTS, WRANGLER } from './github-project'
 import {
   blobName,
   MAX_FILE_BYTES,
   openRepository,
   textOf,
+  type CommitFile,
   type RepositoryFile,
   type RepositoryOptions,
 } from './github-repo'
@@ -37,7 +39,7 @@ interface SiteList {
 }
 
 export interface GithubOptions extends Omit<RepositoryOptions, 'repository' | 'branch'> {
-  /** the Website folder export, or with `site.astro` the Astro project */
+  /** the Website folder export, or the project `site.astro` or `site.hugo` names */
   files: ReadonlyMap<string, Uint8Array>
   site: GithubSite
   /** the document's id: its own site it may replace */
@@ -63,7 +65,8 @@ export async function publishToGithub(options: GithubOptions): Promise<GithubPub
   if (!isRepository(asked.repository)) throw new PublishError('name')
   if (asked.branch !== undefined && !isBranchName(asked.branch)) throw new PublishError('branch')
   if (asked.folder !== undefined && !isFolderPath(asked.folder)) throw new PublishError('folder')
-  if (!options.files.has(asked.astro ? 'package.json' : 'index.html'))
+  const framework = frameworkOf(asked)
+  if (!options.files.has(framework ? PROJECTS[framework].mark : 'index.html'))
     throw new PublishError('empty')
   for (const [path, bytes] of options.files)
     if (bytes.length > MAX_FILE_BYTES) throw new PublishError('too-large', path)
@@ -78,7 +81,7 @@ export async function publishToGithub(options: GithubOptions): Promise<GithubPub
     repository,
     branch,
     ...(asked.folder ? { folder: asked.folder } : {}),
-    ...(asked.astro ? { astro: true } : {}),
+    ...(framework ? { [framework]: true } : {}),
     ...(asked.actions ? { actions: true } : {}),
   }
   const base = site.folder ? `${site.folder}/` : ''
@@ -90,11 +93,11 @@ export async function publishToGithub(options: GithubOptions): Promise<GithubPub
       bytes: new TextEncoder().encode(JSON.stringify(empty)),
       message: MESSAGE,
     })
-    const present = state.files
+    const there = state.files
 
-    const listing = present.get(base + LIST)
+    const listing = there.get(base + LIST)
     const list = listing ? readList(textOf(await repo.blob(listing))) : undefined
-    const inside = [...present.keys()].filter((path) => path.startsWith(base))
+    const inside = [...there.keys()].filter((path) => path.startsWith(base))
     const theirs = inside.find((path) => !STARTER.test(path.slice(base.length)))
     if (!list && theirs) throw new PublishError('content', theirs)
     // the document's own `site.publish` proves nothing: a translated copy has it too
@@ -103,18 +106,24 @@ export async function publishToGithub(options: GithubOptions): Promise<GithubPub
 
     const worker = siteWorkerName(site)
     const project = projectFiles(options.files, site, worker)
-    const listed = new Set(list?.files)
+    // when the form changes, the other project's articles come along: they are looked at as if
+    // they lay in their new place already
+    const place = placeIn(projectOf(base, list?.files ?? []), framework, base, there)
+    const present = new Map([...there].map(([path, sha]) => [place(path), sha]))
+    const listed = new Set(list?.files.map(place))
     // a file of the user's where the site needs a folder
     const blocked = [...project.files.keys()]
       .flatMap((path) => path.split('/').map((_, at, parts) => parts.slice(0, at).join('/')))
-      .find((folder) => present.has(folder) && !listed.has(folder))
+      .find((folder) => there.has(folder) && !listed.has(folder))
     if (blocked) throw new PublishError('content', blocked)
     const files = new Map<string, RepositoryFile>()
     for (const [path, bytes] of project.files)
       files.set(path, { sha: await blobName(bytes), bytes })
-    const written = list?.articles ?? {}
+    const written = Object.fromEntries(
+      Object.entries(list?.articles ?? {}).map(([path, sha]) => [place(path), sha]),
+    )
     const left = await leftAlone({ base, present, files, listed, written, read: repo.blob })
-    const wanted = new Map<string, RepositoryFile>()
+    const wanted = new Map<string, CommitFile>()
     for (const [path, file] of files) {
       if (left.has(path)) continue
       // an article that differs is left alone above: this one is the same, word for word
@@ -150,10 +159,18 @@ export async function publishToGithub(options: GithubOptions): Promise<GithubPub
     const bytes = new TextEncoder().encode(`${JSON.stringify(next, null, 2)}\n`)
     wanted.set(base + LIST, { sha: await blobName(bytes), bytes })
 
-    const changed = [...wanted].filter(([path, { sha }]) => present.get(path) !== sha)
     const gone = [...listed].filter(
-      (path) => present.has(path) && !wanted.has(path) && !left.has(path),
+      (path) => there.has(path) && !wanted.has(path) && !left.has(path),
     )
+    for (const [from, sha] of there) {
+      const path = place(from)
+      if (path === from) continue
+      // what the user put there stays, and the site has a copy
+      if (list?.files.includes(from)) gone.push(from)
+      if (left.has(path) || !listed.has(path) || wanted.get(path)?.sha === sha)
+        wanted.set(path, { sha })
+    }
+    const changed = [...wanted].filter(([path, { sha }]) => there.get(path) !== sha)
     if (pages && pages === list?.pages && !project.pages) gone.push(PAGES_CMS)
     const kept = [...left].filter(
       (path) => isArticle(base, path) && (files.has(path) || present.has(path)),

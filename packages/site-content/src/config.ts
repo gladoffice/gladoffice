@@ -43,8 +43,11 @@ export interface Field {
   fields: Field[]
 }
 
-/** `text` is edited as it is; `other` is shown and never changed */
-export type Format = 'front-matter' | 'yaml' | 'json' | 'text' | 'other'
+/**
+ * `text` is edited as it is; `other` is shown and never changed. The two kinds of front matter differ
+ * for a new file alone: one that is there says itself which it has.
+ */
+export type Format = 'front-matter' | 'toml-front-matter' | 'yaml' | 'json' | 'text' | 'other'
 
 export interface Locales {
   codes: { code: string; label: string }[]
@@ -169,6 +172,7 @@ function formatOf(own: unknown, path: string, fields: boolean): Format {
     return extension === 'toml' ? 'other' : 'front-matter'
   }
   if (own === 'yaml-frontmatter') return 'front-matter'
+  if (own === 'toml-frontmatter') return 'toml-front-matter'
   if (own === 'yaml' || own === 'json') return own
   return own === 'raw' || own === 'code' || own === 'datagrid' ? 'text' : 'other'
 }

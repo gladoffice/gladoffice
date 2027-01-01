@@ -10,7 +10,8 @@ import { editor } from '../store/editorStore.svelte'
 import { soundLabelsIn } from './label-names'
 import { builtInSounds } from './sounds'
 
-export function soundMenu() {
+/** `only`: the sounds listed instead */
+export function soundMenu(only?: () => readonly SfxId[] | undefined) {
   let list = $state.raw<typeof import('@gladoffice/music-core/sfx-list')>()
   let names = $state.raw<Partial<Record<SfxId, string>>>({})
   $effect(() => {
@@ -26,7 +27,7 @@ export function soundMenu() {
     return () => (live = false)
   })
   const sounds = $derived(
-    [...new Set([...COMMON_SFX, ...builtInSounds(editor.doc)])]
+    [...new Set(only?.() ?? [...COMMON_SFX, ...builtInSounds(editor.doc)])]
       .map((id) => ({ id, label: names[id] ?? id }))
       .sort((a, b) => a.label.localeCompare(b.label, locale.current)),
   )

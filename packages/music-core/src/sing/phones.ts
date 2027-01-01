@@ -2,7 +2,8 @@
 /**
  * The robot singer's sounds (docs/spec/music/singer.md): ARPAbet names, plus the vowels and
  * consonants other languages need. Vowel resonances are an adult man's averages (Peterson and
- * Barney 1952 for English); the consonants' follow Klatt 1980.
+ * Barney 1952 for English, but EH nearer to Hillenbrand 1995: it has opened since); the
+ * consonants' follow Klatt 1980.
  */
 
 export interface Phone {
@@ -26,7 +27,7 @@ const vowel = (f1: number, f2: number, f3: number): Phone => ({ f: [f1, f2, f3],
 const VOWELS = {
   IY: vowel(270, 2290, 3010),
   IH: vowel(390, 1990, 2550),
-  EH: vowel(530, 1840, 2480),
+  EH: vowel(580, 1770, 2500),
   AE: vowel(660, 1720, 2410),
   AA: vowel(730, 1090, 2440),
   AO: vowel(570, 840, 2410),
@@ -45,25 +46,29 @@ const VOWELS = {
   OE: vowel(400, 1550, 2250),
   EU: vowel(330, 1350, 2350),
   /** Chinese e (gē), and i after z c s, after zh ch sh */
-  EE: vowel(470, 1150, 2350),
+  EE: vowel(530, 1190, 2480),
   IZ: vowel(340, 1400, 2650),
   IR: vowel(350, 1650, 2150),
 }
 const CONSONANTS = {
   M: { f: [270, 1000, 2200], v: 0.5, d: 0.08, damped: true },
-  N: { f: [270, 1550, 2500], v: 0.5, d: 0.075, damped: true },
-  NG: { f: [270, 1950, 2700], v: 0.5, d: 0.09, damped: true },
+  N: { f: [270, 1550, 2500], v: 0.5, d: 0.085, damped: true },
+  NG: { f: [270, 1950, 2700], v: 0.5, d: 0.12, damped: true },
   L: { f: [350, 1150, 2800], v: 0.6, d: 0.075, damped: true },
+  /** an l that no vowel follows */
+  DARK: { f: [450, 850, 2700], v: 0.6, d: 0.075, damped: true },
   R: { f: [340, 1150, 1600], v: 0.65, d: 0.08 },
   /** one tap of the tongue */
   DX: { f: [330, 1600, 2500], v: 0.25, d: 0.03 },
   W: { f: [290, 620, 2200], v: 0.65, d: 0.075 },
   Y: { f: [270, 2250, 3000], v: 0.65, d: 0.07 },
-  HH: { f: [500, 1500, 2500], v: 0, d: 0.08, h: 0.3 },
+  /** the glide of Chinese yue, yuan, yong */
+  YU: { f: [270, 1900, 2250], v: 0.65, d: 0.07 },
+  HH: { f: [500, 1500, 2500], v: 0, d: 0.09, h: 0.35, n: [1400, 1200, 0.1] },
   /** German ach */
   KH: { f: [450, 1100, 2300], v: 0, d: 0.1, h: 0.12, n: [1500, 700, 0.22] },
-  F: { f: [340, 1000, 2100], v: 0, d: 0.1, n: [7500, 6000, 0.12] },
-  V: { f: [300, 1000, 2100], v: 0.4, d: 0.07, n: [7500, 6000, 0.05] },
+  F: { f: [340, 1000, 2100], v: 0, d: 0.1, n: [4500, 9000, 0.07] },
+  V: { f: [300, 1000, 2100], v: 0.4, d: 0.07, n: [4500, 9000, 0.03] },
   TH: { f: [320, 1400, 2550], v: 0, d: 0.1, n: [6800, 5000, 0.09] },
   DH: { f: [300, 1400, 2550], v: 0.4, d: 0.055, n: [6800, 5000, 0.03] },
   S: { f: [320, 1600, 2550], v: 0, d: 0.11, n: [7000, 2600, 0.24] },
@@ -71,12 +76,12 @@ const CONSONANTS = {
   SH: { f: [320, 1750, 2500], v: 0, d: 0.11, n: [3100, 1300, 0.28] },
   ZH: { f: [290, 1750, 2500], v: 0.3, d: 0.075, n: [3100, 1300, 0.13] },
   /** Chinese x, German ich */
-  X: { f: [300, 2100, 2900], v: 0, d: 0.11, n: [4400, 1700, 0.24] },
-  P: { f: [250, 750, 2100], v: 0, d: 0.09, n: [900, 1200, 0.16], stop: 'breathed' },
+  X: { f: [300, 2100, 2900], v: 0, d: 0.11, n: [5200, 2600, 0.24] },
+  P: { f: [250, 750, 2100], v: 0, d: 0.105, n: [900, 1200, 0.16], stop: 'breathed' },
   B: { f: [220, 750, 2100], v: 0.12, d: 0.07, n: [700, 900, 0.12], stop: 'voiced' },
-  T: { f: [300, 1750, 2700], v: 0, d: 0.09, n: [5200, 3000, 0.26], stop: 'breathed' },
+  T: { f: [300, 1750, 2700], v: 0, d: 0.105, n: [5200, 3000, 0.26], stop: 'breathed' },
   D: { f: [250, 1750, 2700], v: 0.12, d: 0.065, n: [4500, 2800, 0.18], stop: 'voiced' },
-  K: { f: [300, 1950, 2350], v: 0, d: 0.095, n: [2100, 900, 0.28], stop: 'breathed' },
+  K: { f: [300, 1950, 2350], v: 0, d: 0.11, n: [2100, 900, 0.28], stop: 'breathed' },
   G: { f: [250, 1950, 2350], v: 0.12, d: 0.07, n: [2000, 900, 0.2], stop: 'voiced' },
 } satisfies Record<string, Phone>
 
@@ -84,11 +89,11 @@ export type VowelName = keyof typeof VOWELS
 /** a sound by name; `~` before a vowel: the end of a diphthong, which the voice slides to */
 export type PhoneName = VowelName | keyof typeof CONSONANTS | `~${VowelName}`
 
-/** An adult woman's averages (Peterson and Barney 1952), Hz. */
+/** An adult woman's averages (Peterson and Barney 1952, EH as above), Hz. */
 const WOMEN: Partial<Record<VowelName, Phone['f']>> = {
   IY: [310, 2790, 3310],
   IH: [430, 2480, 3070],
-  EH: [610, 2330, 2990],
+  EH: [700, 2100, 2950],
   AE: [860, 2050, 2850],
   AA: [850, 1220, 2810],
   AO: [590, 920, 2710],
@@ -126,8 +131,10 @@ export const phoneSeconds = (phones: PhoneName[]): number[] =>
   phones.map((name, i) => {
     const phone = phoneOf(name)
     const hiss = (p: PhoneName | undefined) => !!p && !!phoneOf(p).n && !phoneOf(p).stop
-    if (phone.stop) return hiss(phones[i + 1]) ? 0.05 : phone.d
-    return hiss(name) && i > 0 && phoneOf(phones[i - 1]!).stop ? phone.d * 0.7 : phone.d
+    if (phone.stop) return hiss(phones[i + 1]) ? 0.06 : phone.d
+    // Chinese ch, q and c hiss twice as long as zh, j and z
+    const stop = i > 0 && hiss(name) && phoneOf(phones[i - 1]!).stop
+    return stop ? phone.d * (stop === 'breathed' ? 1 : 0.55) : phone.d
   })
 
 /** the consonants a syllable without a vowel is held on ("mm", ん) */

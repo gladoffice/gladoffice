@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The texts of a deck or design for a translation, and writing them back into the document
 // (docs/spec/translate-document.md). DOM-free: the editor, the agent and the CLI share it.
+import { isRightToLeft } from '@gladoffice/diagram-core'
 import { isRtlLang } from '@gladoffice/i18n'
 import {
   acceptTexts,
@@ -14,8 +15,9 @@ import {
 import { fitScriptFonts, scriptFamily } from '../agent/script-fonts'
 import { texts } from '../find/find'
 import { estimateMeasurer, refitText, textHeight, wordsFit, type LineMeasurer } from '../keep/fit'
-import { syncDiagramText } from '../smartart/element'
+import { redrawDiagram, syncDiagramText } from '../smartart/element'
 import { isDiagram } from '../smartart/find'
+import { graphLook } from '../smartart/graph'
 import { directed, setParagraphs, textParagraphs } from '../text/runs'
 import type { ArtboardDocument, CanvasElement, Page, TextElement, TextRun } from '../types'
 import { pageHeight } from '../utils/pages'
@@ -184,27 +186,31 @@ export function writeDesignTexts(
     if (parts) write(parts)
   }
   const rtl = isRtlLang(lang)
-  for (const page of doc.pages) {
+  for (const [index, page] of doc.pages.entries()) {
     for (const el of everyElement(page.elements)) {
       if (el.type === 'table') {
         if (rtl) el.rtl = true
         else delete el.rtl
       }
-      if (el.type === 'group' && el.diagram)
-        // a file's own drawing has no parts: its outline takes the same lines
-        el.diagram =
-          isDiagram(el) && el.diagramParts
-            ? syncDiagramText(el)
-            : {
-                ...el.diagram,
-                nodes: el.diagram.nodes.map((node) => ({
-                  ...node,
-                  text: node.text
-                    .split('\n')
-                    .map((line) => lines.get(line.trim()) ?? line)
-                    .join('\n'),
-                })),
-              }
+      if (el.type !== 'group' || !el.diagram) continue
+      const drawn = isRightToLeft(el.diagram)
+      if (isDiagram(el) && el.diagramParts) {
+        const { rtl: _was, ...diagram } = syncDiagramText(el)
+        if (isRightToLeft(diagram) === drawn) el.diagram = diagram
+        else redrawDiagram(el, diagram, graphLook(doc, index))
+      } else
+        // a file's own drawing has no parts: it stays, and its outline takes the same lines
+        el.diagram = {
+          ...el.diagram,
+          rtl: drawn,
+          nodes: el.diagram.nodes.map((node) => ({
+            ...node,
+            text: node.text
+              .split('\n')
+              .map((line) => lines.get(line.trim()) ?? line)
+              .join('\n'),
+          })),
+        }
     }
     for (const { el, writeBack } of texts(own(page))) {
       const now = textParagraphs(el)

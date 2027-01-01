@@ -9,16 +9,18 @@ const TOKENS = {
   HH: '\\d\\d',
   mm: '\\d\\d',
   ss: '\\d\\d',
+  XXX: 'Z|[+-](?:0\\d|1[0-4]):[0-5]\\d',
+  xx: '[+-](?:0\\d|1[0-4])[0-5]\\d',
 }
 type Token = keyof typeof TOKENS
-const PART = /yyyy|MM|dd|HH|mm|ss|'([^']*)'|[^a-zA-Z']/g
+const PART = /yyyy|MM|dd|HH|mm|ss|XXX|xx|'([^']*)'|[^a-zA-Z']/g
 
 /** this device's time as `yyyy-MM-ddTHH:mm:ss` */
 export function localNow(date = new Date()): string {
   return new Date(date.valueOf() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 19)
 }
 
-/** the form of a date field, or none when only its text can be edited: names, zones, 12 hours */
+/** the form of a date field, or none when only its text can be edited: names, a `timezone`, 12 hours */
 export function dateFormat({ options }: Field): string | undefined {
   const { format, time, timezone } = options
   if (timezone !== undefined) return undefined
@@ -27,14 +29,18 @@ export function dateFormat({ options }: Field): string | undefined {
   return whole && !format.replace(PART, '') ? format : undefined
 }
 
-/** `yyyy-MM-ddTHH:mm:ss`, or its start, in `format` */
+/** `yyyy-MM-ddTHH:mm:ss`, or its start, in `format`; an offset is this device's at that time */
 export function writeDate(iso: string, format: string): string {
   const [yyyy = '', MM = '', dd = '', HH = '00', mm = '00', ss = '00'] = iso.split(/[-T:]/)
-  const values: Record<Token, string> = { yyyy, MM, dd, HH, mm, ss }
+  const minutes = -new Date(`${yyyy}-${MM}-${dd}T${HH}:${mm}:${ss}`).getTimezoneOffset()
+  const [hour, rest] = [Math.floor(Math.abs(minutes) / 60), Math.abs(minutes) % 60]
+  const offset = `${minutes < 0 ? '-' : '+'}${[hour, rest].map((n) => `${n}`.padStart(2, '0')).join(':')}`
+  const zone = { XXX: minutes ? offset : 'Z', xx: offset.replace(':', '') }
+  const values: Record<Token, string> = { yyyy, MM, dd, HH, mm, ss, ...zone }
   return format.replace(PART, (part, quoted?: string) => quoted ?? values[part as Token] ?? part)
 }
 
-/** a text in `format` as `yyyy-MM-ddTHH:mm:ss`; none when it is no such date */
+/** a text in `format` as `yyyy-MM-ddTHH:mm:ss`, its own clock; none when it is no such date */
 export function readDate(text: string, format: string): string | undefined {
   const order: Token[] = []
   const pattern = format.replace(PART, (part, quoted?: string) => {

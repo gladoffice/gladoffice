@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The Astro project's SiteHeader and SiteFooter (docs/spec/editors/website-app.md, Export ›
+ * The header and footer of a project's generated pages (docs/spec/editors/website-app.md, Export ›
  * Astro project › Standard pages): the home page's header and footer bands, each exported as
  * a page of its own through the same HTML export (no second renderer), then written as a
- * component the generated pages show around their article. Also the article's colours in the
+ * part the generated pages show around their article. Also the article's colours in the
  * site's other colour scheme, from the same article layout.
  */
 import type { ArtboardDocument, CanvasElement, Page } from '../../types'

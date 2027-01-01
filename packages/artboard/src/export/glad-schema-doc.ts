@@ -650,6 +650,7 @@ export const DOC_VALUES: Record<string, Schema> = {
               branch: pattern(/^[A-Za-z0-9_][A-Za-z0-9_./-]*$/),
               folder: pattern(/^[A-Za-z0-9_][A-Za-z0-9_./-]*$/),
               astro: { const: true },
+              hugo: { const: true },
               actions: { const: true },
             },
             ['repository'],

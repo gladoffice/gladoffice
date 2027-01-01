@@ -16,6 +16,7 @@ import {
   Presentation,
 } from 'lucide'
 import type { LossyItem } from '../../export/hyperframes/write'
+import type { Framework } from '../../export/dialog-exports'
 import { exportsToRemotion, playsAsVideo } from '../../export/formats'
 import { t } from '../../i18n'
 import type { DocKind } from '../../types'
@@ -31,7 +32,7 @@ export type Format =
   | 'gif'
   | 'hyperframes'
   | 'remotion'
-  | 'astro'
+  | Framework
   | 'html'
   | 'svg'
   | 'gladoffice'
@@ -63,11 +64,17 @@ const FORMATS: FormatTile[] = [
     caption: 'React code to render with Remotion',
     icon: FolderCode,
   },
-  // docs/spec/editors/website-app.md, Export: an Astro project for a website or app
+  // docs/spec/editors/website-app.md, Export: an Astro or Hugo project for a website or app
   {
     id: 'astro',
     title: 'Astro project (.zip)',
     caption: 'Website code to build with Astro',
+    icon: FolderCode,
+  },
+  {
+    id: 'hugo',
+    title: 'Hugo project (.zip)',
+    caption: 'Website code to build with Hugo',
     icon: FolderCode,
   },
   { id: 'html', title: 'HTML', caption: 'Web page', icon: Code2 },
@@ -76,7 +83,10 @@ const FORMATS: FormatTile[] = [
 ]
 
 /** the formats in For developers at the end of the list */
-export const DEVELOPER: Format[] = ['hyperframes', 'remotion', 'astro']
+export const DEVELOPER: Format[] = ['hyperframes', 'remotion', 'astro', 'hugo']
+
+export const isProject = (format: Format): format is Framework =>
+  format === 'astro' || format === 'hugo'
 
 /** what the HTML export becomes, by document kind */
 export const HTML_CAPTION: Record<DocKind, string> = {
@@ -111,7 +121,7 @@ const WORD: FormatTile = {
 /**
  * The tiles the Export dialog shows for a document (`kind`, `video`: a video document), in
  * order: video, GIF and HyperFrames only where it plays as video, Remotion for a video
- * document or a deck, and Astro for a website or app. A deck exports to PowerPoint first (when the host
+ * document or a deck, and Astro and Hugo for a website or app. A deck exports to PowerPoint first (when the host
  * writes it, `toPptx`) and has handouts, a design exports to PowerPoint and Word last.
  * The dialog and the command search (its "Export as <format>" entries) both read this list.
  */
@@ -124,7 +134,7 @@ export function exportTiles(kind: DocKind, video: boolean, toPptx: boolean): For
   ).filter(
     (f) =>
       (f.id !== 'remotion' || video || exportsToRemotion(kind)) &&
-      (f.id !== 'astro' || websiteOrApp),
+      (!isProject(f.id) || websiteOrApp),
   )
   if (kind === 'deck') return [...(toPptx ? [PPTX] : []), HANDOUTS, ...shown]
   if (kind === 'design') return [...shown, ...(toPptx ? [PPTX] : []), WORD]

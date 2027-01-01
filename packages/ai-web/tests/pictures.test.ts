@@ -200,7 +200,7 @@ it('several pictures are asked for in one request, and those that can be read ar
 
 it('one large picture with its edit state is not lost to the cap of a chat answer', async () => {
   const to = await maker('openai')
-  const picture = btoa(`\x89PNG${'\0'.repeat(9 * 1024 * 1024)}`)
+  const picture = btoa(`\x89PNG\r\n\x1a\n${'\0'.repeat(9 * 1024 * 1024)}`)
   fetched.mockResolvedValueOnce(
     json({ data: [{ b64_json: picture, encrypted_edit_state: picture }] }),
   )

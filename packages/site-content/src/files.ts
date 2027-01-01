@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Which files are entries, what a new one is called, and where a language and a picture of it lie
 // (docs/spec/site-content.md, 5).
+import { besideIndex } from '@gladoffice/platform/github-place'
 import type { Collection, Field, Locales, Media } from './config'
 import { valueAt } from './data'
 
@@ -62,7 +63,10 @@ export interface EntryFile {
 }
 
 /** The entries of a collection among all `paths` of the repository. */
-export function entriesIn(collection: Collection, paths: Iterable<string>): EntryFile[] {
+export function entriesIn(
+  collection: Placed & Pick<Collection, 'exclude' | 'filename' | 'subfolders'>,
+  paths: Iterable<string>,
+): EntryFile[] {
   const [, extension] = split(nameOf(collection.filename.template))
   const root = collection.path && `${collection.path}/`
   const found = new Map<string, EntryFile>()
@@ -70,10 +74,9 @@ export function entriesIn(collection: Collection, paths: Iterable<string>): Entr
     if (!file.endsWith(extension)) continue
     const { path, code } = localeOf(file, collection)
     if (collection.locales?.place && !code) continue
-    const name = nameOf(path)
-    if (!path.startsWith(root) || collection.exclude.includes(name) || name.startsWith('.'))
-      continue
-    if (!collection.subfolders && path.slice(root.length).includes('/')) continue
+    const below = path.slice(root.length)
+    if (!path.startsWith(root) || collection.exclude.includes(nameOf(path))) continue
+    if (/(?:^|\/)\./.test(below) || (!collection.subfolders && below.includes('/'))) continue
     const entry = found.get(path) ?? { path, locales: {} }
     found.set(path, entry)
     if (code) entry.locales[code] = file
@@ -155,6 +158,8 @@ export function newEntryPath(
   )
     .filter((part) => part && !/^\.+$/.test(part))
     .map((part) => (part === extension ? `untitled${extension}` : part))
+    // a template that says `index.md` itself means it
+    .map((part) => (nameOf(template) === `index${extension}` ? part : besideIndex(part)))
   const file = (collection.subfolders ? parts : parts.slice(-1)).join('/')
   const path = [collection.path, file].filter(Boolean).join('/')
   const { locales } = collection

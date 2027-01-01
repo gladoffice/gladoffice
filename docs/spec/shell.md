@@ -839,7 +839,10 @@ named as the file, and a later rename in the editor reaches it`
       (`rename_file`, [desktop-file-access.md](desktop-file-access.md)) for a path the user
       granted, and never over a file that has the name. Where it cannot (the name is taken or
       not allowed there, a read-only folder, a file system that cannot promise not to replace,
-      a link, a document folder), the file is left and it goes as in a browser, next;
+      a link, a document folder), the file is left and it goes as in a browser, next. A tab that
+      still has the new path, its own file gone from there, asks where on its next save (`a file
+renamed to the path of a document whose file is gone is that path’s only document`,
+      `packages/platform/tests/desktop.test.ts`);
     - in a browser a file with a handle is never renamed in place. `FileSystemFileHandle.move()` replaces a
       file that already has the name (Chromium 151 with its web platform experiments on, and
       in the private file system of Chromium and Firefox), a handle cannot tell whether there
@@ -3746,7 +3749,9 @@ original opens it in a tab of its own` (also after a Save that asks where).
     saved file (a new document, or a converted copy of an opened CSV or XLSB file, or
     of an XLS or ODS where the office converter cannot write it back). Tests: `closing an untouched new document leaves no recovery copy`,
     `closing a clean tab removes its recovery copy, so an older copy is never offered
-as newer`.
+as newer`. A first copy still being written is removed once it is, and the tab closes at once: `closing an untouched new
+document while its first recovery copy is written leaves none`
+    (`apps/web/tests/workspace-recovery.test.ts`).
   - Unsaved work is in a recovery copy until another holds it (2026-12-24). A tab that stays open
     after its copy was removed (a Restore given up, an edit made meanwhile) takes one again at once.
     A tab that reopens with its unsaved work (Inspect document › Remove) puts that work in the

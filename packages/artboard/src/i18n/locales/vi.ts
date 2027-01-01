@@ -2154,6 +2154,8 @@ export default {
     'Ứng dụng máy tính có thể xuất bản trang web thẳng lên Cloudflare.',
   'Astro project (.zip)': 'Dự án Astro (.zip)',
   'Website code to build with Astro': 'Mã nguồn website để dựng bằng Astro',
+  'Hugo project (.zip)': 'Dự án Hugo (.zip)',
+  'Website code to build with Hugo': 'Mã nguồn website để dựng bằng Hugo',
   'Exported. Some motion is left out: {elements}':
     'Đã xuất. Một số chuyển động đã bị bỏ qua: {elements}',
   Resolution: 'Độ phân giải',
@@ -2657,8 +2659,8 @@ export default {
   'Editable document (.docx)': 'Tài liệu có thể chỉnh sửa (.docx)',
   'Edit image in a new tab': 'Chỉnh sửa hình ảnh trong thẻ mới',
   'Edit in the Music editor': 'Chỉnh sửa trong trình chỉnh sửa nhạc',
-  // ── 3D models (English until translated)
-  // ── the code layer: English until the translators run
+  // ── 3D models
+  // ── the code layer
   Code: 'Mã',
   'Insert code': 'Chèn mã',
   'This code came from another file and has not run.':
@@ -2847,7 +2849,7 @@ export default {
   'Upload video': 'Tải video lên',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     'Không tải được một số phông chữ: {fonts}. Đã xuất bằng phông thay thế.',
-  // ── interactive slides (English until translated)
+  // ── interactive slides
   Interactive: 'Tương tác',
   'Calculated result': 'Kết quả tính toán',
   'Name|number input': 'Tên',
@@ -3117,7 +3119,7 @@ export default {
   'Show the next hidden slide': 'Hiện trang chiếu ẩn kế tiếp',
   'B / W': 'B / W',
   'Black / white screen': 'Màn hình đen / trắng',
-  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7)
   'The fly-through moves between scenes': 'Hành trình máy quay tạo hiệu ứng chuyển cảnh',
   'Drag a piece onto the scene to place it.|platformer palette':
     'Kéo một mảnh ghép vào cảnh để đặt vào vị trí.',
@@ -3251,7 +3253,7 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'Dùng tệp mô hình nhỏ hơn hoặc xóa một mô hình trước.',
-  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10)
   '2D canvas|fly-through kind': '2D khung vẽ',
   'Slight depth|canvas fly-through': 'Hiệu ứng chiều sâu nhẹ',
   'Decorations|canvas fly-through': 'Đồ trang trí',
@@ -3267,7 +3269,7 @@ export default {
   'Canvas map|canvas fly-through': 'Bản đồ khung vẽ',
   'Scale|canvas map': 'Đổi kích thước',
   'Turn|canvas map': 'Xoay',
-  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5)
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint sẽ bỏ qua: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'bước đi và cú nhảy của nhân vật chính',
   'the parallax layers|fly-through pptx loss': 'các lớp thị sai',
@@ -3370,7 +3372,7 @@ export default {
   'Country or region|globe place type': 'Quốc gia hoặc khu vực',
   'Continent|globe place type': 'Châu lục',
   'Ocean|globe place type': 'Đại dương',
-  // ── hand-drawn fills and the two-pass outline (English until translated)
+  // ── hand-drawn fills and the two-pass outline
   sketch: 'vẽ tay',
   Hachure: 'Gạch song song',
   'Cross-hatch': 'Gạch đan chéo',
@@ -3547,10 +3549,11 @@ export default {
   'This text stays text: its font or its formatting cannot be converted to outlines.':
     'Văn bản này vẫn là văn bản: không thể chuyển phông chữ hoặc định dạng của nó thành đường viền.',
   'Record the screen': 'Quay màn hình',
-  'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'Màn hình, cửa sổ hoặc tab bạn chia sẻ sẽ thành một cảnh trong video này, dài tối đa 10 phút. Không có gì rời khỏi thiết bị này.',
+  'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
+    'Màn hình, cửa sổ hoặc tab bạn chia sẻ sẽ thành một cảnh trong video này; sau 10 phút, việc ghi tiếp tục ở cảnh kế tiếp. Không có gì rời khỏi thiết bị này.',
   Microphone: 'Micrô',
   'Zoom in where things happen': 'Phóng to nơi có thao tác',
+  'The recording stopped because it reached 380 MB.': 'Đã dừng ghi vì bản ghi đạt 380 MB.',
   'This browser could not record the screen.': 'Trình duyệt này không quay được màn hình.',
   'Nothing to zoom in on was found in the recording.':
     'Không tìm thấy chỗ nào cần phóng to trong bản quay.',

@@ -838,7 +838,6 @@ export default {
   'io.lottie.markersIgnored':
     'Se omitieron los marcadores de los extremos de línea porque el subconjunto de Lottie utilizado no los admite.',
   'shortcuts.regions': 'Cambiar el foco entre la barra superior y el editor',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'mode.code': 'Modo código',
   'menu.view.codeMode': 'Modo código',
   'code.region': 'Código',
@@ -891,7 +890,6 @@ export default {
     'El archivo es demasiado grande para leer sus degradados, modos de fusión y máscaras suaves. El dibujo se muestra sin esos efectos.',
   'io.vector.picture': 'Se omitió una imagen que no se pudo leer.',
   'io.vector.rotated': 'La página está girada en el archivo, pero se importó sin girar.',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'io.vector.text': 'Se omitió parte del texto que no se pudo importar.',
   'io.vector.simplified':
     'Algunos efectos no se pudieron importar con exactitud y se muestran simplificados.',

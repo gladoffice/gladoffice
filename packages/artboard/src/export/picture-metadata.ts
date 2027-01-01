@@ -7,6 +7,7 @@ import { browserConvertPicture } from '@gladoffice/ooxml-repair/pictures'
 import { stripVideoMetadata } from '@gladoffice/ooxml-repair/video'
 import { blobToDataUrl, fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import type { ArtboardDocument, CanvasElement } from '../types'
+import { plainCopy } from '../utils/plain-copy'
 import type { Picture } from './pptx-file'
 
 const VIDEO = /^data:video\/(?:mp4|quicktime|x-m4v)(?:;[^,]*)?;base64,/i
@@ -63,7 +64,7 @@ export async function inlineBlobImages(
   keep?: ReadonlySet<string>,
 ): Promise<ArtboardDocument> {
   if (inlined.has(doc)) return doc
-  const out = structuredClone(doc)
+  const out = plainCopy(doc)
   const jobs: Promise<void>[] = []
   const visit = (els: CanvasElement[]) => {
     for (const el of els) {

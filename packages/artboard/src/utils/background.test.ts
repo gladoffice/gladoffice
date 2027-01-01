@@ -2,9 +2,9 @@
 // Hide background graphics (docs/spec/editors/design-slides-more.md, Format Background).
 import { describe, expect, it } from 'vitest'
 import { hidesGraphics } from '../masters/masters'
-import type { ArtboardDocument, MasterPage } from '../types'
+import type { ArtboardDocument, MasterPage, Page } from '../types'
 import { copyBackground, hideBackgroundGraphics, resetBackground } from './background'
-import { createDocument, createPage, createShape } from './factory'
+import { createDocument, createPage, createShape, createText } from './factory'
 
 /** a deck whose layout draws a band; its second slide came hiding it, so has no copy */
 function deck(): ArtboardDocument {
@@ -29,6 +29,19 @@ describe('Hide background graphics', () => {
     expect(page).toMatchObject({ hidesGraphics: true, elements: [{ hidden: true }] })
     resetBackground(doc, page)
     expect(hidesGraphics(page)).toBe(false)
+  })
+
+  it('a slide that shows them again keeps its own footer and gets no copy of another slide’s', () => {
+    const doc = deck()
+    const [shown, page] = doc.pages as [Page, Page]
+    const footer = (id: string) => createText({ id, footer: 'text' })
+    shown.elements = [createShape({ id: 'logo' }), footer('theirs')].map((el) => ({
+      ...el,
+      master: true,
+    }))
+    page.elements = [footer('own')]
+    hideBackgroundGraphics(doc, page, false)
+    expect(page.elements).toMatchObject([{ type: 'shape', master: true }, { id: 'own' }])
   })
 
   it('Apply to all gives every slide the setting, also from a slide without graphics', () => {

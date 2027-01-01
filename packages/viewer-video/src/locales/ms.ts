@@ -28,10 +28,8 @@ export default {
   noSound: 'Pelayar ini tidak dapat mengekod audio untuk {format}: video yang disimpan tiada audio',
   scaledDown:
     'Pelayar ini tidak dapat mengekod {format} pada saiz video ini: disimpan pada {width} × {height}',
-  // English until translated
   opusSound:
     'Audio menggunakan Opus kerana pelayar ini tidak dapat mengekod AAC. Sesetengah pemain dan aplikasi mungkin tidak dapat memainkannya',
-  // English until translated
   gifTitle: 'Simpan sebagai GIF',
   gifWidth: 'Lebar',
   gifFrameRate: 'Kadar bingkai',

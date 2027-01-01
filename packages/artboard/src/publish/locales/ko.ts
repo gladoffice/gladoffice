@@ -69,7 +69,10 @@ export default {
   Branch: '브랜치',
   'Default branch': '기본 브랜치',
   'Folder in the repository': '리포지토리 내 폴더',
-  'Publish as an Astro project': 'Astro 프로젝트로 게시',
+  'Publish as': '게시 형식',
+  'Website files': '웹사이트 파일',
+  'Astro project': 'Astro 프로젝트',
+  'Hugo project': 'Hugo 프로젝트',
   'Publish with GitHub Actions': 'GitHub Actions로 게시',
   'Everyone can see the files of a public repository.':
     '공개 리포지토리의 파일은 누구나 볼 수 있습니다.',
@@ -78,7 +81,6 @@ export default {
   'Add the secrets': '시크릿 추가',
   'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.':
     '한 번만 하면 됩니다: Cloudflare에서 이 리포지토리로 애플리케이션을 만드세요. 이후에는 “게시”할 때마다 웹사이트가 업데이트됩니다.',
-  'How to connect the repository': '리포지토리 연결 방법',
   'Project name': '프로젝트 이름',
   'Build command': '빌드 명령',
   'Root directory': '루트 디렉터리',

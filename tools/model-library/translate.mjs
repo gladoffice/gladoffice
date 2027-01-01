@@ -192,7 +192,7 @@ export function entryProblems(lang, entry) {
   if (!text.trim()) return [`${where}: empty`]
   if (text !== text.trim()) return [`${where}: spaces around "${text}"`]
   if ([...text].length > MAX_LENGTH) return [`${where}: longer than ${MAX_LENGTH} characters`]
-  if (text === entry.en && !sameIsPlausible(lang, text))
+  if (text === entry.en && entry.same !== true && !sameIsPlausible(lang, text))
     return [`${where}: left in English ("${text}")`]
   return []
 }

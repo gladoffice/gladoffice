@@ -68,7 +68,10 @@ export default {
   Branch: 'Cabang',
   'Default branch': 'Cabang bawaan',
   'Folder in the repository': 'Folder di repositori',
-  'Publish as an Astro project': 'Publikasikan sebagai proyek Astro',
+  'Publish as': 'Publikasikan sebagai',
+  'Website files': 'File situs web',
+  'Astro project': 'Proyek Astro',
+  'Hugo project': 'Proyek Hugo',
   'Publish with GitHub Actions': 'Publikasikan dengan GitHub Actions',
   'Everyone can see the files of a public repository.':
     'Semua orang dapat melihat file di repositori publik.',
@@ -77,7 +80,6 @@ export default {
   'Add the secrets': 'Tambahkan secret',
   'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.':
     'Sekali saja: di Cloudflare, buat aplikasi dari repositori ini. Setelah itu, setiap “Publikasikan” akan memperbarui situs web.',
-  'How to connect the repository': 'Cara menghubungkan repositori',
   'Project name': 'Nama proyek (Project name)',
   'Build command': 'Perintah build (Build command)',
   'Root directory': 'Direktori root (Root directory)',

@@ -2456,7 +2456,8 @@ The fly-through ops (6) take the fixed camera:
 - **On the canvas** (`components/fly-through/fixed/Overlay.svelte`): every shown object has a box where
   it stands at this stop, outlined under the pointer or the focus only, as a scene can hold dozens. A click picks it, as the list does, a drag moves it, and Delete removes it
   from the scene; the picked one has the canvas's own handles, to resize it (Shift and Ctrl or ⌘ as on
-  the page) and to turn it. The object moves with the drag, which records its state at this stop like
+  the page) and to turn it, the way round it was dragged (−15° stays −15°, as the show turns from one
+  stop's number to the next's). One that is transparent here takes no clicks from what it covers. The object moves with the drag, which records its state at this stop like
   the panel's numbers, one undo step for the whole drag.
 - The ribbon's markers are evenly spaced (as a canvas's); the transition chip sets duration
   and ease.

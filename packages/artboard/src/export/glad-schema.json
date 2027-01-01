@@ -3973,6 +3973,9 @@
                 "astro": {
                   "const": true
                 },
+                "hugo": {
+                  "const": true
+                },
                 "actions": {
                   "const": true
                 }
@@ -7054,6 +7057,9 @@
                 "flowchart-down",
                 "flowchart-right"
               ]
+            },
+            "rtl": {
+              "type": "boolean"
             },
             "nodes": {
               "type": "array",

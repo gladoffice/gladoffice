@@ -5,16 +5,17 @@ import UTIF from 'utif2'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { concat, pngChunk } from '@gladoffice/platform/png'
 import { readPng16, writePng16, type Rows16 } from '@gladoffice/platform/png16'
-import { adjustmentDef } from '../src/adjust/registry'
-import { autoLevels } from '../src/adjust/session.svelte'
+import { adjustmentDef, type AdjustSession } from '../src/adjust/registry'
+import { autoLevels, openAdjustment } from '../src/adjust/session.svelte'
 import { saveBytes } from '../src/codec'
 import { PictureDoc } from '../src/doc'
 import { resize } from '../src/doc-steps'
-import { deepPrint, deepTables } from '../src/formats/deep'
+import { deepPrint, deepSteps } from '../src/formats/deep'
 import { decodeTiff, readTiff16, writeTiff16 } from '../src/formats/tiff'
 import { addAdjustmentLayer, addMask, install } from '../src/layers/model'
 import type { Pixels } from '../src/pixels'
 import type { ToolContext } from '../src/tools/context'
+import type { Box } from '../src/transform'
 import { solid } from './harness'
 import { icc, iccp } from './file-parts'
 
@@ -178,21 +179,21 @@ describe('a save of a picture opened with 16 bits a channel', () => {
     })
   })
 
-  it('has 8 bits after an edit of the pixels, a mask, another layer or adjustment, and 16 again after undo', () => {
+  it('has 8 bits after an edit of the pixels, another layer or blend mode, a mask of its own, and 16 again after undo', () => {
     const source = written(3, writePng16)
     const edits: ((doc: PictureDoc) => void)[] = [
       (doc) => doc.edit('fill' as never, (p) => (p.data[40]! ^= 1)),
-      (doc) => (layer(doc, 'levels'), addMask(doc, 1)),
+      (doc) => addMask(doc, 0),
       (doc) => doc.addLayer(solid(W, H, [0, 0, 0, 9]), 'a'),
-      (doc) => layer(doc, 'hueSaturation'),
+      (doc) => (layer(doc, 'levels').blend = 'multiply'),
     ]
     for (const edit of edits) {
       const doc = docOf(source)
-      expect(deepTables(doc)).toBeDefined()
+      expect(deepSteps(doc)).toBeDefined()
       edit(doc)
-      expect(deepTables(doc)).toBeUndefined()
+      expect(deepSteps(doc)).toBeUndefined()
       while (doc.history.canUndo) doc.undo()
-      expect(deepTables(doc)).toBeDefined()
+      expect(deepSteps(doc)).toBeDefined()
     }
   })
 
@@ -226,9 +227,78 @@ describe('a save of a picture opened with 16 bits a channel', () => {
     )
     const { data } = doc.layers[0]!.pixels
     resize(doc, W, H, (p) => ({ ...p, data: data.slice() }), 'flipH')
-    expect(deepTables(doc)).toBeUndefined()
+    expect(deepSteps(doc)).toBeUndefined()
     doc.undo()
-    expect(deepTables(doc)).toBeDefined()
+    expect(deepSteps(doc)).toBeDefined()
+  })
+
+  it('a menu adjustment goes in as a layer with the selection as its mask, Threshold on the pixels', async () => {
+    const doc = docOf(written(3, writePng16))
+    doc.selection = new Uint8Array(W * H).fill(255, 0, 90)
+    const ctx = { doc, t: (key: string) => key, notice: vi.fn() } as unknown as ToolContext
+    await openAdjustment(ctx, 'desaturate')
+    expect(doc.layers).toHaveLength(2)
+    expect(doc.layers[1]!.mask!.pixels.data[0]).toBe(255)
+    expect(doc.layers[1]!.mask!.pixels.data[90 * 4]).toBe(0)
+    expect(deepSteps(doc)).toBeDefined()
+    doc.active = 0
+    const dialog = vi.fn()
+    await openAdjustment({ ...ctx, dialog } as unknown as ToolContext, 'threshold')
+    expect(dialog).toHaveBeenCalled()
+    expect(doc.layers).toHaveLength(2)
+  })
+
+  it('a menu adjustment previews without a step: OK is one, Cancel keeps Redo, Preview off shows the picture', async () => {
+    // the formulas, not the canvas
+    vi.unstubAllGlobals()
+    vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => (f(0), 1))
+    vi.stubGlobal('cancelAnimationFrame', () => {})
+    const doc = docOf(written(3, writePng16))
+    // an earlier adjustment is the active layer: the new one shows over it
+    layer(doc, 'invertColors')
+    const picture = [...doc.flatten().data]
+    doc.addLayer(solid(W, H, [9, 9, 9, 255]), 'a')
+    doc.undo()
+    const steps = doc.history.steps.length
+    let shown: number[] = []
+    let session!: AdjustSession
+    const ctx = {
+      doc,
+      t: (key: string) => key,
+      enqueue: async (command: () => unknown) => command(),
+      recomposite: (_: unknown, source = (box: Box) => doc.flattenBox(box)) =>
+        (shown = [...source([0, 0, W, H]).data]),
+      dialog: (_: unknown, props: { session: AdjustSession }) => (session = props.session),
+    } as unknown as ToolContext
+    const open = () => openAdjustment(ctx, 'hueSaturation')
+    const values = { hue: 0, saturation: -100, lightness: 0 }
+
+    await open()
+    session.show(values)
+    const adjusted = shown
+    expect(adjusted).not.toEqual(picture)
+    session.preview = false
+    session.show(values)
+    expect(shown).toEqual(picture)
+    session.cancel()
+    expect(shown).toEqual(picture)
+    expect(doc.history.steps).toHaveLength(steps)
+    expect(doc.history.canRedo).toBe(true)
+
+    await open()
+    session.show(values)
+    session.ok(values)
+    await Promise.resolve()
+    expect(doc.layers.map((l) => l.adjustment?.id)).toEqual([
+      undefined,
+      'invertColors',
+      'hueSaturation',
+    ])
+    expect([...doc.flatten().data]).toEqual(adjusted)
+    expect(deepSteps(doc)).toBeDefined()
+    doc.undo()
+    expect([...doc.flatten().data]).toEqual(picture)
+    expect(doc.layers).toHaveLength(2)
   })
 
   it('Auto Tone goes in as a Levels layer, and on the pixels once they have 8 bits', async () => {
@@ -238,7 +308,7 @@ describe('a save of a picture opened with 16 bits a channel', () => {
     const ctx = { doc, t: (key: string) => key, notice: vi.fn() } as unknown as ToolContext
     await autoLevels(ctx, 'autoTone')
     expect(doc.layers.map((l) => l.kind)).toEqual([undefined, 'adjustment'])
-    expect(deepTables(doc)).toBeDefined()
+    expect(deepSteps(doc)).toBeDefined()
     doc.undo()
     doc.addLayer(solid(W, H, [60, 90, 120, 255]), 'a')
     await autoLevels(ctx, 'autoTone')

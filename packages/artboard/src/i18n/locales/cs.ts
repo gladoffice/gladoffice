@@ -2165,6 +2165,8 @@ export default {
     'Desktopová aplikace umí web publikovat přímo na Cloudflare.',
   'Astro project (.zip)': 'Projekt Astro (.zip)',
   'Website code to build with Astro': 'Kód webu pro sestavení pomocí Astro',
+  'Hugo project (.zip)': 'Projekt Hugo (.zip)',
+  'Website code to build with Hugo': 'Kód webu pro sestavení pomocí Hugo',
   'Exported. Some motion is left out: {elements}':
     'Exportováno. Některé pohyby byly vynechány: {elements}',
   Resolution: 'Rozlišení',
@@ -2666,8 +2668,8 @@ export default {
   'Editable document (.docx)': 'Upravitelný dokument (.docx)',
   'Edit image in a new tab': 'Upravit obrázek na nové kartě',
   'Edit in the Music editor': 'Upravit v editoru hudby',
-  // ── 3D models (English until translated)
-  // ── the code layer: English until the translators run
+  // ── 3D models
+  // ── the code layer
   Code: 'Kód',
   'Insert code': 'Vložit kód',
   'This code came from another file and has not run.':
@@ -2857,7 +2859,7 @@ export default {
   'Upload video': 'Nahrát video',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     'Některá písma se nepodařilo stáhnout: {fonts}. Exportováno s náhradními písmy.',
-  // ── interactive slides (English until translated)
+  // ── interactive slides
   Interactive: 'Interaktivní',
   'Calculated result': 'Vypočítaný výsledek',
   'Name|number input': 'Název',
@@ -3126,7 +3128,7 @@ export default {
   'Show the next hidden slide': 'Zobrazit další skrytý snímek',
   'B / W': 'B / W',
   'Black / white screen': 'Černá / bílá obrazovka',
-  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7)
   'The fly-through moves between scenes': 'Průlet scénou zajišťuje přechody mezi scénami',
   'Drag a piece onto the scene to place it.|platformer palette': 'Přetáhněte dílek na scénu.',
   'Pose on this scene|3D object': 'Póza v této scéně',
@@ -3260,7 +3262,7 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'Použijte menší soubor modelu nebo nejprve některý model odeberte.',
-  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10)
   '2D canvas|fly-through kind': '2D plátno',
   'Slight depth|canvas fly-through': 'Mírná hloubka',
   'Decorations|canvas fly-through': 'Dekorace',
@@ -3276,7 +3278,7 @@ export default {
   'Canvas map|canvas fly-through': 'Mapa plátna',
   'Scale|canvas map': 'Změnit velikost',
   'Turn|canvas map': 'Otočit',
-  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5)
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint vynechá: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'chůzi a skoky hlavní postavy',
   'the parallax layers|fly-through pptx loss': 'vrstvy s paralaxou',
@@ -3377,7 +3379,7 @@ export default {
   'Country or region|globe place type': 'Země nebo region',
   'Continent|globe place type': 'Světadíl',
   'Ocean|globe place type': 'Oceán',
-  // ── hand-drawn fills and the two-pass outline (English until translated)
+  // ── hand-drawn fills and the two-pass outline
   sketch: 'skica',
   Hachure: 'Šrafování',
   'Cross-hatch': 'Křížové šrafování',
@@ -3555,10 +3557,12 @@ export default {
   'This text stays text: its font or its formatting cannot be converted to outlines.':
     'Tento text zůstane textem: jeho písmo nebo formátování nelze převést na obrysy.',
   'Record the screen': 'Nahrát obrazovku',
-  'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'Sdílená obrazovka, okno nebo karta se stane scénou tohoto videa dlouhou nejvýše 10 minut. Nic neopustí toto zařízení.',
+  'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
+    'Sdílená obrazovka, okno nebo karta se stane scénou tohoto videa; po 10 minutách nahrávání pokračuje v další. Nic neopustí toto zařízení.',
   Microphone: 'Mikrofon',
   'Zoom in where things happen': 'Přibližovat tam, kde se něco děje',
+  'The recording stopped because it reached 380 MB.':
+    'Nahrávání se zastavilo, protože dosáhlo 380 MB.',
   'This browser could not record the screen.': 'Tomuto prohlížeči se nepodařilo nahrát obrazovku.',
   'Nothing to zoom in on was found in the recording.': 'V nahrávce se nenašlo nic k přiblížení.',
   'Zooms were added where things happen in the recording.':

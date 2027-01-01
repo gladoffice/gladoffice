@@ -70,7 +70,10 @@ export default {
   Branch: 'Branch',
   'Default branch': 'Branch predefinito',
   'Folder in the repository': 'Cartella nel repository',
-  'Publish as an Astro project': 'Pubblica come progetto Astro',
+  'Publish as': 'Pubblica come',
+  'Website files': 'File del sito web',
+  'Astro project': 'Progetto Astro',
+  'Hugo project': 'Progetto Hugo',
   'Publish with GitHub Actions': 'Pubblica con GitHub Actions',
   'Everyone can see the files of a public repository.':
     'Chiunque può vedere i file di un repository pubblico.',
@@ -79,7 +82,6 @@ export default {
   'Add the secrets': 'Aggiungi i secret',
   'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.':
     'Solo una volta: in Cloudflare, crea un’applicazione da questo repository. Dopodiché ogni pubblicazione aggiorna il sito web.',
-  'How to connect the repository': 'Come collegare il repository',
   'Project name': 'Nome del progetto',
   'Build command': 'Comando di build',
   'Root directory': 'Directory radice',

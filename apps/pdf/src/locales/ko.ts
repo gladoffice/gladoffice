@@ -544,7 +544,7 @@ export default {
   'edit.case.menu': '대/소문자 변경',
   'edit.case.sentence': '문장의 첫 글자를 대문자로',
   'edit.image.insert': '이미지',
-  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  // docs/spec/pdf-image-tools.md, Insert image
   'edit.image.upload': '이미지 업로드…',
   'edit.image.imageLibrary': '이미지 라이브러리…',
   'edit.image.svgLibrary': 'SVG 에셋 라이브러리…',

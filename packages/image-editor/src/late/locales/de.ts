@@ -98,7 +98,6 @@ export default {
   generativeFillTip: 'Die Auswahl anhand einer Beschreibung von Ihrem KI-Anbieter füllen lassen',
   contentAwareFillTip: 'Auswahl mit Inhalten aus der Umgebung füllen',
   selectAreaFirst: 'Zuerst einen Bereich auswählen',
-  // English until translated
   autoButton: 'Automatisch',
   setBlackPoint: 'Schwarzpunkt festlegen',
   setGrayPoint: 'Graupunkt festlegen',
@@ -294,7 +293,7 @@ export default {
   lossLayers: 'Photoshop-Ebenen',
   lossBits: 'mehr als 8 Bit pro Kanal',
   lossDeep:
-    'Dieses Bild hat 16 Bit pro Kanal. PNG oder TIFF behalten sie, solange die einzigen Änderungen Helligkeit/Kontrast, Tonwertkorrektur, Gradationskurven, Farben umkehren sowie Temperatur und Tönung sind, die als Einstellungsebenen hinzugefügt werden. Nach jeder anderen Bearbeitung werden beim Speichern 8 Bit geschrieben.',
+    'Dieses Bild hat 16 Bit pro Kanal. PNG oder TIFF behalten sie, solange die einzigen Änderungen Einstellungsebenen mit oder ohne Masken sind, außer Schwellenwert und Verlaufsumsetzung. Das Menü „Bild“ fügt seine Anpassungen als solche Ebenen hinzu. Nach jeder anderen Bearbeitung werden beim Speichern 8 Bit geschrieben.',
   lossCmyk: 'CMYK-Farben',
   lossMetadata: 'EXIF- oder XMP-Metadaten',
   lossSmartObjects: 'Smartobjekte',

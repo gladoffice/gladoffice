@@ -2,6 +2,8 @@
 // The user's GitHub repository as a target of the Publish dialog, from which Cloudflare publishes
 // the website (docs/spec/publish-site.md, 7).
 import {
+  buildCommand,
+  frameworkOf,
   isBranchName,
   isFolderPath,
   isRepository,
@@ -9,14 +11,17 @@ import {
   siteWorkerName,
   type GithubSite,
 } from '@gladoffice/platform/github-place'
+import { rememberSite } from '@gladoffice/platform/known-sites'
 import type { GithubHost, PublishFailure } from '@gladoffice/platform/publish-site'
+import { signInText } from '@gladoffice/ui/svelte/sign-in-strings'
+import { locale } from '../i18n'
 import { t } from './strings'
 import GithubDone from './GithubDone.svelte'
 import GithubFields from './GithubFields.svelte'
 import type { Outcome, PublishTarget, Sent } from './target'
 import { TokenTarget } from './token.svelte'
 
-export const permissionsNote = (actions: boolean) =>
+const permissionsNote = (actions: boolean) =>
   actions
     ? t(
         'Give it only this repository, with the permissions Contents and Workflows, Read and write.',
@@ -29,23 +34,25 @@ export class GithubTarget extends TokenTarget implements PublishTarget {
   readonly Fields = GithubFields
   readonly Done = GithubDone
 
+  override readonly sessionNote: boolean
+
   repository = $state('')
   branch = $state('')
   folder = $state('')
-  astro = $state(false)
+  form = $state<PublishTarget['form']>('folder')
   actions = $state(false)
   /** the options are shown: they hold something, or a failure asks for one of them */
   open = $state(false)
 
   remember = $state(false)
   readonly ready = $derived(this.hasToken && !!this.repository.trim())
-  readonly form = $derived(this.astro ? 'astro' : 'folder')
 
   /** the repository has our workflow: taking it away needs Workflows too */
   private workflow = false
 
   /** the Worker's name for the steps at Cloudflare, once published */
   worker = $state<string>()
+  readonly build = $derived(buildCommand(this.asked()))
   /** articles changed in the repository, which this publish left alone */
   keptArticles = $state(0)
 
@@ -58,22 +65,26 @@ export class GithubTarget extends TokenTarget implements PublishTarget {
     private readonly host: GithubHost,
     /** the page keeps the token itself, so the person says whether it stays */
     readonly inPage: boolean,
+    /** what a new repository is called */
+    readonly name = 'my-site',
   ) {
     super(host)
+    this.sessionNote = !inPage
     if (site) this.show(site)
-    this.open = !!(this.folder || this.astro || this.actions)
+    this.open = !!(this.folder || this.form !== 'folder' || this.actions)
   }
 
   private show(site: GithubSite) {
     this.repository = site.repository
     this.branch = site.branch ?? ''
     this.folder = site.folder ?? ''
-    this.astro = !!site.astro
+    const framework = frameworkOf(site)
+    this.form = framework ?? 'folder'
     this.workflow = this.actions = !!site.actions
     const { repository, branch } = site
     const query = new URLSearchParams({ repository, ...(branch ? { branch } : {}) })
     // the window's own address: only its hash changes, and the document stays open
-    this.articles = site.astro
+    this.articles = framework
       ? `${parent.location.href.split('#')[0]}#/content?${query}`
       : undefined
   }
@@ -85,7 +96,7 @@ export class GithubTarget extends TokenTarget implements PublishTarget {
       repository: repositoryIn(this.repository),
       ...(branch ? { branch } : {}),
       ...(folder ? { folder } : {}),
-      ...(this.astro ? { astro: true } : {}),
+      ...(this.form === 'folder' ? {} : { [this.form]: true }),
       ...(this.actions ? { actions: true } : {}),
     }
   }
@@ -106,6 +117,9 @@ export class GithubTarget extends TokenTarget implements PublishTarget {
 
   private said({ failed, detail = '' }: PublishFailure): string | null {
     if (['branch', 'folder', 'content', 'taken'].includes(failed)) this.open = true
+    if (failed === 'signed-out') return signInText(locale.current, 'signedOut')
+    if (this.signedIn && /^(?:permission|repository)$/.test(failed))
+      return signInText(locale.current, 'repositoryRefused')
     switch (failed) {
       case 'cancelled':
         return null
@@ -151,16 +165,18 @@ export class GithubTarget extends TokenTarget implements PublishTarget {
       {
         site: this.asked(),
         document: this.document,
-        token: this.given(),
+        token: this.given,
         remember: this.remember,
       },
       onSent,
     )
     if ('failed' in answer) {
+      const failure = this.said(answer)
       this.refuse(answer.failed, ['token', 'permission'])
-      return { failure: this.said(answer) }
+      return { failure }
     }
     this.show(answer.site)
+    if (answer.site.astro) rememberSite(answer.site)
     this.worker = answer.worker
     this.keptArticles = answer.kept ?? 0
     await this.accepted()

@@ -846,7 +846,6 @@ export default {
   'io.lottie.markersIgnored':
     'Les marqueurs d’extrémité de ligne ont été omis : le sous-ensemble Lottie utilisé ne les prend pas en charge.',
   'shortcuts.regions': 'Basculer entre la barre supérieure et l’éditeur',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'mode.code': 'Mode Code',
   'menu.view.codeMode': 'Mode Code',
   'code.region': 'Code',
@@ -898,7 +897,6 @@ export default {
     'Le fichier est trop volumineux pour lire les dégradés, les modes de fusion et les masques progressifs. Le dessin est affiché sans ces effets.',
   'io.vector.picture': 'Une image illisible a été omise.',
   'io.vector.rotated': 'La page est pivotée dans le fichier, mais a été importée sans rotation.',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'io.vector.text': 'Du texte qui n’a pas pu être importé a été omis.',
   'io.vector.simplified':
     'Certains effets n’ont pas pu être importés fidèlement ; ils sont affichés de façon simplifiée.',

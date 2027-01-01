@@ -23,6 +23,9 @@ tag; `merge <batches>` checks the finished batches, writes `translations/<lang>.
 on a missing, stale or unknown name or tag outside the pending list. zh-TW is never
 translated: `node tools/zh-tw.mjs` generates it from zh.
 
+The merge refuses a text of three words or more left as in English. Where the language does write
+it so ("Golden Gate Bridge", "pastel de nata"), the reviewer adds `"same": true` to the entry.
+
 ## Runbook: translating the SVG asset library
 
 After the owner-approved assets are imported (`tools/svg-assets/import.mjs`, which puts
