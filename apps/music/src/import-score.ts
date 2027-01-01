@@ -37,6 +37,8 @@ export interface WorkerFile {
   name: string
   bytes: Uint8Array
   own?: boolean
+  /** answer with nothing but that it opens */
+  checkOnly?: boolean
 }
 export type OpenedScore = Awaited<ReturnType<typeof openMusicFile>>
 /** the Worker's answer: the result, or the refusal with its name, limit and path */
@@ -100,3 +102,7 @@ export async function importInWorker(
 /** `openMusicFile` in the Worker, for a file whose check would hold the page. */
 export const openInWorker = (file: { name: string; bytes: Uint8Array }): Promise<OpenedScore> =>
   inWorker({ name: file.name, bytes: file.bytes, own: true })
+
+/** Rejects where a file of ours would not open; the score itself is not sent back. */
+export const checkInWorker = (bytes: Uint8Array): Promise<object> =>
+  inWorker({ name: '', bytes, own: true, checkOnly: true })

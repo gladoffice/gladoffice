@@ -33,6 +33,11 @@ Icon sets and thresholds):
   file's ascending thresholds; the file reader and `cfScaleRule` both use it.
 - `defaultIconThresholds(iconSet)`: Excel's even percent split.
 
+`@gladoffice/sheets-core/accessibility` is the workbook checker
+([document-accessibility.md](../../docs/spec/document-accessibility.md), Part E). `./workbook-texts`,
+`./workbook-compares` and `./formula-reads` are what Translate document reads and writes of a
+workbook ([translate-document.md](../../docs/spec/translate-document.md), Workbooks).
+
 `@gladoffice/sheets-core/film-table` ([data-film.md](../../docs/spec/data-film.md), The table):
 `filmTable(grid, options)` reads cells as names, periods and a value for each pair, for a chart
 film.
