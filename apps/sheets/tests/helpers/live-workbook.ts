@@ -47,6 +47,7 @@ import {
 } from '../../src/renderer/formula-stream-hold'
 import { installHeldFormulas } from '../../src/renderer/held-formulas'
 import { installNumberFormatFix } from '../../src/renderer/numfmt-fix'
+import { installStyleReplay } from '../../src/renderer/style-replay-undo'
 import { installUntouchedEdit } from '../../src/renderer/untouched-edit'
 import { handleSave } from '../../src/renderer/save-actions'
 import { disposeUniver } from '../../src/renderer/univer-dispose'
@@ -156,6 +157,7 @@ export async function liveWorkbook(
   installLineMoves(runtime, lazy)
   installHeldFormulas(runtime, lazy)
   installUntouchedEdit(runtime, lazy)
+  installStyleReplay(runtime)
   installFormatControllers(runtime)
   installJournalListener({
     runtime,

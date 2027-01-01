@@ -14,9 +14,13 @@ import {
   CommandType,
   CustomCommandExecutionError,
   ICommandService,
+  IUniverInstanceService,
+  ObjectMatrix,
   type ICellData,
+  type Workbook,
 } from '@univerjs/core'
 import { IActiveDirtyManagerService } from '@univerjs/engine-formula'
+import type { ISetRangeValuesMutationParams } from '@univerjs/sheets'
 
 import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'
 
@@ -138,7 +142,20 @@ export function watchEdits(runtime: UniverRuntime): void {
   editCounts.set(runtime, count)
   const injector = runtime.univer.__getInjector()
   const calculating = injector.get(IActiveDirtyManagerService)
-  injector.get(ICommandService).onCommandExecuted((command, options) => {
+  const commands = injector.get(ICommandService)
+  // a formula that moved or went while it was calculated: its late result would fill a cell
+  // that has no formula, on the screen alone, and no later calculation takes it away
+  commands.beforeCommandExecuted(({ params }, options) => {
+    if (!options?.applyFormulaCalculationResult || count.started === count.made) return
+    const { unitId, subUnitId, cellValue } = params as ISetRangeValuesMutationParams
+    const book = injector.get(IUniverInstanceService).getUnit<Workbook>(unitId)
+    const cells = book?.getSheetBySheetId(subUnitId)?.getCellMatrix()
+    new ObjectMatrix(cellValue).forValue((row, column) => {
+      const cell = cells?.getValue(row, column)
+      if (!cell?.f && !cell?.si) delete cellValue![row]![column]
+    })
+  })
+  commands.onCommandExecuted((command, options) => {
     if (command.id === START_MUTATION) count.started = count.made
     // given up; what restarts it starts again after this
     else if (command.id === STOP_MUTATION) count.started = count.ended

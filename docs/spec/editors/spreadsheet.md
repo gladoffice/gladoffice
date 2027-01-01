@@ -2730,6 +2730,16 @@ an engine gap, or reads one that does, gets no value`.
     its text. When that one is cleared, another takes the text over; after an undo two hold
     it. A cell that holds the text keeps it whatever happens to the other
     (`apps/sheets/tests/shared-formula-undo.test.ts`; a patch of `@univerjs/engine-formula`).
+    A pasted cell never takes the id along, only its own formula, so a paste over the cells it
+    was copied from loses none (`formulas pasted over the cells they were copied from stay
+formulas, in the file too`, `apps/sheets/tests/paste-formulas-live.test.ts`).
+  - **Undo of a paste over a formula** gives back the format the cell had and nothing of the
+    pasted one (a patch of `@univerjs/sheets-ui`; `Undo of a paste over a formatted formula takes
+away every format the paste brought`, same file).
+  - **An edit during a calculation:** the calculation writes its results where the formulas were
+    when it began. One for a cell that has no formula any more, as rows moved or a value was
+    typed over it, is dropped: it stood on the screen and was not in the file (`a result that
+comes after its formula moved or was typed over is written nowhere`, same file).
   - **A long session:** each redraw of the grid and each pause of a calculation closes the message
     channel it made, so nothing is left in memory per edit
     (`apps/sheets/tests/macro-task-channel.test.ts`; a patch of `@univerjs/core`).
