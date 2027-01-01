@@ -16,7 +16,16 @@ describe('word count CJK rule', () => {
     expect(asianCharCount('残疾预防，从我做起。')).toBe(10)
     expect(asianCharCount('（市残联、市卫生健康委）')).toBe(12)
     expect(asianCharCount('ひらがなカタカナ')).toBe(8)
-    expect(asianCharCount('한국어')).toBe(3)
+    expect(asianCharCount('ｶﾀｶﾅ')).toBe(4)
+  })
+
+  it('counts Korean by word, as Word’s “Asian characters, Korean words” does', () => {
+    expect(countWords('한국어 문서를 작성한다.')).toBe(3)
+    expect(asianCharCount('한국어 문서를 작성한다.')).toBe(3)
+    // what is written without a space is one word
+    expect(countWords('2026년 GladOffice로 만든 PDF')).toBe(4)
+    expect(nonAsianWordCount('2026년 GladOffice로 만든 PDF')).toBe(1)
+    expect(countWords('大韓民國 대한민국')).toBe(5)
   })
 
   it('counts non-asian words by word, not by character', () => {

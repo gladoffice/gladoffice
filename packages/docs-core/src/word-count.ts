@@ -4,20 +4,23 @@
  * Word-parity text statistics.
  *
  * Word's CJK rule: Words = Asian characters (counted one by one, punctuation
- * included) + non-Asian words (whitespace/punct-delimited). The dialog also
+ * included) + Korean words + non-Asian words (whitespace/punct-delimited). The dialog also
  * reports the two addends separately — Chinese users care about the
  * Asian-character figure.
  */
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 
-// Han (incl. radicals/compat/ext-B+), kana, hangul, bopomofo, CJK symbols
+// Han (incl. radicals/compat/ext-B+), kana, bopomofo, CJK symbols
 // and punctuation (U+3001 up: the ideographic space stays whitespace),
-// fullwidth forms. The surrogate pair covers CJK Extensions B-H
+// fullwidth forms and halfwidth katakana. The surrogate pair covers CJK Extensions B-H
 // (U+20000-U+3134F, high surrogates D840-D8BF); it stops at D8BF so emoji
 // (D83C-D83E high surrogates) and the planes 4-16 private-use area and
 // variation selectors supplement (D8C0-DBFF) are never counted as Asian chars.
-const ASIAN_RE =
-  /[ᄀ-ᇿ⺀-⿟、-〿぀-ヿ㄀-ㄯ㄰-㆏㇀-ㇿ㐀-䶿一-鿿가-힯豈-﫿！-｠￠-￦]|[\uD840-\uD8BF][\uDC00-\uDFFF]/g
+const ASIAN_RE = /[⺀-⿟、-〿぀-ヿ㄀-ㄯ㇀-ㇿ㐀-䶿一-鿿豈-﫿！-ﾟ￠-￦]|[\uD840-\uD8BF][\uDC00-\uDFFF]/g
+
+// Korean puts spaces between its words, and Word counts those ("Asian characters, Korean
+// words"); a number or a Latin name with its Korean ending is one.
+const KOREAN_WORD_RE = /[A-Za-z0-9]*[ᄀ-ᇿ㄰-㆏가-힯][A-Za-z0-9ᄀ-ᇿ㄰-㆏가-힯]*/g
 
 // Latin Extended Additional (Vietnamese, …) plus the space-delimited
 // non-Latin scripts Word counts as words: Greek, Cyrillic, Hebrew, Arabic,
@@ -29,11 +32,11 @@ const NON_ASIAN_WORD_RE =
 /* eslint-enable no-misleading-character-class */
 
 export function asianCharCount(text: string): number {
-  return (text.match(ASIAN_RE) ?? []).length
+  return (text.match(ASIAN_RE) ?? []).length + (text.match(KOREAN_WORD_RE) ?? []).length
 }
 
 export function nonAsianWordCount(text: string): number {
-  return (text.match(NON_ASIAN_WORD_RE) ?? []).length
+  return (text.replace(KOREAN_WORD_RE, ' ').match(NON_ASIAN_WORD_RE) ?? []).length
 }
 
 /** Word's Words figure: asian chars + non-asian words */
