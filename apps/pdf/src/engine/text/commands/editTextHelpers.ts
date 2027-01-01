@@ -23,6 +23,7 @@ import {
   resetMissingGlyphs,
 } from '@/engine/text/util/missing-glyph';
 import { fallbackFontFor, fallbackSegments, familyFontFor } from '@/engine/fonts/fallback';
+import { onPageAdvanceEm } from './pageAdvances';
 
 // Remove a PAGE-level object and FREE its PDFium allocation.
 // `FPDFPage_RemoveObject` only detaches the object.
@@ -287,242 +288,6 @@ function measureAdvancePt(text: string, fontFamily: string, fontSizePt: number):
   if (!ctx) return text.length * fontSizePt * 0.5;
   ctx.font = cssFontSpecFor(fontFamily, fontSizePt);
   return ctx.measureText(text).width;
-}
-
-// Per-page cache of each char's ON-PAGE rendered advance (per em), keyed
-// pagePtr -> fontPtr -> unicode -> advanceEm.
-const onPageAdvCache = new Map<number, Map<number, Map<number, number>>>();
-
-interface LooseBoxModule {
-  FPDFText_LoadPage?: (page: number) => number;
-  FPDFText_ClosePage?: (tp: number) => void;
-  FPDFText_CountChars?: (tp: number) => number;
-  FPDFText_GetUnicode?: (tp: number, i: number) => number;
-  FPDFText_GetTextObject?: (tp: number, i: number) => number;
-  FPDFTextObj_GetFont?: (obj: number) => number;
-  FPDFText_GetFontSize?: (tp: number, i: number) => number;
-  FPDFText_GetLooseCharBox?: (tp: number, i: number, rect: number) => boolean;
-  FPDFText_GetCharOrigin?: (tp: number, i: number, x: number, y: number) => boolean;
-}
-
-// A measured advance below this many ems is treated as an ink box mistaken for
-// an advance - that collapse is what stacked Type 3 glyphs onto each other.
-//
-// This is a deliberate trade-off, not a safe floor: real faces do go under it
-// (Garamond's "i" is 0.177em), and such a glyph falls through to an estimated
-// metric that can be ~25% wide. Lowering the threshold is not the fix - the
-// Type 3 ink boxes it exists to reject measure about 0.12em, so there is no
-// gap between the two populations to separate them cleanly.
-const MIN_PLAUSIBLE_ADVANCE_EM = 0.18;
-// Above this, the "advance" swallowed a word gap or a Td jump.
-const MAX_PLAUSIBLE_ADVANCE_EM = 2;
-
-/** Baseline origin of char `idx` in page points, or null when unreadable. */
-function charOriginPt(
-  m: import('@embedpdf/pdfium').WrappedPdfiumModule,
-  tp: number,
-  idx: number,
-): { x: number; y: number } | null {
-  const mod = m as unknown as LooseBoxModule;
-  if (!mod.FPDFText_GetCharOrigin) return null;
-  // FPDFText_GetCharOrigin takes two double* out-params.
-  const buf = m.pdfium.wasmExports.malloc(16);
-  try {
-    if (!mod.FPDFText_GetCharOrigin(tp, idx, buf, buf + 8)) return null;
-    return {
-      x: m.pdfium.getValue(buf, 'double'),
-      y: m.pdfium.getValue(buf + 8, 'double'),
-    };
-  } catch {
-    return null;
-  } finally {
-    m.pdfium.wasmExports.free(buf);
-  }
-}
-
-function looseBoxAdvancePt(
-  m: import('@embedpdf/pdfium').WrappedPdfiumModule,
-  tp: number,
-  idx: number,
-): number | null {
-  const mod = m as unknown as LooseBoxModule;
-  if (!mod.FPDFText_GetLooseCharBox) return null;
-  const wasm = (
-    m.pdfium as unknown as {
-      wasmExports: { malloc: (n: number) => number; free: (p: number) => void };
-    }
-  ).wasmExports;
-  const buf = wasm.malloc(16); // FS_RECT = 4 floats {left, top, right, bottom}
-  try {
-    if (!mod.FPDFText_GetLooseCharBox(tp, idx, buf)) return null;
-    const heap = (m.pdfium as unknown as { HEAPU8: Uint8Array }).HEAPU8;
-    const f32 = new Float32Array(heap.buffer, buf, 4);
-    const width = f32[2] - f32[0];
-    return width > 0 ? width : null;
-  } catch {
-    return null;
-  } finally {
-    wasm.free(buf);
-  }
-}
-
-/** |scale| of a page object's matrix (1 when unreadable). */
-function objMatrixScale(m: import('@embedpdf/pdfium').WrappedPdfiumModule, objPtr: number): number {
-  const buf = m.pdfium.wasmExports.malloc(6 * 4);
-  try {
-    if (!m.FPDFPageObj_GetMatrix(objPtr, buf)) return 1;
-    const a = m.pdfium.getValue(buf, 'float');
-    const b = m.pdfium.getValue(buf + 4, 'float');
-    const s = Math.hypot(a, b);
-    return s > 0 ? s : 1;
-  } catch {
-    return 1;
-  } finally {
-    m.pdfium.wasmExports.free(buf);
-  }
-}
-
-function buildOnPageAdvMap(
-  m: import('@embedpdf/pdfium').WrappedPdfiumModule,
-  pagePtr: number,
-): Map<number, Map<number, number>> {
-  const mod = m as unknown as LooseBoxModule;
-  const out = new Map<number, Map<number, number>>();
-  if (
-    !mod.FPDFText_LoadPage ||
-    !mod.FPDFText_CountChars ||
-    !mod.FPDFText_GetUnicode ||
-    !mod.FPDFText_GetTextObject ||
-    !mod.FPDFTextObj_GetFont ||
-    !mod.FPDFText_GetFontSize
-  ) {
-    return out;
-  }
-  const tp = mod.FPDFText_LoadPage(pagePtr);
-  if (!tp) return out;
-  // FPDFText_GetFontSize returns the raw Tf operand, but many producers set Tf
-  // 1 and carry the real size in the text matrix.
-  const scaleByObj = new Map<number, number>();
-  try {
-    const count = mod.FPDFText_CountChars(tp);
-    for (let i = 0; i < count; i++) {
-      const u = mod.FPDFText_GetUnicode(tp, i);
-      if (!u) continue;
-      const obj = mod.FPDFText_GetTextObject(tp, i);
-      if (!obj) continue;
-      let font = 0;
-      try {
-        font = mod.FPDFTextObj_GetFont(obj);
-      } catch {
-        /* skip */
-      }
-      if (!font) continue;
-      let fm = out.get(font);
-      if (!fm) {
-        fm = new Map<number, number>();
-        out.set(font, fm);
-      }
-      if (fm.has(u)) continue;
-      // A ligature ("ffi") reads back as several chars at ONE origin, each with
-      // the whole glyph's box: that is not the advance of a lone "f".
-      const here = charOriginPt(m, tp, i);
-      const sameGlyph = (j: number): boolean => {
-        if (j < 0 || j >= count || !here || mod.FPDFText_GetTextObject!(tp, j) !== obj)
-          return false;
-        const other = charOriginPt(m, tp, j);
-        return !!other && other.x === here.x && other.y === here.y;
-      };
-      if (sameGlyph(i - 1) || sameGlyph(i + 1)) continue;
-      const fs = mod.FPDFText_GetFontSize(tp, i);
-      if (!fs || fs <= 0) continue;
-      let scale = scaleByObj.get(obj);
-      if (scale === undefined) {
-        scale = objMatrixScale(m, obj);
-        scaleByObj.set(obj, scale);
-      }
-      const effFs = fs * scale;
-      if (!effFs || effFs <= 0) continue;
-      // The loose char box is the glyph's own advance, which is what the emit
-      // path wants: it re-applies the run's letter-spacing itself. On Type 3
-      // faces (Figma/Skia exports) PDFium degrades it to the tight ink box,
-      // which collapses every advance and stacks the glyphs on re-emit - so
-      // an implausible value falls through to the pen movement on the page.
-      // That gap includes any Tc the producer used, but an advance that is
-      // slightly too wide beats one that is zero.
-      let advEm: number | null = null;
-      const adv = looseBoxAdvancePt(m, tp, i);
-      const looseEm = adv == null ? null : adv / effFs;
-      if (
-        looseEm != null &&
-        looseEm >= MIN_PLAUSIBLE_ADVANCE_EM &&
-        looseEm <= MAX_PLAUSIBLE_ADVANCE_EM
-      ) {
-        advEm = looseEm;
-      } else {
-        const here = charOriginPt(m, tp, i);
-        const next = i + 1 < count ? charOriginPt(m, tp, i + 1) : null;
-        if (here && next && Math.abs(next.y - here.y) < 0.5) {
-          const delta = (next.x - here.x) / effFs;
-          if (delta >= MIN_PLAUSIBLE_ADVANCE_EM && delta <= MAX_PLAUSIBLE_ADVANCE_EM) {
-            advEm = delta;
-          }
-        }
-      }
-      // No trustworthy measurement: leave the char unmapped so the caller
-      // falls back to font metrics rather than advancing by ~nothing.
-      if (advEm == null) continue;
-      fm.set(u, advEm);
-    }
-  } finally {
-    try {
-      mod.FPDFText_ClosePage?.(tp);
-    } catch {
-      /* best-effort */
-    }
-  }
-  return out;
-}
-
-/** On-page rendered advance (per em) of `ch` in `font`, or null if absent. */
-export function onPageAdvanceEm(
-  m: import('@embedpdf/pdfium').WrappedPdfiumModule,
-  pagePtr: number,
-  font: number,
-  ch: string,
-): number | null {
-  if (!font) return null;
-  let pageMap = onPageAdvCache.get(pagePtr);
-  if (!pageMap) {
-    pageMap = buildOnPageAdvMap(m, pagePtr);
-    onPageAdvCache.set(pagePtr, pageMap);
-  }
-  const cp = ch.codePointAt(0) ?? 0;
-  return pageMap.get(font)?.get(cp) ?? null;
-}
-
-/**
- * Build the page's advance map now, while every source glyph is still on the
- * page.
- *
- * The map is the only place a Type 3 glyph's real advance can come from, and
- * an edit removes the objects it is measured off. Warming it first is what
- * lets a re-emit keep the original face instead of collapsing.
- */
-export function warmOnPageAdvances(
-  m: import('@embedpdf/pdfium').WrappedPdfiumModule,
-  pagePtr: number,
-): void {
-  if (!pagePtr || onPageAdvCache.has(pagePtr)) return;
-  try {
-    onPageAdvCache.set(pagePtr, buildOnPageAdvMap(m, pagePtr));
-  } catch {
-    /* best-effort - callers fall back to font metrics */
-  }
-}
-
-/** Drop the per-page on-page-advance cache. */
-export function resetOnPageAdvCache(): void {
-  onPageAdvCache.clear();
 }
 
 // Split a line into one chunk per word with the trailing whitespace stored as
@@ -1105,6 +870,8 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
         const ptr = emitWord(piece, cursor);
         if (!ptr) {
           for (const p of ptrs) removeAndDestroyObject(m, opts.page.pagePtr, p);
+          // who asks for the texts sees what is missing, and can still undo
+          if (opts.outTexts) return [];
           throw new Error(`Cannot render character ${piece}`);
         }
         ptrs.push(ptr);
@@ -1245,7 +1012,12 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
       // the next word on top of this one.
       const metric = measureAdvancePt(chunk.text, family, size);
       const advanced = rightEdge > cursor ? rightEdge - cursor : 0;
-      cursor += penAdvance ?? (advanced >= metric * 0.35 ? advanced : metric);
+      cursor +=
+        penAdvance != null
+          ? penAdvance + spacing * ([...chunk.text].length - 1)
+          : advanced >= metric * 0.35
+            ? advanced
+            : metric;
       ptrs.push(...wordPtrs);
     }
     // Word gaps stretch with the run's letter-spacing too: the source layout

@@ -202,23 +202,19 @@ describe('planParagraphEdit slot-range line mapping', () => {
     expect(entry?.nextLine).toBe('aaa Xbb ccc');
     // Only that object is rebuilt, by an emit (word-split, never a whitespace SetText),
     // anchored where it stood; other lines and objects are left alone.
-    expect(entry?.plan?.ops.some((op) => op.type === 'modify')).toBe(false);
     expect(entry?.plan?.subRunStatus[0]).toBe('all-deleted');
     expect(entry?.plan?.ops.filter((op) => op.type === 'insert')).toEqual([
       expect.objectContaining({ text: 'aaa Xbb ccc', anchorSubRunIdx: 0 }),
     ]);
   });
 
-  it('keeps the in-place modify fast path for a boundary edit on a single-word sub-run', () => {
-    // Deleting a char at a word's END keeps the surviving chars CONTIGUOUS in
-    // the new text, so the surgical single-object modify path is safe.
+  it('plans a boundary edit on a single-word sub-run within its line', () => {
     const run = makeParagraph(['hello', 'world'], ['\n']);
     const prev = run.text; // "hello\nworld"
     const next = 'hello\nworl'; // delete trailing "d"
     const plan = planParagraphEdit(run, prev, next);
     expect(plan).not.toBeNull();
     const entry = plan?.perSlot.find((p) => p.slotIdx === 1);
-    // A non-null plan => surgical in-place edit kept (survivors contiguous).
     expect(entry?.plan).not.toBeNull();
   });
 
@@ -233,7 +229,6 @@ describe('planParagraphEdit slot-range line mapping', () => {
     const entry = plan?.perSlot.find((p) => p.slotIdx === 1);
     expect(entry?.nextLine).toBe('worXd');
     // The word object is rebuilt whole, in order ("worXd"), not patched around.
-    expect(entry?.plan?.ops.some((op) => op.type === 'modify')).toBe(false);
     expect(entry?.plan?.ops.filter((op) => op.type === 'insert')).toEqual([
       expect.objectContaining({ text: 'worXd', anchorSubRunIdx: 0 }),
     ]);

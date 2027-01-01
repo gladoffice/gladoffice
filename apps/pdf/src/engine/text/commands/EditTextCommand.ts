@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: MIT
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
+// Modified by GladOffice.
 import type { Command } from '@/engine/text/commands/Command';
 import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 import { PdfiumTextWriter } from '@/engine/text/pdfium/PdfiumTextWriter';
 import { sampleBackground } from '@/engine/text/pdfium/BackgroundSampler';
+import { inkOf } from '@/engine/text/pdfium/lineWords';
 import { liftRunOutOfForms } from '@/engine/text/commands/liftFromForm';
 import { emptySlot, relayLines } from '@/engine/text/commands/lineObjects';
 import {
@@ -18,20 +20,18 @@ import {
   measureObjSpanPt,
   removeMemberPtrs,
   rotationFromMatrix,
-  warmOnPageAdvances,
   planLineOrigins,
   emitRunLines,
 } from '@/engine/text/commands/editTextHelpers';
+import { warmOnPageAdvances } from '@/engine/text/commands/pageAdvances';
 import {
   bestFontPtrForText,
   applyParagraphEditPlan,
   applyPartialEditPlan,
   objBoundsLR,
-  planModifiesWhitespace,
   planParagraphEdit,
   planPartialEdit,
   recordEdits,
-  setObjText,
   undoJournal,
   type EditJournal,
   type ParagraphEditPlan,
@@ -81,10 +81,13 @@ interface RunModelSnapshot {
   pdfiumObjPtr: number;
 }
 
-// True when a partial-edit plan only ADDED objects (no original object was
-// freed via removePtrs, none mutated in place via a "modify" op).
-function planIsPureInsert(plan: PartialEditPlan): boolean {
-  return plan.removePtrs.length === 0 && plan.ops.every((op) => op.type !== 'modify');
+/** How many letters of a run none of its objects draws. */
+function undrawn(
+  run: Pick<RunModelSnapshot, 'text' | 'mergedFromTexts' | 'paragraphLineSlots'>,
+): number {
+  const lines = run.paragraphLineSlots.length > 1 ? run.paragraphLineSlots : [run];
+  const drawn = lines.flatMap((line) => line.mergedFromTexts).join('');
+  return inkOf(run.text).length - inkOf(drawn).length;
 }
 
 /** Edit a text run. */
@@ -177,6 +180,7 @@ export class EditTextCommand implements Command {
       const paraPlan = planParagraphEdit(run, this.prevText ?? '', this.nextText);
       if (paraPlan) {
         this.editParagraph(doc, page, run, () => ({ plan: paraPlan }));
+        this.refuseWhenLettersAreLost(doc, run);
         return;
       }
     }
@@ -245,9 +249,7 @@ export class EditTextCommand implements Command {
       const partial = planPartialEdit(run, this.prevText ?? '', this.nextText, {
         rebuildInterior: true,
       });
-      // An in-place "modify" op that re-SetTexts whitespace paints „ on an
-      // embedded subset font with no space glyph.
-      if (partial && !planModifiesWhitespace(partial)) {
+      if (partial) {
         this.partialPlan = partial;
         this.prevMergedFromPtrs = [...run.mergedFromPtrs];
         this.prevMergedFromTexts = [...run.mergedFromTexts];
@@ -273,6 +275,7 @@ export class EditTextCommand implements Command {
         run.text = this.nextText;
         run.dirty = true;
         page.markDirty();
+        this.refuseWhenLettersAreLost(doc, run);
         return;
       }
     }
@@ -589,7 +592,7 @@ export class EditTextCommand implements Command {
       // Pure-insert edit (no original object freed/mutated): every original
       // object is still alive, so restore the exact pre-edit model.
       const pureInsert = this.paragraphPlan.perSlot.every(
-        (e) => e.plan !== null && planIsPureInsert(e.plan),
+        (e) => e.plan !== null && e.plan.removePtrs.length === 0,
       );
       if (pureInsert && this.editSnapshot) {
         restoreRunModel(run, this.editSnapshot);
@@ -607,17 +610,6 @@ export class EditTextCommand implements Command {
       for (let s = 0; s < this.prevParagraphSlots.length; s++) {
         const prevSlot = this.prevParagraphSlots[s];
         const entry = this.paragraphPlan.perSlot.find((e) => e.slotIdx === s);
-        if (entry && entry.plan) {
-          for (const op of entry.plan.ops) {
-            if (op.type === 'modify' && op.subRunIdx !== undefined) {
-              setObjText(
-                m,
-                prevSlot.mergedFromPtrs[op.subRunIdx],
-                prevSlot.mergedFromTexts[op.subRunIdx] ?? '',
-              );
-            }
-          }
-        }
         // A fresh-emit slot (plan === null) had ALL its original objects
         // removed during apply, so re-emit every one of them on revert.
         const removed = new Set(
@@ -659,17 +651,6 @@ export class EditTextCommand implements Command {
         }
       }
       this.partialInsertedPtrs = [];
-      // In-place "modify" sub-runs kept their object (and font); restore
-      // their original text so undo shows the pre-edit characters.
-      for (const op of this.partialPlan.ops) {
-        if (op.type === 'modify' && op.subRunIdx !== undefined) {
-          setObjText(
-            m,
-            this.prevMergedFromPtrs[op.subRunIdx],
-            this.prevMergedFromTexts[op.subRunIdx] ?? '',
-          );
-        }
-      }
       // No original objects were destroyed: restore the EXACT pre-edit model so
       // undo keeps the original embedded fonts AND redo re-engages the.
       if (this.partialPlan.removePtrs.length === 0 && this.editSnapshot) {
@@ -799,6 +780,13 @@ export class EditTextCommand implements Command {
     this.overlaid = false;
     page.markDirty();
     page.markNeedsGenerate();
+  }
+
+  /** A rebuilt object may hold letters that no font at hand can write: then the edit is taken back. */
+  private refuseWhenLettersAreLost(doc: EditorDocument, run: TextRun): void {
+    if (undrawn(run) <= undrawn(this.editSnapshot!)) return;
+    this.lettersLost = true;
+    this.revert(doc);
   }
 
   /** Edit the lines of a paragraph by the plan that `prepare` makes. */

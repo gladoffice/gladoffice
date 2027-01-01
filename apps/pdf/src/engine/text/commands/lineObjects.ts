@@ -6,7 +6,7 @@ import type { Page } from '@/engine/text/model/Page';
 import type { ParagraphLineSlot, TextRun } from '@/engine/text/model/TextRun';
 import { cloneParagraphLineSlot as cloneSlot } from '@/engine/text/model/TextRun';
 import { fallbackFontIdFor } from '@/engine/text/util/fontCapability';
-import { onPageAdvanceEm, warmOnPageAdvances } from './editTextHelpers';
+import { onPageAdvanceEm, warmOnPageAdvances } from './pageAdvances';
 import {
   diffSpan,
   measureWhitespaceAdvancePt,
