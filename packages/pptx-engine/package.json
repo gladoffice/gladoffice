@@ -43,7 +43,7 @@
   },
   "devDependencies": {
     "esbuild": "^0.25.12",
-    "@types/node": "^24.10.1",
+    "@types/node": "^24.19.5",
     "pptxgenjs": "^4.0.1",
     "typescript": "~6.0.3",
     "vitest": "^4.1.12"

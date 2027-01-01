@@ -37,7 +37,7 @@
     "@noble/hashes": "^2.0.1"
   },
   "devDependencies": {
-    "@types/node": "^24.10.1",
+    "@types/node": "^24.19.5",
     "saxes": "^6.0.0",
     "tsx": "^4.21.0",
     "typescript": "~6.0.3",

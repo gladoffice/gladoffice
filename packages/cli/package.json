@@ -111,7 +111,7 @@
     "@resvg/resvg-wasm": "2.6.2",
     "@tiptap/core": "3.31.0",
     "@tiptap/pm": "3.31.0",
-    "@types/node": "^24.10.1",
+    "@types/node": "^24.19.5",
     "cfb": "^1.2.2",
     "esbuild": "^0.25.12",
     "fflate": "0.8.3",
