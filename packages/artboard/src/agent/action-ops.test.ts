@@ -232,7 +232,10 @@ describe('editor actions', () => {
     ])
     if ('failure' in r) throw new Error(r.failure.error)
     const id = r.records[0]!.created as string
-    expect(r.records[0]).toMatchObject({ nodes: ['n1', 'n2', 'n3'] })
+    // each node once, with its text box
+    const { texts, ...rest } = r.records[0] as unknown as { texts: Record<string, string> }
+    expect(Object.keys(texts)).toEqual(['n1', 'n2', 'n3'])
+    expect(Object.keys(rest)).toEqual(['op', 'page', 'created'])
     const e = applyDesignOps(r.doc, [
       { op: 'editSmartArt', id, action: 'add', node: 'n2', child: true, text: 'Dev' },
       { op: 'editSmartArt', id, action: 'moveDown', node: 'n2' },

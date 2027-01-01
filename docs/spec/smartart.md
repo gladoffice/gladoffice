@@ -181,14 +181,15 @@ An op that cannot apply throws `DiagramOpError` with a sentence saying why.
 - `addSmartArt { page, layout, labels?, levels?, x?, y?, width?, height?, index? }`:
   `labels` are the nodes' text in outline order, `levels` their levels (default 0 each, or
   the layout's sample outline when `labels` is absent or empty). More than 500 labels are
-  refused by the op, not by its schema (API version 2 shipped without a bound). Returns the group id, the node ids
-  and each node's text box id. `vertical-list`, the Alpha name, is read as
+  refused by the op, not by its schema (API version 2 shipped without a bound). Returns the group id and
+  `texts`, each node id with its text box id (`nodes`, all node ids, only when a node has no
+  text box). `vertical-list`, the Alpha name, is read as
   `vertical-bullet-list`.
 - `editSmartArt { id, action, node?, text?, child?, layout?, picture? }`: one core op on a
   diagram group (`action`: add, remove, promote, demote, moveUp, moveDown, setLayout,
   setText, setPicture); `node` is a node id from `addSmartArt` or `design read`;
   `picture` is a `data:image` URL that passes `safeImageSrc`, or `null` to remove it.
-  Returns the node ids after the op.
+  Returns the nodes after the op, in the same way.
 - `design read` shows a diagram group's layout and outline (`diagram`).
 
 ## SmartArt in opened files
