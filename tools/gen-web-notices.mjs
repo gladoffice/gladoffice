@@ -870,6 +870,20 @@ export function generateWebNotices({
       unicode(),
       'The "001" rows of windowsZones.xml, the names unchanged, in packages/viewer-calendar/src/windows-zones.json (tools/windows-zones.mjs): the Calendar viewer maps Windows time zone names to IANA time zones with them.',
     )
+  if (modules.some((id) => /packages\/tools-core\/src\/holidays\/data\//.test(slash(id))))
+    add(
+      'Public holidays: python-holidays 0.111 and AHCal',
+      'MIT AND Unicode-3.0',
+      'https://github.com/vacanza/holidays',
+      [
+        ...['python-holidays', 'ahcal'].map((name) => ({
+          file: `LICENSE-${name}.txt`,
+          text: read(join(HERE, `web-notices/licenses/${name}.txt`)),
+        })),
+        ...unicode(),
+      ],
+      'The public holidays of each country or region in packages/tools-core/src/holidays/data (tools/holidays.mjs), from python-holidays through the generator of AHCal, which adds Chinese names and computed lunar dates; names of states from Unicode CLDR.',
+    )
   writeNotices(
     output,
     'GladOffice web distribution',
