@@ -181,11 +181,14 @@ test('a tar entry of a negative size is refused, never read again and again', as
 })
 
 test('a zip64 field shorter than the sizes it stands for is refused as damaged', async () => {
-  const bytes = zipSync({ 'a.txt': [strToU8('a'), { extra: { 1: new Uint8Array(0) } }] })
+  const bytes = zipSync({ 'a.txt': [strToU8('a'), { extra: { 2: new Uint8Array(0) } }] })
   const view = new DataView(bytes.buffer)
   let central = bytes.length - 22
   while (view.getUint32(central, true) !== 0x02014b50) central--
   view.setUint32(central + 24, 0xffffffff, true)
+  // fflate refuses to write a field with zip64's id, 1: it is set afterwards, in both headers
+  view.setUint16(30 + 'a.txt'.length, 1, true)
+  view.setUint16(central + 46 + 'a.txt'.length, 1, true)
   expect(await reason(readArchive('a.zip', bytes))).toBe('corrupt')
 })
 

@@ -54,7 +54,7 @@
     "@gladoffice/music-core": "*",
     "@gladoffice/platform": "*",
     "fflate": "^0.8.4",
-    "mediabunny": "1.66.8"
+    "mediabunny": "1.65.2"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",

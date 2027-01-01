@@ -50,7 +50,7 @@
         "jszip": "3.10.1",
         "knip": "5.88.1",
         "lighthouse": "13.5.0",
-        "mediabunny": "^1.66.8",
+        "mediabunny": "1.65.2",
         "mermaid": "^11.17.2",
         "opencc-js": "1.4.2",
         "oxlint": "1.95.0",
@@ -248,7 +248,7 @@
         "@vexflow-fonts/bravura": "1.0.2",
         "fflate": "^0.8.4",
         "lucide": "^1.98.0",
-        "mediabunny": "1.66.8",
+        "mediabunny": "1.65.2",
         "pdf-lib": "^1.17.1",
         "svelte": "^5.64.0",
         "vexflow": "5.12.0",
@@ -329,7 +329,7 @@
       "devDependencies": {
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
         "jsdom": "^30.1.2",
-        "mediabunny": "1.66.8",
+        "mediabunny": "1.65.2",
         "svelte-check": "^4.7.6",
         "typescript": "~6.0.3",
         "vite": "^7.3.1",
@@ -466,7 +466,7 @@
         "@gladoffice/subtitles-core": "*",
         "@gladoffice/ui": "*",
         "lucide": "^1.98.0",
-        "mediabunny": "1.66.8",
+        "mediabunny": "1.65.2",
         "svelte": "^5.64.0",
       },
       "devDependencies": {
@@ -685,7 +685,7 @@
         "immer": "^11.2.26",
         "lucide": "^1.98.0",
         "marked": "^17.0.6",
-        "mediabunny": "1.66.8",
+        "mediabunny": "1.65.2",
         "minisearch": "^7.3.0",
         "modern-screenshot": "^4.7.0",
         "svelte": "^5.64.0",
@@ -719,7 +719,7 @@
         "@gladoffice/music-core": "*",
         "@gladoffice/platform": "*",
         "fflate": "^0.8.4",
-        "mediabunny": "1.66.8",
+        "mediabunny": "1.65.2",
       },
       "devDependencies": {
         "@types/node": "^24.10.1",
@@ -1961,7 +1961,7 @@
         "@gladoffice/viewer-kit": "*",
         "gifenc": "1.0.3",
         "lucide": "^1.98.0",
-        "mediabunny": "1.66.8",
+        "mediabunny": "1.65.2",
         "svelte": "^5.64.0",
       },
       "devDependencies": {
@@ -4362,7 +4362,7 @@
 
     "media-typer": ["media-typer@1.1.1", "", {}, "sha512-yz3xRaG20c6/BOzvYoDaGtPmGscs7YivItZEEqe6GbwNfHuxu9YNmvnEkMzKldAGY4/80pRcQRZSEnhquk9XuQ=="],
 
-    "mediabunny": ["mediabunny@1.66.8", "", { "dependencies": { "@types/dom-mediacapture-transform": "^0.1.11", "@types/dom-webcodecs": "0.1.13" } }, "sha512-/1FZuI/nWLOxvDSNTyTh5dYaVenQvAzfBm3c+jkVCiaPeuR1rSoEKS5plM8l8cJxp2TLD3BhNNtYVp4lHkh4Og=="],
+    "mediabunny": ["mediabunny@1.65.2", "", { "dependencies": { "@types/dom-mediacapture-transform": "^0.1.11", "@types/dom-webcodecs": "0.1.13" } }, "sha512-goZpibvo/5hkc/56WVNm93Ini+o7K4y8aXA20c/BN1B+m3L5aHQa8MTvO+S1APg/YI8kMILtrX6QCqUtxLW7bA=="],
 
     "merge-descriptors": ["merge-descriptors@2.0.0", "", {}, "sha512-Snk314V5ayFLhp3fkUREub6WtjBfPdCPY1Ln8/8munuLuiYhsABgBVWsozAG+MWMbVEvcdcpbi9R7ww22l9Q3g=="],
 

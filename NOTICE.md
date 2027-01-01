@@ -438,10 +438,10 @@ MIT) and ProseMirror (https://prosemirror.net, MIT).
 The video export of Slides and Design (`packages/artboard`) and the Video viewer
 (`packages/viewer-video`) write MP4 and WebM files, Music (`apps/music`) and the audio core
 (`packages/audio-core`) write M4A files, and Subtitles (`apps/subtitles`) reads a video's sound,
-with Mediabunny 1.66.8 (https://github.com/Vanilagy/mediabunny), Copyright (c) 2026-present
+with Mediabunny 1.65.2 (https://github.com/Vanilagy/mediabunny), Copyright (c) 2026-present
 Vanilagy and contributors, under the Mozilla Public License 2.0 (MPL-2.0). All use the
 same copy, unmodified; its Source Code Form is available at that address and from the npm
-package mediabunny@1.66.8. Its separately licensed encoder packages (LGPL MP3 and AAC) are
+package mediabunny@1.65.2. Its separately licensed encoder packages (LGPL MP3 and AAC) are
 not used. Animated GIFs are written with gifenc 1.0.3 (https://github.com/mattdesl/gifenc,
 MIT).
 

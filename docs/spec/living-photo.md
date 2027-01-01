@@ -557,7 +557,7 @@ slide, and is the same sound when opened`.
 | Word, SVG, HyperFrames, Remotion                                   | the original photo                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | HTML website                                                       | live over the original photo (below, The website)                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
-Encoding reuses WebCodecs + Mediabunny 1.66.8, MediaRecorder fallback, gifenc and our APNG
+Encoding reuses WebCodecs + Mediabunny 1.65.2, MediaRecorder fallback, gifenc and our APNG
 and WebP writers; nothing new. Progress shows at once and the export can be cancelled.
 
 **The layer** (`packages/artboard/src/export/video/`):
