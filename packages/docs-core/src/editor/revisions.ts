@@ -270,7 +270,8 @@ function selectionOf(doc: PmNode, { from, to, kind, nested }: RevisionRange) {
   return TextSelection.between(doc.resolve(from), doc.resolve(to))
 }
 
-function currentRevision(editor: Editor): RevisionRange | null {
+/** the revision Accept and Reject take (settle-current.ts) */
+export function currentRevision(editor: Editor): RevisionRange | null {
   const { doc, selection } = editor.state
   const target = navigated.get(selection)
   if (target) return target
@@ -287,20 +288,6 @@ function currentRevision(editor: Editor): RevisionRange | null {
     ranges.find((r) => r.from > head) ??
     ranges[0]
   )
-}
-
-export function acceptCurrentRevision(editor: Editor): boolean {
-  const r = currentRevision(editor)
-  if (!r) return false
-  applyRevisions(editor, [r], 'accept')
-  return true
-}
-
-export function rejectCurrentRevision(editor: Editor): boolean {
-  const r = currentRevision(editor)
-  if (!r) return false
-  applyRevisions(editor, [r], 'reject')
-  return true
 }
 
 /** the next / previous revision after the selection (wraps around) */

@@ -4,7 +4,7 @@
   import { translateDialog } from '../renderer/translate-dialog.svelte'
   import { closeMenuOnEscape } from '../renderer/ribbon-focus'
   import { translate, type TFunc, type StringKey } from '@gladoffice/docs-core/i18n/locale'
-  import { placesLeft } from '@gladoffice/docs-core/editor/unsettled-changes'
+  import { handleRevision } from '../renderer/settle-command'
   import type { RevisionDisplayMode } from '@gladoffice/docs-core/editor/revision-view'
   import { TRANSLATE_LANGS, ribbonLangKey } from '@gladoffice/docs-core/ai/translate-langs'
   import { AI_REWRITE_ACK_KEY, type ReviewProps } from './review-props'
@@ -393,7 +393,7 @@
               <button
                 data-command={`review.${kind}-${all ? 'all' : 'one'}`}
                 disabled={!revisionWritable || (props.revisionCount === 0 && !(all && alsoIn))}
-                onclick={() => command(revisionWritable, () => revise(all, placesLeft))}
+                onclick={() => command(revisionWritable, () => revise(all, handleRevision))}
                 >{t(
                   kind === 'accept'
                     ? all
