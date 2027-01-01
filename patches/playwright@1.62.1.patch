@@ -1,8 +1,8 @@
 diff --git a/lib/common/index.js b/lib/common/index.js
-index 3e65b2467ad615d57aa771844e56bcc714b7c5ed..6408844801dd2e7a9a833e40a5945455cfc84b6f 100644
+index 47801bd..53de9f9 100644
 --- a/lib/common/index.js
 +++ b/lib/common/index.js
-@@ -138,7 +138,7 @@ function readCodeCache(codePath) {
+@@ -137,7 +137,7 @@ function readCodeCache(codePath) {
  }
  function getFromCompilationCache(filename, contentHash, moduleUrl) {
    const cache = memoryCache.get(filename);
@@ -12,15 +12,15 @@ index 3e65b2467ad615d57aa771844e56bcc714b7c5ed..6408844801dd2e7a9a833e40a5945455
        return { cachedCode: readCodeCache(cache.codePath) };
      } catch {
 diff --git a/lib/transform/esmLoader.js b/lib/transform/esmLoader.js
-index 84e2e749ec10a665b41d2da1de8818bc8650c75a..2d55561a6e49c663cfe8f7e189f7d90a1ff7733e 100644
+index 2803d61..5d15175 100644
 --- a/lib/transform/esmLoader.js
 +++ b/lib/transform/esmLoader.js
-@@ -4305,7 +4305,7 @@ function readCodeCache(codePath) {
+@@ -4250,7 +4250,7 @@ function readCodeCache(codePath) {
  }
  function getFromCompilationCache(filename, contentHash, moduleUrl) {
-   const cache2 = memoryCache.get(filename);
--  if (cache2?.codePath) {
-+  if (cache2?.codePath && !cache2.moduleUrl === !moduleUrl) {
+   const cache = memoryCache.get(filename);
+-  if (cache?.codePath) {
++  if (cache?.codePath && !cache.moduleUrl === !moduleUrl) {
      try {
-       return { cachedCode: readCodeCache(cache2.codePath) };
+       return { cachedCode: readCodeCache(cache.codePath) };
      } catch {
