@@ -398,8 +398,10 @@ export const pictureLibrary: PictureLibrary = {
     const named = all.find((e) => e.name === query.trim())
     const lang = options.lang ?? 'en'
     if (named) {
-      const alt = options.lang && (await describePicture(named.name, lang))
-      return searchPictures([named], query, options).map((hit) => (alt ? { ...hit, alt } : hit))
+      const alt = options.lang ? await describePicture(named.name, lang) : undefined
+      return searchPictures([named], query, options).map((hit) =>
+        alt === undefined ? hit : { ...hit, alt },
+      )
     }
     const [{ positions, terms }, sentences] = await Promise.all([
       queryTerms(query, lang),
