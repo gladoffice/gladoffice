@@ -97,7 +97,7 @@ it.each(['close', 'new-open'] as const)(
       .openBytes({ name: 'source.pdf', bytes: await makeFixture('two-pages') });
     const replacement = await makeFixture('text');
     const source = documentStore.getState().doc;
-    let pending: Promise<void> | undefined;
+    let pending: Promise<boolean> | undefined;
     let replaced = false;
     const unsubscribe = documentStore.subscribe((state) => {
       if (!replaced && state.doc && state.doc !== source) {
