@@ -422,7 +422,7 @@ the Video editor's work: no second timeline, no talk editor.
   within the slide is not kept), the clicks on elements that start effects of their own, the times of the black and
   white screen (the black end of the show too), each pen stroke with the time it was drawn and
   erased, and where the laser pointed (about 20 times a second). When Resize scales the slides,
-  the pen and the laser move with what they marked.
+  the pen and the laser move with what they marked; on a slide that is one picture, with its crop.
 - **Sound and picture in clips.** The voice and the camera picture are each recorded as clips, one for
   each slide on show, so that a slide can be recorded again and what it replaces leaves the file. The next clip starts
   before the one before it stops, and that one is cut where the next begins: no gap. The moment the next clip takes to begin stays in the file

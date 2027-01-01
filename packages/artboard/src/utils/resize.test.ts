@@ -73,6 +73,25 @@ it("a recorded talk's pen and laser stay on what they marked when the deck is re
   ])
 })
 
+it('on a slide that is one picture the pen and laser follow its crop', () => {
+  const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+  const picture = createImage({ x: 0, y: 0, width: 1920, height: 1080, naturalAspect: 16 / 9 })
+  const other = createPage()
+  other.elements = [createShape({ x: 100, y: 50, width: 400, height: 100 })]
+  doc.pages[0]!.elements = [picture]
+  doc.pages.push(other)
+  const ink = { at: 100, end: 200, d: 'M960 200 L1000 200' }
+  doc.recording = {
+    duration: 2000,
+    slides: doc.pages.map(({ id }, i) => ({ page: id, at: i * 1000 })),
+    ink: doc.pages.map(({ id }) => ({ ...ink, page: id })),
+    laser: [[[300, 960, 200]], [[1300, 960, 200]]],
+  }
+  resizeDocument(doc, 1440, 1080, true)
+  expect(doc.recording.ink!.map(({ d }) => d)).toEqual(['M720 200 L760 200', 'M720 285 L750 285'])
+  expect(doc.recording.laser).toEqual([[[300, 720, 200]], [[1300, 720, 285]]])
+})
+
 describe('layout-aware resize', () => {
   it('never distorts shapes: circles stay circles', () => {
     const doc = createDocument(square)
