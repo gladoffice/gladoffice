@@ -146,6 +146,9 @@
     const [up, down] = moved?.querySelectorAll<HTMLButtonElement>(':scope > .tools button') ?? []
     ;(by < 0 ? [up, down] : [down, up]).find((each) => each?.disabled === false)?.focus()
   }
+  /** a held Enter presses again and again, and at the end the focus is on the way back */
+  const onePress = (event: KeyboardEvent) =>
+    event.repeat && event.key === 'Enter' && event.preventDefault()
   const empty = () =>
     newValues([{ ...single, name: 'one' }], localNow()).one ??
     (field.type === 'boolean' ? false : '')
@@ -368,12 +371,14 @@
             type="button"
             class="button"
             disabled={i === 0}
+            onkeydown={onePress}
             onclick={(event) => void moveItem(i, -1, event.currentTarget)}>{t('moveUp')}</button
           >
           <button
             type="button"
             class="button"
             disabled={i === items.length - 1}
+            onkeydown={onePress}
             onclick={(event) => void moveItem(i, 1, event.currentTarget)}>{t('moveDown')}</button
           >
           <button

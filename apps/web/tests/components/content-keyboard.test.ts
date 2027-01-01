@@ -59,6 +59,15 @@ it('an item of a list keeps the focus while it moves, and hands it on when it is
   // at the end Move down is off
   enter(tool(1, 1))
   await vi.waitFor(() => expect(document.activeElement).toBe(tool(2, 0)))
+  // the key is still held: the item does not go back
+  const held = new KeyboardEvent('keydown', {
+    key: 'Enter',
+    repeat: true,
+    bubbles: true,
+    cancelable: true,
+  })
+  tool(2, 0).dispatchEvent(held)
+  expect(held.defaultPrevented).toBe(true)
   expect(urls()).toEqual(['b', 'c', 'a'])
   enter(tool(2, 2))
   expect(urls()).toEqual(['b', 'c'])

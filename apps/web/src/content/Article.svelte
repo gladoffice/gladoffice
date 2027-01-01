@@ -27,7 +27,7 @@
   import FieldInput from './FieldInput.svelte'
   import { Publishing } from './publishing.svelte'
   import { addressOf, failureText, sayFailure, type Site } from './site.svelte'
-  import Steps from './Steps.svelte'
+  import Steps, { stepWords } from './Steps.svelte'
   import { stateNames, t } from './strings'
 
   /**
@@ -357,6 +357,9 @@
   ondragover={(event) => event.dataTransfer?.types.includes('Files') && event.preventDefault()}
   ondrop={(event) => event.dataTransfer?.files.length && event.preventDefault()}
 >
+  <p class="visually-hidden" role="status" data-content-step-said>
+    {publishing ? stepWords(publishing) : ''}
+  </p>
   <header inert={sheet}>
     {#if content.type === 'collection'}
       <a

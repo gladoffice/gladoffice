@@ -1,9 +1,19 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
+<script module lang="ts">
+  import type { Publishing } from './publishing.svelte'
+  import { t } from './strings'
+
+  const names = { saved: 'savedStep', building: 'buildingStep', live: 'liveStep' } as const
+
+  /** the step alone, for the page's own live region: this box comes with its words, and would be
+   *  read whole */
+  export const stepWords = ({ step }: Publishing) =>
+    t(step === 'later' ? 'laterStep' : step === 'failed' ? 'failedStep' : names[step])
+</script>
+
 <script lang="ts">
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { Check, ExternalLink, X } from 'lucide'
-  import type { Publishing } from './publishing.svelte'
-  import { t } from './strings'
 
   /** How far a published article is on its way to the website (docs/spec/site-content.md, 1, After publishing) */
   let {
@@ -18,18 +28,10 @@
   } = $props()
 
   const steps = ['saved', 'building', 'live'] as const
-  const names = { saved: 'savedStep', building: 'buildingStep', live: 'liveStep' } as const
   const at = $derived(steps.findIndex((each) => each === publishing.step))
   const live = $derived(publishing.step === 'live')
   const done = (i: number) => i < at || i === 0 || live
   const now = $derived(live ? -1 : Math.max(at, 1))
-  const said = $derived(
-    publishing.step === 'later'
-      ? t('laterStep')
-      : publishing.step === 'failed'
-        ? t('failedStep')
-        : t(names[steps[live ? 2 : now]!]),
-  )
 
   let pointed = $state(false)
   let focused = $state(false)
@@ -51,8 +53,6 @@
   onfocusout={() => (focused = false)}
   data-content-steps={publishing.step}
 >
-  <!-- the step alone: as a status, the box would be read whole at each one -->
-  <span class="visually-hidden" role="status">{said}</span>
   <button
     type="button"
     class="button quiet icon close"
