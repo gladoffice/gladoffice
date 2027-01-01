@@ -710,6 +710,7 @@ async function convertMusic(
 
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
 export const CONVERT_WARNING_CODES = [
+  'charts_as_text',
   'legacy_sheet_loss',
   'formatting_dropped',
   'macros_removed',

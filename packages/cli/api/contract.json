@@ -34512,8 +34512,7 @@
             "type": "boolean"
           },
           "keepText": {
-            "type": "boolean",
-            "unit": "seconds"
+            "type": "boolean"
           },
           "language": {
             "enum": [
@@ -37903,6 +37902,7 @@
     "audit_failed",
     "cell_text_cut",
     "chart_workbooks_replaced",
+    "charts_as_text",
     "code_not_run",
     "colors_converted",
     "command_not_on_path",

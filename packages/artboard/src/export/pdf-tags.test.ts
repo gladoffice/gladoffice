@@ -4,7 +4,7 @@
 import * as pdfText from '@gladoffice/pdf-text'
 import type { PdfTag } from '@gladoffice/pdf-text'
 import { flushSync, mount, unmount } from 'svelte'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, expect, it, vi } from 'vitest'
 import { createChart } from '../chart/data'
 import PageRenderer from '../components/canvas/PageRenderer.svelte'
 import type { CanvasElement, ElementAnimation, Page } from '../types'
@@ -15,6 +15,8 @@ import { DesignTags, splitLines } from './pdf-tags'
 const PNG = 'data:image/png;base64,AA=='
 const JPEG = 'data:image/jpeg;base64,/9j/4AAQ'
 afterEach(() => vi.restoreAllMocks())
+// a drawn chart loads this by itself, which must not outlast the file
+afterAll(() => import('@gladoffice/pptx-artboard/chart'))
 
 /** the pages' structure: each element with its words or its description, indented */
 function outlined(pages: CanvasElement[][], turned?: RegExp): string[][] {
