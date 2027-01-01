@@ -11,6 +11,7 @@ import type { AutoLayout } from '../../../packages/artboard/src/types'
 import { gladBytes } from '../glad-file'
 import type { EditorRoot } from '../helpers'
 import { choose, drawn, ordinary, ready } from './artboard'
+import { near } from './pixels'
 import { still, type At, type Session } from './session'
 
 const layout = (direction: AutoLayout['direction'], space: number): AutoLayout => ({
@@ -103,6 +104,8 @@ export const website: Session = {
       },
     ],
   },
+  // the editor keeps a measured text height until it is half a pixel off, and a column adds them up
+  alike: near(2),
   // every page at two widths, and then the one that was on the canvas again
   async shows(_page, root) {
     const pages = await thumbs(root).count()
