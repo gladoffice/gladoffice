@@ -37,6 +37,7 @@ runs:
           packages/fonts/hosted/pressstart2p
           packages/fonts/hosted/notosanssc
           packages/fonts/hosted/inter
+          packages/fonts/hosted/lato
           packages/xlsx-wasm/generated
           packages/trace-wasm/generated
           packages/model-library/files
