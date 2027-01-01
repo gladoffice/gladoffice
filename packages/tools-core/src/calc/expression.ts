@@ -3,7 +3,7 @@
 // is ever executed. @gladoffice/platform/expression computes in binary numbers and reads `%` as
 // the remainder, so it does not fit.
 import { add, divide, exact, isZero, multiply, negate, type Exact } from './exact'
-import { plainText, readDigits } from './numbers'
+import { plainDigits, plainText, readDigits } from './numbers'
 
 /** incomplete: a number is still to come (`12 +`), which is no mistake while one types */
 export type CalculationError = 'empty' | 'incomplete' | 'divisionByZero' | 'unreadable' | 'tooLong'
@@ -105,7 +105,7 @@ class Reader {
 
   private number(): Exact {
     if (!this.peek()) throw new Stop('incomplete')
-    const [text] = /^[\d.,]*(?:e[+-]?\d+)?/i.exec(this.text.slice(this.at))!
+    const [text] = /^[\d.,٫]*(?:e[+-]?\d+)?/i.exec(this.text.slice(this.at))!
     const value = readDigits(text, this.locale)
     if (!value) throw new Stop('unreadable')
     this.at += text.length
@@ -132,8 +132,9 @@ export const calculateSoFar = (expression: string, locale: string): Calculation 
   calculate(expression.replace(/[\s+\-−×÷*/(]+$/, ''), locale)
 
 /** The expression with the sign of its last number changed, as the ± key does. */
-export function changeSign(expression: string): string {
-  const [number] = /(?:[\d.,](?:[\s\d.,'’]*[\d.,])?(?:e[+\-−]?\d+)?\s*%?)?$/i.exec(expression)!
+export function changeSign(typed: string): string {
+  const expression = plainDigits(typed)
+  const [number] = /(?:[\d.,٫](?:[\s\d.,٫'’]*[\d.,٫])?(?:e[+\-−]?\d+)?\s*%?)?$/i.exec(expression)!
   const before = expression.slice(0, expression.length - number.length)
   if (!number && /[)%]\s*$/.test(before)) return expression
   const signed = /(^|[(+\-−×÷*/])\s*[-−]\s*$/.exec(before)

@@ -2,5 +2,5 @@
 export { calculate, calculateSoFar, changeSign, type CalculationError } from './expression'
 export { exact, type Exact } from './exact'
 export { loanFromAmount, loanFromPayment, termInMonths } from './loan'
-export { decimalMark, readNumber, writeNumber } from './numbers'
+export { decimalMark, numbersIn, readNumber, writeNumber } from './numbers'
 export { percentChange, percentOf, priceLess, whatPercent } from './percent'

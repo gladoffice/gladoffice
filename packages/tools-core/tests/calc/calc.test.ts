@@ -7,6 +7,7 @@ import {
   exact,
   loanFromAmount,
   loanFromPayment,
+  numbersIn,
   percentChange,
   percentOf,
   priceLess,
@@ -116,12 +117,28 @@ describe('numbers of a language', () => {
     ['1.5', 'fr', '1.5'],
     ["1'234.5", 'en', '1234.5'],
     ['−3,5 %', 'de', '-3.5'],
+    ['١٫٢٥٠', 'de', '1.25'],
+    ['١٬٢٥٠٫٥', 'de', '1250.5'],
+    ['1.234٫5', 'de', '1234.5'],
   ])('%s in %s is %s', (typed, locale, expected) =>
     expect(text(readNumber(typed, locale))).toBe(expected),
   )
 
-  test.each(['', '-', 'a', '1,2,3', '1.234.5,6', '1.5,6', '1+2'])('%j is no number', (typed) =>
-    expect(readNumber(typed, 'en')).toBeNull(),
+  test.each([
+    ['1.234', 'en', 'de', '1,234'],
+    ['1,234', 'en', 'de', '1234'],
+    ['1.234', 'de', 'fr', '1234'],
+    ['1.5e-12 × (2 + 0.50)', 'en', 'de', '1,5e-12 × (2 + 0,5)'],
+    ['12 ÷', 'en', 'de', '12 ÷'],
+    ['1.2.3', 'en', 'de', '1.2.3'],
+    ['١٢٫٥', 'ar', 'en', '12.5'],
+  ])('%s of %s in %s is %s', (typed, from, to, expected) =>
+    expect(numbersIn(typed, from, to)).toBe(expected),
+  )
+
+  test.each(['', '-', 'a', '1,2,3', '1.234.5,6', '1.5,6', '1+2', '1٫2٫345'])(
+    '%j is no number',
+    (typed) => expect(readNumber(typed, 'en')).toBeNull(),
   )
 
   test('a result is written with the signs of the language', () => {
@@ -169,6 +186,8 @@ test.each([
   ['5−−3', '5−3'],
   ['2×(10%', '2×(−10%'],
   ['(2+3)', '(2+3)'],
+  ['12٫5', '−12٫5'],
+  ['3 × ١٢٫٥', '3 × −12٫5'],
 ])('the sign key makes %j into %j', (before, after) => expect(changeSign(before)).toBe(after))
 
 describe('percent', () => {

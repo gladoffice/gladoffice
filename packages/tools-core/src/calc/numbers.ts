@@ -4,9 +4,15 @@ import { asciiDigits } from '@gladoffice/platform/digits'
 import { regionMarks } from '@gladoffice/platform/region-number'
 import { negate, parseExact, toDecimal, toFixed, type Exact } from './exact'
 
-const SIGNS: readonly [RegExp, string][] = [
+type Changes = readonly [RegExp, string][]
+const DIGIT_MARKS: Changes = [
   // direction marks come along when right-to-left text is copied
   [/[\u200e\u200f\u061c]/g, ''],
+  [/．/g, '.'],
+  [/，/g, ','],
+  [/٬/g, ''],
+]
+const SIGNS: Changes = [
   [/[−–—－]/g, '-'],
   [/＋/g, '+'],
   [/[×✕∙·⋅＊xX]/g, '*'],
@@ -14,14 +20,16 @@ const SIGNS: readonly [RegExp, string][] = [
   [/[％٪]/g, '%'],
   [/（/g, '('],
   [/）/g, ')'],
-  [/[．٫]/g, '.'],
-  [/，/g, ','],
-  [/٬/g, ''],
 ]
+const changed = (text: string, changes: Changes): string =>
+  changes.reduce((all, [from, to]) => all.replace(from, to), text)
+
+/** Text whose numbers have plain digits and marks; `٫` stays, as it is a decimal mark in every language. */
+export const plainDigits = (text: string): string => changed(asciiDigits(text), DIGIT_MARKS)
 
 /** Typed or pasted text with plain digits and signs, and without spaces between thousands. */
 export const plainText = (text: string): string =>
-  SIGNS.reduce((all, [from, to]) => all.replace(from, to), asciiDigits(text))
+  changed(plainDigits(text), SIGNS)
     .replace(/(?<=\d)[\s'’](?=\d{3}(?!\d))/g, '')
     .trim()
 
@@ -35,8 +43,8 @@ const GROUPED = /^\d{1,3}(?:[.,]\d{2,3})*[.,]\d{3}$/
  * decides.
  */
 export function readDigits(text: string, locale: string): Exact | null {
-  const [, body = '', exponent = ''] = /^([\d.,]*)(.*)$/.exec(text)!
-  const marks = body.match(/[.,]/g) ?? []
+  const [, body = '', exponent = ''] = /^([\d.,٫]*)(.*)$/.exec(text)!
+  const marks = body.match(/[.,٫]/g) ?? []
   const last = marks.at(-1)
   if (!last) return parseExact(text)
   const mixed = new Set(marks).size > 1
@@ -56,6 +64,13 @@ export function readNumber(text: string, locale: string): Exact | null {
   const value = readDigits(digits, locale)
   return value && sign === '-' ? negate(value) : value
 }
+
+/** The numbers of a typed text, read as one language writes them, in the form of another. */
+export const numbersIn = (text: string, from: string, to: string): string =>
+  plainDigits(text).replace(/[\d.,٫]*[.,٫][\d.,٫]*/g, (typed) => {
+    const value = readDigits(typed, from)
+    return value ? writeNumber(value, to, { digits: typed.length, grouped: false }) : typed
+  })
 
 export interface WriteOptions {
   /** how many digits before rounding (30) */
