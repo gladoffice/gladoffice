@@ -248,7 +248,10 @@ export async function withoutHostCsp(page: Page, baseURL: string): Promise<void>
       origin: new URL(baseURL).origin,
     })
   await page.context().route('**/*', async (route) => {
-    if (route.request().resourceType() !== 'document') return route.continue()
+    // WebKit routes a book's blob: page too, which no server answers and no host policy is on
+    const request = route.request()
+    if (request.resourceType() !== 'document' || request.url().startsWith('blob:'))
+      return route.continue()
     const response = await route.fetch()
     const headers = response.headers()
     delete headers['content-security-policy']

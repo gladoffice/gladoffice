@@ -1154,7 +1154,9 @@ opening`).
   `textLength` included): its line is the run's height (the font's ascent and descent
   around the baseline as the drawing sets it, a `dominant-baseline` or `baseline-shift`
   included), so CSS puts the baseline where the drawing has it, and its left edge and
-  width are the run's, measured again whenever the drawing changes (a keystroke, a style); a text
+  width are the run's, measured again whenever the drawing changes (a keystroke, a style).
+  Where the letters' places span the set length, the run is theirs: Chromium's `getBBox` gives
+  a short stretched text too wide at a small zoom (80 as 177 at 10 %), its drawing does not. A text
   with a set length (`textLength`) has the box's letters scaled across to the run, by their
   laid-out width to the fraction of a pixel (a whole-pixel width, scaled with them, moves the
   last letter by pixels). Known limit (Windows Chromium, CI 2026-12-21): the box's letters of
