@@ -387,7 +387,7 @@ import { hfPictureLine, hfPictureLineRanges } from './glad/hf-picture-lines'
 import { hfRowBoxes, pushHfRows } from './glad/hf-row-boxes'
 import { shapeGradient, vmlShapeFill } from './glad/shape-gradient'
 import { pictureCorners, pictureShadow, shapeShadow, vmlShapeShadow } from './glad/shape-shadow'
-import { vmlLineShape, vmlLinesOnly } from './glad/vml-line'
+import { isVmlLine, vmlLineShape, vmlLinesOnly } from './glad/vml-line'
 import { addHfStyleRuns } from './glad/hf-style-runs'
 import { passOnOpen, type DocumentPass } from './glad/document-pass'
 import {
@@ -1779,7 +1779,7 @@ async function buildBlockOf(
       !detect.includes('<w:object') &&
       (detect.includes('<w:txbxContent') ||
         VML_WORDART_RE.test(detect) ||
-        hasFloatingVmlGeometry(detect))
+        (hasFloatingVmlGeometry(detect) && !vmlLinesOnly(detect)))
     ) {
       // DrawingML pictures anchored next to the VML shape: resolve their media
       // and open the pictures gate, or the photos silently vanish from the page.
@@ -4352,7 +4352,7 @@ function extractTextboxes(
 
   // legacy VML shapes (w:pict, outside w:drawing fragments)
   let parsed: XNode[] | null = null
-  if (/<v:(?:shape|rect|roundrect|oval|group)\b/.test(xml)) {
+  if (/<v:(?:shape|rect|roundrect|oval|group|line)\b/.test(xml)) {
     try {
       parsed = xmlParser.parse(xml) as XNode[]
     } catch {
@@ -4645,21 +4645,22 @@ function extractTextboxes(
           walkVml(childrenOf(node), gScale ?? scale, gScale ? gOrigin : null, nested)
           continue
         }
+        const isLine = isVmlLine(node)
         if (
-          name === 'v:shape' ||
-          name === 'v:rect' ||
-          name === 'v:roundrect' ||
-          name === 'v:oval'
+          !isLine &&
+          (name === 'v:shape' || name === 'v:rect' || name === 'v:roundrect' || name === 'v:oval')
         ) {
           vmlBox(node, scale, origin, nested)
-        } else if (name === 'v:line' && !nested) {
+        } else if (isLine && !nested) {
           const line = vmlLineShape(node, scale && origin ? { scale, origin } : undefined)
-          if (line) {
+          const style = attrsOf(node)['style'] ?? ''
+          // a cell counts from its own corner and cannot draw a line placed on the page
+          const elsewhere = opts?.inCell && !scale && /-relative:\s*(?:page|margin)/.test(style)
+          if (line && !elsewhere) {
             const { dataUrl, ...place } = line
             const box: TextboxDisplay = { paras: [], readOnly: true, fillImageDataUrl: dataUrl }
-            const style = attrsOf(node)['style'] ?? ''
             placeVmlBox(box, style, scale, origin)
-            Object.assign(box, NO_INSETS, place)
+            Object.assign(box, NO_INSETS, place, { noWrap: true })
             if (!scale && opts?.section) applyVmlMsoPosition(box, style, opts.section)
             if (box.floating) out.push(box)
           }

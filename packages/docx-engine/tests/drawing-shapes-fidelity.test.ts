@@ -146,7 +146,35 @@ it('a floating VML line is drawn from its run, with words beside it or alone', a
     return / d="([^"]+)"/.exec(decodeURIComponent(runs![0].image!.dataUrl))?.[1]
   }
   expect(await path('z-index:1')).toBe('M0.5 0.5L40.5 80.5')
-  expect(await path('flip:x;z-index:1')).toBe('M0.5 80.5L40.5 0.5')
+  expect(await path('flip:x;z-index:1')).toBe('M40.5 0.5L0.5 80.5')
+
+  // fdo67737: a straight connector, its arrowhead at the end that the flip moves to the left
+  const connector =
+    '<w:pict><v:shape type="#_x0000_t32" style="position:absolute;margin-left:6pt;margin-top:3pt;' +
+    'width:60pt;height:0;flip:x;z-index:1"><v:stroke endarrow="block"/></v:shape></w:pict>'
+  const { type, runs } = await read(connector, '<w:r><w:t>words</w:t></w:r>')
+  expect(type).toBe('paragraph')
+  expect(runs![0].image).toMatchObject({ widthPx: 87, heightPx: 7, offsetXEmu: 42863 })
+  const svg = decodeURIComponent(runs![0].image!.dataUrl)
+  expect(svg).toContain('<path d="M83.5 3.5L9.1 3.5"')
+  expect(svg.match(/translate\(3\.5 3\.5\)rotate\(180\)/g)).toHaveLength(1)
+})
+
+it('a floating VML line in a table cell is drawn over the cell and takes no room', async () => {
+  const cell = async (more: string) => {
+    const line = `<w:pict><v:line style="position:absolute${more}" from="0,30pt" to="90pt,30pt"/></w:pict>`
+    const bodyXml =
+      '<w:tbl><w:tblGrid><w:gridCol w:w="3000"/></w:tblGrid><w:tr><w:tc>' +
+      `<w:p><w:r>${line}</w:r><w:r><w:t>words</w:t></w:r></w:p></w:tc></w:tr></w:tbl>`
+    return (await parseDocx(await buildDocx({ bodyXml }))).blocks[0].table!.rows[0][0]
+  }
+  const { anchoredBoxes, paras } = await cell('')
+  expect(paras).toEqual(['words'])
+  expect(anchoredBoxes).toMatchObject([
+    { widthPx: 121, heightPx: 1, offsetYEmu: 376238, floating: true, noWrap: true },
+  ])
+  // a place on the page: the cell cannot reach it
+  expect((await cell(';mso-position-vertical-relative:page')).anchoredBoxes).toBeUndefined()
 })
 
 it('a VML group without text is drawn shape by shape, at its place on the page', async () => {

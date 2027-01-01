@@ -547,9 +547,10 @@ their VML twins, as Word draws them.
   paragraph, `128197_compat15`) is drawn at its place, from the VML twin in `mc:Fallback`; its XML is
   saved as it was. One without such a twin is not drawn. Words beside a VML shape that draws nothing
   (an empty text box without line or fill) or that we cannot draw stay an editable paragraph or list
-  item, not an "Embedded object" card. A floating `v:line` (`glad/vml-line.ts`) is drawn at its
-  place on the page or beside its paragraph as an anchored picture of its run, turned and dashed as
-  the file says and without arrowheads; one placed by a keyword is not.
+  item, not an "Embedded object" card. A floating `v:line` or straight connector (shape type 32;
+  `glad/vml-line.ts`) is drawn at its place on the page or beside its paragraph as an anchored
+  picture of its run, turned, dashed and with filled arrowheads as the file says; one placed by a
+  keyword is not. In a table cell it is drawn over the cell, unless it is placed from the page.
 - **Pictures beside a paragraph with space before.** A run picture without text wrapping counts its Y
   from above the paragraph's own space before, as Word measures it in every compatibility mode
   (`tdf160049_anchorMargin14` and `15`); space before that only the style gives is not counted.
@@ -610,8 +611,8 @@ Tests (`packages/docx-engine/tests/drawing-shapes-fidelity.test.ts`):
 the mode out of the box fields`)
 - `a shape in a line of text is drawn there from its VML twin, and keeps its XML`, `words
 beside a VML shape that draws nothing stay a paragraph of their own kind`, `a floating VML line is
-drawn from its run, with words beside it or alone`, `a VML group without text is drawn shape by shape,
-at its place on the page`
+drawn from its run, with words beside it or alone`, `a floating VML line in a table cell is drawn over the cell and takes no
+room`, `a VML group without text is drawn shape by shape, at its place on the page`
 - `packages/docs-core/tests/run-picture-align.test.ts`: `a picture counts its Y from above the space
 before of its paragraph, as Word does`
 - `packages/docx-engine/tests/vml-textbox.test.ts`: `reads a place in whole inches and a nought
