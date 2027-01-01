@@ -60,10 +60,11 @@ export default {
   'trace.decimals': 'Desetinná místa',
   'trace.nodeWarning': 'Varovat při překročení počtu uzlů',
   'trace.keepOriginal': 'Ponechat původní obrázek viditelný',
-  'trace.keepText': 'Keep text as text',
-  'trace.readingText': 'Reading the text… {percent}',
-  'trace.noText': 'No text here matches a GladOffice font closely. The letters become shapes.',
+  'trace.keepText': 'Zachovat text jako text',
+  'trace.readingText': 'Čtení textu… {percent}',
+  'trace.noText':
+    'Žádný zdejší text se dostatečně nepodobá žádnému písmu GladOffice. Z písmen budou tvary.',
   'trace.textFailed':
-    'The text could not be read. Check your connection, then choose Keep text as text again.',
+    'Text se nepodařilo přečíst. Zkontrolujte připojení a poté znovu zvolte „Zachovat text jako text“.',
   'trace.groupName': 'Vektorizovaný obrázek',
 } satisfies Record<TraceKey, string>

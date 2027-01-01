@@ -60,10 +60,11 @@ export default {
   'trace.decimals': 'Décimales',
   'trace.nodeWarning': 'Seuil d’avertissement (nœuds)',
   'trace.keepOriginal': 'Garder l’original visible',
-  'trace.keepText': 'Keep text as text',
-  'trace.readingText': 'Reading the text… {percent}',
-  'trace.noText': 'No text here matches a GladOffice font closely. The letters become shapes.',
+  'trace.keepText': 'Conserver le texte sous forme de texte',
+  'trace.readingText': 'Lecture du texte… {percent}',
+  'trace.noText':
+    'Aucun texte ici ne ressemble d’assez près à une police de GladOffice. Les lettres deviennent des formes.',
   'trace.textFailed':
-    'The text could not be read. Check your connection, then choose Keep text as text again.',
+    'Impossible de lire le texte. Vérifiez la connexion, puis choisissez à nouveau « Conserver le texte sous forme de texte ».',
   'trace.groupName': 'Image vectorisée',
 } satisfies Record<TraceKey, string>

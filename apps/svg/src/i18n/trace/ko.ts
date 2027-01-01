@@ -60,10 +60,10 @@ export default {
   'trace.decimals': '소수 자릿수',
   'trace.nodeWarning': '경고 임계값(노드 수)',
   'trace.keepOriginal': '원본을 계속 표시',
-  'trace.keepText': 'Keep text as text',
-  'trace.readingText': 'Reading the text… {percent}',
-  'trace.noText': 'No text here matches a GladOffice font closely. The letters become shapes.',
+  'trace.keepText': '텍스트를 텍스트로 유지',
+  'trace.readingText': '텍스트 읽는 중… {percent}',
+  'trace.noText': 'GladOffice 글꼴과 매우 비슷한 텍스트가 없습니다. 글자는 도형이 됩니다.',
   'trace.textFailed':
-    'The text could not be read. Check your connection, then choose Keep text as text again.',
+    '텍스트를 읽을 수 없습니다. 연결을 확인한 다음 ‘텍스트를 텍스트로 유지’를 다시 선택하세요.',
   'trace.groupName': '추적된 이미지',
 } satisfies Record<TraceKey, string>

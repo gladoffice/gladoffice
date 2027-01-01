@@ -60,10 +60,10 @@ export default {
   'trace.decimals': 'ספרות אחרי הנקודה',
   'trace.nodeWarning': 'סף אזהרה (מספר צמתים)',
   'trace.keepOriginal': 'השארת תמונת המקור גלויה',
-  'trace.keepText': 'Keep text as text',
-  'trace.readingText': 'Reading the text… {percent}',
-  'trace.noText': 'No text here matches a GladOffice font closely. The letters become shapes.',
+  'trace.keepText': 'השארת הטקסט כטקסט',
+  'trace.readingText': 'הטקסט נקרא… {percent}',
+  'trace.noText': 'אין כאן טקסט שדומה מספיק לאחד הגופנים של GladOffice. האותיות יהפכו לצורות.',
   'trace.textFailed':
-    'The text could not be read. Check your connection, then choose Keep text as text again.',
+    'לא ניתן היה לקרוא את הטקסט. בדקו את החיבור ואז בחרו שוב ב“השארת הטקסט כטקסט”.',
   'trace.groupName': 'תמונה וקטורית',
 } satisfies Record<TraceKey, string>

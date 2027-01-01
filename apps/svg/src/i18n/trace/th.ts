@@ -60,10 +60,11 @@ export default {
   'trace.decimals': 'จำนวนตำแหน่งทศนิยม',
   'trace.nodeWarning': 'เตือนเมื่อโหนดเกินจำนวนที่กำหนด',
   'trace.keepOriginal': 'แสดงภาพต้นฉบับไว้',
-  'trace.keepText': 'Keep text as text',
-  'trace.readingText': 'Reading the text… {percent}',
-  'trace.noText': 'No text here matches a GladOffice font closely. The letters become shapes.',
+  'trace.keepText': 'คงข้อความไว้เป็นข้อความ',
+  'trace.readingText': 'กำลังอ่านข้อความ… {percent}',
+  'trace.noText':
+    'ไม่มีข้อความใดในภาพนี้ที่ใกล้เคียงกับแบบอักษรของ GladOffice มากพอ ตัวอักษรจะกลายเป็นรูปร่าง',
   'trace.textFailed':
-    'The text could not be read. Check your connection, then choose Keep text as text again.',
+    'อ่านข้อความไม่ได้ ตรวจสอบการเชื่อมต่อ แล้วเลือก “คงข้อความไว้เป็นข้อความ” อีกครั้ง',
   'trace.groupName': 'ภาพที่แปลงเป็นเวกเตอร์',
 } satisfies Record<TraceKey, string>

@@ -60,10 +60,9 @@ export default {
   'trace.decimals': '小数位数',
   'trace.nodeWarning': '节点数警告阈值',
   'trace.keepOriginal': '保持原图可见',
-  'trace.keepText': 'Keep text as text',
-  'trace.readingText': 'Reading the text… {percent}',
-  'trace.noText': 'No text here matches a GladOffice font closely. The letters become shapes.',
-  'trace.textFailed':
-    'The text could not be read. Check your connection, then choose Keep text as text again.',
+  'trace.keepText': '保持文字为文字',
+  'trace.readingText': '正在读取文字…{percent}',
+  'trace.noText': '这里没有与GladOffice字体足够接近的文字。文字将变为形状。',
+  'trace.textFailed': '无法读取文字。请检查网络连接，然后重新选择“保持文字为文字”。',
   'trace.groupName': '已描摹的图像',
 } satisfies Record<TraceKey, string>
