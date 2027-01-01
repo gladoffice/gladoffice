@@ -60,10 +60,11 @@ export default {
   'trace.decimals': 'Decimalen',
   'trace.nodeWarning': 'Waarschuwingsdrempel (knooppunten)',
   'trace.keepOriginal': 'Origineel zichtbaar houden',
-  'trace.keepText': 'Keep text as text',
-  'trace.readingText': 'Reading the text… {percent}',
-  'trace.noText': 'No text here matches a GladOffice font closely. The letters become shapes.',
+  'trace.keepText': 'Tekst als tekst behouden',
+  'trace.readingText': 'Tekst lezen… {percent}',
+  'trace.noText':
+    'Geen tekst hier lijkt genoeg op een lettertype van GladOffice. De letters worden vormen.',
   'trace.textFailed':
-    'The text could not be read. Check your connection, then choose Keep text as text again.',
+    'De tekst kon niet worden gelezen. Controleer de verbinding en kies dan opnieuw ‘Tekst als tekst behouden’.',
   'trace.groupName': 'Overgetrokken afbeelding',
 } satisfies Record<TraceKey, string>

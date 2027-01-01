@@ -60,10 +60,11 @@ export default {
   'trace.decimals': 'Số chữ số thập phân',
   'trace.nodeWarning': 'Ngưỡng cảnh báo (số node)',
   'trace.keepOriginal': 'Giữ ảnh gốc hiển thị',
-  'trace.keepText': 'Keep text as text',
-  'trace.readingText': 'Reading the text… {percent}',
-  'trace.noText': 'No text here matches a GladOffice font closely. The letters become shapes.',
+  'trace.keepText': 'Giữ văn bản ở dạng văn bản',
+  'trace.readingText': 'Đang đọc văn bản… {percent}',
+  'trace.noText':
+    'Không có văn bản nào ở đây khớp đủ sát với một phông chữ của GladOffice. Các chữ cái sẽ trở thành hình.',
   'trace.textFailed':
-    'The text could not be read. Check your connection, then choose Keep text as text again.',
+    'Không thể đọc văn bản. Hãy kiểm tra kết nối, rồi chọn lại “Giữ văn bản ở dạng văn bản”.',
   'trace.groupName': 'Ảnh đã đồ lại',
 } satisfies Record<TraceKey, string>

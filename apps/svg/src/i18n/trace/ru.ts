@@ -60,10 +60,11 @@ export default {
   'trace.decimals': 'Знаков после запятой',
   'trace.nodeWarning': 'Порог предупреждения (число узлов)',
   'trace.keepOriginal': 'Оставить исходное изображение видимым',
-  'trace.keepText': 'Keep text as text',
-  'trace.readingText': 'Reading the text… {percent}',
-  'trace.noText': 'No text here matches a GladOffice font closely. The letters become shapes.',
+  'trace.keepText': 'Сохранить текст как текст',
+  'trace.readingText': 'Чтение текста… {percent}',
+  'trace.noText':
+    'Здесь нет текста, достаточно похожего на какой-либо шрифт GladOffice. Буквы станут фигурами.',
   'trace.textFailed':
-    'The text could not be read. Check your connection, then choose Keep text as text again.',
+    'Не удалось прочитать текст. Проверьте подключение и снова выберите «Сохранить текст как текст».',
   'trace.groupName': 'Трассированное изображение',
 } satisfies Record<TraceKey, string>

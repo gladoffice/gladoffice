@@ -60,10 +60,9 @@ export default {
   'trace.decimals': 'المنازل العشرية',
   'trace.nodeWarning': 'تحذير عند تجاوز عدد العُقد',
   'trace.keepOriginal': 'إبقاء الصورة الأصلية ظاهرة',
-  'trace.keepText': 'Keep text as text',
-  'trace.readingText': 'Reading the text… {percent}',
-  'trace.noText': 'No text here matches a GladOffice font closely. The letters become shapes.',
-  'trace.textFailed':
-    'The text could not be read. Check your connection, then choose Keep text as text again.',
+  'trace.keepText': 'إبقاء النص نصًا',
+  'trace.readingText': 'جارٍ قراءة النص… {percent}',
+  'trace.noText': 'لا يوجد هنا نص يطابق أحد خطوط GladOffice مطابقة كافية. ستتحول الحروف إلى أشكال.',
+  'trace.textFailed': 'تعذّرت قراءة النص. تحقّق من الاتصال ثم اختر «إبقاء النص نصًا» مرة أخرى.',
   'trace.groupName': 'الصورة المتتبَّعة',
 } satisfies Record<TraceKey, string>
