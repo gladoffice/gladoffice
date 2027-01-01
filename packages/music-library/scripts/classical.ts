@@ -29,6 +29,7 @@ import {
   pieceEntry,
   readOutsideScore,
   sortStyles,
+  versionLyrics,
   type PieceMeta,
 } from './import-core'
 import { composerNames } from '../src/composers'
@@ -241,14 +242,14 @@ export function classicalStyles(styles: LibraryStyle[], metas: ClassicalMeta[]):
   return sortStyles([...originals, ...periods])
 }
 
-/** Piece id → the language the library gives words whose source names none. */
-export function lyricLanguages(library = join(PACKAGE, 'library')): Map<string, string> {
+/** Piece id → the languages the library gives words whose source names none: one, or each verse's. */
+export function lyricLanguages(library = join(PACKAGE, 'library')): Map<string, string[]> {
   const folder = join(library, 'pieces')
-  const languages = new Map<string, string>()
+  const languages = new Map<string, string[]>()
   for (const file of existsSync(folder) ? readdirSync(folder) : []) {
     const { lyrics } = JSON.parse(readFileSync(join(folder, file), 'utf8')) as MusicDoc
-    const lang = lyrics?.versions.und?.lang
-    if (lang) languages.set(file.replace('.gladmusic', ''), lang)
+    const langs = Object.values(lyrics?.versions ?? {}).map((version) => version.lang)
+    if (langs.length) languages.set(file.replace('.gladmusic', ''), langs)
   }
   return languages
 }
@@ -293,7 +294,11 @@ export function addClassical(
     const record = JSON.parse(readFileSync(recordFile, 'utf8'))
     const original = readOutsideScore(readFileSync(join(source, meta.from)), meta.lyrics)
     const words = original.lyrics?.versions.und
-    if (words?.lang === 'und') words.lang = languages.get(meta.id) ?? 'und'
+    const langs = languages.get(meta.id)
+    if (words?.lang === 'und' && langs) {
+      if (langs.length === 1) words.lang = langs[0]!
+      else versionLyrics(original, langs)
+    }
     const print = aiPrint(meta, record)
     const doc = renameTracks(
       {
