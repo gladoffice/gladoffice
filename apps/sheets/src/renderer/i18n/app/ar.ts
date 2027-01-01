@@ -1021,6 +1021,7 @@ export const ar = {
   appWatchValue: 'قيمة',
   appWatchFormula: 'صيغة',
   appGroupCalculation: 'حساب',
+  appCalculating: 'جارٍ الحساب…',
   appCalculationOptions: 'خيارات الحساب',
   appCalculationOptionsTitle: 'إعادة حساب تلقائية أو يدوية',
   appCalcAuto: 'تلقائي',

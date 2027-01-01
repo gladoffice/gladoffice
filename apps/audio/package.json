@@ -29,8 +29,8 @@
     "@gladoffice/tts-ui": "*",
     "@gladoffice/ui": "*",
     "fflate": "^0.8.3",
-    "lucide": "^1.48.0",
-    "svelte": "^5.61.1"
+    "lucide": "^1.98.0",
+    "svelte": "^5.64.0"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^6.2.4",

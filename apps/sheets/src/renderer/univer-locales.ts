@@ -311,7 +311,7 @@ function fixedUniverStrings(pack: LocalePack, lang: Lang): LocalePack {
   set(['sheets-data-validation-ui', 'panel', 'options'], 'appAdvancedOptions')
   // the bar of a calculation longer than a second: no pack of Univer 0.25 has its labels
   for (const stage of ['analyzing', 'calculating', 'array-analysis', 'array-calculation', 'done'])
-    set(['sheets-formula', 'progress', stage], 'appGroupCalculation')
+    set(['sheets-formula', 'progress', stage], 'appCalculating')
   return pack
 }
 

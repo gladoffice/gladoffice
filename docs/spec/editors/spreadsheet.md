@@ -4026,7 +4026,8 @@ saves its drawing and undoes`;
   (their Univer UI is otherwise English): the clipboard permission note ("Please allow
   GladOffice to access your clipboard."), the Name Manager panel title (the en pack
   says "Manager named") and the data validation panel's "Advanced options" (the en pack
-  says "Advance options"). The bar of a calculation longer than a second is labelled Calculation:
+  says "Advance options"). The bar of a calculation longer than a second is labelled
+  "Calculating…", a text of its own in the Sheets dictionaries, at each of its stages:
   no pack of Univer 0.25 has its labels, in any language, so it showed
   `sheets-formula.progress.done` (`the progress of a long calculation has a label in every
 language`). Acceptance (`univer-locale-switch.test.ts`):

@@ -1064,6 +1064,7 @@ export const cs = {
   appWatchValue: 'Hodnota',
   appWatchFormula: 'Vzorec',
   appGroupCalculation: 'Výpočet',
+  appCalculating: 'Probíhá výpočet…',
   appCalculationOptions: 'Možnosti výpočtů',
   appCalculationOptionsTitle: 'Automatický nebo ruční přepočet',
   appCalcAuto: 'Automaticky',
