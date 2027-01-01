@@ -12,9 +12,9 @@
 
   /**
    * Living Photo on the canvas while its panel is open (docs/spec/living-photo.md, 4.2): the
-   * masks tinted in chrome colours (never in the document), the brush, Fill, the horizon
-   * line and the sun handle, over the picture's frame (rotated with it; the tint lies where
-   * the photo lies, cropped and flipped as it is).
+   * masks and the near/far hints tinted in chrome colours (never in the document), the brush,
+   * Fill, the horizon line and the sun handle, over the picture's frame (rotated with it; the
+   * tint lies where the photo lies, cropped and flipped as it is).
    */
   const report = (error: unknown) =>
     errorToast(error instanceof Error ? error.message : String(error), error)
@@ -81,6 +81,8 @@
     const water = rgbOf(canvas, '--brand-sky')
     const sky = rgbOf(canvas, '--success')
     const freeze = rgbOf(canvas, '--kind-music')
+    const near = rgbOf(canvas, '--brand-coral')
+    const far = rgbOf(canvas, '--kind-svg')
     const [x0, y0, x1, y1] = whole ? [0, 0, masks.w, masks.h] : session.dirty!
     const src = masks.data
     const out = image.data
@@ -98,6 +100,11 @@
         if (f > 0) {
           rgb = freeze
           a = f * ((x + y) % 8 < 3 ? 0.6 : 0.15)
+        }
+        // the depth hints lie over the masks, as they override them
+        if (src[i + 3]! < 255) {
+          rgb = src[i + 3] === 254 ? near : far
+          a = 110
         }
         out[i] = rgb[0]
         out[i + 1] = rgb[1]

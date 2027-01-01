@@ -416,7 +416,7 @@ export function featureSvgOffErrors(report) {
  * unchanged (living-photo.md, 1)
  */
 const featureLivingOnly =
-  /packages\/living-photo\/src\/(?:runtime|brush|analyse\/)|packages\/artboard\/src\/components\/panels\/living\//
+  /packages\/living-photo\/src\/(?:runtime|near-field|brush|analyse\/)|packages\/artboard\/src\/components\/panels\/living\//
 
 /** A build with Living Photo off (`featureLiving: false`) emits no chunk holding its live parts. */
 export function featureLivingOffErrors(report) {
