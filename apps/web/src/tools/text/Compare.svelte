@@ -70,7 +70,6 @@
         <label for="{uid}-{own}">{t(own)}</label>
         <textarea
           id="{uid}-{own}"
-          dir="auto"
           spellcheck="false"
           autocomplete="off"
           placeholder={t('textHint')}
@@ -122,6 +121,8 @@
     gap: var(--space-5);
   }
   textarea {
+    /* in place of dir="auto": see Edit.svelte */
+    unicode-bidi: plaintext;
     width: 100%;
     height: clamp(140px, 26vh, 280px);
     padding: var(--space-4);

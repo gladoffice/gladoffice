@@ -225,6 +225,11 @@ export interface EditorContext {
       | 'open-folder',
   ): void
   /**
+   * Before a file's own script runs, which may hang the page: every tab's unsaved work goes to
+   * its recovery copy. False, with a notice, when one's could not; in-page editors only.
+   */
+  keepWork?(): Promise<boolean>
+  /**
    * Open a new, unsaved document the editor derived from this one (e.g. a resized copy).
    * `background`: an AI output opens without taking the user away from the conversation.
    * `untitled`: a new document that is "Untitled …" of its kind, never the file's name (a

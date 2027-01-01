@@ -64,7 +64,8 @@ export function compareTexts(before: string, after: string): ComparedRow[] {
         if (!parts) continue
         unpaired(fromA + x, fromB + y)
         rows.push({
-          kind: 'changed',
+          // equal lines meet here where the search for them was given up
+          kind: a[i] === b[k] ? 'same' : 'changed',
           before: { number: ++i, parts: parts[0] },
           after: { number: ++k, parts: parts[1] },
         })
@@ -98,7 +99,8 @@ function likelyPairs(own: Words[], other: Words[]): [number, number][] {
     if (best?.[1]) pairs.push([x, best[0]])
   })
   // too different to search as a whole, or signs only: as many lines stand for each other in turn
-  return pairs.length || own.length !== other.length ? pairs : own.map((_, at) => [at, at])
+  const found = pairs.length * 2 >= own.length
+  return found || own.length !== other.length ? pairs : own.map((_, at) => [at, at])
 }
 
 /** The parts of two lines, or nothing when they have too little in common. */

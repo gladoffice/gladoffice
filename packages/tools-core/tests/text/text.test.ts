@@ -147,6 +147,13 @@ describe('two texts compared', () => {
     expect(shown('', 'a')).toEqual([['added', undefined, '1:[a]']])
   })
 
+  it('knows equal lines among more differences than it searches', () => {
+    const lines = Array.from({ length: 5000 }, (_, at) => `line number ${at}`)
+    const after = lines.map((line, at) => (at % 2 ? line : `${line} more`))
+    const kinds = compareTexts(lines.join('\n'), after.join('\n')).map(({ kind }) => kind)
+    expect(kinds).toEqual(lines.map((_, at) => (at % 2 ? 'same' : 'changed')))
+  })
+
   it('gives both texts back, whatever they are', () => {
     let seed = 7
     const random = (below: number) => (seed = (seed * 48271) % 2147483647) % below

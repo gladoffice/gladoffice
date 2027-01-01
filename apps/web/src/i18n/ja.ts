@@ -393,7 +393,9 @@ export default {
   label_content: 'ウェブサイトのコンテンツ',
   description_content:
     '記事の作成、画像の差し替え、Wordファイルの取り込み、自分のウェブサイトへの公開',
-  label_movie: 'ビデオ',
+  label_tools: 'Tools',
+  description_tools: 'Batch convert, calculator, QR codes, calendar, time tools, etc.',
+  label_movie:'ビデオ',
   action_movie: '新しいビデオ',
   description_movie: 'モーショングラフィックスのビデオ、タイムラインとサウンド',
   untitled_movie: '無題のビデオ',

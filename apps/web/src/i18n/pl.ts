@@ -391,7 +391,9 @@ export default {
   label_content: 'Treść witryny',
   description_content:
     'Pisz artykuły, zmieniaj obrazy, importuj pliki Word i publikuj w swojej witrynie',
-  label_movie: 'Wideo',
+  label_tools: 'Tools',
+  description_tools: 'Batch convert, calculator, QR codes, calendar, time tools, etc.',
+  label_movie:'Wideo',
   action_movie: 'Nowe wideo',
   description_movie: 'Animowane wideo i motion graphics z osią czasu i dźwiękiem',
   untitled_movie: 'Wideo bez tytułu',

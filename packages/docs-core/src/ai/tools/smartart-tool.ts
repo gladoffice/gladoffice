@@ -33,6 +33,7 @@ export function runSmartArtTool(
   editor: Editor,
   call: AgentToolCall,
   cursorIndex: number,
+  columnPx: (blockIndex: number) => number | undefined,
 ): ToolExecution {
   switch (call.name) {
     case 'insert_smart_art': {
@@ -68,6 +69,7 @@ export function runSmartArtTool(
               )
             : sampleDiagram(layout, 'Text'),
         editor,
+        columnPx(Math.max(0, after)),
       )
       const { to } = blockRangePositions(editor, after, after)
       editor.chain().insertContentAt(to, { type: 'docProtected', attrs }).run()

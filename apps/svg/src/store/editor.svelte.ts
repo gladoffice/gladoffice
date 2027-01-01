@@ -21,6 +21,7 @@ import { createBlankProject } from '../model/factories'
 import type { Bone, BoneId, NodeId, Project, SceneNode, Vec2 } from '../model/types'
 import { prepareAnimationAwareCommand } from './animation-interceptor'
 import type { Command } from './commands'
+import { heldBytes, trimmed } from './history-size'
 import type { ExportFormat } from '../components/ExportDialog/formats'
 
 /**
@@ -58,6 +59,8 @@ export interface EditorHost {
   imported?(): Promise<void>
   /** An export runs, in words, or ended (null): closing the tab would stop it. */
   onBusy?(message: string | null): void
+  /** Puts unsaved work in the recovery copies (`EditorContext.keepWork`). */
+  keepWork?(): Promise<boolean>
   /** A file the user picks to read (Import Lottie); null when cancelled. */
   pickFile(accept: string[]): Promise<{ name: string; bytes: Uint8Array } | null>
   /** Opens a derived, unsaved document in a new tab; absent when the host cannot. */
@@ -110,10 +113,11 @@ interface BonePreview {
 }
 
 interface HistoryEntry {
-  command: Command
-  before: Project
+  mergeKey: string | undefined
   after: Project
   undoProject: Project
+  /** about what the step alone keeps alive (history-size.ts) */
+  bytes: number
   /** Revision this entry leads to, and the one undoing it returns to. */
   revision: number
   previousRevision: number
@@ -185,36 +189,23 @@ class DocumentState {
       return
     }
 
-    const undoProject = effectiveCommand.invert(before)
-    const previous = this.#undoStack.at(-1)
+    const { mergeKey } = effectiveCommand
+    const last = this.#undoStack.at(-1)
+    const merged = mergeKey && last?.mergeKey === mergeKey ? last : undefined
+    const undoProject = merged?.undoProject ?? effectiveCommand.invert(before)
     const revision = ++this.#revisionSequence
-    if (effectiveCommand.mergeKey && previous?.command.mergeKey === effectiveCommand.mergeKey) {
-      this.#undoStack = [
-        ...this.#undoStack.slice(0, -1),
-        {
-          command: effectiveCommand,
-          before: previous.before,
-          after,
-          undoProject: previous.undoProject,
-          revision,
-          previousRevision: previous.previousRevision,
-          selected: previous.selected,
-        },
-      ]
-    } else {
-      this.#undoStack = [
-        ...this.#undoStack,
-        {
-          command: effectiveCommand,
-          before,
-          after,
-          undoProject,
-          revision,
-          previousRevision: this.historyRevision,
-          selected: this.#editor.selection.selectedIds,
-        },
-      ]
-    }
+    this.#undoStack = trimmed([
+      ...(merged ? this.#undoStack.slice(0, -1) : this.#undoStack),
+      {
+        mergeKey,
+        after,
+        undoProject,
+        bytes: heldBytes(undoProject, after),
+        revision,
+        previousRevision: merged?.previousRevision ?? this.historyRevision,
+        selected: merged?.selected ?? this.#editor.selection.selectedIds,
+      },
+    ])
     this.#redoStack = []
     this.project = after
     this.commandRevision += 1
@@ -261,6 +252,11 @@ class DocumentState {
 
   canUndo(): boolean {
     return this.#undoStack.length > 0
+  }
+
+  /** Whether Undo still leads back to `revision`: the oldest steps may have gone. */
+  reaches(revision: number): boolean {
+    return this.#undoStack.some((entry) => entry.previousRevision === revision)
   }
 
   canRedo(): boolean {

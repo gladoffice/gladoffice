@@ -124,7 +124,7 @@ it('says so when the text is too long', () => {
 it('a Wi-Fi code waits for its password unless the network is open', () => {
   const { target, page } = show()
   press(page.getByRole('radio', { name: 'Wi-Fi' }))
-  type(page.getByLabelText('Name'), 'Home')
+  type(page.getByLabelText('Network name'), 'Home')
   expect(code(target)).toBeUndefined()
   type(page.getByLabelText('Password'), 'secret')
   const shown = code(target)

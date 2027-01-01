@@ -393,7 +393,9 @@ export default {
   label_content: 'Obsah webu',
   description_content:
     'Psaní článků, výměna obrázků, import souborů Word a publikování na vašem webu',
-  label_movie: 'Video',
+  label_tools: 'Tools',
+  description_tools: 'Batch convert, calculator, QR codes, calendar, time tools, etc.',
+  label_movie:'Video',
   action_movie: 'Nové video',
   description_movie: 'Animovaná videa a motion graphics s časovou osou a zvukem',
   untitled_movie: 'Video bez názvu',

@@ -396,7 +396,9 @@ export default {
   label_content: 'Contenu du site web',
   description_content:
     'Écrire des articles, remplacer des images, importer des fichiers Word et publier sur votre site web',
-  label_movie: 'Vidéo',
+  label_tools: 'Tools',
+  description_tools: 'Batch convert, calculator, QR codes, calendar, time tools, etc.',
+  label_movie:'Vidéo',
   action_movie: 'Nouvelle vidéo',
   description_movie: 'Vidéos animées et motion design, avec chronologie et son',
   untitled_movie: 'Vidéo sans titre',

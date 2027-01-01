@@ -70,21 +70,20 @@
   }
 </script>
 
+<div class="kinds" role="radiogroup" aria-label={t('contents')}>
+  {#each kinds as id (id)}
+    <label><input type="radio" value={id} bind:group={kind} />{t(`kind_${id}`)}</label>
+  {/each}
+</div>
 <div class="make">
   <div class="tool-stack">
-    <div class="kinds" role="radiogroup" aria-label={t('contents')}>
-      {#each kinds as id (id)}
-        <label><input type="radio" value={id} bind:group={kind} />{t(`kind_${id}`)}</label>
-      {/each}
-    </div>
-
     {#if kind === 'text'}
       <div class="tool-field">
         <label for="qr-text">{t('text')}</label>
         <textarea id="qr-text" rows="5" dir="auto" spellcheck="false" bind:value={text}></textarea>
       </div>
     {:else if kind === 'wifi'}
-      <div class="fields">
+      <div class="fields long">
         <div class="tool-field">
           <label for="qr-wifi-name">{t('name')}</label>
           <input
@@ -195,7 +194,8 @@
   .kinds {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3) var(--space-5);
+    gap: 0 var(--space-5);
+    margin-bottom: var(--space-5);
   }
   .kinds label,
   .check {
@@ -207,8 +207,11 @@
   }
   .fields {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: var(--space-5);
+  }
+  .long {
+    grid-template-columns: minmax(0, 1fr);
   }
   textarea {
     width: 100%;

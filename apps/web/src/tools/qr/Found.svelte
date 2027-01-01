@@ -33,7 +33,7 @@
 <article class="tool-panel" data-qr-found={found.kind}>
   {#if found.kind === 'link'}
     <div class="line">
-      <p class="tool-result host" dir="ltr">{found.host}</p>
+      <p class="tool-result host"><bdi dir="ltr">{found.host}</bdi></p>
       <CopyButton text={found.url} />
     </div>
     <p class="address">{@render link(found.url)}</p>
@@ -47,22 +47,25 @@
     <dl>
       {#each rows as { label, value, copy }, k (k)}
         {@const address = label === 'field_website' ? webAddress(value) : undefined}
-        <div class="line">
-          <div>
-            <dt class="tool-note">{t(label)}</dt>
-            <dd dir="auto">
-              {#if address}{@render link(address.url)}{:else}{value}{/if}
-            </dd>
-          </div>
-          {#if copy}<CopyButton text={value} />{/if}
+        <div>
+          <dt class="tool-note">{t(label)}</dt>
+          <dd class="line">
+            <div>
+              {#if address}{@render link(address.url)}{:else}<bdi class="value">{value}</bdi>{/if}
+            </div>
+            {#if copy}<CopyButton text={value} label={t('copyField', { field: t(label) })} />{/if}
+          </dd>
         </div>
       {/each}
-      {#if found.kind === 'wifi' && found.hidden}<div class="tool-note">{t('hidden')}</div>{/if}
     </dl>
+    {#if found.kind === 'wifi' && found.hidden}<p class="tool-note">{t('hidden')}</p>{/if}
   {/if}
 </article>
 
 <style>
+  a {
+    color: var(--accent);
+  }
   .line {
     display: flex;
     align-items: center;
@@ -92,13 +95,18 @@
   dl {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: var(--space-3);
     margin: var(--space-5) 0 0;
   }
   dd {
     margin: 0;
     font-size: 20px;
     overflow-wrap: anywhere;
+  }
+  .value {
     white-space: pre-wrap;
+  }
+  dl + p {
+    margin-top: var(--space-4);
   }
 </style>

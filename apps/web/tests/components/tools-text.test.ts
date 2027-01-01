@@ -47,6 +47,43 @@ describe('the Text tool', () => {
     await vi.waitFor(() => expect($('[role="status"]').textContent).toBe('Nothing to change'))
   })
 
+  it('takes each change back and does it again', async () => {
+    open()
+    const [text] = fields()
+    const undo = $<HTMLButtonElement>('[data-undo]')
+    const key = (key: string, shiftKey = false) => {
+      const event = new KeyboardEvent('keydown', {
+        key,
+        shiftKey,
+        ctrlKey: true,
+        bubbles: true,
+        cancelable: true,
+      })
+      text!.dispatchEvent(event)
+      flushSync()
+      return event.defaultPrevented
+    }
+    const press = () => {
+      undo.click()
+      flushSync()
+      return text!.value
+    }
+    type(text!, 'b\na')
+    expect(undo.disabled).toBe(true)
+    $('[data-change="upper"]').click()
+    await vi.waitFor(() => expect(text!.value).toBe('B\nA'))
+    $('[data-change="sortUp"]').click()
+    await vi.waitFor(() => expect(text!.value).toBe('A\nB'))
+    expect([key('z'), text!.value]).toEqual([true, 'B\nA'])
+    expect([key('Z', true), text!.value]).toEqual([true, 'A\nB'])
+    // what is typed after a change is the browser's to undo, and the button's as a whole
+    type(text!, 'A\nBc')
+    expect(key('z')).toBe(false)
+    expect([press(), press(), press()]).toEqual(['A\nB', 'B\nA', 'b\na'])
+    expect(undo.disabled).toBe(true)
+    expect(key('z')).toBe(false)
+  })
+
   it('compares two texts, with signs and not only colours', async () => {
     open()
     const [edit, compare] = document.querySelectorAll<HTMLElement>('[role="tab"]')

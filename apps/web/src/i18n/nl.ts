@@ -397,7 +397,9 @@ export default {
   label_content: 'Website-inhoud',
   description_content:
     'Artikelen schrijven, afbeeldingen vervangen, Word-bestanden importeren en op je website publiceren',
-  label_movie: 'Video',
+  label_tools: 'Tools',
+  description_tools: 'Batch convert, calculator, QR codes, calendar, time tools, etc.',
+  label_movie:'Video',
   action_movie: 'Nieuwe video',
   description_movie: 'Geanimeerde video’s en motion graphics, met tijdlijn en geluid',
   untitled_movie: 'Naamloze video',

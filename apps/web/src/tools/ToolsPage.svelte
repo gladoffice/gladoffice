@@ -74,7 +74,6 @@
       aria-labelledby="tools-title"
       data-file-drop
       data-tools
-      role="region"
       {...drop}
     >
       <a class="tool-back" href="#/home">{shellText('backToHome')}</a>

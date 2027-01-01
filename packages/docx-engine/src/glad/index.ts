@@ -38,7 +38,13 @@ export { editedChart, type ChartEdit } from './chart-copy'
 export { standInPictures, textboxBlock } from './picture-blocks'
 export type { EditorSaveBlock } from './picture-blocks'
 export { paraIdOf } from './para-id'
-export { TABLE_CARDS, tableCardDisplay, type TableCard } from './table-cards'
+export {
+  findTableCard,
+  TABLE_CARD_IDS,
+  TABLE_CARDS,
+  tableCardDisplay,
+  type TableCard,
+} from './table-cards'
 export { drawingAltOf, openedAltOf, withDrawingAlt, type DrawingAlt } from './picture-alt'
 export { onPicture } from './picture-runs'
 export type { PagePicture } from './page-picture'
