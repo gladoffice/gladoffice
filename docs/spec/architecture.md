@@ -1488,7 +1488,8 @@ the check, once for the site`).
       - Pages: `show` (e-mail bodies, HTML and Markdown previews of Code & Text, notebook
         HTML outputs: no script but the page's own), `embed` (a snippet the user added,
         after Preview), `present` (Present for websites and apps), `svg-run` (Run script
-        preview), `lottie` (Preview original animation, lottie-web inlined) and
+        preview), `svg-record` (Record script as animation, the recorder bundled in by the
+        build; svg-record.md), `lottie` (Preview original animation, lottie-web inlined) and
         `measure-hyperframes` (the HyperFrames import's layout and measuring, our measuring
         script bundled in by the build; video.md, 5, An untrusted file), `code` (a code
         element's script on the host's clock, the bootstrap bundled in by the build, the
@@ -1519,7 +1520,7 @@ without .html`), as does `tools/serve-static.mjs --pages`; and the release's liv
         (`tools/release-manifest.mjs --check`; `a content page whose final answer lacks its own
 headers fails a site's check`).
       - Each page's policy: `default-src 'none'`, its scripts by hash (plus `'unsafe-inline'`
-        for `svg-run` and `embed`, `https:` for `embed`, `'unsafe-eval'` for `lottie` only,
+        for `svg-run`, `svg-record` and `embed`, `https:` for `embed`, `'unsafe-eval'` for `lottie` only,
         `blob:` and `data:` for `present`, `data:` for `code`),
         nothing loaded but `data:`/`blob:` (an embed: `https:`), `connect-src 'none'` but
         for an embed, `base-uri 'none'`, `frame-ancestors` the app's origin, and `sandbox
@@ -1538,7 +1539,7 @@ content origin`, `packages/ui/tests/content-frame-ready.test.ts`). All but `embe
         isolated (COEP `require-corp`, CORP `cross-origin`); an embed loads other sites' scripts and is framed `credentialless` (Chromium). The
         site's `/*` rule refuses everything else (`default-src 'none'; frame-ancestors
 'none'`).
-      - A file's own script (`svg-run`, `lottie`) reaches no other host (decision 2026-12-31).
+      - A file's own script (`svg-run`, `svg-record`, `lottie`) reaches no other host (decision 2026-12-31).
         Its policy stops loads and connections but not two ways out, measured in all three
         engines: the script could send its own frame to an address, since the app's
         `frame-src` allows `https:` for embeds, and Chromium has no directive against WebRTC

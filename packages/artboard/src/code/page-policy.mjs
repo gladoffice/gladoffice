@@ -22,6 +22,69 @@ export const CODE_SCRIPT_SOURCES = 'data:'
 export const CODE_PAGE_SHOW = 'function (data, ports) { gladofficeCode.answerParent(data, ports) }'
 
 /**
+ * First in a page that runs a file's own script (docs/spec/architecture.md, A file's own
+ * script): no CSP directive stops WebRTC, so its constructor goes, and Trusted Types refuse
+ * every way to a frame with a script of its own, which would have a fresh one. The file's
+ * script may replace any built-in function, so the policy calls only the ones kept here
+ */
+export const GUARD = `(function () {
+  delete window.RTCPeerConnection
+  delete window.webkitRTCPeerConnection
+  delete window.XSLTProcessor
+  if (!window.trustedTypes) return
+  var apply = Reflect.apply, lower = String.prototype.toLowerCase, indexOf = String.prototype.indexOf
+  trustedTypes.createPolicy('default', {
+    createHTML: function (text, type, sink) {
+      if (sink !== 'Element innerHTML' && sink !== 'Element outerHTML' && sink !== 'ShadowRoot innerHTML' &&
+        sink !== 'Element insertAdjacentHTML' && sink !== 'Range createContextualFragment') return null
+      return apply(indexOf, apply(lower, text, []), ['srcdoc']) < 0 ? text : null
+    },
+    createScript: function (text, type, sink) { return sink === 'Location href' ? null : text }
+  })
+})()`
+/** such a page's policy without `script-src`, `frame-ancestors` and `sandbox` */
+export const GUARDED_PAGE_POLICY = `${CODE_PAGE_POLICY}; require-trusted-types-for 'script'; trusted-types default`
+
+/**
+ * Shows a file's own script one frame further in: a frame can navigate itself to any address
+ * its parent's policy allows, and the app's allows https: for embeds, this page's nothing.
+ * `content`: the inner page's HTML after `scripts`, an expression of `data`
+ */
+export const showGuarded = (scripts, content) =>
+  `function (data) {
+  if (window.trustedTypes) trustedTypes.createPolicy('default', { createHTML: function (text) { return text } })
+  var frame = document.createElement('iframe')
+  frame.setAttribute('sandbox', 'allow-scripts')
+  frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0'
+  frame.srcdoc = '<!doctype html>' + ${JSON.stringify(scripts.map((script) => `<script>${script}</script>`).join(''))} + ${content}
+  document.body.append(frame)
+}`
+
+/** a library inlined into a page: nothing in it may close the script element */
+export const inlineScript = (code) => code.replace(/<\/(script)/gi, '<\\/$1')
+
+/**
+ * The scripts of the page that records a drawing's own script (docs/spec/svg-record.md):
+ * `recorder` is the bundle of apps/svg/src/record/page.ts as `gladofficeRecord`. It runs in
+ * the inner frame, where the drawing waits in a template; its answer goes on to the app.
+ */
+export const svgRecordScripts = (appOrigins, recorder) =>
+  [
+    "addEventListener('message', function (event) { var frame = document.querySelector('iframe')\n" +
+      "if (frame && event.source === frame.contentWindow) parent.postMessage(event.data, '*') })",
+    contentReceiver(
+      appOrigins,
+      showGuarded(
+        [
+          GUARD,
+          `${inlineScript(recorder)}\naddEventListener('load', gladofficeRecord.answerParent, { once: true })`,
+        ],
+        "'<body><template>' + String(data.svg).replace(/srcdoc(?=\\s*=)/gi, '_srcdoc') + '</template>'",
+      ),
+    ),
+  ].map(inlineScript)
+
+/**
  * A content page's receiver: it takes one message from the page that framed it, only from
  * `appOrigins` (or a local app on its scheme and host ten ports down; null: whatever page
  * framed it, as an exported page frames its code, code-layer.md 7), and calls `show` (a

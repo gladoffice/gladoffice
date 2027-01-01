@@ -12,7 +12,15 @@ import { appIpc } from '@gladoffice/platform/desktop-window'
 
 /** the content site's pages (config/usercontent.ts) */
 export type ContentPage =
-  'show' | 'embed' | 'present' | 'svg-run' | 'lottie' | 'measure-hyperframes' | 'code' | 'html2docx'
+  | 'show'
+  | 'embed'
+  | 'present'
+  | 'svg-run'
+  | 'svg-record'
+  | 'lottie'
+  | 'measure-hyperframes'
+  | 'code'
+  | 'html2docx'
 
 /** the sandbox each page is framed with; its own policy carries the same */
 export const CONTENT_SANDBOX: Readonly<Record<ContentPage, string>> = {
@@ -21,6 +29,7 @@ export const CONTENT_SANDBOX: Readonly<Record<ContentPage, string>> = {
   embed: 'allow-scripts allow-popups allow-popups-to-escape-sandbox',
   present: 'allow-scripts',
   'svg-run': 'allow-scripts',
+  'svg-record': 'allow-scripts',
   lottie: 'allow-scripts',
   'measure-hyperframes': 'allow-scripts',
   // the one named exception (architecture.md, Outside content): html2canvas reads a child

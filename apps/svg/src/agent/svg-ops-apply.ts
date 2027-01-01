@@ -972,6 +972,7 @@ export const APPLY = {
   setDocumentInfo: (project, op) => setInfo(project, op),
   importLottie: importedOp('lottie_import'),
   importVector: importedOp('vector_import'),
+  recordScript: importedOp('script_record'),
   replaceMarkup: replaceMarkupOp,
   ...ASSET_APPLY,
 } satisfies Partial<Record<SvgOpName, Apply>>

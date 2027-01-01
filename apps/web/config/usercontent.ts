@@ -17,6 +17,11 @@ import {
   CODE_PAGE_SHOW,
   CODE_SCRIPT_SOURCES,
   contentReceiver,
+  GUARD,
+  GUARDED_PAGE_POLICY,
+  inlineScript as inline,
+  showGuarded,
+  svgRecordScripts,
 } from '@gladoffice/artboard/code/page-policy.mjs'
 import { html2docxPageScripts } from './html2docx-extractor'
 import { NO_ERROR_REPORTS, pagesAddress } from './static-headers'
@@ -36,7 +41,15 @@ export const DESKTOP_APP_ORIGINS = [
 
 /** the pages, by the name the app asks for */
 export type ContentPage =
-  'show' | 'embed' | 'present' | 'svg-run' | 'lottie' | 'measure-hyperframes' | 'code' | 'html2docx'
+  | 'show'
+  | 'embed'
+  | 'present'
+  | 'svg-run'
+  | 'svg-record'
+  | 'lottie'
+  | 'measure-hyperframes'
+  | 'code'
+  | 'html2docx'
 
 const write =
   'function (data) { document.open(); document.write(String(data.html)); document.close() }'
@@ -58,42 +71,6 @@ const showPage =
   " else root.removeAttribute('tabindex') }" +
   " new ResizeObserver(stop).observe(root); addEventListener('resize', stop) }"
 
-/**
- * First in a page that runs a file's own script (docs/spec/architecture.md, A file's own
- * script): no CSP directive stops WebRTC, so its constructor goes, and Trusted Types refuse
- * every way to a frame with a script of its own, which would have a fresh one. The file's
- * script may replace any built-in function, so the policy calls only the ones kept here
- */
-const GUARD = `(function () {
-  delete window.RTCPeerConnection
-  delete window.webkitRTCPeerConnection
-  delete window.XSLTProcessor
-  if (!window.trustedTypes) return
-  var apply = Reflect.apply, lower = String.prototype.toLowerCase, indexOf = String.prototype.indexOf
-  trustedTypes.createPolicy('default', {
-    createHTML: function (text, type, sink) {
-      if (sink !== 'Element innerHTML' && sink !== 'Element outerHTML' && sink !== 'ShadowRoot innerHTML' &&
-        sink !== 'Element insertAdjacentHTML' && sink !== 'Range createContextualFragment') return null
-      return apply(indexOf, apply(lower, text, []), ['srcdoc']) < 0 ? text : null
-    },
-    createScript: function (text, type, sink) { return sink === 'Location href' ? null : text }
-  })
-})()`
-const GUARD_POLICY = "require-trusted-types-for 'script'; trusted-types default"
-/**
- * Shows a file's own script one frame further in: a frame can navigate itself to any address
- * its parent's policy allows, and the app's allows https: for embeds, this page's nothing.
- * `content`: the inner page's HTML after `scripts`, an expression of `data`
- */
-const showGuarded = (scripts: string[], content: string) =>
-  `function (data) {
-  if (window.trustedTypes) trustedTypes.createPolicy('default', { createHTML: function (text) { return text } })
-  var frame = document.createElement('iframe')
-  frame.setAttribute('sandbox', 'allow-scripts')
-  frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0'
-  frame.srcdoc = '<!doctype html>' + ${JSON.stringify(scripts.map((script) => `<script>${script}</script>`).join(''))} + ${content}
-  document.body.append(frame)
-}`
 const lottieScripts = () => [
   inline(readFileSync(require.resolve('lottie-web/build/player/lottie.min.js'), 'utf8')),
   `${GUARD}
@@ -180,9 +157,6 @@ interface PageSource {
   isolated: boolean
 }
 
-/** a library inlined into a page: nothing in it may close the script element */
-const inline = (code: string) => code.replace(/<\/(script)/gi, '<\\/$1')
-
 function pageSources(appOrigins: readonly string[]): Record<ContentPage, PageSource> {
   const present = readFileSync(resolve(SOURCE, 'present.html'), 'utf8').replace(
     '__GLADOFFICE_APP_ORIGINS__',
@@ -228,7 +202,18 @@ function pageSources(appOrigins: readonly string[]): Record<ContentPage, PageSou
         ),
       ],
       scriptSources: "'unsafe-inline'",
-      policy: `default-src 'none'; style-src 'unsafe-inline'; ${LOCAL_FILES}; ${COMMON}; ${GUARD_POLICY}`,
+      policy: GUARDED_PAGE_POLICY,
+      sandbox: 'allow-scripts',
+      isolated: true,
+    },
+    // the same scripts on our clock, sampled frame by frame (svg-record.md)
+    'svg-record': {
+      scripts: svgRecordScripts(
+        appOrigins,
+        bundle('@gladoffice/svg/record/page', 'gladofficeRecord'),
+      ),
+      scriptSources: "'unsafe-inline'",
+      policy: GUARDED_PAGE_POLICY,
       sandbox: 'allow-scripts',
       isolated: true,
     },
@@ -239,7 +224,7 @@ function pageSources(appOrigins: readonly string[]): Record<ContentPage, PageSou
         ...lottieScripts().map((script) => `'sha256-${hash(script)}'`),
         "'unsafe-eval'",
       ].join(' '),
-      policy: `default-src 'none'; style-src 'unsafe-inline'; ${LOCAL_FILES}; ${COMMON}; ${GUARD_POLICY}`,
+      policy: GUARDED_PAGE_POLICY,
       sandbox: 'allow-scripts',
       isolated: true,
     },
