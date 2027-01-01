@@ -72,8 +72,8 @@
     // closed while the browser asked: the microphone goes off again at once
     if (mine !== turn || !open || gone) return releaseMicrophone(stream)
     const picture = camera.take()
-    const { corner, size, shape } = recording?.camera ?? {}
-    const look = { ...(corner && { corner }), ...(size && { size }), ...(shape && { shape }) }
+    const none = { clips: [], hidden: [] }
+    const { clips: _clips, hidden: _hidden, ...look } = recording?.camera ?? none
     close()
     ui.talk = new TalkRecorder(stream, {
       retake,
