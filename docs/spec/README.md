@@ -55,6 +55,7 @@ linked from another spec, so look for the name in this folder. For people who ta
 | [open-api.md](open-api.md)                     | Open in GladOffice from other sites: `/open`, the messages, consent, saving back, threats                         |
 | [fly-through.md](fly-through.md)               | Shared scenes and camera stops for decks, videos and websites, six kinds, editing and exports                     |
 | [tts.md](tts.md)                               | Offline text to speech: Kokoro v1.1-zh, Chinese and English G2P, Voice lane narration, Insert speech, `tts` op    |
+| [translate-offline.md](translate-offline.md)   | Translation on the device: Bergamot with Mozilla's models in Translate document and `gladoffice translate`        |
 | [stt.md](stt.md)                               | Speech to text on the device: Whisper with Silero VAD, Transcribe speech to captions, `transcribe` CLI and MCP    |
 | [living-photo.md](living-photo.md)             | Living Photo (`FEATURE_LIVING`): a photo that loops (water, clouds, glow), masks, export                          |
 | [svg-editor.md](svg-editor.md)                 | The SVG Vector editor: shell, file format, animation, exports, look                                               |

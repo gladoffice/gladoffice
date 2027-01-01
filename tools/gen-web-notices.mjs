@@ -690,6 +690,17 @@ export function generateWebNotices({
     )
   }
 
+  const translateFiles = join(root, 'packages/translate/files')
+  if (existsSync(join(translateFiles, 'engine.wasm.gz'))) {
+    add(
+      'Model: Bergamot translation engine and the Firefox Translations models (offline translation)',
+      'MPL-2.0',
+      'https://github.com/mozilla/translations',
+      textsAt(translateFiles),
+      'By Mozilla, unmodified but for the packing (ASSET-MODIFICATIONS.md). The source of the engine is at the address above.',
+    )
+  }
+
   // PDF.js copies CMaps, standard fonts and codec binaries, each with its own
   // copyright/license. Read the files actually copied into this distribution.
   for (const directory of sorted(

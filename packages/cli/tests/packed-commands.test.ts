@@ -20,6 +20,7 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { defaultRegistry } from '../src/cli'
 import { findBrowser } from '../src/formats/diagrams'
+import { RARE_HAN } from '../src/rare-han-pin'
 import { tempDir, writeMinimalPdf } from './helpers'
 
 const CLI = resolve(__dirname, '..')
@@ -241,7 +242,7 @@ describe('every command from the packed package', { timeout: 600_000 }, () => {
     expect(ok('image read words.jpg --ocr').json.detail.text).toMatch(/Harbour/)
   })
 
-  it('PDF files, with the font for rare Chinese characters', () => {
+  it('PDF files, with the font for rare Chinese characters kept and, downloads off, missing', () => {
     writeMinimalPdf(join(dir, 'p.pdf'), ['One page', 'Two pages'])
     ok('pdf read p.pdf')
     const marked = ok('pdf apply p.pdf --out marked.pdf', [
@@ -251,10 +252,23 @@ describe('every command from the packed package', { timeout: 600_000 }, () => {
     for (const to of ['docx', 'pptx', 'txt']) ok(`convert p.pdf --to ${to} --out p-pdf.${to}`)
     ok('render p.pdf --out pages')
     ok('inspect p.pdf')
+
+    const boxes = ok('pdf apply p.pdf --out boxes.pdf', [
+      { op: 'pdf_watermark_add', text: '\u{20000}\u{2A6D6}' },
+    ])
+    expect(boxes.out).toContain('font_missing')
+    expect(boxes.out).toContain('Rare Han')
+
+    // the copy a first use keeps (tests/rare-han.test.ts)
+    const font = join(REPO, 'apps/pdf/assets/fonts/RareHan.ttf.gz')
+    expect(RARE_HAN.path).toMatch(/RareHan/)
+    mkdirSync(join(dir, 'cache/fonts'), { recursive: true })
+    copyFileSync(font, join(dir, 'cache/fonts/RareHan.ttf.gz'))
     const rare = ok('pdf apply p.pdf --out rare.pdf', [
       { op: 'pdf_watermark_add', text: '\u{20000}\u{2A6D6}' },
     ])
     expect(rare.out).not.toContain('downloading')
+    expect(rare.out).not.toContain('font_missing')
     expect(size('rare.pdf')).toBeGreaterThan(size('p.pdf'))
   })
 

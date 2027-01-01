@@ -377,6 +377,8 @@ export default {
   action_web: 'אתר חדש',
   description_web: 'עיצוב אתרים ואפליקציות לנייד ופרסום אתרים',
   untitled_web: 'אתר ללא שם',
+  label_content: 'תוכן האתר',
+  description_content: 'כתיבת מאמרים, החלפת תמונות, ייבוא קובצי Word ופרסום באתר שלך',
   label_movie: 'וידאו',
   action_movie: 'וידאו חדש',
   description_movie: 'סרטוני וידאו מונפשים ומושן גרפיקס עם ציר זמן וצליל',

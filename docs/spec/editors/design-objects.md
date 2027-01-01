@@ -29,6 +29,10 @@ it, not like the header`).
   - The table toolbar: insert a row above or below, a column left or right; delete a
     row or column; merge cells (the selected cell with its right or lower neighbour) and
     split; cell fill; borders (all, none, colour, width); cell vertical alignment.
+    Left and right are the sides seen on the page (`in a right-to-left table left and
+right are the sides seen on the page`), for the `tableMerge` op too, and a merged cell counts
+    whole (`a merged cell of a right-to-left table goes on merging to the right`, `a column beside
+a merged cell leaves it whole, on either side and in either direction`).
   - Resizing the table scales its columns and rows; dragging a column or row border
     resizes one.
   - Table style (gallery): No style, Light grid, Banded blue, Banded gray, Dark blue

@@ -106,18 +106,21 @@ export const normalizeSwatchHex = (hex: string): string => `#${hex.replace(/^#/,
  * The roving focus of the Word-style palette grid (the Svelte and React pickers): where a
  * key moves from row `r`, column `c`, given each row's length, or null for any other key.
  * Arrows wrap across rows and around the grid; the column stays inside a shorter row.
+ * Right to left the columns are mirrored, the order of the rows is not.
  */
 export function swatchGridMove(
   key: string,
   r: number,
   c: number,
   rowLengths: readonly number[],
+  rtl = false,
 ): [number, number] | null {
   const rows = rowLengths.length
   const len = (i: number): number => rowLengths[i] ?? 0
   let nr = r
   let nc = c
-  switch (key) {
+  const mirrored: Record<string, string> = { ArrowLeft: 'ArrowRight', ArrowRight: 'ArrowLeft' }
+  switch ((rtl && mirrored[key]) || key) {
     case 'ArrowRight':
       nc += 1
       if (nc >= len(r)) {

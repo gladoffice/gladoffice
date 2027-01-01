@@ -75,7 +75,7 @@ export async function openNewLink(target: NewTarget | undefined): Promise<void> 
     return openMusicPiece(target.piece)
   }
   const file = target.format && (await seed(target.format, category.id))
-  if (!file) return createNew(category)
+  if (!file) return createNew(category, target.project)
   const tab = createTab(category.kind, file)
   // still a new document: the first save asks where, and no file was opened
   tab.named = false

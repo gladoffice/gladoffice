@@ -2150,6 +2150,8 @@ export default {
   'Remotion project (.zip)': 'Remotion 프로젝트(.zip)',
   'React code to render with Remotion': 'Remotion으로 렌더링할 React 코드',
   // ── a website published to Cloudflare (docs/spec/publish-site.md)
+  'Connect a website…': '웹사이트 연결…',
+  'Connect an existing website…': '기존 웹사이트 연결…',
   'Publish…': '게시…',
   'The desktop app can publish the website straight to Cloudflare.':
     '데스크톱 앱에서는 웹사이트를 Cloudflare에 바로 게시할 수 있습니다.',

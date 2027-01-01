@@ -388,7 +388,7 @@
       <ul class="convert-files" aria-label={t('convertFiles')} data-convert-files>
         {#each files as listed, index (listed)}
           <li class:cannot={!listed.category}>
-            <span class="convert-name">{listed.file.name}</span>
+            <span class="convert-name"><bdi>{listed.file.name}</bdi></span>
             <span class="convert-kind">{listed.category ? categoryName(listed.category) : ''}</span>
             <span class="convert-target">{fileTarget(listed)}</span>
             <button
@@ -713,7 +713,7 @@
         <ul class="convert-files">
           {#each skipped as entry, index (index)}
             <li>
-              <span class="convert-name">{entry.name}</span>
+              <span class="convert-name"><bdi>{entry.name}</bdi></span>
               <span class="convert-reason">{entry.reason}</span>
             </li>
           {/each}

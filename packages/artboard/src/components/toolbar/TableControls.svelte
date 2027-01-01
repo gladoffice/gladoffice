@@ -22,9 +22,10 @@
   import {
     deleteColumn,
     deleteRow,
-    insertColumn,
+    insertColumnBeside,
     insertRow,
     mergeCells,
+    mergeWithRight,
     splitCell,
   } from '../../utils/table'
   import { changeCell as changeCellAt, changeTable, pickedCell } from '../canvas/tableCommands'
@@ -98,14 +99,14 @@
 <IconBtn
   label={t('Insert column left')}
   data-command="toolbar.table.Insert column left"
-  onclick={() => change((t) => insertColumn(t, at.col, 'left'))}
+  onclick={() => change((t) => insertColumnBeside(t, at.row, at.col, 'left'))}
 >
   <Icon icon={BetweenVerticalStart} size={15} />
 </IconBtn>
 <IconBtn
   label={t('Insert column right')}
   data-command="toolbar.table.Insert column right"
-  onclick={() => change((t) => insertColumn(t, at.col, 'right'))}
+  onclick={() => change((t) => insertColumnBeside(t, at.row, at.col, 'right'))}
 >
   <Icon icon={BetweenVerticalEnd} size={15} />
 </IconBtn>
@@ -129,7 +130,7 @@
 <IconBtn
   label={t('Merge with the cell to the right')}
   data-command="toolbar.table.Merge with the cell to the right"
-  onclick={() => change((t) => mergeCells(t, at.row, at.col, 'right'))}
+  onclick={() => change((t) => mergeWithRight(t, at.row, at.col))}
 >
   <Icon icon={TableCellsMerge} size={15} />
 </IconBtn>

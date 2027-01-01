@@ -43,6 +43,19 @@ describe('Code & Text editor', () => {
     }
   })
 
+  it('code runs left to right in every language, prose follows the interface', async () => {
+    for (const [name, ltr] of [
+      ['notes.txt', false],
+      ['notes.md', false],
+      ['page.ts', true],
+    ] as const) {
+      const host = document.body.appendChild(document.createElement('div'))
+      const handle = await mountEditor(host, context(file(name, new TextEncoder().encode('a'))))
+      expect(!!host.querySelector('.code-ltr .cm-scroller'), name).toBe(ltr)
+      handle.dispose()
+    }
+  })
+
   it('reports edits and writes them in the original encoding', async () => {
     const original = file('notes.txt', new Uint8Array([0xff, 0xfe, 0x48, 0x00]))
     const ctx = context(original)

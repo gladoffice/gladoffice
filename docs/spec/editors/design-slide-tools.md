@@ -415,13 +415,14 @@ the Video editor's work: no second timeline, no talk editor.
   mark says so and what was recorded is kept. The tab says it is recording
   (`onBusy`; shell.md, Long actions).
 - **What is kept:** `ArtboardDocument.recording` (docs/format/glad.md, A recorded talk; minor 1),
-  as one undoable edit; recording again replaces it. All times are ms on the recording's clock:
+  as one undoable edit; recording again replaces it and keeps where and how the camera picture was shown. All times are ms on the recording's clock:
   the voice, a clip for each slide shown (`talk/takes.ts`; Sound and picture in clips, below), each slide as it came
   on show and how (forward, back shown finished, through a zoom), the clicks that played its
   builds (on a slide with a timeline, when its clock stopped and when a click played on; a step back
   within the slide is not kept), the clicks on elements that start effects of their own, the times of the black and
   white screen (the black end of the show too), each pen stroke with the time it was drawn and
-  erased, and where the laser pointed (about 20 times a second).
+  erased, and where the laser pointed (about 20 times a second). When Resize scales the slides,
+  the pen and the laser move with what they marked; on a slide that is one picture, with its crop.
 - **Sound and picture in clips.** The voice and the camera picture are each recorded as clips, one for
   each slide on show, so that a slide can be recorded again and what it replaces leaves the file. The next clip starts
   before the one before it stops, and that one is cut where the next begins: no gap. The moment the next clip takes to begin stays in the file
@@ -493,7 +494,7 @@ the Video editor's work: no second timeline, no talk editor.
   deletes it (`only: "camera"`: its camera picture). `setShowSettings` takes `camera`: `corner` or `place`, `size`,
   `shape` and the slides (`hidden`, page indexes) without the picture. Starting a recording is a person's act and has no op.
 - **Privacy:** nothing leaves the device, the camera picture neither. The camera is allowed on GladOffice's own pages only:
-  `Permissions-Policy: camera=(self)`, of the editor frames only the Slides one (`allow`; the others say `camera 'none'`), in the desktop app only
+  `Permissions-Policy: camera=(self)`, of the editor frames only the Slides one and the Design one, where a video records the screen with the camera picture (`allow`; the others say `camera 'none'`), in the desktop app only
   the app's origin (desktop-electron.md, Permissions).
 - **PowerPoint** (2026-12-31): an export or a save as .pptx writes the talk as PowerPoint's own narration
   (`talk/narration.ts` cuts it, `packages/pptx-artboard/src/narration.ts` writes it), as recording a slide show there does.

@@ -21,6 +21,8 @@
     type Failure,
     type View,
   } from './site.svelte'
+  import Choice from './Choice.svelte'
+  import NewSite from './NewSite.svelte'
   import { t } from './strings'
 
   /** The websites of this device, and the steps to another one (docs/spec/site-content.md, 1, A) */
@@ -38,6 +40,7 @@
 
   const known = knownSites()
   let adding = $state(untrack(() => !known.length || !!view.repository || !!failure))
+  let way = $state<'have' | 'new'>('have')
   let wrong = $state.raw(untrack(() => failure))
   let token = $state('')
   let remember = $state(false)
@@ -241,7 +244,19 @@
     {/if}
   {/if}
 
-  {#if adding && status}
+  {#if adding && !view.repository}
+    <Choice
+      label={t('howToAdd')}
+      options={[
+        { value: 'have', title: t('haveSite'), about: t('haveSiteAbout') },
+        { value: 'new', title: t('newSite'), about: t('newSiteAbout') },
+      ]}
+      bind:value={way}
+    />
+  {/if}
+  {#if adding && way === 'new'}
+    <NewSite />
+  {:else if adding && status}
     <ol>
       {#if status.signIn}
         <li aria-current={step === 1 ? 'step' : undefined}>

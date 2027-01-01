@@ -2,7 +2,8 @@
 // New links (docs/spec/shell.md, New links): `#/new/<type>` names a kind of new document.
 import { FEATURE_3D, FEATURE_SVG, FEATURE_VIDEO } from '@gladoffice/platform/features'
 import { editors, homeCategories, readHashRoute, viewerKinds, type ViewerKind } from './file-kind'
-import { libraryAddress, type OverlayLibrary } from './libraries'
+import type { Framework } from '@gladoffice/platform/github-place'
+import { libraryAddress, projectIn, type OverlayLibrary } from './libraries'
 import { homeCardRegistry, type FeatureSwitch, type NewFormat } from './shell-registry'
 
 /**
@@ -25,6 +26,8 @@ export interface NewTarget {
    * that library's address instead (docs/spec/libraries.md, 1)
    */
   library?: OverlayLibrary
+  /** a website with articles, published as this project (`#/new/site?project=astro`; site-content.md, 1) */
+  project?: Framework
 }
 
 /** the old library new-links' parameter on each card (docs/spec/libraries.md, 1) */
@@ -86,6 +89,7 @@ export function newRoute(
   if (piece) return { target: { ...target, piece } }
   if (target.category === 'scene3d' && params.has('scenes'))
     return { target: { ...target, scenes: true } }
+  if (target.category === 'web') return { target: { ...target, ...projectIn(params) } }
   const old = OLD_LIBRARY_LINKS[target.category]
   if (old && params.has(old[0])) return { target: { ...target, library: old[1] } }
   return { target }

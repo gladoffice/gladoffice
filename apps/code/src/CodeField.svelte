@@ -126,4 +126,9 @@
     min-height: 0;
     overflow: hidden;
   }
+
+  /* code runs left to right in every interface language */
+  .code-field :global(.cm-scroller) {
+    direction: ltr;
+  }
 </style>

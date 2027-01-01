@@ -303,6 +303,23 @@ it("the camera's picture is shown while recording and kept", async () => {
   expect(editor.doc.recording!.voice).toHaveLength(2)
 })
 
+it('a talk recorded anew keeps the place of its own the camera picture had', async () => {
+  const look = { place: [0.5, 0.25] as [number, number], size: 'large' as const }
+  editor.mapDocument((d) => {
+    d.recording = {
+      duration: 1000,
+      slides: [{ page: 'a', at: 0 }],
+      camera: {
+        ...look,
+        hidden: ['a'],
+        clips: [{ src: 'data:video/webm;base64,AAAA', at: 0, duration: 1000 }],
+      },
+    }
+  })
+  await start({ camera: true })
+  expect(ui.talk!.camera!.look).toEqual(look)
+})
+
 it('a slide is recorded again', async () => {
   await start()
   key(' ', 1000)

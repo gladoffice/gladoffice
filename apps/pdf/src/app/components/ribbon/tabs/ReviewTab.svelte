@@ -30,6 +30,7 @@
   import RibbonButton from '../RibbonButton.svelte';
   import RibbonMenuButton from '../RibbonMenuButton.svelte';
   import ColorButton from '../ColorButton.svelte';
+  import { translatesHere } from '@gladoffice/platform/ai-mode';
   import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte';
   import { documentAllows, documentStore } from '@/app/stores/documentStore';
   import { viewStore, type Tool } from '@/app/stores/viewStore';
@@ -98,7 +99,7 @@
     onclick={() => uiStore.getState().openDialog('compare')}
     testId="review-compare"
   />
-  <span class="translate gladoffice-ai gladoffice-ai-direct">
+  <span class={['translate', !translatesHere() && 'gladoffice-ai gladoffice-ai-direct']}>
     <RibbonButton
       icon={Languages}
       label={t('ribbon.review.translateDocument')}

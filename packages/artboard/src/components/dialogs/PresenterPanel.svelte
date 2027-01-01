@@ -272,7 +272,7 @@
             aria-label={t('Previous page')}
             disabled={session.prevIndex === show.index && !session.page.timeline}
             onclick={session.back}
-            class="nav-btn"><Icon icon={ChevronLeft} size={18} /></button
+            class="nav-btn"><Icon icon={ChevronLeft} size={18} mirrors /></button
           >
           <button
             type="button"
@@ -281,7 +281,7 @@
               !session.page.timeline &&
               (show.nav === 'back' || show.clicks >= session.timeline.clicks.length)}
             onclick={session.forward}
-            class="nav-btn"><Icon icon={ChevronRight} size={18} /></button
+            class="nav-btn"><Icon icon={ChevronRight} size={18} mirrors /></button
           >
         </div>
       </div>
@@ -475,6 +475,7 @@
   }
 
   .next-frame {
+    direction: ltr;
     overflow: hidden;
     border-radius: 0.25rem;
   }

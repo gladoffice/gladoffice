@@ -48,7 +48,6 @@ describe('AI gate', () => {
       .sort()
     expect(components).toEqual([
       'components/dialogs/ExportDialog.svelte',
-      'components/toolbar/PageControls.svelte',
       'components/toolbar/SlideReview.svelte',
     ])
   })

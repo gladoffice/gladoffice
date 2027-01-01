@@ -633,6 +633,8 @@ export const visualObjectSchema = z
                 .object({ highLow: z.boolean(), upDown: z.boolean(), plot: z.number().int() })
                 .strict()
                 .optional(),
+              /// The file has the series on `secondaryYAxis`; `secondaryAxis` is an edit's wish.
+              onSecondaryAxis: z.boolean().optional(),
               /// Label mode the series resolves to: its own `c:dLbls`, else
               /// the plot element's.
               dataLabels: z

@@ -171,7 +171,8 @@
             title={ctx.t(row.folded ? 'unfoldGroup' : 'foldGroup')}
             aria-expanded={!row.folded}
             onclick={() => enqueueLayer(ctx, () => setFolded(doc, layer, !row.folded), layer)}
-            data-pe-fold><Icon icon={row.folded ? ChevronRight : ChevronDown} size={12} /></button
+            data-pe-fold
+            ><Icon icon={row.folded ? ChevronRight : ChevronDown} size={12} mirrors /></button
           >
         {/if}
         <button

@@ -43,6 +43,7 @@ import {
   dataTableLayout,
   categoryTickStride,
   VerticalAxis,
+  SecondaryAxisLabels,
   CategoryTick,
   TrendLine,
   MarkerGlyph,
@@ -707,24 +708,13 @@ export function BarChart({
         charUnits={CHAR_EM * catFont}
         onClick={selectCategoryAxis}
       />
-      {lineScale &&
-        secondaryAxis !== undefined &&
-        secondaryAxis.hidden !== true &&
-        lineScale.ticks.map((tick, index) => (
-          <text
-            key={index}
-            x="596"
-            y={284 - ((tick - lineScale.min) / lineSpan) * 240}
-            textAnchor="end"
-            className="axis-label"
-          >
-            {formatAxisValue(
-              secondaryAxis.displayUnit ? tick / secondaryAxis.displayUnit : tick,
-              secondaryAxis.numFmt ?? lineSeriesList[0]?.numberFormat,
-              date1904,
-            )}
-          </text>
-        ))}
+      {lineScale && (
+        <SecondaryAxisLabels
+          axis={secondaryAxis}
+          bounds={lineScale}
+          numberFormat={lineSeriesList[0]?.numberFormat}
+        />
+      )}
       {table && (
         <DataTable
           layout={table}

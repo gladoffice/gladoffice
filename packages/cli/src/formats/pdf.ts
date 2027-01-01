@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import {
@@ -12,7 +12,11 @@ import {
   type OcrEngine,
   type PdfiumModule,
 } from '@gladoffice/pdf2docx'
+import { gladofficeCacheDir } from '../config-dir'
+import { keptFile, pinnedFile } from '../pinned-download'
 import { clipText } from '../preview'
+import { RARE_HAN } from '../rare-han-pin'
+import type { CommandContext } from '../registry'
 import { CliError, EXIT, type Warning } from '../result'
 import {
   configureLocalFontFiles,
@@ -41,17 +45,56 @@ export function loadPdfium(): Promise<PdfiumModule> {
   return pdfiumPromise
 }
 
-let fontsConfigured = false
+type FontContext = Pick<CommandContext, 'env' | 'log'>
 
-/** The PDF editor's fallback fonts (decorations and recognized text in any script), read from the package. */
-export async function configurePdfFonts(): Promise<void> {
+const downloadsOff = (env: NodeJS.ProcessEnv) => env.GLADOFFICE_LIBRARY_SITE === 'off'
+
+/** GladOffice Rare Han from our site, kept in the cache folder; null, with the reason logged, when it cannot be had. */
+export async function rareHanFont(
+  { env, log }: FontContext,
+  fetch = globalThis.fetch,
+): Promise<Uint8Array | null> {
+  const { sha256 } = RARE_HAN
+  const path = join(gladofficeCacheDir(env), 'fonts', 'RareHan.ttf.gz')
+  if (downloadsOff(env)) return keptFile({ path, sha256 })
+  try {
+    return await pinnedFile({
+      from: RARE_HAN.path,
+      sha256,
+      path,
+      name: 'the font for rare Chinese characters (18 MB, once)',
+      fetch,
+      log,
+      offline: 'connect to the internet once',
+      mismatch: 'try again later',
+    })
+  } catch (err) {
+    log((err as Error).message)
+    return null
+  }
+}
+
+let fontsConfigured = false
+// the latest command's: the MCP server runs many in one process
+let fontContext: FontContext
+
+/**
+ * The PDF editor's fallback fonts (decorations and recognized text in any script), read from
+ * the package; the one for rare Chinese characters from our site when a text needs it.
+ */
+export async function configurePdfFonts(ctx: FontContext): Promise<void> {
+  fontContext = ctx
   if (fontsConfigured) return
   const { configureFallbackFonts } = await import('@gladoffice/pdf/headless')
   configureLocalFontFiles()
   const fonts = pdfFallbackFontsDir()
+  // in a checkout only
+  const rareHan = join(fonts, 'RareHan.ttf.gz')
   configureFallbackFonts(
     { url: pathToFileURL(join(fonts, 'NotoSans-Regular.ttf')).href },
-    { url: pathToFileURL(join(fonts, 'RareHan.ttf.gz')).href },
+    existsSync(rareHan)
+      ? { url: pathToFileURL(rareHan).href }
+      : { load: () => rareHanFont(fontContext), optional: downloadsOff(ctx.env) },
   )
   fontsConfigured = true
 }

@@ -144,7 +144,9 @@
       allowfullscreen
       allow={tab.kind === 'slides'
         ? 'camera; clipboard-read; clipboard-write; fullscreen; microphone; window-management'
-        : "camera 'none'; clipboard-read; clipboard-write; fullscreen; microphone"}
+        : tab.kind === 'design'
+          ? 'camera; clipboard-read; clipboard-write; fullscreen; microphone'
+          : "camera 'none'; clipboard-read; clipboard-write; fullscreen; microphone"}
       data-editor-kind={tab.kind}
       title={t('editorFrameTitle', { kind: t(`label_${tab.kind}`), name: tab.title })}
       {src}

@@ -385,6 +385,7 @@ describe('sheet apply: the trial ops', () => {
         { op: 'setCell', sheet: 'Expense', address: 'A1', value: 'x' },
         { op: 'setHeading', sheet: 'Summary', range: 'A1' },
         { op: 'setNumberFormat', sheet: 'Summary', range: 'A1', format: '0.00' },
+        { op: 'removeSheet', sheet: 'Summary' },
       ],
       ['--mode', 'best-effort'],
     )
@@ -401,6 +402,7 @@ describe('sheet apply: the trial ops', () => {
       did_you_mean: 'applyCellStyle',
     })
     expect(failures[2]).toMatchObject({ index: 2, code: 'unknown_op', did_you_mean: 'formatRange' })
+    expect(failures[3]).toMatchObject({ index: 3, code: 'unknown_op', did_you_mean: 'deleteSheet' })
   })
 
   it('a failure names the op the caller sent', async () => {

@@ -33,7 +33,7 @@ lines and margins and is written in its alignment, spacing and font (`write in t
 alignment, size and bold, and a new column in its column's`, `apps/docs/tests/table-ops-wave.test.ts`),
 a row also takes the height and the splitting, and a wider table still fits the text column. That
 font is the one of the neighbour's first text that shows, else the one its empty line keeps for
-typing. `insertRows` and `insertColumns` (`packages/docs-core/src/ai/table-ops.ts`) do it for all of
+typing. `insertRows` and `insertColumns` (`packages/docs-core/src/editor/table-grid.ts`) do it for all of
 them (`the agent's are the same: what it writes in them, the row height, the text width`;
 `apps/docs/tests/svelte-table-tabs.test.ts`: `a new row or column has the fill and lines of the one
 beside it`).

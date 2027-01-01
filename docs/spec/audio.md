@@ -1331,8 +1331,10 @@ A sound file's tag reader, the one Info writer, the save encoder and a save's ch
 by the One save rule, with the header sniffers (one chunk, `sound-tags`: `tags-file.ts`,
 `sound-write.ts`, `sniff.ts`, the editor's `sound-info.ts` with `soundBytes`, and
 `encode/save.ts`) stay
-out of the first open too, and the op check takes the Info op's check alone
-(`@gladoffice/gladformat/metadata-op-check`, no catalog text): an opened sound file loads
+out of the first open too, and so does `setDocumentInfo` with the common metadata's reader
+(`ops-meta.ts`, in the same chunk: no command of the editor gives that op, and a batch that has
+it loads its code before the check, `the Info op and the common metadata it reads are in no
+static import of Audio's op engine`): an opened sound file loads
 them beside its decoding, a save or export of a sound before it writes, and the editor
 fetches them while idle after its opening (`likelyAfterOpen`;
 `apps/web/tests/shared-helpers.test.ts`: `the Audio editor loads it with an opened sound

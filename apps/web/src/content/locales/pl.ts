@@ -145,6 +145,20 @@ export default {
   editSiteAbout:
     'Tutaj piszesz artykuły i zmieniasz obrazy. Po opublikowaniu witryna zaktualizuje się sama.',
   addSite: 'Dodaj witrynę',
+  howToAdd: 'Jak dodać witrynę',
+  haveSite: 'Mam już witrynę',
+  haveSiteAbout:
+    'Działa z witrynami utworzonymi za pomocą Astro, Hugo lub Jekyll oraz z innymi witrynami opartymi na plikach Markdown. GladOffice uzupełni brakującą konfigurację.',
+  newSite: 'Nowa witryna',
+  newSiteAbout: 'Zacznij od szablonu lub pustej strony.',
+  builtWith: 'Program, który buduje witrynę',
+  recommended: 'Zalecane',
+  astroAbout: 'Nadaje się do niemal każdej witryny i można go później łatwo rozbudować.',
+  hugoAbout: 'Buduje witrynę bardzo szybko, nawet przy tysiącach artykułów.',
+  chooseTemplate: 'Wybierz szablon',
+  blankSite: 'Zacznij od pustej strony',
+  newSiteNext:
+    'Gdy projekt będzie gotowy, opublikuj witrynę z poziomu edytora. Potem możesz tu pisać artykuły do swojej witryny.',
   stepSignIn: 'Połącz z GitHub',
   signInAbout: 'GitHub przechowuje pliki Twojej witryny.',
   stepToken: 'Pobierz token z GitHub',

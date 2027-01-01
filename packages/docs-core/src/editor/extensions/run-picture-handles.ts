@@ -3,7 +3,7 @@
 // node's own rendering, so the handles ride in a frame beside the editor, laid over it.
 // Mounted when a run picture is first selected (run-picture-plugin.ts).
 import type { EditorView } from '@tiptap/pm/view'
-import { isEditableRunPicture, selectedPicture, setPictureAttrs } from '../run-picture'
+import { selectedPicture, setPictureAttrs } from '../run-picture'
 import { resizeGeometry, zoomOf } from './pictures'
 import { imgAt } from './run-picture-plugin'
 
@@ -25,7 +25,7 @@ export function runPictureHandles(view: EditorView): { update(): void; destroy()
     if (view.isDestroyed) return
     const picture = selectedPicture(view.state)
     const img =
-      picture && isEditableRunPicture(picture.node) && view.editable
+      picture?.node.type.name === 'docInlineImage' && view.editable
         ? imgAt(view, picture.pos)
         : null
     frame.hidden = !img

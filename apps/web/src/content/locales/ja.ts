@@ -139,6 +139,20 @@ export default {
   editSiteAbout:
     'ここで記事を書いたり画像を変えたりできます。公開すると、ウェブサイトは自動で更新されます。',
   addSite: 'ウェブサイトを追加',
+  howToAdd: 'ウェブサイトを追加する方法',
+  haveSite: 'ウェブサイトを持っている',
+  haveSiteAbout:
+    'Astro、Hugo、Jekyllなど、Markdownファイルで作られたウェブサイトに対応しています。不足している設定はGladOfficeが行います。',
+  newSite: '新しいウェブサイト',
+  newSiteAbout: 'テンプレートまたは白紙のページから始められます。',
+  builtWith: 'ウェブサイトをビルドするプログラム',
+  recommended: 'おすすめ',
+  astroAbout: 'ほとんどのウェブサイトに適しており、あとから簡単に拡張できます。',
+  hugoAbout: '何千もの記事があっても、ウェブサイトを高速でビルドします。',
+  chooseTemplate: 'テンプレートを選択',
+  blankSite: '白紙から始める',
+  newSiteNext:
+    'デザインができたら、エディターからウェブサイトを公開してください。その後、ここでウェブサイトの記事を書けます。',
   stepSignIn: 'GitHubに接続',
   signInAbout: 'ウェブサイトのファイルはGitHubに保管されています。',
   stepToken: 'GitHubでトークンを取得',

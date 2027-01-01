@@ -64,12 +64,18 @@ export function originIn(
   return at
 }
 
-/** An element as drawn: without its ids or what a .pptx does not hold (an unlocked master graphic is
- * the same graphic), and a slide number or date without the number or date it shows (each slide
- * shows its own). */
+/** An element as drawn: without its ids, those of the shapes a connector joins and of a diagram's
+ * parts among them (each copy has its own), or what a .pptx does not hold (an unlocked master
+ * graphic is the same graphic), and a slide number or date without the number or date it shows
+ * (each slide shows its own). */
 export function graphic(el: CanvasElement): unknown {
   const { id: _id, locked: _locked, role: _role, section: _section, ...rest } = el
-  if (el.type === 'group') return { ...rest, children: el.children.map(graphic) }
+  if (el.type === 'group')
+    return { ...rest, diagramParts: undefined, children: el.children.map(graphic) }
+  if (el.type === 'line' && el.connector) {
+    const { start, end } = el.connector
+    return { ...rest, connector: { ...el.connector, start: start?.site, end: end?.site } }
+  }
   if (el.type === 'text' && el.field) return { ...rest, text: '', paragraphs: undefined }
   return rest
 }

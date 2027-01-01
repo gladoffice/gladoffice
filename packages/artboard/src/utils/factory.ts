@@ -258,13 +258,7 @@ export function cloneElements(els: CanvasElement[], offset = 0, pasteInto?: Page
         pasteInto.elements.some((box) => box.type === 'text' && box.footer === e.footer))
     )
       delete e.footer
-    if (e.type !== 'group') return
-    e.children.forEach(reId)
-    // a SmartArt copy's parts name its own children
-    if (e.diagramParts)
-      e.diagramParts = Object.fromEntries(
-        Object.entries(e.diagramParts).map(([child, node]) => [ids.get(child) ?? child, node]),
-      )
+    if (e.type === 'group') e.children.forEach(reId)
   }
   copies.forEach(reId)
   // copies copied together follow each other's copies (docs/spec/motion.md, 9.7 Sync)

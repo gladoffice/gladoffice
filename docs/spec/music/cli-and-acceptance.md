@@ -639,6 +639,7 @@ Decided by the owner, not built yet:
 - `music ops enforce the form limit atomically and round-trip at capacity`
 - `music ops allow adding a section with the maximum bar count`
 - `music check reports underfull bars, unknown chords and notes out of range`
+- `music check judges a part that borrows a sound by the range of its own instrument`
 - `music arrange expands auto tracks from chords and patterns`
 - `music arrange preserves harmony changes from unsorted chord entries`
 - `music arrange joins tied notes across a bar line`

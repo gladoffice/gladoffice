@@ -139,61 +139,69 @@ uses the height without it (`domHeight`).
 - The mark of a page turn inside a table within a cell has no place for notes on the canvas; print,
   preview and PDF show them.
 
-## Words beside an anchored text box
+## Words beside an anchored text box (a design, not built)
 
-A paragraph with one anchored text box and words of its own is an ordinary paragraph: its words are
-edited, found and tracked like any others, and the box is drawn and edited from the
-run that holds it (2027-01-01).
+A paragraph that holds an anchored text box and words of its own is one locked block
+(`docProtected` with `strayRuns`): its words cannot be edited and no page or column end can cut it.
+Word edits the words, and where the box has no room it keeps the paragraph's first lines and puts
+the box at the top of the next column (`31-newsletter-layout.docx`: three lines stay, 2 pages; here
+1 page). Looked at on 2026-12-31 and stopped before any code: with what is listed below it is more
+than the 300 lines it was given, and the words alone would leave the page as it is.
 
-- **The model: the unseen drawing made visible.** The engine reads a drawing it cannot show as a run
-  among the words (`docInlineImage`), and saving, the merge of edited words, tracked changes, Enter,
-  copy and settling carry it. Such a run gets its text box (`Run.image.box`,
-  `packages/docx-engine/src/glad/box-in-text.ts`); in the editor it is `textboxes` on the node, as on a
-  locked block, and `boxRead`, the box as its XML has it. Not taken: two nodes for one paragraph (saving,
-  settling and block numbers would each have to put them together again).
-- **What stays a locked block** (`docProtected` with `strayRuns`): several boxes or a group, a box placed
-  from the page or the margins, a picture or WordArt as the box, tracked changes or comments in the box, a
-  box that is itself inserted or deleted with Track Changes, a page break in the paragraph, and a box
-  that text runs round but that is turned or does not stand before the words.
-- **Saving.** An opened paragraph that is not changed keeps its bytes. An edit of the words leaves the
-  box's run as it is. An edit of the box (text, size, fill, outline, wrap, rank, place) is written into
-  its drawing by the same patches as a locked block's (`convert/box-xml.ts`), and into nothing else:
-  rank, clearance and side stay as they are in the file unless they were changed. That happens where
-  any paragraph becomes runs, so in a table cell too, and a box that text runs round is written first.
-- **Track Changes** records the words and a box put in or taken out. A change of the box or of its text
-  is not recorded, as on a locked block: a box that changed twice would be two drawings.
-- **Drawing.** In front of or behind the text it takes no room, a square one floats at its side, a
-  top-and-bottom one is a band across the column. It does not take the paragraph's indents or format.
-- **Pages.** A paragraph whose text runs round its box, or above and below it, is not cut at a page or
-  column end: box and words stay together, as in a locked block. One with the box in front of or behind
-  the text is cut like any other.
-- **Typing while the box is selected** puts the text behind it, never in its place.
+**The model: two nodes for one paragraph of the file.** First the box, a `docProtected` with
+`copyOf` and no `docxIndex`, marked as standing beside; then the words, an ordinary paragraph, heading
+or list item with the paragraph's `docxIndex`. Everything that reads `textboxes` (the shape tab,
+resizing, wrapping, find) goes on with a block of its own, and everything that edits words (tracked
+changes, undo, copy, the operations of agents) sees a paragraph. Not taken: the box as an atom in the
+paragraph's line (every reader of `textboxes` has to learn a second place), and an editor of its own
+for the words inside the block (tracked changes, agents and page ends do not see into it).
 
-**Known limit: the box never turns the page alone.** Where a top-and-bottom box has no room, Word keeps
-the paragraph's first lines and puts the box at the top of the next column
-(`31-newsletter-layout.docx`: three lines stay, 2 pages; here 1 page). It is the only file of the corpus
-with such a box beside words. The slicer would have to place the box as a piece that is not cut, with
-the lines above it left behind: about 90 lines, not built (decision 2027-01-01).
+1. **Reading.** The engine keeps its block and adds the words as a block, read from the paragraph
+   without the runs of its boxes. Only for a paragraph (`w:p`) of the body whose drawings all stand in
+   direct runs that hold nothing else. It stays locked with a drawing in a link, a control or a tracked
+   change, a revision or comment in the box, a section or page break, a field, or a box placed from its
+   line or character.
+2. **Saving.** The box is written into the paragraph that stands right behind it. Nothing changed: the
+   paragraph's own bytes. Words changed: the merge of an edited paragraph
+   (docs-source-roundtrip.md) keeps the box's run in its place. Tried on the 107 files of the fixtures
+   and the office corpus with such a paragraph, a word added to each: of 185 paragraphs 115 can be read
+   this way, and 114 of these keep the box byte for byte. In one (`a8ae1acd2ef9`) the merge gives up and
+   the box is gone, so the writer has to check for the box and put it back. Box changed, moved away or
+   deleted: the paragraph is written without its old box runs and with those that stand before it now.
+   A box without a paragraph behind it gets one of its own. This rule also holds after Enter at the
+   start of the words, where the box stands before the new, empty paragraph.
+3. **A box deleted or inserted with Track Changes on** is a tracked run in Word, not a tracked
+   paragraph: the writer needs that form for it.
+4. **By `docxIndex`** the readers find the words. Those that mean the box have to be told: settling
+   changes in the source (`settle-elsewhere.ts`), the text an export leaves out, `find-places.ts`, and
+   the block numbers of agents, which count one more.
+5. **Drawing.** The box stands before the words without a line of its own: no height for a box in
+   front of or behind the text, a side float for a square one, the column's width for top and bottom.
+6. **The page.** Such a top-and-bottom box is placed by the slicer like a floating table that is not
+   cut. The rule is new: today what floats takes the text beside it along to the next page
+   (`placeFloat` turns the page from the text's top), and here the lines above the box stay. The canvas
+   can split the paragraph between two columns, as file 31 needs (docs-columns.md, Canvas).
 
-`apps/docs/tests/box-among-words.test.ts`:
+**Looked at again on 2027-01-01, after the column split, and not built:** about 300 lines of source
+where 200 were given. Counted from reading the code, not from a trial: the engine's reading 35, the two
+nodes 20, saving 70, a tracked box 25, settling 10, the other readers 25, drawing 20, the box and its
+words on one page 10; then 80 to 100 for point 6. What the second look adds:
 
-- `a paragraph with a %s text box that is only opened and saved keeps its bytes`
-- `an edit of the words keeps the %s box, its anchor, its wrap and its text`
-- `Enter before the words keeps the box once`
-- `a box deleted with Track Changes on is a tracked run`
-- `an edit of the text in the box changes only that text`
-- `a new picture in the box is saved with its bytes`
-- `wrap, fill, size and place of the box are saved`
-- `an edit in the box with Track Changes on is one box with its new text`
-- `an edited box cut and pasted into a table cell keeps its edit`
-- `only what was changed of the box changes in its drawing`
-- `a box put on the other side is there when the file is opened again`
-- `words typed before a box that text runs round stay editable`
-- `arranging the selected words leaves a box outside the selection alone`
-- `a letter typed while the box is selected goes behind it`
-- `a page end does not cut the words that run round a box`
-- `two boxes, a box placed from the page and a turned one in the text stay a locked block`
-- `find, export, arrange and compare still see the text in the box`
+- Saving has a smaller form than point 2. A box changed in place is patched in the whole paragraph's
+  bytes, as today, and that is what the words are then merged into. A box deleted or moved away: the
+  words are merged into the paragraph without the box's runs. A moved box is written as a paragraph of
+  its own, as a pasted one is. For this a `generated` save block has to name the bytes it is merged
+  into; today the engine takes the opened paragraph.
+- `takeSettled` (`settle-elsewhere.ts`) pairs the blocks by `docxIndex`. Boxes without one would all
+  share the key `null`, and one box would get another's attributes: pair them by `copyOf` as well.
+- The box has no height where it floats, so a page can end between it and its words. The slicer has to
+  keep them together.
+- `save-plan.ts` has 997 of its 1,000 lines: part of it moves to a file of its own first.
+
+The order for whoever builds it: 1 to 5 in one change; then 6. Tests to begin with: `a paragraph with a text box that is only opened and saved keeps its
+bytes`, `an edit of the words keeps the box, its anchor, its wrap and its text`, `Enter before the words
+keeps the box once`, `a box deleted with Track Changes on is a tracked run`, `the box that has no room
+begins the next column, and the lines above it stay` (31 gives 2 pages).
 
 ## The property
 

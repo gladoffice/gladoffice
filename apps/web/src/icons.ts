@@ -18,6 +18,7 @@ import {
   FileArchive,
   Film,
   Mail,
+  Newspaper,
   NotebookText,
   Type,
   Check,
@@ -211,6 +212,7 @@ const convertArcs: IconNode = [
 const pageCardGlyphs: Record<(typeof homePageCards)[number]['icon'], IconNode> = {
   eye: Eye,
   convert: convertArcs,
+  newspaper: Newspaper,
 }
 type TileKind = EditorKind | 'web' | 'movie' | HomePageId
 const tileGlyphs: Record<TileKind, string> = {

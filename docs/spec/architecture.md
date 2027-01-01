@@ -1279,7 +1279,8 @@ when the page finished loading before the call`). The desktop app registers none
       next use a download, the checked pieces still run (`packages/heavy-files/tests/download.test.ts`:
       `a verified download still runs when Cache Storage is full`).
       Speech to text's models (docs/spec/stt.md, 3) are listed there and kept the same way, their
-      content gzipped in the `stt` pack.
+      content gzipped in the `stt` pack; so are the offline translation's
+      (docs/spec/translate-offline.md), in the `translate` pack.
     - `tts/<hash>/` (gzipped): speech's model, voices and G2P data (docs/spec/tts.md, 6);
       absent when the build has none (`packages/tts/files/` empty), and speech then
       reports `missing`.
@@ -2661,7 +2662,9 @@ TypeScript compiler and no OpenCC`.
     so a stack trace still says where; there are no source maps. The Docs and SVG Vector editors'
     dictionaries beside English are stubs that throw (the CLI speaks English), as is
     node-fetch; lucide's icons, all of which a drawing may name, are there once (its ES build),
-    not a second time as its CommonJS table.
+    not a second time as its CommonJS table. The font for Chinese characters of extensions B
+    to F (18 MB, a quarter of the tarball) is not in the package: the first text that needs it
+    downloads it from gladoffice.com ([fonts.md](fonts.md), PDF editor).
     `packages/cli/tests/dist.test.ts`: `the package carries nothing no command reads`;
     `packages/cli/tests/packed-commands.test.ts` runs every command from the packed tarball in
     an empty folder, and `no command is left out` of it.

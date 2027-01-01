@@ -365,7 +365,9 @@ async function applyOps(
   ctx: CommandContext,
 ): Promise<CommandResult> {
   const { path } = input
-  const { ops, aliased } = await canonicalOps(readJsonList(spec, '--ops', ctx), 'sheets')
+  const given: unknown[] =
+    args.opsText === undefined ? readJsonList(spec, '--ops', ctx) : JSON.parse(args.opsText)
+  const { ops, aliased } = await canonicalOps(given, 'sheets')
   const source = workbookBuffer(input.xlsx)
   const pkg = workbookPackage(source)
   const mode = batchMode(args)

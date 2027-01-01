@@ -1,4 +1,16 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md. Modified by GladOffice. -->
+<script lang="ts" module>
+  import { nextPaint } from '@gladoffice/platform/yield-to-main'
+
+  let turn = Promise.resolve()
+  /**
+   * A card's turn to draw, once the card before is painted: no card's picture waits for the
+   * whole row and its fonts. One that is not `near` takes no frame.
+   */
+  const nextTurn = (near: () => boolean) =>
+    (turn = turn.then(() => (near() ? nextPaint() : undefined)))
+</script>
+
 <script lang="ts">
   import { untrack } from 'svelte'
   import type { TemplateLibrary } from '../components/config'
@@ -139,7 +151,11 @@
     // drop the element (and its download) after the fade
     clipTimer = setTimeout(() => (clip = false), 300)
   }
-  $effect(() => () => clearTimeout(clipTimer))
+  $effect(() => () => {
+    clearTimeout(clipTimer)
+    // a card that left the page gives up its turn (nextTurn)
+    near = false
+  })
   let PageThumbnail = $state<typeof import('../components/canvas/PageThumbnail.svelte').default>()
 
   const ensureLoaded = async () => {
@@ -173,8 +189,7 @@
     )
     void Promise.all([content, import('../components/canvas/PageThumbnail.svelte')])
       .then(async ([, renderer]) => {
-        // Each preview gets its own task after a paint, instead of mounting the whole row.
-        await new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)))
+        await nextTurn(() => near)
         PageThumbnail = renderer.default
       })
       .catch(() => undefined)

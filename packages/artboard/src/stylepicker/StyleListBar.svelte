@@ -66,14 +66,14 @@
   {/if}
   {#if mode === 'similar'}
     <button type="button" class="back" data-command="stylepicker.list.Back" onclick={onBackSimilar}
-      ><Icon icon={ArrowLeft} size={14} />{t('Back')}</button
+      ><Icon icon={ArrowLeft} size={14} mirrors />{t('Back')}</button
     >
     <p class="list-title" data-list-title>
       {t('More like {name}', { name: similarName! })}
     </p>
   {:else if mode === 'session'}
     <button type="button" class="back" data-command="stylepicker.list.Back" onclick={onCloseSession}
-      ><Icon icon={ArrowLeft} size={14} />{t('Back')}</button
+      ><Icon icon={ArrowLeft} size={14} mirrors />{t('Back')}</button
     >
     <p class="list-title" data-list-title>
       {sessionDone ? t('Styles for you') : t('Which do you like more?')}

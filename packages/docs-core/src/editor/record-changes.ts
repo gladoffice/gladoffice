@@ -26,7 +26,6 @@ import {
   TRACK_IGNORE,
   withTrackMarker,
 } from './revision-fields'
-import { isBoxInText } from './run-picture'
 
 export interface TrackedStep {
   step: Step
@@ -124,14 +123,12 @@ function restyles(step: Step): boolean {
   return false
 }
 
-/** a block put in its own place with other attributes, as a picture is that has no content; a text
- *  box among words too: Word tracks no change of a shape, and two of it would be two drawings */
+/** a block put in its own place with other attributes, as a picture is that has no content */
 function restylesBlock({ step, docBefore }: TrackedStep): boolean {
   if (!(step instanceof ReplaceStep) || step.slice.openStart || step.slice.openEnd) return false
   const [old, now] = [docBefore.nodeAt(step.from), step.slice.content.firstChild]
   return (
-    !!old &&
-    (old.isBlock || (isBoxInText(old) && !!now && isBoxInText(now))) &&
+    !!old?.isBlock &&
     old.nodeSize === step.to - step.from &&
     step.slice.content.childCount === 1 &&
     old.attrs.docxIndex === now!.attrs.docxIndex &&

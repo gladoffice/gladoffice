@@ -4,6 +4,19 @@ import type { TranslateDocumentStrings } from '../translate-document-strings'
 export default {
   title: '문서 번역',
   language: '번역할 언어',
+  by: '번역 방법',
+  ai: 'AI',
+  device: '이 기기',
+  from: '원문 언어',
+  deviceHint:
+    '오프라인으로 번역할 수 있고 텍스트는 이 기기에만 남습니다. 대체로 AI 번역 품질이 더 좋습니다.',
+  downloadFirst: '처음 사용할 때 {size} MB를 다운로드합니다.',
+  downloading: '다운로드 중: {done} / {total} MB',
+  downloadFailed: '언어 파일을 다운로드하지 못했습니다. 연결을 확인한 후 다시 시도하세요.',
+  choose:
+    '원문 언어와 번역할 언어를 모두 선택하세요. 이 기기에서는 목록에 있는 언어끼리만 번역할 수 있습니다.',
+  noRoute: '이 기기에서는 이 두 언어 간에 번역할 수 없습니다.',
+  missing: '여기서는 기기 내 번역을 사용할 수 없습니다.',
   result: '결과',
   copy: '새 사본',
   copyHint: '열려 있는 문서는 그대로 유지됩니다.',

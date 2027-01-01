@@ -10,7 +10,6 @@ import { blockNumber } from './block-numbers'
 
 import { resolveHf } from '../editor/hf-sections'
 import { hfEditText } from '../editor/hf-text'
-import { isBoxInText } from '../editor/run-picture'
 import type { HfStore } from './hf-access'
 
 /** Every header and footer the document holds, each section's own, for findReplace's answer. */
@@ -78,10 +77,6 @@ export function placesLeft(
   const places = [...outside]
   doc.forEach((node, _pos, index) => {
     if (node.type.name === 'docProtected') places.push(keptBlock(node, blockNumber(doc, index)))
-    else
-      node.forEach((inline) => {
-        if (isBoxInText(inline)) places.push(keptBlock(inline, blockNumber(doc, index)))
-      })
   })
   return places.filter(({ text }) => text.split('\n').some(holds))
 }

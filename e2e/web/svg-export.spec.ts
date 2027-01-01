@@ -264,6 +264,7 @@ function cornerAlpha(page: Page, bytes: Buffer, mimeType: string): Promise<numbe
 
 test('the APNG and WebP tabs download animated pictures that keep transparency', async ({
   page,
+  browserName,
 }, testInfo) => {
   const planned = planFrames(project, { scale: 1, fps: project.fps }).count
   const dialog = await openExport(page)
@@ -272,8 +273,8 @@ test('the APNG and WebP tabs download animated pictures that keep transparency',
   await page.getByRole('option', { name: 'Transparent', exact: true }).click()
 
   const apng = await exportAs(page, dialog, 'Animated PNG (APNG)', testInfo)
-  // named apart from the still PNG
-  expect(apng.name).toBe('rig-animated.png')
+  // named apart from the still PNG; Firefox names our .png of type image/apng .apng
+  expect(apng.name).toBe(browserName === 'firefox' ? 'rig-animated.apng' : 'rig-animated.png')
   const png = chunks(apng.bytes, false)
   const ihdr = png.find((chunk) => chunk.type === 'IHDR')!.at
   expect([apng.bytes.readUInt32BE(ihdr), apng.bytes.readUInt32BE(ihdr + 4)]).toEqual([120, 80])

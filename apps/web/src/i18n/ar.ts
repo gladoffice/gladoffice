@@ -380,6 +380,8 @@ export default {
   action_web: 'موقع جديد',
   description_web: 'تصميم مواقع الويب وتطبيقات الجوال ونشر المواقع',
   untitled_web: 'موقع بلا عنوان',
+  label_content: 'محتوى الموقع',
+  description_content: 'كتابة المقالات وتغيير الصور واستيراد ملفات Word والنشر على موقعك',
   label_movie: 'فيديو',
   action_movie: 'فيديو جديد',
   description_movie: 'فيديوهات متحركة وموشن جرافيك مع خط زمني وصوت',

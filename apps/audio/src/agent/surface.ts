@@ -26,6 +26,7 @@ import {
 import { SOUND_SEARCH_TOOL } from '@gladoffice/platform/library-search-tools'
 import { audioOpCatalogBody } from '@gladoffice/audio-core/ops-catalog'
 import { applyLengthOp } from '@gladoffice/audio-core/gate'
+import * as infoOp from '@gladoffice/audio-core/ops-meta'
 import type {
   AgentHostPort,
   AgentToolCapability,
@@ -172,6 +173,7 @@ function deletedSeconds(
       // the ceiling keeps the length; gate and setLength run as they are (they remove sound)
       ceiling: () => '',
       length: applyLengthOp,
+      info: infoOp,
       files,
     },
   )

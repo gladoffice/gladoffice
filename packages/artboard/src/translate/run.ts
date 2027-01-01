@@ -22,7 +22,7 @@ export async function translateOpenDocument(
     onCreateDocument,
     onCreatePptx,
   }: Pick<EditorConfig, 'askAi' | 'onCreateDocument' | 'onCreatePptx'>,
-  { lang, terms, replace }: Parameters<TranslateHost['run']>[0],
+  { lang, terms, replace, translate }: Parameters<TranslateHost['run']>[0],
   { signal, onProgress }: Parameters<TranslateHost['run']>[1],
 ): Promise<TranslateResult> {
   const at = aiGenerationNow()
@@ -34,7 +34,7 @@ export async function translateOpenDocument(
     terms,
     signal,
     onProgress,
-    translate: providerTranslator((request, signal) => askAi!(request, at, signal)),
+    translate: translate ?? providerTranslator((request, signal) => askAi!(request, at, signal)),
   })
   const count = Object.keys(texts).length
   if (!count) return { count, failed }

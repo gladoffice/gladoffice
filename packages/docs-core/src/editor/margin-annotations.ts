@@ -168,7 +168,7 @@ function deletedText(node: PmNode): string {
     case 'docEqLayout':
       return String(attrs.base)
     case 'docInlineImage':
-      return `[${t(attrs.textboxes ? 'ribbonTextBox' : 'ribbonPicture')}]`
+      return `[${t('ribbonPicture')}]`
     case 'docNoteRef':
       return `[${t(attrs.kind === 'endnote' ? 'editorEndnote' : 'editorFootnote')}]`
     case 'docXeMark':

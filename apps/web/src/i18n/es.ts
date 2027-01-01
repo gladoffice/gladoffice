@@ -392,6 +392,9 @@ export default {
   action_web: 'Nuevo sitio web',
   description_web: 'Diseñar sitios web y apps móviles y publicar sitios web',
   untitled_web: 'Sitio web sin título',
+  label_content: 'Contenido del sitio web',
+  description_content:
+    'Escribir artículos, cambiar imágenes, importar archivos de Word y publicar en su sitio web',
   label_movie: 'Vídeo',
   action_movie: 'Nuevo vídeo',
   description_movie: 'Vídeos animados y motion graphics, con línea de tiempo y sonido',

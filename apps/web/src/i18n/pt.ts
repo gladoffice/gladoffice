@@ -393,6 +393,9 @@ export default {
   action_web: 'Novo site',
   description_web: 'Projetar sites e apps móveis e publicar sites',
   untitled_web: 'Site sem título',
+  label_content: 'Conteúdo do site',
+  description_content:
+    'Escrever artigos, trocar imagens, importar arquivos do Word e publicar no seu site',
   label_movie: 'Vídeo',
   action_movie: 'Novo vídeo',
   description_movie: 'Vídeos animados e motion graphics, com linha do tempo e som',

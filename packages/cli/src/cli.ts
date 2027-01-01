@@ -27,6 +27,7 @@ import { audioCommand } from './commands/audio'
 import { subtitlesCommand } from './commands/subtitles'
 import { ttsCommand } from './commands/tts'
 import { transcribeCommand } from './commands/transcribe'
+import { translateCommand } from './commands/translate'
 import { imageCommand } from './commands/image'
 import { infoCommand } from './commands/info'
 import { mcpCommand } from './commands/mcp'
@@ -109,6 +110,7 @@ export function defaultRegistry(
     .register(audioCommand)
     .register(ttsCommand)
     .register(transcribeCommand)
+    .register(translateCommand)
     .register(subtitlesCommand)
     .register(imageCommand)
     .register(mergeCommand)
@@ -407,7 +409,7 @@ function globalHelp(registry: CommandRegistry): string {
     '  --help     show help for a command',
     '  --version  print the version',
     '',
-    'Exit codes: 0 ok, 1 usage, 2 file, 3 conversion failed, 4 unavailable here (needs a browser, the app, a model or a library)',
+    'Exit codes: 0 ok, 1 usage, 2 file, 3 conversion failed, 4 unavailable here (needs a browser, the app, a model or a library), 5 a check with --fail-on found an issue',
     'Errors (--json): { status, tool, code, exit_code, message, suggestion?, detail? }; code is a stable string such as unknown_op or target_not_found',
     'Batches (<domain> apply --ops): --mode strict by default (a rejected op writes nothing); --mode best-effort writes what applied and answers status "partial" with detail.batch counts',
   ].join('\n')

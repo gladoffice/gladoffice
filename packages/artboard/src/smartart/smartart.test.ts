@@ -4,7 +4,7 @@ import { createDiagram, DiagramOpError } from '@gladoffice/diagram-core'
 import { SMARTART_LAYOUTS, smartArt } from './smartart'
 import { editDiagram, syncDiagramText } from './element'
 import { isDiagram, nodeOfChild } from './find'
-import type { GroupElement, TextElement } from '../types'
+import type { GroupElement, ShapeElement, TextElement } from '../types'
 import { createText } from '../utils/factory'
 import { sanitizeLayout } from '../layout/sanitize'
 import { convertGroup } from '../layout/convert'
@@ -84,6 +84,18 @@ describe('SmartArt', () => {
     editDiagram(g, { op: 'setLayout', layout: 'basic-cycle' })
     expect(texts(g)[0]).toMatchObject({ color: '#FFFFFF', fontFamily: 'Lora' })
     expect(g.children.find((c) => c.id === shape.id)).toMatchObject({ fill: '#4472C4' })
+  })
+
+  it('a node added to a recoloured diagram has a colour of it and a text that reads on it', () => {
+    const g = smartArt('basic-process', 900, 300, 'Text')
+    if (!isDiagram(g)) throw new Error('not a diagram')
+    const shapes = () => g.children.filter((c): c is ShapeElement => c.type === 'shape')
+    const own = new Set(Object.keys(g.diagramParts!).filter((id) => g.diagramParts![id]))
+    for (const s of shapes()) if (own.has(s.id)) s.fill = '#FFE08A'
+    const { textId } = editDiagram(g, { op: 'add', after: 'n3', text: 'x' })
+    const node = g.diagramParts![textId!]
+    expect(shapes().find((s) => g.diagramParts![s.id] === node)!.fill).toMatch(/^#ffe08a$/i)
+    expect(texts(g).find((t) => t.id === textId)!.color).toBe('#262626')
   })
 
   it('a node op keeps what else is in the group, in its place, and draws the connectors anew', () => {

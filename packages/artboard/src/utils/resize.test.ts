@@ -11,6 +11,9 @@ import {
 } from './factory'
 import { resizeDocument, resizePageContent, resizedCopy, copyPages } from './resize'
 import { elementAabb } from './geometry'
+import { editDiagram, syncDiagramText } from '../smartart/element'
+import { isDiagram } from '../smartart/find'
+import { smartArt } from '../smartart/smartart'
 import { styleRange } from '../text/runs'
 import { createChart } from '../chart/data'
 import { createTable } from './table'
@@ -30,6 +33,85 @@ it('the comments of a copied page have ids of their own, replies with their thre
   expect(['c', 'r']).not.toContain(root!.id)
   expect(reply!.id).not.toBe('r')
   expect(reply!.parent).toBe(root!.id)
+})
+
+it('a diagram on a copied page is edited in place, not drawn a second time', () => {
+  const group = smartArt('mind-map', 900, 600, 'Text')
+  const count = group.children.length
+  const [copy] = copyPages({ ...square, pages: [{ ...createPage(), elements: [group] }] })
+  const copied = copy!.elements[0]!
+  if (!isDiagram(copied)) throw new Error('no diagram')
+  editDiagram(copied, { op: 'setText', id: copied.diagram.nodes[0]!.id, text: 'Spring' })
+  expect(copied.children).toHaveLength(count)
+  expect(syncDiagramText(copied).nodes[0]!.text).toBe('Spring')
+})
+
+it("a recorded talk's pen and laser stay on what they marked when the deck is resized", () => {
+  const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+  const page = doc.pages[0]!
+  page.elements = [createShape({ x: 400, y: 200, width: 300, height: 100 })]
+  doc.recording = {
+    duration: 2000,
+    slides: [{ page: page.id, at: 0 }],
+    ink: [{ page: page.id, at: 100, end: 200, d: 'M400 200 L700 300' }],
+    laser: [
+      [
+        [300, 400, 200],
+        [400, 700, 300],
+      ],
+    ],
+  }
+  resizeDocument(doc, 960, 720, true)
+  const { x, y, width, height } = page.elements[0]!
+  expect([x, y, width, height]).toEqual([200, 190, 150, 50])
+  expect(doc.recording.ink![0]!.d).toBe('M200 190 L350 240')
+  expect(doc.recording.laser).toEqual([
+    [
+      [300, 200, 190],
+      [400, 350, 240],
+    ],
+  ])
+})
+
+it('on a slide that is one picture the pen and laser follow its crop', () => {
+  const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+  const picture = createImage({ x: 0, y: 0, width: 1920, height: 1080, naturalAspect: 16 / 9 })
+  const other = createPage()
+  other.elements = [createShape({ x: 100, y: 50, width: 400, height: 100 })]
+  doc.pages[0]!.elements = [picture]
+  doc.pages.push(other)
+  // the picture as the slide's background; the header of a 32 by 18 PNG
+  const src = `data:image/png;base64,${btoa('\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\0\x20\0\0\0\x12')}`
+  for (const mode of ['fill', 'stretch'] as const)
+    doc.pages.push({ ...createPage(), elements: [], backgroundImage: { src, mode } })
+  const ink = { at: 100, end: 200, d: 'M960 200 L1000 200' }
+  doc.recording = {
+    duration: 2000,
+    slides: doc.pages.map(({ id }, i) => ({ page: id, at: i * 1000 })),
+    ink: doc.pages.map(({ id }) => ({ ...ink, page: id })),
+    // a trail may end after the next slide came: it is its first point's slide's
+    laser: [
+      [
+        [900, 960, 200],
+        [1010, 960, 200],
+      ],
+      [[1300, 960, 200]],
+    ],
+  }
+  resizeDocument(doc, 1440, 1080, true)
+  expect(doc.recording.ink!.map(({ d }) => d)).toEqual([
+    'M720 200 L760 200',
+    'M720 285 L750 285',
+    'M720 200 L760 200',
+    'M720 200 L750 200',
+  ])
+  expect(doc.recording.laser).toEqual([
+    [
+      [900, 720, 200],
+      [1010, 720, 200],
+    ],
+    [[1300, 720, 285]],
+  ])
 })
 
 describe('layout-aware resize', () => {

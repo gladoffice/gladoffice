@@ -8,6 +8,7 @@ import type { Transaction } from '@tiptap/pm/state'
 import { isTrackedDeleted } from './doc-utils'
 import { styleOpDefs, type AiStyleAccess } from './style-ops'
 import { tableOpDefs } from './table-ops'
+import type { CellRange } from '../editor/table-grid'
 import { loadedPlace, moreOpDefs } from './more-op-catalog'
 import type { PendingNumberingPort } from '../editor/pending-numbering'
 import { MAKES_3D, model3dOpDefs } from './model3d-op-catalog'
@@ -82,6 +83,8 @@ export interface Target {
   blockIndexes?: number[]
   /** By stable block id (w14:paraId, 8 hex digits, from docs read); resolved through OpContext.paraIdOf */
   id?: string | string[]
+  /** setFont and setParagraphFormat on a table: only its cells in this 0-based grid range */
+  cells?: CellRange
   /** 'selection' = only blocks covered by the current selection (run-level ops narrow to the selected characters); default = whole document */
   scope?: 'selection' | 'document'
   /** explicit ProseMirror range standing in for the selection (UI callers that captured a range earlier) */

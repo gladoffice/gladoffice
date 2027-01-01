@@ -81,24 +81,27 @@ function drawn(lines: Word[][], ground = [250, 245, 230, 255], alpha = 1): Drawn
   return { picture, words }
 }
 
-/** every line in Lato 700, in `INK`, but for the texts in `slanted` */
-function finder(slanted: string[] = []): LoadFinder {
+/**
+ * every line in Lato 700, in `INK`, but for the texts in `slanted`; the letters of any other of
+ * `families` are not the picture's
+ */
+function finder(slanted: string[] = [], families = ['Lato']): LoadFinder {
   let box: readonly number[] = []
   return async () => ({
     identifyFont: async (_picture, words) => {
       box = words[0]!.box
       const italic = slanted.includes(words.map((w) => w.text).join(' '))
-      const matches = [{ family: 'Lato', weight: 700, italic, score: 0.9 }]
+      const matches = families.map((family) => ({ family, weight: 700, italic, score: 0.9 }))
       return { matches, color: INK, line: {} } as unknown as FoundFonts
     },
-    placeText: async (_found, text, { weight }) => ({
+    placeText: async (_found, text, { family, weight }) => ({
       size: SIZE,
       x: box[0]!,
       baseline: box[3]!,
       ascent: 30,
       descent: 8,
       turn: null,
-      outline: outlineOf(text, weight),
+      outline: outlineOf(family === 'Lato' ? text : [...text].reverse().join(''), weight),
     }),
     inkMask: () => {},
   })
@@ -132,6 +135,11 @@ describe('Keep text as text', () => {
     expect(lifted!.ground.data).toEqual(drawn([[]]).picture.data)
     // the picture given is not written to
     expect(made.picture.data).toEqual(before)
+  })
+
+  it('a line whose font the finder names second is lifted out in it', async () => {
+    const lifted = await lift(drawn([row('Garden Party')]), finder([], ['Commissioner', 'Lato']))
+    expect(lifted!.texts).toMatchObject([{ text: 'Garden Party', family: 'Lato', weight: 400 }])
   })
 
   it.each([

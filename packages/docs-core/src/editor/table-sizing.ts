@@ -249,14 +249,24 @@ export function tableGridAtCell(
   return { widths: shares.map((share) => (share / shareTotal) * total), col }
 }
 
-/** Commit a dragged grid: every cell gets its slice, the table its new total and percentages. */
-export function setTableGridAtCell(cellPos: number, widths: number[]): Command {
+/**
+ * Commit a dragged grid: every cell gets its slice, the table its new total and percentages.
+ * With `resized` the table itself has a new width: AutoFit Window would take it back.
+ */
+export function setTableGridAtCell(cellPos: number, widths: number[], resized = false): Command {
   return (state, dispatch) => {
     const target = targetFromCellPos(state, cellPos)
     if (!target || widths.length !== target.map.width) return false
     if (!widths.every((width) => Number.isFinite(width) && width > 0)) return false
     const rounded = widths.map((width) => Math.max(1, Math.round(width * 100) / 100))
-    dispatch?.(writeGridWidths(state, state.tr, target, rounded))
+    const tr = writeGridWidths(state, state.tr, target, rounded)
+    if (resized && target.table.attrs.tblAutoFit === 'window')
+      tr.setNodeAttribute(target.tableStart - 1, 'tblAutoFit', 'fixed').setNodeAttribute(
+        target.tableStart - 1,
+        'tblAutoFitEdited',
+        true,
+      )
+    dispatch?.(tr)
     return true
   }
 }

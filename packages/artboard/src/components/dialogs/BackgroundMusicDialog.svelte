@@ -596,7 +596,7 @@
     cursor: pointer;
     align-items: baseline;
     gap: 0.5rem;
-    text-align: left;
+    text-align: start;
   }
 
   .name {

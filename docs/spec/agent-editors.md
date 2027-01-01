@@ -268,7 +268,9 @@ guess`); the image and 3D agents keep `opNamesArray`. The topics are
   prints its typed signatures), and `guide <domain> --json` keeps each op's JSON schema.
   The CLI validates every op server-side as before: an unknown op name is the structured
   `unknown_op` failure with `did_you_mean` and the supported names, never a client-side
-  schema refusal. Where spelling distance finds nothing, a verb synonym (`remove` →
+  schema refusal. An op that the verb's synonym names exactly comes first (`removeTrack` →
+  `deleteTrack`, not `moveTrack`: `closestOp`, in every domain; agent trial, 2027-01-01). Where
+  spelling distance finds nothing, a verb synonym (`remove` →
   `delete`, `copy` → `duplicate`, `new`, `insert` and `create` → `add`, `change` and
   `update` → `set`) and then an op with that verb and the same ending are tried (`addSlide` →
   `addBlankSlide`; second trial, 2026-12-11; `unknown_op suggests an op of the same verb
@@ -1220,6 +1222,11 @@ font size, 0.5..4)`, `rotation (degrees)`, …), and a refused value names the f
   `lightning`; tick, checkmark → `check`; an OOXML preset name (`roundRect`, `star7`,
   `flowChartDecision`) → the shape that draws it. Any other name is refused with the
   list of names (`an unknown shape name is refused with the valid names`).
+- **A text's height.** A text `addElement` makes without `height` stores the estimated height of
+  its lines (`estimateTextHeight`), not the 50 px of a new box, so the layout ops of the same
+  batch find it where it is drawn. `makePageResponsive` names the element it would move (`a page
+of texts added without a height can be made responsive; a refusal names the element`; agent
+  trial, 2027-01-01).
 - **Your own ids.** `addElement`'s `element.id` names the new element (unique in the
   document, else the op is refused); later ops of the same batch may target it, so a
   batch that adds a card and styles it needs no second call. Each record of a batch
@@ -1456,7 +1463,9 @@ slide step`).
     URL or the picture of an image element already in the document; nothing is fetched.
   - Tables and charts (`utils/table.ts`, `chart/data.ts`): `addTable` (Insert ›
     Table's size, centred, optional cell text and style), `setTableCell`,
-    `tableStructure`, `tableMerge`, `setTableStyle`, `tableToInfographic`
+    `tableStructure`, `tableMerge`, `setTableStyle` (`header: true` on a table without a
+    style or fills of its own takes the light grid's header row: `setTableStyle header on a
+table without a style shows a header row, and takes it away`), `tableToInfographic`
     (design-objects.md, A table as an infographic), `addChart` (Insert › Chart's
     size, the data given), `setChartData`. Both chart ops take the chart style fields
     (`lineWidth` 0.5–24, `barRadius` 0–0.5, `gridColor`, `fontSize` 8–120, `marker`;
@@ -1513,7 +1522,9 @@ refuses one it lacks`, `setCamera sets, keeps and removes a page camera move`).
     diagrams.md), `editSmartArt` (a node op on a diagram; smartart.md,
     Agent, CLI and MCP), `recolorDesign {palette, mode?, font?}` (the Recolor panel: the palette
     and font half of the in-app `restyle_design`, `restyle` in `agent/generate.ts`, so an
-    outside agent can recolour a design; parity recount, 2026-12-09). Fields: text runs take `highlight`, `href` (the `.glad` parser's own
+    outside agent can recolour a design; parity recount, 2026-12-09; an ink and a paper colour
+    are made only for a palette without a dark or a light one: `a palette with its own dark and
+light ends gives exactly its colours`). Fields: text runs take `highlight`, `href` (the `.glad` parser's own
     rule, `isRunHref`) and `textTransform`, paragraphs `rtl` (also `formatParagraphs`), so a
     `design read` paragraph writes back as it is; text boxes `autofit` (`none`, `shrink`,
     `resize`: Text box options' `setAutofit`); charts `threeD`, `axisTitles`, `palette`, `dataLabelFmt`, `valAxisFmt`
@@ -1700,7 +1711,9 @@ elements`, `write_design lays a website out as auto layout, as templates are`).
 - `restyle_design {items?, palette?, mode?, font?}` ("Restyle") maps the design onto a
   palette with the Recolor panel's mapping and its contrast repair, in both modes (an
   accent can land on a headline over a dark band: `restyle_design accents mode keeps text
-readable`), and
+readable`); chart series that a smaller palette would make alike, or like their ground, take
+  other colours of it, then tints (`recolorDoc`, the panel too: `the series of a chart keep
+colours of their own, none of them its ground`), and
   optionally sets one self-hosted font family. `items` (design item → option id) changes
   those design items as the Design panel does (editors/design-styles.md, Changing design items), before
   the palette and font; it needs the app's design service. "Fill content" is
@@ -1976,7 +1989,14 @@ errors sent agents to an `edit_chart` tool the CLI and MCP do not have, and that
 ids differed from the ids `slides read` shows. Decisions (agent Alpha pack, 2026-11-18):
 
 - A page's optional `notes` string becomes speaker notes. Unknown page and element fields
-  are named in the page warnings. Acceptance: `deck pages keep speaker notes and name unknown fields`.
+  are named in the page warnings. Acceptance: `deck pages keep speaker notes and name unknown fields`,
+  `says where the words and the size of an element go`.
+- The text box that says the page's `title` is the slide's title placeholder (agent trial,
+  2027-01-01: every built slide was reported without a title). Acceptance: `writes the text box
+that says the page title as the title placeholder`.
+- A shape without text keeps a box that sticks out of the canvas and the audit does not report
+  it; text, pictures, charts and tables are clamped. Acceptance: `a shape without text keeps the
+box that bleeds off the page, one with text is clamped`.
 - Scatter categories are numeric x coordinates. Accept decimal numbers, grouped thousands
   and percentages, and refuse unreadable labels. Full reads use the editable chart kind and
   x values. Acceptance: `scatter coordinates survive the chart and workbook`,
@@ -1995,7 +2015,8 @@ ids differed from the ids `slides read` shows. Decisions (agent Alpha pack, 2026
     false), `sizePt` (chart text size, pt, 6 to 72, default 14; the spec's text size name,
     where the ops say `fontSize`), `color` (chart text
     colour, default the theme's), `font`, `colors` (series colours, `#RRGGBB`, cycled;
-    a pie or doughnut colours its slices) and `holeSizePct` (doughnut, 10 to 90, default 50).
+    a pie or doughnut colours its slices, as `colorScheme` does in the ops: `the scheme colours
+of a pie are its slices, and a later scheme recolours them`) and `holeSizePct` (doughnut, 10 to 90, default 50).
   - `table`: `rows` (1 to 50 rows of 1 to 20 cells, strings or numbers, every row the same
     length), `header` (default true: the first row is bold in `headerColor` on
     `headerFill`), `colWidths` (px, one per column, scaled to fill `w`; default equal),
@@ -2804,6 +2825,31 @@ the measured heights stay. `word-break: auto-phrase` needs `lang="ja"` on the te
 which boxes do not carry: not used. Exports that do not draw with the browser
 (PowerPoint) keep their own line breaking (`CJK text draws with strict line breaks
 and pretty wrapping` in `packages/artboard/src/components/canvas/bridge.test.ts`).
+
+**Korean keeps its words whole** (decision 2027-01-01). A text box with more Hangul than
+kana and Han characters breaks between words only (`word-break: keep-all`), and inside a
+word only when the word is wider than the box (`overflow-wrap: anywhere`).
+`keepsWords` (`packages/artboard/src/text/korean.ts`) decides it from the box's text, so a
+document stores nothing new. The page drawing takes it, and with it the PDF, picture, SVG,
+video and HTML exports, which draw or read that page; the measurers take it too (Pretext in
+the app; one line breaker, `packages/artboard/src/text/line-breaker.ts`, for the estimates and
+the font-file layouter of the CLI, where a word goes on across its runs). The PowerPoint
+export tags the runs with Hangul in such text `lang="ko-KR"`: PowerPoint keeps Hangul words
+whole only in text with that tag.
+What changes in stored documents: a Korean text whose line broke inside a word breaks
+before that word instead, and can take a line more (about 9 % more lines over 47 box
+widths in Chromium, where Pretext counted the same lines at every width); a box that grows
+with its text grows with it. One that shrinks its text keeps its stored scale until its text,
+size or style is edited, like every shrinking box, so that the editor and every export draw the
+same scale (`a stored Korean box that overflows keeps its scale when it is shown`,
+`korean-shrink.test.ts`). Measured with the font files over
+the 438 Korean templates and the 11,872 Korean translations: 0.5 % of their Korean boxes take
+a line more (in 1,835 of them), 2 boxes overflow and 20 newly overlap a neighbour.
+Chinese, Japanese and all other text keeps its lines. Tests: `Korean text breaks between
+words, Chinese and Japanese between characters` (`bridge.test.ts`), `the estimates keep
+Korean words whole` (`packages/artboard/src/text/korean.test.ts`), `Korean text is tagged as
+Korean, so that PowerPoint keeps its words whole`
+(`packages/pptx-artboard/tests/textbox.test.ts`).
 
 ## Acceptance
 

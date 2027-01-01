@@ -140,6 +140,20 @@ export default {
   editSiteAbout:
     'Schrijf hier artikelen en wissel afbeeldingen. Als je publiceert, werkt je website zichzelf bij.',
   addSite: 'Website toevoegen',
+  howToAdd: 'Hoe je een website toevoegt',
+  haveSite: 'Ik heb al een website',
+  haveSiteAbout:
+    'Werkt met websites van Astro, Hugo en Jekyll en andere websites op basis van Markdown-bestanden. GladOffice vult de ontbrekende instellingen aan.',
+  newSite: 'Nieuwe website',
+  newSiteAbout: 'Begin met een sjabloon of een lege pagina.',
+  builtWith: 'Programma dat de website bouwt',
+  recommended: 'Aanbevolen',
+  astroAbout: 'Geschikt voor bijna elke website en later makkelijk uit te breiden.',
+  hugoAbout: 'Bouwt de website heel snel, zelfs met duizenden artikelen.',
+  chooseTemplate: 'Kies een sjabloon',
+  blankSite: 'Begin met een lege pagina',
+  newSiteNext:
+    'Publiceer de website vanuit de editor zodra het ontwerp klaar is. Daarna kun je hier de artikelen voor je website schrijven.',
   stepSignIn: 'Verbinden met GitHub',
   signInAbout: 'GitHub bewaart de bestanden van je website.',
   stepToken: 'Een token ophalen bij GitHub',

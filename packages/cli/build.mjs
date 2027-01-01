@@ -306,10 +306,12 @@ export function assets(hosted = hostedFonts, release = process.argv.includes('--
     // its licence
     [join(repo, 'node_modules/harfbuzzjs/dist/harfbuzz-subset.wasm'), 'harfbuzz-subset.wasm'],
     [join(repo, 'node_modules/harfbuzzjs/LICENSE'), 'harfbuzz-subset-LICENSE.txt'],
-    // The PDF editor's own Unicode decoration fonts, used offline.
-    ...['NotoSans-Regular.ttf', 'RareHan.ttf.gz', 'NotoSans-OFL.txt', 'Hanazono-LICENSE.txt'].map(
-      (name) => [join(repo, 'apps/pdf/assets/fonts', name), `pdf-fonts/${name}`],
-    ),
+    // The PDF editor's own Unicode decoration font, used offline. Its other one, for rare
+    // Chinese characters, is downloaded when a text needs it (src/rare-han-pin.ts)
+    ...['NotoSans-Regular.ttf', 'NotoSans-OFL.txt'].map((name) => [
+      join(repo, 'apps/pdf/assets/fonts', name),
+      `pdf-fonts/${name}`,
+    ]),
     // the script fallbacks and Source Serif 4 (SIL OFL 1.1, OFL.txt beside them): a face for
     // every script of the UI languages, and the music score PDF's shaped words offline. The
     // hosted pack's Source Serif 4 licence lacks Adobe's copyright line and Reserved Font

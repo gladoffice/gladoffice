@@ -1247,6 +1247,7 @@ slide with the elements of another by type and name, their content changed, is w
      (below). Its elements are written as in Export, except master graphics (`master`)
      that are the ones that layout draws: the new slide shows the master's, so they map
      to `decoration` as on import. They are its layout's when they equal (apart from ids,
+     those of the shapes a connector joins and of a diagram's parts too,
      and the number or date a slide-number or date box shows) the decorations of a slide
      of the original on the same layout that does not hide them (and that this save does
      not move to another layout); with no such slide, the shapes of the master and layout
@@ -1267,7 +1268,8 @@ layout leaves that layout its own graphics`, `a duplicated slide leaves master
 graphics to the master, save after save`, `a slide pasted with Keep Source Formatting
 keeps its own master graphics, save after save`, `a duplicated slide with hidden
 background graphics keeps them hidden`, `New Slide leaves the master and layout graphics
-to them, on a layout in use or not`, `a deck with no slides saves with the slides added to
+to them, on a layout in use or not`, `joined shapes put on a master are shown once on its
+slides, after a second save too` (and on a layout, and a flowchart), `a deck with no slides saves with the slides added to
 it`, `a macro-enabled deck with no slides keeps its VBA project when slides are added`.
   2. An unchanged page leaves its slide untouched.
   3. On a changed page, unchanged elements stay; changed and deleted ones are removed

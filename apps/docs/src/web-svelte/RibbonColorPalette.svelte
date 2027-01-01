@@ -1,9 +1,14 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
-  import type { Lang } from '@gladoffice/i18n'
+  import { isRtlLang, type Lang } from '@gladoffice/i18n'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
-  import { THEME_COLORS, THEME_COLOR_SHADES, STANDARD_COLORS } from '@gladoffice/ui/color-palette'
+  import {
+    STANDARD_COLORS,
+    swatchGridMove,
+    THEME_COLORS,
+    THEME_COLOR_SHADES,
+  } from '@gladoffice/ui/color-palette'
   import { isComposing } from '@gladoffice/ui/composing'
   import type MoreColorsRow from '@gladoffice/ui/svelte/MoreColors.svelte'
   import { COLOR_NAME_KEYS, type RibbonColorPaletteProps } from '../renderer/ribbon-color-model'
@@ -42,28 +47,12 @@
   }
   function move(event: KeyboardEvent, r: number, c: number) {
     if (isComposing(event)) return
-    let nr = r,
-      nc = c
-    if (event.key === 'ArrowRight') {
-      nc++
-      if (nc >= rows[r].length) {
-        nr = (r + 1) % rows.length
-        nc = 0
-      }
-    } else if (event.key === 'ArrowLeft') {
-      nc--
-      if (nc < 0) {
-        nr = (r + rows.length - 1) % rows.length
-        nc = rows[nr].length - 1
-      }
-    } else if (event.key === 'ArrowDown') nr = (r + 1) % rows.length
-    else if (event.key === 'ArrowUp') nr = (r + rows.length - 1) % rows.length
-    else if (event.key === 'Home') nc = 0
-    else if (event.key === 'End') nc = rows[r].length - 1
-    else return
+    const lengths = rows.map((row) => row.length)
+    const next = swatchGridMove(event.key, r, c, lengths, isRtlLang(lang))
+    if (!next) return
     event.preventDefault()
     event.stopPropagation()
-    focusPos = `${nr}-${Math.min(nc, rows[nr].length - 1)}`
+    focusPos = `${next[0]}-${next[1]}`
     root.querySelector<HTMLElement>(`[data-pos="${focusPos}"]`)?.focus()
   }
 </script>

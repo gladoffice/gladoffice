@@ -15,14 +15,14 @@ export interface Inspected extends CleanCopy {
   source: Uint8Array;
 }
 
-/** Null when the overlay's Cancel ended it, or nothing can be read now. */
+/** Null only when the overlay's Cancel ended it: whatever else keeps it from being read says so. */
 export async function inspectHiddenData(): Promise<Inspected | null> {
   const stop = new AbortController();
   const assertCurrent = () => {
     if (stop.signal.aborted) throw new DocumentOpCancelled();
   };
   try {
-    return await readDocument('hiddenData', async (doc, source) => {
+    const inspected = await readDocument('hiddenData', async (doc, source) => {
       if (isSigned(doc)) throw new UserFacingError(t('dialogs.hiddenData.signed'));
       if (listRedactions(doc).length) throw new UserFacingError(t('dialogs.hiddenData.redactions'));
       uiStore.getState().setBusyCancel(() => stop.abort());
@@ -31,6 +31,9 @@ export async function inspectHiddenData(): Promise<Inspected | null> {
         source,
       };
     });
+    if (!inspected && !stop.signal.aborted)
+      throw new UserFacingError(t('dialogs.hiddenData.changed'));
+    return inspected;
   } catch (error) {
     if (error instanceof DocumentOpCancelled) return null;
     if (isPdfError(error, 'UNSUPPORTED') || isPdfError(error, 'SAVE'))

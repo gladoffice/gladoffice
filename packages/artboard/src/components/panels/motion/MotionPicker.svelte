@@ -307,7 +307,7 @@
     border-color: var(--color-ink-200);
     padding-inline: 0.5rem;
     padding-block: 0.375rem;
-    text-align: left;
+    text-align: start;
     font-weight: 500;
     color: var(--color-ink-700);
     transition-property:

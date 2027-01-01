@@ -430,7 +430,7 @@
         onclick={() => (changing = !changing)}
         class="add-animation change-effect"
       >
-        <Icon icon={changing ? ChevronDown : ChevronRight} size={13} />
+        <Icon icon={changing ? ChevronDown : ChevronRight} size={13} mirrors />
         {t('Change effect')}
       </button>
     {/if}
@@ -599,7 +599,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    text-align: left;
+    text-align: start;
     color: var(--color-ink-700);
   }
 

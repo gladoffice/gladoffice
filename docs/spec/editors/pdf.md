@@ -876,11 +876,15 @@ command line (pdf-agent.md).
   written anew as a whole. The clean copy is made while the list is read, in the PDFium worker, with
   Cancel. The dialog refuses a signed PDF, one with redactions that are not applied, and
   one that cannot be written anew safely, and says why; for a protected one the command is off. A
-  change made meanwhile (by the assistant) is never replaced: the dialog asks to look again. Tests
+  change made meanwhile (by the assistant) is never replaced: the dialog asks to look again, as it does
+  when the document cannot be read now. Only Cancel closes it without a word (2027-01-01). Tests
   (`apps/pdf/tests/app/hidden-data.test.ts`): `Remove hidden data lists what the file holds, removes
-it in one step and undo brings it back`, `Remove hidden data says why it refuses`, `Remove
+it in one step and undo brings it back`, `Remove hidden data opened from the ribbon shows its list,
+and says so when the file cannot be read now`, `Remove hidden data says why it refuses`, `Remove
 hidden data never replaces a change made since the list was read`, `a large file is cleaned in the
-PDFium worker, and Cancel closes the dialog`.
+PDFium worker, and Cancel closes the dialog`; in the browser, from the ribbon to the bytes of the
+  saved file (`e2e/web/pdf-hidden-data.spec.ts`): `Remove hidden data leaves none of it in the saved
+file`.
 - **Compress** (`compressDocument`) redraws each picture above the preset's resolution, measured
   along the picture's own sides, as a smaller JPEG. A picture with transparency and a 1-bit one (a
   black and white scan, a stencil that takes a colour) stay as they are, as does one whose JPEG

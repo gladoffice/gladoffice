@@ -239,8 +239,10 @@ test('text typed after a table inserted in a cell stands below that table', asyn
       typed.evaluate((el) => {
         const text = document.createRange()
         text.selectNodeContents(el)
-        return text.getBoundingClientRect().top
+        // its middle: some fonts' boxes stand a little over their line
+        const box = text.getBoundingClientRect()
+        return (box.top + box.bottom) / 2
       }),
     )
-    .toBeGreaterThanOrEqual(bottom - 1)
+    .toBeGreaterThan(bottom)
 })

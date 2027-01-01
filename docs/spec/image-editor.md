@@ -4990,6 +4990,10 @@ another` (`apps/web/tests/shared-helpers.test.ts`).
   editor was over its budget by such small chunks, which compress badly apart. What a batch
   recipe or the agent takes without the editor joins none of them. Test: `the image tools and
 panels are four chunks, without what a batch recipe takes` (`apps/web/tests/shared-helpers.test.ts`).
+  The smallest of those (0.2 to 0.8 KB) are with what loads them since 2027-01-01: the helpers
+  several tools share in `image-outside`, and `image-look-run`, `picture-files`, `picture-losses`,
+  `image-dialog-parts` and `image-ocr` for the rest. Test: `the small parts that load without the
+editor are with what loads them, never a chunk each`.
 - **Room in the first open** (2026-12-30; it was 104,141 B, over the cap of 102,400 B). A layer's
   pixels outside the canvas (`src/outside.ts`) had joined `long-actions`; the codec, the sizes
   and the texts import them too, and Batch convert, PDF and XPS load those without the editor, so

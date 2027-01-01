@@ -118,7 +118,10 @@ box's height or a fourteenth of its width; it has no smallest size: a large diag
   file has it until then. A
   main shape is filled with its accent and has white or black text, whichever reads better; the
   others have a tint of it. The other ten layouts keep Office's colours. A node's or a link's look
-  that the user changed stays; a look the layout gave follows the node's new place or kind. A link
+  that the user changed stays; a look the layout gave follows the node's new place or kind. A node
+  added after a recolour takes the colour its branch has now, and a new branch one of the diagram's
+  (`accentsNow`, the ten layouts too: `a node added after a recolour takes the colour its branch has
+now`, `a node added to a recoloured diagram has a colour of it and a text that reads on it`). A link
   keeps its look while the node it goes into is there (a flowchart's other links: while both its
   nodes are). A new link is as wide as the others when these all have one width.
 
@@ -130,7 +133,10 @@ box's height or a fourteenth of its width; it has no smallest size: a large diag
   root, a child), each ready to type in; F2 or a double-click types in the node; Delete removes the
   node with what is below it, and with the root the diagram. While typing, Tab and Enter do the
   same after the text, Shift+Enter breaks the line and Esc ends it. Alt+Up and Alt+Down move a
-  branch among its siblings, Alt+Left and Alt+Right one level up or down. A node left empty right
+  branch among its siblings, Alt+Left and Alt+Right one level up or down, the other way round where the
+  branch grows to the left: at the left of a mind map's root, and in a right-to-left drawing
+  (`Alt with the arrow away from the root moves a branch a level down, on either side`); the
+  panel's arrows point the same way (`the arrows of a node point the way its branch runs`). A node left empty right
   after it was added goes again, in the same undo step; an old one that is emptied keeps its box.
   With the whole diagram selected, Tab steps to the next element of the page and Enter goes into
   the diagram, as with any group.

@@ -196,6 +196,7 @@
   {#key `${step.index}:${page.id}`}
     <div
       class="artboard-tr"
+      style:direction="ltr"
       style:position="relative"
       style:width="{step.doc.width * scale}px"
       style:height="{height * scale}px"

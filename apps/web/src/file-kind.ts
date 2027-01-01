@@ -412,13 +412,14 @@ export function readHashRoute(hash: string): string {
 
 /**
  * A template link (docs/spec/shell.md, Home › Templates › Links): `templates/<id>` names a
- * template; `templates` and `templates?<params>` the gallery, `params` being its filters
- * (the gallery reads them: galleryUrl.ts in the artboard); anything else is not one.
+ * template, `params` being what its gallery was opened for (libraries.md, 1); `templates` and
+ * `templates?<params>` the gallery, `params` being its filters (the gallery reads them:
+ * galleryUrl.ts in the artboard); anything else is not one.
  */
 export function templateRoute(route: string): { id?: string; params?: string } | undefined {
   const match = /^templates(?:\/([^?]*))?(?:\?(.*))?$/.exec(route)
   if (!match) return undefined
-  if (match[1]) return { id: match[1] }
+  if (match[1]) return { id: match[1], ...(match[2] ? { params: match[2] } : {}) }
   return { params: match[2] ?? '' }
 }
 

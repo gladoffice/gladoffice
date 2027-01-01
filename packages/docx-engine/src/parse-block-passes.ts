@@ -162,14 +162,10 @@ export function blockRunGroups(blocks: Block[]): Array<Run[] | undefined> {
     groups.push(b.runs)
     groups.push(b.strayRuns)
     fromTable(b.table ?? undefined)
-    fromBoxes(boxesOf(b))
+    fromBoxes(b.textboxes)
   }
   return groups
 }
-
-/** the text boxes of a locked block, or the one among a paragraph's words */
-export const boxesOf = (b: Block): TextboxDisplay[] =>
-  b.textboxes ?? (b.runs ?? []).flatMap((run) => run.image?.box ?? [])
 
 export function normalizeImageZOrders(blocks: Block[]): void {
   // images and floating shapes share Word's z space: rank them together so
@@ -189,7 +185,7 @@ export function normalizeImageZOrders(blocks: Block[]): void {
         },
       })
     }
-    for (const box of boxesOf(b)) {
+    for (const box of b.textboxes ?? []) {
       const floats =
         box.floating || box.wrapSides || box.bandBottomPx != null || box.pageBandYPx !== undefined
       if (box.z !== undefined || floats) {

@@ -55,6 +55,8 @@ import {
   tableTextsPatchFromModel,
   boxStillEmpty,
   textboxParasPatch,
+  textboxSizesPatch,
+  textboxStylesPatch,
   shapeWrapPatchOf,
   fieldTextPatch,
   formulaXmlPatch,
@@ -67,7 +69,6 @@ import {
   pmNodeToGeneratedBlock,
   mergeRuns,
 } from './generated-blocks'
-import { boxLooksXml, reRankBoxes } from './box-xml'
 import { blockToPmNode } from './to-pm'
 import { PARAGRAPH_ANCHORS } from '../revision-fields'
 import { signatureOfBlock, signatureOfGenerated } from './signatures'
@@ -290,6 +291,23 @@ function* planSave(
   })
   /** `model` of a table that is written again, with what the opened file has for it */
   const withOpened = (table: PmNode, model: TableModel) => cells.write(table, withNestedXml(model))
+  // the re-ranked text boxes of a block whose own rank edits (`ranked`) are already written
+  const reRankBoxes = (
+    xml: string,
+    original: Block,
+    ranked: ReturnType<typeof shapeWrapPatchOf>,
+  ): string =>
+    (original.textboxes ?? []).reduceRight(
+      (out, box, i) =>
+        box.zNormalized && !ranked.some((c) => c.index === i && c.zChanged)
+          ? applyShapeZOrderAt(
+              out,
+              { shapeId: box.shapeId, boxIndex: i, drawingIndex: box.drawingIndex },
+              box.z ?? 0,
+            )
+          : out,
+      xml,
+    )
 
   // Multi-block sdt groups (one w:sdt split into N blocks): the shell open/close
   // bytes live on the first/last member. Track which surviving member emits
@@ -480,7 +498,9 @@ function* planSave(
         const imagePatch = imagePatchOf(node, original)
         const tableTexts = tableTextsPatch(node, original)
         const textboxTexts = textboxParasPatch(node, original)
-        const textboxLooks = boxLooksXml(node, original, harmonizeZOrders)
+        const textboxSizes = textboxSizesPatch(node, original)
+        const textboxStyles = textboxStylesPatch(node, original)
+        const shapeWrapChanges = shapeWrapPatchOf(node, original)
         const textboxOffsetX =
           node.attrs?.imageOffsetXEmu != null ? Number(node.attrs.imageOffsetXEmu) : undefined
         const textboxOffsetY =
@@ -607,15 +627,32 @@ function* planSave(
           changedCount++
           pushBlock({ kind: 'xml', xml: patchTableCellTexts(original.originalXml, tableTexts) })
         } else if (
-          (textboxTexts || textboxLooks || textboxPositionChanged) &&
+          (textboxTexts ||
+            textboxSizes ||
+            textboxStyles ||
+            textboxPositionChanged ||
+            shapeWrapChanges.length > 0) &&
           original.originalXml
         ) {
           changedCount++
-          let xml =
-            textboxLooks ??
-            (harmonizeZOrders
-              ? reRankBoxes(original.originalXml, original, [])
-              : original.originalXml)
+          let xml = original.originalXml
+          if (textboxSizes) xml = patchTextboxSizes(xml, textboxSizes)
+          if (textboxStyles) xml = patchShapeStyles(xml, textboxStyles)
+          for (const change of [...shapeWrapChanges].sort((a, b) => b.index - a.index)) {
+            const { shapeId, drawingIndex, index: boxIndex } = change
+            const location = { shapeId, boxIndex, drawingIndex }
+            if (change.wrapChanged) {
+              xml = applyShapeWrapForSaveAt(
+                xml,
+                location,
+                change.wrap,
+                change.zChanged ? change.z : undefined,
+              )
+            } else if (change.zChanged) {
+              xml = applyShapeZOrderAt(xml, location, change.z ?? 0)
+            }
+          }
+          if (harmonizeZOrders) xml = reRankBoxes(xml, original, shapeWrapChanges)
           if (textboxPositionChanged) {
             const firstBox = (node.attrs?.textboxes as TextboxDisplay[] | undefined)?.[0]
             const wrap =

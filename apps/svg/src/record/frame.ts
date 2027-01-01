@@ -3,6 +3,7 @@
 // the content origin (docs/spec/svg-record.md).
 import { CONTENT_SANDBOX, contentUrl, sendWhenReady } from '@gladoffice/ui/content-frame'
 import { msg } from '../i18n'
+import '../i18n/en-late'
 import type { Editor } from '../store/editor.svelte'
 import { enterMode } from '../store/mode'
 import { ReplaceProjectCommand } from '../utils/file-operations'

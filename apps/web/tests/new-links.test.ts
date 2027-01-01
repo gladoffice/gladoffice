@@ -116,6 +116,14 @@ it('a music new link may name a library piece', () => {
   expect(route('#/new/music?piece=')).toEqual({ target: { category: 'music' } })
 })
 
+it('a website new link may name the project it is published as', () => {
+  expect(route('#/new/site?project=hugo')).toEqual({
+    target: { category: 'web', project: 'hugo' },
+  })
+  expect(route('#/new/site?project=next')).toEqual({ target: { category: 'web' } })
+  expect(route('#/new/design?project=hugo')).toEqual({ target: { category: 'design' } })
+})
+
 it('a 3D new link may ask for the sample scene list (scene3d.md, New from template)', () => {
   expect(route(SCENE_LIST_ROUTE)).toEqual({ target: { category: 'scene3d', scenes: true } })
   expect(route('#/new/scene?scenes=1')).toEqual({ target: { category: 'scene3d', scenes: true } })

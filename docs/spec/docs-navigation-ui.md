@@ -17,6 +17,10 @@ Pane width and heading depth/tab preferences survive reopening; queries and
 collapsed headings belong to the editor session. New documents never inherit an
 old query. Storage errors do not interrupt interaction.
 
+In Arabic and Hebrew the pane stands at the right: its separator lies on its left edge, and a drag
+or an arrow key to the left makes it wider. Headings are indented from the line's start:
+`Docs Svelte navigation grows towards the page in a right-to-left language`.
+
 Below 640px, the displayed navigation width is capped at 60% of the editor viewport,
 so a saved desktop width cannot hide Close or
 consume the entire phone document area. The ordinary 180px minimum lowers with

@@ -25,6 +25,7 @@ import { scaleRunSizes } from '../text/runs'
 import { contrastRatio, firstColour } from '../utils/color'
 import { cropGeometry } from '../utils/crop'
 import { createDocument, createGroup, createPage, createShape, createText } from '../utils/factory'
+import { rectsIntersect } from '../utils/geometry'
 import { uid } from '../utils/id'
 import { hrefLink } from '../utils/links'
 import { scaleInternals, scaleParagraphs } from '../utils/resize'
@@ -287,7 +288,21 @@ type Part = Content & Pick<Slide, 'items'>
 const lineWidth = (el: TextElement) => Math.max(0, ...lineWidths(el, el.fontSize))
 
 function laid(part: Part, at: Place, look: Look): CanvasElement[] {
-  const all = [...part.panels, ...part.body]
+  // a picture without a role would be decoration to the cut, and one its caption touches left out;
+  // one over a card's edge counts as inside the card it covers most, else that were decoration
+  const shown = part.body.map((el) => {
+    if (el.type !== 'image') return el
+    const [inside] = part.panels
+      .filter((card) => rectsIntersect(card, el))
+      .map((card) => {
+        const [x, y] = [Math.max(el.x, card.x), Math.max(el.y, card.y)]
+        const width = Math.min(el.x + el.width, card.x + card.width) - x
+        return { x, y, width, height: Math.min(el.y + el.height, card.y + card.height) - y }
+      })
+      .sort((a, b) => b.width * b.height - a.width * a.height)
+    return { ...el, role: el.role ?? 'picture', ...inside }
+  })
+  const all = [...part.panels, ...shown]
   // a note right across the slide's foot belongs to all of its columns
   const last = part.body.reduce<CanvasElement | null>((a, b) => (a && a.y > b.y ? a : b), null)
   const rest = all.filter((el) => el !== last)

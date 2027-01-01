@@ -402,7 +402,7 @@ export const de = {
   appPictureNeedsFile:
     'Öffnen Sie zuerst eine XLSX-Datei — eingefügte Bilder werden in die Datei geschrieben.',
   appPictureTooLarge: 'Bilder über 20 MB werden nicht unterstützt.',
-  appPictureBadType: 'Nur PNG-, JPEG- oder GIF-Bilder werden unterstützt.',
+  appPictureBadType: 'Nur PNG-, JPEG-, GIF-, WebP- oder AVIF-Bilder werden unterstützt.',
   appPictureInserted: 'Bild eingefügt — wird beim Speichern in die Datei geschrieben (⌘S).',
   appSheetTooLargeForLines:
     'Dieses Blatt ist zu groß, um es zu speichern, nachdem Zeilen, Spalten oder Zellen eingefügt, gelöscht, verschoben, sortiert oder verbunden wurden. Änderungen am Zellinhalt lassen sich speichern. Nehmen Sie diese Änderung in Excel oder in einer kleineren Datei vor.',

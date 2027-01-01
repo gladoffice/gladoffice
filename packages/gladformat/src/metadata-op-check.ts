@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The check of the op that sets a document's Info (docs/spec/document-info.md, Agents), apart
-// from its catalog entry (metadata-op.ts), so an editor whose first open checks ops carries no
-// catalog text (Audio's, docs/spec/audio.md, Budgets). DOM-free and Node-free.
+// from its catalog entry (metadata-op.ts), so an editor that checks the op loads no catalog text
+// with it (Audio's, docs/spec/audio.md, Budgets). DOM-free and Node-free.
 import { closestField } from '@gladoffice/platform/op-catalog'
 import { METADATA_FIELDS, readMetadata, unwritable, type MetadataField } from './metadata'
 

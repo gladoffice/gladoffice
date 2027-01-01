@@ -2,16 +2,18 @@
 // Living Photo's runtime (docs/spec/living-photo.md, 3): one shared WebGL1 context draws
 // every living picture of a frame, handed to each picture's own canvas. A runtime piece of
 // its own, loaded only when a picture is living.
+import { components } from './components'
+import { nearField } from './near-field'
 import type { LivingPlan, LivingRuntime } from './types'
 
 /**
  * The Living Photo runtime.
  *
  * Self-contained on purpose: it is serialized with toString() into exported HTML (phase
- * 1b), so it must not reference anything outside its own body. `K` is reference.ts
- * LIVING_K (a test keeps them equal).
+ * 1b), so it must not reference anything outside its own body; `nearField` and `components`
+ * are handed in. `K` is reference.ts LIVING_K (a test keeps them equal).
  */
-export function livingRuntime(): LivingRuntime {
+function runtime(nearness: typeof nearField, parts: typeof components): LivingRuntime {
   const K = {
     wave: {
       w: [1.25, 1.7, 2.4, 3.1],
@@ -47,6 +49,7 @@ export function livingRuntime(): LivingRuntime {
     skyFloor: 0.35,
     depthFloor: 0.04,
     push: [0.15, 0.25],
+    depth: { shift: 0.03, far: 0.15, fall: 0.06 },
   }
   /** at most this many pictures play live at once (types.ts MAX_LIVE) */
   const MAX_LIVE = 6
@@ -82,6 +85,9 @@ export function livingRuntime(): LivingRuntime {
     /** some of it is see-through */
     alpha: boolean
     m: Uint8ClampedArray | null
+    /** the masks as loaded: their alpha is the near/far hint, read only for depth */
+    img: ImageBitmap | HTMLImageElement | null
+    near?: { t: WebGLTexture; v: Uint8Array }
     sparks: Map<string, { b: WebGLBuffer; n: number }>
   }
 
@@ -137,7 +143,7 @@ export function livingRuntime(): LivingRuntime {
   const MOTION = `precision highp float;
 const float TAU=${f(TAU)};
 uniform vec4 uCr;uniform vec2 uC;uniform float uZ;uniform float uHz;uniform float uPh;
-uniform vec3 uHas;uniform vec4 uWk;uniform vec4 uCk;uniform vec4 uWat;
+uniform vec3 uHas;uniform vec4 uWk;uniform vec4 uCk;uniform vec4 uWat;uniform float uSw;
 float ease(float x){x=clamp(x,0.,1.);return x*x*(3.-2.*x);}
 float sm(float a,float b,float x){return ease((x-a)/(b-a));}
 vec2 photo(vec2 o){return uCr.xy+(uC+(o-0.5)/uZ)*uCr.zw;}
@@ -161,7 +167,9 @@ return vec2(c0+c1,c2+c3);}
   const COLOUR = `${MOTION}
 uniform sampler2D uBig;uniform sampler2D uMask;uniform vec2 uRes;uniform vec2 uSun;
 uniform vec3 uCl;uniform vec3 uFl;uniform vec2 uFv;uniform float uGlow;uniform float uCrest;
-uniform float uFog;uniform vec3 uFogC;
+uniform float uFog;uniform vec3 uFogC;uniform sampler2D uNear;
+vec2 sway(vec2 s){if(uSw==0.)return s;vec2 a=s;for(int i=0;i<3;i++)a.x=s.x-uSw*texture2D(uNear,a).r;
+return a;}
 vec3 weights(vec2 s){vec3 m=texture2D(uMask,s).rgb;float alt=pow(clamp((uHz-s.y)/max(uHz,1e-3),0.,1.),0.8);
 return vec3(uHas.x>0.5?sm(${f(K.edge[0]!)},${f(K.edge[1]!)},m.r):sm(uHz+${f(K.horizon[0]!)},uHz+${f(K.horizon[1]!)},s.y),
 uHas.y>0.5?sm(${f(K.edge[0]!)},${f(K.edge[1]!)},m.g)*(${f(K.skyFloor)}+${f(1 - K.skyFloor)}*alt):alt,
@@ -169,7 +177,7 @@ uHas.z>0.5?sm(${f(K.edge[0]!)},${f(K.edge[1]!)},m.b):0.);}
 vec2 sunOut(){return outp(uSun);}
 vec3 pix(vec2 m,vec2 s){vec4 c=texture2D(uBig,m);if(c.a<0.01)c=texture2D(uBig,s);return c.rgb/max(c.a,0.01);}
 vec3 baseColor(vec2 o){
-vec2 s=photo(o);vec3 w=weights(s);float wm=w.x;float sk=w.y;float k=1.-w.z;
+vec2 s=sway(photo(o));vec3 w=weights(s);float wm=w.x;float sk=w.y;float k=1.-w.z;
 float p0=0.;float p2=0.;float d=0.;
 vec2 wd=uWat.x>0.5?waterD(s,p0,p2,d):vec2(0.);
 vec2 cd=uCl.x>0.?cloudD(s)*uCl.x:vec2(0.);
@@ -218,9 +226,9 @@ for(int j=0;j<24;j++){float fj=float(j)/24.;vec2 p=(c+(x-c)/(1.-0.55*fj))/uLo;
 acc+=texture2D(uBr,p).r*step(0.,p.x)*step(p.x,1.)*step(0.,p.y)*step(p.y,1.)*(1.-fj);}
 gl_FragColor=vec4(acc/24.,0.,0.,1.);}`
   const VS_SPARK = `${MOTION}
-attribute vec2 aPos;attribute vec3 aPWA;uniform vec2 uRes;uniform float uSize;uniform float uRide;varying float vTw;
+attribute vec2 aPos;attribute vec4 aPWA;uniform vec2 uRes;uniform float uSize;uniform float uRide;varying float vTw;
 void main(){float tw=pow(max(0.,sin(TAU*aPWA.y*uPh+aPWA.x)),10.)*aPWA.z;
-vec2 s=aPos;if(uRide>0.5){float p0;float p2;float d;s-=waterD(s,p0,p2,d);}
+vec2 s=aPos;if(uRide>0.5){float p0;float p2;float d;s-=waterD(s,p0,p2,d);}s.x+=uSw*aPWA.w;
 vec2 px=floor(outp(s)*uRes)+0.5;vTw=tw;
 gl_Position=tw<0.03?vec4(2.,2.,2.,1.):vec4(px/uRes*2.-1.,0.,1.);gl_PointSize=uSize;}`
   const FS_SPARK = `precision highp float;varying float vTw;uniform float uSize;uniform float uK;
@@ -398,10 +406,11 @@ float al=texture2D(uBig,uCr.xy+o*uCr.zw).a;gl_FragColor=vec4(clamp(col,0.,1.)*al
     return createImageBitmap(await (await fetch(src)).blob(), { premultiplyAlpha: 'premultiply' })
   }
   /** `img` drawn at w × h on a 2D surface */
-  function scaled(img: CanvasImageSource, w: number, h: number) {
+  function scaled(img: CanvasImageSource, w: number, h: number, smooth = true) {
     const s = surface(w, h)
     const x = ctx2d(s)
     if (!x) throw new Error('2d')
+    x.imageSmoothingEnabled = smooth
     x.drawImage(img, 0, 0, w, h)
     return { s, x }
   }
@@ -447,7 +456,7 @@ float al=texture2D(uBig,uCr.xy+o*uCr.zw).a;gl_FragColor=vec4(clamp(col,0.,1.)*al
       for (let x = 0; x < gw; x++, n++)
         for (let j = 0; j < 3; j++) fog[j]! += rgba[(y * gw + x) * 4 + j]! / 255
     for (let j = 0; j < 3; j++) fog[j] = (fog[j]! / Math.max(1, n)) * 0.65 + 0.35
-    return { w, h, tex, mask, has, fog, gw, gh, rgba, alpha, m, sparks: new Map() }
+    return { w, h, tex, mask, has, fog, gw, gh, rgba, alpha, m, img: mimg, sparks: new Map() }
   }
 
   /** the ×2 Catmull-Rom copy with its unsharp mask, made the first time the output is larger */
@@ -487,15 +496,31 @@ float al=texture2D(uBig,uCr.xy+o*uCr.zw).a;gl_FragColor=vec4(clamp(col,0.,1.)*al
     return (p.up = { t: b.t, w, h })
   }
 
+  /** the photo's nearness, made the first time a plan has depth */
+  function near(c: Ctx, p: Photo, plan: LivingPlan) {
+    if (p.near) return p.near
+    const gl = c.gl
+    const { gw, gh, m, has } = p
+    // not interpolated: a hint is an exact value
+    const hint = p.img && scaled(p.img, gw, gh, false).x.getImageData(0, 0, gw, gh).data
+    p.img = null
+    const v = nearness(parts, gw, gh, plan.hz, m, has, hint, p.alpha ? p.rgba : null, K.depth)
+    const t = texture(gl, 1, 1)
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, p.gw, p.gh, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, v)
+    return (p.near = { t, v })
+  }
+
   /**
    * The sparkles of a plan: weighted by brightness × warmth in the water (or, without a
    * water layer, by brightness in the sky: stars), never in the freeze mask; placed by
-   * mulberry32(seed). Five floats each: x, y, phase offset, harmonic, strength.
+   * mulberry32(seed). Six floats each: x, y, phase offset, harmonic, strength, nearness.
    */
   function sparkles(c: Ctx, p: Photo, plan: LivingPlan) {
     const n = plan.l.sparkle ? plan.l.sparkle.count : 0
     const water = !!plan.l.water
-    const key = [plan.sd, n, plan.d, water, plan.hz].join()
+    const nr = plan.l.depth ? near(c, p, plan).v : null
+    const key = [plan.sd, n, plan.d, water, plan.hz, !!nr].join()
     const hit = p.sparks.get(key)
     if (hit) return hit
     const { gw, gh, rgba, m } = p
@@ -532,8 +557,8 @@ float al=texture2D(uBig,uCr.xy+o*uCr.zw).a;gl_FragColor=vec4(clamp(col,0.,1.)*al
     let tot = 0
     for (let i = 0; i < wt.length; i++) cum[i] = tot += wt[i]!
     const rnd = mulberry32(plan.sd)
-    const arr = new Float32Array(tot > 0 ? n * 5 : 0)
-    for (let j = 0; j < arr.length; j += 5) {
+    const arr = new Float32Array(tot > 0 ? n * 6 : 0)
+    for (let j = 0; j < arr.length; j += 6) {
       const r = rnd() * tot
       let lo = 0
       let hi = cum.length - 1
@@ -549,6 +574,7 @@ float al=texture2D(uBig,uCr.xy+o*uCr.zw).a;gl_FragColor=vec4(clamp(col,0.,1.)*al
           rnd() * TAU,
           (1.5 + 2.5 * rnd()) * 2.2,
           0.4 + 0.6 * rnd(),
+          nr ? nr[lo]! / 255 : 0,
         ],
         j,
       )
@@ -557,7 +583,7 @@ float al=texture2D(uBig,uCr.xy+o*uCr.zw).a;gl_FragColor=vec4(clamp(col,0.,1.)*al
     const b = c.gl.createBuffer() as WebGLBuffer
     c.gl.bindBuffer(c.gl.ARRAY_BUFFER, b)
     c.gl.bufferData(c.gl.ARRAY_BUFFER, arr, c.gl.STATIC_DRAW)
-    const out = { b, n: arr.length / 5 }
+    const out = { b, n: arr.length / 6 }
     p.sparks.set(key, out)
     return out
   }
@@ -621,7 +647,11 @@ float al=texture2D(uBig,uCr.xy+o*uCr.zw).a;gl_FragColor=vec4(clamp(col,0.,1.)*al
     }
     const pulse = 1 + 0.12 * Math.sin(TAU * 2 * ph) + 0.05 * Math.sin(TAU * ph + 1)
     const big = (w > cr[2] * p.w * 1.001 || h > cr[3] * p.h * 1.001) && upsampled(c, p)
+    // before the passes: making it binds a texture
+    const nearT = L.depth ? near(c, p, plan).t : c.black
+    const sway = L.depth ? L.depth.amount * K.depth.shift * cr[2] * Math.sin(TAU * ph) : 0
     const motion = (u: Prog['u']) => {
+      gl.uniform1f(u.uSw!, sway)
       gl.uniform4f(u.uCr!, cr[0], cr[1], cr[2], cr[3])
       gl.uniform2f(u.uC!, cx, cy)
       gl.uniform1f(u.uZ!, z)
@@ -642,6 +672,7 @@ float al=texture2D(uBig,uCr.xy+o*uCr.zw).a;gl_FragColor=vec4(clamp(col,0.,1.)*al
       motion(u)
       bind(gl, 0, big ? big.t : p.tex, u.uBig)
       bind(gl, 1, p.mask, u.uMask)
+      bind(gl, 4, nearT, u.uNear)
       gl.uniform2f(u.uRes!, w, h)
       gl.uniform2f(u.uSun!, sun ? sun[0] : 0.5, sun ? sun[1] : 0.5)
       gl.uniform3f(u.uCl!, cl ? cl.amount : 0, drift ? cl.drift * K.cloud.drift : 0, 0)
@@ -686,9 +717,9 @@ float al=texture2D(uBig,uCr.xy+o*uCr.zw).a;gl_FragColor=vec4(clamp(col,0.,1.)*al
       gl.bindBuffer(gl.ARRAY_BUFFER, sp.b)
       gl.disableVertexAttribArray(0)
       gl.enableVertexAttribArray(aPos)
-      gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 20, 0)
+      gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 24, 0)
       gl.enableVertexAttribArray(aPWA)
-      gl.vertexAttribPointer(aPWA, 3, gl.FLOAT, false, 20, 8)
+      gl.vertexAttribPointer(aPWA, 4, gl.FLOAT, false, 24, 8)
       gl.drawArrays(gl.POINTS, 0, sp.n)
       gl.disableVertexAttribArray(aPos)
       gl.disableVertexAttribArray(aPWA)
@@ -907,5 +938,7 @@ float al=texture2D(uBig,uCr.xy+o*uCr.zw).a;gl_FragColor=vec4(clamp(col,0.,1.)*al
   }
 }
 
+export const livingRuntime = (): LivingRuntime => runtime(nearField, components)
+
 /** the runtime's source, embedded in exported HTML when a page has a living picture (1b) */
-export const LIVING_SOURCE = livingRuntime.toString()
+export const LIVING_SOURCE = `()=>(${runtime})(${nearField},${components})`

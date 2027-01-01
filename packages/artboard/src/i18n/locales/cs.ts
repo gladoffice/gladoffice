@@ -2162,6 +2162,8 @@ export default {
   'Remotion project (.zip)': 'Projekt Remotion (.zip)',
   'React code to render with Remotion': 'Kód React k vykreslení pomocí Remotion',
   // ── a website published to Cloudflare (docs/spec/publish-site.md)
+  'Connect a website…': 'Připojit web…',
+  'Connect an existing website…': 'Připojit existující web…',
   'Publish…': 'Publikovat…',
   'The desktop app can publish the website straight to Cloudflare.':
     'Desktopová aplikace umí web publikovat přímo na Cloudflare.',

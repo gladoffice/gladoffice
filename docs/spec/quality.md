@@ -1237,6 +1237,11 @@ worker refuses shows the worker's reason when the page's parser cannot load`
   - the worker that reads Markdown and HTML (`markup-worker` with `marked`), which starts with
     a paste or such a file (`docsWorkers`, `apps/web/src/kind-build-rules.ts`);
   - the agent's field ops (docs-shared-agent.md, List numbering, Laziness and budget);
+  - the checks and changes of the agent's text and table ops, in `docs-text` (2027-01-01,
+    14 KB). The ribbon's own ops and the editor's table commands open with the small parts they
+    share with them (`ai/ops/shape.ts`, `ai/ops/paragraph-runners.ts`, `editor/table-grid.ts` of
+    `@gladoffice/docs-core`). Acceptance (`apps/web/tests/shared-helpers.test.ts`): `the agent's
+table and text ops are in Docs' idle chunk, never in its first open`;
   - the ribbon tabs but Home, the dialogs, the side panels but Find and the ink layer (editors.md, Docs,
     First open), which the idle preload fetches for an open Docs tab (shell.md);
   - React, which only the editors written in it load: its own chunk (`react` in
@@ -1628,6 +1633,16 @@ preview worker, within its gzip budget`.
   `a function, a plain literal or an allow comment with a reason is fine`,
   `only what a hook of ours always leaves idle is passed over`,
   `the counts of older uses may only fall`.
+- **Parts loaded with `{#await}`** (2027-01-01: a PDF dialog opened twice and showed nothing).
+  With Svelte 5.61, when the content of an `{#await}` block writes state in its `onMount` or
+  `$effect` as it mounts, and the block's expression reads that state, the block mounts the
+  content again, also when the expression reads it through a `$derived` whose value stays the
+  same. A write a moment later does not, nor does state the expression does not read: a plain
+  `{#await import('./Part.svelte')}` is safe, inside an `{#if}` on that state too. A part named
+  by a store that it writes to is held in a `$state.raw` of its own once loaded (PDF's
+  `Dialogs.svelte`). Acceptance (`packages/ui/tests/await-mount.test.ts`): `an await block whose
+expression reads nothing its content writes mounts it once`, `an await block that reads a store
+its content writes as it mounts mounts it again`.
 - **Delete promptly.** `bun run check:dead-code` (knip, configured in `knip.ts`) runs
   in CI and fails on unused files, exports, types and dependencies. The engine packages
   are analysed for their imports but never reported. knip reads no workspace tsconfig
@@ -2369,7 +2384,7 @@ inside its quotes`, `escapeMarkup takes numbers` (`packages/platform/tests/escap
      `Strict-Transport-Security`, `Permissions-Policy` (no location or payment; the
      microphone for the site itself, which Record in Audio and on a video's Voice lane asks
      for, and the camera, which a recorded talk's picture asks for; the editor frames are allowed the
-     microphone by `allow`, the Slides one the camera too), `no-cache` on the page; a hashed
+     microphone by `allow`, the Slides and Design ones the camera too), `no-cache` on the page; a hashed
      `assets/` script cached for a year as `immutable` without a joined `no-cache`; `sw.js` with `no-cache` and
      `Service-Worker-Allowed: /`.
    - `content-site-headers`: every page of the build's `dist-usercontent/` on the content
@@ -2935,8 +2950,10 @@ both presets, the LCP target`.
   Home defers loading its template shelf while
   an editor is active and cancels pending idle loads; returning Home still loads its
   daily cards and opens previews normally. Visible cards start loading their template before the page-renderer
-  chunk, and mount live previews in separate tasks after a paint; offscreen cards keep
-  their fixed-size palette placeholders. PDF reserves its sidebar and stage while the
+  chunk, and mount live previews in separate tasks, each after a paint of the one before, so
+  that the first card's picture does not wait for the row and its fonts; offscreen cards keep
+  their fixed-size palette placeholders (`previews ready together are drawn one a frame, and a
+card out of view takes no frame`, `packages/artboard/src/gallery/TemplateCard.test.ts`). PDF reserves its sidebar and stage while the
   first document loads; its chrome gets a separate task before opening the file.
   The welcome screen is omitted during loading, so the page arrives without moving
   the workspace. A source that cannot open still shows its password/error dialog.

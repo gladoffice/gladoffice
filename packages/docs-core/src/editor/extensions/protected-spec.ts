@@ -827,7 +827,7 @@ function oleTypeLabel(progId: unknown): string {
   return id ? `${t('editorOleGeneric')} (${id.split('.')[0]})` : t('editorOleGeneric')
 }
 
-export function moveHandleSpec(label: string): DomSpec {
+function moveHandleSpec(label: string): DomSpec {
   return [
     'span',
     {

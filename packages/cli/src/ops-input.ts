@@ -52,6 +52,7 @@ export function readOpsInput(
   ctx: PathContext,
   flag = 'ops',
 ): { text: string; source: string } {
+  if (args.opsText !== undefined) return { text: args.opsText, source: 'ops' }
   const spec = flagString(args, flag)
   if (!spec)
     throw new CliError(EXIT.usage, `missing --${flag} <file|->`, undefined, {

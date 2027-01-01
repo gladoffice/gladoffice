@@ -1691,7 +1691,8 @@ content"`) and the `--content` help
   `role-title` and `body` rows; bullets are one `list` text. Each entry's texts are one
   `item` group (a card), not a `collection`, because templates mark repeated cards as
   item groups or flat headings and bodies; Keeping content then fills the i-th card (or
-  stat slot) with the i-th entry. A field the template page has no slot for goes to the notes in a
+  stat slot) with the i-th entry. Arabic and Hebrew run from the right, as typed
+  (design-slides-more.md, Direction). A field the template page has no slot for goes to the notes in a
   deck and to a new page after its page elsewhere, as in Keeping content. The fields
   come in this order: brand, nav (one row), eyebrow, title, subtitle, date, time,
   location, body, bullets, cta, price, quote, attribution, contact, stats, items,
@@ -1847,7 +1848,9 @@ which box was brought to front`).
     the page with none, by page, their sample heading and box. `design write` reports
     `requested` (the pages given) and `added` (pages added by splitting and for text
     with no slot), says both in the summary when pages were added, and is `partial`
-    while anything is unplaced or a section is left empty; its `check` counts errors,
+    while anything is unplaced, a sample text of the template is still in place
+    (`sampleText`, as `write_content` gives it: `design write names the sample texts of the
+template that are still in place`) or a section is left empty; its `check` counts errors,
     warnings and notes with the findings `design check` gives the same file, and the
     result is `partial` when it counts an error (`design write reports what did not fit
 and agrees with design check`).

@@ -137,7 +137,7 @@ export async function loadVisibleRange(
     false,
     waitForRunning,
   )
-  await loadFrozenStrips(lazyWorkbookRef, worksheet, sheet, range)
+  await loadFrozenStrips(runtime, lazyWorkbookRef, worksheet, sheet, range)
   await extendWindowPastHiddenRows(
     runtime,
     lazyWorkbookRef,
@@ -199,7 +199,7 @@ async function extendWindowPastHiddenRows(
     if (nextEnd <= window.endRow) return
     window = { ...window, endRow: nextEnd }
     await loadRange(runtime, lazyWorkbookRef, worksheet, window, setMessage)
-    await loadFrozenStrips(lazyWorkbookRef, worksheet, sheet, window)
+    await loadFrozenStrips(runtime, lazyWorkbookRef, worksheet, sheet, window)
   }
 }
 

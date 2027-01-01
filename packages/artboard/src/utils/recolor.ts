@@ -20,6 +20,7 @@ import {
   parseColor,
 } from './color'
 import { refreshGenerated } from './generated'
+import { forEachElement } from './pages'
 import { allRuns, mapRunColor, mapRunColors } from '../text/runs'
 
 /**
@@ -121,6 +122,53 @@ export function mapPageColors(page: Page, fn: ColorFn) {
 
 export function mapDocColors(doc: ArtboardDocument, fn: ColorFn) {
   for (const page of doc.pages) mapPageColors(page, fn)
+}
+
+const distance = (a: string, b: string) => {
+  const [x, y] = [parseColor(a), parseColor(b)]
+  return x && y ? Math.hypot(x.r - y.r, x.g - y.g, x.b - y.b) : 0
+}
+
+/**
+ * Moves the design's colours by `map`, made from `palette`. Two series of a chart that would
+ * come out alike, or one like its ground, take the colours of the palette that stand out most
+ * from those in the chart, and tints once it has no more.
+ */
+export function recolorDoc(doc: ArtboardDocument, map: Map<string, string>, palette: string[]) {
+  const fn = mappingFn(map)
+  const redo: (() => void)[] = []
+  for (const page of doc.pages)
+    forEachElement(page, (el) => {
+      if (el.type !== 'chart') return
+      const { series, background } = el.chart
+      const ground = fn(background ?? fillColor(page.background) ?? '#ffffff')
+      const taken = [ground]
+      const own = new Map<string, string>()
+      for (const color of series.flatMap((s) => [s.color, ...(s.pointColors ?? [])])) {
+        const key = color && colorKey(color)
+        if (!key || own.has(key)) continue
+        const to = fn(key)
+        // by hue as well as by light, so not the contrast ratio
+        const apart = (c: string) => Math.min(...taken.map((t) => distance(c, t)))
+        const free = (cs: string[]) =>
+          cs.filter((c) => apart(c) > 40).sort((a, b) => apart(b) - apart(a))[0]
+        const tints = ['#000000', '#ffffff'].flatMap((end) =>
+          [0.3, 0.5, 0.7].map((t) => mixColors(to, end, t)),
+        )
+        own.set(key, apart(to) > 0 ? to : (free(palette) ?? free(tints) ?? to))
+        taken.push(own.get(key)!)
+      }
+      const apply = mappingFn(own)
+      const was = series.map((s) => [s.color, s.pointColors] as const)
+      redo.push(() =>
+        was.forEach(([color, points], i) => {
+          if (color) series[i]!.color = apply(color)
+          if (points) series[i]!.pointColors = points.map((p) => (p ? apply(p) : p))
+        }),
+      )
+    })
+  mapDocColors(doc, fn)
+  for (const again of redo) again()
 }
 
 /** Distinct opaque colors used by a design, most used first. */
@@ -253,9 +301,8 @@ export function paletteMapping(designColors: string[], palette: string[]): Map<s
 
 /**
  * Whole-design mapping: every color — including the paper and ink neutrals and
- * page backgrounds — moves to the palette by lightness rank. The palette is
- * extended with a darker "ink" and a lighter "paper" so both ends still land
- * on believable text and background colors. Pair with `fixTextContrast`.
+ * page backgrounds — moves to the palette by lightness rank, both ends on believable
+ * text and background colors (`extendedPalette`). Pair with `fixTextContrast`.
  */
 export function wholePaletteMapping(
   designColors: string[],
@@ -263,12 +310,7 @@ export function wholePaletteMapping(
 ): Map<string, string> {
   const map = new Map<string, string>()
   if (!designColors.length || !palette.length) return map
-  const sorted = [...palette].sort((a, b) => luminance(a) - luminance(b))
-  const targets = [
-    mixColors(sorted[0], '#000000', 0.6),
-    ...sorted,
-    mixColors(sorted[sorted.length - 1], '#ffffff', 0.85),
-  ]
+  const targets = extendedPalette(palette)
   const colors = [...designColors].sort((a, b) => luminance(a) - luminance(b))
   colors.forEach((c, i) => {
     const t =
@@ -280,14 +322,19 @@ export function wholePaletteMapping(
   return map
 }
 
-/** the extended palette `wholePaletteMapping` uses (text contrast candidates) */
+/** the darkest and lightest greys at these limits, #404040 and #d9d9d9, are 7:1 apart */
+const INK_LUMINANCE = 0.25
+const PAPER_LUMINANCE = 0.85
+
+/** the palette from dark to light, with an ink and a paper colour made where it has none */
 export function extendedPalette(palette: string[]): string[] {
   if (!palette.length) return []
   const sorted = [...palette].sort((a, b) => luminance(a) - luminance(b))
+  const last = sorted[sorted.length - 1]
   return [
-    mixColors(sorted[0], '#000000', 0.6),
+    ...(luminance(sorted[0]) > INK_LUMINANCE ? [mixColors(sorted[0], '#000000', 0.6)] : []),
     ...sorted,
-    mixColors(sorted[sorted.length - 1], '#ffffff', 0.85),
+    ...(luminance(last) < PAPER_LUMINANCE ? [mixColors(last, '#ffffff', 0.85)] : []),
   ]
 }
 

@@ -13,7 +13,9 @@ const PPTX = join(REPO, 'packages/pptx-engine/tests/fixtures/01_standard_busines
 describe('gladoffice cli', () => {
   it('prints help and usage errors with the documented exit codes', async () => {
     expect((await run([])).code).toBe(1)
-    expect((await run(['--help'])).code).toBe(0)
+    const help = await run(['--help'])
+    expect(help.code).toBe(0)
+    expect(help.stdout).toContain('5 a check with --fail-on found an issue')
     expect((await run(['help', 'convert'])).stdout).toContain('Usage: gladoffice convert')
     const unknown = await run(['frobnicate', '--json'])
     expect(unknown.code).toBe(1)

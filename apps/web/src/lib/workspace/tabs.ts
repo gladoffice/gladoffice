@@ -668,11 +668,17 @@ export function createTemplateTab(
   meta: { id: string; category: string; width?: number; height?: number },
   activateOnCreate = true,
   templateLang?: string,
+  project?: DesignBlank['project'],
 ): Tab {
   const name = t(`untitled_${templateEditor(meta.category)}`)
   // the editor takes the template's own size and reads only the name here; a library index
   // entry (a deep link, the control API) carries no size
-  const blank = { width: meta.width ?? 0, height: meta.height ?? 0, name }
+  const blank = {
+    width: meta.width ?? 0,
+    height: meta.height ?? 0,
+    name,
+    ...(project ? { project } : {}),
+  }
   return createTab('design', undefined, undefined, activateOnCreate, meta.id, blank, templateLang)
 }
 

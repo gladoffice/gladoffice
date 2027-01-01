@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Slide show tools (docs/spec/editors.md, Slide show tools).
 import { describe, expect, it } from 'vitest'
+import { locale } from '../../i18n'
 import { ShowTools, showMove } from './tools.svelte'
 
 const key = (key: string, mods: Partial<KeyboardEvent> = {}) =>
@@ -89,6 +90,17 @@ describe('show navigation', () => {
       'end',
     ])
     expect(showMove(key('x'))).toBeNull()
+  })
+
+  it('in a right-to-left interface Left is next, as its arrow points', () => {
+    locale.current = 'ar'
+    try {
+      expect(
+        ['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp'].map((k) => showMove(key(k))),
+      ).toEqual(['next', 'previous', 'next', 'previous'])
+    } finally {
+      locale.current = 'en'
+    }
   })
 
   it('N, P, S, + and H are show keys only without a modifier', () => {

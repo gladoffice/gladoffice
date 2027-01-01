@@ -209,7 +209,7 @@
     border-radius: 0.375rem;
     padding-inline: 0.75rem;
     padding-block: 0.375rem;
-    text-align: left;
+    text-align: start;
     font-size: 0.875rem;
     line-height: calc(1.25 / 0.875);
     color: var(--color-ink-700);

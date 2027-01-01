@@ -28,6 +28,10 @@
   color: var(--text-tertiary);
 }
 
+.ui-screentip-kbd:dir(rtl) {
+  margin: 0 6px 0 0;
+}
+
 .ui-screentip-detail {
   margin-top: 2px;
   color: var(--text-secondary);

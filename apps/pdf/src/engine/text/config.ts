@@ -15,6 +15,10 @@ export interface FallbackFontSource {
   family?: string;
   bytes?: Uint8Array;
   url?: string;
+  /** Reads the program itself, where no address does: the command line keeps its own copy. */
+  load?: () => Promise<Uint8Array | null>;
+  /** A program that cannot be had is no failure: its characters are drawn as boxes. */
+  optional?: boolean;
   /** Persist downloaded font programs for subsequent offline sessions. */
   cache?: FontProgramCache;
   sha256?: string;

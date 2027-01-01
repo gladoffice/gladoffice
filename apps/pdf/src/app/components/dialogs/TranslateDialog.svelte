@@ -5,7 +5,7 @@
   import { translatePrompt } from '@gladoffice/ai-web/translate-document';
   import { copiesPrompt } from '@gladoffice/platform/ai-mode';
   import { lang } from '@/web-svelte/reactive';
-  import { translateOpenPdf } from '@/app/document/translate-document';
+  import { firstWords, translateOpenPdf } from '@/app/document/translate-document';
   import { documentStore } from '@/app/stores/documentStore';
   import { isEncrypted } from '@/engine/pdfium/security';
   import { askPdfAgent } from '../ai/pdf-agent-entry';
@@ -22,6 +22,7 @@
     replaceOff: !doc || isEncrypted(doc) ? 'locked' : undefined,
     unprotected: !!doc && isEncrypted(doc),
     handOver: copiesPrompt() ? askPdfAgent : undefined,
+    sample: firstWords,
     run: (choice, progress) => translateOpenPdf(lang(), choice, progress),
   }}
   prompt={(choice) =>

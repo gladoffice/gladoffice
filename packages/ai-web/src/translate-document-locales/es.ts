@@ -4,6 +4,19 @@ import type { TranslateDocumentStrings } from '../translate-document-strings'
 export default {
   title: 'Traducir documento',
   language: 'Traducir a',
+  by: 'Traducir con',
+  ai: 'AI',
+  device: 'Este dispositivo',
+  from: 'Traducir desde',
+  deviceHint:
+    'Funciona sin conexión y el texto se queda en este dispositivo. La IA suele traducir mejor.',
+  downloadFirst: 'La primera vez se descargarán {size} MB.',
+  downloading: 'Descargando: {done} de {total} MB',
+  downloadFailed:
+    'No se han podido descargar los archivos de idioma. Comprueba la conexión e inténtalo de nuevo.',
+  choose: 'Elige los dos idiomas. Este dispositivo solo traduce entre los idiomas de la lista.',
+  noRoute: 'Este dispositivo no puede traducir entre estos dos idiomas.',
+  missing: 'La traducción en el dispositivo no está disponible aquí.',
   result: 'Resultado',
   copy: 'Copia nueva',
   copyHint: 'El documento abierto se queda como está.',
