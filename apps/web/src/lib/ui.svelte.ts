@@ -31,6 +31,8 @@ export const ui = $state<{
    */
   page: PageId | undefined
   pageQuery: string
+  /** bumped when an address opens with another query than the page shows */
+  pageVisit: number
   pagePart: string
   pageTitle: string
   /** the tab whose Version history is open (docs/spec/version-history.md) */
@@ -47,6 +49,7 @@ export const ui = $state<{
   renaming: undefined,
   page: undefined,
   pageQuery: '',
+  pageVisit: 0,
   pagePart: '',
   pageTitle: '',
   versionHistory: undefined,
@@ -66,6 +69,7 @@ export function homePageRoute(route: string): PageId | undefined {
 export function showPage(page: PageId, route: string, query: string): void {
   ui.page = page
   ui.pagePart = partOf(route)
+  if (query !== ui.pageQuery) ui.pageVisit++
   ui.pageQuery = query
 }
 

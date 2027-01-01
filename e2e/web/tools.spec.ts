@@ -51,8 +51,9 @@ for (const [id, name] of Object.entries(tools))
 
 test("files dropped on the Tools page are in Batch convert's list", async ({ page }) => {
   await page.goto('/#/tools')
-  const area = page.locator('[data-tools]')
-  await expect(area).toBeVisible()
+  // beside the tiles too, on a wide screen
+  const area = page.locator('.tools-page')
+  await expect(page.locator('[data-tools]')).toBeVisible()
   const data = await page.evaluateHandle(() => {
     const transfer = new DataTransfer()
     transfer.items.add(new File(['one'], 'notes.txt', { type: 'text/plain' }))

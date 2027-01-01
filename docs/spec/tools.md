@@ -11,7 +11,8 @@ tools.
 - **Addresses.** `#/tools` is the page, `#/tools/<id>` a tool. `#/convert` with `to`, `from` and `recipe`
   stays what it was ([conversions.md](conversions.md), 10), with a way back to Tools. An address nobody
   knows shows the page. What a tool is set to may stand in its address's query (`readQuery`, `writeQuery`
-  in `apps/web/src/tools/address.ts`).
+  in `apps/web/src/tools/address.ts`). An open tool follows an address that is opened with another query; what the
+  tool itself writes there leaves it as it is.
 - **Home's card** is in [shell.md](shell.md), Tools card.
 - **Files:** Batch convert as the largest tile, then the shortcuts (2). Files dropped anywhere on the
   page go to Batch convert's list (`lib/handed-files.ts`).
@@ -279,7 +280,8 @@ count in Docs `apps/docs/tests/word-count.test.ts`.
 
 `apps/web/tests/components/tools-page.svelte.test.ts`: `the Tools page has Batch convert, the shortcuts and every
 tool, each a link`; `a tool has its name as heading and title, and the way back gives its tile the focus`; `the
-address of a shortcut shows the page with its tile in focus`; `the routes of tools are the Tools page, and only they
+address of a shortcut shows the page with its tile in focus`; `an open tool follows its address, and its own changes of it
+leave it alone`; `the routes of tools are the Tools page, and only they
 have parts`; `files dropped on the page go to Batch convert`; `Merge PDFs makes a new PDF of the picked files, and
 none when the picker is closed`; `a shortcut opens the editor and presses its function once that is on`; `a shortcut
 whose picker is closed leaves the editor in front alone`.

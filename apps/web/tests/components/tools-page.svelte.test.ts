@@ -26,7 +26,7 @@ vi.mock('@gladoffice/platform/browser', async (original) => ({
 
 import ToolsPage from '../../src/tools/ToolsPage.svelte'
 import { takeFiles } from '../../src/lib/handed-files'
-import { homePageRoute, ui } from '../../src/lib/ui.svelte'
+import { homePageRoute, showPage, ui } from '../../src/lib/ui.svelte'
 import { tools } from '../../src/tools/registry'
 import { shortcuts } from '../../src/tools/shortcuts'
 
@@ -81,6 +81,36 @@ it('a tool has its name as heading and title, and the way back gives its tile th
   await vi.waitFor(() => expect(document.activeElement?.getAttribute('href')).toBe('#/tools/units'))
 })
 
+it('an open tool follows its address, and its own changes of it leave it alone', async () => {
+  const goTo = (query: string) => {
+    history.replaceState(null, '', `#/tools/qr${query && `?${query}`}`)
+    showPage('tools', 'tools/qr', query)
+    flushSync()
+  }
+  const target = await show('qr')
+  const part = () =>
+    within(target)
+      .findByRole('tab', { selected: true })
+      .then(({ textContent }) => textContent)
+  expect(await part()).toBe('Make')
+  goTo('do=read')
+  expect(await part()).toBe('Read')
+  const choose = within(target).getByRole('button', { name: 'Choose picture' })
+  goTo('do=read')
+  expect(choose.isConnected).toBe(true)
+  goTo('')
+  expect(await part()).toBe('Make')
+  expect(choose.isConnected).toBe(false)
+  // the tool writes its address, and then that address is opened from elsewhere
+  const make = within(target).getByRole('tab', { name: 'Make' })
+  fireEvent.click(within(target).getByRole('tab', { name: 'Read' }))
+  await tick()
+  expect(location.hash).toBe('#/tools/qr?do=read')
+  expect(make.isConnected).toBe(true)
+  goTo('')
+  expect(await part()).toBe('Make')
+})
+
 it('the address of a shortcut shows the page with its tile in focus', async () => {
   const target = await show('remove-background')
   await vi.waitFor(() =>
@@ -103,7 +133,8 @@ it('files dropped on the page go to Batch convert', async () => {
   const files = [new File(['x'], 'a.docx')]
   const drop = new Event('drop', { bubbles: true, cancelable: true })
   Object.defineProperty(drop, 'dataTransfer', { value: { types: ['Files'], files } })
-  target.querySelector('[data-tools]')!.dispatchEvent(drop)
+  // beside the tiles, on a wide screen
+  target.querySelector('.tools-page')!.dispatchEvent(drop)
   expect(drop.defaultPrevented).toBe(true)
   expect(ui.page).toBe('convert')
   expect(takeFiles()).toEqual(files)

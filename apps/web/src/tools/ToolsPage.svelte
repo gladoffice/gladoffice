@@ -65,11 +65,17 @@
   }
 </script>
 
-<div class="tools-page" bind:this={page}>
+<div
+  class="tools-page"
+  bind:this={page}
+  data-file-drop={tool ? undefined : ''}
+  {...tool ? {} : drop}
+>
   {#if tool}
-    {#key tool}<ToolFrame {tool} />{/key}
+    <!-- an address opened from elsewhere opens the tool anew; what is typed in it is kept -->
+    {#key `${tool.id} ${ui.pageVisit}`}<ToolFrame {tool} />{/key}
   {:else}
-    <section class="tool wide" aria-labelledby="tools-title" data-file-drop data-tools {...drop}>
+    <section class="tool wide" aria-labelledby="tools-title" data-tools>
       <a class="tool-back" href="#/home">{shellText('backToHome')}</a>
       <h1 id="tools-title" tabindex="-1">{t('title')}</h1>
 

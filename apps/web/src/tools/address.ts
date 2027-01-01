@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // What a tool keeps in its address (`#/tools/units?from=km&to=mi`), so that a link opens it again.
+import { ui } from '../lib/ui.svelte'
 
 export const readQuery = (): URLSearchParams =>
   new URLSearchParams(location.hash.split('?')[1] ?? '')
@@ -11,4 +12,5 @@ export function writeQuery(values: Record<string, string | undefined>): void {
   ).toString()
   const path = location.hash.split('?')[0]!
   history.replaceState(history.state, '', query ? `${path}?${query}` : path)
+  ui.pageQuery = query
 }
