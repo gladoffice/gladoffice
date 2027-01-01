@@ -13,7 +13,8 @@ editor yet" state disappears for these editors because the handle now has a surf
 
 - Text ops (`replaceLines`, `insert`, `replaceText`, `applyDiff`, and, by the Text tool's code
   (`@gladoffice/tools-core/text`), `changeCase`, `sortLines`, `removeDuplicateLines`,
-  `removeEmptyLines`, `trimLines`) live in `apps/code/src/agent/text-ops.ts`. Design ops (`addElement` … `fillFields`) and
+  `removeEmptyLines`, `trimLines`) live in `apps/code/src/agent/text-ops.ts` (the catalog) and
+  `text-apply.ts` (what runs them). Design ops (`addElement` … `fillFields`) and
   `describeDesign` live in `packages/artboard/src/agent/design-ops.ts`. Both are
   DOM-free and Node-free; the CLI wraps them with file I/O, CLI errors and its
   `node:crypto` fingerprint. The CLI/MCP behaviour, op list and schemas stay as they
@@ -1026,7 +1027,10 @@ Docs: [docs-shared-agent.md](docs-shared-agent.md), Browser adapter mount;
   (bounded) and the captured selection (line range and bounded text).
 - `text_read {from?, count?}` pages numbered lines, at most 400 lines or 24,000
   characters per call, and says where the next page starts.
-- `text_apply {ops}` validates the whole batch with the shared `applyTextOps`, then
+- `text_apply {ops}` validates the whole batch with the shared `applyTextOps`
+  (`apps/code/src/agent/text-apply.ts`, which the first edit loads: with the case rules and the
+  sorting it put Code's first open at 1,661 ms of 1,650; `what runs the AI's text ops is out of
+Code's first open and kept for a first offline use`, `apps/web/tests/shell-registry.test.ts`), then
   installs one CodeMirror transaction (common prefix and suffix trimmed) isolated in
   the editor history, so Ctrl/Cmd+Z undoes it too. Encoding, BOM and line endings
   stay with the mount's save path. Its step summary, which the dock shows as given, is

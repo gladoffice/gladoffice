@@ -1,11 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { decodeCsv } from '@gladoffice/xlsx-gateway/glad/csv-import'
-import {
-  applyTextOps,
-  TEXT_GUIDE_INTRO,
-  textOpCatalogBody,
-  type TextFile,
-} from '@gladoffice/code/agent/text-ops'
+import { applyTextOps } from '@gladoffice/code/agent/text-apply'
+import { TEXT_GUIDE_INTRO, textOpCatalogBody, type TextFile } from '@gladoffice/code/agent/text-ops'
 import { decodeImportText } from '@gladoffice/platform/text'
 import { groupExamples, renderGroups, withFingerprint, type OpCatalog } from '../op-catalog'
 import { CliError, EXIT } from '../result'

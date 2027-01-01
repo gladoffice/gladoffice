@@ -48,6 +48,7 @@ import {
   sheetsLikely,
   shortcutListOnUse,
   codeDiffOnUse,
+  codeEditsOnUse,
   subtitlesOnUse,
   codeSaveOnUse,
   svgLikely,
@@ -590,7 +591,7 @@ export const kindBuild = {
     mount: 'page',
     firstOpenMs: 1650,
     likelyAfterOpen: [],
-    onUseAfterOpen: [shortcutListOnUse, codeDiffOnUse, codeSaveOnUse],
+    onUseAfterOpen: [shortcutListOnUse, codeDiffOnUse, codeEditsOnUse, codeSaveOnUse],
   },
   music: {
     source: '/apps/music/src/index.ts',
