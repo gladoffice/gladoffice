@@ -990,8 +990,15 @@ sara am stands under the tone mark, the tone mark above it`).
 for them, so no virama lies on the next`). Letter spacing goes after each character a reader
   sees, its marks kept on it, and never between joined letters (`letter spacing moves Hindi and
 Thai letters apart, their marks with them; Arabic stays joined`).
-  Blank glyphs have a minimal positive advance, cancelled by text positioning, so
-  readers retain the first character of a ligature. RTL word spaces are explicit.
+  Blank glyphs have a minimal positive advance, one PDF unit, cancelled by text positioning, so
+  readers retain the first character of a ligature; at the full width of a space they take
+  words apart (measured 2027-01-01 with PDF.js and poppler). The blank glyph is one without
+  outline and width that the font has for a zero-width character, which the subset keeps:
+  PDF/UA lets a width differ by one unit from the font's. Noto Sans Arabic, the Noto faces of
+  the Indic scripts and Thai, Liberation and most Office faces have one. Where a font has none
+  (Cairo, Amiri, Rubik), its space is the blank glyph, one unit wide as well, and the file gets no
+  PDF/UA mark (document-accessibility.md, Part B). Acceptance: `the widths a PDF gives a shaped
+font are those of its glyphs, to one unit`. RTL word spaces are explicit.
   Text stays selectable and searchable in logical order. Both libraries are MIT,
   already included in the generated third-party notices; the existing HarfBuzz
   subsetter retains layout glyphs. All code and font bytes come from our own domain.
