@@ -526,7 +526,8 @@ function paraEnd(node: ProseMirrorNode, kind: 'ins' | 'del'): '' | 'mark' | 'col
 /** all that the decorations read of a node */
 function paraMarkup(node: ProseMirrorNode): string {
   const block = (node.attrs.blockRevision as { kind?: string } | null)?.kind ?? ''
-  const on = node.attrs.runsOn ? 'on' : ''
+  const { runsOn, sectionBreak, frame, pageBreakBefore } = node.attrs
+  const on = (runsOn && !sectionBreak ? 'on' : '') + (frame || pageBreakBefore ? 'apart' : '')
   return block + on + paraEnd(node, 'ins') + (paraEnd(node, 'del') && `-${paraEnd(node, 'del')}`)
 }
 

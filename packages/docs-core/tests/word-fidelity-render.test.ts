@@ -205,6 +205,14 @@ it('a paragraph with a hidden mark and the next one share a line, until Enter pa
   const [on, into] = ['doc-para-runs-on', 'doc-para-run-in']
   expect(classes()).toEqual([on, `${into} ${on}`, into, '', ''])
   const { view } = editors[0]
+  // a page break before the second paragraph parts the two as long as it is there
+  const second = view.state.doc.child(0).nodeSize
+  const breaks = (on: boolean) =>
+    view.dispatch(view.state.tr.setNodeAttribute(second, 'pageBreakBefore', on))
+  breaks(true)
+  expect(classes().slice(0, 2)).toEqual(['', on])
+  breaks(false)
+  expect(classes().slice(0, 2)).toEqual([on, `${into} ${on}`])
   view.dispatch(view.state.tr.split(3))
   expect(classes()[0]).toBe('')
 })

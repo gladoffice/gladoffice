@@ -147,8 +147,11 @@ export function moveBy(
     if (target instanceof HTMLElement) host = target
     const landed =
       anchor !== null ? view.state.doc.nodeAt(anchor) : view.state.doc.resolve(picture.pos).parent
-    // a wrapped picture is drawn from the paragraph's first line on
-    const overlays = node.attrs.wrap === 'front' || node.attrs.wrap === 'behind'
+    // a wrapped picture is drawn from the paragraph's first line on, and at the top of a page
+    // the space before is gone (styles-canvas.css)
+    const overlays =
+      (node.attrs.wrap === 'front' || node.attrs.wrap === 'behind') &&
+      !host.closest('.page-break-lead')
     const above = overlays ? (ownSpaceBeforePt(landed?.attrs ?? {}) * 96) / 72 : 0
     const offset = (top - host.getBoundingClientRect().top) / zoom + above
     v = { relativeFrom: 'paragraph', offsetEmu: offset * EMU_PER_PX }
