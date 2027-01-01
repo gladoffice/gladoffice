@@ -870,6 +870,15 @@ export function generateWebNotices({
       unicode(),
       'The "001" rows of windowsZones.xml, the names unchanged, in packages/viewer-calendar/src/windows-zones.json (tools/windows-zones.mjs): the Calendar viewer maps Windows time zone names to IANA time zones with them.',
     )
+  // packages/tools-core/tools/zone-places.mjs
+  if (modules.some((id) => /packages\/tools-core\/src\/zones\/places\.json/.test(slash(id))))
+    add(
+      'Unicode CLDR 49.1: time zones and their cities',
+      'Unicode-3.0',
+      'https://github.com/unicode-org/cldr-json (cldr-bcp47, cldr-core, cldr-dates-full)',
+      unicode(),
+      'The zones with their countries and exemplar cities, the names unchanged, in packages/tools-core/src/zones (packages/tools-core/tools/zone-places.mjs): Tools names the time zones with them.',
+    )
   writeNotices(
     output,
     'GladOffice web distribution',
