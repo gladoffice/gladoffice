@@ -43,12 +43,19 @@ export function documentHtml(
     cover?: boolean
   } = {},
 ): ExportHtml {
+  const source = doc.editor.getJSON()
   const exported = exportContent(
-    doc.editor.getJSON(),
+    source,
     { footnote: doc.side.footnotes, endnote: doc.side.endnotes },
     doc.parsed.blocks,
   )
-  const { notes, hidden } = exported
+  const { notes, hidden, leftOut } = exported
+  const charts = source.content!.filter((n) => n.attrs?.chartDisplay && !leftOut.has(n)).length
+  if (charts)
+    warn({
+      code: 'charts_as_text',
+      message: `${charts} chart(s) are not drawn here: only the title of each is kept`,
+    })
   const { numbering: defs, styles } = doc.parsed
   const document = withNumberedHeadings(exported.document, { defs, styles })
   if (hidden) warnHiddenText(warn)
@@ -57,9 +64,10 @@ export function documentHtml(
   const inlineImage = (attrs: Record<string, unknown>): string => {
     if (attrs.rule) return ''
     const picture = String(attrs.dataUrl ?? attrs.imageDataUrl ?? '')
+    const own = attrs.alt as { text: string } | null | undefined
     const alt =
       /<wp:docPr\b[^>]*\bdescr="([^"]*)"/.exec(String(attrs.xml ?? ''))?.[1] ??
-      escapeMarkup(String(attrs.previewText ?? ''))
+      escapeMarkup(own?.text ?? String(attrs.previewText ?? ''))
     if (!opts.images || !picture.startsWith('data:image/')) {
       skipped.images++
       const href = safeLinkHref(attrs.imageHref)

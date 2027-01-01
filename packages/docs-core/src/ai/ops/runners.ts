@@ -5,7 +5,7 @@ import { generateTocFieldXml, type TocEntry } from '@gladoffice/docx-engine'
 import { findComposed } from '@gladoffice/platform/composed-text'
 import { isEastAsianFontName } from '../../font-list'
 import { isTrackedDeleted, liveMatches } from '../doc-utils'
-import { headingLevelIn, headingStyleIdFor } from '../heading-style'
+import { headingLevelIn, headingStyleIdFor, numberedHeadingAt } from '../heading-style'
 import { collectHeadings } from '../../editor/headings'
 import { linkRangeAt, safeLinkHref } from '../../editor/link-actions'
 import { rewriteCase, type CaseMode } from '../../editor/case-transform'
@@ -357,6 +357,12 @@ export function runSetHeadingLevel(op: Op, env: RunEnv): OpResult {
     const current = headingLevelIn(env.editor, b.node)
     if (level === 0 && !current && b.node.type.name === 'docParagraph') continue
     if (level > 0 && current === level) continue
+    const numbered = level > 0 && numberedHeadingAt(env.editor, b.node, level)
+    if (numbered) {
+      tr.setNodeMarkup(b.pos, undefined, changedAttrs(ctx, numbered))
+      changed++
+      continue
+    }
     const type = level === 0 ? schema.nodes.docParagraph : schema.nodes.docHeading
     // styleId is tied to the old block role: a heading takes the document's style for
     // its new level (the one the save writes), a body paragraph none

@@ -4,6 +4,7 @@ import { Editor, type JSONContent } from '@tiptap/core'
 import { NodeSelection, type Transaction } from '@tiptap/pm/state'
 import { encodeText, decodeText } from '@gladoffice/platform'
 import { parseMarkdown } from '@gladoffice/markdown-docx'
+import { altOfNode } from '@gladoffice/docs-core/accessibility'
 import { parseInlineFragment, serializeRangeToHtml } from '@gladoffice/docs-core/ai/protocol'
 import { inlineToRuns } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
@@ -448,6 +449,25 @@ it('Markdown files embed data images and export replacement image bytes', async 
     }),
   )
   expect((await view.save()).markdown).toContain('![pixel](data:image/png;base64,bmV3)')
+})
+
+it('a new alternative text of a Markdown picture is saved, and the file opens again', async () => {
+  vi.stubGlobal(
+    'createImageBitmap',
+    vi.fn(async () => ({ width: 2, height: 3, close: vi.fn() })),
+  )
+  const png = 'data:image/png;base64,iVBORw0KGgo='
+  const view = await open(`![pixel](${png})`)
+  const { attrs } = view.editor.state.doc.firstChild!
+  expect(altOfNode(view.editor.state.doc.firstChild!)).toEqual({ text: 'pixel' })
+  const described = async (alt: object) => {
+    view.editor.view.dispatch(view.editor.state.tr.setNodeMarkup(0, undefined, { ...attrs, alt }))
+    const { markdown } = await view.save()
+    expect((await open(markdown)).imported.ok).toBe(true)
+    return markdown.trim()
+  }
+  expect(await described({ text: 'Diagram of <main>' })).toBe(`![Diagram of &#60;main>](${png})`)
+  expect(await described({ text: '', decorative: true })).toBe(`![](${png})`)
 })
 
 it('Markdown files retain frontmatter, encoding, BOM and line endings', async () => {
