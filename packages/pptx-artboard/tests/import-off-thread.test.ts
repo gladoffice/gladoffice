@@ -9,7 +9,14 @@ import {
 } from '@gladoffice/platform/timed-worker'
 import { MAX_XML_PART_BYTES, PartTooLargeError } from '@gladoffice/platform/zip-parts'
 import { runImportJob, type ImportRequest } from '../src/import-jobs'
-import { importPptx } from '../src/index'
+import {
+  createDocument,
+  createImage,
+  createPage,
+  type ArtboardDocument,
+  type CanvasElement,
+} from '@gladoffice/artboard/model'
+import { exportPptx, importPptx } from '../src/index'
 import { importPptxOffThread, warmPptxImport } from '../src/open'
 
 class ImportWorker implements WorkerLike {
@@ -107,6 +114,28 @@ it("the PowerPoint import in a worker gives the page's deck", async () => {
     expect(workerProgress.mock.calls).toEqual(progress.mock.calls)
     restartIds()
   }
+})
+
+it('a picture on many slides comes from the import worker once', async () => {
+  const src = `data:image/png;base64,${Buffer.from(new Uint8Array(3000).fill(7)).toString('base64')}`
+  const picture = (id: string) =>
+    ({ ...createImage({ src, width: 100, height: 100 }), id }) as CanvasElement
+  const deck = createDocument({ width: 1920, height: 1080 })
+  deck.pages = ['a', 'b', 'c'].map((id) => ({ ...createPage(), elements: [picture(id)] }))
+  const { bytes } = await exportPptx(deck)
+  const clone = vi.spyOn(globalThis, 'structuredClone')
+  vi.stubGlobal('Worker', ImportWorker)
+  vi.stubGlobal('document', {})
+  const { doc } = await importPptxOffThread(bytes)
+  const pictures = doc.pages.flatMap((p) => p.elements.map((e) => (e as { src: string }).src))
+  expect(pictures).toEqual([src, src, src])
+  const replies = clone.mock.calls.map(
+    ([message]) => (message as { value?: { imported?: { doc: ArtboardDocument } } }).value,
+  )
+  const sent = replies.find((value) => value?.imported)!.imported!.doc
+  const objects = sent.pages.map((p) => (p.elements[0] as { src: unknown }).src)
+  expect(typeof objects[0]).toBe('object')
+  expect(new Set(objects).size).toBe(1)
 })
 
 it('the PowerPoint import on the page only posts to the worker', async () => {

@@ -282,6 +282,100 @@ unclosed HTML paragraphs take seconds to tens of seconds and gigabytes, and an h
 (the parse worker), a pptx (the import worker) and a .mxl (on a page thread). Deep HTML only hangs in
 jsdom, whose parser has no nesting cap; browsers cap the tree the HTML parser builds.
 
+## Media in memory
+
+Design of 2027-01-01 for TODO.md, "Stream media parts lazily"; step 1 is built, the others are not.
+
+In the artboard's document (Design, Slides, Web, Video, Whiteboard) every picture, sound, clip, 3D
+model, font and script of the file is a base64 `data:` URL in a field such as `src` or `poster`. The
+text is a third longer than the bytes, and the file's own bytes stay in memory beside it, as a save
+goes onto them.
+
+**What it costs**, from `PB001-Input2.pptx` of the local corpus (1 slide, 11 media), its pictures
+filled up to a file of 103 MB; Node 24, the real importer and save worker, after garbage collection:
+
+|                                                                 | before step 1 | with step 1   |
+| --------------------------------------------------------------- | ------------- | ------------- |
+| the page: the file                                              | 103 MB        | 103 MB        |
+| the page: the document, nearly all of it media (137 MB of URLs) | 145 MB        | 145 MB        |
+| the save worker, kept between saves                             | 592 MB        | 502 MB        |
+| highest use during the first save, over what was there          | 1,764 MB      | 683 MB        |
+| during a later save                                             | 1,633 MB      | 349 to 372 MB |
+| a later save, on a busy machine                                 | 47 to 52 s    | 18 to 20 s    |
+
+The worker holds the file (103), the document as opened (137), the one last saved (137) and the file
+last written (103). `typical.pptx` (15 slides) filled up to 61 MB goes the same way: 548 to 568 MB
+during a later save before, 200 to 205 MB now. Undo costs nothing: its states share the strings. A
+picture used more than once costs more: a structured clone writes a string again for every use, so
+what a worker sends or gets had one copy for each. Nine of the corpus's 16 decks over 150 KB with
+media use some more than once, as every slide shows the pictures of its master (1.1 to 7.1 times
+the media's size).
+
+**Who reads and writes the URLs** (at most 108 source files of `packages/artboard`,
+`packages/pptx-artboard` and `packages/cli` look into one, in about 165 lines; 82 make one):
+
+|                                                             | reads                                                                                                                                       | writes                                                                                                |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| PowerPoint import (worker)                                  |                                                                                                                                             | `import.ts` (`media`), `media.ts`, `sounds.ts`, `living.ts`, `model3d-element.ts`, `import-raster.ts` |
+| PowerPoint save and export (worker, or the page)            | `LoadImage`, `urlBytes`, `sounds.ts`, `living.ts`; `same` compares them                                                                     |                                                                                                       |
+| `.glad` open and save (worker; the CLI inline)              | `gladEntries`; the schema's checks by the start of the URL (`glad-schema-types.ts`, `safe-image-src.ts`, `model3d/glad.ts`, `code/glad.ts`) | `readModel`                                                                                           |
+| the canvas and a show                                       | `<img>`, CSS `url()`, SVG `href`; `<video>` by `drawableMediaSrc` (a Blob beside the URL, never freed)                                      |                                                                                                       |
+| exports (HTML, SVG, PDF, video, Remotion, HyperFrames)      | `inlineBlobImages`, `stripPictures`, `html/assets.ts`; the video worker                                                                     | pictures drawn for the export                                                                         |
+| edits: insert, crop, filters, recording, background removal | the picture's pixels                                                                                                                        | `toDataURL`, `bytesToDataUrl`                                                                         |
+| the assistant, CLI and MCP                                  | ops take a `data:` URL, an attachment or a path; answers name a picture by type and size                                                    | the same fields                                                                                       |
+| copy and paste                                              | `sharedCopy`: through JSON, and a copy in every open editor frame (`BroadcastChannel`)                                                      | the same                                                                                              |
+| recovery copies                                             | as a save; storage and offline copies hold whole files, no URLs                                                                             |                                                                                                       |
+| My templates, Uploads                                       | `.glad` files as base64; the upload's own URL                                                                                               | the same                                                                                              |
+
+**A small reference in its place.** The field keeps its type, a string: `media:<16 hex>.<ext>`, the
+name the medium has in a `.glad` package with another beginning, so that equal media are one.
+Beside the model each editor frame has one store, a map from that name to the bytes and the type.
+The bytes are a view of the opened file where the part is stored uncompressed there (pictures, MP3
+and MP4 are), which costs nothing more, else an array of their own. Two functions read a URL of
+either kind, `mediaBytes(src)` and `mediaUrl(src)` (a `blob:` URL made on first use), and one makes a
+reference, `keepMedia(bytes, type)`.
+
+- **When a medium is freed.** Not by counting uses, as every edit and undo would have to count
+  right. After a save, and when the page is idle, the store drops what no state names: the document, `past`, `future`,
+  the text steps, the open gesture, the copied elements and the uploads, each object
+  looked at once, since the states share theirs. Its `blob:` URL is revoked with it. The frame's end frees all.
+- **Old files and old code.** No format changes: `.glad` and `.pptx` hold what they hold today, and a `data:` URL
+  in a document stays valid, in memory too. Code that is not converted gets the document through
+  `withDataUrls(doc)`, which puts the URLs back: every export, the ops' answers, the CLI. A copied element
+  takes its media along as bytes, as the other frame has a store of its own. A `media:` text in an
+  outside file or an op names nothing and is cleared as a foreign address is.
+
+**Steps**, each merged alone. The gains are for the deck above; those of steps 2 to 5 are reckoned, not measured.
+
+1. **A long string once in a message, and no JSON to compare with** (built). `packStrings` and
+   `unpackStrings` (`@gladoffice/platform/shared-strings`) send each string of 1,024 characters or
+   more as one `String` object, which a structured clone writes once: the import's and the `.glad` read's answer, the `.glad` write, and every message
+   to the PowerPoint save worker. A 10 MB picture on 50 slides arrived as 500 MB, now as 10 MB.
+   `same` (`save-compare.ts`), which each save asks about the document and every element, walks
+   both values instead of writing each as JSON. That JSON was also the limit of a save: over 512
+   million characters (one 10 MB picture shown on 40 slides) it failed with "Invalid string length".
+2. **The workers keep what they have.** A save names the strings its worker already holds and sends only the new ones;
+   the `.glad` worker knows a medium by its name, not by its base64. Worker 502 → 365 MB, and no 2 × 137 MB for the
+   message of each save and recovery copy. With it, copies on the page that still go
+   through JSON or `structuredClone`: `sharedCopy`, Resize, `pictureSlots`, `masters/derive`. About 150 lines.
+3. **One way to read a URL.** The 108 files go through `mediaBytes`, `mediaUrl` and a type check. No gain by
+   itself; about 165 lines touched in every part of the artboard.
+4. **Clips, sounds and 3D models become references**, then **5. pictures**. Page 145 → about 10 MB, worker
+   365 → about 230 MB. Only then does reading parts of a package on demand gain anything.
+
+**Recommendation.** Step 2 is worth doing next. Steps 3 to 5 are not worth it now: they touch every reader of a
+picture, clip and font to save 1.3 times the media's size on the page and once more in the worker.
+Take them up when a real deck fails with steps 1 and 2.
+
+Acceptance: `a long string used in many places crosses to a worker once, and every place has it
+back`, `bytes, maps, shared objects and odd keys cross as they are`
+(`packages/platform/tests/shared-strings.test.ts`), `a picture on many slides comes from the import worker
+once` (`packages/pptx-artboard/tests/import-off-thread.test.ts`), `a picture on many slides goes to the save
+worker once a message, and is saved once` (`packages/artboard/src/pptx/pptxSaver.test.ts`), `a picture on many
+pages goes to the .glad worker and back once` (`packages/artboard/src/export/glad-off-thread.test.ts`), `a deck
+whose pictures as JSON are longer than a string can be still compares`, `says what the sorted JSON of both
+says` (`packages/pptx-artboard/tests/save-compare.test.ts`).
+
 ## Property tests
 
 The fast-check suites live in `tests/properties.test.ts` in sheets-core, platform,

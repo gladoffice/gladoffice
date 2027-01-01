@@ -28,7 +28,31 @@ export function canonical(value: unknown): string {
   )
 }
 
-export const same = (a: unknown, b: unknown) => canonical(a) === canonical(b)
+/** NaN, an infinity and a hole in a list as JSON has them */
+const asJson = (v: unknown) => (typeof v === 'number' && !Number.isFinite(v) ? null : (v ?? null))
+
+/** Whether both have one `canonical` text, without making it: a deck's pictures are strings of many
+ * MB, and the text of them all can be longer than a string may be. */
+export function same(a: unknown, b: unknown): boolean {
+  if (a === b) return true
+  if (a === undefined || b === undefined) return false
+  const [x, y] = [asJson(a), asJson(b)]
+  if (x === y) return true
+  if (!x || !y || typeof x !== 'object' || typeof y !== 'object') return false
+  if (Array.isArray(x) || Array.isArray(y))
+    return (
+      Array.isArray(x) &&
+      Array.isArray(y) &&
+      x.length === y.length &&
+      x.every((item, i) => same(asJson(item), asJson(y[i])))
+    )
+  const [p, q] = [x as Record<string, unknown>, y as Record<string, unknown>]
+  const keys = (o: Record<string, unknown>) =>
+    Object.keys(o).filter((key) => o[key] !== undefined && !unsaved(o, key))
+  const others = new Set(keys(q))
+  const own = keys(p)
+  return own.length === others.size && own.every((key) => others.has(key) && same(p[key], q[key]))
+}
 
 /** the one of `known` that `id` was copied from, over copies of copies */
 export function originIn(

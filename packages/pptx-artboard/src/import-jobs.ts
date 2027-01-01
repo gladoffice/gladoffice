@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { packStrings } from '@gladoffice/platform/shared-strings'
 import type { CallContext } from '@gladoffice/platform/timed-worker'
 import { PartTooLargeError } from '@gladoffice/platform/zip-parts'
 import { decodeEmbeddedFonts, type EmbeddedFont } from './embedded-fonts'
@@ -101,7 +102,7 @@ export async function runImportJob(
       },
     )
     call.transfer([...buffers, ...fontBuffers(imported.fonts)])
-    return { imported, deferred }
+    return packStrings({ imported, deferred })
   } catch (error) {
     // The editor localizes this error using its limit, which timed-worker cannot carry.
     if (error instanceof PartTooLargeError) {
