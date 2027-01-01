@@ -18,12 +18,12 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 404           |
-| pptx-engine  | `6f20ab6380`    | 1467          |
-| pptx-ops     | `6f20ab6380`    | 106           |
+| pptx-engine  | `6f20ab6380`    | 1471          |
+| pptx-ops     | `6f20ab6380`    | 115           |
 | pptx-render  | `6f20ab6380`    | 91            |
-| xlsx-gateway | `6f20ab6380`    | 3831          |
+| xlsx-gateway | `6f20ab6380`    | 3839          |
 | xlsx-engine  | `6f20ab6380`    | 7630          |
-| docx-engine  | `6f20ab6380`    | 4719          |
+| docx-engine  | `6f20ab6380`    | 4759          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -311,6 +311,8 @@ each changed part before a save (`save-check.ts`), the order of a changed slide'
   is read with its attributes in double quotes (`src/zip.ts`).
 - `package.json`: @noble/hashes and fflate stand in for Node's crypto and zlib; esbuild for our tests;
   `sideEffects`, so a bundle leaves out what it does not use.
+- `src/index.ts`: single series colours of a chart change also count the series the change adds.
+  Test: `packages/pptx-ops/tests/glad/ops.test.ts`.
 
 ### pptx-ops
 
@@ -342,6 +344,9 @@ our words in upstream's prompt files, and its test names each one whose place up
 - `tests/connector-group-follow.test.ts`: attributes in double quotes, as in pptx-engine.
 - `src/prompts/ops/deck.md`: `findReplace` with an `elementId` needs its `slideIndex`
   (`src/glad/ops.ts`). Test: `tests/glad/ops.test.ts`.
+- `src/ops/executor.ts`, `src/prompts/ops/insert.md`: `recolorDeck` changes the whole deck, and
+  `addChart` takes `colors` as every other editor does. Tests: `tests/glad/recolor.test.ts`,
+  `tests/op-docs-sync.test.ts`.
 
 ### pptx-render
 
@@ -413,6 +418,8 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   `tests/grow-references.test.ts`.
 - `src/domain/chart-visual.ts`, `src/shared/edit-schemas.ts`: a chart names its PivotTable, and the cells a
   chart may read are counted once. Test: `apps/sheets/tests/pivot-chart-replot.test.ts`.
+- `src/domain/chart-visual.ts`, `src/domain/in-memory-workbook.ts`: `colors` of a new or changed chart
+  (`src/glad/chart-colors.ts`). Test: `packages/cli/tests/xlsx-chart-series.test.ts`.
 - `src/domain/chart-visual.ts`: a new chart has one size over any column widths. Test:
   `tests/chart-visual-size.test.ts`.
 - `src/gateway/xlsx-drawing-add.ts`: which new chart is a PivotChart is decided by ours at the end of
@@ -696,6 +703,9 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
 - `src/blank.ts`, `src/doc-properties.ts`: three styles of our gallery, any page size, settings always
   written, our name as the application, headings bold in right-to-left text too. Test:
   `tests/blank-template.test.ts`.
+- `src/chart.ts`, `src/types.ts`: the own colours of a new chart's series and slices
+  (`src/glad/chart-fills.ts`); a line's colour is its stroke before its fill. Test:
+  `tests/chart-insert.test.ts`.
 - `src/chart.ts`: colours of the chart area and title, labels off, a workbook that inflates past the
   limits, changes to chart cells and table names at the chart’s own references
   (`src/glad/chart-workbook.ts`), a chart of the 2014
