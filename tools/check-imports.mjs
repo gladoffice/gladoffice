@@ -177,6 +177,7 @@ export const ARTBOARD_LAYERS = {
     './types',
     './capabilities',
     './thumbnail',
+    './translate/texts',
     './PageRenderer.svelte',
     './video-encoder',
     './export-fonts',
