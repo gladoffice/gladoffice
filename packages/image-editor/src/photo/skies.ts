@@ -2,7 +2,9 @@
 // The skies Replace Sky draws itself (docs/spec/image-editor.md, Smooth Skin and Replace Sky):
 // a gradient from the horizon up, and clouds as noise on a flat layer seen from below, so they
 // grow smaller and denser towards the horizon. No picture, the same on every run.
+import { smooth } from '@gladoffice/living-photo/analyse'
 import { smoothNoise } from '../filters/light'
+import type { SkyId } from '../filters/replace-sky'
 import { blank, type Pixels } from '../pixels'
 
 type Rgb = readonly [number, number, number]
@@ -13,7 +15,7 @@ interface Sky {
   clouds?: { cover: number; soft: number; light: Rgb; dark: Rgb; stretch: number; layer: number }
 }
 
-const SKIES = {
+const SKIES: Record<SkyId, Sky> = {
   clear: {
     air: [
       [0, [205, 224, 238]],
@@ -67,18 +69,9 @@ const SKIES = {
       layer: 37,
     },
   },
-} as const satisfies Record<string, Sky>
-export type SkyId = keyof typeof SKIES
-export const SKY_IDS = Object.keys(SKIES) as SkyId[]
-/** its name's key (`skyClear`): the tile and the layer */
-export const skyName = (id: SkyId) =>
-  `sky${id[0]!.toUpperCase()}${id.slice(1)}` as `sky${Capitalize<SkyId>}`
+}
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
-const ramp = (a: number, b: number, v: number) => {
-  const t = Math.min(1, Math.max(0, (v - a) / (b - a)))
-  return t * t * (3 - 2 * t)
-}
 
 /** fractal noise, about 0–1 */
 function fractal(x: number, y: number, layer: number, octaves: number): number {
@@ -97,9 +90,8 @@ function fractal(x: number, y: number, layer: number, octaves: number): number {
 
 /** the sky `id`, `width` × `height` px, its lowest row at the horizon */
 export function drawSky(id: SkyId, width: number, height: number): Pixels {
-  const sky: Sky = SKIES[id]
   const out = blank(width, height)
-  const { air, clouds } = sky
+  const { air, clouds } = SKIES[id]
   for (let y = 0; y < height; y++) {
     const up = 1 - (y + 0.5) / height
     const next = Math.max(
@@ -121,8 +113,9 @@ export function drawSky(id: SkyId, width: number, height: number): Pixels {
         const thick = fractal(u, v, clouds.layer, 8)
         // lit from above: a place is darker the more cloud lies over it
         const above = fractal(u, v - 0.16, clouds.layer, 5)
-        cover = ramp(1 - clouds.cover, 1 - clouds.cover + clouds.soft, thick) * ramp(0, 0.18, up)
-        shade = ramp(-0.25, 0.4, above - thick + (thick - 0.55) * 0.9)
+        cover =
+          smooth(1 - clouds.cover, 1 - clouds.cover + clouds.soft, thick) * smooth(0, 0.18, up)
+        shade = smooth(-0.25, 0.4, above - thick + (thick - 0.55) * 0.9)
       }
       // half a level of noise, or the slow gradient shows as bands
       const grain = smoothNoise(x, y, 3) * 0.7

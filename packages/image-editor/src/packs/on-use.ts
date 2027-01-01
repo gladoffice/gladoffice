@@ -30,4 +30,4 @@ export const textOptions = () => import('../text/TextOptions.svelte').then((m) =
 export const adjustments = () => import('../adjust/session.svelte')
 export const filter = () => import('../filters/filter')
 export const blurBackground = () => import('../photo/blur-background-command')
-export const replaceSky = () => import('../photo/replace-sky-command.svelte')
+export const replaceSky = () => import('../photo/replace-sky-command')

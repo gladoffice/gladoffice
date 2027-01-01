@@ -10,6 +10,7 @@ import type { Fill } from '../patch'
 import { inpaint } from '../patchmatch'
 import * as scratches from '../photo/scratches'
 import { useDetector } from '../filters/remove-scratches'
+import '../photo/worker-pixels'
 
 // no Worker here: Remove Scratches & Dust finds and fills in this thread
 scratches.usePatchFill(inpaint)

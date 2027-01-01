@@ -136,8 +136,8 @@ describe('picture agent ops', () => {
       expect(guide('adjust')).toContain(`${def.id}:`)
     }
     // the Filter menu's commands are the filters the catalogue finds, and the picture group's:
-    // Blur Background, the cut-out model's op, and the two that add layers
-    const picture = ['blurBackground', 'smoothSkin', 'replaceSky']
+    // Blur Background, the cut-out model's op, and Replace Sky, which finds the sky first
+    const picture = ['blurBackground', 'replaceSky']
     expect([...FILTERS.map((f) => f.name), ...picture].sort()).toEqual(
       filters.commands.map((c) => c.id).sort(),
     )
