@@ -313,6 +313,13 @@ code {
   width: 44px;
   height: 44px;
 }
+/* its room from the first paint (frame-buttons.css does the same): a name beside it may wrap */
+@media (scripting: enabled) {
+  .top-fav[hidden] {
+    display: grid;
+    visibility: hidden;
+  }
+}
 .top-fav svg {
   width: 24px;
   height: 24px;

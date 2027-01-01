@@ -577,3 +577,31 @@ Measured by routing the change into the live pages of four styles (Art Deco, Vin
 Airline) in English, Chinese and Arabic: headless Chromium at 412 × 823, 1.6 Mbit/s, 150 ms, CPU
 slowed 4 times, three runs each. CLS was 0.007 to 0.246 before and 0.004 to 0.011 after (Art Deco
 in English 0.222 to 0.236, then 0.005 in each run). Not yet measured with Lighthouse on a deployed site.
+
+Followed up on 2026-12-31 and 2027-01-01:
+
+- **No commit brought the shift.** The site as built on 2026-12-21, before the changes to these pages,
+  shifts by 0.209 to 0.239 in today's browser, and dev.8's page with each of those changes undone by
+  0.19 to 0.26. The shift shows when the first paint comes before the style's fonts; why the runs
+  of dev.1 did not show it is not known.
+- **A third cause**, on other styles: the favourites star beside the name was shown by the page's
+  script and took 56 px from the name, which then wrapped to one more line (by the fonts' widths
+  232 of 1,134 names in English, 228 in French, 154 in German, on a phone). Its room is now kept too. Abomey
+  appliqué: 0.256 on dev.8, 0.128 with the first two causes mended, 0.000 with all three.
+- **Left as it is:** in the scaled device font about 2 % of the names still take another number of
+  lines than in their own font (28 in English, 27 in French, 17 in German).
+- **`/styles`**: its largest paint, a card picture, waits for the 307 to `/styles/`. Paired live runs
+  at a load of 18 to 22, so for comparison only: `/styles` 3.38 s (3.38, 2.87, 3.67), `/styles/` 2.98 s (2.98,
+  2.71, 3.08). The site's own links and the canonical address are `/styles/`; only a typed or outside
+  `/styles` pays for the hop. The pictures already start with the page's style sheets.
+
+Same throttling as above, medians of three runs, dev.8 against a build with the first two causes mended:
+
+| Page (412 px)           | dev.8 | Built |
+| ----------------------- | ----- | ----- |
+| Art Deco, English       | 0.230 | 0.005 |
+| Art Deco, Chinese       | 0.218 | 0.005 |
+| Art Deco, Arabic        | 0.041 | 0.004 |
+| Academic Art, English   | 0.048 | 0.009 |
+| Academic Art, Arabic    | 0.150 | 0.010 |
+| Abomey appliqué, Arabic | 0.006 | 0.001 |
