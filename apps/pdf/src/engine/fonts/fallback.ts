@@ -19,6 +19,7 @@ import type { HostedFamily, SfntRefusal, SfntResult } from '@gladoffice/fonts';
 import manifest from '@gladoffice/fonts/hosted/manifest.json';
 import { deviceFonts, pickLocalFontFace } from '@gladoffice/fonts/device';
 import { metricCompatible } from '@gladoffice/fonts/metric-compatible';
+import { scriptRuns } from '@gladoffice/fonts/scripts';
 import type { Subsetter } from '@gladoffice/pdf-text/subset';
 import {
   getCjkRegion,
@@ -36,6 +37,16 @@ import {
 import { parseTrueTypeCmap } from '../text/charcode/CmapResolver';
 import { isBoldFamily, isItalicFamily, nearestStandardFont } from '../text/util/fontFamily';
 import { sha256Hex } from '@gladoffice/platform/sha256';
+
+/** Scripts that Noto Sans and the regional fonts draw; `scriptRuns` names the others' fonts. */
+export const DRAWN = ['japanese', 'greek', 'cyrillic'];
+
+/**
+ * Whether `text` is for `EmbeddedText`: one of its scripts has a font of its own, and most of
+ * those are joined, stacked or written from the right, also where Noto Sans has their letters.
+ */
+export const needsScriptFont = (text: string): boolean =>
+  scriptRuns(DRAWN, text).some((run) => run.fallback);
 
 /** The GladOffice families behind the regional CJK fallback. */
 const REGIONAL_FAMILIES = {
