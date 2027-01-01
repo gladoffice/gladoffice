@@ -39,7 +39,7 @@
     "@types/node": "^24.19.5",
     "astro": "7.5.8",
     "fflate": "^0.8.3",
-    "jsdom": "^28.1.0",
+    "jsdom": "^31.3.0",
     "lucide": "^1.48.0",
     "marked": "^17.0.6",
     "opentype.js": "^2.0.0",
