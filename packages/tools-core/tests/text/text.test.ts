@@ -48,6 +48,12 @@ describe('the counts of a text', () => {
       expect(countText(text).words).toBe(countWords(text))
   })
 
+  it('takes what is read as one character for one', () => {
+    expect(countText('👩‍💻').characters).toBe(1)
+    expect(countText('👍🏽 é').characters).toBe(3)
+    expect(countText('👍🏽 é').charactersNoSpaces).toBe(2)
+  })
+
   it('takes an emoji for one character and a Windows line break for one', () => {
     expect(countText('a😀\r\nb').characters).toBe(4)
     expect(countText('a😀\r\nb').lines).toBe(2)

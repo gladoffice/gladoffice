@@ -26,7 +26,7 @@ const HANGUL_RE = /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF]/
 // Deliberately excludes the ASIAN_RE ranges above (counted char-by-char).
 const LETTERS =
   '[A-Za-z0-9\\u1100-\\u11FF\\u3130-\\u318F\\uAC00-\\uD7AF\\u00C0-\\u024F\\u0370-\\u03FF\\u0400-\\u04FF\\u0590-\\u05FF\\u0600-\\u06FF\\u1E00-\\u1EFF\\u0E00-\\u0EFF\\u1000-\\u109F\\u10A0-\\u10FF\\u1780-\\u17FF\\u0530-\\u058F\\u0900-\\u097F\\u0F00-\\u0FFF]+'
-const WORD_RE = new RegExp(`${LETTERS}(?:['’-]${LETTERS})*`, 'g')
+const WORD_RE = new RegExp(`${LETTERS}(?:['-]${LETTERS})*`, 'g')
 
 export function asianCharCount(text: string): number {
   return (text.match(ASIAN_RE) ?? []).length + words(text).filter(isKorean).length
@@ -43,8 +43,9 @@ const words = (text: string): string[] => text.match(WORD_RE) ?? []
 // "Asian characters, Korean words": a name or number with its Korean ending is one Korean word
 const isKorean = (word: string): boolean => HANGUL_RE.test(word)
 
-// Thai has no space between its words: only a dictionary, the engine's own, tells them apart
-const THAI_RE = /[\u0E00-\u0E7F]/
+// Thai has no space between its words: only a dictionary, the engine's own, tells them apart. Its
+// digits are left out: a number is one word in any digits
+const THAI_RE = /[\u0E01-\u0E4E]/
 let thai: Intl.Segmenter | undefined
 function thaiWords(run: string): number {
   thai ??= new Intl.Segmenter('th', { granularity: 'word' })

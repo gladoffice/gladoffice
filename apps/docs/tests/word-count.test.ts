@@ -29,7 +29,7 @@ describe('word count CJK rule', () => {
   it('counts non-asian words by word, not by character', () => {
     expect(nonAsianWordCount('hello world')).toBe(2)
     expect(nonAsianWordCount("it's a state-of-the-art plan")).toBe(4)
-    expect(nonAsianWordCount('it’s')).toBe(1)
+    expect(nonAsianWordCount('it’s')).toBe(2)
     expect(nonAsianWordCount('2026年8月2日')).toBe(3)
     expect(nonAsianWordCount('深圳市')).toBe(0)
   })
@@ -68,6 +68,8 @@ describe('word count CJK rule', () => {
     expect(nonAsianWordCount('Բարեւ աշխարհ')).toBe(2)
     expect(nonAsianWordCount('नमस्ते दुनिया')).toBe(2)
     expect(countWords('Hello สวัสดี')).toBe(2)
+    // digits alone are no Thai text
+    expect(nonAsianWordCount('๑๐-๒๐')).toBe(1)
   })
 
   it('covers the full surrogate pair range for CJK Extensions B-H without counting emoji', () => {

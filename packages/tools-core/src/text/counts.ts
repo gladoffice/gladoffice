@@ -18,12 +18,22 @@ export interface TextCounts {
 const WORDS_A_MINUTE = 238
 const ASIAN_A_MINUTE = 500
 
+/** What is read as one character is one: an emoji of several signs, a letter with its accents. */
+function characterCount(text: string): number {
+  // up to here every character stands alone, and the segmenter takes 0.2 s for a megabyte
+  if (!/[\u0300-\uFFFF]/.test(text)) return text.length
+  let count = 0
+  for (const _ of new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)) count++
+  return count
+}
+
 export function countText(text: string): TextCounts {
   const plain = text.replace(/\r\n?/g, '\n')
-  const asian = asianCharCount(plain)
-  const other = nonAsianWordCount(plain)
-  // an emoji is one character, not the two halves it is stored in
-  const characters = plain.length - (plain.match(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g) ?? []).length
+  // Docs counts two words in `it’s` and one in `it's`; here both are one
+  const words = plain.replaceAll('’', "'")
+  const asian = asianCharCount(words)
+  const other = nonAsianWordCount(words)
+  const characters = characterCount(plain)
   const lines = plain === '' ? [] : plain.split('\n')
   return {
     words: asian + other,
