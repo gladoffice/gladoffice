@@ -159,6 +159,27 @@ it('Record melody keeps one beat of a long count-in, not a second', async () => 
   expect(audio.samples.length / RATE).toBeLessThan(3 + 111)
 })
 
+it('Record melody says when the browser opens no sound output, and releases the microphone', async () => {
+  vi.useFakeTimers()
+  try {
+    vi.stubGlobal(
+      'AudioContext',
+      class extends FakeContext {
+        override resume = () => new Promise<void>(() => {})
+      },
+    )
+    const refused = expect(startHumTake({ bpm: 120, timeSig: [4, 4], countIn: 1 })).rejects.toThrow(
+      'no sound output',
+    )
+    await vi.advanceTimersByTimeAsync(5000)
+    await refused
+    expect(mic.release).toHaveBeenCalledTimes(1)
+    expect(FakeContext.last.closed).toBe(true)
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
 it('Record melody releases the microphone when the take cannot be set up', async () => {
   FakeContext.failClicks = true
   await expect(startHumTake({ bpm: 120, timeSig: [4, 4], countIn: 1 })).rejects.toThrow()

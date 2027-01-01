@@ -87,6 +87,7 @@
     "./package-formats": "./src/package-formats.ts",
     "./mobile": "./src/mobile.ts",
     "./microphone": "./src/microphone.ts",
+    "./sound-output": "./src/sound-output.ts",
     "./local-pref": "./src/local-pref.ts",
     "./ai-makes": "./src/ai-makes.ts",
     "./region": "./src/region.ts",

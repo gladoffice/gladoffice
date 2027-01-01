@@ -7,6 +7,7 @@
  */
 import type { MusicDoc } from '@gladoffice/music-core'
 import { readMusicText } from '@gladoffice/music-core/file-text'
+import { openSound, type SoundOutputError } from '@gladoffice/platform/sound-output'
 import { loadPreviewData } from './data-source'
 import { previewService, type PreviewReply, type PreviewRequest } from './preview-render'
 
@@ -32,7 +33,7 @@ export interface RenderedChunk {
 export interface PreviewControl {
   readonly current: string | null
   readonly status: PreviewStatus
-  readonly error: string | null
+  readonly error: string | SoundOutputError | null
   /** play `id` (stopping another), or stop it when it is the one playing */
   toggle(id: string, load: () => Promise<string>): void
   /** get `id` ready to play (the pointer is on its ▶), without sound */
@@ -92,7 +93,7 @@ function createContext(): AudioContext {
 export class PreviewPlayer implements PreviewControl {
   current = $state<string | null>(null)
   status = $state<PreviewStatus>('idle')
-  error = $state<string | null>(null)
+  error = $state<string | SoundOutputError | null>(null)
   private context: AudioContext | null = null
   private channel: PreviewChannel | null = null
   private readonly connect: Connect
@@ -132,7 +133,7 @@ export class PreviewPlayer implements PreviewControl {
   }
 
   /** the piece stops and stays `current`, so the view can name it */
-  private failed(error: string): void {
+  private failed(error: string | SoundOutputError): void {
     const id = this.current
     this.stop()
     this.current = id
@@ -163,8 +164,11 @@ export class PreviewPlayer implements PreviewControl {
     this.stop()
     // created in the click itself, so the browser lets it play
     if (!this.context && typeof AudioContext !== 'undefined') this.context = createContext()
-    void this.context?.resume()
     const request = ++this.request
+    if (this.context)
+      openSound(this.context).catch((error: SoundOutputError) => {
+        if (request === this.request && this.status !== 'idle') this.failed(error)
+      })
     this.current = id
     this.status = 'loading'
     this.error = null

@@ -195,7 +195,8 @@ its melody is in the song or dropped`).
 
 Errors are said in the dialog, with **Close**: the microphone was refused (with how to
 allow it in the browser's site settings), there is no microphone, the browser cannot
-record, or no melody was heard (no voiced note longer than half a grid step).
+record, the browser opened no sound output for the clicks within 5 s (editor.md, Transport),
+or no melody was heard (no voiced note longer than half a grid step).
 
 ## Insert
 

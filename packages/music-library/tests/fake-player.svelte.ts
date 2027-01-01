@@ -5,7 +5,7 @@ import type { PreviewControl, PreviewStatus } from '../src/preview.svelte'
 export class FakePlayer implements PreviewControl {
   current = $state<string | null>(null)
   status = $state<PreviewStatus>('idle')
-  error = $state<string | null>(null)
+  error = $state<PreviewControl['error']>(null)
   prepared: string[] = []
   calls: string[] = []
   loaded: string[] = []

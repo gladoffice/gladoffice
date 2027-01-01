@@ -2,6 +2,7 @@
 import { flushSync } from 'svelte'
 import { describe, expect, it, vi } from 'vitest'
 import { newScore } from '@gladoffice/music-core'
+import { SoundOutputError } from '@gladoffice/platform/sound-output'
 import { Player } from '../src/player.svelte'
 import { open, setupEditor, unmountAll } from './editor-open'
 import { pick } from './select-helpers'
@@ -211,6 +212,20 @@ describe('Record', () => {
     const { bpm } = ui.controller.doc.global
     return { ...ui, player, keys, at, record, play, beat: 60 / bpm }
   }
+
+  it('ends and says so when the browser opens no sound output', async () => {
+    const { player, record, controller, status } = await take()
+    vi.mocked(player.play).mockImplementation(async () => {
+      player.playing = true
+      await Promise.resolve()
+      player.stop()
+      throw new SoundOutputError()
+    })
+    record()
+    await vi.waitFor(() => expect(status()).toContain('Connect speakers or headphones'))
+    expect(controller.recording).toBe(false)
+    player.dispose()
+  })
 
   it('counts in, writes the take as one undo step and restores the metronome', async () => {
     const { player, record, play, beat, notes, controller, key, button } = await take()

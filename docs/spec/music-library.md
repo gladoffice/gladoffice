@@ -1571,7 +1571,10 @@ other-classical and the groups human and ai`.
   starts. ▶ becomes ■ on the playing row; another row's ▶ switches to it; closing the view
   stops it. When the Worker cannot load (offline before its code came) or dies, the piece
   stops with "“{name}” could not play", a whole render is refused, and the next request
-  starts a new Worker.
+  starts a new Worker. When no sound output opens within 5 s (music/editor.md, Transport), the
+  preview stops and the view says to connect speakers or headphones (`a preview without a sound
+output stops after 5 s and says so`, `a preview without a sound output says what to connect`);
+  Home's music cards only go back to ▶.
 - **Whole renders** (background music, editors.md):
   `PreviewPlayer.render(doc, onProgress?, seconds?, onChunk?)` renders a piece whole (or
   its first `seconds`) in the same Worker, in time order (`MusicRenderer.progressive` from the start, equal to the full render sample

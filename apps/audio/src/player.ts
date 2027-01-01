@@ -2,6 +2,7 @@
 /** Playback through Web Audio (docs/spec/audio.md, Editor › transport). */
 import type { Channels } from '@gladoffice/audio-core'
 import { atOnce } from '@gladoffice/platform/slices'
+import { openSound, type SoundOutputError } from '@gladoffice/platform/sound-output'
 
 /** frames copied between two yields: about a millisecond */
 const STEP = 0x100000
@@ -17,6 +18,8 @@ export class Player {
   #buffer: { channels: Channels; buffer: AudioBuffer } | undefined
   /** called when playing stops by itself, at the end */
   onEnded: () => void = () => {}
+  /** called when the sound was stopped, as no output opened for it */
+  onSilent: (error: SoundOutputError) => void = () => {}
 
   get playing(): boolean {
     return !!this.#source
@@ -87,6 +90,11 @@ export class Player {
     if (!source.loop && until !== undefined && until > from)
       source.start(0, from / rate, (until - from) / rate)
     else source.start(0, from / rate)
+    openSound(context).catch((error: SoundOutputError) => {
+      if (this.#source !== source) return
+      this.stop()
+      this.onSilent(error)
+    })
   }
 
   /** the frame playing now, or where it stopped */

@@ -500,6 +500,10 @@ encode Worker`).
 draws no zero line under its hint`, `the transport row sits above the tracks with
 position / length and the selection's range`, `the transport row stays one line: the
 selection cuts short, the buttons and time never`, `with a selection Play stops at its end`.
+  When no sound output opens within 5 s (music/editor.md, Transport), Play pauses where it
+  began and the toolbar's line says to connect speakers or headphones, until the next Play; the
+  Sound effects menu's previews say it too. Acceptance: `Play without a sound output stops after
+5 s and says so, until the next Play`.
 - **Selection**: drag on a track to select a time range; click to place the cursor (while
   playing, playing goes on from there); Shift extends; Ctrl/⌘A selects all. Loop turned
   on or off while playing is heard at once.
