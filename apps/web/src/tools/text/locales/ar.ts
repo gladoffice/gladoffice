@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  views: 'الإجراء',
+  edit: 'العدّ والتعديل',
+  compare: 'مقارنة',
+  text: 'النص',
+  textHint: 'اكتب النص أو الصقه',
+  failed: 'تعذّر إتمام الإجراء: {error}',
+
+  words: 'الكلمات',
+  characters: 'المحارف',
+  charactersNoSpaces: 'بلا مسافات',
+  sentences: 'الجمل',
+  paragraphs: 'الفقرات',
+  lines: 'الأسطر',
+  reading: 'وقت القراءة',
+
+  case: 'حالة الأحرف',
+  upper: 'أحرف كبيرة',
+  lower: 'أحرف صغيرة',
+  title: 'حالة العنوان',
+  sentence: 'تكبير أول حرف من الجملة',
+  sortUp: 'ترتيب أبجدي تصاعدي',
+  sortDown: 'ترتيب أبجدي تنازلي',
+  duplicates: 'إزالة الأسطر المكررة',
+  empty: 'إزالة الأسطر الفارغة',
+  trim: 'إزالة المسافات الطرفية',
+  undo: 'تراجع',
+  noChange: 'لا شيء لتغييره',
+
+  before: 'قبل',
+  after: 'بعد',
+  compareHint: 'أدخل نصًا في كل حقل لعرض الفروق.',
+  same: 'النصان متطابقان.',
+  differences: 'الفروق',
+  linesChanged: 'الأسطر المعدّلة: {count}',
+  linesRemoved: 'الأسطر المحذوفة: {count}',
+  linesAdded: 'الأسطر المضافة: {count}',
+  removed: 'محذوف',
+  added: 'مضاف',
+  showUnchanged: 'عرض الأسطر التي لم تتغيّر ({count})',
+  showMore: 'عرض المزيد',
+} satisfies Record<keyof typeof en, string>

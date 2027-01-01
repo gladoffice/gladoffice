@@ -179,17 +179,15 @@ test('an SVG becomes a PDF, and a PDF behind a password is skipped at once with 
   await expect(skipped).toContainText('Password required')
 })
 
-test('the Home card opens Batch convert at #/convert', async ({ page }) => {
-  await page.goto('/')
-  const card = page.locator('.create-card.convert')
-  await expect(card).toHaveAttribute('href', '#/convert')
-  await card.click()
+test('the largest tile of Tools opens Batch convert at #/convert', async ({ page }) => {
+  await page.goto('/#/tools')
+  const tile = page.locator('[data-tools] a[href="#/convert"]')
+  await tile.click()
   await expect(page).toHaveURL(/#\/convert$/)
   await expect(page.getByRole('heading', { name: 'Batch convert' })).toBeVisible()
   await expect(page.locator('[data-convert-input]')).toHaveCount(1)
-  // Back to Home
-  await page.getByRole('link', { name: 'Back to Home' }).click()
-  await expect(card).toBeVisible()
+  await page.locator('.convert-page').getByRole('link', { name: 'Tools' }).click()
+  await expect(tile).toBeVisible()
 })
 
 test('#/convert?to=pdf preselects PDF for all', async ({ page }) => {

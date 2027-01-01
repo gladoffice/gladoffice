@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import type { ChartColors } from '@gladoffice/platform/chart-colors'
 import * as numfmt from 'numfmt'
 
+import { chartColorEdit } from '../glad/chart-colors'
 import {
   type SeriesStatistics,
   type StatisticsEdit,
@@ -885,6 +887,7 @@ export interface BuildChartVisualInput {
   readonly numberFormatAt?: NumberFormatAt | undefined
   /** the sheet's column widths (0-based column), so the chart keeps one width over any */
   readonly columnWidthPx?: ((column: number) => number) | undefined
+  readonly colors?: ChartColors | undefined
 }
 
 /// Seven default columns: Excel's new chart has one size whatever the columns under it
@@ -1019,5 +1022,7 @@ export function buildChartVisual(input: BuildChartVisualInput): SheetVisual {
     input.values,
     input.numberFormatAt,
   )
+  if (input.colors)
+    visual.chart = applyChartStateEdit(visual.chart, chartColorEdit(visual.chart, input.colors))
   return visual
 }

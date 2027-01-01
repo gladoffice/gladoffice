@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  views: 'Co s textem',
+  edit: 'Počítat a upravit',
+  compare: 'Porovnat',
+  text: 'Text',
+  textHint: 'Napište nebo vložte text',
+  failed: 'Operace se nezdařila: {error}',
+
+  words: 'Slova',
+  characters: 'Znaky',
+  charactersNoSpaces: 'Bez mezer',
+  sentences: 'Věty',
+  paragraphs: 'Odstavce',
+  lines: 'Řádky',
+  reading: 'Doba čtení',
+
+  case: 'Velikost písmen',
+  upper: 'VELKÁ PÍSMENA',
+  lower: 'malá písmena',
+  title: 'Velká písmena na začátku slov',
+  sentence: 'Velká písmena na začátku vět',
+  sortUp: 'Seřadit od A do Z',
+  sortDown: 'Seřadit od Z do A',
+  duplicates: 'Odstranit duplicitní řádky',
+  empty: 'Odstranit prázdné řádky',
+  trim: 'Odstranit mezery na okrajích řádků',
+  undo: 'Zpět',
+  noChange: 'Není co měnit',
+
+  before: 'Před úpravou',
+  after: 'Po úpravě',
+  compareHint: 'Zadejte text do obou polí a zobrazí se rozdíly.',
+  same: 'Oba texty jsou stejné.',
+  differences: 'Rozdíly',
+  linesChanged: 'Změněné řádky: {count}',
+  linesRemoved: 'Odstraněné řádky: {count}',
+  linesAdded: 'Přidané řádky: {count}',
+  removed: 'Odstraněno',
+  added: 'Přidáno',
+  showUnchanged: 'Zobrazit nezměněné řádky ({count})',
+  showMore: 'Zobrazit více',
+} satisfies Record<keyof typeof en, string>

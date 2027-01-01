@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readLocalPref } from '@gladoffice/platform/local-pref'
 import { pageCards } from '../page-cards'
-import { homePageCards, type HomePageId } from '../shell-registry'
+import { homePageCards, type PageId } from '../shell-registry'
 import { hashOverlay } from './hash-overlay'
 import { historyStep } from './history-queue'
 import { openAgentDock } from './agent-dock.svelte'
@@ -26,11 +26,15 @@ export const ui = $state<{
   /** the tab whose name is a field now (docs/spec/shell.md, Header › Tabs › Names) */
   renaming: string | undefined
   /**
-   * the page card's page shown in Home's place (docs/spec/shell.md, Batch convert page), and the
-   * query of the address that opened it
+   * the page shown in Home's place (docs/spec/shell.md, Tools card), the query of the address
+   * that opened it, what the address names in it (`#/tools/<id>`), and its own document title
    */
-  page: HomePageId | undefined
+  page: PageId | undefined
   pageQuery: string
+  /** bumped when an address opens with another query than the page shows */
+  pageVisit: number
+  pagePart: string
+  pageTitle: string
   /** the tab whose Version history is open (docs/spec/version-history.md) */
   versionHistory: string | undefined
   /** the tab whose Inspect document is open (docs/spec/office-hidden-data.md, Editors) */
@@ -45,21 +49,36 @@ export const ui = $state<{
   renaming: undefined,
   page: undefined,
   pageQuery: '',
+  pageVisit: 0,
+  pagePart: '',
+  pageTitle: '',
   versionHistory: undefined,
   inspectDocument: undefined,
 })
 
-/** the page a hash route names (`viewers`, `convert?to=pdf`, `content?…`), if any */
-export function homePageRoute(route: string): HomePageId | undefined {
-  const name = route.split('?')[0]
-  return homePageCards.find((card) => card.id === name)?.id
+const partOf = (route: string) => route.split('?')[0]!.split('/').slice(1).join('/')
+
+/** the page a hash route names (`viewers`, `convert?to=pdf`, `tools/units?from=km`), if any */
+export function homePageRoute(route: string): PageId | undefined {
+  const name = route.split('?')[0]!
+  if (name === 'convert') return name
+  return homePageCards.find(({ id }) => id === (id === 'tools' ? name.split('/')[0] : name))?.id
 }
 
-/** A page card: its page in Home's place, with its own history entry. */
-export function openHomePage(id: HomePageId): void {
-  const route = pageCards().find((card) => card.id === id)!.href
-  ui.page = id
-  ui.pageQuery = route.split('?')[1] ?? ''
+/** the page of an address, with what the address says of it (App.svelte, main.ts) */
+export function showPage(page: PageId, route: string, query: string): void {
+  ui.page = page
+  ui.pagePart = partOf(route)
+  if (query !== ui.pageQuery) ui.pageVisit++
+  ui.pageQuery = query
+}
+
+/** A page in Home's place, with its own history entry; `part` is a tool's id. */
+export function openHomePage(id: PageId, part = ''): void {
+  const route = part
+    ? `#/${id}/${part}`
+    : (pageCards().find((card) => card.id === id)?.href ?? `#/${id}`)
+  showPage(id, route.slice(2), route.split('?')[1] ?? '')
   void historyStep(() => {
     if (location.hash !== route) history.pushState(null, '', route)
   })

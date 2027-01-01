@@ -193,6 +193,7 @@ function editChartLabel(op: EditChartOperation): string {
         : `series ${index} ${bars.type}${bars.value === undefined ? '' : ` ${bars.value}`} error bars`,
     )
   }
+  if (op.colors) parts.push(`colors ${Object.values(op.colors).join(', ')}`)
   if (op.switchRowColumn) parts.push('switch rows and columns')
   for (const entry of op.seriesData ?? []) {
     const detail = [

@@ -1,12 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { untrack } from 'svelte'
-import {
-  documentTextForWordCount,
-  countWords,
-  asianCharCount,
-  nonAsianWordCount,
-} from '@gladoffice/docs-core/word-count'
+import { documentTextForWordCount } from '@gladoffice/docs-core/word-count'
+import { asianCharCount, countWords, nonAsianWordCount } from '@gladoffice/tools-core/word-count'
 import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 import { AI_REWRITE_ACK_KEY } from '../web-svelte/review-props'
 import {

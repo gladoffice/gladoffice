@@ -501,6 +501,16 @@ From the documents-and-sheets trial (2026-12-11). No feature switch: these fix e
   The same check applies to rows inserted by a subtotal (`a subtotal cannot insert rows inside a PivotTable on another sheet`).
   The grid uses the same rule for whole rows and columns (editors/spreadsheet-screen.md).
   The source can share the output sheet (`inserting above a pivot on its source sheet moves both ranges`).
+- **Clearing cells of a PivotTable** (agent trial, 2027-01-01). `clearRange` and `clearCell` in the
+  CLI and MCP refuse any cell of one, also of one added earlier in the batch: cleared cells would
+  be back at the next refresh. The answer names Excel, since no op deletes a PivotTable, or a sheet
+  that has one, yet. Acceptance (`packages/cli/tests/xlsx-trial-ops.test.ts`): `clearing cells of a
+PivotTable is refused and names what can be done`, `clearing cells of a PivotTable added earlier in
+the batch is refused too`.
+- **Heads over numbers.** A new PivotTable's heads of its value columns are aligned right, over
+  their numbers, in the editor and the CLI (`placePivot().headsNumbers`; agent trial, 2027-01-01).
+  Editing its fields leaves the alignment as the user has it. Acceptance: `addPivot aligns the heads
+of its numbers right` (`packages/cli/tests/xlsx-trial-ops.test.ts`).
 - A save checks room for a growing PivotTable and writes its new extent after moving rows
   and columns, before writing the totals. A layout edit and the cells share the same list of
   number formats. An untouched PivotTable stays byte for byte

@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  views: 'בחירת פעולה',
+  edit: 'ספירה ועריכה',
+  compare: 'השוואה',
+  text: 'טקסט',
+  textHint: 'אפשר להקליד או להדביק טקסט',
+  failed: 'הפעולה נכשלה: {error}',
+
+  words: 'מילים',
+  characters: 'תווים',
+  charactersNoSpaces: 'ללא רווחים',
+  sentences: 'משפטים',
+  paragraphs: 'פסקאות',
+  lines: 'שורות',
+  reading: 'זמן קריאה',
+
+  case: 'רישיות',
+  upper: 'אותיות רישיות',
+  lower: 'אותיות קטנות',
+  title: 'רישיות של כותרת',
+  sentence: 'אות רישית בתחילת משפט',
+  sortUp: 'מיון בסדר עולה',
+  sortDown: 'מיון בסדר יורד',
+  duplicates: 'הסרת שורות כפולות',
+  empty: 'הסרת שורות ריקות',
+  trim: 'הסרת רווחים בקצוות',
+  undo: 'ביטול פעולה',
+  noChange: 'אין מה לשנות',
+
+  before: 'לפני',
+  after: 'אחרי',
+  compareHint: 'אפשר להזין טקסט בכל שדה כדי לראות את ההבדלים.',
+  same: 'שני הטקסטים זהים.',
+  differences: 'הבדלים',
+  linesChanged: 'שורות ששונו: {count}',
+  linesRemoved: 'שורות שהוסרו: {count}',
+  linesAdded: 'שורות שנוספו: {count}',
+  removed: 'הוסר',
+  added: 'נוסף',
+  showUnchanged: 'הצגת שורות ללא שינוי ({count})',
+  showMore: 'הצגת עוד',
+} satisfies Record<keyof typeof en, string>

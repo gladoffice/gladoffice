@@ -396,6 +396,9 @@ export default {
   label_content: 'Conteúdo do site',
   description_content:
     'Escrever artigos, trocar imagens, importar arquivos do Word e publicar no seu site',
+  label_tools: 'Ferramentas',
+  description_tools:
+    'Conversão em lote, calculadora, códigos QR, calendário, ferramentas de tempo etc.',
   label_movie: 'Vídeo',
   action_movie: 'Novo vídeo',
   description_movie: 'Vídeos animados e motion graphics, com linha do tempo e som',

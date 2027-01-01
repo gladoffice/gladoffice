@@ -81,7 +81,7 @@ const GROUPS: { name: string; summary: string; ops: MusicOpName[] }[] = [
   {
     name: 'tracks',
     summary:
-      'adding, deleting, copying, ordering and renaming tracks; freezing an auto track into notes',
+      'adding, deleting, copying, ordering and renaming tracks; freezing an auto track into notes. Two neighbouring tracks of one preset named "Right hand" and "Left hand" (or "Piano RH" and "Piano LH") are the two staves of one instrument, braced',
     ops: [
       'addTrack',
       'deleteTrack',

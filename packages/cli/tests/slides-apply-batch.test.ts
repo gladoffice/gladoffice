@@ -60,11 +60,10 @@ describe('slides apply batches', () => {
           categories: ['Q1'],
           series: [{ name: 'x', values: [1] }],
           offset: box,
-          // addChart takes legend, gridlines and fontSize itself; the axis titles only setChart's
-          // patch sets
+          // addChart takes legend, gridlines and fontSize itself; this one only setChart's patch
           legend: 'none',
           gridlines: true,
-          catAxisTitle: 'Quarter',
+          switchRowCol: true,
           fontSise: 18,
         },
         { op: 'setTransition', target: { slide: 1 }, kind: 'push', durationMs: 600 },
@@ -75,20 +74,20 @@ describe('slides apply batches', () => {
           categories: ['Q1'],
           series: [{ name: 'x', values: [1] }],
           offset: box,
-          colorSheme: ['#112233'],
+          colorz: ['#112233'],
         },
       ])
       expect(r.code).toBe(1)
       const [chart, transition, misspelt] = r.json.detail.failures
       expect(chart.index).toBe(0)
       expect(chart.message).toContain(
-        '"catAxisTitle" (set it after adding with setChart patch.catAxisTitle)',
+        '"switchRowCol" (set it after adding with setChart patch.switchRowCol)',
       )
       expect(chart.message).toContain('"fontSise" (did you mean "fontSize"?)')
       expect(chart.message).not.toMatch(/"(?:legend|gridlines)"/)
       expect(transition).toMatchObject({ index: 1 })
       expect(transition.message).toMatch(/unknown field "durationMs"/)
-      expect(misspelt.message).toContain('"colorSheme" (did you mean "colorScheme"?)')
+      expect(misspelt.message).toContain('"colorz" (did you mean "colors"?)')
       expect(readFileSync(file).equals(before)).toBe(true)
     },
     T,

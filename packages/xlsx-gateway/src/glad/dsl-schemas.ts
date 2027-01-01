@@ -82,9 +82,23 @@ export const addSheetSchema = upstreams('add_sheet').extend({
     .describe('number of grid columns, default 20'),
 })
 
+/** a chart's colours, as in every other editor (docs/spec/agent-editors.md, Chart colours) */
+const chartColors = z
+  .union([
+    z.array(hexColorSchema).min(1).max(255),
+    z
+      .record(z.string().regex(/^[0-9]{1,3}$/), hexColorSchema)
+      .refine((colors) => Object.keys(colors).length > 0, 'colors names no colour'),
+  ])
+  .optional()
+  .describe('the series in order, repeated (on a pie or doughnut its slices), or {"0": "#RRGGBB"}')
+
+export const addChartSchema = upstreams('add_chart').extend({ colors: chartColors })
+
 const { seriesData: theirSeriesData, ...chartFields } = upstreams('edit_chart').shape
 export const editChartSchema = z.object({
   ...chartFields,
+  colors: chartColors,
   /** value-axis bounds and major unit (axis-based charts); null resets one to automatic */
   valueAxis: z
     .object({

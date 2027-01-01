@@ -239,6 +239,7 @@ function checkEditChart(operation: EditChartOperation): void {
   if (
     operation.title === undefined &&
     operation.chartType === undefined &&
+    !operation.colors &&
     (!operation.seriesColors || Object.keys(operation.seriesColors).length === 0) &&
     operation.legend === undefined &&
     operation.axisTitles === undefined &&
@@ -252,7 +253,7 @@ function checkEditChart(operation: EditChartOperation): void {
     !operation.switchRowColumn
   ) {
     throw new Error(
-      'edit_chart needs at least one of title / chartType / seriesColors / legend / dataLabels / grouping / axisTitles / valueAxis / seriesAxis / trendlines / errorBars / seriesData / switchRowColumn.',
+      'edit_chart needs at least one of title / chartType / colors / legend / dataLabels / grouping / axisTitles / valueAxis / seriesAxis / trendlines / errorBars / seriesData / switchRowColumn.',
     )
   }
   if (operation.switchRowColumn && operation.seriesData)

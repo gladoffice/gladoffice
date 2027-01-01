@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  title: 'Nástroje',
+  failed: 'Nástroj se nepodařilo otevřít: {error}',
+  copy: 'Kopírovat',
+  copied: 'Zkopírováno',
+  notCopied: 'Prohlížeč nepovolil kopírování.',
+  files: 'Soubory',
+  everyday: 'Pro každý den',
+  'short_merge-pdf': 'Sloučit PDF',
+  'short_compress-pictures': 'Komprimovat obrázky',
+  'short_remove-background': 'Odstranit pozadí',
+  'short_picture-text': 'Text z obrázku',
+  'short_recording-text': 'Text z nahrávky',
+  tool_calculator: 'Kalkulačka',
+  tool_qr: 'QR kód',
+  tool_zones: 'Časová pásma',
+  tool_timer: 'Časovač',
+  tool_dates: 'Datum a kalendář',
+  tool_units: 'Převod jednotek',
+  tool_text: 'Text',
+  about_calculator: 'Výpočty, procenta a úvěry',
+  about_qr: 'Vytváření a čtení kódů',
+  about_zones: 'Stejný okamžik v různých městech',
+  about_timer: 'Odpočet a stopky',
+  about_dates: 'Kalendář, svátky a počet dní mezi daty',
+  about_units: 'Délka, hmotnost, teplota a další',
+  about_text: 'Počítání, řazení, úpravy a porovnávání',
+} satisfies Record<keyof typeof en, string>

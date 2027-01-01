@@ -172,6 +172,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         description:
           "a project's DESIGN.md text: its tokens (colours, fonts, corners, heading sizes) become the theme",
       },
+      { key: 'embed_fonts', option: 'embed-fonts', description: 'all, or families a,b' },
       { key: 'out', description: 'output .docx path', required: true },
       'force',
     ],
@@ -234,6 +235,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
           "a project's DESIGN.md text: its tokens (colours, fonts, corners) become the theme",
       },
       { key: 'outline_file', option: 'outline' },
+      { key: 'embed_fonts', option: 'embed-fonts', description: 'all, or families a,b' },
       { key: 'out', description: 'output .pptx path', required: true },
       'force',
       {
@@ -536,7 +538,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     readOnly: true,
     description:
       'Accessibility of a .pptx (titles, alternative text, table headers, contrast, reading order), or a deck-flow file: outline.json or one page spec, against outline.json and style.md beside it or one folder up (the deck_* tools do this for theirs).',
-    positionals: [{ key: 'file', description: 'path of the .pptx or .json' }],
+    positionals: [{ key: 'file', description: 'path of the .pptx, .json or their folder' }],
     options: ['password', { key: 'outline_file', option: 'outline' }, 'page'],
   },
   {

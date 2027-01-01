@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { readFileSync } from 'node:fs'
-import { basename, dirname } from 'node:path'
-import { flagBool, flagString } from '../args'
+import { existsSync, readFileSync, statSync } from 'node:fs'
+import { basename, dirname, join, relative } from 'node:path'
+import { flagBool, flagString, type ParsedArgs } from '../args'
 import { checkResult } from '../check'
 import {
   describeDeck,
@@ -15,13 +15,14 @@ import {
 import { previewChars } from '../preview'
 import { reviewDetail } from '../review'
 import { assertOfficeOut } from '../in-place-output'
-import { resolveInput, resolveOutput, writeChecked } from '../fs'
+import { assertAllowed, resolveInput, resolveInputPath, resolveOutput, writeChecked } from '../fs'
 import { officePackage } from '../formats/docx-password'
 import {
   auditDeckBytes,
   checkPageSpec,
   deckAuditDetail,
   findStageFiles,
+  listPageFiles,
   pageIndexOf,
   replaceSlideFromSpec,
   stageContext,
@@ -63,7 +64,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     default:
       throw new CliError(
         EXIT.usage,
-        'expected "slides read|apply|audit|replace <file.pptx>" or "slides check <file.pptx|outline.json|page.json>"',
+        'expected "slides read|apply|audit|replace <file.pptx>" or "slides check <file.pptx|outline.json|page.json|folder>"',
         undefined,
         {
           reason: verb === undefined ? 'missing_argument' : 'invalid_argument',
@@ -317,6 +318,8 @@ async function check(
     const { checkPptx, DECK_CHECKS } = await import('../formats/pptx-check')
     return checkResult(path, await checkPptx(bytes, opened, only, ctx.env), DECK_CHECKS)
   }
+  const folder = resolveInputPath(file, ctx)
+  if (statSync(folder).isDirectory()) return checkFolder(folder, args, ctx)
   const path = resolveInput(file, ctx)
   const text = readFileSync(path, 'utf-8')
   const dir = dirname(path)
@@ -384,6 +387,61 @@ async function check(
         : `${basename(path)}: page builds clean`,
     detail: { ...detail, counts: { error: errors, warning: count - errors } },
   }
+}
+
+/** A deck's folder, or its pages folder: the outline in it and every page file, each as `check` finds it. */
+async function checkFolder(
+  folder: string,
+  args: Parameters<CommandDef['run']>[0],
+  ctx: CommandContext,
+): Promise<CommandResult> {
+  const below = join(folder, 'pages')
+  assertAllowed(below, ctx.env, 'read')
+  const pages = [folder, ...(existsSync(below) ? [below] : [])].flatMap(listPageFiles)
+  const outline = join(folder, 'outline.json')
+  const all = [...(existsSync(outline) ? [outline] : []), ...pages]
+  for (const path of all) assertAllowed(path, ctx.env, 'read')
+  if (!all.length)
+    throw new CliError(EXIT.usage, `${folder}: no outline.json and no page files`, undefined, {
+      reason: 'invalid_argument',
+    })
+  const explicit = flagString(args, 'outline')
+  const flags: ParsedArgs['flags'] = explicit === undefined ? {} : { outline: explicit }
+  const each = { ...args, flags }
+  const counts = { error: 0, warning: 0 }
+  const files: Record<string, unknown>[] = []
+  let failed: CliError | undefined
+  for (const path of all) {
+    const file = relative(folder, path)
+    let r: CommandResult
+    try {
+      r = await check(path, each, ctx)
+    } catch (error) {
+      if (!(error instanceof CliError)) throw error
+      failed ??= error
+      counts.error++
+      files.push({ file, error: error.message })
+      continue
+    }
+    const {
+      counts: found,
+      notes: _,
+      metrics: __,
+      hint: ___,
+      ...detail
+    } = r.detail as {
+      counts: typeof counts
+    } & Record<string, unknown>
+    counts.error += found.error
+    counts.warning += found.warning
+    const clean = found.error + found.warning === 0
+    files.push({ file, ...(clean ? { clean } : detail) })
+  }
+  const bad = files.filter((f) => !f.clean).length
+  const summary = `${basename(folder)}: ${all.length} file(s), ${bad ? `${counts.error} error(s) and ${counts.warning} warning(s) in ${bad}` : 'no findings'}`
+  const detail = { kind: 'folder', files, counts }
+  if (failed) throw new CliError(failed.exitCode, summary, detail, { reason: failed.reason })
+  return { summary, detail }
 }
 
 function pageFlagValue(args: Parameters<CommandDef['run']>[0]): number | undefined {

@@ -89,6 +89,12 @@ export const ALLOWED = [
     reason: GLOB_ONLY,
   },
   {
+    from: 'apps/web/src/tools/dates/place.svelte.ts',
+    target: 'packages/tools-core/src/holidays/data/',
+    glob: true,
+    reason: GLOB_ONLY,
+  },
+  {
     from: 'packages/music-library/src/data-source.ts',
     target: 'packages/music-core/models/',
     glob: true,

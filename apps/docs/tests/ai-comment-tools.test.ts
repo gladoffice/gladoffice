@@ -289,6 +289,13 @@ describe('add_comment / delete_comment', () => {
     })
   })
 
+  it('names the block that holds the text when the given one does not', () => {
+    const editor = createEditor([para('Intro'), para('The budget'), para('A budget')])
+    expect(resolveCommentAnchor(editor, { blockIndex: 0, text: 'budget' })).toEqual({
+      error: 'block 0 does not contain "budget"; it is in block 1, 2',
+    })
+  })
+
   it('matches against the live text: tracked deletions are skipped, positions stay exact', () => {
     const REV = { author: 'Bob', date: DATE }
     const editor = createEditor([

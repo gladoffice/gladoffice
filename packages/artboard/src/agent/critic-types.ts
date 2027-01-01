@@ -25,6 +25,7 @@ export const CRITIC_CHECKS = [
   'upscaled',
   'empty-frame',
   'unlinked-page',
+  'not-responsive',
   'form-unsent',
   'cta-no-target',
   'style',

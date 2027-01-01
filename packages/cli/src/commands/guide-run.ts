@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { FEATURE_BETA_FORMATS } from '@gladoffice/platform/features'
+import { CHART_COLOR_ALIASES } from '@gladoffice/platform/chart-colors'
 import { canonicalOpName, opAliasIndex } from '@gladoffice/platform/op-catalog'
 import type { CommandContext, CommandDef } from '../registry'
 import { designGuideText, designOpCatalog } from '../formats/design'
@@ -369,7 +370,8 @@ const SLIDES_ALIASES: Record<string, string[]> = {
 /** design's field names for the same slides fields (agent-editors.md, Op aliases) */
 const SLIDES_FIELD_ALIASES: Record<string, Record<string, string>> = {
   setTransition: { effect: 'kind' },
-  addChart: { type: 'kind' },
+  addChart: { type: 'kind', ...CHART_COLOR_ALIASES },
+  setChart: { 'patch.colorScheme': 'colors', 'patch.palette': 'colors' },
   addMedia: { src: 'bytes', path: 'bytes' },
 }
 

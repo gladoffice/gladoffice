@@ -239,12 +239,12 @@ const leftOut = (outline = '') => {
   return left.length ? { leftOut: left } : {}
 }
 
-/** a diagram group's node ids and the text box of each drawn node */
-const diagramIds = (group: GroupElement) => ({
-  nodes: group.diagram?.nodes.map((n) => n.id) ?? [],
-  texts: isDiagram(group) ? nodeTextIds(group) : {},
-  ids: group.children.filter((c) => c.type === 'text').map((c) => c.id),
-})
+/** a diagram group's nodes, each with its text box; `nodes` only when one is drawn without */
+const diagramIds = (group: GroupElement) => {
+  const nodes = group.diagram?.nodes.map((n) => n.id) ?? []
+  const texts = isDiagram(group) ? nodeTextIds(group) : {}
+  return { ...(nodes.every((n) => n in texts) ? {} : { nodes }), texts }
+}
 
 const idsOf = (el: { id: string; type: string; children?: unknown }): string[] =>
   el.type === 'group' ? [el.id, ...(el.children as (typeof el)[]).flatMap(idsOf)] : [el.id]
