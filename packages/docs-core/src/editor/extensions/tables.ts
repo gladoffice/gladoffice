@@ -154,6 +154,7 @@ export const DocTable = Node.create({
     const attrs: Record<string, string> = { class: 'doc-table' }
     if (node.attrs.docxIndex !== null) attrs['data-idx'] = String(node.attrs.docxIndex)
     if (node.attrs.tblStyleId) attrs['data-tbl-style'] = String(node.attrs.tblStyleId)
+    if (node.attrs.tblLook?.firstRow === false) attrs['data-no-header-row'] = ''
     const autoFit = node.attrs.tblAutoFit as 'contents' | 'window' | 'fixed'
     // Imported auto-layout tables may carry a display-only expanded width from
     // the fidelity pass. Keep that measured grid until the user explicitly

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { rejectAllRevisions } from '@gladoffice/docs-core/editor/revisions'
+import { setTableLookOption } from '@gladoffice/docs-core/editor/table-properties'
 import { editAndSave } from './helpers/checked-save'
 import { Editor } from '@tiptap/core'
 import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
@@ -34,6 +35,25 @@ describe('table styles in the editor', () => {
       expect(fill()).toBe('rgb(68, 114, 196)')
       rejectAllRevisions(editor)
       expect(fill()).toBe('')
+    })
+  })
+
+  it('the page shows no header row and no bands of a style where the table has them off', async () => {
+    const band =
+      '<w:tblStylePr w:type="band1Horz"><w:tcPr><w:shd w:val="clear" w:fill="D9E2F3"/></w:tcPr></w:tblStylePr></w:style>'
+    const extraStylesXml = STYLE.replace('</w:style>', band)
+    await editAndSave({ bodyXml: TABLE, extraStylesXml }, (editor, parsed) => {
+      editor.storage.listNumbering.styles = parsed.styles
+      const css = docStyleCss(parsed)
+      expect(css).not.toContain('#D9E2F3')
+      expect(css).toContain(
+        'table[data-tbl-style="GridBlue"]:where(:not([data-no-header-row])) tr:first-child td',
+      )
+      const isMarked = () => editor.view.dom.querySelector('table')!.matches('[data-no-header-row]')
+      expect(isMarked()).toBe(false)
+      editor.commands.setTextSelection(4)
+      setTableLookOption('firstRow', false)(editor.state, editor.view.dispatch)
+      expect(isMarked()).toBe(true)
     })
   })
 

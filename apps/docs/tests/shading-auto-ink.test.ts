@@ -116,10 +116,7 @@ describe('auto ink on dark shading', () => {
       styleId: 'DarkHead',
       name: 'DarkHead',
       type: 'table',
-      tableDisplay: {
-        band1Fill: 'd9d9d9',
-        firstRow: { fill: '1f1f1f', bold: true },
-      } as TableStyleDisplay,
+      tableDisplay: { firstRow: { fill: '1f1f1f', bold: true } } as TableStyleDisplay,
     } as StyleInfo)
     styles.set('RedHead', {
       styleId: 'RedHead',
@@ -131,21 +128,18 @@ describe('auto ink on dark shading', () => {
       styleId: 'DarkTable',
       name: 'DarkTable',
       type: 'table',
-      tableDisplay: { fill: '000000', band1Fill: 'eeeeee' } as TableStyleDisplay,
+      tableDisplay: { fill: '000000' } as TableStyleDisplay,
     } as StyleInfo)
     const css = docStyleCss({ styles, docDefaults: {}, blocks: [] } as unknown as ParsedDocFull)
     expect(css).toContain(
       `.doc-page table[data-tbl-style="DarkTable"] td:not([data-ink]), .doc-page table[data-tbl-style="DarkTable"] th:not([data-ink]) { --docs-paper-ink:#fff;color:var(--docs-paper-ink) }`,
     )
-    expect(css).toContain(
-      `.doc-page table[data-tbl-style="DarkTable"] tr:nth-child(even) td:not([data-ink]) { --docs-paper-ink:#000;color:var(--docs-paper-ink) }`,
-    )
     const light = '--docs-paper-ink:#fff;color:var(--docs-paper-ink)'
     const reset = '--docs-paper-ink:#000;color:var(--docs-paper-ink)'
-    const head = 'table[data-tbl-style="DarkHead"] tr:first-child'
+    const table = 'table[data-tbl-style="DarkHead"]:where(:not([data-no-header-row]))'
+    const head = `${table} tr:first-child`
     // header-row formatting also reaches the leading w:tblHeader rows
-    const lead =
-      'table[data-tbl-style="DarkHead"] tr[data-repeat-header="1"]:not(tr:not([data-repeat-header="1"]) ~ tr)'
+    const lead = `${table} tr[data-repeat-header="1"]:not(tr:not([data-repeat-header="1"]) ~ tr)`
     const headCells = (cell: string): string =>
       `${head} ${cell}, .doc-page ${head} ${cell.replace('td', 'th')}, .doc-page ${lead} ${cell}, .doc-page ${lead} ${cell.replace('td', 'th')}`
     expect(css).toContain(`${headCells('td')} { background:#1f1f1f;font-weight:600 }`)
@@ -153,22 +147,13 @@ describe('auto ink on dark shading', () => {
     expect(css).toContain(`${headCells('td:not([data-ink])')} { ${light} }`)
     expect(css).toContain(`.page-dark .doc-page ${head} td:not([data-ink])`)
     expect(css).toContain(`--docs-paper-ink:${DARK_PAPER_HEX}`)
-    expect(css).toContain(`background:#d9d9d9 }`)
-    // the light band has no dark whole-table fill above it: reset only under a dark data-ink ancestor
-    expect(css).not.toContain(
-      `.doc-page table[data-tbl-style="DarkHead"] tr:nth-child(even) td:not([data-ink]) {`,
-    )
-    expect(css).toContain(
-      `.doc-page :is([data-ink='light'] table, table[data-ink='light'])[data-tbl-style="DarkHead"] tr:nth-child(even) td:not([data-ink]) { ${reset} }`,
-    )
     // light data-ink fills inside the style's dark cells (only those) take the paper ink back
     expect(css).toContain(`${headCells("td:not([data-ink]) [data-ink='dark']")} { ${reset} }`)
     expect(css).not.toContain(`table[data-tbl-style="DarkHead"] [data-ink='dark'] {`)
     expect(css).toContain(`--docs-paper-ink:#ffffff`)
     expect(css).toContain(`background:#1f1f1f;color:#ff0000 }`)
-    expect(css).not.toContain(`table[data-tbl-style="RedHead"] tr:first-child td:not([data-ink])`)
-    expect(css).not.toContain(
-      `table[data-tbl-style="RedHead"] tr:first-child td:not([data-ink]) [data-ink`,
-    )
+    const red = head.replace('DarkHead', 'RedHead')
+    expect(css).toContain(`${red} td`)
+    expect(css).not.toContain(`${red} td:not([data-ink])`)
   })
 })
