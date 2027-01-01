@@ -324,7 +324,8 @@ website breakpoints`, `flags invalid auto layout and auto layout on a non-group`
 responsive overrides outside websites`, `flags reading text in scaled art in a template`; `layout/validate.test.ts` (artboard): `flags stored
 boxes that differ from the resolved desktop layout`; `src/elements-validate.test.ts`
 (templates): `a paragraph may wrap inside its box; a word wider than the box, or a fixed box
-too short, fails` (a hugging text passes).
+too short, fails` (a hugging text passes). Narrow letters count less, as in a diagram's own
+measure (`the check finds no overflow in a mind map as it was made`).
 
 ### Settled geometry (`packages/templates/tools/settle-geometry.mjs`)
 

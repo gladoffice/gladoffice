@@ -8,6 +8,7 @@ import {
 } from '@gladoffice/diagram-core'
 import { editor } from '../store/editorStore.svelte'
 import { applyDesignOps } from '../agent/design-ops'
+import { checkDesign } from '../agent/validate'
 import { summarize } from '../agent/element-summary'
 import { findMatches, replaceAll } from '../find/find'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
@@ -484,6 +485,18 @@ describe('mind maps and flowcharts on a page', () => {
     }
     expect(stroke('a1')).toBe(stroke('A'))
     expect([stroke('Root'), stroke('A'), stroke('B')]).toContain(stroke('C'))
+  })
+
+  it('the check finds no overflow in a mind map as it was made', () => {
+    const outline =
+      'Move to Lisbon\n  Flat\n    Budget 1,400 euros\n    Near a park\n    Viewings in March\n' +
+      '  Papers\n    Tax number\n    Health card\n  Goodbye\n    Party in May\n    Sell the car'
+    const made = run(createDocument({ width: 1920, height: 1080 }), [
+      { op: 'addSmartArt', page: 0, layout: 'mind-map', outline, width: 1760, height: 960 },
+    ])
+    expect(checkDesign(made).warnings.filter((w) => /overflows/.test(JSON.stringify(w)))).toEqual(
+      [],
+    )
   })
 
   it('right-to-left texts have the direction of their letters', () => {

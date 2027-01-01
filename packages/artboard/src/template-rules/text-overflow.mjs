@@ -3,10 +3,12 @@ import { drawnWidth } from '@gladoffice/fonts/drawn-width'
 
 // scripts written without spaces between words; browsers wrap them between dictionary words
 const NO_SPACE_SCRIPTS = /[\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u
+// as diagram-core's text-size.ts takes them, which makes a diagram's boxes
+const NARROW = /[\s.,:;'!|ijltfr()[\]]/
 const WORDS = new Intl.Segmenter('und', { granularity: 'word' })
 
 // crude overflow check: per-script width estimate (CJK glyphs are full-width,
-// Arabic is cursive-compact; latin averages ~0.62em at the normal width). Text wraps inside its box, so
+// Arabic is cursive-compact; latin is ~0.62em at the normal width, a narrow letter less). Text wraps inside its box, so
 // what cannot fit is a word wider than the box, or more wrapped lines than its height.
 export function checkOverflow(el, runs, where, cat) {
   const widthOf = (run) =>
@@ -22,7 +24,7 @@ export function checkOverflow(el, runs, where, cat) {
     for (const ch of line) {
       if (/[぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]/.test(ch)) w += 1.0
       else if (/[؀-ۿ]/.test(ch)) w += 0.5
-      else w += latin
+      else w += NARROW.test(ch) ? latin * 0.6 : latin
     }
     return w * el.fontSize * (1 + (el.letterSpacing || 0))
   }
