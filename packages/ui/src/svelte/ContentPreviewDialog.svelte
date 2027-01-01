@@ -26,6 +26,8 @@
 
   let close = $state<HTMLButtonElement>()
   let frame = $state<HTMLIFrameElement>()
+  /** after the key: Firefox gives a frame no focus while it handles one */
+  const focusFrame = () => setTimeout(() => frame?.focus())
   /**
    * Not left to the browser: a frame of another process can take the focus after the dialog has
    * looked where it went (`wrapTab`), which would bring it back to the button.
@@ -33,7 +35,7 @@
   const intoFrame = (event: KeyboardEvent) => {
     if (event.key !== 'Tab' || event.shiftKey) return
     event.preventDefault()
-    frame?.focus()
+    focusFrame()
   }
   /**
    * The dialog's last Tab stop, which holds the focus for no longer than this: Tab out of the
@@ -41,7 +43,8 @@
    * `wrapTab` sends to the last stop, goes on into the frame. The page around a frame of
    * another origin sees no key pressed in it.
    */
-  const passOn = (event: FocusEvent) => (event.relatedTarget === close ? frame : close)?.focus()
+  const passOn = (event: FocusEvent) =>
+    event.relatedTarget === close ? focusFrame() : close?.focus()
 </script>
 
 <dialog

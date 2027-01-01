@@ -62,7 +62,7 @@ test('CSV and TSV Save writes edited values without a warning', async ({ page },
 test('a key pressed the moment a file opens is in the cell', async ({ page }, info) => {
   await page.addInitScript(() => {
     if (window === window.top) return
-    new MutationObserver((_, observer) => {
+    const pressed = new MutationObserver((_, observer) => {
       const shell = document.querySelector('main.app-shell[aria-busy="false"]')
       const input = shell?.querySelector<HTMLElement>('#univer-container [contenteditable="true"]')
       if (!input) return
@@ -70,7 +70,16 @@ test('a key pressed the moment a file opens is in the cell', async ({ page }, in
       input.focus()
       document.execCommand('insertText', false, '4')
       input.dataset.firstKey = 'pressed'
-    }).observe(document, { subtree: true, childList: true, attributeFilter: ['aria-busy'] })
+    })
+    // Firefox runs this script in the frame's empty page alone, whose window the editor's
+    // document then takes over
+    addEventListener('DOMContentLoaded', () =>
+      pressed.observe(document, {
+        subtree: true,
+        childList: true,
+        attributeFilter: ['aria-busy'],
+      }),
+    )
   })
   const frame = await openText(page, info, 'csv')
   await expect(frame.locator('.status-msg')).toContainText(/Workbook fully loaded|rows available/)

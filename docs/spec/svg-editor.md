@@ -482,7 +482,8 @@ says so, not that a script went`, `io/svg-save-keeps.test.ts`).
     keyboard stops are the close button and the frame: the focus starts on the button, Tab goes
     into the drawing's own controls and from the last one back to the button, Shift+Tab the
     other way (`Tab goes from the close button into the preview and on to the button again, both
-ways`, `packages/ui/tests/content-preview-dialog.test.ts`; E2E `the keyboard reaches a
+ways`, `packages/ui/tests/content-preview-dialog.test.ts`; the frame gets the focus after the key, as
+    Firefox gives a frame none while it handles one; E2E `the keyboard reaches a
 control of the drawing in Run script preview and leaves it`). A key pressed in the frame,
     Escape too, belongs to the drawing. Acceptance: `apps/svg/src/io/svg-import-safety.test.ts`
     (`an imported SVG keeps no frame`, `drops every element that loads or runs, in any
@@ -1876,8 +1877,10 @@ its colours with Gradients on`).
   - **The proof** (`takeOut` in `trace/take-out.ts`, in a worker in the app): each line's text is drawn
     over the repaired ground, in its font, colour, size and place, and compared with the picture's
     own pixels, alpha included. The difference is taken where it is largest, in a stretch of half
-    the line's height, as a share of the ink there; over 0.25 the line stays shapes. The best
-    upright font is drawn in each of its weights within 300 of the one found, and the nearest counts.
+    the line's height, as a share of the ink there; over 0.25 the line stays shapes. The two best
+    upright fonts are drawn, each in its weights within 300 of the one found, and the nearest counts:
+    for Lato's letters as Windows draws them the finder names Commissioner (0.57) just before Lato
+    (0.15 in Firefox, 0.19 in Chromium).
   - Measured on 52 lines (2027-01-01). Right ones: eight of our fonts at 22 and 48 px in a JPEG at
     quality 60 give 0.131 to 0.213; clean, turned by 4°, over a gradient, white on dark and
     see-through ones at 32 to 60 px 0.023 to 0.150. Wrong ones: "Garden Panty" read for "Party"
@@ -2030,6 +2033,7 @@ figures as they were.
   `kept text takes only the colours the trace may use`, `text that cannot be read leaves the trace
 to go on, and a stop ends it` (`packages/trace-wasm/tests/texts.test.ts`)
 - `a line is lifted out with its font, weight, size, place and colour, its ground repaired`,
+  `a line whose font the finder names second is lifted out in it`,
   `a line stays in the picture when its text would not look as it did`, `text on a transparent
 ground leaves it transparent, and half-transparent letters stay`, `slanted letters and those read
 unsurely stay in the picture`, `a picture read turned gives its text turned`, `the work on the

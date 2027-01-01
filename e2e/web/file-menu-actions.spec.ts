@@ -616,7 +616,7 @@ const targets: Record<string, Target> = {
     entries: {
       'Open…': { chooser: true },
       Save: { download: true, name: 'blob.bin', magic: '00254a6f' },
-      'Save As…': { disabled: 'the hex viewer converts to nothing' },
+      'Save As…': { download: true, name: 'blob.bin', magic: '00254a6f' },
       'Rename…': { rename: true },
       'Version history…': { dialog: /^Version history/ },
     },

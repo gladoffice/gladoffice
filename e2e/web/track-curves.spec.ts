@@ -17,7 +17,8 @@ async function fall(page: Page, lane: Locator) {
   await expect(points).toHaveCount(2)
   await page.mouse.move(box.x + 200, box.y + 30)
   await page.mouse.down()
-  await page.mouse.move(box.x + 200, box.y + box.height + 20, { steps: 4 })
+  // inside the window: Playwright's Firefox reports a place outside it as 0, -86
+  await page.mouse.move(box.x + 200, box.y + box.height - 1, { steps: 4 })
   await page.mouse.up()
   await expect(points.nth(1)).toHaveAttribute('aria-valuetext', '-60 dB')
 }
