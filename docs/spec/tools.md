@@ -284,7 +284,7 @@ Outside agents have the same functions, by the same core (decision 2027-01-01).
 
 - **`everyday`** is one command and one MCP tool for the functions without a document (names decided 2027-01-01), as a
   tool each would cost the tool list 4 KB: `gladoffice everyday <name>` with a flag a field, or all fields as a JSON
-  object in `--input`; MCP `everyday {name, input}`. The table of names, fields and examples
+  object in `--input`; MCP `everyday {name, input, out?, force?}`. The table of names, fields and examples
   (`packages/cli/src/commands/everyday.ts`) makes the options, the checks and `guide everyday`.
   - `calc {expression, locale?}`, `percent` (`percent` and `whole`, `part` and `whole`, or `from` and `to`), `loan
 {amount | payment, rate, years | months}`, `units {value, from, to}`, `zones {at?, from?, to}`, `dates {from, to? | add?,
@@ -296,6 +296,11 @@ working?, country?, state?}` or `{birth, to?}`, `holidays {country, state?, year
     named by `regionName`. `notes` say what the page says: a state to choose, days not announced, years not complete.
   - Nothing asks a server. The package carries the holiday files compressed (`dist/holidays`, 0.4 MB instead of
     2.2 MB) and reads one a call.
+  - `qr_make {text | wifi | contact, level?}` gives the code as SVG, or writes `out`, `.svg` or `.png` (at least
+    1,024 px, whole px a module, drawn by resvg without a browser). `qr_read {file}` reads every picture `image read`
+    does, on white, with the WebAssembly file of the package (`dist/zxing_reader.wasm`). An address is returned with
+    the host it leads to and never opened. Both paths pass the checks of every command (`GLADOFFICE_ALLOWED_ROOTS`, no
+    overwriting without `force`), and the audit log leaves out `--wifi`, which holds a password.
   - The timer is left out: a process that waits helps no agent, which has the clock of its own computer.
   - The app's assistant has no such tool for now (decision 2027-01-01).
 - **Text** is in the `text` command, its MCP tools and, for the ops, the Code editor's assistant.

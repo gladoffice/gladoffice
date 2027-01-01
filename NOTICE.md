@@ -516,7 +516,8 @@ qrcode-generator 1.5.2 (https://github.com/kazuhikoarase/qrcode-generator, MIT, 
 (https://github.com/Sec-ant/zxing-wasm, MIT, Copyright (c) 2023 Ze-Zheng Wu), a WebAssembly
 build of ZXing-C++ 3.2.2 (https://github.com/zxing-cpp/zxing-cpp, Apache License 2.0) with
 stb_image (https://github.com/nothings/stb, MIT or public domain), unmodified, served from our
-own origin and loaded only when a code is read.
+own origin and loaded only when a code is read. The command line and MCP server (`everyday`) use
+both, with the WebAssembly file in their package.
 
 ### SVG editor boolean operations
 

@@ -304,6 +304,8 @@ gladoffice everyday units --value 5 --from mile --to km
 gladoffice everyday zones --at "2027-03-15 09:00" --from "New York" --to "London,Asia/Tokyo"   # with a change of clocks close by
 gladoffice everyday dates --from 2027-04-01 --add 10 --working --country DE --state BY   # or --to, --birth; without --working calendar days
 gladoffice everyday holidays --country CN --year 2027       # a country or region, by code or English name; --state where they differ
+gladoffice everyday qr_make --text https://example.com --out code.png [--level H] [--force]   # .svg or .png; or --wifi '{"name":"Cafe","password":"espresso"}', --contact '{…}'
+gladoffice everyday qr_read --file photo.jpg                # what the codes say; an address is never opened
 gladoffice guide everyday                                   # every function with its fields; --input <file|-> takes them as JSON
 gladoffice convert novel.epub --to azw3                     # and md/docx→epub, msg→eml, eml/msg→pdf, ics/vcf→csv/xlsx, ipynb→py/html/pdf, fonts→ttf/otf/woff2, 7z/tar/tgz/gz→zip, srt↔vtt
 gladoffice render scan.pdf --out shots/ [--page 3] [--scale 2] [--grid [--cols 4] [--tile 320]]   # PDF pages (PDFium)

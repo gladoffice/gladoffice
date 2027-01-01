@@ -452,6 +452,15 @@ export function holidayFile(code: string): HolidayFile {
   return JSON.parse((end === '.json' ? bytes : brotliDecompressSync(bytes)).toString('utf8'))
 }
 
+/** The QR code reader's WebAssembly (`everyday qr_read`), beside the bundle or in the checkout. */
+export function zxingWasmPath(): string {
+  const tools = join(workspaceRoot() ?? '', 'packages/tools-core/package.json')
+  return (
+    firstExisting([join(scriptDir(), 'zxing_reader.wasm')]) ??
+    createRequire(tools).resolve('zxing-wasm/reader/zxing_reader.wasm')
+  )
+}
+
 /** The music editor's MP3 encoder (rusty_mp3 WASM), beside the bundle or in the checkout. */
 export function mp3WasmPath(): string | null {
   const root = workspaceRoot()

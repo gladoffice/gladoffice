@@ -323,25 +323,32 @@
         "amount": "value",
         "at": "value",
         "birth": "value",
+        "contact": "value",
         "country": "value",
         "expression": "value",
+        "file": "value",
+        "force": "switch",
         "from": "value",
         "input": "value",
+        "level": "value",
         "locale": "value",
         "months": "value",
+        "out": "value",
         "part": "value",
         "payment": "value",
         "percent": "value",
         "rate": "value",
         "state": "value",
+        "text": "value",
         "to": "value",
         "value": "value",
         "whole": "value",
+        "wifi": "value",
         "working": "switch",
         "year": "value",
         "years": "value"
       },
-      "usage": "everyday <calc|percent|loan|units|zones|dates|holidays> [--<field> <value> …] [--input <file|->]"
+      "usage": "everyday <calc|percent|loan|units|zones|dates|holidays|qr_make|qr_read> [--<field> <value> …] [--input <file|->] [--out <path>] [--force]"
     },
     "export": {
       "options": {
@@ -36586,15 +36593,21 @@
     "everyday": {
       "annotations": {
         "openWorldHint": false,
-        "readOnlyHint": true
+        "readOnlyHint": false
       },
       "params": {
+        "force": {
+          "type": "boolean"
+        },
         "input": {
           "required": true,
           "type": "object"
         },
         "name": {
           "required": true,
+          "type": "string"
+        },
+        "out": {
           "type": "string"
         }
       }

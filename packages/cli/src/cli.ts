@@ -355,7 +355,8 @@ export function commandPath(def: CommandDef, first: string | undefined): string 
   return verb.test(def.usage) ? `${def.name} ${first}` : def.name
 }
 
-const SECRET_FLAG = /^--(password|api[-_]?key|token|secret)$/i
+// `everyday qr_make --wifi` holds a network's password
+const SECRET_FLAG = /^--(password|api[-_]?key|token|secret|wifi)$/i
 
 /** Secrets never reach the audit log; the flag stays so the call is still recognizable. */
 export function redactArgv(argv: readonly string[]): string[] {

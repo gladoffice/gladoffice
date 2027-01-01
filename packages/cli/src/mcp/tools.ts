@@ -59,9 +59,8 @@ export const TOOLS: ToolSpec[] = [
   {
     name: 'everyday',
     command: 'everyday',
-    readOnly: true,
     description:
-      'Sums and dates, all on this computer: calc, percent, loan, units, zones, dates (working days too), holidays. Returns the result as detail. guide("everyday") has the fields of each.',
+      'Sums and dates, all on this computer: calc, percent, loan, units, zones, dates (working days too), holidays, QR codes. Returns the result as detail. guide("everyday") has the fields of each.',
     positionals: [{ key: 'name', description: EVERYDAY_NAMES.join(' | ') }],
     options: [
       {
@@ -71,6 +70,8 @@ export const TOOLS: ToolSpec[] = [
         required: true,
         description: "the function's fields, e.g. {value: 5, from: 'mile', to: 'km'} for units",
       },
+      { key: 'out', description: 'qr_make: .svg or .png' },
+      'force',
     ],
   },
   {

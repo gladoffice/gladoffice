@@ -37,6 +37,10 @@ export async function materializeInputs(
     // convert's files: each URL of the list
     args[key] = Array.isArray(value) ? await Promise.all(value.map(local)) : await local(value)
   }
+  // qr_read's picture is a field of `input`
+  const input = args.input as { file?: unknown } | undefined
+  if (tool.name === 'everyday' && input?.file !== undefined)
+    args.input = { ...input, file: await local(input.file) }
 }
 
 /** A remote client has no useful path to give; outputs go to the scratch dir and come back in the result. */
@@ -72,7 +76,8 @@ export function defaultOut(
 }
 
 /** the file name a creating tool writes when a remote client gives no out */
-const CREATED: Record<string, (args: Record<string, unknown>) => string> = {
+const CREATED: Record<string, (args: Record<string, unknown>) => string | undefined> = {
+  everyday: (args) => (args.name === 'qr_make' ? 'qr.svg' : undefined),
   design_create: () => 'design.glad',
   svg_create: () => 'drawing.svg',
   music_create: () => 'song.gladmusic',

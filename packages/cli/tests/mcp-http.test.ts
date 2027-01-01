@@ -249,6 +249,18 @@ describe('gladoffice mcp --http', () => {
     expect(again.json().detail.items[0].text).toContain('Remote')
   })
 
+  it('hands back a QR code and reads one through its URL', async () => {
+    const input = { text: 'hello' }
+    const svg = (await call('everyday', { name: 'qr_make', input })).json()
+    expect(svg.output_url).toMatch(/\/qr\.svg$/)
+    const png = (await call('everyday', { name: 'qr_make', input, out: 'code.png' })).json()
+    expect(png.output_url).toMatch(/\/code\.png$/)
+    const read = await call('everyday', { name: 'qr_read', input: { file: png.output_url } })
+    expect(read.json().detail.codes).toEqual([{ text: 'hello', kind: 'text' }])
+    const sum = await call('everyday', { name: 'calc', input: { expression: '1+1' } })
+    expect(sum.json()).not.toHaveProperty('output_url')
+  })
+
   it('reports an unreachable URL as a file error', async () => {
     const r = await call('info', { file: `${handle.url}/files/0123456789abcdef/gone.docx` })
     expect(r.isError).toBe(true)

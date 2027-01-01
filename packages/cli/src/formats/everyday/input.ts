@@ -4,6 +4,7 @@
 import { exact, readNumber, writeNumber, type Exact } from '@gladoffice/tools-core/calc'
 import type { CommandResult } from '../../result'
 import { CliError, EXIT, type ErrorReason } from '../../result'
+import { didYouMean } from '../../suggest'
 
 export type Input = Readonly<Record<string, unknown>>
 export type Answer = CommandResult | Promise<CommandResult>
@@ -16,6 +17,23 @@ export const wrong = (
 ) => new CliError(EXIT.usage, message, supported && { supported }, { reason, suggestion })
 
 export const has = (input: Input, field: string): boolean => input[field] !== undefined
+
+export function guess(typed: string, names: readonly string[]): string | undefined {
+  const near = didYouMean(typed, names)
+  return near && `did you mean ${near}?`
+}
+
+/** refuses a field that `what` does not have */
+export function checkFields(input: Input, fields: readonly string[], what: string): void {
+  const unknown = Object.keys(input).find((field) => !fields.includes(field))
+  if (unknown !== undefined)
+    throw wrong(
+      `${what} has no field ${unknown.slice(0, 60)}`,
+      guess(unknown, fields) ?? `use ${fields.join(', ')}`,
+      fields,
+      'unknown_field',
+    )
+}
 
 /** a field's text, a number's too; undefined when it is not given */
 export function text(input: Input, field: string): string | undefined {

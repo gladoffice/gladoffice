@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Tools page's functions for outside agents (docs/spec/tools.md, Command line and MCP).
-import { writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
+import { PNG } from 'pngjs'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { redactArgv } from '../src/cli'
 import { EVERYDAY, EVERYDAY_NAMES } from '../src/commands/everyday'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
@@ -244,6 +246,9 @@ describe('gladoffice everyday', () => {
       detail: { supported: EVERYDAY_NAMES },
     })
     expect((await everyday()).code).toBe('missing_argument')
+    expect((await everyday('calc', '--expression', '1', '--out', 'a.svg')).code).toBe(
+      'invalid_argument',
+    )
     expect(await everyday('calc', '--value', '3')).toMatchObject({
       code: 'unknown_field',
       detail: { supported: ['expression', 'locale'] },
@@ -260,6 +265,86 @@ describe('gladoffice everyday', () => {
     expect((await everyday('units', '--input', path)).code).toBe('invalid_argument')
     writeFileSync(path, '{')
     expect((await everyday('units', '--input', path)).code).toBe('invalid_json')
+  })
+})
+
+describe('QR codes', () => {
+  it('qr_make writes a PNG or SVG that qr_read reads back, an address only returned', async () => {
+    const dir = tempDir()
+    const png = join(dir, 'link.png')
+    const text = 'https://bank.example@evil.test/ä'
+    const made = await everyday('qr_make', '--text', text, '--out', png)
+    expect(made).toMatchObject({ status: 'ok', output_path: png, detail: { format: 'png' } })
+    expect(PNG.sync.read(readFileSync(png)).width).toBeGreaterThanOrEqual(1024)
+    expect((await detail('qr_read', '--file', png)).codes).toMatchObject([
+      { text, kind: 'link', data: { host: 'evil.test' } },
+    ])
+    expect((await detail('qr_make', '--text', text, '--level', 'h')).svg).toMatch(/^<svg /)
+    const svg = join(dir, 'link.svg')
+    await detail('qr_make', '--text', text, '--out', svg)
+    expect(readFileSync(svg, 'utf8')).toMatch(/^<svg /)
+    expect((await everyday('qr_make', '--text', text, '--out', svg)).status).toBe('error')
+    expect((await everyday('qr_make', '--text', text, '--out', svg, '--force')).status).toBe('ok')
+  })
+
+  it('qr_make writes networks and contacts as phones read them', async () => {
+    const png = join(tempDir(), 'wifi.png')
+    const wifi = { name: 'Café; 2', password: ' a:b\\c ', hidden: true }
+    await detail('qr_make', '--wifi', JSON.stringify(wifi), '--out', png)
+    expect((await detail('qr_read', '--file', png)).codes[0]).toMatchObject({
+      kind: 'wifi',
+      data: { ...wifi, security: 'WPA' },
+    })
+    const card = join(tempDir(), 'card.png')
+    const contact = { firstName: '小明', lastName: '王', phone: '+86 10 1234' }
+    await detail('qr_make', '--contact', JSON.stringify(contact), '--out', card)
+    expect((await detail('qr_read', '--file', card)).codes[0]).toMatchObject({ kind: 'contact' })
+  })
+
+  it('qr_read sees a code drawn on nothing, and says when there is none', async () => {
+    const path = join(tempDir(), 'clear.png')
+    await detail('qr_make', '--text', 'hello', '--out', path)
+    const png = PNG.sync.read(readFileSync(path))
+    for (let i = 0; i < png.data.length; i += 4) if (png.data[i]) png.data.fill(0, i, i + 4)
+    writeFileSync(path, PNG.sync.write(png))
+    expect((await detail('qr_read', '--file', path)).codes).toEqual([
+      { text: 'hello', kind: 'text' },
+    ])
+    png.data.fill(255)
+    writeFileSync(path, PNG.sync.write(png))
+    expect((await detail('qr_read', '--file', path)).codes).toEqual([])
+  })
+
+  it('refuses what a QR code cannot hold, and files outside the allowed folders', async () => {
+    const dir = tempDir()
+    for (const wrong of [
+      ['--text', 'a', '--wifi', '{"name":"x"}'],
+      ['--text', 'a', '--level', 'X'],
+      ['--text', 'a', '--out', join(dir, 'a.jpg')],
+      ['--wifi', '{"name":"x","security":"WPA"}'],
+      ['--wifi', '{"name":"x","password":"p","security":"nopass"}'],
+      ['--contact', '{}'],
+    ])
+      expect((await everyday('qr_make', ...wrong)).code, wrong.join(' ')).toBe('invalid_argument')
+    expect((await everyday('qr_make', '--wifi', '{"ssid":"x"}')).code).toBe('unknown_field')
+    expect((await everyday('qr_make', '--wifi', 'x')).code).toBe('invalid_json')
+    expect((await everyday('qr_make', '--text', 'ä'.repeat(1200))).code).toBe('out_of_range')
+    expect((await everyday('qr_read', '--file', join(dir, 'none.png'))).code).toBe('file_not_found')
+
+    const env = { ...process.env, GLADOFFICE_ALLOWED_ROOTS: join(dir, 'in') }
+    const out = join(dir, 'out.svg')
+    const write = ['everyday', 'qr_make', '--text', 'a', '--out', out, '--json']
+    expect((await run(write, { env })).json().code).toBe('outside_allowed_roots')
+    expect(existsSync(out)).toBe(false)
+    await detail('qr_make', '--text', 'a', '--out', out)
+    const read = ['everyday', 'qr_read', '--file', out, '--json']
+    expect((await run(read, { env })).json().code).toBe('outside_allowed_roots')
+  })
+
+  it('a network password given as a flag is not in the audit log', () => {
+    expect(redactArgv(['everyday', 'qr_make', '--wifi', '{"password":"p"}']).join(' ')).toBe(
+      'everyday qr_make --wifi ***',
+    )
   })
 })
 
@@ -286,6 +371,8 @@ describe('everyday through MCP', () => {
     for (const name of EVERYDAY_NAMES)
       for (const input of EVERYDAY[name].examples) {
         expect(guide).toContain(JSON.stringify({ name, input }))
+        if ('file' in input)
+          await call('everyday', { name: 'qr_make', input: { text: 'a' }, out: input.file })
         const answer = await call('everyday', { name, input })
         expect(answer.structuredContent, name).toMatchObject({ status: 'ok', tool: 'everyday' })
       }

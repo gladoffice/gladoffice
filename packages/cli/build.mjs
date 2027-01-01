@@ -260,6 +260,14 @@ export function assets(hosted = hostedFonts, release = process.argv.includes('--
     // resvg, which draws image apply's text op (src/resources.ts; MPL-2.0, its licence and its
     // Rust crates' in THIRD-PARTY-LICENSES.txt with the bundled JavaScript)
     [require.resolve('@resvg/resvg-wasm/index_bg.wasm'), 'resvg.wasm'],
+    // ZXing-C++, which reads QR codes for `everyday qr_read` (src/resources.ts; Apache-2.0, its
+    // licence in THIRD-PARTY-LICENSES.txt with the bundled JavaScript)
+    [
+      createRequire(join(repo, 'packages/tools-core/package.json')).resolve(
+        'zxing-wasm/reader/zxing_reader.wasm',
+      ),
+      'zxing_reader.wasm',
+    ],
     // the agent skills `skill install` and `setup` copy (docs/spec/ai.md, The design skill)
     ...['gladoffice', 'gladoffice-design'].flatMap((skill) =>
       readdirSync(join(repo, 'skills', skill)).map((name) => [
