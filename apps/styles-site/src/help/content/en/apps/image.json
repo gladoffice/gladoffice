@@ -112,8 +112,9 @@
     {
       "glyph": "bandage",
       "title": "Retouch and remove objects",
-      "text": "Clone stamp, healing brush, spot healing brush, Patch and Content-aware fill. Select something and Content-aware fill rebuilds the area from the texture round it, at full resolution.",
+      "text": "Clone stamp, healing brush, spot healing brush, Patch and Content-aware fill. Select something and Content-aware fill rebuilds the area from the texture round it, at full resolution. In the Filter menu, **Smooth Skin…** evens out skin and keeps its pores, and **Replace Sky…** puts in one of four skies or a picture of your own. Both work without AI.",
       "src": [
+        "docs/spec/image-editor.md › Smooth Skin and Replace Sky",
         "docs/spec/image-editor.md › Retouch tools",
         "docs/spec/image-editor.md › Tools (Content-aware fill)",
         "packages/image-editor/src/packs/retouch.ts",
@@ -454,11 +455,11 @@
       "h2": "Limits",
       "list": [
         {
-          "text": "The editor shows and paints 8 bits a colour channel. A 16-bit PNG or TIFF is still saved at 16 bits when your only changes are adjustment layers for Brightness/Contrast, Levels, Curves, Invert colors or Temperature and tint; any other edit gives 8 bits, and a notice says so when the file opens. A 16-bit PSD opens at 8 bits.",
+          "text": "The editor shows and paints 8 bits a colour channel. A 16-bit PNG or TIFF is still saved at 16 bits when your only changes are adjustment layers, with or without masks, other than Threshold and Gradient map; the Image menu adds its adjustments to such a picture as layers. Any other edit gives 8 bits, and a notice says so when the file opens. A 16-bit PSD opens at 8 bits.",
           "src": [
             "packages/image-editor/src/pixels.ts Pixels",
             "packages/image-editor/src/formats/psd.ts bytes",
-            "docs/spec/image-editor.md › 16 bits a channel (first step, 2026-12-31)"
+            "docs/spec/image-editor.md › 16 bits a channel (2026-12-31)"
           ]
         },
         {

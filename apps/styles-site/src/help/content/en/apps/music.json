@@ -206,7 +206,7 @@
       "h2": "Limits",
       "paragraphs": [
         "MP3, WAV and other sound files open in the [Audio app](apps/audio). In Music & Scores, use Add reference audio… to play along, or Record melody or Melody from audio file… to turn a tune into notes.",
-        "Lyrics are kept and printed, but the voices do not sing them. A MuseScore file must come from MuseScore 3 or 4; open an older one there and save it again. GladOffice does not write MuseScore files, so export MusicXML to go back."
+        "Lyrics are kept and printed, and only the instruments **Robot singer** and **Robot singer, high** sing them, in a voice that is meant to sound like a machine. A MuseScore file must come from MuseScore 3 or 4; open an older one there and save it again. GladOffice does not write MuseScore files, so export MusicXML to go back."
       ],
       "src": [
         "docs/spec/music.md › Audio",

@@ -14,7 +14,7 @@ through `@gladoffice/subtitles-core`. No UI. Spec: [docs/spec/stt.md](../../docs
 - `LARGE_MODEL` (`turbo`): the desktop app's larger model, through `@gladoffice/cutout/larger` and the
   app's own ONNX Runtime (spec, 11); `missing` everywhere else.
 - `./client`: `transcriber: Transcriber` in the browser (one Worker, files from `stt/<hash>/`
-  and `ort/<hash>/`, loaded on first use, cached as `gladoffice-stt`).
+  and `ort/<hash>/`, loaded on first use, kept in the cache `gladoffice-models`).
 - `./language`: a language as a person or an op names it.
 - `./node`: `nodeTranscriber(dir?)`, a `Transcriber` reading `files/` (or `dir`).
 
