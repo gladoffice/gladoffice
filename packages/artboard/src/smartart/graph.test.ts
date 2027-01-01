@@ -19,7 +19,7 @@ import type {
   TextElement,
 } from '../types'
 import { connectionSites, connectorEnds, connectorPath, routeConnectors } from '../utils/connectors'
-import { doubleClick, firstChild, moveTargets } from '../utils/deep-select'
+import { clickTarget, doubleClick, firstChild, moveTargets } from '../utils/deep-select'
 import { createDocument } from '../utils/factory'
 import { OFFICE_THEME } from '../utils/theme'
 import { branchTarget } from '../components/canvas/flowMove.svelte'
@@ -290,6 +290,9 @@ describe('mind maps and flowcharts on a page', () => {
       kind: 'select',
       id: count,
     })
+    // one click is enough, where a click on a node selects the diagram
+    expect(clickTarget(editor.page, count, null)).toBe(count)
+    expect(clickTarget(editor.page, text('n2').id, null)).toBe(group().id)
     editor.select([count])
     expect(key({ key: 'x' })).toBe(true)
     expect(key({ key: 'Enter' })).toBe(true)

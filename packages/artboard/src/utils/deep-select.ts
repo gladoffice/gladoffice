@@ -52,8 +52,11 @@ export function clickTarget(
   const around = scope ? pathTo(page, scope) : []
   let shared = 0
   while (shared < path.length && shared < around.length && path[shared] === around[shared]) shared++
-  if (shared === 0) return path[0]!.id
-  return shared < path.length ? path[shared]!.id : null
+  const target = path[shared]
+  // the number of a diagram's hidden nodes opens them at a click, wherever the diagram is picked
+  const over = path.at(-2)
+  if (over && target === over && isHiddenCount(over as GroupElement, rawId)) return rawId
+  return target?.id ?? null
 }
 
 type DoubleClick =
@@ -80,12 +83,13 @@ export function doubleClick(
   const id = clickTarget(page, rawId, scope, deep)
   if (!id) return null
   const path = pathTo(page, rawId)
+  const count = isHiddenCount(path.at(-2) as GroupElement | undefined, rawId)
+  if (count && id === rawId) return { kind: 'select', id }
   const at = path.findIndex((el) => el.id === id)
   const el = path[at]!
   if (el.type !== 'group') return { kind: 'open', id }
   const raw = path[path.length - 1]
   const selectedAround = path.some((g, i) => i <= at && g.type === 'group' && before.includes(g.id))
-  const count = isHiddenCount(path.at(-2) as GroupElement | undefined, rawId)
   if (editable(raw) && selectedAround && !count) return { kind: 'edit', id: rawId }
   const next = path[at + 1]
   return next ? { kind: 'select', id: next.id } : null
