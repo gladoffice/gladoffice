@@ -13,6 +13,7 @@ export default {
   'Preparing the files…': 'Preparando os arquivos…',
   '{done} of {total} files sent': 'Arquivos enviados: {done} de {total}',
   'Forget token': 'Esquecer token',
+  'The token could not be removed: {error}': 'Não foi possível remover o token: {error}',
   'Your website is online.': 'Seu site está no ar.',
   'A new address can take a minute to answer.':
     'Um endereço novo pode levar um minuto para responder.',
