@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@gladoffice/platform": "*",
-    "fast-xml-parser": "^5.3.4"
+    "fast-xml-parser": "^5.12.1"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",
