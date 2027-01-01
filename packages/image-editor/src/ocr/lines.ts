@@ -97,13 +97,7 @@ export const FONT_LINES = 30
  * a line read less surely than this (0–100) is not made real text: of 116 lines read right in
  * Latin, Chinese and Japanese none is under it, of a photograph's misread ones most are
  */
-const SURE = 74
-/** nor is one that takes more than this share of the picture's height: a shape read as letters */
-const TALLEST = 0.8
-
-/** whether a line of a reading `height` px high (as it was read) is text to make real */
-export const readSurely = (line: OcrLine, height: number): boolean =>
-  line.confidence >= SURE && line.thickness <= TALLEST * height
+export const SURE = 74
 
 export const TEXT_LAYERS_MB = 512
 

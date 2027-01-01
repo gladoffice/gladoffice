@@ -14,5 +14,5 @@ export {
 } from './settings'
 export { countNodes } from './metrics'
 export { hex, toSvg } from './svg'
-export { withTexts } from './texts'
+export { keptText, withTexts, type KeptText } from './texts'
 export * from './types'

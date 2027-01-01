@@ -12,6 +12,7 @@
     toSvg,
     withTexts,
     type ImageKind,
+    type KeptText,
     type Rgb,
     type TraceResult,
     type TraceSettings,
@@ -24,7 +25,7 @@
   import { fillTemplate, type TranslationVars } from '../i18n'
   import { loadTraceStrings, traceEnglish, type TraceStrings } from '../i18n/trace'
   import type { InsertOptions } from './insert'
-  import { keepText as liftKept, type KeptText } from './keep-text'
+  import { keepText as liftKept } from './keep-text'
 
   let {
     picture,
@@ -126,7 +127,7 @@
 
   /** Keep text as text: the text is read once, when it is first chosen */
   let keepText = $state(false)
-  let kept: KeptText | undefined
+  let kept: KeptText<Blob> | undefined
   let reading = $state<number>()
   let textNote = $state<'trace.noText' | 'trace.textFailed'>()
   let stopReading: AbortController | undefined
@@ -140,17 +141,17 @@
     const { signal } = (stopReading = new AbortController())
     reading = 0
     openedAs = undefined
-    try {
-      const language = rememberedOcrLanguage(lang)
-      const found = await liftKept(client, picture, language, signal, (share) => (reading = share))
-      if (found) kept = found
-      else textNote = 'trace.noText'
-    } catch {
-      if (!signal.aborted) textNote = 'trace.textFailed'
-    } finally {
-      reading = undefined
+    const language = rememberedOcrLanguage(lang)
+    // it fails only when it is stopped
+    const found = await liftKept(client, picture, language, signal, (v) => (reading = v)).catch(
+      () => null,
+    )
+    reading = undefined
+    if (found?.texts.length) kept = found
+    else if (found) {
+      textNote = found.unread === undefined ? 'trace.noText' : 'trace.textFailed'
+      keepText = false
     }
-    if (textNote) keepText = false
   }
   // decode once, then start from Automatic's settings for this picture
   reopen(DEFAULTS.quality).then(
@@ -178,7 +179,7 @@
           settings: $state.snapshot(current) as TraceSettings,
           ...(current.ignoreBackground === 'subject' && subject ? { subject } : {}),
         })
-        result = text ? withTexts(reply.result, text.texts, text.width, current) : reply.result
+        result = text ? withTexts(reply.result, text, current) : reply.result
         markup = toSvg(result, current.decimals)
         failed = false
       }

@@ -16,6 +16,7 @@ import { searchSvgAssetHits } from './asset-tools'
 import {
   requestQuality,
   requestSettings,
+  type KeptText,
   type TraceRequest,
   type TraceResult,
   withTexts,
@@ -23,7 +24,6 @@ import {
 import { rememberedOcrLanguage } from '@gladoffice/i18n/ocr-languages'
 import type { NodeId } from '../model/types'
 import type { Editor } from '../store/editor.svelte'
-import type { KeptText } from '../trace/keep-text'
 import type { HrefTracer } from './svg-ops'
 import { opSchema } from './svg-ops-catalog'
 import '../i18n/en-late'
@@ -71,7 +71,7 @@ export const workerTracer: Tracer = async (picture, request, signal, progress) =
   signal?.addEventListener('abort', stop)
   if (signal?.aborted) stop()
   try {
-    let kept: KeptText | null = null
+    let kept: KeptText<Blob> | undefined
     if (request.keepText) {
       const { keepText } = await import('../trace/trace-dialog')
       const stopped = signal ?? new AbortController().signal
@@ -80,7 +80,7 @@ export const workerTracer: Tracer = async (picture, request, signal, progress) =
     const opened = await client.open(kept?.ground ?? picture, requestQuality(request))
     const settings = requestSettings(request, () => opened.auto)
     const { result } = await client.request<'traced'>({ type: 'trace', settings })
-    return kept ? withTexts(result, kept.texts, kept.width, settings) : result
+    return kept ? withTexts(result, kept, settings) : result
   } finally {
     signal?.removeEventListener('abort', stop)
     client.dispose()

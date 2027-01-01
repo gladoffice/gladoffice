@@ -1159,8 +1159,8 @@ line and MCP.
   Latin as it is alone.
 - **Out:** up to five families, best first, each with its weight and slant, the text's colour,
   and the levelled line, from which `placeText` measures the size, start, baseline and turn of
-  the text in a chosen font, and whether the line is as wide as that font sets it. Null when the words cannot be told from the ground. When most of the fonts
-  cannot be loaded it fails, and can be tried again.
+  the text in a chosen font, and gives its outline. Null when the words cannot be told from the
+  ground. When most of the fonts cannot be loaded it fails, and can be tried again.
 - **A font we do not serve** gets the nearest look-alikes; nothing says that it is not the font.
 - **The file** is `packages/fonts/src/identify/font-shapes.bin` (gzip, at most 150 KB), in git
   beside the code that reads it, since the two change together. It is an asset of our own origin,

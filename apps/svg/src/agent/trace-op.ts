@@ -126,7 +126,7 @@ export function traceImageOp(
   if (op.keepText === true && !traced.result.texts?.length)
     context.warnings.push({
       code: 'no_text_kept',
-      message: `no text of ${image} was read surely and set in a font close to one of ours: its letters are shapes`,
+      message: `the letters of ${image} are shapes: ${traced.result.unread === undefined ? 'no text in our fonts looks as they do' : `its text could not be read (${traced.result.unread})`}`,
     })
   return inserted.project
 }

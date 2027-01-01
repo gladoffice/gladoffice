@@ -9,7 +9,8 @@ import { readFileSync } from 'node:fs'
 import { dataUrlBytes } from '@gladoffice/platform/base64'
 import type { Pixels } from '@gladoffice/image-editor/pixels'
 import type { HrefTracer } from '@gladoffice/svg/agent-ops'
-import { QUALITY_EDGE } from '@gladoffice/trace-wasm'
+import type { OcrRead } from '@gladoffice/image-editor/agent/ocr'
+import { keptText, QUALITY_EDGE } from '@gladoffice/trace-wasm'
 import { downscale, traceRgba } from '@gladoffice/trace-wasm/headless'
 import type { CommandContext } from '../registry'
 import { configureLocalFontFiles, traceWasmPath } from '../resources'
@@ -20,16 +21,15 @@ async function keepText(picture: Pixels, language: string, ctx: CommandContext) 
   const { loadRecognizer, readPixels } = await import('./ocr-node')
   // before ocr-lift, which imports it: the drawing's jsdom is installed by now
   await loadRecognizer()
-  const [{ liftText }, { inProcessFill }] = await Promise.all([
+  const [{ liftText }, { takeOut }] = await Promise.all([
     import('@gladoffice/image-editor/ocr-lift'),
-    import('@gladoffice/image-editor/agent'),
+    import('@gladoffice/image-editor/ocr-take-out'),
   ])
   configureLocalFontFiles()
-  return liftText(picture, {
-    read: (pixels, code) => readPixels(pixels, code, ctx),
-    language,
-    fill: inProcessFill,
-  })
+  const size = downscale(picture, QUALITY_EDGE.high)
+  const read: OcrRead = (pixels, code) => readPixels(pixels, code, ctx)
+  const lifted = await liftText(size, { read, language, take: takeOut })
+  return lifted && { ...lifted, size }
 }
 
 export function svgTracer(browser: PictureBrowser, ctx: CommandContext): HrefTracer {
@@ -40,8 +40,10 @@ export function svgTracer(browser: PictureBrowser, ctx: CommandContext): HrefTra
     if (!wasm)
       throw new Error('the image tracer (trace.wasm) is not built: run `bun run build:wasm`')
     const { doc } = await loadPicture('picture', browser, ctx, dataUrlBytes(href))
-    const picture = downscale(doc.flatten(), QUALITY_EDGE.high)
-    const kept = request.keepText ? await keepText(picture, request.language ?? 'eng', ctx) : null
-    return traceRgba(readFileSync(wasm), kept?.ground ?? picture, request, kept?.texts)
+    const picture = doc.flatten()
+    const kept = request.keepText
+      ? await keptText(() => keepText(picture, request.language ?? 'eng', ctx))
+      : undefined
+    return traceRgba(readFileSync(wasm), picture, request, kept)
   }
 }

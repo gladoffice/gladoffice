@@ -66,6 +66,8 @@ describe('traceImage', () => {
     expect(layers).toMatchObject([{ text: 'Hi', fontFamily: 'Lato', fontSize: 20 }])
     const none = await trace(RESULT)
     expect(none.records[0]!.warnings).toMatchObject([{ code: 'no_text_kept' }])
+    const unread = await trace({ ...RESULT, texts: [], unread: 'offline' })
+    expect(unread.records[0]!.warnings![0]!.message).toContain('could not be read (offline)')
   })
 
   it('svg_apply traceImage inserts one group per colour above the image and hides it', async () => {

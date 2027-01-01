@@ -11,7 +11,7 @@ import {
 } from '@gladoffice/trace-wasm'
 import { serializeEditablePath, type EditableSubpath, type PathAnchor } from '../engine/path-edit'
 import { createEllipse, createGroup, createPath, createRect, createText } from '../model/factories'
-import { findParentId } from '../model/geometry'
+import { decomposeMatrix, findParentId } from '../model/geometry'
 import type { ImageNode, NodeId, Paint, Project, SceneNode } from '../model/types'
 import { familyValue } from '../utils/text-fonts'
 
@@ -105,19 +105,31 @@ function fitIn(image: ImageNode, result: TraceResult): Fit {
 
 /** a line kept as text, above every colour; a picture stretched to its box stretches it */
 function textNode(t: TracedText, { kx, ky, dx, dy }: Fit, round: (v: number) => number): SceneNode {
+  const turn = (t.rotation * Math.PI) / 180
+  const { transform } = decomposeMatrix({
+    a: kx * Math.cos(turn),
+    b: ky * Math.sin(turn),
+    c: -kx * Math.sin(turn),
+    d: ky * Math.cos(turn),
+    e: t.x * kx + dx,
+    f: t.y * ky + dy,
+  })
   return createText({
     name: t.text,
     text: t.text,
     fontFamily: familyValue(t.family),
     fontWeight: t.weight,
-    fontSize: round(t.size * ky),
+    fontSize: round(t.size * transform.scaleY),
     fill: { kind: 'solid', color: t.color },
     stroke: null,
     transform: {
-      x: round(t.x * kx + dx),
-      y: round(t.y * ky + dy),
-      rotation: round(t.rotation),
-      scaleX: kx / ky,
+      ...transform,
+      x: round(transform.x),
+      y: round(transform.y),
+      rotation: round(transform.rotation),
+      // the font's size holds the height
+      scaleX: transform.scaleX / transform.scaleY,
+      scaleY: 1,
     },
   })
 }

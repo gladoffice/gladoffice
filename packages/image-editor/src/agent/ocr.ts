@@ -12,7 +12,7 @@ import {
   FONT_LINES,
   lineSpec,
   linesOf,
-  readSurely,
+  SURE,
   TEXT_LAYERS_MB,
   textLayersSize,
   textOf,
@@ -54,6 +54,9 @@ export const RECOGNIZE_TEXT_OP_DEF: OpDef = {
   needs: 'ocr',
   examples: ['{"op":"recognizeText","language":"deu"}'],
 }
+
+/** `replace` leaves a line that takes more than this share of the height: a shape read as letters */
+const TALLEST = 0.8
 
 /** reads `pixels` in `language` (and English), or in the default language without one */
 export type OcrRead = (pixels: Pixels, language?: string) => Promise<OcrPass>
@@ -112,7 +115,7 @@ export async function recognizeText(
   const read = `${lines.length} line(s) read in ${where}: ${JSON.stringify(textOf(lines))}; lines: ${JSON.stringify(boxes)}`
   if (raw.replace) {
     const height = pass.rotation % 2 ? doc.width : doc.height
-    const left = lines.filter((l) => !readSurely(l, height))
+    const left = lines.filter((l) => l.confidence < SURE || l.thickness > TALLEST * height)
     const unsure = left.length
       ? `left ${left.length} of ${lines.length} line(s) that were read unsurely: ${JSON.stringify(left.map((l) => l.text))}`
       : ''

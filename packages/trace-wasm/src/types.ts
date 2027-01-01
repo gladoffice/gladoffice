@@ -127,6 +127,8 @@ export interface TracedText {
 /** The traced document: shapes bottom to top, in picture pixels */
 export interface TraceResult {
   texts?: TracedText[]
+  /** why the text to keep could not be read: its letters are shapes */
+  unread?: string
   width: number
   height: number
   palette: Rgb[]

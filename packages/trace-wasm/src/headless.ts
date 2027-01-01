@@ -6,8 +6,8 @@ import { autoSettings, tracePicture } from './pipeline'
 import { QUALITY_EDGE, requestQuality, requestSettings, type TraceRequest } from './settings'
 import { nativeCaps } from '@gladoffice/platform/native-compute'
 import { nativeFirst, traceNatively } from './native'
-import { withTexts } from './texts'
-import type { Rgba, TraceResult, TracedText } from './types'
+import { withTexts, type KeptText } from './texts'
+import type { Rgba, TraceResult } from './types'
 import { coreOf, loadTraceText } from './wasm'
 
 export { downscale }
@@ -21,13 +21,12 @@ export async function traceRgba(
   wasm: BufferSource,
   picture: Rgba,
   request: TraceRequest,
-  /** lines kept as text, already taken out of `picture` and measured in it */
-  texts?: readonly TracedText[],
+  kept?: KeptText<Rgba>,
 ): Promise<TraceResult> {
-  const rgba = downscale(picture, QUALITY_EDGE[requestQuality(request)])
+  const rgba = downscale(kept?.ground ?? picture, QUALITY_EDGE[requestQuality(request)])
   const settings = requestSettings(request, () => autoSettings(rgba))
   const text = await loadTraceText(wasm)
   const core = coreOf((await nativeCaps())?.trace ? nativeFirst(text, traceNatively) : text)
   const result = await tracePicture(core, rgba, settings)
-  return texts ? withTexts(result, texts, picture.width, settings) : result
+  return kept ? withTexts(result, kept, settings) : result
 }

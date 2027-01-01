@@ -137,10 +137,11 @@ describe('Trace image', () => {
       stroke: null,
       transform: { x: 110, y: 60, rotation: -90, scaleX: 1, scaleY: 1 },
     })
-    // a picture stretched to its box stretches the text
+    // stretched to its box, four times across and twice down: the line runs upwards, so its
+    // height is what grows four times
     expect(insert({ preserveAspectRatio: 'none' })).toMatchObject({
-      fontSize: 20,
-      transform: { x: 20, y: 60, scaleX: 2, scaleY: 1 },
+      fontSize: 40,
+      transform: { x: 20, y: 60, rotation: -90, scaleX: 0.5, scaleY: 1 },
     })
   })
 

@@ -210,8 +210,6 @@ export interface PlacedText {
   descent: number
   /** the canvas matrix from the level picture to the picture, or null for a level line */
   turn: [number, number, number, number, number, number] | null
-  /** the line is as wide as the font sets it: letters set apart, or a word not read, make it wider */
-  fits: boolean
   /** the text drawn from its origin, em, y up */
   outline: Outline
 }
@@ -237,8 +235,7 @@ export async function placeText(
   ) as [number, number, number, number]
   const [wide, high] = [(x1 - x0) / (bx1 - bx0), (y1 - y0) / (by1 - by0)]
   // the width is measured far more exactly, but letters set apart make it a lie
-  const fits = Math.abs(Math.log(wide / high)) < 0.1
-  const unit = fits ? wide : high
+  const unit = Math.abs(Math.log(wide / high)) < 0.1 ? wide : high
   const [px, py] = [x0 - unit * bx0, (y0 + unit * by1 + y1 + unit * by0) / 2]
   const [ox, oy] = line.back(0, 0)
   const k = line.scale
@@ -247,7 +244,6 @@ export async function placeText(
     size,
     ascent: font.ascent * size,
     descent: font.descent * size,
-    fits,
     outline: outline.map((p) => p.map((v) => v / font.unitsPerEm)),
   }
   if (!line.angle) return { ...placed, x: ox + px * k, baseline: oy + py * k, turn: null }

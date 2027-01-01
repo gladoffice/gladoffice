@@ -11,6 +11,7 @@ import { turnPixels } from '../size/turn'
 import { compose, translate, type Affine } from '../text/affine'
 import type { TextSpec } from '../text/commit'
 import { aboveBaseline } from '../text/layout'
+import { seeThrough } from './area'
 import { unturn, wordsByLine, type OcrLine } from './lines'
 import { TURNS } from './read'
 
@@ -93,24 +94,6 @@ export interface ReplaceWith {
   progress?: Progress
 }
 
-/** the lines' ink in a picture, and how far round it `fillSelection` looks to repair it */
-export function linesInk(flat: Pixels, lines: readonly OcrLine[], inkMask: Finder['inkMask']) {
-  const mask = new Uint8Array(flat.width * flat.height)
-  for (const line of lines) inkMask(flat, line.box, line.thickness, mask)
-  return { mask, margin: Math.max(48, ...lines.map((l) => 2 * l.thickness)) }
-}
-
-/** whether the picture is mostly transparent somewhere in `box` */
-export function seeThrough(
-  { data, width, height }: Pixels,
-  [x0, y0, x1, y1]: OcrLine['box'],
-): boolean {
-  for (let y = Math.max(0, Math.floor(y0)); y < Math.min(height, y1); y++)
-    for (let x = Math.max(0, Math.floor(x0)); x < Math.min(width, x1); x++)
-      if (data[(y * width + x) * 4 + 3]! < 128) return true
-  return false
-}
-
 /**
  * The lines' ink filled from around it on one layer above all others (it is made from the whole
  * visible picture), and over it a text layer a line, of the measured size, place, turn and
@@ -153,11 +136,9 @@ export async function replaceLines(
   }
   if (!texts.length) return 0
 
-  const { mask, margin } = linesInk(
-    flat,
-    texts.map((t) => t.line),
-    inkMask,
-  )
+  const mask = new Uint8Array(doc.width * doc.height)
+  for (const { line } of texts) inkMask(flat, line.box, line.thickness, mask)
+  const margin = Math.max(48, ...texts.map((t) => 2 * t.line.thickness))
   await fillSelection(flat, mask, use.fill, margin, use.progress, use.signal)
   const ground = blank(doc.width, doc.height)
   mask.forEach((v, i) => {

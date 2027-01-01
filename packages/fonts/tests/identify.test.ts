@@ -89,9 +89,6 @@ describe('identify a font', () => {
     expect(Math.abs(placed.size - 32)).toBeLessThan(0.4)
     expect(Math.abs(placed.x - x)).toBeLessThan(0.6)
     expect(Math.abs(placed.baseline - baseline)).toBeLessThan(0.6)
-    expect(placed.fits).toBe(true)
-    // a word that was not read, or letters set apart: the line is wider than the text
-    expect((await placeText(found!, 'Garden', from))!.fits).toBe(false)
   })
 
   it('a line turned by a few degrees is measured level and placed turned', async () => {

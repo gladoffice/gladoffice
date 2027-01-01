@@ -23,6 +23,14 @@ function areaBox(doc: PictureDoc): { box: Box; selection: boolean } {
   return box ? { box, selection: true } : { box: [0, 0, doc.width, doc.height], selection: false }
 }
 
+/** whether the picture is mostly transparent somewhere in `box` */
+export function seeThrough({ data, width, height }: Pixels, [x0, y0, x1, y1]: Box): boolean {
+  for (let y = Math.max(0, Math.floor(y0)); y < Math.min(height, y1); y++)
+    for (let x = Math.max(0, Math.floor(x0)); x < Math.min(width, x1); x++)
+      if (data[(y * width + x) * 4 + 3]! < 128) return true
+  return false
+}
+
 /** lays `pixels` on white, in place; `shown` gives the share of a pixel that counts, 0–1 */
 export function layOnWhite(pixels: Pixels, shown?: (x: number, y: number) => number): Pixels {
   const d = pixels.data

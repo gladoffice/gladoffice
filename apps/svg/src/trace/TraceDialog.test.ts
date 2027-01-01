@@ -169,7 +169,7 @@ it('a strict palette keeps its first 254 colours', async () => {
 
 it('Keep text as text reads the text once, traces the picture without it and hands the text on', async () => {
   const ground = new Blob(['g'])
-  text.read.mockResolvedValue({ ground, texts: [TEXT], width: 20 })
+  text.read.mockResolvedValue({ ground, texts: [TEXT], size: { width: 20, height: 20 } })
   const { $, onClose } = await open()
   const apply = $<HTMLButtonElement>('[data-trace-apply]')
   const choice = $<HTMLInputElement>('[data-trace-text]')
@@ -199,12 +199,12 @@ it('Keep text as text goes off again and says why when there is no text to keep 
   const choice = $<HTMLInputElement>('[data-trace-text]')
   const settled = () =>
     waitFor(() => expect($<HTMLButtonElement>('[data-trace-apply]').disabled).toBe(false))
-  text.read.mockResolvedValueOnce(null)
+  text.read.mockResolvedValueOnce({ texts: [] })
   await fireEvent.click(choice)
   await settled()
   expect(choice.checked).toBe(false)
   expect($('[data-trace-text-note]').textContent).toContain('No text here')
-  text.read.mockRejectedValueOnce(new Error('offline'))
+  text.read.mockResolvedValueOnce({ texts: [], unread: 'offline' })
   await fireEvent.click(choice)
   await settled()
   expect(choice.checked).toBe(false)
