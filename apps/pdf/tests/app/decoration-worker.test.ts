@@ -4,11 +4,13 @@ import '../engine/helpers/pdfium';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { FakePdfiumWorker, stubPdfiumWorker } from './helpers/pdfium-worker';
-import { decorationActions } from '@/app/document/decoration-actions';
+import { decorated, decorationActions } from '@/app/document/decoration-actions';
 import { documentStore } from '@/app/stores/documentStore';
 import { historyStore } from '@/app/stores/historyStore';
 import { uiStore } from '@/app/stores/uiStore';
+import { processBatch } from '@/engine/batch';
 import { readDecorationGroups } from '@/engine/pdfium/decoration-groups';
+import { PdfDocument } from '@/engine/pdfium/document';
 import { extractPageText } from '@/engine/pdfium/text';
 
 const style = { font: 'Helvetica', size: 10, color: { r: 0, g: 0, b: 0, a: 255 } } as const;
@@ -46,6 +48,41 @@ it('every decoration and its removal is made in the worker, in a small file too'
   expect(text(1)).not.toContain('DRAFT');
   expect(FakePdfiumWorker.did).toEqual(Array(6).fill('decorate'));
   expect(historyStore.getState().past).toHaveLength(6);
+});
+
+it('a batch has its watermark and Bates numbers made in the worker, and its Cancel ends that', async () => {
+  const bytes = documentStore.getState().file!.bytes;
+  const stop = new AbortController();
+  const { signal } = stop;
+  const run = (names: string[]) =>
+    processBatch(
+      names.map((name) => ({ name, bytes })),
+      [
+        { kind: 'rotate', turns: 1 },
+        { kind: 'watermark', text: 'DRAFT' },
+        { kind: 'bates', options: { ...bates, position: 'top-left' } },
+      ],
+      {
+        signal,
+        mark: (from, password, edit) =>
+          decorated(from, password, edit, () => signal.throwIfAborted(), signal),
+      },
+    );
+  const { files } = await run(['a.pdf', 'b.pdf']);
+  const doc = await PdfDocument.open(files['b-processed.pdf']!);
+  expect(extractPageText(doc, 1)).toContain('B004');
+  expect(extractPageText(doc, 1)).toContain('DRAFT');
+  expect(doc.pageInfo(1).rotation).toBe(1);
+  doc.dispose();
+  expect(FakePdfiumWorker.did).toEqual(Array(4).fill('decorate'));
+
+  const starts: (() => void)[] = [];
+  FakePdfiumWorker.hold = (start) => starts.push(start);
+  const stopped = run(['a.pdf', 'b.pdf']);
+  await vi.waitFor(() => expect(starts).toHaveLength(1));
+  stop.abort();
+  expect((await stopped).records.map(({ status }) => status)).toEqual(['cancelled', 'cancelled']);
+  FakePdfiumWorker.hold = null;
 });
 
 it.each([

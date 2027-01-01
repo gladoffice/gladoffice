@@ -40,6 +40,18 @@ function captureDecorationAction(guard: DecorationActionGuard): () => void {
   };
 }
 
+/** `bytes` with `edit` done, in the PDFium worker; the same bytes when there is nothing to remove. */
+export function decorated(
+  bytes: Uint8Array,
+  password: string | undefined,
+  edit: DecorationEdit,
+  assertCurrent: () => void,
+  signal: AbortSignal,
+): Promise<Uint8Array> {
+  const page = { fonts: document.baseURI, cjk: getCjkRegion(), region: region() };
+  return runOperation('decorate', bytes, password, [edit, page], assertCurrent, signal);
+}
+
 /** As one step, ended by the overlay's Cancel or the guard's signal. */
 function run(label: string, edit: DecorationEdit, asked: DecorationActionGuard = {}) {
   const stop = new AbortController();
@@ -49,9 +61,7 @@ function run(label: string, edit: DecorationEdit, asked: DecorationActionGuard =
     label,
     async (before, assertCurrent, password) => {
       uiStore.getState().setBusyCancel(() => stop.abort());
-      const page = { fonts: document.baseURI, cjk: getCjkRegion(), region: region() };
-      const args: [DecorationEdit, typeof page] = [edit, page];
-      const after = await runOperation('decorate', before, password, args, assertCurrent, signal);
+      const after = await decorated(before, password, edit, assertCurrent, signal);
       if (after === before) throw new DocumentOpCancelled();
       return after;
     },
