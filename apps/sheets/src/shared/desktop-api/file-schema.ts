@@ -628,6 +628,11 @@ export const visualObjectSchema = z
               /// Parent plot group (barChart, lineChart, ...) of the series.
               plot: z.string().optional(),
               secondaryAxis: z.boolean().optional(),
+              /// c:hiLowLines and c:upDownBars of the series' line or stock plot, and which plot.
+              rangeMarks: z
+                .object({ highLow: z.boolean(), upDown: z.boolean(), plot: z.number().int() })
+                .strict()
+                .optional(),
               /// Label mode the series resolves to: its own `c:dLbls`, else
               /// the plot element's.
               dataLabels: z
@@ -730,8 +735,6 @@ export const visualObjectSchema = z
           })
           .strict()
           .optional(),
-        /// c:hiLowLines and c:upDownBars of a line or stock chart.
-        rangeMarks: z.object({ highLow: z.boolean(), upDown: z.boolean() }).strict().optional(),
       })
       .strict()
       .optional(),

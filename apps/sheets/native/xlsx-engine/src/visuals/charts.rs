@@ -291,7 +291,6 @@ pub(crate) fn chart_metadata(
         plot_area_fill,
         data_label_style,
         data_table: data_table(chart_node),
-        range_marks: range_marks(document),
         series,
     }
 }
@@ -856,6 +855,7 @@ pub(crate) fn parse_chart_series(
         plot,
         data_labels,
         point_labels,
+        range_marks: range_marks(series),
     }
 }
 

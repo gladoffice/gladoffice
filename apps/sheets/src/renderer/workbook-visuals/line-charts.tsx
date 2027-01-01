@@ -145,17 +145,18 @@ function LineChartFrame({
   )
 }
 
-/** Excel's lines from the highest series to the lowest, and its bars from the first to the last:
- *  white where the value rose, dark where it fell. */
+/** Excel's lines from the highest series of a plot to the lowest, and its bars from the first to
+ *  the last: white where the value rose, dark where it fell. */
 function RangeMarks({
-  marks,
   seriesList,
   bounds,
+  isSkippedBlank,
 }: {
-  marks: NonNullable<ChartMetadata['rangeMarks']>
   seriesList: readonly ChartSeries[]
   bounds: ReturnType<typeof axisBounds>
+  isSkippedBlank: (series: ChartSeries, index: number) => boolean
 }): React.JSX.Element {
+  const marks = seriesList[0]?.rangeMarks
   const count = seriesList[0]?.values.length ?? 0
   const slot = 500 / Math.max(1, count - 1)
   const y = (value: number): number =>
@@ -164,24 +165,24 @@ function RangeMarks({
   return (
     <g stroke="#404040" strokeWidth="1">
       {Array.from({ length: count }, (_, index) => {
-        const values = seriesList.flatMap((series) =>
-          series.blanks?.includes(index) ? [] : (series.values[index] ?? []),
+        const values = seriesList.map((series) =>
+          isSkippedBlank(series, index) ? undefined : series.values[index],
         )
         const [first, last] = [values[0], values[values.length - 1]]
-        if (first === undefined || last === undefined) return null
+        const shown = values.filter((value) => value !== undefined)
         const x = 60 + index * slot
         return (
           <g key={index}>
-            {marks.highLow && (
+            {marks?.highLow && shown.length > 0 && (
               <line
                 className="chart-high-low"
                 x1={x}
                 x2={x}
-                y1={y(Math.max(...values))}
-                y2={y(Math.min(...values))}
+                y1={y(Math.max(...shown))}
+                y2={y(Math.min(...shown))}
               />
             )}
-            {marks.upDown && (
+            {marks?.upDown && first !== undefined && last !== undefined && (
               <rect
                 className="chart-up-down"
                 x={x - barWidth / 2}
@@ -202,7 +203,7 @@ export function LineChart(
   props: LineAreaChartProps & {
     readonly lineMarkers?: boolean | undefined
     readonly dispBlanksAs?: ChartMetadata['dispBlanksAs']
-    readonly rangeMarks?: ChartMetadata['rangeMarks']
+    readonly rangeMarks?: boolean
   },
 ): React.JSX.Element {
   const date1904 = useContext(ChartDates1904)
@@ -284,11 +285,20 @@ export function LineChart(
     date1904,
   )
   const { unit, extra, catFont, bottom } = layout
+  const markedPlots =
+    props.rangeMarks && !isStacked
+      ? new Set(seriesList.flatMap((series) => series.rangeMarks?.plot ?? []))
+      : []
   return (
     <LineChartFrame chart={props} layout={layout} bounds={bounds} isPercent={isPercent}>
-      {props.rangeMarks && !isStacked && (
-        <RangeMarks marks={props.rangeMarks} seriesList={seriesList} bounds={bounds} />
-      )}
+      {[...markedPlots].map((plot) => (
+        <RangeMarks
+          key={plot}
+          seriesList={seriesList.filter((series) => series.rangeMarks?.plot === plot)}
+          bounds={bounds}
+          isSkippedBlank={isSkippedBlank}
+        />
+      ))}
       {seriesList.map((series, seriesIndex) => {
         const stroke = lineStroke(series, seriesIndex)
         if (stroke === null) return null

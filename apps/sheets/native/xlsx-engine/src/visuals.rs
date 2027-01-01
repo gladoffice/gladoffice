@@ -252,6 +252,8 @@ pub struct ChartSeries {
     pub data_labels: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub point_labels: Option<Vec<PointLabel>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub range_marks: Option<ChartRangeMarks>,
 }
 
 /// Per-point `c:dLbl`: whether the value shows, plus the manualLayout
@@ -487,8 +489,6 @@ pub struct ChartMetadata {
     pub data_label_style: Option<ChartTitleStyle>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub data_table: Option<ChartDataTable>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub range_marks: Option<ChartRangeMarks>,
     pub series: Vec<ChartSeries>,
 }
 
