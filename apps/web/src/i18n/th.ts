@@ -70,9 +70,8 @@ export default {
   action_audio: 'เสียงใหม่',
   description_audio: 'บันทึก ตัด ล้างเสียงรบกวน และมิกซ์เสียง พร้อมเอฟเฟกต์และแทร็ก',
   untitled_audio: 'เสียงไม่มีชื่อ',
-  label_subtitles: 'คำบรรยาย',
+  label_subtitles: 'ตัวแก้ไขคำบรรยาย',
   action_subtitles: 'คำบรรยายใหม่',
-  description_subtitles: 'แก้ไข ตั้งเวลา ตรวจสอบ และแปลงคำบรรยายควบคู่กับวิดีโอ',
   untitled_subtitles: 'คำบรรยายไม่มีชื่อ',
   label_scene3d: '3D',
   action_scene3d: 'สร้างฉาก 3D ใหม่',
@@ -86,13 +85,13 @@ export default {
   label_notebook: 'สมุดบันทึก',
   label_video: 'วิดีโอ',
   label_model: 'โมเดล 3D',
-  label_hex: 'Hex',
+  label_hex: 'ตัวแก้ไข Hex',
   label_paged: 'DjVu และ XPS',
   label_cad: 'ภาพวาด CAD',
   looksLike: '{name} น่าจะเป็นไฟล์ {format} เปิดด้วย {app}',
-  label_viewers: 'ตัวแสดงอื่น ๆ',
+  label_viewers: 'ตัวแสดง/ตัวแก้ไขอื่น ๆ',
   description_viewers:
-    'อีบุ๊ก ไฟล์เก็บถาวร แบบอักษร อีเมล ปฏิทิน สมุดบันทึก วิดีโอ โมเดล 3D และไฟล์ใดก็ได้เป็นเลขฐานสิบหก',
+    'คำบรรยาย อีบุ๊ก ไฟล์เก็บถาวร แบบอักษร อีเมล ปฏิทิน สมุดบันทึก วิดีโอ โมเดล 3D และไฟล์ใดก็ได้เป็นเลขฐานสิบหก',
   backToHome: 'กลับไปหน้าแรก',
   viewersOpenAsHex: 'เปิดไฟล์เป็นเลขฐานสิบหก',
   label_convert: 'แปลงเป็นชุด',
@@ -107,6 +106,7 @@ export default {
   convertPerType: 'หนึ่งรูปแบบต่อประเภท',
   convertUseRecipe: 'ใช้สูตรการแปลง',
   convertPictures: 'รูปภาพ',
+  convertSubtitles: 'คำบรรยาย',
   convertQuality: 'คุณภาพ',
   convertResize: 'ปรับขนาด',
   convertResizeNone: 'ไม่มี',
@@ -701,7 +701,7 @@ export default {
   saveFormat_gladsheet: 'สเปรดชีต GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'โฟลเดอร์สเปรดชีต GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'โฟลเดอร์ดีไซน์ GladOffice (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
   saveFormat_gladsound: 'เสียง GladOffice (.gladsound)',
   saveFormat_gladaudio: 'โปรเจกต์เสียง GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'โฟลเดอร์โปรเจกต์เสียง GladOffice (.gladaudio)',
@@ -728,6 +728,7 @@ export default {
   saveFormat_hyperframes: 'คอมโพสิชัน HyperFrames (.zip)',
   saveFormat_remotion: 'โปรเจกต์ Remotion (.zip)',
   saveFormat_astro: 'โปรเจกต์ Astro (.zip)',
+  saveFormat_hugo: 'โปรเจกต์ Hugo (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'เชื่อมโยงกับ {document}',
   linkedPictureUpdated: 'อัปเดตรูปภาพจากแท็บแก้ไขแล้ว',
@@ -788,7 +789,7 @@ export default {
   libraryPictures: 'คลังรูปภาพ',
   librarySvgAssets: 'คลังแอสเซ็ต SVG',
   librarySounds: 'คลังเสียง',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: 'เมื่อเลือกรายการ',
   libraryModeNew: 'ไฟล์ใหม่',
   libraryModeInsert: 'แทรกใน {name}',
@@ -811,7 +812,7 @@ export default {
   versionsLoadFailed: 'โหลดประวัติเวอร์ชันไม่ได้: {error}',
   versionKeepFailed: 'เก็บเวอร์ชันของ “{name}” ไว้ในประวัติไม่ได้: {error}',
   versionMissing: 'เวอร์ชันนี้ไม่ได้เก็บอยู่ในอุปกรณ์นี้แล้ว',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: 'เก็บประวัติไว้ในโฟลเดอร์…',
   gitFolderPickHolder: 'เลือกโฟลเดอร์ที่มี {name} หรือโฟลเดอร์ระดับบน',
   gitFolderLarge:
@@ -903,7 +904,7 @@ export default {
   openElsewhereEditHere: 'แก้ไขที่นี่',
   openElsewhereSaveBlocked:
     'ไฟล์ “{name}” เปิดอยู่ในหน้าต่างอื่น จึงไม่ได้บันทึกในหน้าต่างนี้ ให้เลือก “แก้ไขที่นี่” ก่อน',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: 'ต้องใช้ GladOffice เวอร์ชันใหม่กว่าเพื่อเปิด {name}',
   newerFile: 'ไฟล์นี้สร้างด้วย GladOffice เวอร์ชันที่ใหม่กว่า อัปเดต GladOffice เพื่อเปิดไฟล์',
   newerFileGet: 'ดาวน์โหลด GladOffice เวอร์ชันล่าสุด',

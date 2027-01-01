@@ -138,8 +138,9 @@ given switches has): no `import()`, no imports but types, so the shell's initial
   kind it opens, the blank it opens on (Website & App and Video are the design editor on a
   site or video), its exports and, for a card on a blank, the fewer formats it opens (its
   Opens, Saves and Exports lists are built from these and `kindRegistry`; shell.md, Format
-  bubbles), its new-link types with their formats, and its switch
-  (`3d`, `svg`, `video`). A card's label, action and description are the dictionary keys
+  bubbles), its new-link types with their formats, its switch
+  (`3d`, `svg`, `video`) and, for an editor without a card or a description, the `page` that has
+  it (the Subtitle editor; [viewers.md](viewers.md), Shell). A card's label, action and description are the dictionary keys
   `label_<id>`, `action_<id>` and `description_<id>`; its tile is `fileTile(<id>)` in
   `icons.ts`.
 - **`kindBuild`**, what the build, its check and the E2E helpers need of each kind: the
@@ -156,7 +157,7 @@ given switches has): no `import()`, no imports but types, so the shell's initial
 
 Readers: `file-kind.ts` (`editors`, `listEditorKinds`, `viewerKinds`, `listHomeCategories`,
 the MIME table of `fileKind`), `new-links.ts` (the new-link table and its switches),
-`home-layout.ts` (the cards a switch takes out), the build (`editorSources` in
+`home-layout.ts` (the cards a switch or a `page` takes out), the build (`editorSources` in
 `apps/web/config/build-env.ts`, the preload lists in `apps/web/config/editor-preload.ts`),
 `tools/check-web-build.mjs` (the budgets, each viewer's own code, the kinds whose bundle and
 first-open list must be recorded) and `e2e/web/helpers.ts` (which kinds mount in the page).
@@ -615,7 +616,13 @@ fallback the id of the shape`); a picture without `spPr` gets an empty one.
     repeated relationship id is renamed. When the manifest is absent and the package
     relationship identifies the main part, the same rules rebuild it on save.
     Acceptance (`packages/ooxml-repair/tests/repair.test.ts`):
-    `a save rebuilds a missing content types manifest from surviving relationships`.
+    `a save rebuilds a missing content types manifest from surviving relationships`. When the
+    package's own relationships (`_rels/.rels`) are absent or name no main part there is, and that part
+    is in its usual place (`word/document.xml`, `xl/workbook.xml`, `ppt/presentation.xml`),
+    they name it again (2026-12-31): `a save writes a missing first relationships part for a
+main part in its usual place`. A main part elsewhere is not guessed: such a file does not open
+    here either. Sheets says on opening that no value of such a workbook can be saved
+    (spreadsheet.md, Said on opening too).
   - digital signature (2026-12-24): its parts (`_xmlsignatures/`, or .NET's
     `package/services/digital-signature/`), their relationship and their content types are left
     out, as the signature is over the content before the edit
@@ -972,6 +979,22 @@ deployed` (`tools/tests/check-deploy.test.mjs`), `the apps are never built spars
   `editor-preload.json`. `tools/check-web-build.mjs` checks that all
   listed files exist and that `the preload list records the opening files' sizes in KiB`
   and `each kind's opening list holds its opening files and their sizes from the preload list`.
+- **Build memory.** Rollup keeps the syntax tree of every module it loads until the files are
+  written, about 50 bytes for each character, so what the build loads is what it costs.
+  `tools/build-memory` measures it. Data is one module, never one for each entry: a Phosphor
+  weight was 1,512 (`config/phosphor-weights.ts`). Each worker is a build of its own, and three
+  run at a time (`config/worker-builds-in-turn.ts`). A plugin keeps no file's bytes from the
+  build's start to its end (the AI models are 0.9 GB: `packages/heavy-files/files.ts`), no
+  source maps are made, and the static pages are rendered before the modules are loaded. The
+  static output is written once Vite has let go of the modules (`config/after-build.ts`, which
+  needs the `--expose-gc` of `scripts/build.mjs`), so a plugin must not keep the bundle, a
+  module's info or a hook's `this` after the build. Measured on 2027-01-01 with the whole
+  data: 10.00 GiB resident at most before, 7.71 after, of which 6.5 are the heap. Acceptance:
+  `the static output is written after the build command has let go of the page's modules`,
+  `a build has the regular Phosphor weight as one module with the icons of the glob`, `at most
+three worker builds run at once, and a worker inside a worker does not wait`
+  (`apps/web/tests/build-memory.test.ts`); `the models' bytes are read when they are written,
+not kept from the list on` (`packages/heavy-files/tests/files.test.ts`).
 - **The build configuration.** `apps/web/vite.config.ts` only composes: the plugin list
   (its order is part of the build), the aliases, the defines, the worker plugins and the
   Rollup options. What a build is, read once from the environment, is
@@ -1624,6 +1647,8 @@ submit no form` (`apps/desktop/scripts/app-web.test.mjs`); Chromium and Firefox
       `packages/ai-web/src/connect-hosts.ts`, the one list; a test reads every provider
       address of the AI settings and its client from the source and fails when one is
       missing (`every provider address the app knows is on the list`);
+    - `https://api.github.com`, to which the web app itself publishes a website when the user
+      presses Publish ([publish-site.md](publish-site.md), 7);
     - `http://localhost:*` and `http://127.0.0.1:*` (a local model server). `http://[::1]`
       is not on it: a CSP source cannot name an IPv6 address, which is also why the AI
       settings refuse `[::1]`;
@@ -1655,7 +1680,8 @@ submit no form` (`apps/desktop/scripts/app-web.test.mjs`); Chromium and Firefox
       Sectigo and FreeTSA (`/tsr`), never http in general (owner decision, 2026-11-13;
       [desktop-network.md](desktop-network.md#requests-sent-by-the-app)).
     - Acceptance: `apps/web/tests/connect-meta.test.ts` (`narrows connect-src to our sites,
-the providers, local http and the added hosts`, `every source
+the providers, local http and the added hosts`, `a website can be published to GitHub from the
+page`, `every source
 the meta allows is allowed by _headers`, `inserts nothing in the desktop app or on the
 dev server`, `every page entry narrows connections before loading the app`), `packages/ai-web/tests/connect-hosts.test.ts`
       (`every provider address the app knows is on the list`, `reads and keeps only valid
@@ -1778,7 +1804,8 @@ cannot add markup to the chart SVG`, `packages/pptx-artboard/tests/chart.test.ts
          Only Mermaid sets one (`cleanLibraryHtml`, DOMPurify), as it loads. No
          `createScript`: no script text is ever trusted. It exists once per document or
          worker: `@gladoffice/platform/trusted-types-default` is the first import of each page
-         entry, of the PDF office converter's worker and of the video worker, and
+         entry, of the PDF office converter's worker and of the two video workers (the export's
+         and the one that watches a clip), and
          `installDefaultPolicy` runs before ONNX Runtime and the 3D decoders start their
          workers, which they also do inside a worker of ours.
       2. A small policy of the library's own, in a patch (`patches/`): prosemirror-view, which has
@@ -2127,8 +2154,13 @@ one` (`e2e/web/template-card-shapes.spec.ts`).
     imported before keeps its `img1-` name). `assertNewName` (`tools/images/lib.mjs`), which
     every tool that writes a picture calls, refuses a new picture on a site below
     `NEW_PICTURE_SITE`; replacing a picture (`--force` on an existing name) keeps its name
-    and site. When `img2` nears 20,000 files, raise `NEW_PICTURE_SITE` to 3 and open `img3`
-    the same way. Style pictures follow the same rule (2026-11-22; until then their names
+    and site. When `img2` nears 20,000 files, raise `NEW_PICTURE_SITE` to 4 and open `img4`
+    the same way: `img3` (`OFFLINE_THUMB_SITE`) is kept for the desktop app's offline
+    thumbnails (desktop.md, Offline mode), which the build writes from
+    `assets/img/offline-thumb/` to `thumb/` there once `GLADOFFICE_IMAGES_URL` lists it
+    (`writes the offline thumbnails to their own site, once the build lists it`,
+    `apps/web/tests/picture-site.test.ts`; `an offline thumbnail is checked on its own site, once
+the build lists it`, `tools/tests/check-web-build-packs.test.mjs`). Style pictures follow the same rule (2026-11-22; until then their names
     were fixed, `<style>--<theme>.webp`, and every new style added two files a picture to
     `img0`, which had 392 left): a row of the stylepick stimuli manifest
     (`packages/stylepick/stimuli/manifest.json`) may carry `site` (N ≥ 1), and its picture
@@ -2321,7 +2353,9 @@ assets:pack --snapshot templates` refuses unless the clone is clean and equal, r
     and pull request) refuses a change that adds more than 3 MB to the repository, packed, or
     a new file over 1 MB. The size is that of a thin pack, what a push would send: a changed
     line of an 11 MB packs.json counts as its delta. A deliberate exception is a commit
-    trailer `Repo-growth: <MB> <reason>`, which raises both limits for its change. A snapshot
+    trailer `Repo-growth: <MB> <reason>`, which raises both limits for its change. A
+    runner's fresh clone packs a long text history up to a fifth larger than a local repository
+    does (28.4 against 24.0 MB on 31 December 2026), so leave that room. A snapshot
     group still in git does not count. Tests: `tools/tests/check-repo-growth.test.mjs`.
   - Never published: the picture sources in `packages/templates/assets/src/` (PNG
     originals, source zips, code-art sources; about 18 GB). Git ignores the folder; they
@@ -2415,7 +2449,9 @@ missing fails`, `apps/web/tests/build-inputs.test.ts`). A missing JS module of a
 - **Site metadata** (for launch, 2026-10-23). Machine-readable files beside the app, for
   search engines and AI agents. Each names GladOffice only and links nothing but our own
   site (the JSON-LD's `@context` is `https://schema.org`):
-  - **`llms.txt`** (`apps/web/public/llms.txt`, the llms.txt convention): the name, a
+  - **`llms.txt`** (`apps/web/site/llms.txt`, the llms.txt convention; the build fills in the
+    version online, how many templates and styles this build shows and the links in the other
+    languages, so none of them ages): the name, a
     one-paragraph summary, then links to About and Privacy in each page language, the
     formats each editor opens and writes (as `apps/web/src/file-kind.ts` lists them),
     `agents.md`, the `.glad` schema, how in-app AI works with the user's own key, the
@@ -2497,12 +2533,13 @@ rel="canonical">` (the production URL from `GLADOFFICE_SITE_URL`); `og:type`
     languages. The app page (`index.html`) has one address for every language (hash
     routes), so it has no `hreflang`; its locale is `en_US` with the 21 interface
     languages as alternates, its title is `index.html`'s `<title>`, and its description
-    is the app's description in English: the About page's `aboutDescription` of
-    `apps/web/site/en.ts`, the source text of every page language's (owner decision,
-    2026-12-16: "Privacy-first, open-source office app for web browser and desktop: …";
-    translated by Dot, TR57). Each About page carries it in the page language; the app page
-    stays English, as its one head serves every language and the language is known only
-    once its script runs. The install manifest's `description`
+    is the app's description in English, `APP_DESCRIPTION` of `apps/web/site/en.ts` (owner
+    decision, 2026-12-16: "Privacy-first, open-source office app for web browser and desktop:
+    …"): its one head serves every language, and the language is known only once its script
+    runs. The English About page has a description of its own (`aboutDescription`,
+    2026-12-31), so no two pages of a language share one; the About page of another language
+    may keep the app's description, which no other page has in that language. The install
+    manifest's `description`
     (`apps/web/public/manifest.webmanifest`, copied into the build as it is; a manifest
     takes one language) and the home page's JSON-LD `description` are the same English
     text (owner decision, 2026-12-18), and so is the desktop packages' `linux.description`
@@ -2524,17 +2561,39 @@ content="noindex">` and have no canonical or social tags and are in no sitemap: 
     indexed.
     Acceptance (`apps/web/tests/site-meta.test.ts`): `the app page has description,
 canonical and social tags`, `every static page has canonical, hreflang, Open Graph and
-Twitter tags in its language`, `the app page's description is the English About
-description, and every About page has its own language's`, `the install manifest and the
+Twitter tags in its language`, `the app page's description is the app's, and every About page
+has its own, in its language`, `the install manifest and the
 JSON-LD carry the app page's description`, `404 pages are not indexed`, `every helper page of the
 build is noindex and in no sitemap`, `the social image is 1200 x 630 and absolute from the site URL`.
-  - `apps/web/config/site-meta.ts` makes the JSON-LD, the sitemap and the schema files,
-    and the dev server serves them at the same paths. There is no `window.gladoffice` page API.
+  - **Without JavaScript** the app page's `<noscript>` links About, Help, Styles, Docs, Privacy
+    and Licences & credits: a crawler that runs no script finds the site's other parts from
+    Home (`without JavaScript the app page links the other pages of the site`).
+  - **Head audit** (2026-12-31). `tools/site-head-audit.mjs` reads the built pages of the four
+    sites and names what is wrong for search engines: a title or description that is missing,
+    doubled, too long, unfilled, in the wrong language or shared by two pages of a language;
+    a canonical link that is not the page's own address (a Help page shown in English under
+    another language's bar names the English page); `hreflang` lists that are missing
+    (Home alone has none), incomplete or not mutual, or whose `x-default` is not the English
+    page; sharing data that is missing, in another language or with another picture than the
+    site's (a style page has its own); not exactly one `h1`; a styles, Help or docs page or
+    Home without JSON-LD; JSON-LD that does not parse, names another language or address, or claims a
+    rating, a price or an answer the page does not show; an indexed page in no sitemap or in
+    two, and anything else in one; a link inside the site that is redirected or leads nowhere.
+    `node tools/site-head-audit.mjs dist dist-styles dist-help dist-docs` prints it for the
+    folders given; each site's own tests run it on the build when there is one
+    (`site-meta.test.ts`, and `build`, `help` and `docs.test.ts` in `apps/styles-site/tests/`;
+    its own test: `seo.test.ts`). A description is shown to about 170 letters, an East Asian
+    character counted as two: the styles, Help and docs pages give the whole sentences that
+    fit, at least the first (`metaDescription`, `apps/styles-site/src/lib/meta-description.ts`).
+  - `apps/web/config/site-meta.ts` makes `llms.txt`, the JSON-LD, the sitemap and the schema
+    files, and the dev server serves them at the same paths. There is no `window.gladoffice` page API.
   - Acceptance (`apps/web/tests/site-meta.test.ts`): `the home page JSON-LD parses and
 describes the app`, `the JSON-LD names no site but schema.org and our own`, `the
 sitemap lists the app and every About and Privacy page with its alternates`, `the
 sitemap index lists the app's sitemap and the style sitemaps present`,
-    `robots.txt names the sitemap`, `serves llms.txt, agents.md and the schema with their
+    `robots.txt names the sitemap and keeps nothing from a crawler`, `the app page and the
+static pages pass the head audit together`, `llms.txt and the JSON-LD count the libraries and
+name the version from the build's own data`, `serves llms.txt, agents.md and the schema with their
 types`, `llms.txt has a title, a summary and links only to pages the site has`, `the
 published schema files are the schema, each with its own address`, `the schema accepts
 real templates as .glad files, as the reader does` (about 50 templates from across the
@@ -3083,7 +3142,8 @@ The code shared by the web app, the desktop app, the npm packages and the CLI li
 **core packages**. They run in Node without a browser and without a UI framework:
 
 - `agent-core`, `audio-core`, `bridge-protocol`, `diagram-core`, `docs-core`, `gladdoc`, `gladformat`, `gladsheet`, `i18n`, `markdown-docx`,
-  `geo`, `model-library`, `music-core`, `ooxml-repair`, `pipelines`, `scene3d-core`, `sheets-core`, `subtitles-core`, `cloud-storage`;
+  `geo`, `model-library`, `music-core`, `ooxml-repair`, `pipelines`, `scene3d-core`, `sheets-core`, `subtitles-core`, `cloud-storage`,
+  `site-content`;
 - the engines: `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`,
   `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`.
 

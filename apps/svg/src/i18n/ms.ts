@@ -837,7 +837,6 @@ export default {
   'io.lottie.markersIgnored':
     'Penanda di hujung garisan tidak termasuk dalam ciri Lottie yang disokong dan tidak disertakan.',
   'shortcuts.regions': 'Beralih antara bar atas dengan editor',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'mode.code': 'Mod Kod',
   'menu.view.codeMode': 'Mod Kod',
   'code.region': 'Kod',
@@ -888,7 +887,6 @@ export default {
     'Fail terlalu besar untuk membaca kecerunan, mod adunan dan topeng lembut; kandungan dilukis tanpa kesan tersebut.',
   'io.vector.picture': 'Satu imej tidak dapat dibaca lalu tidak disertakan.',
   'io.vector.rotated': 'Halaman diputar dalam fail; halaman diimport tanpa putaran.',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'io.vector.text': 'Sesetengah teks tidak dapat diimport lalu tidak disertakan.',
   'io.vector.simplified':
     'Sesetengah kesan tidak dapat diimport dengan tepat lalu dilukis dengan lebih ringkas.',

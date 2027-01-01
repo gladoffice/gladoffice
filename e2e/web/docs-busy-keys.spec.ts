@@ -3,6 +3,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { dropFile, editor, fallbackFileApis } from './helpers'
+import { caretKey } from './helpers/keyboard'
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 const p = (text: string) => `<w:p><w:r><w:t>${text}</w:t></w:r></w:p>`
@@ -23,7 +24,8 @@ async function open(page: Page, bodyXml: string) {
   const frame = await editor(page, 'docs')
   const paragraphs = frame.locator('.editor-scroll .tiptap p')
   await paragraphs.nth(0).click()
-  await page.keyboard.press('End')
+  // on a Mac, End scrolls the click's paragraph out of the window
+  await page.keyboard.press(caretKey('End'))
   return { frame, paragraphs }
 }
 
@@ -65,6 +67,7 @@ test('Docs keys pressed after a click on a busy page edit where the click was', 
 test('Docs menu key pressed after a click on a busy page opens the menu of the click', async ({
   page,
 }) => {
+  test.skip(process.platform === 'darwin', 'Shift+F10 opens no menu on a Mac')
   const field = '<w:p><w:fldSimple w:instr="PAGE"><w:r><w:t>3</w:t></w:r></w:fldSimple></w:p>'
   const { frame, paragraphs } = await open(page, field + p('Plain'))
   await clickAndPressWhileBusy(page, paragraphs.nth(1), ['Shift+F10'])
@@ -81,6 +84,8 @@ test('Docs format pasted after a click on a busy page goes where the click was',
   const source = '<w:p><w:r><w:rPr><w:b/></w:rPr><w:t>Source</w:t></w:r></w:p>'
   const { paragraphs } = await open(page, source + p('Target'))
   await page.keyboard.press('ControlOrMeta+Shift+c')
-  await clickAndPressWhileBusy(page, paragraphs.nth(1), ['Control+Alt+Shift+v'])
+  // Word's own key on each system (docs-format-painter.spec.ts)
+  const paste = process.platform === 'darwin' ? 'Meta+Shift+v' : 'Control+Alt+Shift+v'
+  await clickAndPressWhileBusy(page, paragraphs.nth(1), [paste])
   await expect(paragraphs.nth(1).locator('strong')).toHaveText('Target')
 })

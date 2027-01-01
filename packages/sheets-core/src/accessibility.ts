@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // What keeps readers who hear a workbook, or see little of it, from it
 // (docs/spec/document-accessibility.md, Part E).
+import { FILE_NAME_ALT, isFileName } from '@gladoffice/platform/accessibility'
 import { contrastNeeded, contrastRatio } from '@gladoffice/platform/contrast'
 import { formatAddress, type RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { patternSections } from './number-format'
@@ -94,10 +95,12 @@ export function checkSheets(sheets: readonly SheetFacts[]): SheetFinding[] {
       .filter(({ kind }) => kind === 'image' || kind === 'chart')
       .map((v) => (v.inGroup && groups.find((g) => sameCorner(g.area, v.area))) || v)
     for (const visual of new Set(described))
-      if (visual.altText === undefined)
+      if (visual.altText === undefined || isFileName(visual.altText))
         add(
           'missing_alt_text',
-          `the ${visual.kind === 'image' ? 'picture' : visual.kind} has no alternative text and is not marked as decorative`,
+          visual.altText
+            ? FILE_NAME_ALT
+            : `the ${visual.kind === 'image' ? 'picture' : visual.kind} has no alternative text and is not marked as decorative`,
           { area: visual.area, ...(visual.inGroup ? {} : { visualId: visual.id }) },
         )
     for (const { name: table, area, headers } of tables)

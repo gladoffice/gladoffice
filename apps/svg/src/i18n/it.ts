@@ -841,7 +841,6 @@ export default {
   'io.lottie.markersIgnored':
     'I marcatori di estremità delle linee sono stati omessi perché non rientrano nelle funzioni Lottie supportate.',
   'shortcuts.regions': 'Sposta il focus tra la barra superiore e l’editor',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'mode.code': 'Modalità Codice',
   'menu.view.codeMode': 'Modalità Codice',
   'code.region': 'Codice',
@@ -893,7 +892,6 @@ export default {
     'Il file è troppo grande per leggere le sfumature, i metodi di fusione e le maschere sfumate. Il contenuto viene mostrato senza questi effetti.',
   'io.vector.picture': 'Un’immagine non leggibile è stata omessa.',
   'io.vector.rotated': 'La pagina era ruotata nel file ed è stata importata senza rotazione.',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'io.vector.text': 'Parte del testo non è stata importata ed è stata omessa.',
   'io.vector.simplified':
     'Alcuni effetti non sono stati importati fedelmente e vengono mostrati semplificati.',

@@ -229,13 +229,13 @@ the same change: the templates were relabelled once (2026-11-27) and the validat
 
 ### New fields
 
-| Where                 | Field                                                                        | Meaning                                                                                                      |
-| --------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| element (text, group) | `role` new values (Element roles added), `section` new kinds (Section kinds) | as above                                                                                                     |
-| page                  | `role` new values `events`, `article`, `archive`; `pricing`, `blog` retired  | Page roles                                                                                                   |
-| image element         | `alt` (string, at most 2,000 characters; `""` = decorative)                  | the picture's text alternative; content, so a top-level field, translated with the template text             |
-| page                  | `post` `{ date, author?, category?, tags?: string[], excerpt?, draft? }`     | makes an `article` page a post; `date` is an ISO 8601 day (`YYYY-MM-DD`)                                     |
-| document (`site`)     | `standardPages: { article?: true, lists?: true }`                            | the two switches (website-app.md, Standard pages); absent: both off; also set by the AI op `setSiteSettings` |
+| Where                 | Field                                                                           | Meaning                                                                                                      |
+| --------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| element (text, group) | `role` new values (Element roles added), `section` new kinds (Section kinds)    | as above                                                                                                     |
+| page                  | `role` new values `events`, `article`, `archive`; `pricing`, `blog` retired     | Page roles                                                                                                   |
+| image element         | `alt` (string, at most 2,000 characters; `""` = decorative)                     | the picture's text alternative; content, so a top-level field, translated with the template text             |
+| page                  | `post` `{ date, author?, category?, tags?: string[], excerpt?, draft?, slug? }` | makes an `article` page a post; `date` is an ISO 8601 day (`YYYY-MM-DD`)                                     |
+| document (`site`)     | `standardPages: { article?: true, lists?: true }`                               | the two switches (website-app.md, Standard pages); absent: both off; also set by the AI op `setSiteSettings` |
 
 - **The post collection** is `postsOf(doc)` (`packages/artboard/src/site/posts.ts`): the
   `article` pages with `post`, drafts left out, newest first. `taxonomiesOf` gives the
@@ -844,7 +844,9 @@ conversion did not look at the size of a `video` template):
   opens as a square slide and is refused. A website's and an app's pages scroll, so their
   heights are any (AUTHORING.md, Websites and Mobile apps). A category the table does not
   name has no check (an own-property lookup: `constructor` is no category). `SIZE_PENDING`
-  lists the templates already in the library that break it and wait for the owner; the corpus
+  lists the templates already in the library that break it and wait for the owner, each with the
+  size it has, and any other wrong size is refused there too (`a pending template may keep the
+size it has, and get no other wrong one`); the corpus
   pass of `templates.test.ts` fails unless the templates that break the rule are exactly the
   pending ones, so a fixed, moved or renamed one must leave the list.
 - **Portrait decks** (2026-12-30): a Presentation may be 1080×1920, a deck made to be read or
@@ -1925,6 +1927,119 @@ anything else`, `keeps authored kinds and applies reviewed decisions`, `refreshe
 inferred kinds while keeping authored ones`, `an import gets only confident decoration
 kinds and keeps its own`, `an imported chart line drawn in segments is a drawing`, `a page with
 prints gets nothing`.
+
+## Named fields
+
+Design of 2027-01-01, for after 1.0.0-alpha.1; nothing of it is built. A form that asks "Who
+receives it? What for? When?" and fills a certificate needs a template that says which text is
+the recipient. Roles are not enough: a certificate has a `name` for the recipient and one for
+each signer.
+
+**One idea: a field is a name in double braces, and it stands in one of two places.**
+
+- In a text, as today: `Dear {{Name}}`. It is filled where it stands.
+- New: as the **layer name** of a text element (`name`, which every element may have since the
+  first format). A text whose layer name is `{{Recipient}}` and nothing else is that field as a
+  whole; its text is the sample, "Camila Torres", so the template still looks finished in the
+  gallery and in every language.
+
+What follows from it:
+
+- **No format change.** Every version reads and saves a layer name. A version that does not know
+  named fields shows a layer called `{{Recipient}}` and an ordinary text. A new element property
+  would be dropped or refused there, and a list of fields beside the pages would point at
+  elements that are copied, deleted and translated without it.
+- **The name outlives the filling.** After `{{Name}}` in a text is filled, the field is gone; a
+  layer name stays, so the form can be opened again and a value corrected.
+- **Translations need nothing:** they replace an element's text by its id, never its name. Field
+  names are English in the file; the known ones are shown in the interface language, and a name
+  that is not known is shown as it is.
+- **Names match as `merge` and Bulk create match them:** trimmed, without regard to case
+  (`MERGE_FIELD`, `@gladoffice/platform/text`). Two elements of one name take the same value (a
+  title and its shadow).
+- **Lists** use merge's dotted names ([cli-merge.md](cli-merge.md), Repeating table rows):
+  `{{Items.Name}}`, `{{Items.Price}}`, `{{Jobs.Employer}}`. The nth `{{Items.Name}}` in reading
+  order belongs to entry n. The price of entry 5 carries the same name as every other price, so
+  nothing in the file is numbered. Entries a page has no place for are reported, never dropped
+  silently; the texts of places left over are removed, and so are groups left empty (Keeping
+  content, Groups left empty).
+- **The role stays** and says what kind of thing the text is; the field says whose.
+- Morph pairs elements by layer name first (`animation/morph.ts`), and the HTML export writes
+  layer names. Named fields are therefore for designs; a deck gets them only after its Morph
+  transitions are checked.
+
+**The names** are few, so that one table fills many templates: `Title`, `Subtitle`, `Date`,
+`Time`, `Place`, `Address`, `Price`, `Contact`, `Email`, `Phone`, `Website`, `Organiser`,
+`Message`, `Small print`; certificate `Recipient`, `Award`, `Reason`, `Signers.Name`,
+`Signers.Role`; invitation `Names`, `Host`, `RSVP`; menu `Items.Name`, `Items.Text`,
+`Items.Price`, `Hours`; résumé `Name`, `Job title`, `Profile`, `Jobs.Role`, `Jobs.Employer`,
+`Jobs.Dates`, `Jobs.Text`, `Education`, `Skills`. A text that holds two facts ("Saturday 9 May,
+10:30") is one field, named by the first; the form shows the sample, which says what goes in.
+
+**Who uses it**, all through one module beside Bulk create's `pageFields` and `fillFields`
+(`packages/artboard/src/utils/bulk.ts`), which learns to read layer names as well:
+
+- Bulk create: a column `Recipient` fills the named text; a template needs no preparation. Its
+  toolbar button still shows only for `{{…}}` in a text, else it would show on every template.
+- The assistant: an op `fillFields {page?, values}`, one undo step. The page summary already
+  carries layer names, so the model sees the fields without a new tool.
+- CLI and MCP: `merge` takes a `.glad` design with the `--data` it takes today: an object fills
+  it, an array of records makes a page each. Names nothing matched are reported as now.
+- Keeping content does not change: filling makes a text the user's, as any edit does (Samples).
+
+**What the user would see** (a proposal; no interface is decided). Use this template opens the
+design as today. Where the template has named fields, a panel beside the page lists them in
+reading order, each with the sample as its grey placeholder; what is typed appears on the page at
+once. An empty field keeps its sample, and the panel says how many samples are left. Closing it
+loses nothing, and the File menu opens it again. Templates without named fields show no panel.
+
+### Finding the fields of existing templates
+
+A script read the role, id, words and place of every text and proposed a field. It was written on
+60 templates of the five kinds and then left unchanged for a new random draw of 60, 12 a kind
+(event posters: posters with a date or time and a place). Every proposal was read by one reader,
+from the texts and not from pictures. 3 of the 60 had been seen before the rules were written.
+
+| Kind         | Fields | Wrong     | Templates with a fact missed | Templates all right |
+| ------------ | ------ | --------- | ---------------------------- | ------------------- |
+| Invitation   | 86     | 6 (7 %)   | 4 of 12                      | 4 of 12             |
+| Certificate  | 93     | 6 (6 %)   | 8 of 12                      | 1 of 12             |
+| Event poster | 93     | 3 (3 %)   | 7 of 12                      | 4 of 12             |
+| Menu         | 170    | 11 (6 %)  | 10 of 12                     | 2 of 12             |
+| Résumé       | 140    | 17 (12 %) | 12 of 12                     | 0 of 12             |
+| Together     | 582    | 43 (7 %)  | 41 of 60                     | 11 of 60 (18 %)     |
+
+Wrong: the field's name says something the text is not. Missed: a fact of the sample (a signer, a
+dish's description, a job) is in no field, so it would stay on the user's page. `Details` and
+`Small print` counted as right, although they say little.
+
+- **A guess at the moment of use is out.** Four templates in five would leave a stranger's signer
+  on a certificate or put a name where the course belongs, and the user would have to check
+  every field.
+- The misses are mostly in the data, not in the rules: names with the role `heading` or `label`,
+  ids such as `text14`, dish descriptions that are `label`s, whole menus and careers in one
+  text. More rules would mend some and break others.
+- Equal prices were joined as one field, which shifted the prices after them. Without numbers in
+  the names (Lists, above) that fault cannot happen; it is counted as found.
+- Not measured: the other kinds, and whether a render would change a judgement.
+
+**So the names are written into the templates once, and checked.** The script proposes; a model
+reads each template's texts with its picture and confirms, corrects and adds; a check refuses a
+`{{…}}` name outside the list, a certificate without `Recipient` or an invitation without `Date`,
+and a list whose entries do not line up. Order: certificates (139) and invitations (221), where a
+form helps most and the texts are few; then event posters (132); then menus (141). Résumés (246)
+come last or never: half their content is lists inside one text, and the assistant or typing on
+the page serves them better. New templates of these kinds carry the names from the start
+(AUTHORING.md, when this is built).
+
+**Order of work:** the module with Bulk create, the op and `merge`; the names in the certificates;
+then the panel. The first two help without the panel: a table of names fills any certificate.
+
+Acceptance, when built: `a text whose layer name is a field takes the column's value`, `a field
+can be filled again after it was filled`, `two texts of one field take the same value`, `the nth
+price belongs to the nth dish, equal prices too`, `entries without a place are reported`, `a
+template with named fields opens in the version before them and keeps them when saved`, `the Bulk
+create button shows only for fields in a text`, `merge fills a .glad design`.
 
 ## Keeping content
 

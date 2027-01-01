@@ -52,6 +52,36 @@ export interface PageRun {
   empty?: true
 }
 
+/** A list that the next paragraph may go on with: its level, what tells it from another, its last item. */
+export interface OpenList {
+  level: number
+  id: string
+  list: PdfTag
+  body: PdfTag
+}
+
+/**
+ * A list paragraph's body, in the list it goes on with or in a new one. `open` holds the lists
+ * still open, the outermost first; a deeper one stands in the item before it.
+ */
+export function listItem(
+  open: OpenList[],
+  level: number,
+  id: string,
+  parent: PdfTag | undefined,
+): PdfTag {
+  while (open.length && open.at(-1)!.level > level) open.pop()
+  if (open.at(-1)?.level === level && open.at(-1)!.id !== id) open.pop()
+  let own = open.at(-1)
+  if (own?.level !== level) {
+    const list: PdfTag = { role: 'L', parent: own ? own.body : parent }
+    own = { level, id, list, body: list }
+    open.push(own)
+  }
+  own.body = { role: 'LBody', parent: { role: 'LI', parent: own.list } }
+  return own.body
+}
+
 const ARTIFACT = PDFOperator.of(Op.BeginMarkedContent, [PDFName.of('Artifact')])
 const END = PDFOperator.of(Op.EndMarkedContent)
 

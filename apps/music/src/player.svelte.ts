@@ -2,10 +2,10 @@
 /**
  * Playback (docs/spec/music.md, Transport): renders in a same-origin module Worker and
  * plays through `AudioBufferSourceNode`s. A render that arrives in chunks plays as soon
- * as the first seconds from the play position are there, one node per chunk scheduled
- * back to back; a finished render plays from one buffer. A new render takes over at the
- * same place once it has audio there; until then the old audio plays on, and with none,
- * the player waits (`waiting`) and starts by itself.
+ * as the first seconds from the play position are there, in nodes scheduled back to back
+ * up to a minute ahead; a short piece's finished render plays from one buffer. A new render
+ * takes over at the same place once it has audio there; until then the old audio plays on, and
+ * with none, the player waits (`waiting`) and starts by itself.
  */
 import {
   arrange,
@@ -20,10 +20,13 @@ import {
 import type { MusicRenderer } from '@gladoffice/music-core/engine'
 import { clicksIn, type MetronomeSettings } from './metronome'
 import type { ScoreSound } from '@gladoffice/audio-core/score-sound'
+import { openSound } from '@gladoffice/platform/sound-output'
 import { untilAborted } from '@gladoffice/platform/worker-task'
-import { samePlace, wrapPosition } from './loop'
+import { longLoop, samePlace, wrapPosition, wrapSample, type SampleLoop } from './loop'
+import { PackedSound } from './packed-sound'
 import type { RenderReply, WorkerRequest } from './render-worker'
-import type { MusicMessage } from './strings'
+import { soon, startOnTime } from './schedule'
+import { renderFailed, type MusicMessage } from './strings'
 
 export interface LoopRange {
   start: number
@@ -32,8 +35,11 @@ export interface LoopRange {
 
 /** seconds of audio that must be ready ahead of the play position before sound starts */
 const LEAD = 0.5
-/** seconds between scheduling a node and its start, so it starts on its sample */
-const SCHEDULE_AHEAD = 0.03
+/** seconds of a piece that plays from one buffer; a longer one plays in nodes of half of it */
+const ONE_BUFFER = 60
+const PART = ONE_BUFFER / 2
+/** seconds scheduled ahead: more than a node lasts, so the next is there long before one ends */
+const AHEAD = 45
 /** the metronome schedules its clicks this far ahead, every CLICK_TICK ms */
 const CLICK_AHEAD = 0.25
 const CLICK_TICK = 50
@@ -41,16 +47,16 @@ const CLICK_TICK = 50
 /** The samples of one render, filled chunk by chunk. */
 interface Track {
   id: number
-  left: Float32Array
-  right: Float32Array
+  left: Float32Array | PackedSound
+  right: Float32Array | PackedSound
   sampleRate: number
   /** the practice speed it was rendered at */
   speed: number
   /** sample ranges filled so far, sorted and merged */
   filled: [number, number][]
-  /** every sample is there, exactly */
+  /** every sample is there, none to be rendered again */
   complete: boolean
-  /** sample ranges that hold the exact render, sorted and merged (an export's progress) */
+  /** sample ranges not to be rendered again, sorted and merged (an export's progress) */
   exact: [number, number][]
 }
 
@@ -60,6 +66,8 @@ interface Track {
  */
 const rateOf = (track: Track) => track.sampleRate / track.speed
 
+const oneBuffer = (track: Track) => track.left.length <= ONE_BUFFER * track.sampleRate
+
 /** What is playing: nodes scheduled back to back from `track`. */
 interface Playback {
   track: Track
@@ -67,10 +75,11 @@ interface Playback {
   /** the sample the first node starts at, and when (context time) */
   from: number
   at: number
-  /** the sample the scheduled audio ends at */
+  /** the sample the scheduled audio ends at; in a long loop it counts on, round after round */
   end: number
-  /** the loop one looped node goes round */
   loop: LoopRange | null
+  /** set where `loop` plays in parts, as a long piece does, not in one looped node */
+  long: SampleLoop | null
   /** the score shown since `moveTo`: the one that sounds, and the other's time for its own */
   moved?: { from: MusicDoc; place: (seconds: number) => number }
 }
@@ -108,6 +117,10 @@ export class Player {
   private sources = new Set<AudioBufferSourceNode>()
   private requested = 0
   private playRequest = 0
+  /** changes with every Play, Pause and Stop */
+  get plays(): number {
+    return this.playRequest
+  }
   private failure: Error | null = null
   private waiters: {
     resolve: () => void
@@ -226,6 +239,7 @@ export class Player {
             id,
             doc: played,
             from: (this.loop ? this.loop.start : this.position()) / this.asked,
+            ...(this.track?.complete ? { have: this.track.id } : {}),
           })
         } catch (error) {
           this.fail(error instanceof Error ? error : new Error(String(error)))
@@ -238,7 +252,7 @@ export class Player {
   async setSpeed(speed: number): Promise<void> {
     this.practice ??= await import('@gladoffice/music-core/practice')
     // an export waits for the render at the written tempo
-    if (this.waiters.length) await this.current().catch(() => {})
+    if (this.waiters.length) await this.complete().catch(() => {})
     this.speed = speed
     if (this.score) this.render(this.score, 0)
   }
@@ -253,15 +267,10 @@ export class Player {
         const { MusicRenderer } = await import('@gladoffice/music-core/engine')
         this.fallback ??= new MusicRenderer()
       }
+      await (await import('@gladoffice/music-core/data')).loadSinger(doc)
       if (this.disposed || id !== this.requested) return
-      const result = this.fallback.update(doc)
-      this.receive({
-        id,
-        ...result,
-        ms: result.stats.ms,
-        rendered: result.stats.rendered,
-        full: result.stats.full,
-      })
+      const { stats, ...sound } = this.fallback.update(doc)
+      this.receive({ id, ...sound, ms: stats.ms, rendered: stats.rendered })
     } catch (error) {
       if (id === this.requested)
         this.fail(error instanceof Error ? error : new Error(String(error)))
@@ -269,15 +278,24 @@ export class Player {
   }
 
   /**
-   * The stereo samples of the latest render of the current score, once complete;
-   * `progress` hears the share rendered exactly while it waits (an export's status).
-   * Aborting `signal` stops the wait with the signal's reason; the render itself goes on,
-   * for playback (docs/spec/music.md, Interchange).
+   * The stereo samples of the latest render of the current score, once complete: a copy, as
+   * a later edit writes into the player's own. `progress` and `signal` as in `complete`.
    */
   async current(
     progress?: (share: number) => void,
     signal?: AbortSignal,
   ): Promise<{ left: Float32Array; right: Float32Array; sampleRate: number }> {
+    const { left, right, sampleRate } = await this.complete(progress, signal)
+    return { left: left.slice(), right: right.slice(), sampleRate }
+  }
+
+  /**
+   * The latest render of the current score, once complete; `progress` hears the share
+   * rendered for good while it waits (an export's status). Aborting `signal` stops the wait
+   * with the signal's reason; the render itself goes on, for playback (docs/spec/music.md,
+   * Interchange).
+   */
+  private async complete(progress?: (share: number) => void, signal?: AbortSignal): Promise<Track> {
     if (this.disposed) throw new Error('The music player is closed.')
     if (this.failure) throw this.failure
     signal?.throwIfAborted()
@@ -294,8 +312,7 @@ export class Player {
           { once: true },
         )
       })
-    const { left, right, sampleRate } = this.track!
-    return { left, right, sampleRate }
+    return this.track!
   }
 
   /**
@@ -314,7 +331,7 @@ export class Player {
         full.dispose()
       }
     }
-    await this.current(undefined, signal)
+    await this.complete(undefined, signal)
     const id = this.requested
     if (this.sound?.id !== id) {
       const figures = new Promise<ScoreSound>((resolve, reject) => {
@@ -338,10 +355,7 @@ export class Player {
     this.fail(new Error(reason))
   }
 
-  private fail(
-    error: Error,
-    message: MusicMessage = { key: 'renderFailed', params: { reason: error.message }, error },
-  ): void {
+  private fail(error: Error, message = renderFailed(error)): void {
     if (this.disposed) return
     clearTimeout(this.timer)
     this.failure = error
@@ -373,10 +387,16 @@ export class Player {
       return
     }
     if (reply.kind === 'begin') {
+      const { length, long } = reply
+      const channel = () => (long ? new PackedSound(length) : new Float32Array(length))
+      // a render as long as the last one is written over it, not beside it: what still plays
+      // is scheduled already, or goes on in the new sound; but a long loop plays on from the
+      // old one until all of the new is there
+      const last = this.track?.left.length === length && !this.playback?.long ? this.track : null
       this.track = {
         id: reply.id,
-        left: new Float32Array(reply.length),
-        right: new Float32Array(reply.length),
+        left: last?.left ?? channel(),
+        right: last?.right ?? channel(),
         sampleRate: reply.sampleRate,
         speed: this.asked,
         filled: [],
@@ -402,6 +422,16 @@ export class Player {
       track.complete = true
       track.filled = [[0, track.left.length]]
       this.finished({ ms: reply.ms, rendered: reply.rendered, full: true })
+    } else if (reply.kind === 'patch') {
+      // asked for with `have`: the complete render it changes is still this one
+      const track = { ...this.track!, id: reply.id, speed: this.asked }
+      for (const { from, left, right } of reply.parts) {
+        track.left.set(left, from)
+        track.right.set(right, from)
+      }
+      this.track = track
+      this.duration = track.left.length / rateOf(track)
+      this.finished({ ms: reply.ms, rendered: reply.rendered, full: false })
     } else {
       this.track = {
         id: reply.id,
@@ -414,7 +444,7 @@ export class Player {
         exact: [[0, reply.left.length]],
       }
       this.duration = reply.left.length / rateOf(this.track)
-      this.finished({ ms: reply.ms, rendered: reply.rendered, full: reply.full })
+      this.finished({ ms: reply.ms, rendered: reply.rendered, full: true })
     }
     this.advance()
   }
@@ -427,11 +457,8 @@ export class Player {
     waiters.forEach(({ resolve }) => resolve())
   }
 
-  /** Samples ready at `seconds` onward in the latest render: the end of that run, or -1. */
-  private readyEnd(seconds: number): number {
-    const track = this.track
-    if (!track) return -1
-    const at = Math.round(seconds * rateOf(track))
+  /** Samples ready in `track` from its sample `at` onward: the end of that run, or -1. */
+  private readyEnd(track: Track, at: number): number {
     const run = track.filled.find(([a, b]) => a <= at && at < b)
     if (run) return run[1]
     return at >= track.left.length && track.complete ? track.left.length : -1
@@ -443,12 +470,11 @@ export class Player {
     if (!track) return false
     if (track.complete) return true
     const total = track.left.length
-    const end = this.readyEnd(seconds)
+    const sample = (time: number) => Math.round(time * rateOf(track))
+    const end = this.readyEnd(track, sample(seconds))
     if (end < 0) return false
-    const need = this.loop
-      ? Math.min(total, Math.round(this.loop.end * rateOf(track)))
-      : Math.min(total, Math.round((seconds + LEAD) * rateOf(track)))
-    if (this.loop && this.readyEnd(this.loop.start) !== end) return false
+    const need = Math.min(total, sample(this.loop ? this.loop.end : seconds + LEAD))
+    if (this.loop && this.readyEnd(track, sample(this.loop.start)) !== end) return false
     return end >= need
   }
 
@@ -459,10 +485,7 @@ export class Player {
     const track = this.track
     if (!track) return
     if (playback?.track === track) {
-      if (playback.loop || playback.end >= track.left.length) return
-      // schedule the audio that arrived after the scheduled end
-      const end = this.readyEnd(playback.end / rateOf(track))
-      if (end > playback.end) this.extend(playback, end)
+      this.extend(playback)
       return
     }
     // nothing of the latest render plays yet: start where playback is, once it can
@@ -485,13 +508,18 @@ export class Player {
       })
   }
 
+  /** The samples [from, to) of `track`, silent past its end. */
   private audioBuffer(track: Track, from: number, to: number): AudioBuffer {
-    // a finished render's whole buffer is kept; a filling one changes with every chunk
-    const whole = from === 0 && to === track.left.length && track.complete
+    const { length } = track.left
+    // a finished short piece's whole buffer is kept; a filling one changes with every chunk
+    const whole = from === 0 && to === length && track.complete && oneBuffer(track)
     if (whole && this.buffer?.track === track) return this.buffer.buffer
     const buffer = this.context!.createBuffer(2, Math.max(1, to - from), track.sampleRate)
-    buffer.copyToChannel(track.left.subarray(from, to) as Float32Array<ArrayBuffer>, 0)
-    buffer.copyToChannel(track.right.subarray(from, to) as Float32Array<ArrayBuffer>, 1)
+    for (const [side, all] of [track.left, track.right].entries()) {
+      const range = [Math.min(from, length), Math.min(to, length)] as const
+      const part = all instanceof PackedSound ? all.slice(...range) : all.subarray(...range)
+      buffer.copyToChannel(part as Float32Array<ArrayBuffer>, side)
+    }
     if (whole) this.buffer = { track, buffer }
     return buffer
   }
@@ -547,7 +575,10 @@ export class Player {
     this.paused = false
     try {
       this.context ??= createContext()
-      if (this.context.state === 'suspended') await this.context.resume()
+      if (this.context.state === 'suspended')
+        await openSound(this.context).catch((error: unknown) => {
+          if (request === this.playRequest) throw error
+        })
       if (request !== this.playRequest) return
       let where = from ?? this.at
       if (this.loop && (where < this.loop.start || where >= this.loop.end)) where = this.loop.start
@@ -620,13 +651,12 @@ export class Player {
     const track = this.track
     const context = this.context
     if (!track || !context) return
-    // on a sample boundary of the context's clock, a little ahead, so later chunks join on it
-    let at =
-      Math.ceil((context.currentTime + SCHEDULE_AHEAD) * context.sampleRate) / context.sampleRate
+    let at = soon(context)
     const playing = this.playback
     // at another speed the count-in starts again, its beats those of the new one
     const recount = !!playing && playing.at > at && playing.track.speed !== track.speed
-    if (handover && playing && !recount) {
+    const joins = handover && !!playing && !recount
+    if (joins) {
       // still counting in: the new audio takes the first beat where it was scheduled
       at = Math.max(at, playing.at)
       seconds = wrapPosition(this.position(at), this.loop)
@@ -642,25 +672,33 @@ export class Player {
     const loop = this.loop
     // a start outside the loop starts the loop
     const inside = !loop || (seconds >= loop.start && seconds < loop.end)
-    const from = Math.max(0, Math.min(Math.round((inside ? seconds : loop!.start) * rate), total))
-    let node: AudioBufferSourceNode
-    let end: number
-    if (loop) {
-      const buffer = this.audioBuffer(track, 0, total)
-      node = this.node(buffer)
-      node.loop = true
-      node.loopStart = loop.start / track.speed
-      node.loopEnd = Math.min(loop.end / track.speed, buffer.duration)
-      node.start(at, from / track.sampleRate)
-      end = total
-    } else {
-      end = track.complete ? total : Math.max(from, this.readyEnd(from / rate))
-      node = this.node(
-        track.complete ? this.audioBuffer(track, 0, total) : this.audioBuffer(track, from, end),
-      )
-      node.start(at, track.complete ? from / track.sampleRate : 0)
+    // empty bars at the end have no samples: a loop over them goes on past the render's
+    const loopEnd = loop ? Math.ceil(loop.end * rate) + 1 : 0
+    const long = longLoop(loop, rate, ONE_BUFFER * track.sampleRate)
+    const last = long ? long.first + long.length - 1 : Math.max(total, loopEnd)
+    const from = Math.max(0, Math.min(Math.round((inside ? seconds : loop!.start) * rate), last))
+    // the piece's samples in the first node: all of a short piece, a short loop, or the next part
+    let first = 0
+    let end = total
+    if (long || (!loop && !(track.complete && oneBuffer(track)))) {
+      first = from
+      end = Math.max(from, this.nextEnd(track, from, long))
+    } else if (loop && (!oneBuffer(track) || loop.end * rate > total)) {
+      first = Math.floor(loop.start * rate)
+      end = loopEnd
     }
-    const playback: Playback = { track, nodes: [node], from, at, end, loop }
+    const buffer = this.audioBuffer(track, first, end)
+    const node = this.node(buffer)
+    const skipped = first / track.sampleRate
+    if (loop && !long) {
+      node.loop = true
+      node.loopStart = loop.start / track.speed - skipped
+      node.loopEnd = Math.min(loop.end / track.speed - skipped, buffer.duration)
+    }
+    // nothing waits for a start of its own: it keeps its first sound, however long its buffer took
+    if (!joins) at = Math.max(at, soon(context))
+    startOnTime(context, node, at, (from - first) / track.sampleRate)
+    const playback: Playback = { track, nodes: [node], from, at, end, loop, long }
     this.playback = playback
     this.pace = track.speed
     this.watch(playback, node)
@@ -672,23 +710,45 @@ export class Player {
     const starters = this.starters
     this.starters = []
     starters.forEach(({ resolve }) => resolve())
+    this.extend(playback)
   }
 
-  /** Schedule the samples from the playback's end to `end` right after it. */
-  private extend(playback: Playback, end: number): void {
-    const context = this.context!
-    const sr = playback.track.sampleRate
-    const when = playback.at + (playback.end - playback.from) / sr
-    if (when < context.currentTime + 0.005) {
-      // too late to join on: start again from where the audio ran out
-      this.start(playback.end / rateOf(playback.track))
-      return
+  /**
+   * Where a node from the sample `from` ends: what is ready, a part of a longer piece at most.
+   * All of a loop is ready before it starts (`canPlay`).
+   */
+  private nextEnd(track: Track, from: number, long: SampleLoop | null): number {
+    if (long) {
+      const left = long.first + long.length - wrapSample(from, long)
+      return from + Math.min(left, PART * track.sampleRate)
     }
-    const node = this.node(this.audioBuffer(playback.track, playback.end, end))
-    node.start(when)
-    playback.nodes.push(node)
-    playback.end = end
-    this.watch(playback, node)
+    const ready = this.readyEnd(track, from)
+    return oneBuffer(track) ? ready : Math.min(ready, from + PART * track.sampleRate)
+  }
+
+  /** Schedule what is ready after the playback's end right after it, up to `AHEAD` seconds. */
+  private extend(playback: Playback): void {
+    const now = this.context!.currentTime
+    const { track, from, at, loop, long } = playback
+    // one looped node goes on by itself
+    if (loop && !long) return
+    for (;;) {
+      const end = this.nextEnd(track, playback.end, long)
+      const when = at + (playback.end - from) / track.sampleRate
+      // (a count-in comes before `at`)
+      if (end <= playback.end || when > Math.max(now, at) + AHEAD) return
+      if (when < now + 0.005) {
+        // too late to join on: start again from where the audio ran out
+        if (track === this.track) this.start(wrapPosition(playback.end / rateOf(track), loop))
+        return
+      }
+      const first = long ? wrapSample(playback.end, long) : playback.end
+      const node = this.node(this.audioBuffer(track, first, first + end - playback.end))
+      startOnTime(this.context!, node, when)
+      playback.nodes.push(node)
+      playback.end = end
+      this.watch(playback, node)
+    }
   }
 
   private watch(playback: Playback, node: AudioBufferSourceNode): void {
@@ -697,11 +757,12 @@ export class Player {
       const last = playback.nodes.at(-1) === node
       playback.nodes.splice(playback.nodes.indexOf(node), 1)
       this.release(node)
-      if (this.playback !== playback || !last) return
+      if (this.playback !== playback) return
+      if (!last) return this.extend(playback)
       this.follower?.stop()
       this.stopClicks()
       const total = playback.track.left.length
-      if (playback.end >= total) {
+      if (!playback.loop && playback.end >= total) {
         // the piece ended
         this.playing = false
         this.waiting = false
@@ -710,7 +771,7 @@ export class Player {
         return
       }
       // the audio ran out before the render: wait there, and go on when it arrives
-      const end = playback.end / rateOf(playback.track)
+      const end = wrapPosition(playback.end / rateOf(playback.track), playback.loop)
       this.at = playback.moved ? playback.moved.place(end) : end
       this.playback = null
       this.waiting = true

@@ -45,10 +45,13 @@ export async function textRequest(
   if (partly && !partly.flags.preloadComplete) {
     if (!partly.flags.preloadRunning && isTooLargeToLoad(partly)) {
       const runtime = context.univerRef.current
-      const content =
-        runtime && source !== undefined && format !== 'json' && partly.file.textDelimiter
-          ? (await import('../renderer/csv-source')).editedCsv(runtime, partly, source, format)
-          : undefined
+      let content: string | undefined
+      if (runtime && source !== undefined && format !== 'json' && partly.file.textDelimiter) {
+        if (!(await settleEdits(runtime, partly)))
+          throw new Error(t(format === 'csv' ? 'appCsvExportFailed' : 'appTsvExportFailed'))
+        const { editedCsv } = await import('../renderer/csv-source')
+        content = editedCsv(runtime, partly, source, format)
+      }
       if (content === undefined || content.length > MAX_CSV_EXPORT_CHARS)
         return t(TOO_LARGE[format])
       return { fileName: `${partly.file.name.replace(/\.[^.]+$/, '')}.${format}`, content }
@@ -61,13 +64,13 @@ export async function textRequest(
   const file = state?.file
   const workbook = context.univerRef.current?.univerAPI.getActiveWorkbook()
   const sheetId = workbook?.getActiveSheet()?.getSheetId()
+  const from =
+    state && sheetId && sheetId === file?.sheets[0]?.id
+      ? ([state.editJournal, sheetId] as const)
+      : undefined
   const form =
     source !== undefined && file?.textDelimiter
-      ? (await import('../renderer/csv-source')).csvForm(source, file, format, () =>
-          sheetId === file.sheets[0]?.id
-            ? (state?.editJournal.cellMoves.get(sheetId ?? '') ?? [])
-            : undefined,
-        )
+      ? (await import('../renderer/csv-source')).csvForm(source, file, format, from)
       : undefined
   return activeSheetCsvRequest(context, format, form, settleEdits)
 }

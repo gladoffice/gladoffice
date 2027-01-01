@@ -114,8 +114,9 @@ export interface LazyWorkbookState {
   /// to the global raw-formula render key on sheet activation.
   readonly showFormulaSheets: Set<string>
   /// Small workbooks are fully loaded with formulas handed to Univer's engine
-  /// for live recalculation; large ones stream cached values only.
-  readonly formulaMode: boolean
+  /// for live recalculation; large ones stream cached values only. A large one
+  /// in which nothing computes joins them once it is loaded (preload.ts).
+  formulaMode: boolean
   readonly editJournal: EditJournal
   /// preloadRunning: preloadEntireWorkbook is filling the model — viewport
   /// loads must not evict installed rows or shrink loadedRanges meanwhile.
@@ -124,6 +125,8 @@ export interface LazyWorkbookState {
   readonly flags: {
     preloadComplete: boolean
     preloadRunning: boolean
+    /// what the full load has read is not how things stand now: it runs once more
+    loadAgain?: boolean
     pastGrid?: 'loading' | 'none' | undefined
   }
   /// Closure mode: on streamed workbooks whose formula dependency closure is

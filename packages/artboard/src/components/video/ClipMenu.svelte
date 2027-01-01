@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { Scissors } from 'lucide'
+  import { Scissors, ZoomIn } from 'lucide'
   import { menuAt } from '@gladoffice/ui/menu-position'
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { t } from '../../i18n'
@@ -9,9 +9,10 @@
   import ClipFields from './ClipFields.svelte'
 
   /**
-   * A media clip's menu on the timeline (docs/spec/video.md, 11): Split at the playhead,
-   * then Speed, Mute, Volume, Fade in, Fade out and Loop. It opens where the bar was
-   * right-clicked (or under it from the keyboard) and closes on Esc or a click outside.
+   * A media clip's menu on the timeline (docs/spec/video.md, 11): Split at the playhead, a
+   * video's Zoom in where things happen (15), then Speed, Mute, Volume, Fade in, Fade out and
+   * Loop. It opens where the bar was right-clicked (or under it from the keyboard) and closes
+   * on Esc or a click outside.
    */
   let {
     el,
@@ -19,6 +20,7 @@
     y,
     canSplit,
     onSplit,
+    onZoom,
     onClose,
   }: {
     el: MediaElement
@@ -28,6 +30,8 @@
     /** the playhead is inside the clip, at least 100 ms from its ends */
     canSplit: boolean
     onSplit: () => void
+    /** a video's: looks for zooms in it */
+    onZoom?: () => void
     onClose: () => void
   } = $props()
 
@@ -67,6 +71,20 @@
     <Icon icon={Scissors} size={13} />
     <span>{t('Split at the playhead')}</span>
   </button>
+  {#if onZoom}
+    <button
+      type="button"
+      class="clip-split"
+      data-clip-zoom
+      onclick={() => {
+        onZoom()
+        onClose()
+      }}
+    >
+      <Icon icon={ZoomIn} size={13} />
+      <span>{t('Zoom in where things happen')}</span>
+    </button>
+  {/if}
   <ClipFields {el} full />
 </div>
 

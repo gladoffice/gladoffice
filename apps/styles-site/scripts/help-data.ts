@@ -10,6 +10,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildVersion } from '@gladoffice/web/config/build-version'
+import { scriptCode } from '@gladoffice/web/config/inline-script'
 import { OG_IMAGE, sectionChrome } from '@gladoffice/web/config/site-pages'
 import type { Strings } from '../src/i18n/types'
 import { readAppData, shellDictionaries } from '../src/help/lib/app-data'
@@ -108,8 +109,6 @@ const shortcuts = Object.fromEntries(
     ),
   ]),
 )
-/** the scripts' code, which the pages inline themselves (the CSP allows each by its hash) */
-const code = (html: string) => html.replace(/^<script>\n?|\n?<\/script>$/g, '')
 
 /** the heading face, Bricolage Grotesque, from the font site (`{FONTS}` is its address) */
 function fontFaces(family: string, slug: string): string {
@@ -153,7 +152,7 @@ writeFileSync(
   join(CACHE, 'help.json'),
   JSON.stringify({
     app: readAppData(APP_LINKS, await shellDictionaries(SITE_LANGS)),
-    chrome: { ...chrome, theme: code(chrome.theme), script: code(chrome.script) },
+    chrome: { ...chrome, theme: scriptCode(chrome.theme), script: scriptCode(chrome.script) },
     fonts: fontFaces('Bricolage Grotesque', 'bricolagegrotesque'),
     // the main site's share picture until the site draws its own (Search engines)
     og: { width: OG_IMAGE.width, height: OG_IMAGE.height, alt: OG_IMAGE.alt },

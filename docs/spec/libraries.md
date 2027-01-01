@@ -343,7 +343,10 @@ The built-in sounds (sound-effects.md: 22, the 79 of SFX1, then the later groups
 - **View** (`@gladoffice/audio/sound-library`): the gallery frame in a `.gallery-dialog`,
   heading **Sound library**; the rail lists the categories with their counts, All
   first; the search box; the grid's cards show the name, the length and a ▶ button that plays
-  the sound once (■ while it plays; one at a time; closing stops it); a click on the card or
+  the sound once (■ while it plays; one at a time; closing stops it; without a sound output it
+  stops after 5 s and a line above the cards says to connect speakers or headphones, until the
+  next ▶: music/editor.md, Transport; `a sound preview without a sound output stops after 5 s
+and says so, until the next one`, `apps/audio/tests/sound-library.test.ts`); a click on the card or
   Enter chooses. The cards show a page at a time, more as the grid nears its end, as the SVG
   asset picker's do. Its strings are a dictionary of its own (`src/sound-library/locales/`),
   loaded with the view; sound names come from `soundLabelsIn` (sound-effects.md, Names).

@@ -313,14 +313,14 @@ export const cs = {
   appIconSetUnsupported:
     'Tuto kombinaci ikon nelze uložit do xlsx — zvolte prosím jinou sadu ikon.',
   appNeedFullLoadSort:
-    'Řazení, filtrování, přesouvání oblastí a rozdělování textu vyžadují režim úplného načtení — tento sešit je příliš velký a načítá se po částech.',
-  appFullLoadFilterTitle: 'Filtrování vyžaduje celý sešit',
+    'Tento sešit je velký a obsahuje vzorce. Jeho buňky nelze řadit, přesouvat, rozdělovat ani odebírat jako duplicity.',
+  appFullLoadFilterTitle: 'Tento příkaz vyžaduje celý sešit',
   appFullLoadFilterBody:
-    'Tento sešit je velký a byl načten jen částečně. Filtrování (včetně počtů hodnot) vyžaduje ke správnému výsledku kompletní data. Načíst nyní celý sešit?',
+    'Tento sešit je velký a je načtena jen jeho část. Aby byl výsledek tohoto příkazu správný, potřebuje všechna data. Načíst nyní celý sešit a poté příkaz zvolit znovu?',
   appFullLoadStart: 'Načíst vše',
-  appFullLoadRunning: 'Načítá se celý sešit — filtrování se odemkne po dokončení…',
+  appFullLoadRunning: 'Načítá se celý sešit…',
   appFullLoadTooLarge:
-    'Tento sešit je příliš velký na úplné načtení do paměti; filtrování není pro tento soubor k dispozici.',
+    'Tento sešit je příliš velký na úplné načtení do paměti, takže tento příkaz není pro tento soubor k dispozici.',
   appDialogCancel: 'Zrušit',
   appPivotSheetNoMove:
     'Tento list obsahuje kontingenční tabulku — přesouvání oblastí zatím není podporováno.',

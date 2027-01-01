@@ -8,7 +8,7 @@ import { flushSync } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { openUnknown } from '../../export/glad-unknown'
 import { editor } from '../../store/editorStore.svelte'
-import { createImage, createShape } from '../../utils/factory'
+import { createImage, createShape, createText } from '../../utils/factory'
 import type { GroupElement } from '../../types'
 import { overlays } from '../overlays.svelte'
 import { ui } from '../uiState.svelte'
@@ -386,6 +386,27 @@ describe('double-clicks', () => {
     expect(elements()).toHaveLength(2)
     expect(elements()[1]).toMatchObject({ type: 'unknown', original, x: 136, y: 136 })
     expect(elements()[1]!.id).not.toBe('future')
+  })
+
+  it('a press beside the lines of the text being edited keeps the focus in it', async () => {
+    await openEditor([createText({ id: 'title', text: 'Title', height: 200 })])
+    dblclick(nodeOf('title'))
+    flushSync()
+    const text = document.querySelector<HTMLElement>('.text-editing')!
+    const press = (target: Element) => {
+      const event = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+      target.dispatchEvent(event)
+      return event.defaultPrevented
+    }
+    // the browser gives the focus to what is pressed, unless the press is prevented
+    text.blur()
+    expect(press(nodeOf('title'))).toBe(true)
+    expect(document.activeElement).toBe(text)
+    // in its lines the browser places the caret
+    expect(press(text)).toBe(false)
+    editor.stopTextEdit()
+    flushSync()
+    expect(press(nodeOf('title'))).toBe(false)
   })
 
   it('a double-click on a picture crops it; on an empty photo frame it asks for a picture', async () => {

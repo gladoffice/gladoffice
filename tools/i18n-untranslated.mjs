@@ -94,6 +94,11 @@ export const SETS = [
   { en: 'packages/artboard/src/i18n/en.ts', dir: 'packages/artboard/src/i18n/locales' },
   // the built-in sounds' names, by id (sound-effects.md, Names)
   { en: 'packages/artboard/src/sound/locales/en.ts', dir: 'packages/artboard/src/sound/locales' },
+  // the Publish dialog, loaded with it (publish-site.md)
+  {
+    en: 'packages/artboard/src/publish/locales/en.ts',
+    dir: 'packages/artboard/src/publish/locales',
+  },
   {
     en: 'apps/code/src/strings.ts',
     dir: 'apps/code/src/i18n',
@@ -155,6 +160,7 @@ export const SETS = [
   { en: 'apps/web/src/settings/locales/en.ts', dir: 'apps/web/src/settings/locales' },
   { en: 'apps/web/src/cloud/locales/en.ts', dir: 'apps/web/src/cloud/locales' },
   { en: 'apps/web/src/open-api/locales/en.ts', dir: 'apps/web/src/open-api/locales' },
+  { en: 'apps/web/src/content/locales/en.ts', dir: 'apps/web/src/content/locales' },
   { en: 'packages/ai-web/src/locales/en.ts', dir: 'packages/ai-web/src/locales' },
   // the desktop app's native dialogs (docs/spec/ai-acp.md, Native confirmation)
   { en: 'apps/desktop/native/core/locales/en.json', dir: 'apps/desktop/native/core/locales' },
@@ -237,10 +243,28 @@ export const SETS = [
       tail: ' satisfies Record<keyof typeof en, string>\n',
     },
   })),
+  // signing in to publish, for the Publish dialog and the content manager (publish-sign-in.md)
+  {
+    en: 'packages/ui/src/sign-in-strings/locales/en.ts',
+    dir: 'packages/ui/src/sign-in-strings/locales',
+    newFile: {
+      head: "// SPDX-License-Identifier: Apache-2.0\nimport type { en } from './en'\n\nexport default ",
+      tail: ' satisfies Record<keyof typeof en, string>\n',
+    },
+  },
   // why a file does not open (docs-encrypted-files.md)
   {
     en: 'packages/ui/src/open-errors/en.ts',
     dir: 'packages/ui/src/open-errors',
+    newFile: {
+      head: "// SPDX-License-Identifier: Apache-2.0\nimport type { en } from './en'\n\nexport default ",
+      tail: ' satisfies Record<keyof typeof en, string>\n',
+    },
+  },
+  // no sound output, for Music, its library and the Audio editor (music/editor.md, Transport)
+  {
+    en: 'packages/ui/src/sound-output/en.ts',
+    dir: 'packages/ui/src/sound-output',
     newFile: {
       head: "// SPDX-License-Identifier: Apache-2.0\nimport type { en } from './en'\n\nexport default ",
       tail: ' satisfies Record<keyof typeof en, string>\n',

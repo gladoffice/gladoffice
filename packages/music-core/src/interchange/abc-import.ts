@@ -27,7 +27,7 @@ import { importedName, importedTitle } from '../file-meta'
 import { percussionPreset, presetForProgram } from './gm'
 import { applyImportMix } from './import-mix'
 import { METADATA_LIMITS, splitNames } from '@gladoffice/gladformat/metadata'
-import { fragments } from './musicxml-notes'
+import { fragments } from './musicxml-written'
 import type { ImportOptions, ImportResult, InterchangeNote } from './report'
 import { readTune, splitTunes, type Item, type Tune, type Voice, type VoiceBar } from './abc-read'
 

@@ -258,7 +258,7 @@ export const th = {
   ribbonPicture: 'รูปภาพ',
   ribbonPictureTip: 'แทรกรูปภาพ',
   ribbonPictureLabel: 'รูปภาพ ({name})',
-  // English until translated (docs/spec/docs-insert-ui.md, Picture)
+  // docs/spec/docs-insert-ui.md, Picture
   ribbonPictureUpload: 'อัปโหลดรูปภาพ…',
   ribbonPictureImageLibrary: 'คลังรูปภาพ…',
   ribbonPictureSvgLibrary: 'คลังแอสเซ็ต SVG…',

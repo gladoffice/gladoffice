@@ -5,8 +5,8 @@ import type { PdfDocument } from '../pdfium/document';
 import { openToWrite } from '../text/pdfdoc/prepareForEditing';
 import { rotatePages } from '../pdfium/pages';
 import { flattenPage } from '../pdfium/annots';
-import { addBatesNumbers, type BatesOptions } from '../pdfium/bates';
-import { addWatermark } from '../pdfium/decorations';
+import type { BatesOptions } from '../pdfium/bates';
+import type { DecorationEdit } from '../pdfium/decorate';
 import { compressDocument, type JpegEncoder } from '../pdfium/compress';
 import { countSignatures } from '../pdfium/signatures';
 import { isOwnerUnlocked, readPermissions } from '../pdfium/security';
@@ -37,7 +37,13 @@ export interface BatchResult {
   records: BatchRecord[];
   files: Record<string, Uint8Array>;
 }
-interface BatchOptions {
+export interface BatchOptions {
+  /** The file with the marks of a step on its pages (docs/spec/editors/pdf.md, Marks on many pages). */
+  mark: (
+    bytes: Uint8Array,
+    password: string | undefined,
+    edit: DecorationEdit,
+  ) => Promise<Uint8Array>;
   signal?: AbortSignal;
   allowSigned?: boolean;
   encodeJpeg?: JpegEncoder;
@@ -68,7 +74,7 @@ export function outputName(input: string, used: Set<string>): string {
 export async function processBatch(
   inputs: BatchInput[],
   steps: BatchStep[],
-  options: BatchOptions = {},
+  options: BatchOptions,
 ): Promise<BatchResult> {
   if (
     !inputs.length ||
@@ -100,35 +106,34 @@ export async function processBatch(
         throw new Error('The owner password is required to modify this PDF');
       let pendingNext = nextBates;
       const allPages = Array.from({ length: doc.pageCount }, (_, p) => p);
+      const mark = async (edit: DecorationEdit, first: boolean) => {
+        const before = first ? input.bytes : doc!.save();
+        const after = await options.mark(before, input.password, edit);
+        doc!.dispose();
+        doc = await openToWrite(after, input.password);
+      };
       for (const step of steps) {
         options.signal?.throwIfAborted();
         if (step.kind === 'compress')
           await compressDocument(doc, { ...step, signal: options.signal }, options.encodeJpeg);
-        else
+        else if (step.kind === 'watermark') {
+          if (!step.text.trim() || step.text.length > 500)
+            throw new Error('Use a watermark of 1–500 characters');
+          const look = { opacity: 0.25, rotation: 45, position: 'center' } as const;
+          const spec = { kind: 'text', text: step.text, ...look, pages: allPages } as const;
+          await mark({ kind: 'watermark', spec }, step === steps[0]);
+        } else if (step.kind === 'bates') {
+          const spec = { ...step.options, start: pendingNext, pages: allPages };
+          await mark({ kind: 'bates', spec }, step === steps[0]);
+          pendingNext += allPages.length;
+        } else
           for (const page of allPages) {
             options.signal?.throwIfAborted();
             options.onProgress?.([...result.records], i, inputs.length, page + 1, doc.pageCount);
             if (step.kind === 'rotate') {
               if (![1, 2, 3].includes(step.turns)) throw new Error('Invalid rotation');
               rotatePages(doc, [page], step.turns);
-            } else if (step.kind === 'watermark') {
-              if (!step.text.trim() || step.text.length > 500)
-                throw new Error('Use a watermark of 1–500 characters');
-              await addWatermark(doc, {
-                kind: 'text',
-                text: step.text,
-                opacity: 0.25,
-                rotation: 45,
-                position: 'center',
-                pages: [page],
-              });
-            } else if (step.kind === 'bates')
-              pendingNext = await addBatesNumbers(doc, {
-                ...step.options,
-                start: pendingNext,
-                pages: [page],
-              });
-            else flattenPage(doc, page);
+            } else flattenPage(doc, page);
             doc.releasePage(page);
             await yieldToMain();
           }

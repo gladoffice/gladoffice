@@ -36,6 +36,7 @@ import {
   accordionPairs,
   contentless,
   defaultConstraints,
+  fillGrow,
   hasRoom,
   heldOpen,
 } from '../../layout/resolve'
@@ -226,6 +227,7 @@ function childDecls(
   design: { w: number; h: number },
   bp: Width,
   room: boolean,
+  siblings: CanvasElement[],
 ): Decls {
   if (hidden) return { display: 'none' }
   const l = el.layout ?? {}
@@ -268,13 +270,10 @@ function childDecls(
       d['min-height'] = '0px'
     } else if (h === 'fixed') d.height = px(el.height)
     else if (h === 'fill') {
+      // before it grows: as the engine's fillBasis
+      const own = l.minHeight ? sp(l.minHeight) : room ? '0px' : px(el.height)
       if (row) d['align-self'] = 'stretch'
-      else {
-        // before it grows: as the engine's fillBasis
-        const { minHeight } = l
-        const own = minHeight ? sp(minHeight) : room ? '0px' : px(el.height)
-        d.flex = `${l.grow ?? 1} 0 ${heldOpen(el, bp) ? 'auto' : own}`
-      }
+      else d.flex = `${fillGrow(el, siblings, room, bp)} 0 ${heldOpen(el, bp) ? 'auto' : own}`
       d.height = 'auto'
     } else d.height = 'auto'
     if (l.minWidth !== undefined) d['min-width'] = px(l.minWidth)
@@ -747,6 +746,7 @@ export function flowMarkup(
             design,
             bp,
             up ? hasRoom(effectiveElement(up, bp) as GroupElement) : !!opts.app,
+            els.map((e) => effectiveElement(e, bp)),
           )
           // an auto-layout group's box is a column its container fills, so a min-height on the
           // group reaches the container and the absolute children (a ground) placed in it

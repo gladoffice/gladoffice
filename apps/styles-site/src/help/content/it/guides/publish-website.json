@@ -1,0 +1,64 @@
+{
+  "title": "Pubblica un sito web su Cloudflare o GitHub | GladOffice",
+  "description": "Metti sul web un sito progettato in GladOffice: direttamente sul tuo account Cloudflare o tramite un tuo repository su GitHub.",
+  "h1": "Pubblicare un sito web",
+  "lead": "Un sito web progettato nell’app [Sito web e app](apps/site) va sul tuo account Cloudflare o nel tuo repository GitHub. Chiunque su internet può aprirlo.",
+  "glyph": "globe",
+  "sections": [
+    {
+      "h2": "Pubblicare un sito web su Cloudflare (app desktop)",
+      "steps": [
+        {
+          "title": "Apri la pubblicazione",
+          "text": "Scegli File › Esporta design › **Pubblica…**, poi **Cloudflare**."
+        },
+        {
+          "title": "Accedi",
+          "text": "La prima volta, premi **Accedi con Cloudflare**, acconsenti nel browser e torna a GladOffice. Se hai più account, scegline uno. Oppure scegli **Usa invece un token di accesso** e incolla un token con le autorizzazioni Workers Scripts, Edit, e Account Settings, Read."
+        },
+        {
+          "title": "Scegli un nome per il sito",
+          "text": "Diventa la prima parte dell’indirizzo."
+        },
+        {
+          "title": "Pubblica",
+          "text": "Premi **Pubblica** e accetta nella finestra successiva. Il sito si apre all’indirizzo `https://name.account.workers.dev`; per un indirizzo nuovo può volerci un minuto."
+        }
+      ],
+      "paragraphs": [
+        "Pubblica di nuovo dopo una modifica: vengono inviati solo i file cambiati.",
+        "Per togliere un sito dal web, elimina il suo Worker nella dashboard di Cloudflare."
+      ]
+    },
+    {
+      "h2": "Pubblicare un sito web tramite GitHub",
+      "steps": [
+        {
+          "title": "Crea un repository",
+          "text": "Crea un repository su GitHub o scegli una cartella nuova in uno che hai già."
+        },
+        {
+          "title": "Apri la pubblicazione",
+          "text": "Scegli File › Esporta design › **Pubblica…** e, nell’app desktop, **GitHub**."
+        },
+        {
+          "title": "Accedi e scegli il repository",
+          "text": "Nell’app desktop, premi **Accedi con GitHub**, inserisci il codice nella pagina di GitHub e scegli il repository dall’elenco. Se non c’è, premi **Consenti a GladOffice di usare un repository**. Nell’app web, scrivi il repository nella forma `owner/name`, apri dalla finestra di dialogo la pagina dei token di GitHub, seleziona lì solo questo repository e incolla il token."
+        },
+        {
+          "title": "Pubblica",
+          "text": "Premi **Pubblica**. L’app desktop ti chiede di accettare nella finestra successiva."
+        },
+        {
+          "title": "Collega Cloudflare, una sola volta",
+          "text": "Segui il link a Cloudflare nella finestra di dialogo, scegli GitHub e il repository, poi premi Save and Deploy. Se la finestra di dialogo mostra un branch, una directory radice o un comando di build, inseriscilo lì."
+        }
+      ],
+      "paragraphs": [
+        "Da quel momento ogni pubblicazione aggiorna il sito web.",
+        "Invece del passaggio 5, puoi attivare Opzioni › **Pubblica con GitHub Actions** e aggiungere al repository i secret `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`. In questo caso il token richiede anche l’autorizzazione Workflows, Read and write. Opzioni › **Pubblica come** stabilisce che cosa va nel repository: i file del sito web, un progetto Astro o un progetto Hugo. Con un progetto, Cloudflare genera il sito con il comando di build mostrato nella finestra di dialogo (`npm run build` o `hugo`) e puoi modificare gli articoli nel repository. Se passi da un progetto all’altro, i tuoi articoli si spostano con esso."
+      ]
+    }
+  ],
+  "related": ["guides/desktop", "guides/privacy"]
+}

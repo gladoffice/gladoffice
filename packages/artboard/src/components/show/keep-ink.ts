@@ -20,6 +20,7 @@ export async function keepInk(ink: Record<string, ShowStroke[]>): Promise<void> 
       { id: 'keep', label: t('Keep'), primary: true },
       { id: 'discard', label: t("Don't keep") },
     ],
+    unasked: 'keep',
   })
   if (answer !== 'keep') return
   editor.mapApart((doc) => {

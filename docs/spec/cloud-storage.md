@@ -4,17 +4,19 @@
 
 Beta. Open from and save to the user's own cloud storage, Google Drive first (decision
 2026-12-31; the design and its sources: `docs/research/beta-plans/cloud-storage.md`). On the
-web only for now; the desktop app is open (TODO.md). GladOffice has no server in this: the
+web and in the desktop app (7), not in the mobile app. GladOffice has no server in this: the
 page talks to Google, and no one else sees a token or a byte of a file.
 
-Size budget of the first version: 1,300 lines of product code, the dictionaries aside.
+Size budget of the first version: 1,300 lines of product code, the dictionaries aside; the desktop
+part: 400 more.
 
 ## 1. Switched off without a client id
 
-A build has the feature only when `GLADOFFICE_GOOGLE_CLIENT_ID` and
-`GLADOFFICE_GOOGLE_PICKER_KEY` are set (`apps/web/config/cloud-storage.ts`), and never in the
-desktop and mobile apps' build (`GLADOFFICE_MODELS_URL`). Without them `CLOUD_STORAGE`
-(`@gladoffice/platform/cloud-build`) is `null` and the build folds it: no menu row, no worker, no page, no line in `_headers`, no request. The page also has to be on the
+The web build has the feature only when `GLADOFFICE_GOOGLE_CLIENT_ID` and
+`GLADOFFICE_GOOGLE_PICKER_KEY` are set (`apps/web/config/cloud-storage.ts`), the desktop app's
+build (`GLADOFFICE_MODELS_URL`) only with `GLADOFFICE_GOOGLE_DESKTOP_CLIENT_ID` and
+`GLADOFFICE_GOOGLE_DESKTOP_CLIENT_SECRET`. Without them `CLOUD_STORAGE`
+(`@gladoffice/platform/cloud-build`) is `null` and the build folds it: no menu row, no worker, no page, no line in `_headers`, no request. On the web the page also has to be on the
 site the build names, as Google sends its answer there: on any other address the controls stay
 hidden.
 
@@ -22,6 +24,8 @@ hidden.
 | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------- |
 | `GLADOFFICE_GOOGLE_CLIENT_ID`                                                             | the OAuth client of type Web application                     | none: off                       |
 | `GLADOFFICE_GOOGLE_PICKER_KEY`                                                            | the Picker's API key, restricted to the helper site          | none: off                       |
+| `GLADOFFICE_GOOGLE_DESKTOP_CLIENT_ID`                                                     | the OAuth client of type Desktop app                         | none: off                       |
+| `GLADOFFICE_GOOGLE_DESKTOP_CLIENT_SECRET`                                                 | its secret, which every copy of the app carries (7)          | none: off                       |
 | `GLADOFFICE_DRIVE_HELPER_URL`                                                             | the helper site                                              | `drive.` before the site's host |
 | `GLADOFFICE_SITE_URL`                                                                     | the app's own address, where the sign-in's answer comes back | `https://gladoffice.com/`       |
 | `GLADOFFICE_GOOGLE_API_URL`, `GLADOFFICE_GOOGLE_AUTH_URL`, `GLADOFFICE_GOOGLE_PICKER_URL` | a fake Google, for tests                                     | Google's                        |
@@ -38,7 +42,8 @@ hidden.
 - A **recent file** that is in Drive opens as Drive has it now; when it cannot be read (no
   connection, sign-in closed) the copy kept on this device opens and the shell says so.
 
-The sign-in is forgotten when the page is reloaded; the access itself is taken back on the Google
+On the web the sign-in is forgotten when the page is reloaded, in the desktop app it is kept (7); the
+access itself is taken back on the Google
 account's own page (Third-party apps and services).
 
 Requests to Google start only from these. Nothing is sent at startup, when a session is restored,
@@ -163,6 +168,22 @@ lets that file connect to Google's API and nothing else.
 - `nothing in the background reads a cloud file`
 - `a build that no longer has the cloud opens the kept copy`
 - `a local file still opens beside a cloud file`
+- `the desktop app keeps a cloud file beside a path`
+
+`packages/cloud-storage/tests/google-sign-in.test.ts`:
+
+- `a code becomes tokens once, with its verifier, and the refresh token renews`
+- `an access taken back, no connection and a busy Google are told apart`
+- `a sign-in without the Drive permission is none`
+
+`apps/desktop/electron/cloud-sign-in.test.ts`:
+
+- `the browser opens Google’s page and its code comes back to this computer`
+- `Google’s picker opens for files and for one folder, and says what was picked`
+- `an answer with a wrong state, host, path or method is not heard`
+- `a refusal, a cancel, no answer in time and no browser end the wait and free the port`
+- `the same sign-in asked for again opens the same page; another one ends it`
+- `a sign-in given up while it starts opens no page`
 
 `apps/web/tests/cloud-storage.test.ts` (the shell, the platform, the helper and the core as they
 are; Google played):
@@ -177,6 +198,9 @@ are; Google played):
 - `a type kept as a folder is not offered for Google Drive`
 - `a sign-in that ran out opens the window once and the save goes on`,
   `a sign-in given up leaves the tab unsaved and says nothing`
+- `the desktop app signs in once in the browser, and after a restart not at all`,
+  `an access taken back at Google is forgotten and asked for again`,
+  `the desktop app says nothing when the browser is left, and keeps the sign-in offline`
 - `a restored tab asks nothing of Google, and its save still compares`
 - `a foreign message, a wrong nonce and a second answer change nothing`
 - `two files with the same content are two tabs`,
@@ -191,5 +215,38 @@ are; Google played):
 - `without a client id the build has no page, header, worker or menu row of it`
 - `only the worker may connect to Google, and the helper names Google’s hosts only`
 - `the pages carry the answer to the app’s address only, and no script in their markup`
+- `the desktop app’s build has its own client, and neither page nor header`
 
 `e2e/web/cloud-storage.spec.ts`: `without a client id nothing of Google Drive is there`.
+
+## 7. The desktop app
+
+The commands, the questions, the handles and the saves are the web's. What differs is the way to
+Google: no helper site, no return page, no worker.
+
+1. The shell makes a PKCE verifier, keeps it, and calls `cloud_sign_in` with its SHA-256 and the
+   wish (`apps/web/src/cloud/desktop.ts`).
+2. The main process (`apps/desktop/electron/cloud-sign-in.ts`) listens on `127.0.0.1` at a port the
+   system chooses and opens Google's sign-in in the system's browser, so the user's own Google session
+   and passkeys work. It builds the address itself: Google's page, the scope `drive.file`, a `state`
+   of its own. For `open` and `folder` that page goes on to Google's own picker for desktop apps
+   (`trigger_onepick`; read on 2026-12-31 at
+   developers.google.com/workspace/drive/picker/guides/overview-desktop).
+3. The browser comes back to that address with a code and the picked ids. Only a GET with that
+   `state`, to that very host and path, is heard, once; the browser shows a line of plain text, and the
+   port is closed. Cancel in the app, another sign-in, or ten minutes without an answer close it too.
+4. The shell exchanges the code and its verifier for tokens
+   (`packages/cloud-storage/src/google-sign-in.ts`).
+
+**The tokens.** The access token stays in a variable of the shell, as on the web. The refresh token
+goes into the system's keychain (entry `google-drive-sign-in`), nowhere else on disk. The next access
+token comes from it without the user, only when they open or save something in Drive. When Google no
+longer takes it (the access was taken back on the Google account's page) it is deleted and the browser
+opens; with no connection it stays. Where the keychain keeps nothing, the sign-in lasts until the app
+ends. **Clear all data…** deletes it. Google wants the client's secret in the exchange although it calls
+it optional for installed apps; every copy of the app carries it, so it protects nothing, and PKCE
+does.
+
+**The requests** go through `fetch_send` (desktop-network.md), which for this also sends PUT and PATCH;
+the app's own policy stays as closed as it was. Work fully offline stops them and the sign-in. The
+address of a large upload is readable here, so files over 5 MiB always go up in pieces.

@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Ce que fait l’application Sous-titres avec l’ASS",
+      "h2": "Ce que fait l’Éditeur de sous-titres avec l’ASS",
       "list": [
         {
           "text": "Modifie le texte et les temps. Les codes restent visibles dans le texte."
@@ -78,7 +78,7 @@
   "faq": [
     {
       "q": "GladOffice peut-il afficher les polices et les couleurs d’un fichier ASS\u00a0?",
-      "a": "Non. L’application Sous-titres montre les codes dans le texte et les mots seuls sur l’image. Un lecteur comme VLC ou mpv dessine les styles, et GladOffice les conserve pour lui à l’enregistrement."
+      "a": "Non. L’Éditeur de sous-titres montre les codes dans le texte et les mots seuls sur l’image. Un lecteur comme VLC ou mpv dessine les styles, et GladOffice les conserve pour lui à l’enregistrement."
     }
   ],
   "related": ["formats/srt", "formats/vtt", "formats/lrc", "formats/mp4"]

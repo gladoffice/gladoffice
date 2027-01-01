@@ -60,5 +60,11 @@ export default {
   'trace.decimals': '小数点以下の桁数',
   'trace.nodeWarning': '警告のしきい値（ノード数）',
   'trace.keepOriginal': '元の画像を表示したままにする',
+  'trace.keepText': 'テキストをテキストのまま残す',
+  'trace.readingText': 'テキストを読み取り中…{percent}',
+  'trace.noText':
+    'GladOfficeのフォントによく似たテキストは見つかりませんでした。文字は図形になります。',
+  'trace.textFailed':
+    'テキストを読み取れませんでした。接続を確認してから、もう一度「テキストをテキストのまま残す」を選択してください。',
   'trace.groupName': 'トレース済み画像',
 } satisfies Record<TraceKey, string>

@@ -259,7 +259,7 @@ export const hi = {
   ribbonPicture: 'इमेज',
   ribbonPictureTip: 'इमेज सम्मिलित करें',
   ribbonPictureLabel: 'इमेज ({name})',
-  // English until translated (docs/spec/docs-insert-ui.md, Picture)
+  // docs/spec/docs-insert-ui.md, Picture
   ribbonPictureUpload: 'इमेज अपलोड करें…',
   ribbonPictureImageLibrary: 'इमेज लाइब्रेरी…',
   ribbonPictureSvgLibrary: 'SVG एसेट लाइब्रेरी…',

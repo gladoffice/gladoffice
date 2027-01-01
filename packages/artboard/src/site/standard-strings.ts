@@ -35,6 +35,15 @@ const keys = [
   'A quick round of show and tell can give everyone an idea for their next project.',
   'The page you are looking for is not here.',
   'Back to the home page',
+  // the labels of a post's fields (../export/html/pages-cms.ts)
+  'Title|document properties',
+  'Date',
+  'Author',
+  'Category',
+  'Description',
+  'Picture|missing alt text',
+  'Draft',
+  'Text',
 ] as const satisfies readonly MessageKey[]
 
 export type StandardStringKey = (typeof keys)[number]

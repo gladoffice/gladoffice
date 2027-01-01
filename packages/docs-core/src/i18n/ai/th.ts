@@ -83,7 +83,7 @@ export const th = {
   aiSumApplyCommands: 'ใช้คำสั่งการจัดรูปแบบ',
   aiSumCheckAccessibility: 'ตรวจสอบการช่วยสำหรับการเข้าถึง',
   aiSumFindText: 'ค้นหาในเอกสารแล้ว',
-  // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
+  // docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF
   aiSumPictureSearch: 'ค้นหา “{query}” ในคลังรูปภาพแล้ว',
   aiSumSvgAssetSearch: 'ค้นหา “{query}” ในคลังแอสเซ็ต SVG แล้ว',
   aiSumReadGuide: 'อ่านคู่มือการแก้ไขแล้ว',

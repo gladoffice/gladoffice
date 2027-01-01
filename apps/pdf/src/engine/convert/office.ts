@@ -3,6 +3,7 @@
 import { pdfiumSource } from '../pdfium/module';
 import type { OfficeRequest, OfficeResponse } from './office.worker';
 import { browserOcrAssets } from '@gladoffice/ocr/browser-assets';
+import { serveLarge } from '@gladoffice/ocr/large-port';
 
 export type OfficeTarget = 'docx' | 'pptx' | 'xlsx';
 
@@ -29,8 +30,13 @@ export function pdfToOffice(
   return new Promise((resolve, reject) => {
     options.signal?.throwIfAborted();
     const worker = new Worker(new URL('./office.worker.ts', import.meta.url), { type: 'module' });
+    const { large, ...assets } = browserOcrAssets();
+    // the desktop app's large OCR model is the page's; the worker reaches it through a port
+    const channel = large && target !== 'xlsx' ? new MessageChannel() : undefined;
+    const endLarge = channel && serveLarge(channel.port1, large!);
     const finish = () => {
       worker.terminate();
+      endLarge?.();
       options.signal?.removeEventListener('abort', abort);
     };
     const abort = () => {
@@ -58,11 +64,12 @@ export function pdfToOffice(
         target === 'xlsx'
           ? undefined
           : {
-              assets: browserOcrAssets(),
+              assets,
+              largePort: channel?.port2,
               langs: options.ocrLangs,
               baseUrl: document.baseURI,
             },
     };
-    worker.postMessage(request, [bytes.buffer as ArrayBuffer]);
+    worker.postMessage(request, [bytes.buffer as ArrayBuffer, ...(channel ? [channel.port2] : [])]);
   });
 }

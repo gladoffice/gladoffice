@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { z } from 'zod'
 import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
+import type { SttModel } from '@gladoffice/stt'
 import { cleanVariation, STRETCH_MAX, STRETCH_MIN } from '../text/axes'
 import { firstFamily, isFontFamilyName, isRunHref } from '../text/runs'
 import {
@@ -13,6 +14,7 @@ import {
 } from '../types'
 import type { PhotoRead } from '../photos/read'
 import type { BrandPlaced, Logo } from '../restyle/brand'
+import type { Watched } from '../video/clip-zooms'
 import type { CueInput } from '../video/model'
 import { textureBase, textureSpec } from '../textures'
 import { textureFill } from '../textures/procedural'
@@ -258,7 +260,7 @@ export interface ResolvedSpeech {
 /** what a video's `transcribeCaptions` op asks the host for (video-transcribe.ts) */
 export interface TranscribeRequest {
   language?: string
-  model?: 'base' | 'small'
+  model?: SttModel
   /** Chinese in traditional characters; absent: the host's choice */
   traditional?: boolean
   /** `speechPlan`'s (export/video/speech-sound.ts); absent: all speech */
@@ -271,6 +273,8 @@ export interface ResolvedTranscript {
   cues: CueInput[]
   /** the captions it replaces: those that show between these times (one clip); absent: all */
   within?: { start: number; end: number }
+  /** a smaller model did the work of the larger one asked for (docs/spec/stt.md, 11) */
+  smaller?: true
 }
 
 /** what a host gives a batch beyond the document: audio it read, by `piece:<id>` or `file:<path>` */
@@ -287,6 +291,8 @@ export interface OpContext {
   speech?: ReadonlyMap<string, ResolvedSpeech>
   /** the video's speech transcribed for the batch's `transcribeCaptions` ops, by `transcribeKey` */
   transcripts?: ReadonlyMap<string, ResolvedTranscript>
+  /** what was seen in the clips the batch's `zoomPath` ops name, by `src` (video-zoom.ts) */
+  watched?: ReadonlyMap<string, Watched>
   /**
    * `importDesignMd`, `applyBrand`: the document in a DESIGN.md's design (docs/spec/stylepick.md 8.1), given
    * by a host that has the engine (the CLI); the in-app agent runs the op on its own instead
@@ -314,7 +320,7 @@ export interface OpContext {
   mediaLengths?: ReadonlyMap<string, number>
 }
 
-interface Located {
+export interface Located {
   el: CanvasElement
   list: CanvasElement[]
   page: Page

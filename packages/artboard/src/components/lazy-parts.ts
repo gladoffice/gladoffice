@@ -11,6 +11,7 @@ declare const __GLADOFFICE_FEATURE_LIVING__: string | undefined
  * apps/web/src/shell-registry.ts), so a first use finds them in the cache.
  */
 export const lazyParts = {
+  choice: lazyPart(() => import('./dialogs/ChoiceDialog.svelte')),
   export: lazyPart(() => import('./dialogs/ExportDialog.svelte')),
   print: lazyPart(() => import('./print/PrintDialog.svelte')),
   headerFooter: lazyPart(() => import('./dialogs/HeaderFooterDialog.svelte')),
@@ -24,6 +25,7 @@ export const lazyParts = {
   backgroundMusic: lazyPart(() => import('./dialogs/BackgroundMusicDialog.svelte')),
   documentProperties: lazyPart(() => import('./dialogs/DocumentPropertiesDialog.svelte')),
   siteSettings: lazyPart(() => import('./dialogs/SiteSettingsDialog.svelte')),
+  publishSite: lazyPart(() => import('./dialogs/PublishSiteDialog.svelte')),
   recording: lazyPart(() => import('./dialogs/RecordingBar.svelte')),
   resize: lazyPart(() => import('./dialogs/ResizeDialog.svelte')),
   foldPreview: lazyPart(() => import('./dialogs/FoldPreview.svelte')),

@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-// English until translated.
 import type { en } from './en'
 
 export default {
@@ -7,6 +6,8 @@ export default {
   cloudGoOn: 'Continuer',
   cloudWaiting:
     'Continuez dans la fenêtre Google. Elle se fermera automatiquement quand vous aurez terminé.',
+  cloudWaitingBrowser:
+    'Continuez dans votre navigateur. Une fois que vous y aurez terminé, revenez ici.',
   cloudOpenAgain: 'Rouvrir la fenêtre',
   cloudWindowDone: 'Terminé. Vous pouvez fermer cette fenêtre.',
   cloudSaveWhere: 'Où enregistrer le fichier dans Google Drive ?',

@@ -61,7 +61,7 @@
       "h2": "Keys every app shares",
       "list": [
         {
-          "text": "The editors with a shortcuts list (Document, Spreadsheet, Presentation, PDF, Design, Website & App, Video, Image, SVG Vector, Code & Text, Music & Scores, Audio and Subtitles) have a **Keyboard shortcuts** button in the bottom bar, just before the zoom controls. Audio and Subtitles have it in their toolbar, and Code & Text at the end of its status bar. Its tooltip names the key that opens the list where there is one: `?`, or Ctrl+/ (⌘/) in the Document app.",
+          "text": "The editors with a shortcuts list (Document, Spreadsheet, Presentation, PDF, Design, Website & App, Video, Image, SVG Vector, Code & Text, Music & Scores, Audio and the Subtitle editor) have a **Keyboard shortcuts** button in the bottom bar, just before the zoom controls. Audio and the Subtitle editor have it in their toolbar, and Code & Text at the end of its status bar. Its tooltip names the key that opens the list where there is one: `?`, or Ctrl+/ (⌘/) in the Document app.",
           "src": [
             "docs/spec/editors.md › Keyboard shortcuts button",
             "packages/ui/src/svelte/ShortcutsButton.svelte",

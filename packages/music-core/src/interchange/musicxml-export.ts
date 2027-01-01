@@ -28,11 +28,16 @@ import { UNKNOWN_LYRIC_LANG } from '../lyric-versions'
 import { programForPreset } from './gm'
 import { lostCurves, lostMetadata, type InterchangeNote } from './report'
 import { escapeMarkup as x } from '@gladoffice/platform/escape'
-import { fragments, TYPES } from './musicxml-notes'
 import { identificationXml } from './musicxml-meta'
-import { MAJOR_KEYS, MINOR_KEYS, soundDynamics } from './musicxml-directions'
-import { OUR_PART } from './musicxml-parts'
-import { tabStaffXml } from './musicxml-tab'
+import {
+  fragments,
+  MAJOR_KEYS,
+  MINOR_KEYS,
+  OUR_PART,
+  soundDynamics,
+  tabStaffXml,
+  TYPES,
+} from './musicxml-written'
 import { tabNotes, tabOf } from '../tab'
 import { ACCEL_WORDS, RESTORE_WORDS, RIT_WORDS, writtenTempo } from './musicxml-tempo'
 import { child, readXml } from './musicxml-xml'

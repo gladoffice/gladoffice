@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 import { describe, expect, it } from 'vitest'
-import { parseCsv, rowsAsText, toRecords } from '../src/table-records'
+import { copiedRows, parseCsv, rowsAsText, toRecords } from '../src/table-records'
 
 describe('a table of records', () => {
   it('parses quotes, escaped quotes, CRLF and blank lines', () => {
@@ -32,6 +32,15 @@ describe('a table of records', () => {
       ['Name', 'Town', 'Note'],
       ['Lin', '', 'a\tb "c"\nd'],
     ])
+  })
+
+  it('copied rows keep empty cells and lines, and a quote inside a cell', () => {
+    expect(copiedRows('\ta\r\n\r\n""\t "x"\n')).toEqual([['', 'a'], [''], ['', ' "x"']])
+    expect(copiedRows('"a"b\t"""q"""\n"open\tend')).toEqual([
+      ['"a"b', '"q"'],
+      ['"open', 'end'],
+    ])
+    expect(copiedRows('"a\r\n\tb"')).toEqual([['a\n\tb']])
   })
 
   it('a record has every column, an empty text for a cell its row lacks', () => {

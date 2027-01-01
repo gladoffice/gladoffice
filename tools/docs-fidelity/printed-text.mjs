@@ -222,7 +222,9 @@ export function readPrintedText() {
       after: pageBefore(m.place),
     })),
     // a word's lines may stand on two sheets: together they are the whole word, once
-    cut: joined(list.filter((w) => w.on.length && (w.share < 0.75 || w.lines < 0.99))),
+    // A font's box can be taller than its lines stand apart, and is then not shown whole:
+    // Pacifico's at 14 pt is 34 px in Firefox on a Mac, for lines 25.17 px apart (0.74)
+    cut: joined(list.filter((w) => w.on.length && (w.share < 0.73 || w.lines < 0.99))),
     doubled: joined(list.filter((w) => w.lines > 1.01)),
     notes,
     notesPrinted: preview.querySelectorAll('.pv-footnotes .pv-footnote').length,

@@ -51,7 +51,9 @@ test('a recorded screen is a scene that zooms in on what changed', async ({ page
     .poll(async () => Number(await frame.locator('#drawn-screen').getAttribute('data-letters')))
     .toBeGreaterThan(20)
   await stop.click()
-  await expect(frame.locator('[data-el-type="media"]:not([data-page-thumb] *)')).toHaveCount(1)
+  await expect(
+    frame.locator('[data-el-type="media"]:not([data-page-thumb] *, .scene-thumb *)'),
+  ).toHaveCount(1)
   // the zoom is a step on the timeline
   await expect(frame.locator('[data-video-timeline] [data-keyframe]').first()).toBeVisible({
     timeout: 60_000,

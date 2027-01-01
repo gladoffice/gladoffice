@@ -71,9 +71,8 @@ export default {
   action_audio: 'Neue Audiodatei',
   description_audio: 'Aufnehmen, schneiden, bereinigen, mischen, mit Effekten und Spuren',
   untitled_audio: 'Unbenannte Audiodatei',
-  label_subtitles: 'Untertitel',
+  label_subtitles: 'Untertitel-Editor',
   action_subtitles: 'Neue Untertitel',
-  description_subtitles: 'Untertitel neben ihrem Video bearbeiten, timen, prüfen und konvertieren',
   untitled_subtitles: 'Unbenannte Untertitel',
   label_scene3d: '3D',
   action_scene3d: 'Neue 3D-Szene',
@@ -87,13 +86,13 @@ export default {
   label_notebook: 'Notebook',
   label_video: 'Video',
   label_model: '3D-Modell',
-  label_hex: 'Hex',
+  label_hex: 'Hex-Editor',
   label_paged: 'DjVu & XPS',
   label_cad: 'CAD-Zeichnung',
   looksLike: '{name} sieht aus wie eine {format}-Datei; geöffnet mit {app}',
-  label_viewers: 'Weitere Viewer',
+  label_viewers: 'Weitere Viewer/Editoren',
   description_viewers:
-    'E-Books, Archive, Schriftarten, E-Mails, Kalender, Notebooks, Videos, 3D-Modelle und jede Datei als Hex',
+    'Untertitel, E-Books, Archive, Schriftarten, E-Mails, Kalender, Notebooks, Videos, 3D-Modelle und jede Datei als Hex',
   backToHome: 'Zurück zur Startseite',
   viewersOpenAsHex: 'Datei als Hex öffnen',
   label_convert: 'Stapelkonvertierung',
@@ -109,6 +108,7 @@ export default {
   convertPerType: 'Ein Format pro Typ',
   convertUseRecipe: 'Rezept verwenden',
   convertPictures: 'Bilder',
+  convertSubtitles: 'Untertitel',
   convertQuality: 'Qualität',
   convertResize: 'Größe ändern',
   convertResizeNone: 'Keine',
@@ -739,7 +739,7 @@ export default {
   saveFormat_gladsheet: 'GladOffice-Arbeitsmappe (.gladsheet)',
   saveFormat_gladsheet_folder: 'GladOffice-Arbeitsmappenordner (.gladsheet)',
   saveFormat_glad_folder: 'GladOffice-Designordner (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
   saveFormat_gladsound: 'GladOffice-Klang (.gladsound)',
   saveFormat_gladaudio: 'GladOffice-Audioprojekt (.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOffice-Audioprojektordner (.gladaudio)',
@@ -771,6 +771,7 @@ export default {
   saveFormat_hyperframes: 'HyperFrames-Komposition (.zip)',
   saveFormat_remotion: 'Remotion-Projekt (.zip)',
   saveFormat_astro: 'Astro-Projekt (.zip)',
+  saveFormat_hugo: 'Hugo-Projekt (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Verknüpft mit {document}',
   linkedPictureUpdated: 'Bild aus seinem Bearbeitungs-Tab aktualisiert',
@@ -831,7 +832,7 @@ export default {
   libraryPictures: 'Bildbibliothek',
   librarySvgAssets: 'SVG-Asset-Bibliothek',
   librarySounds: 'Soundbibliothek',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: 'Bei Auswahl eines Elements',
   libraryModeNew: 'Neue Datei',
   libraryModeInsert: 'In {name} einfügen',
@@ -856,7 +857,7 @@ export default {
   versionKeepFailed:
     'Eine Version von „{name}“ konnte nicht im Versionsverlauf abgelegt werden: {error}',
   versionMissing: 'Diese Version ist nicht mehr auf diesem Gerät gespeichert.',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: 'Verlauf in einem Ordner speichern…',
   gitFolderPickHolder:
     'Wählen Sie den Ordner aus, der „{name}“ enthält, oder einen übergeordneten Ordner.',
@@ -951,7 +952,7 @@ export default {
   openElsewhereEditHere: 'Hier bearbeiten',
   openElsewhereSaveBlocked:
     '„{name}“ ist in einem anderen Fenster geöffnet und wurde deshalb hier nicht gespeichert. Wähle zuerst „Hier bearbeiten“.',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: '{name} benötigt eine neuere Version von GladOffice',
   newerFile:
     'Diese Datei wurde mit einer neueren Version von GladOffice erstellt. Aktualisieren Sie GladOffice, um sie zu öffnen.',

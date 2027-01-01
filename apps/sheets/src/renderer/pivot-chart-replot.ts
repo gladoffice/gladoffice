@@ -14,11 +14,10 @@ import {
   buildPivotChartData,
   type PivotChartData,
 } from '@gladoffice/xlsx-gateway/domain/pivot-chart'
-import { newPivotDefinition } from '@gladoffice/xlsx-gateway/glad/pivot-definition'
 import type { WorkbookVisualObject } from '../shared/desktop-api'
 import { recordChartEdit } from './edit-journal-visuals'
 import type { PivotActionContext } from './pivot-actions'
-import { pivotDefinition, sheetPivots } from './sheet-pivots'
+import { pivotCaption, sheetPivots, shownDefinition } from './sheet-pivots'
 import { pushVisualUndo } from './univer-sync'
 
 type Plotted = Pick<
@@ -37,7 +36,7 @@ const plotted = (series: readonly Plotted[]) =>
   )
 
 /** Series that stay as many keep their look; otherwise one keeps the colour it had by its name. */
-function replotted(
+export function replotted(
   chart: ChartVisualState,
   { series }: PivotChartData,
 ): Pick<ChartStateEdit, 'series' | 'seriesSet' | 'title'> | null {
@@ -68,17 +67,16 @@ function replotted(
 export function replotPivotCharts(ctx: PivotActionContext, sheetId: string, path: string): void {
   const [runtime, state] = [ctx.univerRef.current!, ctx.lazyWorkbookRef.current!]
   const sheet = runtime.univerAPI.getActiveWorkbook()!.getSheetBySheetId(sheetId)!
-  const { visualAdds, visualEdits, chartEdits, pivotRefreshUpdates } = state.editJournal
+  const { visualAdds, visualEdits, chartEdits } = state.editJournal
   const pivot = sheetPivots(state, sheetId).find((one) => one.path === path)
-  // an edited PivotTable of the file has its definition in the journal until the save
-  const { relayout } = pivotRefreshUpdates.get(path) ?? {}
-  const definition = relayout ? newPivotDefinition(relayout, '') : pivotDefinition(state, path)
+  const definition = shownDefinition(state, path)
   if (!pivot?.name || !definition) return
   const data = buildPivotChartData(
     definition,
     sheet.getSheetName(),
     parseRange(pivot.outputRef),
     sheet.getRange(pivot.outputRef).getValues() as ChartGridValue[][],
+    pivotCaption(state),
   )
   if (data.series.length === 0) return
   const step = (put: (was: boolean) => void) => {

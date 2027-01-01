@@ -130,6 +130,7 @@ test('a deploy refuses a build without any one optional pack', (t) => {
   // pack (tools/packs/optional.mjs)
   const built = {
     denoise: ['packages/cutout/denoise/nafnet.onnx', 'dist/cutout/0a1b/downloads.json'],
+    larger: ['packages/cutout/larger/big.onnx', 'dist/cutout/0a1b/downloads.json'],
     tts: ['packages/tts/files/model.onnx', 'dist/tts/0a1b/files.json'],
     stt: ['packages/stt/files/base/encoder.onnx.gz', 'dist/cutout/0a1b/downloads.json'],
     motion: ['packages/templates/assets/motion/film.webp', 'dist/templates/motion/film.webp'],
@@ -152,10 +153,10 @@ test('a deploy refuses a build without any one optional pack', (t) => {
       deploy,
     }).errors
   const whole = Object.fromEntries(Object.values(built).map(([, copy]) => [copy, 'bytes']))
-  whole[built.denoise[1]] = '{"nafnet.onnx":[],"stt/base/encoder.onnx":[]}'
+  whole[built.denoise[1]] = '{"nafnet.onnx":[],"larger/big.onnx":[],"stt/base/encoder.onnx":[]}'
   assert.deepEqual(check(whole, true), [])
-  // a build without the denoise or stt pack still writes the list, without its models
-  for (const group of ['denoise', 'stt'])
+  // a build without the denoise, larger or stt pack still writes the list, without its models
+  for (const group of ['denoise', 'larger', 'stt'])
     assert.match(
       check({ ...whole, [built[group][1]]: '{}' }, true).join('\n'),
       new RegExp(`--group ${group}\\b`),
@@ -252,6 +253,21 @@ test('a picture is checked on the site its name gives, not on any site that has 
   const [error] = packedCopyErrors({ dist: join(swapped, 'dist'), report, pins: pictures }).errors
   assert.match(error, /3 pinned file\(s\) of packs\.json are missing/)
   assert.match(error, /dist-img\/a\.webp, dist-img1\/img1-b\.webp, dist-img1\/thumb\/img1-b\.webp/)
+})
+
+test('an offline thumbnail is checked on its own site, once the build lists it', (t) => {
+  const pictures = { 'packages/templates/assets/img/offline-thumb/img1-b.webp': pin(PICTURE) }
+  const dist = join(folder(t, { 'dist-img3/thumb/img1-b.webp': PICTURE }), 'dist')
+  const check = (root, sites) =>
+    packedCopyErrors({
+      dist: root,
+      report: { pictureSites: Array.from({ length: sites }, (_, n) => `https://img${n}.example/`) },
+      pins: pictures,
+    })
+  assert.deepEqual(check(dist, 4), { errors: [], checked: 1, hashed: 0 })
+  assert.deepEqual(check(dist, 3), { errors: [], checked: 0, hashed: 0 })
+  const empty = join(folder(t, { 'dist/index.html': '' }), 'dist')
+  assert.match(check(empty, 4).errors[0], /dist-img3\/thumb\/img1-b\.webp/)
 })
 
 test('the fetch command quotes a packs folder with a space', (t) => {

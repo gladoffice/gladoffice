@@ -48,7 +48,7 @@ document's language, else the Region's, Gregorian, with Latin digits (docs/spec/
 `./wall-time` (`wallTime`, `wordNow`, `wordDate`) is for times a file keeps without their zone:
 Word's `w:date`, a ZIP entry's date (docs/spec/docs-review-ui.md, docs/spec/viewers.md).
 
-`./text-direction` (`firstStrongDir`, `RTL_CHAR`) is which letters are written right to left, for
+`./text-direction` (`firstStrongDir`, `rtlParagraphs`, `RTL_CHAR`) is which letters are written right to left, for
 every editor and engine (docs/spec/docs-direction-controls-ui.md, Runs by script).
 
 `./json-lines` (`formatJsonLines`) writes JSON laid out for git's line diffs: keys in a fixed
@@ -98,6 +98,21 @@ searches, `picture_search` (`pictureSearchTool(then)`) and `svg_asset_search`
 (`SVG_ASSET_SEARCH_TOOL`): data that a catalog lists in its first open, while the searches
 load on the first call (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and
 PDF).
+
+## Publishing and cloud files
+
+What a page says to the parts that publish a website or keep a file in a cloud account; the
+requests themselves are `@gladoffice/cloud-storage`. `./publish-site` and `./sign-in`: the Publish
+dialog's and the content manager's way to the desktop app's main process (docs/spec/publish-site.md,
+docs/spec/publish-sign-in.md), with `./github-place`, `./github-token`, `./known-sites`,
+`./site-place`, `./site-handle`, `./site-worker` and `./web-file-type` for what is kept and shown of a
+published site (docs/spec/site-content.md). `./cloud-build`, `./cloud-file` and `./cloud-handle`: a
+Drive file as a file handle (docs/spec/cloud-storage.md; not switched on).
+
+## Accessibility
+
+`./accessibility` and `./contrast`: what the accessibility checkers of the editors and the CLI share
+(docs/spec/document-accessibility.md).
 
 ## Conversions and format categories
 

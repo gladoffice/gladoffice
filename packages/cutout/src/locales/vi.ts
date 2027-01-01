@@ -56,4 +56,12 @@ export default {
   colorizeHelp:
     'Tô màu cho ảnh đen trắng. Màu sắc do hệ thống phỏng đoán; giảm cường độ để màu dịu hơn.',
   colorizeFailed: 'Tính năng Tô màu không hoạt động trên thiết bị này.',
+  recognizeText: 'Nhận dạng văn bản',
+  speechToText: 'Chuyển lời nói thành văn bản',
+  largerName: 'Mô hình AI lớn hơn cho {tool} ({size})',
+  largerOffer: 'Mô hình lớn hơn cho kết quả tốt hơn. Chỉ cần tải xuống {size} một lần.',
+  largerDownload: 'Tải xuống',
+  largerLater: 'Để sau',
+  largerRemove: 'Xóa',
+  largerFell: 'Không chạy được mô hình lớn hơn ở đây nên mô hình tiêu chuẩn đã xử lý.',
 } satisfies Record<keyof typeof en, string>

@@ -71,10 +71,8 @@ export default {
   action_audio: 'नया ऑडियो',
   description_audio: 'आवाज़ रिकॉर्ड करें, काटें, साफ़ करें और मिलाएँ, इफ़ेक्ट और ट्रैक के साथ',
   untitled_audio: 'बिना शीर्षक का ऑडियो',
-  label_subtitles: 'उपशीर्षक',
+  label_subtitles: 'उपशीर्षक एडिटर',
   action_subtitles: 'नए उपशीर्षक',
-  description_subtitles:
-    'उपशीर्षकों को उनके वीडियो के साथ संपादित करें, उनका समय तय करें, जाँचें और कन्वर्ट करें',
   untitled_subtitles: 'बिना शीर्षक के उपशीर्षक',
   label_scene3d: '3D',
   action_scene3d: 'नया 3D दृश्य',
@@ -88,13 +86,13 @@ export default {
   label_notebook: 'नोटबुक',
   label_video: 'वीडियो',
   label_model: '3D मॉडल',
-  label_hex: 'Hex',
+  label_hex: 'हेक्स एडिटर',
   label_paged: 'DjVu और XPS',
   label_cad: 'CAD ड्रॉइंग',
   looksLike: '{name} एक {format} फ़ाइल जैसी लगती है; {app} में खोली गई',
-  label_viewers: 'अन्य व्यूअर',
+  label_viewers: 'अन्य व्यूअर/एडिटर',
   description_viewers:
-    'ई-बुक, आर्काइव, फ़ॉन्ट, ईमेल, कैलेंडर, नोटबुक, वीडियो, 3D मॉडल और कोई भी फ़ाइल हेक्स में',
+    'उपशीर्षक, ई-बुक, आर्काइव, फ़ॉन्ट, ईमेल, कैलेंडर, नोटबुक, वीडियो, 3D मॉडल और कोई भी फ़ाइल हेक्स में',
   backToHome: 'होम पर वापस जाएँ',
   viewersOpenAsHex: 'फ़ाइल को हेक्स में खोलें',
   label_convert: 'बैच रूपांतरण',
@@ -109,6 +107,7 @@ export default {
   convertPerType: 'हर प्रकार के लिए एक फ़ॉर्मैट',
   convertUseRecipe: 'रेसिपी अपनाएँ',
   convertPictures: 'इमेज',
+  convertSubtitles: 'उपशीर्षक',
   convertQuality: 'गुणवत्ता',
   convertResize: 'आकार बदलें',
   convertResizeNone: 'कोई नहीं',
@@ -715,7 +714,7 @@ export default {
   saveFormat_gladsheet: 'GladOffice स्प्रेडशीट (.gladsheet)',
   saveFormat_gladsheet_folder: 'GladOffice स्प्रेडशीट फ़ोल्डर (.gladsheet)',
   saveFormat_glad_folder: 'GladOffice डिज़ाइन फ़ोल्डर (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
   saveFormat_gladsound: 'GladOffice ध्वनि (.gladsound)',
   saveFormat_gladaudio: 'GladOffice ऑडियो प्रोजेक्ट (.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOffice ऑडियो प्रोजेक्ट फ़ोल्डर (.gladaudio)',
@@ -745,6 +744,7 @@ export default {
   saveFormat_hyperframes: 'HyperFrames कंपोज़िशन (.zip)',
   saveFormat_remotion: 'Remotion प्रोजेक्ट (.zip)',
   saveFormat_astro: 'Astro प्रोजेक्ट (.zip)',
+  saveFormat_hugo: 'Hugo प्रोजेक्ट (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: '{document} से जुड़ा है',
   linkedPictureUpdated: 'इमेज उसके संपादन टैब से अपडेट हो गई',
@@ -805,7 +805,7 @@ export default {
   libraryPictures: 'इमेज लाइब्रेरी',
   librarySvgAssets: 'SVG एसेट लाइब्रेरी',
   librarySounds: 'ध्वनि लाइब्रेरी',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: 'कोई आइटम चुनने पर',
   libraryModeNew: 'नई फ़ाइल',
   libraryModeInsert: '{name} में डालें',
@@ -829,7 +829,7 @@ export default {
   versionsLoadFailed: 'वर्शन इतिहास लोड नहीं हो सका: {error}',
   versionKeepFailed: '“{name}” का एक वर्शन इतिहास में नहीं रखा जा सका: {error}',
   versionMissing: 'यह वर्शन अब इस डिवाइस पर मौजूद नहीं है।',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: 'फ़ोल्डर में इतिहास रखें…',
   gitFolderPickHolder: 'वह फ़ोल्डर चुनें जिसमें {name} है, या उसके ऊपर का कोई फ़ोल्डर चुनें।',
   gitFolderLarge:
@@ -922,7 +922,7 @@ export default {
   openElsewhereEditHere: 'यहाँ संपादित करें',
   openElsewhereSaveBlocked:
     '“{name}” दूसरी विंडो में खुली है, इसलिए इसे यहाँ सहेजा नहीं गया। पहले “यहाँ संपादित करें” चुनें।',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: '{name} के लिए GladOffice का नया वर्शन चाहिए',
   newerFile: 'यह फ़ाइल GladOffice के नए वर्शन में बनी है। इसे खोलने के लिए GladOffice अपडेट करें।',
   newerFileGet: 'GladOffice का सबसे नया वर्शन लें',

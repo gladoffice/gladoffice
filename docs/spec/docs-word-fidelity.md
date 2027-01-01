@@ -72,7 +72,14 @@ field is an empty line, not a chip`
 ## 3. Watermarks
 
 Word's text watermark is a VML WordArt shape (`v:shape` with a `v:textpath string`, shapetype
-136 "plain text", `fitshape`): the string's glyphs are stretched to fill the shape box.
+136 "plain text", `fitshape`): the string is stretched to the shape box.
+
+- **Size.** For a string without small letters (DRAFT), the font size is the height of the box, the font's descent stands at its foot, and
+  the advance width of the string is the width of the box, so capitals fill about two thirds of
+  the height (measured in Word's PDFs of eight watermarks in Calibri, Arial and SimSun). With
+  `trim="t"`, as the WordArt gallery writes it, the ink of the letters fills the box. A
+  string with small letters is drawn that way too: Word sets it by a rule not known yet (`Airplane`
+  smaller than its box, `xxxx` larger than its font size: `textWatermark`, `tdf138739`).
 
 - **Paint.** The shape's paint follows VML's defaults, in any header and in the body:
   - fill: `filled="f"` paints no fill; otherwise `fillcolor`, else the `v:fill color`, else VML's
@@ -102,6 +109,7 @@ Tests:
   - `a body watermark in a Watermarks sdt floats centred on the margin box, rotated and behind the text`
 - `packages/docs-core/tests/textbox-wordart.test.ts`:
   - `a WordArt textbox renders the stretched SVG string instead of its paragraphs`
+  - `a trimmed WordArt and one with small letters fill the box with their ink`
   - `the WordArt SVG carries the outline and fill opacity`
 
 ## 4. Page, column and section breaks
@@ -139,7 +147,8 @@ the text width of the default paper`; `packages/markdown-docx/tests/markdown-doc
   column (the next page from the last column, or in a one-column section), as Word does
   (`tdf166553`, `tdf153964_numberingAfterBreak14`). Only a column break with no text after it
   moves the next paragraph; one with no text before it moves the whole paragraph
-  (`docs-columns.md`).
+  (`docs-columns.md`). The break ends the line of the text before it, formatted or not; first in
+  its paragraph it has no line. In a table Word ignores it (`tdf163178`).
 - **A section without `w:type` starts a new page** (next page is the default), also when the
   sections before it hold no content and a continuous section sits between them: the
   block-less leading sections keep page 1 and the section opens page 2 (`fdo81380`).
@@ -244,6 +253,8 @@ text breaks the page before the picture`
 the text after it to the next column`, `from the last column the column break turns the page`,
   `in a single-column section the column break turns the page`, `measureBlocks reports a column
 break with text on both sides as an inner cut, not a break after the paragraph`
+- `apps/docs/tests/page-break-run-rpr.test.ts`: `a column break is hidden where it would add a line,
+and ends the line of text before it`
 - `apps/docs/tests/pagination-section-starts.test.ts`: `a final section without a type after a
 continuous section starts a new page`, `continuous sections all the way keep the first content
 on page 1`, `with splitPgBreakAndParaMark the paragraph mark takes a page of its own`,
@@ -595,6 +606,24 @@ shape`, `an outline takes the width of its line`
   a line below it).
 - The chart-space fill (`c:chartSpace/c:spPr` solid fill, theme colours and `lumMod`/`lumOff`
   applied) fills the chart area, and the title takes its text colour.
+- **Text.** Every chart text is in the document's font. A text the file gives no size, weight or
+  colour is 10pt, regular and black; the title is 18pt and bold, an axis title 10pt and bold; the
+  text properties of the chart space stand under all of them, value labels too (the title a fifth
+  larger).
+- **Places**, measured in Word's PDFs, with `f` the size of the text concerned: the plot keeps 11pt
+  from the chart's edges; a title takes `1.25 f + 8.5pt` above it; value labels start 6.5pt from the
+  edge and end `0.91 f` before the plot (a data table has its rows of `1.6 f` and the series
+  names there); category labels stand `1.6 f` below it and take `1.48 f`; an
+  axis title takes `1.22 f + 7.8pt`; a legend below takes `1.22 f + 10.7pt`, its key is `0.55 f`
+  wide and its text starts `0.81 f` after the key's left edge.
+- **Room.** The size of a chart, title included, is what the file says: a resize in one direction
+  keeps the other. The plot keeps at least a quarter of it each way. The title takes at most 0.55 of
+  the height, in whole lines; then category labels, data table, legend and axis titles are asked in
+  that order, and one that finds no room is left out. A side legend sets its entries closer, then
+  leaves out the last; a name too long for its place is cut with an ellipsis; a pie shrinks for the
+  labels beside it. Tests: `apps/docs/tests/chart-room.test.ts`.
+- **Bars.** With `n` series, a bar is `1 / (n - (n - 1) overlap + gap)` of its slot, from
+  `c:gapWidth` (150 when absent) and `c:overlap` (0).
 - Editing a native chart title creates it when absent or empty and leaves axis titles alone.
   Acceptance (`packages/docx-engine/tests/glad/chart-old-names.test.ts`):
   `adding a chart title leaves the axis title alone`.
@@ -604,7 +633,8 @@ shape`, `an outline takes the width of its line`
   inserted can be edited until the document is opened again.
 
 Not yet: 3-D charts (`c:bar3DChart`, `c:view3D`) draw as 2-D; a lone anchored chart without
-text keeps its flow place; series and axis text colours inside the plot.
+text keeps its flow place; tick marks, a manual layout (`c:manualLayout`), and an axis title
+that runs over more than one line.
 
 Tests:
 
@@ -1500,6 +1530,15 @@ a frame's `w:h` is not kept for a frame of several paragraphs; a frame whose pla
 above its anchor moves up only while the page is still blank there; a frame that only its
 paragraph style sets is plain text; the text of a cell runs under a shape in it that Word wraps
 above and below.
+
+**Drop caps.** Word writes a drop cap as a paragraph of its own: the letter at its big size with
+`w:framePr w:dropCap`, before the paragraph it belongs to (`tdf150438`, `tdf150200`). It is drawn
+as a float beside that paragraph, at its left edge or, for `margin`, outside it, with `w:hSpace`
+between them; of a right-to-left paragraph at its right edge. It moves into a column with its
+paragraph. A paragraph with a drop cap that holds more than one word, or text of another size,
+keeps the letter in its own text, as Insert › Drop Cap makes it.
+Tests: `apps/docs/tests/para-frame.test.ts`: `a drop cap in a paragraph of its own stands beside the
+next one`, `a drop cap moves into the column of its paragraph`.
 
 Tests: `packages/docx-engine/tests/body-frames.test.ts` and `apps/docs/tests/para-frame.test.ts`:
 `a missing anchor is the page for a number, the margin for an alignment`, `a paragraph in a table

@@ -9,6 +9,8 @@
   import { clipSettings, isVideo } from '../../video/model'
   import { mediaFrameCss } from '../../media/frame'
   import { drawableMediaSrc } from '../../media/media'
+  import { loopSoundOf } from '../../sound/loop-sound'
+  import { dataUrlBytes } from '@gladoffice/platform/base64'
 
   /**
    * A video or audio clip (docs/spec/editors.md, Video and audio): its poster with a play
@@ -26,6 +28,17 @@
 
   $effect(() => {
     if (player) player.volume = el.volume ?? 1
+  })
+  // a built-in loop repeats without the browser's gap (docs/spec/living-photo.md, 4.5)
+  const loop = $derived(loopSoundOf(el) && el.src)
+  $effect(() => {
+    const p = player
+    const src = loop
+    if (!p || !src) return
+    const end = import('../../media/seamless').then((m) =>
+      m.seamlessLoop(p, async () => dataUrlBytes(src).buffer),
+    )
+    return () => void end.then((stop) => stop())
   })
   // the toolbar reads the player (its current frame); one per element
   $effect(() => {
@@ -91,20 +104,23 @@
         onplay={fromOffset}
       ></video>
     {:else}
-      <audio
-        bind:this={player}
-        src={el.src}
-        controls
-        autoplay={playing}
-        muted={(show?.muted ?? false) || !!clip?.muted}
-        loop={!!el.loop}
-        style:width="100%"
-        style:height="100%"
-        onpointerdown={keep}
-        onclick={keep}
-        onended={stop}
-        onplay={fromOffset}
-      ></audio>
+      <!-- an element whose sound was taken for a loop cannot have it back: a new one then -->
+      {#key loop}
+        <audio
+          bind:this={player}
+          src={el.src}
+          controls
+          autoplay={playing}
+          muted={(show?.muted ?? false) || !!clip?.muted}
+          loop={!!el.loop}
+          style:width="100%"
+          style:height="100%"
+          onpointerdown={keep}
+          onclick={keep}
+          onended={stop}
+          onplay={fromOffset}
+        ></audio>
+      {/key}
     {/if}
   {:else}
     {#if el.poster}

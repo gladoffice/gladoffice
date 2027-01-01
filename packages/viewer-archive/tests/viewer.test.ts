@@ -60,6 +60,30 @@ const settle = async () => {
   await new Promise((resolve) => setTimeout(resolve, 0))
 }
 
+test('a long archive opens without a proxy for each entry', async () => {
+  const many = Object.fromEntries(Array.from({ length: 300 }, (_, i) => [`${i}.txt`, strToU8('')]))
+  let made = 0
+  vi.stubGlobal(
+    'Proxy',
+    new Proxy(Proxy, {
+      construct(target, args: ConstructorParameters<typeof Proxy>) {
+        made++
+        return new target(...args)
+      },
+    }),
+  )
+  try {
+    const root = host()
+    const handle = await mountEditor(root, context(file('many.zip', zipSync(many))))
+    await settle()
+    expect(root.querySelectorAll('[role="treeitem"]').length).toBeGreaterThan(0)
+    expect(made).toBeLessThan(100)
+    handle.dispose()
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
 test('the tree lists entries; double click and Enter open a file as an unsaved copy', async () => {
   const ctx = context(file('pack.zip', zip))
   const root = host()

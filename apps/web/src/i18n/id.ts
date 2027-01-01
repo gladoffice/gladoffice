@@ -72,9 +72,8 @@ export default {
   action_audio: 'Audio baru',
   description_audio: 'Rekam, potong, bersihkan, dan campur suara, dengan efek dan trek',
   untitled_audio: 'Audio tanpa judul',
-  label_subtitles: 'Subtitel',
+  label_subtitles: 'Editor subtitel',
   action_subtitles: 'Subtitel baru',
-  description_subtitles: 'Edit, atur waktu, periksa, dan konversi subtitel di samping videonya',
   untitled_subtitles: 'Subtitel tanpa judul',
   label_scene3d: '3D',
   action_scene3d: 'Adegan 3D baru',
@@ -88,13 +87,13 @@ export default {
   label_notebook: 'Notebook',
   label_video: 'Video',
   label_model: 'Model 3D',
-  label_hex: 'Hex',
+  label_hex: 'Editor hex',
   label_paged: 'DjVu & XPS',
   label_cad: 'Gambar teknik CAD',
   looksLike: '{name} tampaknya file {format}; dibuka dengan {app}',
-  label_viewers: 'Penampil lain',
+  label_viewers: 'Penampil/editor lain',
   description_viewers:
-    'E-book, arsip, font, email, kalender, notebook, video, model 3D, dan file apa pun sebagai hex',
+    'Subtitel, e-book, arsip, font, email, kalender, notebook, video, model 3D, dan file apa pun sebagai hex',
   backToHome: 'Kembali ke Beranda',
   viewersOpenAsHex: 'Buka file sebagai hex',
   label_convert: 'Konversi massal',
@@ -110,6 +109,7 @@ export default {
   convertPerType: 'Satu format per jenis',
   convertUseRecipe: 'Gunakan resep',
   convertPictures: 'Gambar',
+  convertSubtitles: 'Subtitel',
   convertQuality: 'Kualitas',
   convertResize: 'Ubah ukuran',
   convertResizeNone: 'Tidak ada',
@@ -722,7 +722,7 @@ export default {
   saveFormat_gladsheet: 'Spreadsheet GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Folder spreadsheet GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Folder desain GladOffice (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
   saveFormat_gladsound: 'Suara GladOffice (.gladsound)',
   saveFormat_gladaudio: 'Proyek audio GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Folder proyek audio GladOffice (.gladaudio)',
@@ -750,6 +750,7 @@ export default {
   saveFormat_hyperframes: 'Komposisi HyperFrames (.zip)',
   saveFormat_remotion: 'Proyek Remotion (.zip)',
   saveFormat_astro: 'Proyek Astro (.zip)',
+  saveFormat_hugo: 'Proyek Hugo (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Tertaut ke {document}',
   linkedPictureUpdated: 'Gambar diperbarui dari tab pengeditannya',
@@ -810,7 +811,7 @@ export default {
   libraryPictures: 'Pustaka gambar',
   librarySvgAssets: 'Pustaka aset SVG',
   librarySounds: 'Pustaka suara',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: 'Saat Anda memilih item',
   libraryModeNew: 'File baru',
   libraryModeInsert: 'Sisipkan ke {name}',
@@ -834,7 +835,7 @@ export default {
   versionsLoadFailed: 'Riwayat versi tidak dapat dimuat: {error}',
   versionKeepFailed: 'Tidak dapat menyimpan satu versi “{name}” dalam riwayat: {error}',
   versionMissing: 'Versi ini tidak lagi tersimpan di perangkat ini.',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: 'Simpan riwayat di folder…',
   gitFolderPickHolder: 'Pilih folder yang memuat {name} atau folder di atasnya.',
   gitFolderLarge:
@@ -926,7 +927,7 @@ export default {
   openElsewhereEditHere: 'Edit di sini',
   openElsewhereSaveBlocked:
     'File “{name}” terbuka di jendela lain sehingga tidak disimpan di sini. Pilih “Edit di sini” terlebih dahulu.',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: '{name} memerlukan GladOffice versi lebih baru',
   newerFile:
     'File ini dibuat dengan versi GladOffice yang lebih baru. Perbarui GladOffice untuk membukanya.',

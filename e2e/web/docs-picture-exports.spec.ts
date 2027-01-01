@@ -15,6 +15,16 @@ const FIXTURE = '06-images-inline.docx'
 // three block pictures, three inline in a sentence, two in table cells
 const PICTURES = 8
 
+/** What the test reads of the editor's document: a picture's file is not in the page's markup. */
+interface PmDoc {
+  descendants(
+    visit: (node: {
+      text?: string
+      marks: { type: { name: string }; attrs: { source: { alt: string; src: string } } }[]
+    }) => void,
+  ): void
+}
+
 async function openFixture(page: Page): Promise<FrameLocator> {
   await dropFile(
     page,
@@ -66,6 +76,14 @@ for (const format of ['md', 'html'] as const)
   }, testInfo) => {
     const frame = await openFixture(page)
     await expect(editorPictures(frame)).toHaveCount(PICTURES)
+    const inCells = await frame
+      .locator('.editor-scroll .tiptap :is(td, th) img[src^="data:image/"]')
+      .evaluateAll((all) => (all as HTMLImageElement[]).map(({ alt, src }) => ({ alt, src })))
+    expect(inCells.map(({ alt }) => alt)).toEqual([
+      'Site manager',
+      'Logo with transparent background',
+    ])
+    expect(inCells[0]!.src).not.toBe(inCells[1]!.src)
     const { bytes } = await saveDownload(page, testInfo, `Pictures.${format}`, format)
     const text = bytes.toString('utf8')
     const written =
@@ -84,11 +102,22 @@ for (const format of ['md', 'html'] as const)
     await code.getByRole('menuitemcheckbox', { name: 'Document' }).click()
     const reopened = await editor(page, 'docs')
     await expect(reopened.locator('.editor-scroll .tiptap')).toContainText('Inline Pictures')
-    // a Markdown session shows a picture in a table cell as its marked placeholder, which
-    // keeps the picture in the file (docs/spec/docs-markdown-ui.md); the others are shown
-    const cellPictures = reopened.locator('.editor-scroll .tiptap :is(td, th) span', {
-      hasText: /^\[Image\]$/,
-    })
-    await expect(cellPictures).toHaveCount(2)
+    // a Markdown session shows a picture in a table cell as its marked placeholder with its
+    // alternative text, which keeps the picture in the file (docs/spec/docs-markdown-ui.md); the others are shown
     await expect(editorPictures(reopened)).toHaveCount(PICTURES - 2)
+    const cellPictures = await reopened
+      .locator('.editor-scroll .tiptap')
+      .first()
+      .evaluate((element) => {
+        const found: { text?: string; alt: string; src: string }[] = []
+        const { doc } = (element as unknown as { editor: { state: { doc: PmDoc } } }).editor.state
+        doc.descendants(({ text, marks }) => {
+          const image = marks.find(({ type }) => type.name === 'markdownImage')
+          if (image) found.push({ text, ...image.attrs.source })
+        })
+        return found
+      })
+    expect(cellPictures.map(({ text, alt, src }) => ({ text, alt, src }))).toEqual(
+      inCells.map(({ alt, src }) => ({ text: `[${alt}]`, alt, src })),
+    )
   })

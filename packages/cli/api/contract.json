@@ -148,6 +148,18 @@
       },
       "usage": "clean <file.docx|xlsx|pptx|pdf> --remove <ids|defaults|all> [--out <path>] [--force] [--password <pw>]"
     },
+    "content": {
+      "options": {
+        "base": "value",
+        "branch": "value",
+        "collection": "value",
+        "dry-run": "switch",
+        "message": "value",
+        "search": "value",
+        "values": "value"
+      },
+      "usage": "content list <owner/name> [--collection <name>] [--search <words>] | read <owner/name> <path> | write <owner/name> [<path>] --values <file|-> [--collection <name>] [--base <sha>] [--message <text>] [--dry-run] | init <owner/name> [--collection <name>,…] [--message <text>] [--dry-run]   (all: [--branch <name>]; token: GITHUB_TOKEN)"
+    },
     "convert": {
       "options": {
         "animated": "switch",
@@ -438,6 +450,14 @@
       },
       "usage": "live status | live tools | live tabs | live open <path> [--editor kind] | live save <tab> <path> [--format f] | live export <tab> <format> <path> [--options json] | live inspect <tab> | live run <tab> <tool> <json> [--look id] | live call <tool> [json] [--app <kind|pid>] [--page-id <id>]"
     },
+    "login": {
+      "options": {},
+      "usage": "login [github|cloudflare]"
+    },
+    "logout": {
+      "options": {},
+      "usage": "logout github|cloudflare"
+    },
     "mcp": {
       "options": {
         "compact-schemas": "switch",
@@ -549,6 +569,21 @@
         "with": "value"
       },
       "usage": "pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n] [--with <parts|all>] [--find <text>] [--texts] | pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force] [--password <pw>] [--author <name>] [--region <XX>]"
+    },
+    "publish": {
+      "options": {
+        "account": "value",
+        "actions": "switch",
+        "astro": "switch",
+        "branch": "value",
+        "cloudflare": "switch",
+        "folder": "value",
+        "github": "value",
+        "hugo": "switch",
+        "name": "value",
+        "replace": "switch"
+      },
+      "usage": "publish <file.glad> --cloudflare --name <name> [--account <id>] [--replace] | --github <owner/repository> [--branch <name>] [--folder <path>] [--astro | --hugo] [--actions] [--replace]   (token: CLOUDFLARE_API_TOKEN or GITHUB_TOKEN)"
     },
     "render": {
       "options": {
@@ -10535,6 +10570,9 @@
                   "excerpt": {
                     "type": "string"
                   },
+                  "slug": {
+                    "type": "string"
+                  },
                   "tags": {
                     "items": {
                       "type": "string"
@@ -12020,7 +12058,6 @@
             },
             "maxItems": 31,
             "minItems": 1,
-            "required": true,
             "type": "array"
           }
         },
@@ -16552,6 +16589,26 @@
         "group": "frames",
         "needs": "app"
       },
+      "replaceSky": {
+        "fields": {
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "picture": {
+            "type": "string"
+          },
+          "sky": {
+            "enum": [
+              "clear",
+              "clouds",
+              "golden",
+              "sunset"
+            ]
+          }
+        },
+        "group": "picture"
+      },
       "revealAll": {
         "fields": {},
         "group": "size"
@@ -17342,6 +17399,25 @@
           }
         },
         "group": "picture"
+      },
+      "smoothSkin": {
+        "fields": {
+          "amount": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "size": {
+            "maximum": 2,
+            "minimum": 0.2,
+            "type": "number"
+          }
+        },
+        "group": "filter"
       },
       "smudge": {
         "fields": {
@@ -34435,6 +34511,34 @@
           "keepOriginal": {
             "type": "boolean"
           },
+          "keepText": {
+            "type": "boolean"
+          },
+          "language": {
+            "enum": [
+              "eng",
+              "chi_sim",
+              "chi_tra",
+              "jpn",
+              "kor",
+              "fra",
+              "deu",
+              "spa",
+              "por",
+              "ita",
+              "nld",
+              "pol",
+              "ces",
+              "rus",
+              "ara",
+              "heb",
+              "hin",
+              "tha",
+              "vie",
+              "ind",
+              "msa"
+            ]
+          },
           "layers": {
             "enum": [
               "stacked",
@@ -37798,6 +37902,7 @@
     "audit_failed",
     "cell_text_cut",
     "chart_workbooks_replaced",
+    "charts_as_text",
     "code_not_run",
     "colors_converted",
     "command_not_on_path",
@@ -37835,6 +37940,7 @@
     "info_dropped",
     "info_not_kept",
     "invalid_bytes",
+    "invalid_config",
     "legacy_sheet_loss",
     "lengthened",
     "link_dropped",
@@ -37896,6 +38002,7 @@
     "text_overflow",
     "theme_colors_flattened",
     "track_changes_on",
+    "truncated",
     "unknown_entry",
     "unknown_field",
     "unresolved_placeholder",

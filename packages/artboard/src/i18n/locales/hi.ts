@@ -1076,6 +1076,8 @@ export default {
   'Screen recording': 'स्क्रीन रिकॉर्डिंग',
   Recording: 'रिकॉर्डिंग जारी है',
   'Stop recording': 'रिकॉर्डिंग रोकें',
+  'Looking for places to zoom in on… {percent}%': 'ज़ूम करने की जगहें खोजी जा रही हैं… {percent}%',
+  'This browser cannot decode the video.': 'यह ब्राउज़र वीडियो को डीकोड नहीं कर सकता।',
   'Smart Upscale': 'स्मार्ट अपस्केल',
   'Remove background': 'बैकग्राउंड हटाएँ',
   'Edit image': 'इमेज संपादित करें',
@@ -2157,8 +2159,14 @@ export default {
     'निर्यात हो गया। कुछ गति अपनी अंतिम स्थिति में रुकी रहती है: {elements}',
   'Remotion project (.zip)': 'Remotion प्रोजेक्ट (.zip)',
   'React code to render with Remotion': 'Remotion से रेंडर करने के लिए React कोड',
+  // ── a website published to Cloudflare (docs/spec/publish-site.md)
+  'Publish…': 'प्रकाशित करें…',
+  'The desktop app can publish the website straight to Cloudflare.':
+    'डेस्कटॉप ऐप वेबसाइट को सीधे Cloudflare पर प्रकाशित कर सकता है।',
   'Astro project (.zip)': 'Astro प्रोजेक्ट (.zip)',
   'Website code to build with Astro': 'Astro से वेबसाइट बनाने का कोड',
+  'Hugo project (.zip)': 'Hugo प्रोजेक्ट (.zip)',
+  'Website code to build with Hugo': 'Hugo से वेबसाइट बनाने का कोड',
   'Exported. Some motion is left out: {elements}': 'निर्यात हो गया। कुछ गति छोड़ दी गई: {elements}',
   Resolution: 'रिज़ॉल्यूशन',
   'Page size': 'पेज का आकार',
@@ -2658,8 +2666,8 @@ export default {
   'Editable document (.docx)': 'संपादन योग्य दस्तावेज़ (.docx)',
   'Edit image in a new tab': 'इमेज को नए टैब में संपादित करें',
   'Edit in the Music editor': 'संगीत संपादक में संपादित करें',
-  // ── 3D models (English until translated)
-  // ── the code layer: English until the translators run
+  // ── 3D models
+  // ── the code layer
   Code: 'कोड',
   'Insert code': 'कोड सम्मिलित करें',
   'This code came from another file and has not run.':
@@ -2850,7 +2858,7 @@ export default {
   'Upload video': 'वीडियो अपलोड करें',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     'कुछ फ़ॉन्ट डाउनलोड नहीं हो सके: {fonts}। वैकल्पिक फ़ॉन्ट के साथ निर्यात किया गया।',
-  // ── interactive slides (English until translated)
+  // ── interactive slides
   Interactive: 'इंटरैक्टिव',
   'Calculated result': 'गणना का परिणाम',
   'Name|number input': 'नाम',
@@ -3120,7 +3128,7 @@ export default {
   'Show the next hidden slide': 'अगली छिपी स्लाइड दिखाएँ',
   'B / W': 'B / W',
   'Black / white screen': 'काली / सफ़ेद स्क्रीन',
-  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7)
   'The fly-through moves between scenes': 'दृश्यों के बीच कैमरे का सफ़र जारी रहता है',
   'Drag a piece onto the scene to place it.|platformer palette':
     'किसी हिस्से को रखने के लिए उसे खींचकर दृश्य पर छोड़ें।',
@@ -3255,7 +3263,7 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'कम साइज़ की मॉडल फ़ाइल इस्तेमाल करें या पहले कोई मॉडल हटाएँ।',
-  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10)
   '2D canvas|fly-through kind': '2D कैनवास',
   'Slight depth|canvas fly-through': 'हल्की गहराई',
   'Decorations|canvas fly-through': 'सजावट',
@@ -3270,7 +3278,7 @@ export default {
   'Canvas map|canvas fly-through': 'कैनवास का मैप',
   'Scale|canvas map': 'आकार बदलें',
   'Turn|canvas map': 'घुमाएँ',
-  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5)
   'PowerPoint leaves out: {list}|fly-through pptx notice':
     'PowerPoint में ये शामिल नहीं होंगे: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'मुख्य पात्र की चाल और छलाँगें',
@@ -3372,7 +3380,7 @@ export default {
   'Country or region|globe place type': 'देश या क्षेत्र',
   'Continent|globe place type': 'महाद्वीप',
   'Ocean|globe place type': 'महासागर',
-  // ── hand-drawn fills and the two-pass outline (English until translated)
+  // ── hand-drawn fills and the two-pass outline
   sketch: 'स्केच',
   Hachure: 'हैचिंग',
   'Cross-hatch': 'क्रॉस हैचिंग',
@@ -3551,10 +3559,12 @@ export default {
   'This text stays text: its font or its formatting cannot be converted to outlines.':
     'यह टेक्स्ट टेक्स्ट ही रहेगा: इसके फ़ॉन्ट या फ़ॉर्मैटिंग को आउटलाइन में नहीं बदला जा सकता।',
   'Record the screen': 'स्क्रीन रिकॉर्ड करें',
-  'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'आप जो स्क्रीन, विंडो या टैब साझा करते हैं, वह इस वीडियो का एक दृश्य बनता है, अधिकतम 10 मिनट का। कुछ भी इस डिवाइस से बाहर नहीं जाता।',
+  'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
+    'आप जो स्क्रीन, विंडो या टैब साझा करते हैं, वह इस वीडियो का एक दृश्य बनता है; 10 मिनट के बाद रिकॉर्डिंग अगले दृश्य में जारी रहती है। कुछ भी इस डिवाइस से बाहर नहीं जाता।',
   Microphone: 'माइक्रोफ़ोन',
   'Zoom in where things happen': 'जहाँ गतिविधि हो वहाँ ज़ूम करें',
+  'The recording stopped because it reached 380 MB.':
+    'रिकॉर्डिंग रुक गई क्योंकि वह 380 MB तक पहुँच गई।',
   'This browser could not record the screen.': 'यह ब्राउज़र स्क्रीन रिकॉर्ड नहीं कर सका।',
   'Nothing to zoom in on was found in the recording.':
     'रिकॉर्डिंग में ज़ूम करने लायक कुछ नहीं मिला।',

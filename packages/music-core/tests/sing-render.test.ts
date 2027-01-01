@@ -4,13 +4,15 @@ import { describe, expect, it } from 'vitest'
 import { renderScore } from '../src'
 import { loadDataFromDisk } from '../src/synth/data-disk'
 import { MusicRenderer } from '../src/synth/engine'
-import { loadDataFor } from '../src/synth/load-data'
+import { loadDataFor, loadSinger } from '../src/synth/load-data'
 import { song } from './sing-song'
 
 describe('a sung score', () => {
   // first: the others load every file
   it('a sung score without its dictionary loaded says which file is missing', async () => {
     const doc = song('C D', 'hel-lo')
+    expect(() => renderScore(doc)).toThrow('the singer is not loaded')
+    await loadSinger(doc)
     expect(() => renderScore(doc)).toThrow('"lexicon-en" is not loaded')
     await loadDataFor(doc)
     expect(renderScore(doc).left.some((v) => Math.abs(v) > 0.05)).toBe(true)

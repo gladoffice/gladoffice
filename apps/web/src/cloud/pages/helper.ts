@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // The helper site's page (docs/spec/cloud-storage.md, 3): to Google's sign-in, Google's file
 // picker, and back to the app. It keeps a wish and a state for the length of the trip, no more.
+import { DRIVE_FILE_SCOPE as SCOPE } from '@gladoffice/cloud-storage/google-sign-in'
 import type { CloudAnswer, CloudWish } from '../channel'
+
+export { SCOPE }
 
 export interface HelperConfig {
   client: string
@@ -15,7 +18,6 @@ export interface HelperConfig {
   picker: string
 }
 
-export const SCOPE = 'https://www.googleapis.com/auth/drive.file'
 const TRIP = 'gladoffice-drive'
 const WISHES: readonly string[] = ['sign-in', 'open', 'folder'] satisfies CloudWish[]
 

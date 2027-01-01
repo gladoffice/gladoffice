@@ -5,6 +5,11 @@
 import { defaultOptions } from '@jsquash/avif/meta.js'
 import factory, { type AVIFModule } from '@jsquash/avif/codec/enc/avif_enc.js'
 import type { Pixels } from '../pixels'
+import { isGraphic } from './graphic'
+
+/** jSquash's `subsample`: 4:2:0 merges a graphic's thin lines of two colours into one */
+const YUV420 = 1
+const YUV444 = 3
 
 let module: Promise<AVIFModule | undefined> | undefined
 
@@ -26,7 +31,7 @@ export async function avifBytes(
     new Uint8Array(p.data.buffer as ArrayBuffer, p.data.byteOffset, p.data.length),
     p.width,
     p.height,
-    { ...defaultOptions, quality },
+    { ...defaultOptions, quality, subsample: isGraphic(p) ? YUV444 : YUV420 },
   )
   if (!out) throw new Error('AVIF encoding failed')
   return new Uint8Array(out)

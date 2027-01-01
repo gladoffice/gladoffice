@@ -3,7 +3,7 @@
  * Clipping groups (docs/spec/svg-effects.md, Clipping): a group with `clip` is cut by its
  * top child, the clipping shape, which is not drawn. DOM-free.
  */
-import { findParentId, paintOrder } from './geometry'
+import { findParentId, getNodeWorldBBox, paintOrder } from './geometry'
 import type { GroupNode, NodeId, Project, SceneNode } from './types'
 
 type ClipShape = Extract<SceneNode, { type: 'rect' | 'ellipse' | 'polygon' | 'path' | 'text' }>
@@ -30,17 +30,33 @@ export const MASK_MODES: readonly MaskMode[] = ['luminance', 'alpha']
 export const isMaskMode = (value: unknown): value is MaskMode =>
   MASK_MODES.includes(value as MaskMode)
 
+const REACH = 100_000
+
 /**
- * The region every `<mask>` is written with. The default, the group's box and 10 % around it,
- * is empty for a straight line, which has no height, and cuts off a thick stroke.
+ * The region a `<mask>` is written with, around its layer on a coarse grid: the same one for
+ * every mask near the origin, and stable while the layer moves. The default, the group's box
+ * and 10 % around it, is empty for a straight line, which has no height, and cuts off a thick
+ * stroke.
  */
-export const MASK_REGION = {
-  maskUnits: 'userSpaceOnUse',
-  x: -100_000,
-  y: -100_000,
-  width: 200_000,
-  height: 200_000,
-} as const
+export function maskRegion(project: Pick<Project, 'nodes'>, layer: SceneNode) {
+  // without parents, in the masked group's own coordinates
+  const box = getNodeWorldBBox(project, layer.id, new Map())
+  const start = (from: number, size: number) =>
+    Math.round((from + size / 2) / REACH) * REACH - REACH
+  return {
+    maskUnits: 'userSpaceOnUse' as const,
+    x: start(box.x, box.width),
+    y: start(box.y, box.height),
+    width: 2 * REACH,
+    height: 2 * REACH,
+  }
+}
+
+/** Whether attributes (by name) are a region `maskRegion` gives. */
+export const isMaskRegion = (value: (name: string) => string | null): boolean =>
+  value('maskUnits') === 'userSpaceOnUse' &&
+  ['width', 'height'].every((name) => value(name) === String(2 * REACH)) &&
+  ['x', 'y'].every((name) => !!value(name) && Number(value(name)) % REACH === 0)
 
 /** The mask layer of a masked group (docs/spec/svg-effects.md, Opacity masks); else null. */
 export function maskLayerOf(

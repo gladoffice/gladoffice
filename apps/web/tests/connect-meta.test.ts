@@ -64,6 +64,10 @@ describe('connections narrowed at startup', () => {
     expect(own.filter((s) => s.includes('gladoffice.com'))).toEqual([])
   })
 
+  it('a website can be published to GitHub from the page', () => {
+    expect(connectSources({}, 'https://gladoffice.com/', [])).toContain('https://api.github.com')
+  })
+
   it('every source the meta allows is allowed by _headers', () => {
     const headers = readFileSync(resolve(__dirname, '../public/_headers'), 'utf8')
     const csp = /^\s*Content-Security-Policy: (.*)$/m.exec(headers)![1]!

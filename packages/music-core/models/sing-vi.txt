@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: Apache-2.0
+# Vietnamese as in Hanoi, without its tones (docs/spec/music/singer.md, Spelling rules).
+# what begins a syllable
+ngh?(?=[V]) = NG
+nh(?=[V]) = N Y
+ph = F
+th = T HH
+ch(?=[V])|tr = D X
+kh = KH
+gh = G
+gi(?=[V])|g(?=i) = Z
+qu = K W
+đ = D
+[dr] = Z
+x = S
+# what ends it
+(?<=a)(?:nh|ch) =
+nh|ng = NG
+ch|c = K
+# vowels
+a(?=nh) = A ~IH NG
+a(?=ch) = A ~IH K
+(?<=iê|yê|uô|ươ)[iy] = ~IH
+(?<=iê|yê)u = ~UH
+ưu = IY ~UH
+ươu = IY ~AX ~UH
+uyê|uya = W IY ~AX
+i[êe]|yê|(?<!^g)ia$ = IY ~AX
+u[ôo]|(?<!q)ua$ = UW ~AX
+ươ|ưa = EU ~AX
+ay|ai = A ~IH
+ao|au = A ~UH
+eo = EH ~UH
+oai|oay = W A ~IH
+oa|oă = W A
+oe = W EH
+uê = W E
+uơ = W EE
+uâ = W AX
+uy = W IY
+y|i = IY
+ư = EU
+ơ = EE
+â = AX
+ê = E
+ô = O
+e = EH
+o = AO

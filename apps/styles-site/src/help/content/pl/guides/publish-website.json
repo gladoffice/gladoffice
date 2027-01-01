@@ -1,0 +1,64 @@
+{
+  "title": "Opublikuj witrynę w Cloudflare lub GitHub | GladOffice",
+  "description": "Umieść w sieci witrynę zaprojektowaną w GladOffice: bezpośrednio na własnym koncie Cloudflare albo przez własne repozytorium w GitHub.",
+  "h1": "Publikowanie witryny",
+  "lead": "Witryna zaprojektowana w aplikacji [Witryna i aplikacja](apps/site) trafia na Twoje konto Cloudflare lub do Twojego repozytorium GitHub. Może ją otworzyć każdy w internecie.",
+  "glyph": "globe",
+  "sections": [
+    {
+      "h2": "Publikowanie witryny w Cloudflare (aplikacja komputerowa)",
+      "steps": [
+        {
+          "title": "Otwórz publikowanie",
+          "text": "Wybierz Plik › Eksportuj projekt › **Opublikuj…**, a potem **Cloudflare**."
+        },
+        {
+          "title": "Zaloguj się",
+          "text": "Za pierwszym razem kliknij **Zaloguj się przez Cloudflare**, wyraź zgodę w przeglądarce i wróć do GladOffice. Jeśli masz kilka kont, wybierz jedno. Możesz też wybrać **Użyj zamiast tego tokenu dostępu** i wkleić token z uprawnieniami Workers Scripts, Edit, oraz Account Settings, Read."
+        },
+        {
+          "title": "Wybierz nazwę witryny",
+          "text": "Stanie się pierwszą częścią adresu."
+        },
+        {
+          "title": "Opublikuj",
+          "text": "Kliknij **Opublikuj** i wyraź zgodę w następnym oknie. Witryna otworzy się pod adresem `https://name.account.workers.dev`; nowy adres może zacząć działać dopiero po minucie."
+        }
+      ],
+      "paragraphs": [
+        "Po zmianie opublikuj ponownie, a zostaną wysłane tylko zmienione pliki.",
+        "Aby wyłączyć witrynę, usuń jej Worker w panelu Cloudflare."
+      ]
+    },
+    {
+      "h2": "Publikowanie witryny przez GitHub",
+      "steps": [
+        {
+          "title": "Utwórz repozytorium",
+          "text": "Utwórz repozytorium w GitHub albo wybierz nowy folder w tym, które już masz."
+        },
+        {
+          "title": "Otwórz publikowanie",
+          "text": "Wybierz Plik › Eksportuj projekt › **Opublikuj…**, a w aplikacji komputerowej także **GitHub**."
+        },
+        {
+          "title": "Zaloguj się i wybierz repozytorium",
+          "text": "W aplikacji komputerowej kliknij **Zaloguj się przez GitHub**, wpisz kod na stronie GitHuba i wybierz repozytorium z listy. Jeśli go tam nie ma, kliknij **Pozwól GladOffice używać repozytorium**. W aplikacji internetowej wpisz repozytorium w postaci `owner/name`, otwórz z okna dialogowego stronę tokenów GitHuba, wybierz tam tylko to repozytorium i wklej token."
+        },
+        {
+          "title": "Opublikuj",
+          "text": "Kliknij **Opublikuj**. Aplikacja komputerowa poprosi o zgodę w następnym oknie."
+        },
+        {
+          "title": "Połącz Cloudflare, tylko raz",
+          "text": "Skorzystaj z linku do Cloudflare w oknie dialogowym, wybierz GitHub i repozytorium, a następnie kliknij Save and Deploy. Jeśli okno dialogowe pokazuje gałąź, katalog główny lub polecenie kompilacji, wpisz je tam."
+        }
+      ],
+      "paragraphs": [
+        "Od tej pory każde publikowanie aktualizuje witrynę.",
+        "Zamiast kroku 5 możesz włączyć Opcje › **Opublikuj za pomocą GitHub Actions** i dodać do repozytorium sekrety `CLOUDFLARE_API_TOKEN` oraz `CLOUDFLARE_ACCOUNT_ID`. Token potrzebuje wtedy także uprawnienia Workflows, Read and write. Opcje › **Opublikuj jako** określa, co trafia do repozytorium: pliki witryny, projekt Astro lub projekt Hugo. W przypadku projektu Cloudflare buduje witrynę poleceniem kompilacji pokazanym w oknie dialogowym (`npm run build` lub `hugo`), a artykuły możesz edytować w repozytorium. Jeśli przejdziesz z jednego projektu na drugi, Twoje artykuły zostaną przeniesione."
+      ]
+    }
+  ],
+  "related": ["guides/desktop", "guides/privacy"]
+}

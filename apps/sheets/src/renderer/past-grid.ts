@@ -3,6 +3,10 @@
 // the rest is loaded for them (docs/spec/editors/spreadsheet.md, A formula entered in a large
 // workbook).
 import { ErrorType, ErrorValueObject, IFormulaRuntimeService } from '@univerjs/engine-formula'
+import {
+  sharedCells,
+  withoutReferenceOperators,
+} from '@gladoffice/xlsx-gateway/glad/reference-operators'
 import { sameSheetName, scanSheetRanges } from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import { isTooLargeToLoad } from './after-full-load'
 import { lazySheetScreenExtent } from './file-cells'
@@ -10,7 +14,7 @@ import { containsUnresolvedNames, parseReferenceToken } from './formula-closure'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 
 /** Whether the formula reads a cell of the file that the grid does not have, or may. */
-function readsPastGrid(
+export function readsPastGrid(
   runtime: UniverRuntime,
   state: LazyWorkbookState,
   own: string,
@@ -18,7 +22,11 @@ function readsPastGrid(
 ): boolean {
   if (/\b(?:INDIRECT|OFFSET)\s*\(/i.test(formula) || containsUnresolvedNames(formula)) return true
   const sheets = runtime.univerAPI.getActiveWorkbook()?.getSheets() ?? []
-  return scanSheetRanges(formula).some(({ first, second }) => {
+  const home = sheets.find((sheet) => sheet.getSheetId() === own)?.getSheetName()
+  const read = withoutReferenceOperators(formula, (left, right) =>
+    sharedCells(left, right, { home }),
+  )
+  return scanSheetRanges(read).some(({ first, second }) => {
     const { qualifier } = first
     const sheetId = qualifier
       ? sheets.find((sheet) => sameSheetName(sheet.getSheetName(), qualifier.first))?.getSheetId()

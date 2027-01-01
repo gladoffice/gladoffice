@@ -206,7 +206,10 @@ function fakeCsvSheet(rows: string[][]) {
       getCellDatas: () => read(...range).map((cells) => cells.map((v) => ({ v, t: 1 }))),
     }),
     getWorkbook: () => ({ getStyles: () => ({ getStyleByCell: () => null }) }),
-    getSheet: () => ({ getCellMatrix: () => ({ forValue: () => undefined }) }),
+    getSheet: () => ({
+      getCellMatrix: () => ({ forValue: () => undefined }),
+      getCellInfoInMergeData: () => ({ isMerged: false }),
+    }),
   }
 }
 

@@ -6,25 +6,28 @@ import { electron } from '@gladoffice/platform/desktop-window'
 import { releaseMicrophone as release } from '@gladoffice/platform/microphone'
 import { nextOrder, effectsOf, setEffects } from '../../animation/effects'
 import { t } from '../../i18n'
-import { recordScreen } from '../../media/screenRecording'
+import { mediaExtension } from '../../media/media'
+import { keyFramesEvery, recordScreen } from '../../media/screenRecording'
 import { editor, findElement } from '../../store/editorStore.svelte'
-import { CAMERA_BITS } from '../../talk/camera'
+import { CAMERA_BITS, CAMERA_KEYS } from '../../talk/camera'
 import { Takes } from '../../talk/takes'
 import type { TalkClip } from '../../types-show'
 import { zoomStops, type ActionMark } from '../../video/action-zooms'
-import { SCENE_MAX, videoFull } from '../../video/model'
-import { addScreenScene } from '../../video/screen-scene'
-import { zoomSteps } from '../../video/zoom-path'
+import { SCENE_MAX, VIDEO_MAX } from '../../video/model'
+import { addScreenScenes, screenRoom, type ScreenPart } from '../../video/screen-scene'
+import { stopsBetween, zoomSteps } from '../../video/zoom-path'
 import { toastWithUndo } from '../actions'
 import type { EditorConfig } from '../config'
 import { importMedia } from '../import-media'
 import { offerRecording } from '../offer-recording'
-import { toast } from '../overlays.svelte'
+import { errorToast, toast } from '../overlays.svelte'
 import { ui } from '../uiState.svelte'
 import { VOICE_TYPES } from '../video/audio/record'
 
-/** small letters stay sharp when zoomed in on; ten minutes still fit in a data URL */
+/** small letters stay sharp when zoomed in on; a screen mostly at rest takes far less */
 const SCREEN_BITS = 4_000_000
+/** all of it still fits in one HTML file's string, 2^29 characters: 11 minutes at full rate */
+const MOST_BYTES = 380 * 1024 * 1024
 
 interface ScreenDevices {
   screen: MediaStream
@@ -51,7 +54,12 @@ export async function recordScene(
   let recording: ReturnType<typeof recordScreen>
   try {
     recording = recordScreen(screen, {
-      limit: SCENE_MAX,
+      limit: VIDEO_MAX,
+      full(bytes) {
+        if (bytes + (voices?.bytes ?? 0) + (pictures?.bytes ?? 0) < MOST_BYTES) return false
+        toast(t('The recording stopped because it reached 380 MB.'))
+        return true
+      },
       videoBitsPerSecond: SCREEN_BITS,
       onstart() {
         since = performance.now()
@@ -69,6 +77,7 @@ export async function recordScene(
               {
                 types: ['video/webm;codecs=vp9', 'video/webm', 'video/mp4'],
                 videoBitsPerSecond: CAMERA_BITS,
+                ...keyFramesEvery(CAMERA_KEYS),
               },
               clock,
               lost(t('The camera picture stopped. What was recorded is kept.')),
@@ -88,10 +97,10 @@ export async function recordScene(
   let file: File | null
   let length = 0
   let marks: ActionMark[] | undefined
-  let landed: { page: string; id: string } | undefined
+  let landed: ScreenPart[] = []
   try {
     file = await recording.done
-    length = Math.min(clock(), SCENE_MAX)
+    length = Math.min(clock(), VIDEO_MAX)
     voices?.stop()
     pictures?.stop()
     devices.forEach(release)
@@ -111,25 +120,57 @@ export async function recordScene(
       takes?.clips(length).catch(() => (toast(message), [])) ?? []
     const sound = await clips(voices, t('The microphone could not be used.'))
     const picture = await clips(pictures, t('The camera could not be used.'))
-    const media = videoFull(editor.doc) ? null : await importMedia(file, editor.doc.width)
-    if (!media) return await offerAll(saveExport, file, sound, picture)
-    let scene = ''
-    const take = { screen: media, duration: length, voice: sound, camera: picture }
-    editor.mapApart((doc) => void (scene = addScreenScene(doc, page, take)))
+    const fits = () => length <= screenRoom(editor.doc, page)
+    const parts = fits() && (await scenesOf(file, length, picture, sound))
+    // measured again: the video may have grown while the recording was read
+    const room = fits()
+    if (!room) toast(t('A video is at most 30 minutes long.'))
+    if (!parts || !room) return await offerAll(saveExport, file, sound, picture)
+    editor.mapApart((doc) => void (landed = addScreenScenes(doc, page, parts)))
     if (editor.page.id === page) {
-      editor.setPageIndex(editor.doc.pages.findIndex(({ id }) => id === scene))
-      editor.select([media.id])
+      editor.setPageIndex(editor.doc.pages.findIndex(({ id }) => id === landed[0]!.page))
+      editor.select([landed[0]!.el.id])
     }
-    landed = { page: scene, id: media.id }
   } finally {
     ended?.()
   }
   if (zoom) await addZooms(landed, marks?.length ? marks : await watch(file), length)
 }
 
+/** the recording as its scenes, each with files of its own; null after telling why there are none */
+async function scenesOf(
+  file: File,
+  length: number,
+  camera: readonly TalkClip[],
+  voice: readonly TalkClip[],
+) {
+  try {
+    const parts =
+      length > SCENE_MAX
+        ? await (
+            await import('../../video/split-recording')
+          ).splitRecording(file, length, camera, voice)
+        : [{ from: 0, to: length, offset: 0, file, camera, voice }]
+    const scenes = []
+    for (const part of parts) {
+      const own = new File([part.file], file.name, { type: file.type })
+      const screen = await importMedia(own, editor.doc.width)
+      if (!screen) return null
+      scenes.push({ ...part, screen })
+    }
+    return scenes
+  } catch (error) {
+    errorToast(t('Could not import {name}', { name: file.name }), error)
+    return null
+  }
+}
+
 /** a recording that cannot be decoded has no marks */
 const watch = async (file: Blob) =>
-  (await import('../../video/watch-clip')).watchClip(file).catch(() => [])
+  (await import('../../video/watch-clip')).watchClip(file).then(
+    ({ marks }) => marks,
+    () => [],
+  )
 
 /** what the video cannot take, as files */
 async function offerAll(
@@ -145,23 +186,34 @@ async function offerAll(
   ] as const)
     for (const { src } of clips) {
       const blob = await blobOf(src)
-      await offerRecording(save, blob, `${name}.${blob.type.endsWith('mp4') ? 'mp4' : 'webm'}`)
+      await offerRecording(save, blob, `${name}.${mediaExtension(blob.type) ?? 'webm'}`)
     }
 }
 
-/** the zooms of the recording `id`, unless it was changed or deleted while they were looked for */
-function addZooms({ page, id }: { page: string; id: string }, marks: ActionMark[], length: number) {
-  const untouched = (pages = editor.doc.pages) => {
-    const scene = pages.find((p) => p.id === page)
-    const el = scene && findElement(scene, id)
-    return el?.type === 'media' && !el.time && !el.clip ? { scene: scene!, el } : null
-  }
-  if (!untouched()) return
-  const stops = zoomStops(marks, length)
-  if (!stops.length) return void toast(t('Nothing to zoom in on was found in the recording.'))
+/** a part's element, unless it was changed or deleted since it landed */
+function untouched({ page, el: { id, clip } }: ScreenPart, pages = editor.doc.pages) {
+  const scene = pages.find((p) => p.id === page)
+  const el = scene && findElement(scene, id)
+  if (el?.type !== 'media' || el.time) return null
+  return JSON.stringify(el.clip) === JSON.stringify(clip) ? { scene: scene!, el } : null
+}
+
+/** the zooms of the recording's parts that nobody touched while they were looked for */
+function addZooms(landed: ScreenPart[], marks: ActionMark[], length: number) {
+  const parts = landed.filter((part) => untouched(part))
+  if (!parts.length) return
+  const all = zoomStops(marks, length)
+  const zoomed = parts.flatMap((part) => {
+    const stops = stopsBetween(all, part.from, part.to)
+    return stops.length ? [{ part, stops }] : []
+  })
+  if (!zoomed.length) return void toast(t('Nothing to zoom in on was found in the recording.'))
   editor.mapApart((doc) => {
-    const { scene, el } = untouched(doc.pages)!
-    setEffects(el, [...effectsOf(el), ...zoomSteps(stops, el, length, nextOrder(scene.elements))])
+    for (const { part, stops } of zoomed) {
+      const { scene, el } = untouched(part, doc.pages)!
+      const steps = zoomSteps(stops, el, part.to - part.from, nextOrder(scene.elements))
+      setEffects(el, [...effectsOf(el), ...steps])
+    }
   })
   toastWithUndo(t('Zooms were added where things happen in the recording.'))
 }

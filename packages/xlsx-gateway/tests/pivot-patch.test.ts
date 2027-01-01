@@ -8,6 +8,7 @@ import {
   recomputePivotData,
 } from '../src/domain/pivot-engine'
 import { parsePivotDefinition, type PivotDefinition } from '../src/gateway/xlsx-pivot'
+import { onSource } from '../src/glad/pivot-members'
 import { pivotRefreshLayout } from '../src/glad/pivot-definition'
 import { patchPivotParts } from '../src/glad/pivot-patch'
 import { partsOf, PIVOT, planOf } from './deleted-content-kit'
@@ -129,10 +130,72 @@ it('says of which kinds the members are now', () => {
   )
 })
 
+const REGION_ITEMS = /<sharedItems count="4"><s v="East"[^]*?<\/sharedItems>/
+const regions = (items: string) => ({ table, cache: cache.replace(REGION_ITEMS, () => items) })
+
+it('a new date joins those of the file as a date', () => {
+  const four = [5, 6, 7, 8].map((day) => `<d v="2026-01-0${day}T00:00:00"/>`).join('')
+  const from = regions(
+    `<sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-01-08T00:00:00" count="4">${four}</sharedItems>`,
+  )
+  const days = [46027, 46028, 46029, 46030]
+  expect(read(from).fields[0]).toMatchObject({ dates: true, sharedItems: days })
+  const grow = (...added: SourceCell[]) => {
+    const rows = [...days, ...added].map((day) => [day, 'Dock', 'Q1', 1])
+    return growPivotDefinition(read(from), [HEADER, ...rows]).definition
+  }
+  const next = grow(46031.5)
+  const out = patch(next, from)
+  expect(out.cache).toContain(`count="5">${four}<d v="2026-01-09T12:00:00"/></sharedItems>`)
+  expect(out.cache).toContain('maxDate="2026-01-09T12:00:00"')
+  expect(read(out)).toEqual(next)
+  // no date of Excel's: the parts stay as they are
+  expect(patchPivotParts(table, from.cache, pivotRefreshLayout(grow(-5)))).toBeNull()
+})
+
+it('dates beside plain numbers, and a new item beside error values, are refused', () => {
+  const mixed = regions(
+    '<sharedItems count="2"><d v="2026-01-05T00:00:00"/><n v="7"/></sharedItems>',
+  )
+  expect(read(mixed).unsupported.join()).toContain('dates and plain numbers')
+  const errors = regions(
+    '<sharedItems count="4"><s v="East"/><e v="#N/A"/><s v="South"/><s v="West"/></sharedItems>',
+  )
+  const source = [HEADER, ...ROWS.filter(([region]) => region !== 'North')]
+  expect(growPivotDefinition(read(errors), source).grown).toBe(false)
+  expect(() => growPivotDefinition(read(errors), [...source, ['Mid', 'Dock', 'Q1', 1]])).toThrow(
+    'has error values',
+  )
+})
+
+it('a file with the texts that cells showed gets the values in their place', () => {
+  const by = (name: string, items: string) => ({
+    table,
+    cache: regions(items).cache.replace(/ refreshedBy="[^"]*"/, ` refreshedBy="${name}"`),
+  })
+  const from = by(
+    'gladoffice',
+    '<sharedItems count="4"><s v="7.00"/><s v="North"/><s v="South"/><s v="West"/></sharedItems>',
+  )
+  const source = [
+    HEADER,
+    ...ROWS.map(([region, ...rest]) => [region === 'East' ? 7 : region!, ...rest]),
+  ]
+  const formats = source.map((row) => row.map((_, column) => (column === 0 ? '0.00' : 'General')))
+  const known = onSource(read(from), source, formats, (value, format) =>
+    typeof value === 'number' && format === '0.00' ? value.toFixed(2) : String(value),
+  )
+  const { definition } = growPivotDefinition(known, [...source, ['Mid', 'Dock', 'Q1', 1]])
+  const out = patch(definition, from)
+  expect(out.cache).toContain('<n v="7"/><s v="North"/><s v="South"/><s v="West"/><s v="Mid"/>')
+  expect(out.cache).toContain('refreshedBy="GladOffice"')
+  expect(read(out).captionMembers).toBeUndefined()
+  // a file of Excel's never has a member changed
+  const excel = by('Ann', '<sharedItems count="1"><s v="7.00"/></sharedItems>')
+  expect(patchPivotParts(table, excel.cache, pivotRefreshLayout(definition))).toBeNull()
+})
+
 it('parts without a place for it get the area alone, and the save goes on', async () => {
-  const dates = cache.replace(/<s v="East"\/>/, '<d v="2026-01-05T00:00:00"/>')
-  const { definition } = growPivotDefinition(read({ table, cache: dates }), [HEADER, ...ROWS])
-  expect(patchPivotParts(table, dates, pivotRefreshLayout(definition))).toBeNull()
   const list = /<items count="5">[^]*?<\/items>/
   const bare = table.replace(list, '')
   expect(patchPivotParts(bare, cache, pivotRefreshLayout(read({ table, cache })))).toBeNull()

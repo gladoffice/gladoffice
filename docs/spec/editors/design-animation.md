@@ -420,7 +420,10 @@ are used as they are, and load when such a slide is first shown.
   point before: 1.5 seconds, a second for every four words or seven CJK characters and two for a
   chart, at most 12 seconds. A deck made a video document (docs/spec/video.md, Presentations as
   videos) has the same holds; there an effect still running at a pause point runs to its end and
-  loops go on. Known limit: a clip's fade longer than the time to its next pause point ends there.
+  loops go on. A clip's fades run on its own time, from its start to its end or a Stop, as in the
+  exported HTML page: one that a pause point, a Pause or the end of a segment's own video cuts goes
+  on after it (`export/video/pause-holds.test.ts`). HyperFrames has no word for the middle of a
+  fade: there a clip fades in in its first part and out in its last.
   The preview under the canvas, HyperFrames and Remotion play straight through.
 - **A video as a presentation** (2026-12-31): each scene becomes a slide with a timeline and no
   pause point; the person places them (docs/spec/video.md, Videos as presentations).
@@ -542,6 +545,42 @@ one at a time`.
     colour); a page shake moves the whole page;
   - generated pieces (dots, sparks, paper, leaves, petals, bubbles and ghost copies) drawn
     beside their element from their own frames.
+
+  **Groups as one picture** (2027-01-01, `export/video/nest.ts`). CSS puts an element's
+  filters, clip, masks, opacity and blend, in this order, on the finished picture of all that
+  is in it. So a target is drawn on a canvas of its own first, and its look put on that
+  picture, when
+  - several pictures (or an element and its pieces) lie in it and it blurs or casts a shadow,
+    or two of them meet and it has a soft mask, is see-through or has any filter;
+  - one picture lies in it, the target blurs or casts a shadow, and the picture is clipped,
+    masked or see-through inside it (a clip that covers its box, or has a crop or filters of
+    its own, is cut at its box as in the player);
+  - it is see-through and the picture casts a shadow, its own or that of a target inside it
+    (Chromium fades a picture before its canvas filter);
+  - it is clipped or animated and a blended element lies in it (motion/masks-blend.md 10.2).
+
+  In every other case the looks are multiplied out onto each picture, which costs no canvas.
+  Filters apply innermost first, each length scaled by its own target and what is around it,
+  not by what is in it; a shadow's offset turns with its target. The canvas holds only the box
+  the group covers, the trails of what moves in it, and what lies outside the frame as far as
+  the blur reaches, and serves every frame. A motion-blurred run lies wholly in a group or
+  holds all of it. A frame the player shows (`sampled`) has its groups' looks in it already and
+  stays outside. Not done: a blur under an unequal scale is equally wide both ways; a still see-through group around moving children still fades each of them.
+  Acceptance (`export/video/nest.test.ts`): `a group's blur goes over the clip inside it`,
+  `one picture takes the looks of all its groups where the order does not show`, `several
+pictures in a group are blurred, faded and masked together, else drawn apart`, `see-through parts that do not meet are faded apart,
+without a canvas`, `filters
+apply innermost first, each as long as its own target is large`, `a shadow does not show through
+the fading picture that casts it`, `a blended element mixes
+inside an animated group only`, `a motion-blurred run does not leave the group it starts in`,
+  `a motion-blurred run does not end inside a group it did not start in`, `a blended picture
+that fades under its shadow is not motion-blurred`, `a colour filter goes on the finished picture
+of parts that meet`, `a shadow falls in its element's own directions, turned with it`, `a
+group's canvas holds the trails of what moves in it`,
+  `nested groups are drawn inside out, each filter once`, `what lies outside the frame is
+blurred into it`, `a run inside a group is drawn on its canvas, a run around a group once`;
+  `e2e/web/video-look.spec.ts` (render harness): `the video export draws a group as the
+browser does: blur over inner clips, fades and blends as one`.
 
   Text effects are drawn from pictures of the text taken once (`export/video/glyphs.ts`,
   2026-11-12: they were captured frame by frame, the slowest part of a

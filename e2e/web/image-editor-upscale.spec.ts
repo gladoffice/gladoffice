@@ -66,7 +66,7 @@ test("a design's picture is upscaled in its box and one undo restores it", async
   await frame.getByRole('button', { name: 'Uploads', exact: true }).first().click()
   const uploads = frame.locator('[aria-label="Uploads"]')
   await uploads
-    .locator('input[type="file"]')
+    .locator('[data-uploads-input]')
     .setInputFiles({ name: 'small.png', mimeType: 'image/png', buffer })
   await uploads.locator('[role="button"][draggable="true"]').first().click()
   const picture = frame.locator(

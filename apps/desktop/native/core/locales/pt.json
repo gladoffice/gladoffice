@@ -13,5 +13,13 @@
   "projectFolder": "O GladOffice não usa sua pasta pessoal, pastas acima dela nem pastas ocultas. Escolha uma pasta de projeto.",
   "pageStopped": "O GladOffice parou de funcionar várias vezes. Tentar abri-lo novamente?",
   "tryAgain": "Tentar novamente",
-  "close": "Fechar"
+  "close": "Fechar",
+  "publishTitle": "Publicar este site?",
+  "publishLead": "O GladOffice vai colocar este site na internet, na sua conta do Cloudflare, onde qualquer pessoa poderá abri-lo. O nome dele lá:",
+  "publishGithubLead": "O GladOffice vai colocar este site no seu repositório do GitHub, de onde ele pode chegar à internet, onde qualquer pessoa pode abri-lo. Os arquivos do site publicado ali antes são substituídos. O repositório:",
+  "publishReplaces": "Ele substitui o site que você publicou antes com este nome.",
+  "publishAllow": "Publicar",
+  "contentTitle": "Salvar neste repositório?",
+  "contentLead": "O GladOffice vai salvar suas alterações no conteúdo do site no seu repositório do GitHub, de onde elas podem chegar à internet, onde qualquer pessoa pode lê-las. A pergunta é feita uma vez para cada repositório, até o GladOffice ser fechado. O repositório:",
+  "contentAllow": "Salvar"
 }

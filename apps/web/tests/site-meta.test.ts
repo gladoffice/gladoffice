@@ -29,8 +29,12 @@ import {
   OG_IMAGE,
   siteLangs,
   sitePageFiles,
+  withAppTheme,
 } from '../config/site-pages'
+import { servedPath } from '../config/site-workers'
+import { readPage, siteErrors } from '../../../tools/site-head-audit.mjs'
 import { SITE_DICTIONARIES } from '../site'
+import { APP_DESCRIPTION } from '../site/en'
 import { sitePagePath, type SitePage } from '../src/site-links'
 import {
   ENVELOPE_SCHEMA_FILES,
@@ -39,11 +43,13 @@ import {
   envelopeSchemaFile,
   gladSchemaFile,
   jsonLdScript,
+  libraryCounts,
   siteJsonLd,
   siteMeta,
   siteMetaFiles,
   sitemapXml,
 } from '../config/site-meta'
+import { shownLibrary } from '../src/template-counts'
 import { sitemapIndexXml } from '../config/sitemap-index'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 
@@ -173,10 +179,11 @@ describe('sitemap', () => {
     ])
   })
 
-  it('robots.txt names the sitemap', () => {
-    expect(readFileSync(resolve('public/robots.txt'), 'utf8')).toContain(
-      'Sitemap: https://gladoffice.com/sitemap.xml',
-    )
+  it('robots.txt names the sitemap and keeps nothing from a crawler', () => {
+    const robots = readFileSync(resolve('public/robots.txt'), 'utf8')
+    expect(robots).toContain('Sitemap: https://gladoffice.com/sitemap.xml')
+    // a page draws only with its scripts, styles and pictures, and noindex is read on the page
+    expect(robots).not.toMatch(/^Disallow: *\S/m)
   })
 
   it('serves llms.txt, agents.md and the schema with their types', () => {
@@ -207,7 +214,28 @@ const DOCS_PAGES = ['cli', 'mcp', 'ai-guide', 'ai-guide/design', 'ai-guide/check
   .concat(['glad', 'gladdoc', 'gladsheet', 'gladmusic'].map((f) => `file-formats/${f}`))
 
 describe('llms.txt', () => {
-  const text = readFileSync(resolve('public/llms.txt'), 'utf8')
+  const text = siteMetaFiles(SITE)['llms.txt']!
+  it("llms.txt and the JSON-LD count the libraries and name the version from the build's own data", () => {
+    const json = (path: string) => JSON.parse(readFileSync(resolve('../..', path), 'utf8'))
+    const over = (n: number) => `${(Math.floor(n / 100) * 100).toLocaleString('en')}`
+    const { v, i } = json('packages/templates/src/index.json').category
+    const index = (i as number[]).map((at) => ({ category: v[at] as string }))
+    const templates = over(index.length)
+    // a build without Video counts what its gallery shows
+    const without = shownLibrary({ index }, false).index.length
+    expect(without).toBeLessThan(index.length)
+    expect(libraryCounts(false).templates).toBe(over(without))
+    for (const lang of siteLangs().filter((code) => code !== 'en'))
+      for (const page of ['about', 'privacy']) expect(text).toContain(`(${SITE}${lang}/${page})`)
+    expect(text).toContain(`Over ${templates} templates`)
+    expect(text).toContain(
+      `over ${over(json('packages/templates/src/counts.json').styles)} visual styles`,
+    )
+    expect(text).toContain(`Version online: ${json('package.json').version}.`)
+    expect(text).toContain(`The interface is in ${LANGS.length} languages`)
+    expect(text).not.toMatch(/\{\w+\}/)
+    expect(JSON.stringify(siteJsonLd(SITE).featureList)).toContain(`Over ${templates} templates`)
+  })
   it('llms-full.txt is llms.txt followed by agents.md, served as text', () => {
     const full = siteMetaFiles(SITE)['llms-full.txt']!
     expect(full.startsWith(text)).toBe(true)
@@ -651,18 +679,35 @@ describe('head tags', () => {
     }
   })
 
-  it("the app page's description is the English About description, and every About page has its own language's", () => {
-    const english = SITE_DICTIONARIES.en!.aboutDescription
-    expect(meta(appHtml(), 'description')).toEqual([escapeMarkup(english)])
+  it("the app page's description is the app's, and every About page has its own, in its language", () => {
+    expect(meta(appHtml(), 'description')).toEqual([escapeMarkup(APP_DESCRIPTION)])
     // each About page's head holds its dictionary's text: the static page test above
-    const langs = siteLangs().filter((lang) => lang !== 'en')
-    expect(langs.length).toBeGreaterThan(0)
-    for (const lang of langs)
-      expect(SITE_DICTIONARIES[lang]!.aboutDescription, lang).not.toEqual(english)
+    const own = siteLangs().map((lang) => SITE_DICTIONARIES[lang]!.aboutDescription)
+    expect(new Set([APP_DESCRIPTION, ...own]).size).toBe(own.length + 1)
+  })
+
+  it('without JavaScript the app page links the other pages of the site', () => {
+    const noscript = /<noscript>([\s\S]*?)<\/noscript>/.exec(appHtml())![1]!
+    expect([...noscript.matchAll(/href="\.\/([^"]*)"/g)].map((m) => m[1]).sort()).toEqual(
+      ['about', 'docs', 'help', 'licenses', 'privacy', 'styles/'].sort(),
+    )
+  })
+
+  it('the app page and the static pages pass the head audit together', () => {
+    const files = { 'index.html': withAppTheme(appHtml()), ...pageFiles }
+    const pages = Object.entries(files).map(([file, html]) => readPage(servedPath(file)!, html))
+    const locs = [...sitemapXml(SITE).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!)
+    const errors = siteErrors({
+      pages,
+      sitemaps: { 'sitemap-app.xml': locs },
+      // the host redirects an address with `.html` to the one without
+      follow: (path) => (path.endsWith('.html') ? 'redirects' : undefined),
+    })
+    expect(errors).toEqual([])
   })
 
   it("the install manifest and the JSON-LD carry the app page's description", () => {
-    const english = SITE_DICTIONARIES.en!.aboutDescription
+    const english = APP_DESCRIPTION
     // a static file in public/, copied into the build as it is
     const manifest = JSON.parse(readFileSync(resolve('public/manifest.webmanifest'), 'utf8')) as {
       description: string

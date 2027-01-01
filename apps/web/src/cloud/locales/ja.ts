@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-// English until translated.
 import type { en } from './en'
 
 export default {
@@ -7,6 +6,8 @@ export default {
   cloudGoOn: '続行',
   cloudWaiting:
     'Googleのウィンドウで操作を続けてください。操作が完了すると、そのウィンドウは自動で閉じます。',
+  cloudWaitingBrowser:
+    'ブラウザーで操作を続けてください。そこでの操作が完了したら、ここに戻ってください。',
   cloudOpenAgain: 'ウィンドウを開き直す',
   cloudWindowDone: '完了しました。このウィンドウを閉じてかまいません。',
   cloudSaveWhere: 'Google Driveのどこに保存しますか？',

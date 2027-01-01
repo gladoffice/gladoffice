@@ -357,7 +357,8 @@
       "surface": "home",
       "defined": "apps/web/src/home-cards.ts",
       "tests": [
-        "e2e/web/file-button-colour.spec.ts › the File button is the kind colour"
+        "e2e/web/file-button-colour.spec.ts › the File button is the kind colour",
+        "e2e/web/viewers.spec.ts › the viewers page starts new subtitles and opens a subtitle file"
       ],
       "status": "covered"
     },
@@ -373,12 +374,12 @@
     },
     {
       "id": "home.page-viewers",
-      "label": "Other viewers",
+      "label": "Other viewers/editors",
       "surface": "home",
       "defined": "apps/web/src/home-cards.ts",
       "tests": [
-        "e2e/web/viewers.spec.ts › Other viewers card opens the viewers page",
-        "apps/web/tests/components/home.test.ts › the Other viewers card is a link to the viewers page"
+        "e2e/web/viewers.spec.ts › Other viewers/editors card opens the viewers page",
+        "apps/web/tests/components/home.test.ts › the Other viewers/editors card is a link to the viewers page"
       ],
       "status": "covered"
     },
@@ -768,7 +769,7 @@
       "surface": "page",
       "defined": "apps/web/src/components/ViewersPage.svelte",
       "tests": [
-        "e2e/web/viewers.spec.ts › Other viewers card opens the viewers page"
+        "e2e/web/viewers.spec.ts › Other viewers/editors card opens the viewers page"
       ],
       "status": "covered",
       "manual": true

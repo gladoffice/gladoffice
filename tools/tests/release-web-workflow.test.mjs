@@ -442,7 +442,8 @@ test('macOS never holds up the npm publish: without both packages, gladoffice go
   )
   assert.doesNotMatch(npm.slice(0, npm.indexOf('steps:')), /always\(\)|failure\(\)|cancelled\(\)/)
 
-  if (process.platform === 'win32') return t.skip('the steps run on Linux only')
+  // macOS has bash 3.2, without the steps' mapfile
+  if (process.platform !== 'linux') return t.skip('the steps run on Linux only')
   if (
     spawnSync('bash', ['-c', 'tar --version && sha256sum --version'], { stdio: 'ignore' })
       .status !== 0
@@ -855,7 +856,8 @@ test('the files of earlier releases are kept: a step without a secret, between t
 })
 
 test('a deploy puts back the hashed files of the last ten releases that went live, each checked against its manifest', (t) => {
-  if (process.platform === 'win32') return t.skip('the deploy job runs on Linux only')
+  // macOS has bash 3.2, where an empty array is an unbound variable
+  if (process.platform !== 'linux') return t.skip('the deploy job runs on Linux only')
   const script = join(ROOT, 'tools/ci/keep-earlier-releases.sh')
   /**
    * runs the step where this build is app.new.js; `releases` (newest first) maps a tag to its

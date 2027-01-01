@@ -70,9 +70,8 @@ export default {
   action_audio: '新しいオーディオ',
   description_audio: '録音、カット、ノイズ除去、ミックス、エフェクト、トラック',
   untitled_audio: '無題のオーディオ',
-  label_subtitles: '字幕',
+  label_subtitles: '字幕エディター',
   action_subtitles: '新しい字幕',
-  description_subtitles: '動画を見ながら字幕の編集、タイミング調整、確認、変換を行う',
   untitled_subtitles: '無題の字幕',
   label_scene3d: '3D',
   action_scene3d: '新規3Dシーン',
@@ -86,13 +85,13 @@ export default {
   label_notebook: 'ノートブック',
   label_video: 'ビデオ',
   label_model: '3Dモデル',
-  label_hex: '16進',
+  label_hex: '16進エディター',
   label_paged: 'DjVuとXPS',
   label_cad: 'CAD図面',
   looksLike: '{name}は{format}ファイルのようです。{app}で開きました',
-  label_viewers: 'その他のビューアー',
+  label_viewers: 'その他のビューアー/エディター',
   description_viewers:
-    '電子書籍、アーカイブ、フォント、メール、カレンダー、ノートブック、ビデオ、3Dモデル、任意ファイルの16進表示',
+    '字幕、電子書籍、アーカイブ、フォント、メール、カレンダー、ノートブック、ビデオ、3Dモデル、任意ファイルの16進表示',
   backToHome: 'ホームに戻る',
   viewersOpenAsHex: 'ファイルを16進で開く',
   label_convert: '一括変換',
@@ -108,6 +107,7 @@ export default {
   convertPerType: '種類ごとに形式を選択',
   convertUseRecipe: 'レシピを使用',
   convertPictures: '画像',
+  convertSubtitles: '字幕',
   convertQuality: '画質',
   convertResize: 'サイズ変更',
   convertResizeNone: '変更しない',
@@ -723,7 +723,7 @@ export default {
   saveFormat_gladsheet: 'GladOfficeブック(.gladsheet)',
   saveFormat_gladsheet_folder: 'GladOfficeブックフォルダー(.gladsheet)',
   saveFormat_glad_folder: 'GladOfficeデザインフォルダー(.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
   saveFormat_gladsound: 'GladOfficeサウンド(.gladsound)',
   saveFormat_gladaudio: 'GladOfficeオーディオプロジェクト(.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOfficeオーディオプロジェクトフォルダー(.gladaudio)',
@@ -754,6 +754,7 @@ export default {
   saveFormat_hyperframes: 'HyperFramesコンポジション(.zip)',
   saveFormat_remotion: 'Remotionプロジェクト(.zip)',
   saveFormat_astro: 'Astroプロジェクト(.zip)',
+  saveFormat_hugo: 'Hugoプロジェクト(.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: '{document}にリンク中',
   linkedPictureUpdated: '編集用タブから画像を更新しました',
@@ -814,7 +815,7 @@ export default {
   libraryPictures: '画像ライブラリ',
   librarySvgAssets: 'SVG素材ライブラリ',
   librarySounds: 'サウンドライブラリ',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: '項目を選んだときの動作',
   libraryModeNew: '新規ファイル',
   libraryModeInsert: '{name}に挿入',
@@ -838,7 +839,7 @@ export default {
   versionsLoadFailed: 'バージョン履歴を読み込めませんでした：{error}',
   versionKeepFailed: '「{name}」のバージョンを履歴に保存できませんでした：{error}',
   versionMissing: 'このバージョンはこのデバイスに残っていません。',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: '履歴をフォルダーに保存…',
   gitFolderPickHolder: '「{name}」が入っているフォルダーか、その上位フォルダーを選んでください。',
   gitFolderLarge:
@@ -930,7 +931,7 @@ export default {
   openElsewhereEditHere: 'ここで編集',
   openElsewhereSaveBlocked:
     '「{name}」は別のウィンドウで開いているため、このウィンドウでは保存されませんでした。先に「ここで編集」を選んでください。',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: '{name}を開くには新しいGladOfficeが必要',
   newerFile:
     'このファイルは、より新しいバージョンのGladOfficeで作成されました。GladOfficeを更新してから開いてください。',

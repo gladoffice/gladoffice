@@ -3,6 +3,7 @@ import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import type { ArtboardDocument, ColorScheme } from '../../types'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { escapeMarkup } from '@gladoffice/platform/escape'
+import { webFileType } from '@gladoffice/platform/web-file-type'
 import { exportedSite, htmlPageFiles, playedHtmlFiles } from './bundle'
 import { presentEmbed } from '../../embed/embed'
 
@@ -35,32 +36,6 @@ const SCRIPT_MARKS = new RegExp(`<!--${SCRIPT_MARK}(\\d+)-->`, 'g')
 
 /** a file at least this big goes to the frame as a blob, not a data URL in the page */
 const BLOB_BYTES = 64 * 1024
-
-/** media types of the files the export writes, by extension (`./assets`, fonts) */
-const MIME: Record<string, string> = {
-  png: 'image/png',
-  jpg: 'image/jpeg',
-  webp: 'image/webp',
-  gif: 'image/gif',
-  avif: 'image/avif',
-  svg: 'image/svg+xml',
-  mp4: 'video/mp4',
-  webm: 'video/webm',
-  ogv: 'video/ogg',
-  mov: 'video/quicktime',
-  mp3: 'audio/mpeg',
-  m4a: 'audio/mp4',
-  aac: 'audio/aac',
-  wav: 'audio/wav',
-  ogg: 'audio/ogg',
-  weba: 'audio/webm',
-  flac: 'audio/flac',
-  glb: 'model/gltf-binary',
-  woff2: 'font/woff2',
-  woff: 'font/woff',
-  ttf: 'font/ttf',
-  otf: 'font/otf',
-}
 
 /** `a/./b/../c` → `a/c` */
 function normalize(path: string): string {
@@ -115,7 +90,7 @@ function inlinedExport(files: ExportFiles, pages: string[], download: boolean): 
       const body = files.get(path)!
       const bytes = typeof body === 'string' ? new TextEncoder().encode(body) : body
       const ext = path.slice(path.lastIndexOf('.') + 1).toLowerCase()
-      const type = MIME[ext] ?? 'application/octet-stream'
+      const type = webFileType(path)
       // a 3D model stays a data URL, which its viewer reads in memory (the frame connects to nothing)
       if (!download && bytes.length >= BLOB_BYTES && ext !== 'glb') {
         // a big file: a token the frame swaps for a blob URL (`files`)

@@ -71,9 +71,8 @@ export default {
   action_audio: 'Nowe audio',
   description_audio: 'Nagrywaj, wycinaj, czyść i miksuj dźwięk, z efektami i ścieżkami',
   untitled_audio: 'Audio bez tytułu',
-  label_subtitles: 'Napisy',
+  label_subtitles: 'Edytor napisów',
   action_subtitles: 'Nowe napisy',
-  description_subtitles: 'Edytuj, synchronizuj, sprawdzaj i konwertuj napisy obok filmu',
   untitled_subtitles: 'Napisy bez tytułu',
   label_scene3d: '3D',
   action_scene3d: 'Nowa scena 3D',
@@ -87,13 +86,13 @@ export default {
   label_notebook: 'Notatnik',
   label_video: 'Wideo',
   label_model: 'Model 3D',
-  label_hex: 'Hex',
+  label_hex: 'Edytor hex',
   label_paged: 'DjVu i XPS',
   label_cad: 'Rysunek CAD',
   looksLike: '{name} wygląda jak plik {format}; otwarto w aplikacji {app}',
-  label_viewers: 'Inne przeglądarki',
+  label_viewers: 'Inne przeglądarki/edytory',
   description_viewers:
-    'E-booki, archiwa, czcionki, poczta, kalendarze, notatniki, wideo, modele 3D i dowolny plik jako hex',
+    'Napisy, e-booki, archiwa, czcionki, poczta, kalendarze, notatniki, wideo, modele 3D i dowolny plik jako hex',
   backToHome: 'Wróć do strony głównej',
   viewersOpenAsHex: 'Otwórz plik jako hex',
   label_convert: 'Konwersja zbiorcza',
@@ -108,6 +107,7 @@ export default {
   convertPerType: 'Format dla każdego typu',
   convertUseRecipe: 'Użyj schematu',
   convertPictures: 'Obrazy',
+  convertSubtitles: 'Napisy',
   convertQuality: 'Jakość',
   convertResize: 'Zmień rozmiar',
   convertResizeNone: 'Brak',
@@ -725,7 +725,7 @@ export default {
   saveFormat_gladsheet: 'Skoroszyt GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Folder skoroszytu GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Folder projektu GladOffice (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
   saveFormat_gladsound: 'Dźwięk GladOffice (.gladsound)',
   saveFormat_gladaudio: 'Projekt audio GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Folder projektu audio GladOffice (.gladaudio)',
@@ -753,6 +753,7 @@ export default {
   saveFormat_hyperframes: 'Kompozycja HyperFrames (.zip)',
   saveFormat_remotion: 'Projekt Remotion (.zip)',
   saveFormat_astro: 'Projekt Astro (.zip)',
+  saveFormat_hugo: 'Projekt Hugo (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Powiązano z {document}',
   linkedPictureUpdated: 'Obraz zaktualizowano z karty edycji',
@@ -813,7 +814,7 @@ export default {
   libraryPictures: 'Biblioteka obrazów',
   librarySvgAssets: 'Biblioteka zasobów SVG',
   librarySounds: 'Biblioteka dźwięków',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: 'Po wybraniu elementu',
   libraryModeNew: 'Nowy plik',
   libraryModeInsert: 'Wstaw do {name}',
@@ -837,7 +838,7 @@ export default {
   versionsLoadFailed: 'Nie udało się wczytać historii wersji: {error}',
   versionKeepFailed: 'Nie udało się zachować wersji dokumentu „{name}” w historii: {error}',
   versionMissing: 'Ta wersja nie jest już przechowywana na tym urządzeniu.',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: 'Zachowuj historię w folderze…',
   gitFolderPickHolder: 'Wybierz folder zawierający {name} lub folder nadrzędny.',
   gitFolderLarge:
@@ -930,7 +931,7 @@ export default {
   openElsewhereEditHere: 'Edytuj tutaj',
   openElsewhereSaveBlocked:
     'Plik „{name}” jest otwarty w innym oknie, dlatego nie został tutaj zapisany. Najpierw wybierz „Edytuj tutaj”.',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: 'Plik {name} wymaga nowszej wersji GladOffice',
   newerFile:
     'Ten plik utworzono w nowszej wersji GladOffice. Zaktualizuj GladOffice, aby go otworzyć.',

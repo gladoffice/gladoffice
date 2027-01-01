@@ -35,7 +35,7 @@
       ]
     },
     {
-      "h2": "Was die App Untertitel mit WebVTT macht",
+      "h2": "Was der Untertitel-Editor mit WebVTT macht",
       "list": [
         {
           "text": "Zeigt die Untertitel in einer Tabelle, in der Sie neben dem verknüpften Video Wörter und Zeiten korrigieren. Kennungen, Untertiteleinstellungen, Anmerkungen und Stile bleiben beim Speichern in der Datei."

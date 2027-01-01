@@ -22,13 +22,15 @@ import {
 
 import {
   acceptAllRevisions,
-  acceptCurrentRevision,
   collectRevisions,
   gotoRevision,
   rejectAllRevisions,
-  rejectCurrentRevision,
   type TrackChangesStorage,
 } from '@gladoffice/docs-core/editor/revisions'
+import {
+  acceptCurrentRevision,
+  rejectCurrentRevision,
+} from '@gladoffice/docs-core/editor/settle-current'
 
 interface JsonNode {
   type: string

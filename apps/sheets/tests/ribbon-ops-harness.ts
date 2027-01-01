@@ -172,6 +172,7 @@ export function ribbonOpsFixture(
     openAdvancedFilter: () => {
       throw new Error('Unexpected dialog')
     },
+    openDialog: (dialog) => dialogs.push(dialog),
   }
   const pageLayout: PageLayoutContext = {
     univerRef: f.refs.univerRef,

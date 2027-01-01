@@ -173,7 +173,7 @@ export default {
     '{count, plural, one {# markierter Bereich exportiert.} other {# markierte Bereiche exportiert.}}',
   labelsNotKept:
     'Die Marken im jetzigen Stand sind nicht in dieser Datei. Um sie zu behalten, speichern Sie sie als WAV, FLAC oder .gladaudio-Projekt.',
-  // English until translated (docs/spec/audio.md, Project file)
+  // docs/spec/audio.md, Project file
   projectUnusedSources:
     '{count, plural, one {# Klang im Projekt wird von keinem Clip verwendet und beim nächsten Speichern weggelassen.} other {# Klänge im Projekt werden von keinem Clip verwendet und beim nächsten Speichern weggelassen.}}',
   projectUnknownEntries:

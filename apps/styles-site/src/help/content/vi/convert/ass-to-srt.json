@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Mở tệp ASS",
-      "text": "Nhấn **Mở Phụ đề** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.ass`."
+      "text": "Nhấn **Mở Trình chỉnh sửa phụ đề** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.ass`."
     },
     {
       "title": "Bỏ những gì không phải lời thoại",

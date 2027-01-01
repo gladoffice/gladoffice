@@ -4,8 +4,12 @@ import type { CommentInfo, SectionInfo } from '@gladoffice/docx-engine'
 import { decodeEntities } from '@gladoffice/docx-engine'
 import {
   anchorShiftPx,
+  columnLayoutSpecs,
+  columnPlaces,
   outerTableRows,
   sectionVertical,
+  splitIndent,
+  windowSelector,
   verticalBlockShift,
   verticalExtentPx,
   verticalFloatCarriers,
@@ -728,6 +732,29 @@ export function verticalPageCss(
       )
     else window(slice)
   })
+  return rules.join('\n')
+}
+
+/** Moves the narrower part of right-to-left text cut between two columns to its column's left
+ *  edge, as columnLayoutSpecs does on the canvas. */
+export function splitIndentCss(
+  blocks: BlockBox[],
+  slices: PageSlice[],
+  sections: SectionInfo[],
+): string {
+  const rules: string[] = []
+  for (const { el, split } of columnLayoutSpecs(blocks, slices, sections)) {
+    const block = split?.rtl && blocks.find((b) => b.el === el)
+    if (!block) continue
+    for (const { start, end } of slices.flatMap((slice) => columnPlaces(slice, sections))) {
+      if (end <= block.top + 0.5 || start >= block.top + block.height - 0.5) continue
+      const indent = splitIndent(split, start > block.top + 0.5 ? 'tail' : 'head')
+      if (indent)
+        rules.push(
+          `${windowSelector(slices, start)} .pv-content > ${idxSel(el)}{position:relative;left:${-indent}px;}`,
+        )
+    }
+  }
   return rules.join('\n')
 }
 

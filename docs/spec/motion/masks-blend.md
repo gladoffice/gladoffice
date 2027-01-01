@@ -65,7 +65,7 @@ them out (later).
 
 A blend mixes with what CSS paints behind the element inside its stacking context. A group
 that is clipped or animated is one, so a blended element inside it mixes with the group's own
-parts only in the preview, while the export mixes it with everything below. Keep blended
+parts only, in the preview and (since 2027-01-01) in the MP4/WebM export. Keep blended
 elements at the page's top level or in a still, unclipped group; the validator warns (10.6).
 
 ### 10.3 Keyframe fields
@@ -144,10 +144,7 @@ No new ops (the MCP schema lists ops by name; the guide gives the fields):
   text's own picture as a mask for the layers below it; the CSS side has no element-as-mask.
   Today: a picture-filled shape, or `inset`/`polygon` windows.
 - Curved paths as clips (`path()` is in px in CSS and does not scale with the box); feathered
-  masks beyond the `spot` field; blend modes on groups and blended elements inside clipped or
-  animated groups (CSS mixes them inside the group's stacking context, the compositor with
-  everything below: a group would need its own offscreen picture in the compositor, 2026-11-18);
-  animated blend modes.
+  masks beyond the `spot` field; blend modes on groups; animated blend modes.
 
 ### 10.8 Acceptance
 

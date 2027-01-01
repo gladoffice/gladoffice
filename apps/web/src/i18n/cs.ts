@@ -71,9 +71,8 @@ export default {
   action_audio: 'Nový zvuk',
   description_audio: 'Nahrávání, střih, čištění a mixování zvuku, s efekty a stopami',
   untitled_audio: 'Zvuk bez názvu',
-  label_subtitles: 'Titulky',
+  label_subtitles: 'Editor titulků',
   action_subtitles: 'Nové titulky',
-  description_subtitles: 'Upravujte, časujte, kontrolujte a převádějte titulky vedle jejich videa',
   untitled_subtitles: 'Titulky bez názvu',
   label_scene3d: '3D',
   action_scene3d: 'Nová 3D scéna',
@@ -87,13 +86,13 @@ export default {
   label_notebook: 'Notebook',
   label_video: 'Video',
   label_model: '3D model',
-  label_hex: 'Hex',
+  label_hex: 'Hex editor',
   label_paged: 'DjVu a XPS',
   label_cad: 'Výkres CAD',
   looksLike: '{name} vypadá jako soubor {format}; otevřeno v aplikaci {app}',
-  label_viewers: 'Další prohlížeče',
+  label_viewers: 'Další prohlížeče/editory',
   description_viewers:
-    'E-knihy, archivy, písma, e-maily, kalendáře, notebooky, videa, 3D modely a libovolný soubor jako hex',
+    'Titulky, e-knihy, archivy, písma, e-maily, kalendáře, notebooky, videa, 3D modely a libovolný soubor jako hex',
   backToHome: 'Zpět domů',
   viewersOpenAsHex: 'Otevřít soubor jako hex',
   label_convert: 'Hromadný převod',
@@ -108,6 +107,7 @@ export default {
   convertPerType: 'Formát podle typu',
   convertUseRecipe: 'Použít recept',
   convertPictures: 'Obrázky',
+  convertSubtitles: 'Titulky',
   convertQuality: 'Kvalita',
   convertResize: 'Změnit velikost',
   convertResizeNone: 'Žádná',
@@ -721,7 +721,7 @@ export default {
   saveFormat_gladsheet: 'Sešit GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Složka sešitu GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Složka designu GladOffice (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
   saveFormat_gladsound: 'Zvuk GladOffice (.gladsound)',
   saveFormat_gladaudio: 'Zvukový projekt GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Složka zvukového projektu GladOffice (.gladaudio)',
@@ -748,6 +748,7 @@ export default {
   saveFormat_hyperframes: 'Kompozice HyperFrames (.zip)',
   saveFormat_remotion: 'Projekt Remotion (.zip)',
   saveFormat_astro: 'Projekt Astro (.zip)',
+  saveFormat_hugo: 'Projekt Hugo (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Propojeno s {document}',
   linkedPictureUpdated: 'Obrázek aktualizován z karty, na které se upravoval',
@@ -809,7 +810,7 @@ export default {
   libraryPictures: 'Knihovna obrázků',
   librarySvgAssets: 'Knihovna grafiky SVG',
   librarySounds: 'Knihovna zvuků',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: 'Při výběru položky',
   libraryModeNew: 'Nový soubor',
   libraryModeInsert: 'Vložit do {name}',
@@ -833,7 +834,7 @@ export default {
   versionsLoadFailed: 'Historii verzí se nepodařilo načíst: {error}',
   versionKeepFailed: 'Verzi dokumentu „{name}“ se nepodařilo uchovat v historii: {error}',
   versionMissing: 'Tato verze už na tomto zařízení není uložená.',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: 'Uchovávat historii ve složce…',
   gitFolderPickHolder:
     'Vyberte složku obsahující soubor {name} nebo některou z jejích nadřazených složek.',
@@ -927,7 +928,7 @@ export default {
   openElsewhereEditHere: 'Upravit zde',
   openElsewhereSaveBlocked:
     'Soubor „{name}“ je otevřený v jiném okně, proto zde nebyl uložen. Nejprve zvolte „Upravit zde“.',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: 'Soubor {name} vyžaduje novější verzi GladOffice',
   newerFile:
     'Tento soubor byl vytvořen v novější verzi GladOffice. Chcete-li jej otevřít, aktualizujte GladOffice.',

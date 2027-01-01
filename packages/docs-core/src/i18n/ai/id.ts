@@ -83,7 +83,7 @@ export const id = {
   aiSumApplyCommands: 'Terapkan perintah pemformatan',
   aiSumCheckAccessibility: 'Periksa aksesibilitas',
   aiSumFindText: 'Dokumen ditelusuri',
-  // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
+  // docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF
   aiSumPictureSearch: 'Menelusuri pustaka gambar untuk “{query}”',
   aiSumSvgAssetSearch: 'Menelusuri pustaka aset SVG untuk “{query}”',
   aiSumReadGuide: 'Panduan penyuntingan dibaca',

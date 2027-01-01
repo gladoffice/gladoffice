@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "O que o app Legendas faz com LRC",
+      "h2": "O que o Editor de legendas faz com LRC",
       "list": [
         {
           "text": "Mostra cada linha como uma legenda com início e fim. A última linha recebe cinco segundos até você definir o fim dela."

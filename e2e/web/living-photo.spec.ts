@@ -78,8 +78,9 @@ function livingDoc(src: string, kind: 'deck' | 'design'): ArtboardDocument {
     animation: { effect: 'living-photo', trigger: 'loop', duration: PERIOD, delay: 0, order: 0 },
   }
   doc.pages[0]!.elements = [picture]
-  // a period and a bit: frame 0 and the frame one period in are both in the video
-  doc.pages[0]!.advanceAfter = PERIOD + 1000
+  // the video has a period and a bit: frame 0 and the frame one period in. A show stays on its
+  // slide: it would end before a slow machine has taken the first screenshot
+  if (kind === 'design') doc.pages[0]!.advanceAfter = PERIOD + 1000
   return doc
 }
 

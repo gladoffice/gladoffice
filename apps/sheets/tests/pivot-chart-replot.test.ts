@@ -15,7 +15,7 @@ import {
   type PivotActionContext,
 } from '../src/renderer/pivot-actions'
 import { handleEditPivotApply } from '../src/renderer/pivot-dialog-actions'
-import { sheetPivots } from '../src/renderer/sheet-pivots'
+import { readPivotDefinitions, sheetPivots } from '../src/renderer/sheet-pivots'
 import { handleInsertChart, type VisualActionContext } from '../src/renderer/visual-actions'
 import type { WorkbookFile, WorkbookVisualObject } from '../src/shared/desktop-api'
 import { editWorkbook, madeWorkbook } from './helpers/edit-workbook'
@@ -111,6 +111,79 @@ it('a new category of a refresh is in the chart, and Undo takes it out', async (
   const { parts } = await f.saved()
   expect(parts[CHART]).toContain('$G$2:$G$4</c:f>')
   expect(parts[CHART]).toContain('<c:pivotSource>')
+})
+
+it('the assistant’s chart of a whole PivotTable is built again with it, one of a part is not', async () => {
+  const chart = (dataRange: string) => ({
+    op: 'add_chart' as const,
+    sheetId: 'data',
+    chartType: 'column' as const,
+    dataRange,
+  })
+  await f.runOps([pivot()])
+  await settle()
+  await f.runOps([chart('F1:G3'), chart('F1:G2')])
+  await settle()
+  const part = f.state.editJournal.visualAdds[1]!.chart!
+  expect(part.pivotTable).toBeUndefined()
+  f.worksheet.getRange('A5').setValue('North')
+  await refresh()
+  expect(added()).toEqual([['Sum of Sales', 'Data!G2:G4', [3, 4, 8], ['East', 'West', 'North']]])
+  expect(f.state.editJournal.visualAdds[1]!.chart!.series[0]!.valuesRef).toBe(
+    part.series[0]!.valuesRef,
+  )
+  await undo()
+  expect(added()).toEqual([['Sum of Sales', 'Data!G2:G3', [3, 12], ['East', 'West']]])
+})
+
+it('the assistant’s chart of a PivotTable with a column field plots its data, not its headers', async () => {
+  await f.runOps([{ ...pivot('Region'), rowFields: ['Rep'] }])
+  await settle()
+  await f.runOps([{ op: 'add_chart', sheetId: 'data', chartType: 'column', dataRange: 'F1:I6' }])
+  await settle()
+  const reps = ['Ann', 'Bob', 'Cy']
+  expect(added()).toEqual([
+    ['East', 'Data!G3:G5', [1, 2, 0], reps],
+    ['West', 'Data!H3:H5', [4, 0, 8], reps],
+  ])
+})
+
+it('a chart made while the definitions load has the name of its PivotTable', async () => {
+  await f.runOps([pivot()])
+  await settle()
+  const { bytes, parts } = await f.saved()
+  f.dispose()
+  f = await editWorkbook(client, bytes)
+  const table = f.state.file.sheets.flatMap(({ pivotTables }) => pivotTables)[0]!
+  delete (table as { name?: string }).name
+  const definition = parsePivotDefinition(parts[table.path]!, parts[table.cachePath!]!)
+  let loaded = () => {}
+  const loading = new Promise<void>((done) => (loaded = done))
+  const readPivotDefinition = () => loading.then(() => definition)
+  vi.stubGlobal('window', { desktopApi: { readPivotDefinition } })
+  readPivotDefinitions(f.state)
+  vi.unstubAllGlobals()
+  const made = f.runOps([
+    { op: 'add_chart', sheetId: 'data', chartType: 'column', dataRange: 'F1:G3' },
+  ])
+  await settle()
+  loaded()
+  await made
+  await settle()
+  expect(added()[0]![1]).toBe('Data!G2:G3')
+})
+
+it('dates stay in their format in a chart built again', async () => {
+  f.worksheet
+    .getRange('A2:A5')
+    .setValues([[45292], [45292], [45293], [45293]])
+    .setNumberFormat('yyyy-mm-dd')
+  await f.runOps([pivot()])
+  await settle()
+  await insertChart()
+  f.worksheet.getRange('A5').setValue(45294)
+  await refresh()
+  expect(added()[0]![3]).toEqual(['2024-01-01', '2024-01-02', '2024-01-03'])
 })
 
 it('a slicer leaves the grand total out, and a series that goes leaves the others their colour', async () => {
@@ -209,10 +282,10 @@ it('a new set of series drops the settings of the old ones by number, Select Dat
   const { editJournal } = f.state
   const seriesAxis = { 1: 'secondary' as const }
   recordChartEdit(editJournal, CHART, { seriesAxis, title: 'Kept' })
-  f.worksheet.getRange('B5').setValue('Ann')
+  f.worksheet.getRange('B4').setValue('Dan')
   await refresh()
   const edit = editJournal.chartEdits.get(CHART)!
-  expect(edit.seriesSet!.map(({ name }) => name)).toEqual(['Ann', 'Bob'])
+  expect(edit.seriesSet!.map(({ name }) => name)).toEqual(['Ann', 'Bob', 'Cy', 'Dan'])
   expect(edit.title).toBe('Kept')
   expect(edit).not.toHaveProperty('seriesAxis')
   await undo()

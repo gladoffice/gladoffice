@@ -71,10 +71,8 @@ export default {
   action_audio: 'Nuovo audio',
   description_audio: 'Registra, taglia, ripulisci e mixa l’audio, con effetti e tracce',
   untitled_audio: 'Audio senza titolo',
-  label_subtitles: 'Sottotitoli',
+  label_subtitles: 'Editor di sottotitoli',
   action_subtitles: 'Nuovi sottotitoli',
-  description_subtitles:
-    'Modifica, sincronizza, controlla e converti i sottotitoli accanto al loro video',
   untitled_subtitles: 'Sottotitoli senza titolo',
   label_scene3d: '3D',
   action_scene3d: 'Nuova scena 3D',
@@ -88,13 +86,13 @@ export default {
   label_notebook: 'Notebook',
   label_video: 'Video',
   label_model: 'Modello 3D',
-  label_hex: 'Hex',
+  label_hex: 'Editor esadecimale',
   label_paged: 'DjVu e XPS',
   label_cad: 'Disegno CAD',
   looksLike: '{name} sembra un file {format}; aperto con {app}',
-  label_viewers: 'Altri visualizzatori',
+  label_viewers: 'Altri visualizzatori/editor',
   description_viewers:
-    'E-book, archivi, caratteri, email, calendari, notebook, video, modelli 3D e qualsiasi file in esadecimale',
+    'Sottotitoli, e-book, archivi, caratteri, email, calendari, notebook, video, modelli 3D e qualsiasi file in esadecimale',
   backToHome: 'Torna alla Home',
   viewersOpenAsHex: 'Apri un file in esadecimale',
   label_convert: 'Conversione batch',
@@ -110,6 +108,7 @@ export default {
   convertPerType: 'Un formato per tipo',
   convertUseRecipe: 'Usa una ricetta',
   convertPictures: 'Immagini',
+  convertSubtitles: 'Sottotitoli',
   convertQuality: 'Qualità',
   convertResize: 'Ridimensiona',
   convertResizeNone: 'Nessuno',
@@ -732,7 +731,7 @@ export default {
   saveFormat_gladsheet: 'Foglio di calcolo GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Cartella di un foglio di calcolo GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Cartella di un design GladOffice (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
   saveFormat_gladsound: 'Suono GladOffice (.gladsound)',
   saveFormat_gladaudio: 'Progetto audio GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Cartella di un progetto audio GladOffice (.gladaudio)',
@@ -763,6 +762,7 @@ export default {
   saveFormat_hyperframes: 'Composizione HyperFrames (.zip)',
   saveFormat_remotion: 'Progetto Remotion (.zip)',
   saveFormat_astro: 'Progetto Astro (.zip)',
+  saveFormat_hugo: 'Progetto Hugo (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Collegato a {document}',
   linkedPictureUpdated: 'Immagine aggiornata dalla sua scheda di modifica',
@@ -823,7 +823,7 @@ export default {
   libraryPictures: 'Libreria di immagini',
   librarySvgAssets: 'Libreria di risorse SVG',
   librarySounds: 'Libreria di suoni',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: 'Alla scelta di un elemento',
   libraryModeNew: 'Nuovo file',
   libraryModeInsert: 'Inserisci in «{name}»',
@@ -847,7 +847,7 @@ export default {
   versionsLoadFailed: 'Impossibile caricare la cronologia delle versioni: {error}',
   versionKeepFailed: 'Impossibile conservare una versione di «{name}» nella cronologia: {error}',
   versionMissing: 'Questa versione non è più memorizzata su questo dispositivo.',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: 'Conserva la cronologia in una cartella…',
   gitFolderPickHolder: 'Scegli la cartella che contiene {name} o una cartella superiore.',
   gitFolderLarge:
@@ -940,7 +940,7 @@ export default {
   openElsewhereEditHere: 'Modifica qui',
   openElsewhereSaveBlocked:
     'Il file «{name}» è aperto in un’altra finestra, quindi non è stato salvato qui. Seleziona prima «Modifica qui».',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: '{name} richiede una versione più recente di GladOffice',
   newerFile:
     'Questo file è stato creato con una versione più recente di GladOffice. Aggiorna GladOffice per aprirlo.',

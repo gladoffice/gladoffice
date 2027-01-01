@@ -1080,6 +1080,8 @@ export default {
   'Screen recording': 'Gravação de tela',
   Recording: 'Gravando',
   'Stop recording': 'Parar gravação',
+  'Looking for places to zoom in on… {percent}%': 'Procurando pontos para aplicar zoom… {percent}%',
+  'This browser cannot decode the video.': 'Este navegador não consegue decodificar o vídeo.',
   'Smart Upscale': 'Ampliação inteligente',
   'Remove background': 'Remover plano de fundo',
   'Edit image': 'Editar imagem',
@@ -2180,8 +2182,14 @@ export default {
     'Exportado. Alguns movimentos ficam no estado final: {elements}',
   'Remotion project (.zip)': 'Projeto Remotion (.zip)',
   'React code to render with Remotion': 'Código React para renderizar com o Remotion',
+  // ── a website published to Cloudflare (docs/spec/publish-site.md)
+  'Publish…': 'Publicar…',
+  'The desktop app can publish the website straight to Cloudflare.':
+    'O app para desktop pode publicar o site diretamente no Cloudflare.',
   'Astro project (.zip)': 'Projeto Astro (.zip)',
   'Website code to build with Astro': 'Código do site para compilar com o Astro',
+  'Hugo project (.zip)': 'Projeto Hugo (.zip)',
+  'Website code to build with Hugo': 'Código do site para compilar com o Hugo',
   'Exported. Some motion is left out: {elements}':
     'Exportado. Alguns movimentos foram omitidos: {elements}',
   Resolution: 'Resolução',
@@ -2691,8 +2699,8 @@ export default {
   'Editable document (.docx)': 'Documento editável (.docx)',
   'Edit image in a new tab': 'Editar imagem em uma nova guia',
   'Edit in the Music editor': 'Editar no editor de música',
-  // ── 3D models (English until translated)
-  // ── the code layer: English until the translators run
+  // ── 3D models
+  // ── the code layer
   Code: 'Código',
   'Insert code': 'Inserir código',
   'This code came from another file and has not run.':
@@ -2884,7 +2892,7 @@ export default {
   'Upload video': 'Enviar vídeo',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     'Não foi possível baixar algumas fontes: {fonts}. Exportado com fontes de substituição.',
-  // ── interactive slides (English until translated)
+  // ── interactive slides
   Interactive: 'Interativo',
   'Calculated result': 'Resultado calculado',
   'Name|number input': 'Nome',
@@ -3155,7 +3163,7 @@ export default {
   'Show the next hidden slide': 'Mostrar o próximo slide oculto',
   'B / W': 'B / W',
   'Black / white screen': 'Tela preta / branca',
-  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7)
   'The fly-through moves between scenes': 'O passeio de câmera faz a transição entre as cenas',
   'Drag a piece onto the scene to place it.|platformer palette':
     'Arraste uma peça para a cena para posicioná-la.',
@@ -3290,7 +3298,7 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'Use um modelo com arquivo menor ou remova primeiro um modelo.',
-  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10)
   '2D canvas|fly-through kind': 'Tela 2D',
   'Slight depth|canvas fly-through': 'Efeito sutil de profundidade',
   'Decorations|canvas fly-through': 'Decorações',
@@ -3306,7 +3314,7 @@ export default {
   'Canvas map|canvas fly-through': 'Mapa da tela',
   'Scale|canvas map': 'Redimensionar',
   'Turn|canvas map': 'Girar',
-  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5)
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'O PowerPoint omite: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'a caminhada e os saltos do personagem',
   'the parallax layers|fly-through pptx loss': 'as camadas de paralaxe',
@@ -3409,7 +3417,7 @@ export default {
   'Country or region|globe place type': 'País ou região',
   'Continent|globe place type': 'Continente',
   'Ocean|globe place type': 'Oceano',
-  // ── hand-drawn fills and the two-pass outline (English until translated)
+  // ── hand-drawn fills and the two-pass outline
   sketch: 'esboço',
   Hachure: 'Hachura',
   'Cross-hatch': 'Hachura cruzada',
@@ -3587,10 +3595,11 @@ export default {
   'This text stays text: its font or its formatting cannot be converted to outlines.':
     'Este texto continua sendo texto: a fonte ou a formatação dele não pode ser convertida em contornos.',
   'Record the screen': 'Gravar a tela',
-  'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'A tela, janela ou guia que você compartilhar vira uma cena deste vídeo, com no máximo 10 minutos. Nada sai deste dispositivo.',
+  'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
+    'A tela, janela ou guia que você compartilhar vira uma cena deste vídeo; depois de 10 minutos, continua na próxima. Nada sai deste dispositivo.',
   Microphone: 'Microfone',
   'Zoom in where things happen': 'Aplicar zoom onde algo acontece',
+  'The recording stopped because it reached 380 MB.': 'A gravação parou porque chegou a 380 MB.',
   'This browser could not record the screen.': 'Este navegador não conseguiu gravar a tela.',
   'Nothing to zoom in on was found in the recording.':
     'Nada para ampliar foi encontrado na gravação.',

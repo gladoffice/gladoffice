@@ -8,6 +8,7 @@
 import { encodePng } from '@gladoffice/platform/png'
 import type { inkBands } from './bands'
 import { createWorker, OEM, type Worker } from 'tesseract.js'
+import { largeOcrWorker, type OpenLarge } from './large/adapter'
 import { nativeOcrFor, nativeOcrWorker } from './native'
 
 export { nativeOcrWorkerMb, nativeWorkerMbFor } from './native'
@@ -16,7 +17,13 @@ export { nativeOcrWorkerMb, nativeWorkerMbFor } from './native'
  * tesseract.js's worker, or the desktop app's own Tesseract behind the same calls; a
  * tesseract.js worker also says when its thread died.
  */
-export type OcrWorker = Pick<Worker, 'recognize' | 'terminate'> & { died?: Promise<Error> }
+export type OcrWorker = Pick<Worker, 'recognize' | 'terminate'> & {
+  died?: Promise<Error>
+  /** the quarter turns that bring the image upright, where the model can tell */
+  turn?(image: unknown): Promise<OcrRotation>
+  /** the large model reads (native-compute.md, OCR with the large model) */
+  readonly large?: boolean
+}
 export * from './pool'
 
 export interface OcrWord {
@@ -47,12 +54,27 @@ export interface OcrAssets {
   langPath?: string
   /** tesseract.js's own cache of the language data: `none` skips it (Node's disk, a browser's IndexedDB). */
   cacheMethod?: string
+  /** the desktop app's large model, when it is here (native-compute.md, OCR with the large model) */
+  large?: OpenLarge
 }
 
-/** The desktop app's Tesseract when it has the languages (native-compute.md, OCR), else tesseract.js. */
+/**
+ * The desktop app's large model when it is here, else its Tesseract when it has the languages
+ * (native-compute.md, OCR), else tesseract.js.
+ */
 export async function createOcrWorker(
   langs: string[],
   assets: OcrAssets = {},
+  onProgress?: (p: OcrProgress) => void,
+): Promise<OcrWorker> {
+  const standard = () => createTesseractWorker(langs, assets, onProgress)
+  const large = await assets.large?.(langs)
+  return large ? largeOcrWorker(large, standard, onProgress) : standard()
+}
+
+async function createTesseractWorker(
+  langs: string[],
+  assets: OcrAssets,
   onProgress?: (p: OcrProgress) => void,
 ): Promise<OcrWorker> {
   const { langPath } = assets
@@ -253,35 +275,43 @@ export interface OcrPass extends OcrRaster {
   words: OcrWord[]
   /** how well it read: the mean confidence of real words, scaled down below five of them */
   score: number
+  /** read by the large model, which leaves out what it is unsure of */
+  large?: boolean | undefined
 }
 
-/** a pass's score from its words */
-export function passScore(words: readonly OcrWord[]): number {
-  const good = words.filter((w) => w.confidence >= 30 && /[\p{L}\p{N}]{2,}/u.test(w.text))
+/** a pass's score from its words; `large`: a column's words are one character each */
+export function passScore(words: readonly OcrWord[], large = false): number {
+  const real = large ? /[\p{L}\p{N}]{2,}|\p{Lo}/u : /[\p{L}\p{N}]{2,}/u
+  const good = words.filter((w) => w.confidence >= 30 && real.test(w.text))
   const mean = good.length ? good.reduce((s, w) => s + w.confidence, 0) / good.length : 0
   return mean * Math.min(1, good.length / 5)
 }
 
 /**
  * Reads the image as it stands; when that reads poorly (a sideways scan), reads it turned
- * the other three ways and keeps the most confident pass. `beforePass` may throw to stop.
+ * the other three ways and keeps the most confident pass. A worker that can tell the turn is
+ * asked first and starts with it. `beforePass` may throw to stop.
  */
 export async function recognizeBestOrientation(
-  worker: Pick<Worker, 'recognize'>,
+  worker: Pick<OcrWorker, 'recognize' | 'turn' | 'large'>,
   render: (rotation: OcrRotation) => Promise<OcrRaster>,
   detect = true,
   beforePass?: () => void,
   minConfidence = 30,
 ): Promise<OcrPass> {
-  const read = async (rotation: OcrRotation): Promise<OcrPass> => {
+  const read = async (rotation: OcrRotation, drawn?: OcrRaster): Promise<OcrPass> => {
     beforePass?.()
-    const raster = await render(rotation)
+    const raster = drawn ?? (await render(rotation))
     const words = await recognizeImage(worker as OcrWorker, raster.png)
-    return { ...raster, rotation, words, score: passScore(words) }
+    const { large } = worker
+    return { ...raster, rotation, words, score: passScore(words, large), large }
   }
-  let best = await read(0)
+  const standing = detect && worker.turn ? await render(0) : undefined
+  const first = standing ? await worker.turn!(standing.png) : 0
+  let best = await read(first, first ? undefined : standing)
   if (detect && best.score < 60)
-    for (const r of [1, 3, 2] as OcrRotation[]) {
+    for (const r of [0, 1, 3, 2] as OcrRotation[]) {
+      if (r === first) continue
       const pass = await read(r)
       if (pass.score > best.score) best = pass
       if (best.score >= 75) break
@@ -320,7 +350,7 @@ export async function recognizeBestOrientation(
       }
       words.splice(at, 0, ...extra)
     }
-    best.score = passScore(words)
+    best.score = passScore(words, best.large)
   }
   return best
 }

@@ -22,12 +22,13 @@ const ANY_SIZE: readonly OperationName[] = [
   'clean',
   'readTexts',
   'writeTexts',
+  'decorate',
 ];
 
 /**
  * An operation of `operations.ts`: in the PDFium worker when the file is large, on the page when it
  * is small or the worker fails or gives no answer. Those that can take minutes (`LONG`) have
- * longer, counted again from each page that a redaction reports. Once a worker runs they are never
+ * longer, counted again from each page that is reported. Once a worker runs they are never
  * done on the page, which they would freeze: a dead worker makes way for a new one. Only a redaction
  * whose code the worker could not load is, as it changed nothing yet. `signal` ends those at once.
  */
@@ -38,6 +39,8 @@ export async function runOperation<Name extends OperationName>(
   args: OperationArgs<Name>,
   assertCurrent: () => void,
   signal?: AbortSignal,
+  onPage = (): Promise<OperationResult<Name>> =>
+    operate({ name, bytes, password, args: signal ? [...args, signal] : args }),
 ): Promise<OperationResult<Name>> {
   const long = LONG.includes(name);
   const small = bytes.length < SMALL && !ANY_SIZE.includes(name);
@@ -45,7 +48,6 @@ export async function runOperation<Name extends OperationName>(
   assertCurrent();
   if (shared) {
     const { worker } = shared;
-    const copy = bytes.slice();
     let late = false;
     // a browser short of memory can end a worker without a word (finish-off-page.ts)
     const giveUp = () => {
@@ -61,6 +63,7 @@ export async function runOperation<Name extends OperationName>(
     worker.onProgress = wait;
     signal?.addEventListener('abort', restartDocumentWorker, { once: true });
     try {
+      const copy = bytes.slice();
       const after = await worker.call<OperationResult<Name>>(
         { type: 'run', name, bytes: copy, password, args },
         [copy.buffer],
@@ -72,15 +75,15 @@ export async function runOperation<Name extends OperationName>(
       // before the check, which throws when the document changed; a worker started since is kept
       if (!worker.alive && (long || isStaleChunkError(error))) void openDocumentWorker(true);
       assertCurrent();
-      // the page has no more memory for it than the worker
+      // the page has no more memory for it than the worker, but for a small change it needs less
+      const full = isPdfError(error, 'OUT_OF_MEMORY') && name !== 'edit';
       const unloaded = name.startsWith('redact') && isStaleChunkError(error);
-      if (isPdfError(error, 'OUT_OF_MEMORY') || (long && !unloaded && (late || worker.started)))
-        throw error;
+      if (full || (long && !unloaded && (late || worker.started))) throw error;
     } finally {
       worker.onProgress = null;
       clearTimeout(silent);
       signal?.removeEventListener('abort', restartDocumentWorker);
     }
   }
-  return operate({ name, bytes, password, args: signal ? [...args, signal] : args });
+  return onPage();
 }

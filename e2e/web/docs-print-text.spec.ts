@@ -478,7 +478,8 @@ test('the reader of printed words misses each line that no sheet shows, in text 
   page,
 }) => {
   const read = async (text: string, height: number) => {
-    const block = `<p data-idx="0" style="margin:0;width:50px;font:10px/20px monospace;word-break:break-all">${text}</p>`
+    // five characters a line, whether the browser sets them 10 px apart or up to 11.6
+    const block = `<p data-idx="0" style="margin:0;width:58px;font:10px/20px monospace;word-break:break-all">${text}</p>`
     await page.setContent(
       `<div class="editor-scroll"><div class="tiptap">${block}</div></div><div class="pagination-preview"><div class="pv-page">` +
         `<div class="pv-clip" style="overflow:hidden;height:${height}px"><div class="pv-content">${block}</div></div></div></div>`,
@@ -515,9 +516,14 @@ const chinese = (count: number) =>
     .map((text) => p(text.repeat(6), '<w:jc w:val="both"/>'))
     .join('')
     .repeat(count / 2)
-/** whole on a sheet or over a page end: each line of 58 characters is full before its stop, which hangs */
+/**
+ * whole on a sheet or over a page end: each line of 25 characters is full before its stop, which
+ * hangs, whether the font sets them 1 em apart or up to 1.03 (a Mac's: 1.02)
+ */
 const hanging = (text: string) =>
-  p(`${text.repeat(9).slice(0, 58)}。`.repeat(9), '<w:jc w:val="both"/>').repeat(5)
+  p(`${text.repeat(2).slice(0, 25)}。`.repeat(9), '<w:jc w:val="both"/>')
+    .replace('<w:r>', '<w:r><w:rPr><w:sz w:val="54"/></w:rPr>')
+    .repeat(5)
 /** How many stops hang at a line's end on the sheets. */
 const hungStops = (body: Element) =>
   Array.from(body.querySelectorAll('.pagination-preview .doc-vert-block .doc-cjkhang')).filter(
@@ -778,7 +784,8 @@ function misdrawnVerticalLines(body: Element): string[] {
             page.top + INCH - box.top + 1.8,
             box.bottom - page.bottom + INCH,
           )
-          if (out > 3) faults.push(`${at}: ${out} px outside the margins`)
+          // a substitute font's box can be taller than its line's: on a Mac by 0.093 em, white
+          if (out > Math.max(3, em / 10)) faults.push(`${at}: ${out} px outside the margins`)
           for (const other of lines) {
             const across = Math.min(box.right, other.box.right) - Math.max(box.left, other.box.left)
             const along = Math.min(box.bottom, other.box.bottom) - Math.max(box.top, other.box.top)
@@ -878,51 +885,58 @@ function verticalNotePlaces(body: Element, where: 'canvas' | 'sheets'): number[]
   return places
 }
 
-test('Docs arrow keys in vertical text go along the line and to the next line, not to the next page', async ({
-  page,
-  browserName,
-}) => {
-  await fallbackFileApis(page)
-  await page.goto('/')
-  const sect = sectPr(false).replace('</w:sectPr>', '<w:textDirection w:val="tbRl"/></w:sectPr>')
-  const docs = await openBody(
+for (const mac of [false, true])
+  test(`Docs arrow keys in vertical text go along the line and to the next line, not to the next page${mac ? ', on a Mac' : ''}`, async ({
     page,
-    `${chinese(12)}<w:p><w:pPr>${sect}</w:pPr></w:p>${lines('Last again', 45)}`,
-    sectPr(false),
-  )
-  const canvas = docs.locator('.editor-scroll .tiptap').first()
-  const first = canvas.locator(':scope > p.doc-vert-block').first()
-  await expect(canvas.locator('.page-gap').first()).toBeAttached()
-  // the native gap Chromium misplaces the character after an upright number with
-  const autospace = (el: Element) => getComputedStyle(el).getPropertyValue('text-autospace')
-  expect(await first.evaluate(autospace)).toMatch(/^(no-autospace)?$/)
-  expect(await canvas.locator(':scope > p').last().evaluate(autospace)).toMatch(/^(normal)?$/)
-  await expect(first).toHaveCSS('writing-mode', 'vertical-rl')
-  /** the caret's place in the first paragraph, -1 outside it */
-  const caret = () =>
-    first.evaluate((el) => {
-      const { focusNode, focusOffset } = getSelection()!
-      if (!focusNode || !el.contains(focusNode)) return -1
-      const range = document.createRange()
-      range.setStart(el, 0)
-      range.setEnd(focusNode, focusOffset)
-      return range.toString().length
-    })
-  await first.click()
-  await expect.poll(caret).toBeGreaterThan(20)
-  const start = await caret()
-  await page.keyboard.press('ArrowDown')
-  // WebKit's own keys go to the next line here
-  if (browserName === 'webkit') await expect.poll(caret).toBeGreaterThan(start)
-  else await expect.poll(caret).toBe(start + 1)
-  await page.keyboard.press('ArrowUp')
-  await expect.poll(caret).toBe(start)
-  if (browserName === 'webkit') return
-  await page.keyboard.press('ArrowRight')
-  await expect.poll(caret).toBeLessThan(start - 20)
-  await page.keyboard.press('ArrowLeft')
-  await expect.poll(caret).toBe(start)
-})
+    browserName,
+  }) => {
+    test.skip(!mac && browserName === 'webkit', "WebKit's own keys go to the next line")
+    // on a Mac the editor moves the caret itself (docs-vertical-text.md)
+    if (mac)
+      await page.addInitScript(() => {
+        const as = (name: string, get: () => unknown) =>
+          Object.defineProperty(navigator, name, { get, configurable: true })
+        as('platform', () => 'MacIntel')
+        as('userAgentData', () => undefined)
+      })
+    await fallbackFileApis(page)
+    await page.goto('/')
+    const sect = sectPr(false).replace('</w:sectPr>', '<w:textDirection w:val="tbRl"/></w:sectPr>')
+    const docs = await openBody(
+      page,
+      `${chinese(12)}<w:p><w:pPr>${sect}</w:pPr></w:p>${lines('Last again', 45)}`,
+      sectPr(false),
+    )
+    const canvas = docs.locator('.editor-scroll .tiptap').first()
+    const first = canvas.locator(':scope > p.doc-vert-block').first()
+    await expect(canvas.locator('.page-gap').first()).toBeAttached()
+    // the native gap Chromium misplaces the character after an upright number with
+    const autospace = (el: Element) => getComputedStyle(el).getPropertyValue('text-autospace')
+    expect(await first.evaluate(autospace)).toMatch(/^(no-autospace)?$/)
+    expect(await canvas.locator(':scope > p').last().evaluate(autospace)).toMatch(/^(normal)?$/)
+    await expect(first).toHaveCSS('writing-mode', 'vertical-rl')
+    /** the caret's place in the first paragraph, -1 outside it */
+    const caret = () =>
+      first.evaluate((el) => {
+        const { focusNode, focusOffset } = getSelection()!
+        if (!focusNode || !el.contains(focusNode)) return -1
+        const range = document.createRange()
+        range.setStart(el, 0)
+        range.setEnd(focusNode, focusOffset)
+        return range.toString().length
+      })
+    await first.click()
+    await expect.poll(caret).toBeGreaterThan(20)
+    const start = await caret()
+    await page.keyboard.press('ArrowDown')
+    await expect.poll(caret).toBe(start + 1)
+    await page.keyboard.press('ArrowUp')
+    await expect.poll(caret).toBe(start)
+    await page.keyboard.press('ArrowRight')
+    await expect.poll(caret).toBeLessThan(start - 20)
+    await page.keyboard.press('ArrowLeft')
+    await expect.poll(caret).toBe(start)
+  })
 
 for (const [name, kind] of Object.entries(VERTICAL)) {
   const { body, direction = 'tbRl', landscape = false, pictures: drawn = 0 } = kind

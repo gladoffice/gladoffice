@@ -514,6 +514,7 @@
       if (!abort.signal.aborted) progress = { frame, total, realtime }
     }
     try {
+      await editor.host.imported?.()
       let file: { bytes: Uint8Array; mimeType: string; extension: string }
       let notice: string | undefined
       if (chosen === 'frames') {
@@ -647,10 +648,12 @@
   }
 
   /**
-   * Waits for the glyphs a part is cropped by; false when the selection turns out to draw
-   * nothing, where `project` is the whole drawing and must not be written in its place.
+   * Waits for a file still being imported and for the glyphs a part is cropped by; false when
+   * the selection turns out to draw nothing, where `project` is the whole drawing and must not
+   * be written in its place.
    */
   async function partReady(): Promise<boolean> {
+    await editor.host.imported?.()
     if (area !== 'drawing') await outlinesReady()
     return area === 'artboards' || !nothing
   }

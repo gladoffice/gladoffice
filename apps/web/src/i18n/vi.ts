@@ -71,9 +71,8 @@ export default {
   action_audio: 'Âm thanh mới',
   description_audio: 'Ghi âm, cắt, làm sạch và trộn âm thanh, với hiệu ứng và nhiều rãnh',
   untitled_audio: 'Âm thanh chưa đặt tên',
-  label_subtitles: 'Phụ đề',
+  label_subtitles: 'Trình chỉnh sửa phụ đề',
   action_subtitles: 'Phụ đề mới',
-  description_subtitles: 'Chỉnh sửa, căn thời gian, kiểm tra và chuyển đổi phụ đề bên cạnh video',
   untitled_subtitles: 'Phụ đề chưa đặt tên',
   label_scene3d: '3D',
   action_scene3d: 'Cảnh 3D mới',
@@ -87,13 +86,13 @@ export default {
   label_notebook: 'Notebook',
   label_video: 'Video',
   label_model: 'Mô hình 3D',
-  label_hex: 'Hex',
+  label_hex: 'Trình chỉnh sửa hex',
   label_paged: 'DjVu và XPS',
   label_cad: 'Bản vẽ CAD',
   looksLike: '{name} có vẻ là tệp {format}; đã mở bằng {app}',
-  label_viewers: 'Trình xem khác',
+  label_viewers: 'Trình xem/chỉnh sửa khác',
   description_viewers:
-    'Sách điện tử, tệp nén, phông chữ, email, lịch, notebook, video, mô hình 3D và mọi tệp dưới dạng hex',
+    'Phụ đề, sách điện tử, tệp nén, phông chữ, email, lịch, notebook, video, mô hình 3D và mọi tệp dưới dạng hex',
   backToHome: 'Quay lại Trang chủ',
   viewersOpenAsHex: 'Mở tệp dưới dạng hex',
   label_convert: 'Chuyển đổi hàng loạt',
@@ -109,6 +108,7 @@ export default {
   convertPerType: 'Một định dạng cho mỗi loại',
   convertUseRecipe: 'Dùng công thức',
   convertPictures: 'Hình ảnh',
+  convertSubtitles: 'Phụ đề',
   convertQuality: 'Chất lượng',
   convertResize: 'Đổi kích thước',
   convertResizeNone: 'Không',
@@ -717,7 +717,7 @@ export default {
   saveFormat_gladsheet: 'Bảng tính GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Thư mục bảng tính GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Thư mục thiết kế GladOffice (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
   saveFormat_gladsound: 'Âm thanh GladOffice (.gladsound)',
   saveFormat_gladaudio: 'Dự án âm thanh GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Thư mục dự án âm thanh GladOffice (.gladaudio)',
@@ -745,6 +745,7 @@ export default {
   saveFormat_hyperframes: 'Composition HyperFrames (.zip)',
   saveFormat_remotion: 'Dự án Remotion (.zip)',
   saveFormat_astro: 'Dự án Astro (.zip)',
+  saveFormat_hugo: 'Dự án Hugo (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Đã liên kết với {document}',
   linkedPictureUpdated: 'Hình ảnh đã được cập nhật từ thẻ chỉnh sửa',
@@ -805,7 +806,7 @@ export default {
   libraryPictures: 'Thư viện ảnh',
   librarySvgAssets: 'Thư viện tài nguyên SVG',
   librarySounds: 'Thư viện âm thanh',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: 'Khi bạn chọn một mục',
   libraryModeNew: 'Tệp mới',
   libraryModeInsert: 'Chèn vào {name}',
@@ -829,7 +830,7 @@ export default {
   versionsLoadFailed: 'Không tải được lịch sử phiên bản: {error}',
   versionKeepFailed: 'Không thể giữ lại phiên bản của “{name}” trong lịch sử: {error}',
   versionMissing: 'Phiên bản này không còn được lưu trên thiết bị này.',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: 'Lưu lịch sử vào thư mục…',
   gitFolderPickHolder: 'Chọn thư mục chứa {name} hoặc một thư mục cấp trên.',
   gitFolderLarge:
@@ -921,7 +922,7 @@ export default {
   openElsewhereEditHere: 'Chỉnh sửa tại đây',
   openElsewhereSaveBlocked:
     'Tệp “{name}” đang mở trong cửa sổ khác nên chưa được lưu ở đây. Trước tiên, hãy chọn “Chỉnh sửa tại đây”.',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: 'Cần GladOffice mới hơn để mở {name}',
   newerFile:
     'Tệp này được tạo bằng phiên bản GladOffice mới hơn. Hãy cập nhật GladOffice để mở tệp.',

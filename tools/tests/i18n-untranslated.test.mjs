@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
@@ -50,7 +50,10 @@ test('every dictionary has every English key with the same placeholders', () => 
 })
 
 test('a missing language file is a problem, except where a language may lack one', () => {
-  const { problems, untranslated } = scan((file) => !/[-/]de\.(?:ts|json)$/.test(file))
+  const { problems, untranslated } = scan(
+    (file) =>
+      existsSync(new URL(`../../${file}`, import.meta.url)) && !/[-/]de\.(?:ts|json)$/.test(file),
+  )
   assert.ok(problems.includes('apps/web/src/i18n/de.ts: the file is missing'), problems.join('\n'))
   assert.ok(untranslated.some(({ lang, set }) => lang === 'de' && set.newFile))
 })

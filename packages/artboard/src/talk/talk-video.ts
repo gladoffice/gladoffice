@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 // A recorded talk as a video document (docs/spec/editors/design-slide-tools.md, Record a
-// talk): its scenes (scenes.ts) with the pen, the laser and the blank screens over them, and the
-// voice on the Voice lane. The video export draws it and the Video editor edits it.
+// talk): its scenes (scenes.ts) with the pen, the laser and the blank screens over them, and each
+// with its part of the voice. The video export draws it and the Video editor edits it.
 import { t } from '../i18n'
 import type { ArtboardDocument, CanvasElement, ElementAnimation, Page } from '../types'
 import type { TalkRecording } from '../types-show'
 import { createShape } from '../utils/factory'
-import { uid } from '../utils/id'
 import { pageHeight } from '../utils/pages'
 import { strokeShape } from '../utils/ink'
 import { MAX_KEYFRAMES } from '../animation/effects/keyframes'
 import { LASER, LASER_OPACITY, laserRadius, showPen } from '../components/show/ink-look'
 import { talkScenes } from './scenes'
 import { SCENE_MIN } from '../video/model'
+import { sceneVoice } from '../video/screen-scene'
 import { cameraClips } from './camera'
 import { cameraPicture } from './camera-picture'
 
@@ -157,7 +157,7 @@ function pictures(
   const { camera } = talk
   if (!camera || camera.hidden?.includes(id)) return []
   const slide = { width: doc.width, height: pageHeight(doc, page) }
-  const clips = cameraClips(talk)
+  const clips = cameraClips(doc, talk)
   return clips.flatMap(({ src, at, duration, offset, cut }, k) => {
     // its last picture stands until the next clip's first: no flicker between them
     const next = clips[k + 1]?.at ?? Infinity
@@ -187,20 +187,11 @@ function pictures(
 export function talkVideo(source: ArtboardDocument): ArtboardDocument | null {
   const talk = source.recording
   if (!talk) return null
-  const video = talkScenes(source, (page, start, end) => [
+  return talkScenes(source, (page, start, end) => [
+    ...sceneVoice(talk.voice ?? [], start, end),
     ...strokes(source, page.id, talk, start, end),
     ...laserDots(source, page.id, talk, start, end),
     ...pictures(source, page, page.id, talk, start, end),
     ...screens(source, page, talk, start, end),
   ])
-  if (video && talk.voice)
-    video.audio = talk.voice.map(({ src, at, duration }) => ({
-      id: uid(),
-      track: 'voice',
-      src,
-      name: t('Voice recording'),
-      start: at,
-      duration,
-    }))
-  return video
 }

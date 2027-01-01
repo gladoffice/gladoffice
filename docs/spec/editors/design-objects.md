@@ -68,6 +68,8 @@ few layouts of native, editable elements, by rules (`agent/table-infographic.ts`
   - `timeline`: rows by a date or time, two to six, as the SmartArt process.
   - `cards`: two to eight rows, the first column of words as each card's name and the other
     cells as its lines, five at most.
+  - A right-to-left table's figures, timeline and cards run from the right (smartart.md, Model,
+    `rtl`).
 - **No text is lost:** a layout is offered only when it holds the text of every cell; the name of
   the label column, a total beside a chart and plain row numbers (1, 2, 3…) are the exceptions.
   A layout whose text would not fit, or would be so small that Check design calls it an error, is
@@ -86,7 +88,7 @@ few layouts of native, editable elements, by rules (`agent/table-infographic.ts`
 - **Size budget:** 450 source lines for the rules and the op, 120 for the menu.
 - **Acceptance** (`agent/table-infographic.test.ts`): `numbers with labels suit a chart, figures
 and cards`, `columns of other units get a chart each, side by side`, `rows by date or time suit a
-timeline`, `a table of words has cards for all its rows, the first too`, `no layout leaves a cell
+timeline`, `a right-to-left table has its timeline and cards from the right`, `a table of words has cards for all its rows, the first too`, `no layout leaves a cell
 out: a large table suits none`, `takes a colour of the page that can be read there, and stays on
 the page`, `a layout that would lose text is refused, naming those that suit`, `a chart says the
 currency of its numbers, and shows no column of several units`, `a column of codes is never left

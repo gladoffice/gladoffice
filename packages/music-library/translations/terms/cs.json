@@ -145,6 +145,17 @@
   "baroko",
   "cembalo"
  ],
+ "style_birthday-party": [
+  "narozeniny",
+  "narozeninová",
+  "k narozeninám",
+  "birthday"
+ ],
+ "style_boogie-woogie": [
+  "boogie",
+  "boogie woogie",
+  "barrelhouse"
+ ],
  "style_c-pop": [
   "cpop",
   "čínský pop"
@@ -166,6 +177,21 @@
   "filmová hudba",
   "soundtrack"
  ],
+ "style_classroom-calm": [
+  "třída",
+  "škola",
+  "tichá práce",
+  "čtení",
+  "do hodiny",
+  "classroom"
+ ],
+ "style_contemporary-rnb": [
+  "rnb",
+  "r'n'b",
+  "r and b",
+  "rhythm and blues",
+  "slow jam"
+ ],
  "style_corporate": [
   "firemní hudba",
   "hudba k prezentaci"
@@ -175,14 +201,29 @@
   "bluegrass",
   "western"
  ],
+ "style_disco": [
+  "diskotéka",
+  "70. léta",
+  "disko"
+ ],
  "style_documentary": [
   "hudba k dokumentu",
   "přírodopisný film",
   "vědecký dokument"
  ],
+ "style_drum-and-bass": [
+  "drum n bass",
+  "dnb",
+  "jungle",
+  "breakbeat"
+ ],
  "style_east-asian": [
   "východoasijská hudba",
   "hudba východní Asie"
+ ],
+ "style_electro-swing": [
+  "electroswing",
+  "elektro swing"
  ],
  "style_game-adventure": [
   "fantasy dobrodružství",
@@ -237,6 +278,13 @@
   "gospel",
   "kostelní hudba"
  ],
+ "style_graduation-march": [
+  "promoce",
+  "maturita",
+  "vyřazení",
+  "graduation",
+  "slavnostní nástup"
+ ],
  "style_hip-hop": [
   "hip hop",
   "rap",
@@ -249,6 +297,11 @@
  "style_house": [
   "edm",
   "taneční hudba"
+ ],
+ "style_indie-rock": [
+  "indie",
+  "alternativní rock",
+  "alternative rock"
  ],
  "style_inspirational": [
   "motivační hudba",
@@ -279,6 +332,27 @@
   "lofi",
   "lofi hip hop"
  ],
+ "style_logo-ident": [
+  "zvukové logo",
+  "audiologo",
+  "sonic logo",
+  "jingle",
+  "sting",
+  "audio logo"
+ ],
+ "style_lullaby": [
+  "na dobrou noc",
+  "před spaním",
+  "uspávanka",
+  "lullaby"
+ ],
+ "style_medieval-renaissance": [
+  "středověká",
+  "renesanční",
+  "stará hudba",
+  "minstrel",
+  "medieval"
+ ],
  "style_meditation": [
   "meditační hudba",
   "zen"
@@ -291,9 +365,22 @@
   "soul",
   "rnb"
  ],
+ "style_news-bed": [
+  "zprávy",
+  "zpravodajství",
+  "news",
+  "hlavní zprávy",
+  "news bed"
+ ],
  "style_pastoral": [
   "folk",
   "venkovská hudba"
+ ],
+ "style_podcast-intro": [
+  "podcast",
+  "znělka podcastu",
+  "intro",
+  "úvodní znělka"
  ],
  "style_polka-waltz": [
   "vídeňský valčík",
@@ -304,18 +391,78 @@
   "podkres k webináři",
   "doprovod k výkladu"
  ],
+ "style_punk-pop": [
+  "punk",
+  "punk pop",
+  "pop-punk",
+  "skate punk"
+ ],
+ "style_quiz-show": [
+  "kvíz",
+  "quiz",
+  "televizní soutěž",
+  "game show",
+  "trivia"
+ ],
+ "style_ragtime": [
+  "rag"
+ ],
+ "style_ramadan-evening": [
+  "ramadán",
+  "ramadan",
+  "iftar"
+ ],
  "style_reggaeton": [
   "reggaeton",
   "latin urban",
   "perreo"
  ],
+ "style_remembrance": [
+  "pohřeb",
+  "rozloučení",
+  "smuteční",
+  "pieta",
+  "memorial",
+  "tribute"
+ ],
  "style_rock-indie": [
   "indie rock",
   "pop rock"
  ],
+ "style_sea-shanty": [
+  "shanty",
+  "pirátská",
+  "námořnické popěvky",
+  "sea shanty"
+ ],
+ "style_soft-rock": [
+  "jemný rock",
+  "rocková balada",
+  "power ballad",
+  "easy rock"
+ ],
  "style_solo-keys": [
   "sólový klavír",
   "klavírní sólo"
+ ],
+ "style_spooky-halloween": [
+  "halloween",
+  "strašidelná",
+  "strašidelný dům",
+  "koleda nebo vám něco provedu",
+  "spooky"
+ ],
+ "style_sports-anthem": [
+  "sport",
+  "stadion",
+  "fotbal",
+  "zápas",
+  "fanoušci",
+  "sports anthem"
+ ],
+ "style_surf-rock": [
+  "surf",
+  "surf guitar"
  ],
  "style_suspense": [
   "thriller",
@@ -330,6 +477,19 @@
   "retrowave",
   "80. léta"
  ],
+ "style_techno": [
+  "rave",
+  "klubová"
+ ],
+ "style_trance": [
+  "trans",
+  "psytrance"
+ ],
+ "style_trap-beat": [
+  "trap",
+  "trap beat",
+  "808"
+ ],
  "style_tropical-house": [
   "tropical house",
   "letní house"
@@ -339,9 +499,22 @@
   "energický pop",
   "pohodový pop"
  ],
+ "style_waltz-orchestra": [
+  "valčík",
+  "ples",
+  "vídeňský valčík",
+  "waltz",
+  "ballroom"
+ ],
  "style_warm-acoustic": [
   "akustická kytara",
   "folk pop"
+ ],
+ "style_wedding": [
+  "svatební",
+  "první tanec",
+  "svatební obřad",
+  "wedding"
  ],
  "tag_arcade": [
   "Arkáda",

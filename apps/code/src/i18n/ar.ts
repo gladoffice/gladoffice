@@ -117,6 +117,6 @@ export default {
   projectErrorNotText: '«{name}» ليس ملفًا نصيًا، لذا لا يمكن تحريره هنا.',
   projectErrorMissing: 'لم يعد «{name}» موجودًا في المجلد.',
   projectErrorOther: 'لم تنجح العملية: {error}',
-  // English until translated (the shell's errorChangedOnDisk)
+  // the shell's errorChangedOnDisk
   projectChangedOnDisk: 'غيّر برنامج آخر الملف “{name}” على القرص منذ فتحه هنا.',
 } satisfies CodeStrings

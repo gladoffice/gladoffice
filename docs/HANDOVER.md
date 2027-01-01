@@ -18,6 +18,14 @@ videos, pictures, SVG drawings, code and text, music, sound and subtitles, and v
 files. The same program is the web app and PWA at <https://gladoffice.com>, the desktop app for
 Linux, Windows and macOS, and, for its cores, the `gladoffice` command line and MCP server.
 
+Beyond editing files: a website is published to the user's own Cloudflare account or GitHub
+repository, signed in or with a token, and its articles are edited there afterwards
+(`docs/spec/publish-site.md`, `publish-sign-in.md`, `site-content.md`); it also exports as an Astro or
+Hugo project. Docs, Slides, Sheets and PDF check accessibility, and Docs, Slides and Design write
+tagged PDF (`document-accessibility.md`). A deck can be recorded as a talk
+(`editors/design-slide-tools.md`), a photo made to move as a Living Photo (`living-photo.md`), and the
+desktop app offers larger AI models to download (`desktop.md`).
+
 - **Repository.** Public at <https://github.com/gladoffice/gladoffice> since 2026-12-19, from a
   rewritten history: commit ids from before that do not match the public ones. Work lands on
   `next`; `main` is fast-forwarded to it after every update.
@@ -197,7 +205,7 @@ System Access handles, so in-place save is the same code. Measured 2026-10-10:
 WebAssembly takes about 1.3–1.5 times as long as native code on pure computation,
 which users notice on the heavy jobs. So the app runs those natively and falls back to the
 WebAssembly engines when the native one fails or is missing: AI models, text recognition, AVIF,
-Trace image, MP3, the spreadsheet engine in a process of its own, and, on Linux, legacy formats
+Trace image, MP3, the spreadsheet engine in a process of its own, and, on Linux and Windows, legacy formats
 through an installed LibreOffice (`docs/spec/native-compute.md`). The Rust spreadsheet engine is
 one crate, `apps/sheets/native/xlsx-engine`: `packages/xlsx-wasm` compiles it to WASM, and the
 Sheets engine tests load that build.
@@ -310,7 +318,7 @@ sites: `docs/developers/open-in-gladoffice.md`.
 Commands, ports and the E2E setup are in `AGENTS.md`; machine quirks are at the end of
 `TODO.md`. Setup: Node ≥22.15 (Vite, Vitest and Playwright run on Node), Bun ≥1.4,
 Rust stable with the wasm32 target and wasm-bindgen-cli 0.2.114 for
-`bun run build:wasm`. `bun run build:web` runs Vite with an 8 GiB heap
+`bun run build:wasm`. `bun run build:web` runs Vite with a 12 GiB heap
 (`GLADOFFICE_BUILD_HEAP_MB` changes it); wait for the process to exit (Vite's timing line
 is not the end).
 

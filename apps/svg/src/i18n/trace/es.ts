@@ -60,5 +60,11 @@ export default {
   'trace.decimals': 'Decimales',
   'trace.nodeWarning': 'Umbral de aviso (nodos)',
   'trace.keepOriginal': 'Mantener visible el original',
+  'trace.keepText': 'Mantener el texto como texto',
+  'trace.readingText': 'Leyendo el texto… {percent}',
+  'trace.noText':
+    'Ningún texto de esta imagen se parece lo suficiente a una fuente de GladOffice. Las letras se convierten en formas.',
+  'trace.textFailed':
+    'No se pudo leer el texto. Comprueba la conexión y vuelve a elegir “Mantener el texto como texto”.',
   'trace.groupName': 'Imagen calcada',
 } satisfies Record<TraceKey, string>

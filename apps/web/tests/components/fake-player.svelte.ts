@@ -5,7 +5,7 @@ import type { PreviewControl, PreviewStatus } from '@gladoffice/music-library/pr
 export class FakePlayer implements PreviewControl {
   current = $state<string | null>(null)
   status = $state<PreviewStatus>('idle')
-  error = $state<string | null>(null)
+  error = $state.raw<PreviewControl['error']>(null)
   prepared: string[] = []
   loads: string[] = []
   disposed = false

@@ -70,9 +70,8 @@ export default {
   action_audio: '新建音频',
   description_audio: '录制、剪切、清理和混合声音，支持效果和多音轨',
   untitled_audio: '未命名音频',
-  label_subtitles: '字幕',
+  label_subtitles: '字幕编辑器',
   action_subtitles: '新建字幕',
-  description_subtitles: '在视频旁编辑、打轴、检查和转换字幕',
   untitled_subtitles: '未命名字幕',
   label_scene3d: '3D',
   action_scene3d: '新建3D场景',
@@ -86,13 +85,13 @@ export default {
   label_notebook: '笔记本',
   label_video: '视频',
   label_model: '3D模型',
-  label_hex: '十六进制',
+  label_hex: '十六进制编辑器',
   label_paged: 'DjVu与XPS',
   label_cad: 'CAD图纸',
   looksLike: '{name}看起来是{format}文件，已用{app}打开',
-  label_viewers: '其他查看器',
+  label_viewers: '其他查看器/编辑器',
   description_viewers:
-    '电子书、压缩包、字体、邮件、日历、Notebook、视频、3D模型和任意文件的十六进制视图',
+    '字幕、电子书、压缩包、字体、邮件、日历、Notebook、视频、3D模型和任意文件的十六进制视图',
   backToHome: '返回主页',
   viewersOpenAsHex: '以十六进制打开文件',
   label_convert: '批量转换',
@@ -107,6 +106,7 @@ export default {
   convertPerType: '按类型选择格式',
   convertUseRecipe: '使用转换方案',
   convertPictures: '图片',
+  convertSubtitles: '字幕',
   convertQuality: '质量',
   convertResize: '调整大小',
   convertResizeNone: '不调整',
@@ -673,7 +673,7 @@ export default {
   saveFormat_gladsheet: 'GladOffice工作簿(.gladsheet)',
   saveFormat_gladsheet_folder: 'GladOffice工作簿文件夹(.gladsheet)',
   saveFormat_glad_folder: 'GladOffice设计文件夹(.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
   saveFormat_gladsound: 'GladOffice声音(.gladsound)',
   saveFormat_gladaudio: 'GladOffice音频项目(.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOffice音频项目文件夹(.gladaudio)',
@@ -700,6 +700,7 @@ export default {
   saveFormat_hyperframes: 'HyperFrames合成(.zip)',
   saveFormat_remotion: 'Remotion项目(.zip)',
   saveFormat_astro: 'Astro项目(.zip)',
+  saveFormat_hugo: 'Hugo项目(.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: '已链接到{document}',
   linkedPictureUpdated: '已根据编辑标签页更新图片',
@@ -760,7 +761,7 @@ export default {
   libraryPictures: '图片库',
   librarySvgAssets: 'SVG素材库',
   librarySounds: '声音库',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: '选中素材时',
   libraryModeNew: '新建文件',
   libraryModeInsert: '插入到“{name}”',
@@ -782,7 +783,7 @@ export default {
   versionsLoadFailed: '无法加载版本历史记录：{error}',
   versionKeepFailed: '无法保留“{name}”的历史版本：{error}',
   versionMissing: '此版本已不再保存在此设备上。',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: '在文件夹中保留历史记录…',
   gitFolderPickHolder: '请选择包含“{name}”的文件夹，或其任意上级文件夹。',
   gitFolderLarge:
@@ -866,7 +867,7 @@ export default {
   openElsewhereText: '此文件已在另一个窗口中打开，在此窗口处于只读状态。',
   openElsewhereEditHere: '在此编辑',
   openElsewhereSaveBlocked: '“{name}”已在另一个窗口中打开，因此未在此处保存。请先选择“在此编辑”。',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: '{name}需要较新版本的GladOffice',
   newerFile: '此文件由较新版本的GladOffice创建。请更新GladOffice后再打开。',
   newerFileGet: '获取最新版GladOffice',

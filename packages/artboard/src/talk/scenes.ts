@@ -19,41 +19,13 @@ import type {
   SlideTimeline,
   Template,
 } from '../types'
-import type { TalkRecording, TalkSlide } from '../types-show'
+import type { TalkSlide } from '../types-show'
 import { createDocument } from '../utils/factory'
 import { uid } from '../utils/id'
 import { forEachElement } from '../utils/pages'
 import { clonePageWithNewIds } from '../utils/resize'
 import { autoplays, SCENE_DEFAULT, SCENE_MAX, SCENE_MIN } from '../video/model'
-
-/** a slide on show from `from` to `to`, ms on the recording's clock */
-interface Visit {
-  slide: TalkSlide
-  index: number
-  from: number
-  to: number
-}
-
-/**
- * The times the slides were shown. One too short for a scene, or of a slide deleted since, is
- * covered by the one before it, so everything after keeps its place under the voice.
- */
-export function visits(doc: ArtboardDocument, { slides, duration }: TalkRecording): Visit[] {
-  const found = slides.map((slide, k) => ({
-    slide,
-    index: doc.pages.findIndex((p) => p.id === slide.page),
-    length: (slides[k + 1]?.at ?? duration) - slide.at,
-  }))
-  const there = found.filter((v) => v.index >= 0)
-  const long = there.filter((v) => v.length >= SCENE_MIN)
-  const kept = long.length ? long : there.slice(-1)
-  return kept.map(({ slide, index }, k) => ({
-    slide,
-    index,
-    from: k ? slide.at : 0,
-    to: kept[k + 1]?.slide.at ?? duration,
-  }))
-}
+import { visits, type Visit } from './camera'
 
 /** a step of the slide and when the talk played it; undefined: it never did */
 interface Played {

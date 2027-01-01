@@ -1,0 +1,41 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  signInWith: 'تسجيل الدخول باستخدام {service}',
+  useToken: 'استخدام رمز وصول مميز بدلاً من ذلك',
+  signedInAs: 'تم تسجيل الدخول باسم {name}',
+  signedIn: 'تم تسجيل الدخول',
+  signOut: 'تسجيل الخروج',
+  enterCode: 'أدخل هذا الرمز في GitHub:',
+  copy: 'نسخ',
+  copied: 'تم النسخ',
+  openService: 'فتح {service}',
+  waiting: 'في انتظار {service}…',
+  cancel: 'إلغاء',
+  goBack: 'ارجع إلى GladOffice. يمكنك إغلاق هذه الصفحة.',
+  session: 'سلسلة مفاتيح النظام غير متاحة: يُحتفظ بتسجيل الدخول حتى تغلق GladOffice.',
+  failedDenied: 'رُفض تسجيل الدخول.',
+  failedExpired: 'انتهت مهلة تسجيل الدخول. حاول مرة أخرى.',
+  failedPort: 'يمنع برنامج آخر على هذا الكمبيوتر تسجيل الدخول. أغلقه، أو استخدم رمز وصول مميزًا.',
+  failedOffline: 'تعذّر الوصول إلى {service}. تحقّق من اتصالك.',
+  failedBusy: '{service} مشغول. حاول مرة أخرى لاحقًا.',
+  failed: 'فشل تسجيل الدخول: {error}',
+  signedOut: 'انتهت جلسة تسجيل دخولك. سجّل الدخول مرة أخرى.',
+  repository: 'المستودع',
+  chooseRepository: 'اختر مستودعًا',
+  loading: 'جارٍ التحميل…',
+  createRepository: 'إنشاء مستودع',
+  allowRepository: 'السماح لـ GladOffice باستخدام مستودع',
+  noRepository:
+    'لا يُسمح لـ GladOffice باستخدام أي مستودع بعد. اختر مستودعًا على GitHub، أو أنشئ واحدًا أولاً.',
+  repositoryRefused:
+    'لا يُسمح لـ GladOffice بالكتابة في هذا المستودع. اختره من خلال «السماح لـ GladOffice باستخدام مستودع».',
+  account: 'الحساب',
+  chooseAccount: 'اختر حسابًا',
+  accountRefused: 'لم يسمح Cloudflare بذلك. سجّل الخروج، ثم سجّل الدخول إلى الحساب الصحيح.',
+  tokenPage: 'فتح صفحة الرموز المميزة على GitHub',
+  tokenRepository: 'اختر المستودع هناك وأنشئ الرمز المميز.',
+  tokenPaste: 'الصق الرمز المميز هنا.',
+  importSteps: 'اختر GitHub و{repository} هناك، ثم اضغط على Save and Deploy.',
+} satisfies Record<keyof typeof en, string>

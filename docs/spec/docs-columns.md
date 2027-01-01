@@ -37,8 +37,37 @@ while page 2 began in column 2 (owner check against Word, 2026-11-03).
 A paragraph that has been moved into a column would take a page gap inside it along. So where
 such a paragraph runs over a page end, the gap stands after the paragraph and is drawn at the
 page end, and the paragraph's lines from the cut on are drawn at the top of the next page's
-first column (at the right in a right-to-left section). Not yet: on the canvas a paragraph is
-not split between two columns of one page; its last lines may stand below the first one's end.
+first column (at the right in a right-to-left section).
+
+**A paragraph cut between two columns of one page** (2026-12-31). The slicer already says where:
+each column of a page has its window of the flow (`PageSlice.regions`), with Word's rules for
+widows, kept lines, breaks, notes and whole tables in it. The canvas only draws that, and decides
+nothing: the paragraph stays one element in the column of its first line, and the lines from a
+column's start on are drawn in that column, by the same decoration as the lines after a page end
+and between the bands of vertical text (`page-gap-tail`). Every cut of a paragraph, by a column or by a page,
+begins one such part, so a long one may run over several columns and pages.
+
+- `columnPlaces` gives each column's window and its place on the page; `columnLayoutSpecs` places
+  the blocks by it and `buildPrintPageGaps` the parts.
+- The parts are moved by relative position alone: line breaks, heights and what is measured stay
+  as they are, so a pass cannot answer itself. Clicks, selection, find marks and tracked changes
+  are on the text itself and go with it.
+- A drawn part is its start, its end and its shift, and is drawn anew when any of them changes. An
+  edit inside a cut paragraph always lays it out again, also when its height stays; what is typed at
+  its end stands in the last part at once (2027-01-01).
+- A part begins with all of its first line: also a picture or a note mark before the line's text.
+- Right-to-left text in columns of two widths: the float that narrows some of its lines stands at
+  their left, so the shift leaves its width out, in print too (`splitIndent`).
+- Up and Down go from the last line of one part to the first of the next, and back, at the same
+  place in the column (`page-gap-nav.ts`). Hidden text is no place to stop; a space goes with the
+  direction of the letters before it.
+- Not yet: columns of different widths over several pages. Each cut there changes line breaks, and the
+  canvas stops measuring after six passes (`widthPassGate`), so some paragraphs keep other lines than
+  print, and the words after them stand elsewhere. A paragraph over three such columns is wrapped
+  again for two of them only. The shading and the borders of a cut paragraph stay with its first lines on the canvas. A protected
+  block and a table are never cut by a column there.
+- Budget: 300 lines of code with the tests' helpers not counted; nothing new is loaded or measured
+  beyond one position for each cut.
 
 The page preview, print and PDF export use the same column regions.
 
@@ -54,6 +83,11 @@ and selects the smallest common height that fits all columns.
 - E2E `docs-pagination.spec.ts`: `a two-column document fills column 1 then column 2
 on every page, and column 1 continues on the next page`, and `a paragraph that runs over a
 page end in the second of two left-to-right columns goes on in the first` (also right-to-left).
+- E2E `docs-columns.spec.ts`: `the canvas has every word where print has it` (columns of one and of
+  two widths, right to left, balanced, a paragraph over several columns, kept lines, a table and a
+  column break; no word stands in the margin or over another), `caret, typing, selection and tracked
+changes work across the cut`, `what is typed in a paragraph cut by a column stands in the columns`
+  and `a picture that begins the first line of a later column goes with it`.
 - Unit `apps/docs/tests/pagination.test.ts`: `computeSectionedSlicesF2 — multi-column
 flow` (filling, page turns, column breaks, balancing at a continuous section end, no
   balancing at the document end) and the `columnLayoutSpecs` placements.

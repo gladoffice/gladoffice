@@ -46,6 +46,16 @@ test('a click on an empty placeholder starts typing in it', async ({ page }) => 
   await expect(title).toHaveText('Annual report')
 })
 
+test('a double-click on a placeholder leaves the text the keys', async ({ page }) => {
+  const frame = await editor(page, 'slides')
+  // the first click opens the text, the second press lands beside its one empty line
+  await frame.locator(`${canvas} [data-prompt]`).first().dblclick()
+  await expect(frame.locator(`${canvas} .text-editing`)).toBeFocused()
+  await page.keyboard.type('Annual report')
+  await expect(frame.locator(`${canvas} .text-editing`)).toHaveText('Annual report')
+  await expect(frame.locator(`${canvas} .text-editing`)).toBeFocused()
+})
+
 test('leaving an empty placeholder keeps its prompt and adds no undo step', async ({ page }) => {
   const frame = await editor(page, 'slides')
   const undo = frame.getByRole('button', { name: /^Undo/ })

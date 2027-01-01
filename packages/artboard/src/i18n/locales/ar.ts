@@ -1069,6 +1069,8 @@ export default {
   'Screen recording': 'تسجيل الشاشة',
   Recording: 'جارٍ التسجيل',
   'Stop recording': 'إيقاف التسجيل',
+  'Looking for places to zoom in on… {percent}%': 'جارٍ البحث عن مواضع للتكبير عليها… {percent}%',
+  'This browser cannot decode the video.': 'لا يمكن لهذا المتصفح فك ترميز الفيديو.',
   'Smart Upscale': 'التكبير الذكي',
   'Remove background': 'إزالة الخلفية',
   'Edit image': 'تحرير الصورة',
@@ -2122,8 +2124,14 @@ export default {
     'تم التصدير. تبقى بعض الحركات في حالتها النهائية: {elements}',
   'Remotion project (.zip)': 'مشروع Remotion (.zip)',
   'React code to render with Remotion': 'كود React للعرض باستخدام Remotion',
+  // ── a website published to Cloudflare (docs/spec/publish-site.md)
+  'Publish…': 'نشر…',
+  'The desktop app can publish the website straight to Cloudflare.':
+    'يمكن لتطبيق سطح المكتب نشر موقع الويب مباشرةً إلى Cloudflare.',
   'Astro project (.zip)': 'مشروع Astro (.zip)',
   'Website code to build with Astro': 'شفرة الموقع لبنائه باستخدام Astro',
+  'Hugo project (.zip)': 'مشروع Hugo (.zip)',
+  'Website code to build with Hugo': 'شفرة الموقع لبنائه باستخدام Hugo',
   'Exported. Some motion is left out: {elements}': 'تم التصدير. تم تخطي بعض الحركات: {elements}',
   Resolution: 'الدقة',
   'Page size': 'حجم الصفحة',
@@ -2608,8 +2616,8 @@ export default {
   'Editable document (.docx)': 'مستند قابل للتحرير (.docx)',
   'Edit image in a new tab': 'تحرير الصورة في علامة تبويب جديدة',
   'Edit in the Music editor': 'التحرير في محرر الموسيقى',
-  // ── 3D models (English until translated)
-  // ── the code layer: English until the translators run
+  // ── 3D models
+  // ── the code layer
   Code: 'كود',
   'Insert code': 'إدراج كود',
   'This code came from another file and has not run.': 'هذا الكود من ملف آخر ولم يُشغَّل.',
@@ -2798,7 +2806,7 @@ export default {
   'Upload video': 'رفع فيديو',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     'تعذّر تنزيل بعض الخطوط: {fonts}. تم التصدير بخطوط بديلة.',
-  // ── interactive slides (English until translated)
+  // ── interactive slides
   Interactive: 'تفاعلي',
   'Calculated result': 'نتيجة محسوبة',
   'Name|number input': 'الاسم',
@@ -3065,7 +3073,7 @@ export default {
   'Show the next hidden slide': 'عرض الشريحة المخفية التالية',
   'B / W': 'B / W',
   'Black / white screen': 'شاشة سوداء / بيضاء',
-  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7)
   'The fly-through moves between scenes': 'تتنقل الجولة بالكاميرا بين المشاهد',
   'Drag a piece onto the scene to place it.|platformer palette': 'اسحب قطعة إلى المشهد لوضعها.',
   'Pose on this scene|3D object': 'وضعية الكائن في هذا المشهد',
@@ -3198,7 +3206,7 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'استخدم ملف نموذج أصغر أو أزل أحد النماذج أولًا.',
-  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10)
   '2D canvas|fly-through kind': '2D لوحة رسم',
   'Slight depth|canvas fly-through': 'عمق خفيف',
   'Decorations|canvas fly-through': 'الزخارف',
@@ -3213,7 +3221,7 @@ export default {
   'Canvas map|canvas fly-through': 'خريطة لوحة الرسم',
   'Scale|canvas map': 'تغيير الحجم',
   'Turn|canvas map': 'تدوير',
-  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5)
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'يحذف PowerPoint ما يلي: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'مشي الشخصية الرئيسية وقفزاتها',
   'the parallax layers|fly-through pptx loss': 'طبقات اختلاف المنظر',
@@ -3314,7 +3322,7 @@ export default {
   'Country or region|globe place type': 'بلد أو منطقة',
   'Continent|globe place type': 'قارة',
   'Ocean|globe place type': 'محيط',
-  // ── hand-drawn fills and the two-pass outline (English until translated)
+  // ── hand-drawn fills and the two-pass outline
   sketch: 'رسم يدوي',
   Hachure: 'تهشير',
   'Cross-hatch': 'تهشير متقاطع',
@@ -3491,10 +3499,11 @@ export default {
   'This text stays text: its font or its formatting cannot be converted to outlines.':
     'يبقى هذا النص نصًا: لا يمكن تحويل خطه أو تنسيقه إلى مخططات تفصيلية.',
   'Record the screen': 'تسجيل الشاشة',
-  'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'تصبح الشاشة أو النافذة أو علامة التبويب التي تشاركها مشهدًا في هذا الفيديو، بمدة لا تتجاوز 10 دقائق. لا شيء يغادر هذا الجهاز.',
+  'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
+    'تصبح الشاشة أو النافذة أو علامة التبويب التي تشاركها مشهدًا في هذا الفيديو، وبعد 10 دقائق يستمر التسجيل في المشهد التالي. لا شيء يغادر هذا الجهاز.',
   Microphone: 'الميكروفون',
   'Zoom in where things happen': 'التكبير على مواضع الأحداث',
+  'The recording stopped because it reached 380 MB.': 'توقف التسجيل لأنه بلغ 380 ميغابايت.',
   'This browser could not record the screen.': 'تعذّر على هذا المتصفح تسجيل الشاشة.',
   'Nothing to zoom in on was found in the recording.': 'لم يُعثر في التسجيل على ما يستدعي التكبير.',
   'Zooms were added where things happen in the recording.':

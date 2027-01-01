@@ -36,7 +36,7 @@
       "src": ["general: SubRip SRT format description; WHATWG HTML track element and WebVTT (W3C)"]
     },
     {
-      "h2": "What the Subtitles app does with SRT",
+      "h2": "What the Subtitle editor does with SRT",
       "list": [
         {
           "text": "Shows the cues in a table to correct the text, split and merge lines, and shift, stretch or sync the times beside the linked video.",
@@ -133,7 +133,7 @@
     },
     {
       "q": "Can I shift all the subtitle times at once?",
-      "a": "Yes. In the Subtitles app, Timing › **Shift times…** moves all cues, or the selected one and all after it. **Change speed…** stretches them for another frame rate.",
+      "a": "Yes. In the Subtitle editor, Timing › **Shift times…** moves all cues, or the selected one and all after it. **Change speed…** stretches them for another frame rate.",
       "src": [
         "apps/code/src/strings.ts",
         "apps/code/src/CodeEditor.svelte toolbar",

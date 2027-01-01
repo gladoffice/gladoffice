@@ -18,7 +18,7 @@ import {
   type EditJournal,
   type StructuralJournalOp,
 } from './edit-journal'
-import { givers, inverseOf, timeOf } from './edit-journal-moves'
+import { givers, inverseOf, lastOperation, timeOf } from './edit-journal-moves'
 import { movesNow, nameNow } from './moved-file-state'
 import { lazySheetMeta, type LazyWorkbookState } from './univer-state'
 import { fileToScreen, type Place } from './view-transform'
@@ -55,23 +55,49 @@ function historyOf(
     .sort((a, b) => timeOf(a.op) - timeOf(b.op))
 }
 
-/** The cell of the file that stands at a place of the sheet now; null when the session made it. */
-function fileCellFinder(
+type FindCell = (row: number, column: number) => FileCell | null
+const finders = new WeakMap<EditJournal, { state: string; known: Map<string, FindCell> }>()
+
+/** The cell of the file that stands at a place of the sheet now; null when the session made it.
+ *  Made once for each state of the journal: a sort takes long to turn round, and the grid asks for
+ *  every cell it draws. `lines`: only as whole rows and columns and sorts have moved them. */
+export function fileCellFinder(journal: EditJournal, sheetId: string, lines = false): FindCell {
+  const counts = [journal.structuralOps, journal.arrivals].map((lists) =>
+    [...lists].map(([id, { length }]) => `${id}:${length}`).join(),
+  )
+  const state = `${lastOperation()} ${counts.join(' ')}`
+  let made = finders.get(journal)
+  if (made?.state !== state) finders.set(journal, (made = { state, known: new Map() }))
+  const key = `${lines} ${sheetId}`
+  const find = made.known.get(key) ?? finderBefore(journal, sheetId, Infinity, lines)
+  made.known.set(key, find)
+  return find
+}
+
+function finderBefore(
   journal: EditJournal,
   sheetId: string,
-  before = Infinity,
-): (row: number, column: number) => FileCell | null {
+  before: number,
+  lines = false,
+): FindCell {
   const past = historyOf(journal, sheetId, before)
+    .filter(({ op }) => !lines || 'index' in op || op.kind === 'sort-rows')
     .reverse()
-    .map(({ op, move }) => ({ op, back: cellMover(sheetId, inverseOf(move)!) }))
+    .map(({ op, move }) => ({
+      op,
+      back: cellMover(sheetId, inverseOf(move)!),
+      there: undefined as FindCell | undefined,
+    }))
   return (row, column) => {
     const way = new Map<StructuralJournalOp, { sheetId: string; rows: number }>()
     let at = { row, column }
-    for (const { op, back } of past) {
-      const was = back(at.row, at.column)
+    for (const step of past) {
+      const { op } = step
+      const was = step.back(at.row, at.column)
       if (!was) return null
       if (was.sheet !== sheetId) {
-        const cell = fileCellFinder(journal, was.sheet, timeOf(op))(was.row, was.column)
+        step.there ??= finderBefore(journal, was.sheet, timeOf(op))
+        const cell = step.there(was.row, was.column)
         return cell && { ...cell, way: new Map([...cell.way, [op, { sheetId, rows: 0 }], ...way]) }
       }
       if (op.kind === 'sort-rows') way.set(op, { sheetId, rows: at.row - was.row })
@@ -254,9 +280,12 @@ export function lazySheetScreenExtent(
   let { rowCount: rows, columnCount: columns } = file
   for (const { op, move } of historyOf(state.editJournal, sheetId, before)) {
     if (move.kind === 'insert' || move.kind === 'delete') {
-      const count = move.kind === 'insert' ? move.count : -move.count
-      if (move.axis === 'row') rows = Math.max(0, rows + count)
-      else columns = Math.max(0, columns + count)
+      const { kind, at, count } = move
+      // empty lines deleted past the last one take none of the file's
+      const after = (reach: number) =>
+        kind === 'insert' ? reach + count : Math.max(Math.min(reach, at), reach - count)
+      if (move.axis === 'row') rows = after(rows)
+      else columns = after(columns)
     } else if (move.kind === 'reorder') {
       if (Math.min(move.from, move.before) < rows)
         rows = Math.max(rows, move.before, move.from + move.count)

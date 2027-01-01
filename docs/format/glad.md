@@ -280,7 +280,7 @@ times its minified size).
 | `captions`    | no | a video's captions, at most 2000 cues (below) |
 | `film`        | no | a video's motion blur, grade and grain ([docs/spec/motion/film-post.md](../spec/motion/film-post.md)) |
 | `colorScheme` | no | the light and dark colour schemes by role ([docs/spec/editors/design-styles.md](../spec/editors/design-styles.md), Light and dark colours) |
-| `site`        | no | a website's settings: `title`, `description`, `shareImage`, `favicon`, `lang`, `url`, `form`, `standardPages` (`{article?: true, lists?: true}`: the standard pages that are on; absent: both off) |
+| `site`        | no | a website's settings: `title`, `description`, `shareImage`, `favicon`, `lang`, `url`, `form`, `standardPages` (`{article?: true, lists?: true}`: the standard pages that are on; absent: both off), `publish` (minor 1: where the site was last published, an entry for each target, [docs/spec/publish-site.md](../spec/publish-site.md); `cloudflare`: `{account, name, address?}`, the account and the Worker; `github`: `{repository, branch?, folder?, astro?: true, hugo?: true, actions?: true}`, `astro` and `hugo` never both; a malformed entry is dropped) |
 | `fonts`       | no | embedded fonts: `embed`, `scope`, `families` and `files` (Embedded fonts, below) |
 | `info`        | no | Document properties › Info: the common metadata and `subject`, `category`, `company` (Info, below) |
 | `app`         | no | GladOffice's own fields (App fields, below) |
@@ -342,8 +342,8 @@ Record a talk). Every time in `recording` is ms on the recording's own clock, fr
   `large`; `shape`: `rectangle` (absent), `round`, `hexagon` or `heart`; `place`: `[x, y]`, 0 to 1, in place of
   a corner: how far right and down it is, as shares of the room the slide leaves it; `hidden`: the ids of the pages shown without it.
 - `slides`: each slide as it came on show, in order of time, a slide as often as it was shown:
-  `{page, at, back?, zoom?, clicks?, on?}`. `page` is the page id (one no longer in the file is skipped by
-  a reader, the slide before it staying); `back: true` shows it finished,
+  `{page, at, back?, zoom?, clicks?, on?}`. `page` is the page id (of one no longer in the file a
+  reader plays nothing: the time until the next slide is left out, with the sound and picture of it); `back: true` shows it finished,
   `zoom: true` zooms it in (a followed zoom) instead of its own transition; `clicks` are the times its
   click builds were played, in order (of a slide with a `timeline`, by turns when it came to a
   pause point or its end and when a click played on, each the first time); `on` the clicks on elements that start effects of their own
@@ -419,6 +419,13 @@ A page file holds one page:
 | `app`          | no | GladOffice's own fields (App fields, below) |
 | `extensions`   | no | data of other programs, kept verbatim and never interpreted |
 
+`post` also has `slug` (decision 2026-12-31): the article's address, `blog/<slug>/`, and the name of its file
+in an Astro project. Small letters of any script (NFC), digits and hyphens, at most 80 characters, not digits
+alone, and unique in the document. It is set once, when the website is first exported or published, and
+stays when the title, the page's name or the order changes. `""`: not set yet, the title will give it.
+Absent: the document is older than the field, and the article keeps the address made from the page's name.
+A program that copies a page writes `""` in the copy.
+
 ### Folded pages
 
 A design's page may be one side of a folded sheet (minor 1; [docs/spec/leaflets.md](../spec/leaflets.md)).
@@ -492,7 +499,8 @@ Each type adds its own fields. The required ones decide whether the file opens:
 | `code`       | `src` (the script, a `media/` `.js` file), `runtime` | `poster`, `params`, `seek`, `posterTime`, `posterOf` (The code element, below) |
 
 A diagram: a group with `diagram` (minor 1) is a SmartArt diagram. `diagram` is
-`{layout, nodes}`: `layout` is one of `basic-list`, `vertical-bullet-list`,
+`{layout, nodes, rtl?}`: `rtl` says that it runs from the right (`true`) or the left (`false`);
+absent, the first letter with a direction in the outline says it. `layout` is one of `basic-list`, `vertical-bullet-list`,
 `basic-process`, `chevron-process`, `basic-cycle`, `org-chart`, `basic-pyramid`,
 `basic-matrix`, `basic-venn`, `radial`, `mind-map`, `flowchart-down` and `flowchart-right`, and
 `nodes` is the outline in order, 1 to 500 of `{id, text, level, picture?, kind?, label?, links?, collapsed?}`.
@@ -965,7 +973,7 @@ rule, the same for all strict GladOffice formats, is in
 - A writer writes the lowest minor the file actually uses (README.md, Versions and
   extensions). GladOffice writes `"minor": 1` when the document has a field minor 1 brought
   (a page's `fold` or `hidesGraphics`, a slide's `timeline`, a deck's `recording`, a group's `diagram` or
-  `diagramParts`, an animation's `pptxPreset`, a layout's `copyOf`, a media element's `clip.still`) and leaves `minor` out
+  `diagramParts`, an animation's `pptxPreset`, a layout's `copyOf`, a media element's `clip.still` or `clip.voice`, a website's `site.publish`) and leaves `minor` out
   otherwise. The JSON Schema does not check this, and the reader opens a file with one of these
   fields and no `minor`.
 - A file of schema 6 and a higher minor opens: the reader drops the fields it does not

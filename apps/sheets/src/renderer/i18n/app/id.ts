@@ -311,14 +311,14 @@ export const id = {
     'Buku kerja tidak dapat disimpan; perubahan Anda tetap ada di dokumen yang terbuka',
   appIconSetUnsupported: 'Kombinasi ikon ini tidak dapat disimpan ke xlsx — pilih set ikon lain.',
   appNeedFullLoadSort:
-    'Mengurutkan, memfilter, memindahkan rentang, dan memisahkan teks ke kolom memerlukan mode muat penuh — buku kerja ini terlalu besar dan dimuat sebagian secara streaming.',
-  appFullLoadFilterTitle: 'Filter memerlukan pemuatan penuh',
+    'Buku kerja ini besar dan berisi rumus. Selnya tidak dapat diurutkan, dipindahkan, dipisahkan, atau dihapus sebagai duplikat.',
+  appFullLoadFilterTitle: 'Perintah ini memerlukan seluruh buku kerja',
   appFullLoadFilterBody:
-    'Buku kerja ini besar dan baru dimuat sebagian secara streaming. Filter (termasuk hitungan nilai) memerlukan data lengkap agar benar. Muat seluruh buku kerja sekarang?',
+    'Buku kerja ini besar dan baru sebagian yang dimuat. Perintah ini memerlukan semua data agar hasilnya benar. Muat seluruh buku kerja sekarang, lalu pilih perintah itu lagi?',
   appFullLoadStart: 'Muat semua',
-  appFullLoadRunning: 'Memuat seluruh buku kerja — filter tersedia setelah selesai…',
+  appFullLoadRunning: 'Memuat seluruh buku kerja…',
   appFullLoadTooLarge:
-    'Buku kerja ini terlalu besar untuk dimuat sepenuhnya ke memori; filter tidak tersedia untuk file ini.',
+    'Buku kerja ini terlalu besar untuk dimuat sepenuhnya ke memori, sehingga perintah ini tidak tersedia untuk file ini.',
   appDialogCancel: 'Batal',
   appPivotSheetNoMove: 'Lembar ini berisi PivotTable — memindahkan rentang belum didukung.',
   appMergeOverTable:

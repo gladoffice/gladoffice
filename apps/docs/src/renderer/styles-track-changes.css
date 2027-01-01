@@ -54,18 +54,20 @@
 
 /* a paragraph whose mark is deleted joins the next paragraph in the final views, and one
    whose mark is inserted joins it in Original: its text and the next paragraph's run on in
-   one line (22-accept-across); list items keep their own lines (their markers need a block box) */
-.rev-display-original :is(p, h1, h2, h3, h4, h5, h6).doc-para-mark-ins:not(.doc-para-ins-collapse),
+   one line (22-accept-across); list items keep their own lines (their markers need a block box).
+   With tag names before the +, Chromium restyles every paragraph of the document whenever a
+   block comes in or goes (docs-document-runtime.md, Long documents) */
+.rev-display-original .doc-para-mark-ins:not(.doc-para-ins-collapse, .doc-li),
 .rev-display-original
-  :is(p, h1, h2, h3, h4, h5, h6).doc-para-mark-ins:not(.doc-para-ins-collapse)
+  .doc-para-mark-ins:not(.doc-para-ins-collapse, .doc-li)
   + :is(p, h1, h2, h3, h4, h5, h6),
-.rev-display-none :is(p, h1, h2, h3, h4, h5, h6).doc-para-mark-del:not(.doc-para-del-collapse),
-.rev-display-simple :is(p, h1, h2, h3, h4, h5, h6).doc-para-mark-del:not(.doc-para-del-collapse),
+.rev-display-none .doc-para-mark-del:not(.doc-para-del-collapse, .doc-li),
+.rev-display-simple .doc-para-mark-del:not(.doc-para-del-collapse, .doc-li),
 .rev-display-none
-  :is(p, h1, h2, h3, h4, h5, h6).doc-para-mark-del:not(.doc-para-del-collapse)
+  .doc-para-mark-del:not(.doc-para-del-collapse, .doc-li)
   + :is(p, h1, h2, h3, h4, h5, h6),
 .rev-display-simple
-  :is(p, h1, h2, h3, h4, h5, h6).doc-para-mark-del:not(.doc-para-del-collapse)
+  .doc-para-mark-del:not(.doc-para-del-collapse, .doc-li)
   + :is(p, h1, h2, h3, h4, h5, h6) {
   display: inline;
 }

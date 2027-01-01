@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-// English until translated.
 import type { en } from './en'
 
 export default {
   cloudGoOnAsk: 'Google Drive откроется в отдельном окне.',
   cloudGoOn: 'Далее',
   cloudWaiting: 'Продолжите в окне Google. Когда закончите, оно закроется автоматически.',
+  cloudWaitingBrowser: 'Продолжите в браузере. Когда закончите там, вернитесь сюда.',
   cloudOpenAgain: 'Открыть окно снова',
   cloudWindowDone: 'Готово. Это окно можно закрыть.',
   cloudSaveWhere: 'Куда сохранить файл в Google Drive?',

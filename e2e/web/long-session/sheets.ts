@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { expect, type FrameLocator } from '@playwright/test'
 import { repoRoot } from '../helpers'
 import { api, select } from '../sheets-nightly-helpers'
+import { CELL_LINES, isWaiting } from './parts'
 import type { At, Session } from './session'
 
 const ENTRIES = [
@@ -73,25 +74,9 @@ export const sheets: Session = {
   // a formula has its value a moment after it is written, opened or done again
   async shows(_page, root) {
     let text = ''
-    const waiting = async () => /^\S+ [bi]* {2}=/m.test((text = await read(root as FrameLocator)))
+    const waiting = async () =>
+      isWaiting((text = await api<string>(root as FrameLocator, CELL_LINES)))
     await expect.poll(waiting, { timeout: 30_000 }).toBe(false)
     return text
   },
 }
-
-const read = (root: FrameLocator): Promise<string> =>
-  api(
-    root,
-    `return api.getActiveWorkbook().getSheets().map((sheet) => {
-        const cells = []
-        for (let row = 0; row < 40; row++)
-          for (let column = 0; column < 12; column++) {
-            const at = sheet.getRange(row, column)
-            const [value, formula] = [at.getDisplayValue(), at.getFormula()]
-            const style = at.getCellStyleData() || {}
-            const look = (style.bl ? "b" : "") + (style.it ? "i" : "")
-            if (value !== '' || formula || look) cells.push(at.getA1Notation() + ' ' + look + ' ' + value + ' ' + formula)
-          }
-        return sheet.getSheetName() + '\\n' + cells.join('\\n')
-      }).join('\\n')`,
-  )

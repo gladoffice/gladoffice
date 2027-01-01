@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abra seu arquivo SRT",
-      "text": "Pressione **Abrir Legendas** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.srt` ou arraste-o para a janela."
+      "text": "Pressione **Abrir Editor de legendas** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.srt` ou arraste-o para a janela."
     },
     {
       "title": "Salve como VTT",
@@ -63,7 +63,7 @@
     {
       "h2": "SRTs antigos em outras codificações",
       "paragraphs": [
-        "Muitos arquivos SRT foram salvos em codificações antigas como Windows-1252, GB18030 ou Big5. O app Legendas mostra na linha de status a codificação que usou. Se as letras parecerem erradas, escolha ali a correta antes de editar ou converter. O VTT sempre é UTF-8, como os navegadores esperam."
+        "Muitos arquivos SRT foram salvos em codificações antigas como Windows-1252, GB18030 ou Big5. O Editor de legendas mostra na linha de status a codificação que usou. Se as letras parecerem erradas, escolha ali a correta antes de editar ou converter. O VTT sempre é UTF-8, como os navegadores esperam."
       ]
     }
   ],

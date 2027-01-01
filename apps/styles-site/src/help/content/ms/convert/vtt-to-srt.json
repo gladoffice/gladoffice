@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka fail VTT anda",
-      "text": "Tekan **Buka Sari kata** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.vtt`, atau lepaskannya pada tetingkap."
+      "text": "Tekan **Buka Editor sari kata** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.vtt`, atau lepaskannya pada tetingkap."
     },
     {
       "title": "Simpan sebagai SRT",

@@ -14,9 +14,12 @@ import {
   type PresetId,
 } from '@gladoffice/living-photo'
 import { effectsOf, freshEffect, nextOrder, setEffects } from '../../../animation/effects'
-import { livingSeed } from '../../../animation/living'
+import { isLiving, livingSeed } from '../../../animation/living'
 import { editor, findElement } from '../../../store/editorStore.svelte'
 import type { ImageElement } from '../../../types'
+import { forEachElement } from '../../../utils/pages'
+import { isVideo } from '../../../video/model'
+import { ambienceOf } from './ambience'
 
 export type PresetChoice = PresetId | 'custom'
 
@@ -123,15 +126,25 @@ export function setSeed(id: string, seed: number) {
 /** a new random seed (the user asked for another one: not a deterministic draw) */
 export const shuffledSeed = () => Math.floor(Math.random() * 2 ** 31)
 
-/** Remove Living Photo: `living` and the clock step go in one undo step */
+/**
+ * Remove Living Photo: `living` and the clock step go in one undo step, and with the page's
+ * last living picture its sound (docs/spec/living-photo.md, 4.5)
+ */
 export function removeLiving(id: string) {
-  editor.updateElements([id], (el) => {
-    if (el.type !== 'image') return
+  const at = editor.pageIndex
+  editor.mapDocument((doc) => {
+    const page = doc.pages[at]!
+    const el = findElement(page, id)
+    if (el?.type !== 'image') return
     delete el.living
     setEffects(
       el,
       effectsOf(el).filter((a) => a.effect !== 'living-photo'),
     )
+    let left = false
+    forEachElement(page, (other) => void (left ||= isLiving(other)))
+    const sound = ambienceOf(page)
+    if (sound && !left && !isVideo(doc)) page.elements = page.elements.filter((e) => e !== sound)
   })
 }
 

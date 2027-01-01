@@ -349,6 +349,38 @@ export const PROMPT_ID: PromptStrings = {
       profession: 'satu alat atau produk profesi itu',
       'world-contemporary': 'satu objek dari jalanan dan layar budaya itu',
     },
+    craft: {
+      photo:
+        'Biarkan lensa yang bergerak: dorong masuk pelan, geser melewati benda dekat yang di luar fokus, pindahkan fokus dari dekat ke jauh. Foto yang hanya membesar tampak seperti salindia: pisahkan subjek dari latar dan gerakkan keduanya dengan kecepatan berbeda. Suara: tempat itu sendiri (angin, jalan, ruangan), tangan pada benda, paling banyak satu klik rana.',
+      print:
+        'Bangun gambar seperti mesin cetak: satu tinta rata setiap kali, sedikit meleset dari register, lalu ditekan; lembaran terangkat, berbalik, dan menumpuk di bawah kamera yang tegak lurus ke kertas. Bayangan lembut dan pendar mengubah tinta jadi cahaya: tinggalkan, biarkan warna muncul utuh. Suara: rol, dentum mesin press, kertas bergeser dan robek.',
+      'east-asian':
+        'Biarkan bagian kosong gambar berperan: kamera menyusurinya seperti tangan membuka gulungan lukisan, dan kabut, air, atau bidang polos menyambung dua tempat. Ornamen dari tepi ke tepi tak memberi mata arah: gerakkan satu benda saja di bagian terbuka dan biarkan tenang sebelum potongan. Suara: satu petikan dawai atau ketukan kayu diliputi hening, air, kertas.',
+      painting:
+        'Biarkan cat yang membuat perubahan: sapuan meletakkan bentuk, lapisan cair menyebar, satu warna merayap ke bawah tetangganya; kamera mendekati permukaan, entah anyaman, gurat, atau kilap. Tekstur yang merayap di atas bentuk bergerak tampak seperti filter: tetapkan butiran pada bidang dan sapuan pada objeknya. Suara: bulu kuas, air, kain pada permukaan.',
+      drawing:
+        'Biarkan goresan muncul seperti tangan membuatnya (garis, titik, gosokan, bercak), bentuk utama sebelum detail, kamera dekat tempat goresan jatuh. Gambar yang tergurat di mana-mana sekaligus tampak buatan mesin: biarkan satu tempat memimpin. Garis makhluk hidup boleh bergetar dari gambar ke gambar; kertasnya diam. Suara: alat pada bidangnya.',
+      craft:
+        'Gerakkan potongan seperti jari: geser, lipat, putar pada engsel, letakkan, dengan jeda singkat saat tangan melepas; kamera rendah dan dekat. Potongan yang meluncur tanpa bobot tampak tempelan: pasang satu lampu tetap, di depan atau belakang, yang menanggapi tiap gerak, dan biarkan kertas kusut, benang menegang, tanah liat penyok. Suara: bahan disentuh, dilipat, diketuk.',
+      digital:
+        'Bergeraklah menurut aturan pembangun gambar: piksel melompat satu sel penuh, karakter berganti di tempat, garis luar melengkung lewat titiknya, benda padat berputar di bawah satu cahaya tetap. Piksel atau karakter yang berputar atau berskala mulus merusak grid: gambar ulang di tiap langkah dan geser per sel penuh; di tempat lain kamera boleh meluncur. Suara: nada pendek bersih, klik tombol, dengung rendah.',
+      'art-movement':
+        'Gerakkan gagasan aliran itu sendiri: bidang saling bergeser, titik berkumpul menjadi bentuk, sosok bervolume berputar dalam satu cahaya miring. Lukisan terkenal dengan zoom lambat adalah salindia museum: bangun adegan baru dari jenis bentuknya dan biarkan beraksi satu per satu. Suara: alat pada bidangnya, serta satu instrumen atau bunyi zaman itu.',
+      'world-folk':
+        'Biarkan pola dibuat di depan mata: tumbuh menurut urutan ditenun, disulam, diukir, atau dilukis, kamera menyusuri bingkai lalu mundur melihat keseluruhan. Motif yang dibengkokkan atau dicampur dengan daerah lain kehilangan makna: gerakkan utuh dan jaga simetrinya. Suara: alat tenun, jarum, pahat, atau kuas bekerja, halaman rumah di belakang.',
+      design:
+        'Bergeraklah lewat konstruksi: bagian meluncur di sumbu tata letak, mengunci, membelah, berputar pada poros nyata; kamera melaju lurus di sepanjang tepi atau naik dinding. Bila semua bergerak, keteraturan hilang: gerakkan satu, biarkan yang lain menjawab, dan akhiri shot pada bingkai yang layak jadi poster. Suara: klik kering, grendel, kayu, kaca, atau baja.',
+      animation:
+        'Bergerak dari pose ke pose: ancang-ancang kecil, perubahan cepat, lalu jeda saat hanya mata, rambut, atau kain yang bergerak, sementara latar bergeser dengan lajunya sendiri. Sosok yang dihaluskan merata tampak melayang: biarkan bobot memimpin dan bagian longgar menyusul. Tanpa sosok, tanda melompat dan berubah dari frame ke frame. Suara: langkah, kain, satu pukulan tepat tiap sentuhan.',
+      genre:
+        'Biarkan cahaya membangun suasana sebelum benda apa pun: menyapu, berkilat, berkedip, atau padam, dan subjek menanggapinya; kamera menemukan benda dari balik tepi atau mengikuti jejak. Semua properti genre sekaligus adalah toko kostum: beri tiap shot satu petunjuk, sisanya di luar bingkai. Suara: ruangan atau cuaca, lalu satu bunyi yang belum terjelaskan.',
+      literature:
+        'Ceritakan lewat yang ditinggalkan orang: pintu sedikit terbuka, uap di atas cangkir, lampu yang meredup; kamera beranjak dari detail kecil ke maknanya, dan potongan menjawab pertanyaan atau menundanya. Gambar yang mengulang kata di sebelahnya tak menambah apa pun: tunjukkan saat sebelum atau sesudahnya. Suara: halaman, pena, langkah di kamar sebelah, lalu hening.',
+      profession:
+        'Tunjukkan pekerjaan dalam urutan sebenarnya: alat mencengkeram, melakukan satu hal tepat, dan hasilnya tetap terlihat; kamera dari meja kerja ke titik sentuh lalu kembali. Jabat tangan dan ikon melayang cocok untuk usaha apa pun: rekam satu gerak khas yang hanya dilakukan profesi ini, dalam cahaya tempat kerjanya. Suara: alat itu pada bahannya, ruangan yang bekerja.',
+      'world-contemporary':
+        'Bergeraklah seperti tempat itu: papan nama menyala bagian demi bagian, panel berlukis menggelinding lewat, pintu gulung terangkat, label ditempel keras; kamera berjalan setinggi mata dan berhenti pada satu hal. Tumpukan lambang negara adalah lapak suvenir: pilih satu benda sehari-hari, biarkan warna dan ausnya menceritakan tempat. Suara: lalu lintas, suara orang, radio di dalam rumah.',
+    },
   },
   check: {
     strongest:

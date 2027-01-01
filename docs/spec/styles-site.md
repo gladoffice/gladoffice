@@ -790,7 +790,9 @@ the style site). A style favourited in the app's gallery is one here and the oth
 - **Stars.** Every style card (Home, its pages, the family and sub-category pages, the
   browser's own results, More styles like this) has a star toggle (the app's own: outline when not a favourite, filled when one; owner,
   2026-11-03) at its picture's top
-  corner, and the style page has one beside its name. The star has no round background (owner,
+  corner, and the style page has one beside its name, whose room is kept from the first paint
+  (the page's script shows the star later, and one name in five would wrap to another line on a
+  phone). The star has no round background (owner,
   2026-11-13): it keeps the theme's colours (the text colour as an outline when not a
   favourite, the accent fill when one) and draws its own dark edge and light halo
   (`--on-picture-edge`, `--on-picture-halo`) so it reads on any picture, light, dark or busy;
@@ -1158,7 +1160,8 @@ icon, each with its words as tooltip (`title`) and accessible name; Use is the o
 2026-11-01). The name truncates and the controls
 stay, from 320 px wide. The buttons and the picker are added by the page's script, so a
 page read without JavaScript shows only the name and Use; with it their room is kept from the
-first paint, so the bar does not grow to a second row on a phone when they show.
+first paint, so the bar does not grow to a second row on a phone when they show (E2E: `a style
+page's top does not move when the style's fonts arrive after the first paint`).
 
 - _Colour scheme._ The export draws its own scheme toggle; the copy in `preview/` hides it,
   and the bar's button switches the preview between its light and dark schemes instead. The
@@ -1265,7 +1268,10 @@ Owner decision, 2026-10-31 (architecture.md, Site metadata):
   build tests check). `robots.txt` names only `/sitemap.xml` and disallows nothing under
   `/styles/`. The old subdomain's own robots and sitemap are gone (it had none of its own
   files besides the pages).
-- **Head data.** Every page has `og:type`, `og:title`, `og:description`, `og:url` (the
+- **Head data.** A description is cut to the sentences a results page shows (a style's text is
+  about 250 letters; the page and its JSON-LD have all of it), and the Favourites page, which
+  is `noindex`, names no canonical or `hreflang` address (architecture.md, Site metadata › Head
+  audit; 2026-12-31). Every page has `og:type`, `og:title`, `og:description`, `og:url` (the
   canonical address), `og:locale` and `og:locale:alternate` for each other site language,
   `og:site_name` (GladOffice) and `og:image` with `og:image:type`, `og:image:width`,
   `og:image:height` and `og:image:alt`, and a Twitter `summary_large_image` card with
@@ -1331,7 +1337,7 @@ Hosting unit tests (synthetic files only):
 Build (`apps/styles-site/tests/build.test.ts`, against a built `dist-styles/`):
 
 - `every style has a page in every language`
-- `every page has a title, a description, a canonical link and complete hreflang alternates`
+- `every page passes the head audit`
 - `the language switch links the same page in every language`
 - `pages load nothing from third-party origins and external links open in a new tab`
 - `a style page lists every template of the style with links to the app in the page language`
@@ -1365,6 +1371,11 @@ Unit (`apps/styles-site/tests/*.test.ts`):
 - `a new website template is picked up without a code change`
 - `each family maps to a composition and loud styles take the louder arrangement`
 - `style text colours meet contrast in both schemes`
+- `small text is never in or on a style's own colour, which is only sure of 3:1`
+- `the notebook's name, on the surface, meets 3:1 in every style and both schemes`
+- `the poster's picture never takes contrast from the name printed over it`
+- `the search says which result the arrow keys are on, and Tab leaves it for the page`
+- `a search without results is a sentence, not an empty list`
 - `search finds a style by any of its names, folded`
 - `search finds a style by its keywords and its tags in the page's language`
 - `the build data keeps aliases, keywords and tags apart in every language`

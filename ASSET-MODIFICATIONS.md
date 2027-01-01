@@ -670,6 +670,25 @@ shape and simplifies it. Natural Earth is in the public domain; the outlines car
 border, name or flag, are authored "GladOffice (Natural Earth data)" and are dedicated CC0 1.0
 like the rest of the library (`docs/spec/assets-sources.md`, Map data).
 
+Batch SVG-MORE1 (31 December 2026) added 308 drawings, and batch SUBJECTS1 (the same day) 30 with
+ready motions, drawn in code (`tools/svg-assets/subjects/`). Claude Opus 5.6 at medium effort drew
+all 338 for GladOffice as original work under CC0-1.0, the world map below excepted. That day 30
+older drawings got ready motions and `buildings-fuel-station-flat-cut` two more tags; only their
+metadata changed.
+
+Batch SVG-GAPS1 (1 January 2027) added 175 drawings of everyday things (office, school, health,
+travel, household, workshop, garden). Claude Opus 5.6 at medium effort drew them for GladOffice as
+original work under CC0-1.0.
+
+Batch SVG-GAPS2 (1 January 2027) added 173 drawings of tools and industry, laboratory, food,
+sport and games, music instruments, festivals and customs, weather and maps. Claude Opus 5.6 at
+medium effort drew them for GladOffice as original work under CC0-1.0.
+
+`symbols-world-map-in-six-colours-flat-cut` (batch SVG-MORE1, 31 December 2026) is the outline
+of `symbols-map-world-mono-line`, so Natural Earth's land, thinned and coloured by continent (the
+line between Europe and Asia is a rough one along the Urals and the Caucasus). Its author field
+names the model that did it and Natural Earth's data; CC0 1.0 like the rest.
+
 The set styles (`humaaans`, `open-peeps`, `kenney-toon`, `kenney-shape`; owner, 2026-11-21) are
 drawings from four CC0 1.0 illustration sets, re-cut and rigged for GladOffice by Dot (GPT-6.2
 Astra xhigh): Humaaans and Open Peeps by Pablo Stanley (https://www.humaaans.com/,
@@ -899,12 +918,18 @@ keep_io_types=True)`, so inputs and outputs stay float32 (2026-11-02). Compared 
 - `packages/tts/src/robot/data/zh.json` (kept in git): a selection of `zh/dict.txt` and
   `zh/phrases.txt`, and `zh/chars.txt` with the characters grouped by reading, with the same
   licences inside. Built by `tools/tts/robot/build.mjs`.
+- `packages/tts/src/g2p/zh/traditional.json` (in git): the common characters of the simplified
+  table of `packages/stt/data/zh-script.json` below (OpenCC, Apache-2.0). Built by
+  `tools/tts/zh/traditional.mjs`.
 - The build gzips every file into `tts/<hash>/` pieces of at most 20 MiB (docs/spec/tts.md, 6).
 - `packages/music-core/src/sing/lexicon-en.json` (docs/spec/music/singer.md; the robot voice reads
   it too) and `packages/music-core/models/sing-zh.txt`: cut from the files above by
   `packages/music-core/tools/sing-data.ts`: the CMU Pronouncing Dictionary's words, chosen with the
   en_US and en_GB spelling dictionaries' word lists, which are not copied, and pypinyin's readings of common
   characters and of the words that read them another way. Each file has its licence inside.
+- `packages/music-core/models/sing-{cs,id,la,nl,pl,sv,tr,vi}.txt` (docs/spec/music/singer.md, Spelling
+  rules): GladOffice's own spelling rules, written by hand. They were measured against WikiPron's word
+  lists (Wiktionary, CC BY-SA), of which nothing is copied.
 
 ## Speech to text files (packages/stt/files, the `stt` pack)
 
@@ -1123,6 +1148,12 @@ coverage, copied unchanged from the review reproduction directory, and are Apach
 - `apps/sheets/tests/fixtures/converted.ods`: a small conversion and formula fixture.
 
 These fixtures contain no user documents or third-party assets.
+
+## Screen recording fixtures
+
+`packages/cli/tests/fixtures/typing.webm` (9 s, letters appearing one after another) and
+`film.webm` (6 s, two of the template pictures, `CC0-1.0`, one moving a little before the other,
+with noise) were made with ffmpeg for the zoomPath test and are Apache-2.0.
 
 ## Template cut-outs
 
@@ -1369,6 +1400,38 @@ in that preset's `source` field and its family spec (`docs/spec/music-*.md`):
 | `winds-harmonica.bin`                                    | harmonica                                               |
 | `winds-saxophone.bin`, `winds-saxophone-novib.bin`       | saxophone                                               |
 
+## The desktop app's larger models (packages/cutout/larger, the `larger` pack)
+
+**Speech to text** (`turbo/`): Whisper large-v3-turbo by OpenAI (code and weights MIT,
+`LICENSE-whisper.txt`), from OpenAI's own URL, checked, exported and quantised by the same scripts as
+base and small (Speech to text files); copies of that pack's vocabulary and VAD model with their
+licences. Each file gzipped (`<name>.gzip`, level 9). Training data: about 5 million hours of audio
+collected from the internet, partly with transcripts made by an earlier Whisper, not published.
+
+| File                        |       Bytes | SHA-256                                                            |
+| --------------------------- | ----------: | ------------------------------------------------------------------ |
+| `turbo/encoder.onnx.gzip`   | 382,148,763 | `c4783bbea181d86546bdbfc1fa12471b246a26c9966ac0b7976754921f45d97d` |
+| `turbo/decoder.onnx.gzip`   | 153,574,082 | `59ab7c579facd3faeae607dab810c5d591a4b11624e4469904fe2faa22d2a842` |
+| `turbo/config.json.gzip`    |         125 | `0867ad0ac3e2ce6d31c54670a42990a98884f4ae0305d36441dd37b2583c6831` |
+| `turbo/vocab.tiktoken.gzip` |     370,469 | `2951626a3f103d7cb4db96505c837edfbcd7bc0b5bf72922fa0feec1f1e57c62` |
+| `turbo/vad.onnx.gzip`       |   1,936,520 | `4be9f94f4c6eee1d9995ce35ab73c43bd1959ec1d2e28c2fd2826e7689100252` |
+
+**Recognize text**: PaddlePaddle's official ONNX files (Apache-2.0; https://huggingface.co/PaddlePaddle, the repositories,
+revisions and source hashes are in `packages/ocr/tools/convert-ppocr.py`). Modified by GladOffice: that
+script moves the first and last steps into each graph; the weights are unchanged.
+`ppocr-characters.json` holds the recognisers' characters from their `inference.yml`. The pack holds
+PaddleOCR's licence, `LICENSE-PaddleOCR`, as `packages/cutout/assets/ppocr` does.
+
+| File                           | Source                         |      Bytes | SHA-256                                                            |
+| ------------------------------ | ------------------------------ | ---------: | ------------------------------------------------------------------ |
+| `ppocr-characters.json`        | the four recognisers           |     94,494 | `43d5c2e5c6941592ca86d0f09d67446ef30fa3b3ee16da17b3fc8a287dd02d6e` |
+| `ppocr-turn.onnx`              | PP-LCNet_x1_0_doc_ori          |  6,788,433 | `bbc8cc8a6fb069eca973fbb15ef3c92cc97706430dc41b088b7e2aa00fed1180` |
+| `ppocr-v6-det.onnx`            | PP-OCRv6_small_det             |  9,880,841 | `9c2bbd94638c5997f071201cd29835f6f36b622c6610ce145d7cc0505e739dde` |
+| `ppocr-v6-rec.onnx`            | PP-OCRv6_small_rec             | 21,159,862 | `c7c23237f770a629c00a1fa239010d16b5c302dbbbd2726adea90231e4aac9e7` |
+| `ppocr-v5-korean-rec.onnx`     | korean_PP-OCRv5_mobile_rec     | 13,419,282 | `70aa1619ad1bcfab77d55f1588a26471cac43bdda9202f408e8b19b96364d0ac` |
+| `ppocr-v5-devanagari-rec.onnx` | devanagari_PP-OCRv5_mobile_rec |  7,912,810 | `8a72b588571363aeae6cbb52e74e69a4d421a8e08b1b114e1f3d6f5490db5413` |
+| `ppocr-v5-thai-rec.onnx`       | th_PP-OCRv5_mobile_rec         |  7,891,506 | `ea8f94d16cd172353fd2b36dc0016d0ffe6c6bc255f9778137aa98c7e2da310e` |
+
 ## Sound effects analysed from recordings
 
 The slide sound effects (`packages/music-core/src/sfx/`) ship no recorded audio. Five
@@ -1382,11 +1445,15 @@ and 2211 (page turn); kyles, Freesound 452572 (cash register); Julien_Matthey, F
 
 ## Music library pieces
 
-The 1,332 pieces in `packages/music-library/library/pieces/` are CC0 1.0 Universal score data,
+The 3,757 pieces in `packages/music-library/library/pieces/` are CC0 1.0 Universal score data,
 not recordings. The original pieces were written by AI models; each names its author
 in `meta.composer`. Classical score files are also CC0; their public-domain or CC0
 sources remain in their metadata. The dedication and full legal text are in
 `packages/music-library/library/LICENSE-CONTENT` (`docs/spec/music-library.md`).
+
+On 2026-12-31, 98 pieces composed by Claude Opus 5.6 at medium effort were added, 91 of them in 30
+styles that the library lacked. They are original work under CC0-1.0 like the rest; no recording,
+sample or existing score is in them.
 
 On 2026-10-26, 231 ready-encoded classical scores were added from the owner's
 `music-library/classical/top200` (144) and `top500` (87) batches. Their musical data,

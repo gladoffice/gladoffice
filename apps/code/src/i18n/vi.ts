@@ -116,7 +116,7 @@ export default {
   projectErrorNotText: '“{name}” không phải là tệp văn bản, nên không thể chỉnh sửa ở đây.',
   projectErrorMissing: '“{name}” không còn trong thư mục.',
   projectErrorOther: 'Không thực hiện được: {error}',
-  // English until translated (the shell's errorChangedOnDisk)
+  // the shell's errorChangedOnDisk
   projectChangedOnDisk:
     '“{name}” đã bị một chương trình khác thay đổi trên đĩa kể từ khi được mở ở đây.',
 } satisfies CodeStrings

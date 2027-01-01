@@ -6,13 +6,9 @@
 // nightly run or a deploy. Its own config keeps it out of the E2E suites. The test names are
 // the acceptance list in the spec.
 //
-// GLADOFFICE_A11Y_REPORT=<file.jsonl> also appends every violation found, one JSON line each,
-// and the Tab walks to <file>-tab.jsonl (the audit's raw data; a failed test restarts the
-// worker, so each result is written as it comes).
-import { appendFileSync, readFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
+// GLADOFFICE_A11Y_REPORT=<file.jsonl> (axe.ts) also gets the Tab walks, in <file>-tab.jsonl.
 import { resolve } from 'node:path'
-import { expect, test, type Frame, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import {
   homeCardRegistry,
   homePageCards,
@@ -30,12 +26,13 @@ import {
   pickMenu,
   repoRoot,
   type Kind,
+  newFromHome,
 } from '../web/helpers'
 import { configureProvider } from '../web/agent-helpers'
 import { closeAiDock, openAiSettings } from '../web/bar-menu-helpers'
 import { pictographs } from '../web/label-in-name-helpers'
-
-const axeSource = readFileSync(createRequire(__filename).resolve('axe-core/axe.min.js'), 'utf8')
+import { report, scanFrame, summary, type Finding } from './axe'
+import { tabWalk } from './focus'
 
 /**
  * What the scan judges: WCAG 2.1 A and AA. Contrast is left to ui-consistency.spec.ts, which
@@ -62,73 +59,11 @@ const content = [
   'iframe[sandbox]',
 ]
 
-interface Finding {
-  where: string
-  rule: string
-  impact: string | null
-  help: string
-  targets: string[]
-  html: string[]
-}
-
-/** appends one result to the report (GLADOFFICE_A11Y_REPORT), if one is asked for */
-function report(suffix: string, value: unknown) {
-  const out = process.env.GLADOFFICE_A11Y_REPORT
-  if (out)
-    appendFileSync(out.replace(/(\.jsonl?)?$/, `${suffix}.jsonl`), JSON.stringify(value) + '\n')
-}
-
-/** axe in one frame; violations as findings, null when `only` matches nothing there */
-async function scanFrame(frame: Frame, where: string, only?: string): Promise<Finding[] | null> {
-  if (!(await frame.evaluate(() => 'axe' in window))) await frame.evaluate(axeSource)
-  if (only && !(await frame.locator(only).count())) return null
-  const result = await frame.evaluate(
-    ({ options, exclude, only, pictographs }) => {
-      const run = (window as unknown as { axe: { run: (...a: unknown[]) => Promise<unknown> } }).axe
-        .run
-      const include = only ? [...document.querySelectorAll(only)] : [document]
-      type Result = { violations: { id: string; nodes: { target: string[] }[] }[] }
-      return (run({ include, exclude: exclude.map((s) => [s]) }, options) as Promise<Result>).then(
-        (result) => {
-          // a pictograph's letters are not its label
-          for (const v of result.violations)
-            if (v.id === 'label-content-name-mismatch')
-              v.nodes = v.nodes.filter(
-                (n) => !document.querySelector(n.target.at(-1)!)?.matches(pictographs.join(',')),
-              )
-          result.violations = result.violations.filter((v) => v.nodes.length)
-          return result
-        },
-      )
-    },
-    { options: runOptions, exclude: content, only, pictographs },
-  )
-  const violations = (
-    result as {
-      violations: {
-        id: string
-        impact: string | null
-        help: string
-        nodes: { target: unknown[]; html: string }[]
-      }[]
-    }
-  ).violations
-  return violations
-    .filter((v) => v.nodes.length)
-    .map((v) => ({
-      where,
-      rule: v.id,
-      impact: v.impact,
-      help: v.help,
-      targets: v.nodes.slice(0, 12).map((n) => n.target.map(String).join(' >>> ')),
-      html: v.nodes.slice(0, 12).map((n) => n.html.slice(0, 200)),
-    }))
-}
-
 /** the shell page and every same-origin frame of the active editor; `only` limits it */
 async function scan(page: Page, where: string, only?: string): Promise<Finding[]> {
   await page.evaluate(() => document.fonts.ready)
-  const shell = await scanFrame(page.mainFrame(), `${where} (shell)`, only)
+  const scope = { options: runOptions, exclude: content, only, pictographs }
+  const shell = await scanFrame(page.mainFrame(), `${where} (shell)`, scope)
   let scanned = shell !== null
   const found = shell ?? []
   for (const frame of page.mainFrame().childFrames()) {
@@ -140,7 +75,7 @@ async function scan(page: Page, where: string, only?: string): Promise<Finding[]
         !el.hasAttribute('sandbox'),
     )
     if (!editorFrame) continue
-    const inFrame = await scanFrame(frame, `${where} (editor frame)`, only)
+    const inFrame = await scanFrame(frame, `${where} (editor frame)`, scope)
     if (inFrame) scanned = true
     found.push(...(inFrame ?? []))
   }
@@ -149,12 +84,6 @@ async function scan(page: Page, where: string, only?: string): Promise<Finding[]
   for (const finding of found) report('', finding)
   return found
 }
-
-/** what a failing test prints: one line per rule and where it is */
-const summary = (found: Finding[]) =>
-  found.map(
-    (f) => `${f.where}: ${f.rule} (${f.impact}) ${f.help}: ${f.targets.join(', ')} | ${f.html[0]}`,
-  )
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -218,8 +147,7 @@ const cards = (homeCardRegistry as readonly HomeCardEntry[]).filter(
 
 for (const card of cards) {
   test(`${card.id} has no axe violations, its File menu open too`, async ({ page }) => {
-    await page.goto('./')
-    await page.locator(`.create-card.${card.id}`).click()
+    await newFromHome(page, card)
     const root = await editor(page, card.kind)
     await page.waitForTimeout(500)
     const found = await scan(page, card.id)
@@ -397,84 +325,6 @@ test("the Video viewer's Save As GIF dialog has no axe violations", async ({ pag
   expect(summary(found)).toEqual([])
 })
 
-interface Stop {
-  at: string
-  name: string
-  shows: boolean
-  frame: boolean
-}
-
-/**
- * The focused element, followed into editor frames: where it is, its name as a screen reader
- * would start to read it, and whether its focus shows (it looks different once blurred). It
- * leaves the element focused.
- */
-function focusStop(page: Page): Promise<Stop> {
-  return page.evaluate(() => {
-    let doc: Document = document
-    let element = doc.activeElement
-    let frame = false
-    while (element instanceof HTMLIFrameElement && element.contentDocument) {
-      doc = element.contentDocument
-      element = doc.activeElement
-      frame = true
-    }
-    if (!element || element === doc.body) return { at: 'body', name: '', shows: false, frame }
-    const el = element as HTMLElement
-    const at = `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}.${String(el.className).split(' ').filter(Boolean).slice(0, 2).join('.')}`
-    const labelled = el
-      .getAttribute('aria-labelledby')
-      ?.split(/\s+/)
-      .map((id) => doc.getElementById(id)?.textContent ?? '')
-      .join(' ')
-    const name = (
-      el.getAttribute('aria-label') ||
-      labelled ||
-      (el as HTMLInputElement).labels?.[0]?.textContent ||
-      el.textContent ||
-      el.getAttribute('title') ||
-      el.getAttribute('placeholder') ||
-      ''
-    )
-      .trim()
-      .slice(0, 60)
-    if (el.isContentEditable) return { at, name, shows: true, frame }
-    const look = () => {
-      // a looping animation (a spinner) cannot finish; it is no focus ring
-      for (const animation of el.getAnimations({ subtree: true }))
-        if (animation.effect?.getComputedTiming().endTime !== Infinity) animation.finish()
-      const style = getComputedStyle(el)
-      return [
-        style.outlineStyle === 'none' ? 'none' : `${style.outlineWidth} ${style.outlineColor}`,
-        style.boxShadow,
-        style.backgroundColor,
-        style.borderColor,
-        style.color,
-        style.textDecorationLine,
-      ].join('|')
-    }
-    const focused = look()
-    el.blur()
-    const blurred = look()
-    ;(el as HTMLElement & { focus(o?: object): void }).focus({
-      focusVisible: true,
-      preventScroll: true,
-    })
-    return { at, name, shows: focused !== blurred, frame }
-  })
-}
-
-/** Tab from the top of the page, at most `limit` times: the stops in order */
-async function tabWalk(page: Page, limit: number, key = 'Tab'): Promise<Stop[]> {
-  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
-  const stops: Stop[] = []
-  for (let i = 0; i < limit; i++) {
-    await page.keyboard.press(key)
-    stops.push(await focusStop(page))
-  }
-  return stops
-}
-
 test('Home: Tab walk', async ({ page }) => {
   await page.goto('./')
   await expect(page.locator('.create-card').first()).toBeVisible()
@@ -483,8 +333,7 @@ test('Home: Tab walk', async ({ page }) => {
 
 for (const card of cards) {
   test(`${card.id}: Tab walk`, async ({ page }) => {
-    await page.goto('./')
-    await page.locator(`.create-card.${card.id}`).click()
+    await newFromHome(page, card)
     await editor(page, card.kind)
     await page.waitForTimeout(500)
     report('-tab', { where: card.id, stops: await tabWalk(page, 80) })

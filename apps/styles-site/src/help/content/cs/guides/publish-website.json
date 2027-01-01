@@ -1,0 +1,64 @@
+{
+  "title": "Publikování webu na Cloudflare nebo GitHub | GladOffice",
+  "description": "Dostaňte web navržený v GladOffice na internet: přímo na svůj účet Cloudflare, nebo přes vlastní repozitář na GitHubu.",
+  "h1": "Publikování webu",
+  "lead": "Web navržený v aplikaci [Web a aplikace](apps/site) se publikuje na váš vlastní účet Cloudflare nebo do vašeho vlastního repozitáře GitHub. Otevřít ho může kdokoli na internetu.",
+  "glyph": "globe",
+  "sections": [
+    {
+      "h2": "Publikování webu na Cloudflare (desktopová aplikace)",
+      "steps": [
+        {
+          "title": "Otevřete publikování",
+          "text": "Zvolte Soubor › Exportovat návrh › **Publikovat…** a potom **Cloudflare**."
+        },
+        {
+          "title": "Přihlaste se",
+          "text": "Poprvé stiskněte **Přihlásit se přes Cloudflare**, v prohlížeči udělte souhlas a vraťte se do GladOffice. Máte-li více účtů, jeden vyberte. Nebo zvolte **Použít místo toho přístupový token** a vložte token s oprávněními Workers Scripts, Edit, a Account Settings, Read."
+        },
+        {
+          "title": "Zvolte název webu",
+          "text": "Stane se první částí adresy."
+        },
+        {
+          "title": "Publikujte",
+          "text": "Stiskněte **Publikovat** a v dalším okně vyjádřete souhlas. Web se otevře na adrese `https://name.account.workers.dev`; u nové adresy to může minutu trvat."
+        }
+      ],
+      "paragraphs": [
+        "Po změně publikujte znovu a odešlou se jen změněné soubory.",
+        "Chcete-li web stáhnout z internetu, smažte jeho Worker na řídicím panelu Cloudflare."
+      ]
+    },
+    {
+      "h2": "Publikování webu přes GitHub",
+      "steps": [
+        {
+          "title": "Vytvořte repozitář",
+          "text": "Vytvořte na GitHubu repozitář, nebo zvolte novou složku v některém, který už máte."
+        },
+        {
+          "title": "Otevřete publikování",
+          "text": "Zvolte Soubor › Exportovat návrh › **Publikovat…** a v desktopové aplikaci ještě **GitHub**."
+        },
+        {
+          "title": "Přihlaste se a vyberte repozitář",
+          "text": "V desktopové aplikaci stiskněte **Přihlásit se přes GitHub**, zadejte kód na stránce GitHubu a vyberte repozitář ze seznamu. Pokud v něm není, stiskněte **Povolit GladOffice používat repozitář**. Ve webové aplikaci zapište repozitář ve tvaru `owner/name`, z dialogového okna otevřete stránku tokenů na GitHubu, vyberte tam pouze tento repozitář a vložte token."
+        },
+        {
+          "title": "Publikujte",
+          "text": "Stiskněte **Publikovat**. Desktopová aplikace vás v dalším okně požádá o souhlas."
+        },
+        {
+          "title": "Připojte Cloudflare, jen jednou",
+          "text": "Přejděte odkazem v dialogovém okně do Cloudflare, zvolte GitHub a repozitář a stiskněte Save and Deploy. Pokud dialogové okno ukazuje větev, kořenový adresář nebo příkaz k sestavení, zadejte je tam."
+        }
+      ],
+      "paragraphs": [
+        "Od té chvíle každé publikování web aktualizuje.",
+        "Místo kroku 5 můžete zapnout Možnosti › **Publikovat pomocí GitHub Actions** a přidat do repozitáře tajné klíče `CLOUDFLARE_API_TOKEN` a `CLOUDFLARE_ACCOUNT_ID`. Token pak potřebuje také oprávnění Workflows, Read and write. Volba Možnosti › **Publikovat jako** určuje, co se do repozitáře uloží: soubory webu, projekt Astro nebo projekt Hugo. U projektu Cloudflare sestaví web příkazem k sestavení, který ukazuje dialogové okno (`npm run build` nebo `hugo`), a články můžete upravovat v repozitáři. Když přejdete z jednoho projektu na druhý, vaše články se přesunou s ním."
+      ]
+    }
+  ],
+  "related": ["guides/desktop", "guides/privacy"]
+}

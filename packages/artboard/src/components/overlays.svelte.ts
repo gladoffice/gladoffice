@@ -6,7 +6,8 @@
  * confirm/choice dialogs and the right-click context menu.
  *
  * State lives here so any code — store actions, keyboard shortcuts, the web
- * app's pages — can open them; `OverlayHost` (mounted once by the app) draws them.
+ * app's pages — can open them; `OverlayHost` (mounted once by the app) draws them, a question with
+ * `dialogs/ChoiceDialog.svelte`, which loads with the first one.
  */
 import type { Platform } from '@gladoffice/platform'
 import { showToast, type ToastData } from '@gladoffice/ui/toast-bus'
@@ -46,6 +47,7 @@ export const overlays = $state({
     message?: string
     choices: DialogChoice[]
     stacked?: boolean
+    unasked?: string
     resolve: (id: string | null) => void
   } | null,
   menu: null as { x: number; y: number; items: MenuItem[] } | null,
@@ -116,6 +118,8 @@ export function choiceDialog<T extends string>(opts: {
   choices: DialogChoice<T>[]
   /** one choice per line, in the given order (more than two choices or a hint do it too) */
   stacked?: boolean
+  /** the answer when the dialog's code cannot load (null without it): what loses no work */
+  unasked?: T
 }): Promise<T | null> {
   return new Promise((resolve) => {
     // a still-open dialog is dismissed by the new one

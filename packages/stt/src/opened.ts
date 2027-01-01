@@ -10,7 +10,10 @@ import type { OpenedStt } from './transcribe'
 
 type OrtModule = Pick<typeof Ort, 'Tensor' | 'InferenceSession'>
 
-/** `native`: Whisper runs there; Silero stays with `ort`, 31 tiny runs a second of sound */
+/**
+ * `native`: Whisper runs there, and each graph is read when it opens, which must give bytes of
+ * its own; Silero stays with `ort`, 31 tiny runs a second of sound
+ */
 export async function openStt(
   ort: OrtModule,
   model: SttModel,
@@ -21,10 +24,14 @@ export async function openStt(
   const [encoderFile, decoderFile, configFile] = modelFiles(model)
   const text = new TextDecoder()
   const openWhisper = async (config: WhisperConfig) => {
-    const graphs = await Promise.all([read(encoderFile!), read(decoderFile!)])
     if (native) {
+      // one after the other: together the larger model's graphs are over a gigabyte
       const open = native.InferenceSession.create
-      const [encoder, decoder] = await Promise.all([open(graphs[0]), open(graphs[1])])
+      const encoder = await open(() => read(encoderFile!))
+      const decoder = await open(() => read(decoderFile!)).catch(async (error: unknown) => {
+        await encoder.release().catch(() => {})
+        throw error
+      })
       return {
         whisper: nativeWhisper(native, encoder, decoder, config),
         native: {
@@ -35,6 +42,7 @@ export async function openStt(
         },
       }
     }
+    const graphs = await Promise.all([read(encoderFile!), read(decoderFile!)])
     const open = (bytes: Uint8Array) => ort.InferenceSession.create(bytes, sessionOptions)
     const [encoder, decoder] = await Promise.all([open(graphs[0]), open(graphs[1])])
     return { whisper: ortWhisper(ort, encoder, decoder, config) }

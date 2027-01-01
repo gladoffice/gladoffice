@@ -14,10 +14,18 @@
 
 import { yearFirst } from '../glad/short-date-text'
 
+/// How far the days of a workbook that counts from 1904 are behind.
+export const DAYS_TO_1904 = 1462
+
 export type PivotDateUnit = 'year' | 'quarter' | 'month'
 
 export type PivotFieldGrouping =
-  | { readonly kind: 'date'; readonly dateUnit: PivotDateUnit }
+  | {
+      readonly kind: 'date'
+      readonly dateUnit: PivotDateUnit
+      /// The workbook counts its days from 1904.
+      readonly date1904?: boolean | undefined
+    }
   | {
       readonly kind: 'range'
       /// Interval step (one bucket per rangeStep); must be positive.
@@ -104,7 +112,9 @@ export function groupValue(
   }
   if (grouping.kind === 'date') {
     if (typeof value === 'boolean') return { label: String(value), sort: null }
-    const parts = parseDateParts(value)
+    const parts = parseDateParts(
+      grouping.date1904 && typeof value === 'number' ? value + DAYS_TO_1904 : value,
+    )
     if (!parts) return { label: String(value), sort: null }
     if (grouping.dateUnit === 'year') {
       return { label: String(parts.year), sort: parts.year }

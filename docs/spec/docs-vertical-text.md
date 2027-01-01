@@ -47,8 +47,10 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
 - On the canvas the page gap stands after a vertical paragraph that runs over a page end, never
   inside it, and is drawn higher, at the page end. The paragraph's lines from there on are drawn on
   the next page, beginning at its first line's place, and take the caret and typed text there. The
-  gap takes no space of its own from the measured flow: the spaces of its two neighbours count
-  once, as without it. The same holds for a paragraph in a column (docs-columns.md).
+  first line begins at its first character in the text, also where a later run on it has a taller
+  font box, such as a space in another font (test: a line starts at its first text). The gap takes
+  no space of its own from the measured flow: the spaces of its two neighbours count once, as
+  without it. The same holds for a paragraph in a column (docs-columns.md).
   A page cut inside a vertical table also leaves a gap after it, so the following line starts on
   the page where the table ends.
 
@@ -61,8 +63,8 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
 - The up and down arrow keys move the caret along the line, the left and right ones to the next
   line. One press reaches the first line of the next page at the same distance down the line
   when a vertical paragraph crosses a page, including inside a run of Hebrew or Arabic.
-  The search measures each glyph at most once. In Safari the up and down keys go to the next line, as
-  the browser has it.
+  The search measures each glyph at most once. macOS turns the keys into commands of horizontal
+  text ("move down") before Chrome, Edge and Safari see them, so on a Mac the editor moves the caret itself.
 
 ## Footnotes
 
@@ -126,6 +128,7 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 - `ArrowLeft crosses a vertical page cut in one press at the same height`
 - `Shift+ArrowLeft lands at the same height inside a reversed run`
 - `ArrowLeft across a vertical page cut never lands inside an emoji`
+- `on a Mac the arrows in vertical text go along the line and to the next line`
 - `consecutive page gaps after a vertical paragraph leave the same page breaks as print`
 - `the line after a long vertical table starts on its last page on the canvas`
 - `a canvas gap inside a vertical table shows its page’s note once`
@@ -190,7 +193,8 @@ there can still be squashed or clipped. Save for the known gaps, the canvas show
 same page and at the same place as the sheets, also after typing on a paragraph's second page.
 `Docs prints every word once where sections of every two directions meet at` `footnotes` and `footnotes that go
 on on the next page`: horizontal, `tbRl` and `btLr` sections, each after each, with a noted paragraph at every border.
-`Docs arrow keys in vertical text go along the line and to the next line, not to the next page`.
+`Docs arrow keys in vertical text go along the line and to the next line, not to the next page`,
+also `… on a Mac`.
 `late-fonts.spec.ts`: `Docs Print of vertical text right after opening shows every word once, though a
 font is on its way`.
 `Docs canvas and print count the same vertical pages after a late font moves the breaks`:

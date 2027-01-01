@@ -131,4 +131,5 @@ export default {
   'panel.status.fly-through':
     'gerak kamera, kamera terbang, model 3D, latar slide, jalan perspektif, game platformer',
   'export.astro': 'Astro, situs web statis, proyek web, kode sumber situs',
+  'export.hugo': 'Hugo, situs web statis, proyek web, kode sumber situs',
 }

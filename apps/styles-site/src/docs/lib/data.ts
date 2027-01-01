@@ -90,6 +90,8 @@ export interface DocsData {
     script: string
     bars: Record<string, { topbar: string; hub: string; hint: string; footer: string }>
   }
+  /** the main site's share picture (site-page-html.ts OG_IMAGE) */
+  og: { width: number; height: number; alt: string }
   readme: string
   changelog: string
   /** the text of each `DEVELOPER_SOURCES` page, by its id */

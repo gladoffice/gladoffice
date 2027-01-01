@@ -135,11 +135,13 @@ describe('picture agent ops', () => {
       expect(body.ops.find((e) => e.op === def.id)?.group).toBe('adjust')
       expect(guide('adjust')).toContain(`${def.id}:`)
     }
-    // the Filter menu's commands are the filters the catalogue finds, and Blur Background,
-    // the cut-out model's op of the picture group
-    expect([...FILTERS.map((f) => f.name), 'blurBackground'].sort()).toEqual(
+    // the Filter menu's commands are the filters the catalogue finds, and the picture group's:
+    // Blur Background, the cut-out model's op, and Replace Sky, which finds the sky first
+    const picture = ['blurBackground', 'replaceSky']
+    expect([...FILTERS.map((f) => f.name), ...picture].sort()).toEqual(
       filters.commands.map((c) => c.id).sort(),
     )
+    for (const op of picture) expect(body.ops.find((e) => e.op === op)?.group).toBe('picture')
     for (const def of FILTERS) {
       expect(body.ops.find((e) => e.op === def.name)?.group).toBe('filter')
       expect(guide('filter')).toContain(`${def.name}:`)

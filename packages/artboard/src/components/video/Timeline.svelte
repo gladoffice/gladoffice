@@ -605,7 +605,7 @@
             </div>
           </div>
         {/if}
-        <ElementRows {rows} {offset} {scene} {px} label={LABEL} />
+        <ElementRows {rows} {offset} {scene} {px} label={LABEL} closed={config.closed} />
         {#if !rows.length && !slide}
           <div class="empty-row">
             <div class="empty-corner" style:width="{LABEL}px"></div>

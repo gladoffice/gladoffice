@@ -458,9 +458,29 @@ function shown(book: Book): Map<string, string> {
   return found
 }
 
+/** The dynamic arrays of `want` that `have` leaves to be calculated on opening, as spreadsheet.md
+ *  (Former spills) has a save do: then no result may be there. */
+function leaveSpills({ grids, formulas }: Book, want: Map<string, string>, have: typeof want) {
+  for (const [sheet, rows] of grids)
+    rows.forEach((row, r) =>
+      row.forEach((id, c) => {
+        const formula = formulas.get(id)
+        const at = `${sheet}!${letters(c)}${r + 1}`
+        if (!formula?.cm || !formula.array) return
+        const alone = '=' + show({ ...formula, array: [1, 1] })
+        if (have.get(at) !== alone) return
+        const [height, width] = formula.array
+        for (let n = 0; n < height * width; n += 1)
+          want.delete(`${sheet}!${letters(c + (n % width))}${r + 1 + Math.floor(n / width)}`)
+        want.set(at, alone)
+      }),
+    )
+}
+
 /** What differs, as lines to read; a torn reference is compared by its sheet alone. */
 export function differences(expected: Book, actual: Book): string[] {
   const [want, have] = [shown(expected), shown(actual)]
+  leaveSpills(expected, want, have)
   const loose = (text: string | undefined, like: string | undefined) =>
     like?.includes('!~')
       ? text?.replaceAll(/(?<=!)(?:rows|columns)?\$?[A-Z]+\$?\d+:\$?[A-Z]+\$?\d+/g, '~')

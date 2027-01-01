@@ -15,6 +15,8 @@
   import { SFX, SFX_CATEGORIES, sfxInfo, type SfxCategory } from '@gladoffice/music-core/sfx-list'
   import { searchSfx } from '@gladoffice/music-core/sfx-search'
   import { watchQueryPositions, type QueryPositions } from '@gladoffice/platform/search-lexicon'
+  import { openSound, type SoundOutputError } from '@gladoffice/platform/sound-output'
+  import { soundOutputText } from '@gladoffice/ui/sound-output'
   import { en } from './locales/en'
   import { soundLibraryStringsFor, soundLibraryText, type SoundLibraryKey } from './strings'
 
@@ -141,6 +143,10 @@
   const RATE = 48_000
   let context: AudioContext | undefined
   let source: AudioBufferSourceNode | undefined
+  /** no sound output opened: what to connect, until the next preview */
+  let silent = $state('')
+  /** the failure `silent` is for: its words come later, and another preview may be asked first */
+  let failure: SoundOutputError | undefined
   function stop() {
     if (source) source.onended = null
     source?.stop()
@@ -153,6 +159,8 @@
 
   async function preview(id: SfxId) {
     stop()
+    silent = ''
+    failure = undefined
     if (playing === id) {
       playing = null
       return
@@ -177,6 +185,15 @@
     }
     source = node
     node.start()
+    openSound(context).catch((error: SoundOutputError) => {
+      if (source !== node) return
+      stop()
+      playing = null
+      failure = error
+      void soundOutputText(error, lang).then((text) => {
+        if (failure === error) silent = text
+      })
+    })
   }
 
   /** a choice while one is being placed waits: it is dropped */
@@ -220,6 +237,7 @@
   }}
 >
   <div class="sound-library" data-sound-library aria-busy={busy ? 'true' : undefined}>
+    {#if silent}<p class="silent" role="alert">{silent}</p>{/if}
     {#if names}
       <GalleryGrid minCard={180} hasMore={cards < shown.length} more={() => (cards += PAGE)}>
         {#each shown.slice(0, cards) as id (id)}
@@ -326,6 +344,18 @@
   .play:hover,
   .play[aria-pressed='true'] {
     background: var(--bg-hover);
+  }
+  /* in view wherever the list is scrolled to */
+  .silent {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    margin: 0 0 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--danger-border);
+    border-radius: 0.5rem;
+    background: var(--danger-bg);
+    color: var(--text);
   }
   .empty {
     margin: 1rem 0;

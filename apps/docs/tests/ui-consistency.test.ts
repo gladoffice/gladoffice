@@ -45,7 +45,7 @@ it('the Docs chrome draws no focus ring of its own', () => {
     'renderer/styles.css: .nav-row:focus-visible',
     'renderer/styles.css: .protect-dialog .protect-check input:focus-visible + .ctl',
     'renderer/styles.css: .ctx-item:focus-visible',
-    'renderer/styles.css: .table-properties-segment input:focus-visible + span',
+    "renderer/styles.css: .table-properties-segment input[type='radio']:focus-visible + span",
   ])
 })
 

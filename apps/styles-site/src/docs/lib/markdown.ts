@@ -94,7 +94,7 @@ export function renderMarkdown(
         const inner = this.parser.parseInline(token.tokens)
         const target = link(token.href)
         return target.external
-          ? `<a href="${escapeMarkup(target.href)}" target="_blank" rel="noopener noreferrer">${inner}</a>`
+          ? `<a href="${escapeMarkup(target.href)}" target="_blank" rel="noopener noreferrer" aria-describedby="site-external-link-hint">${inner}</a>`
           : `<a href="${escapeMarkup(target.href)}">${inner}</a>`
       },
       image(token: Tokens.Image) {

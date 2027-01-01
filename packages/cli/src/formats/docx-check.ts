@@ -8,7 +8,7 @@ import {
   type FieldDisplay,
 } from '@gladoffice/docx-engine'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
-import { headingLevelOf } from '@gladoffice/docs-core/editor/headings'
+import { exportedText, headingLevelOf } from '@gladoffice/docs-core/editor/headings'
 import { documentLanguage } from '@gladoffice/templates/detect-lang'
 import { excerpt, PLACEHOLDER, type IssueDraft } from '../check'
 import {
@@ -137,10 +137,12 @@ function accessibility(doc: OpenDocument, { title, language }: DocInfo): IssueDr
       title,
       languages: language,
       pageColor: readPageColor(doc.parsed),
-      textLanguage: documentLanguage(doc.editor.state.doc.textContent, '').lang,
+      textLanguage: documentLanguage(exportedText(doc.editor.state.doc), '').lang,
     })
     .map(({ rule, message, text, block, picture, fix }) => {
       const id = block === undefined ? undefined : ids[block]
+      // an id names one block; a fix for several keeps their numbers
+      const several = ((fix?.target as { blockIndexes?: number[] })?.blockIndexes?.length ?? 0) > 1
       return {
         code: rule,
         level: rule === 'empty_heading' ? 'warning' : 'info',
@@ -151,7 +153,7 @@ function accessibility(doc: OpenDocument, { title, language }: DocInfo): IssueDr
         ...(id ? { blockId: id } : {}),
         message,
         ...(text ? { context: excerpt(text, 80) } : {}),
-        ...(fix ? { suggest: { ...fix, ...(id ? { target: { id } } : {}) } } : {}),
+        ...(fix ? { suggest: { ...fix, ...(id && !several ? { target: { id } } : {}) } } : {}),
       }
     })
 }

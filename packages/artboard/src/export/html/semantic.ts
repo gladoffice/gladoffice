@@ -160,7 +160,7 @@ export function linkCss(policy?: MotionPolicy, states?: InteractionStates): stri
         ? hoverRules(plain, false, st, both)
         : `${hoverRules(plain, false, st, both)}@media (prefers-reduced-motion:reduce){${hoverRules(both, true, st)}}`
   return `${rules}button.gl-btn{appearance:none;border:0;margin:0;padding:0;background:none;font:inherit;color:inherit;text-align:inherit;cursor:pointer}
-[data-gl-card]{position:relative!important;isolation:isolate}
+:where([data-gl-card]){position:relative;isolation:isolate}
 :is(.gl-stretch,.gl-thru,.gl-thru>.al-in,[data-gl-card]>.al-in){position:static!important}
 .gl-stretch::after{content:"";position:absolute;inset:0;z-index:5}
 .gl-above{position:relative!important;z-index:6!important}

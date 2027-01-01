@@ -71,9 +71,8 @@ export default {
   action_audio: 'صوت جديد',
   description_audio: 'تسجيل الصوت وقصه وتنظيفه ومزجه، مع المؤثرات والمسارات',
   untitled_audio: 'صوت بلا عنوان',
-  label_subtitles: 'ترجمات',
+  label_subtitles: 'محرر الترجمات',
   action_subtitles: 'ترجمات جديدة',
-  description_subtitles: 'حرّر الترجمات واضبط توقيتها وتحقق منها وحوّلها بجانب الفيديو الخاص بها',
   untitled_subtitles: 'ترجمات بلا عنوان',
   label_scene3d: 'ثلاثي الأبعاد',
   action_scene3d: 'مشهد ثلاثي الأبعاد جديد',
@@ -87,13 +86,13 @@ export default {
   label_notebook: 'دفتر ملاحظات',
   label_video: 'فيديو',
   label_model: 'نموذج ثلاثي الأبعاد',
-  label_hex: 'Hex',
+  label_hex: 'محرر Hex',
   label_paged: 'DjVu وXPS',
   label_cad: 'رسم CAD',
   looksLike: 'يبدو أن {name} ملف {format}؛ فُتح باستخدام {app}',
-  label_viewers: 'عارضات أخرى',
+  label_viewers: 'عارضات/محررات أخرى',
   description_viewers:
-    'الكتب الإلكترونية والأرشيف والخطوط والبريد والتقويم ودفاتر الملاحظات والفيديو والنماذج ثلاثية الأبعاد وأي ملف بصيغة Hex',
+    'الترجمات والكتب الإلكترونية والأرشيف والخطوط والبريد والتقويم ودفاتر الملاحظات والفيديو والنماذج ثلاثية الأبعاد وأي ملف بصيغة Hex',
   backToHome: 'العودة إلى الرئيسية',
   viewersOpenAsHex: 'فتح ملف بالنظام السداسي عشري',
   label_convert: 'تحويل دفعي',
@@ -108,6 +107,7 @@ export default {
   convertPerType: 'تنسيق لكل نوع',
   convertUseRecipe: 'استخدام وصفة',
   convertPictures: 'صور',
+  convertSubtitles: 'ترجمات',
   convertQuality: 'الجودة',
   convertResize: 'تغيير الحجم',
   convertResizeNone: 'بلا',
@@ -703,7 +703,7 @@ export default {
   saveFormat_gladsheet: 'جدول بيانات GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'مجلد جدول بيانات GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'مجلد تصميم GladOffice (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
   saveFormat_gladsound: 'صوت GladOffice (.gladsound)',
   saveFormat_gladaudio: 'مشروع صوتي من GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'مجلد مشروع صوتي من GladOffice (.gladaudio)',
@@ -730,6 +730,7 @@ export default {
   saveFormat_hyperframes: 'تركيبة HyperFrames (.zip)',
   saveFormat_remotion: 'مشروع Remotion (.zip)',
   saveFormat_astro: 'مشروع Astro (.zip)',
+  saveFormat_hugo: 'مشروع Hugo (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'مرتبط بـ {document}',
   linkedPictureUpdated: 'تم تحديث الصورة من علامة تبويب تحريرها',
@@ -791,7 +792,7 @@ export default {
   libraryPictures: 'مكتبة الصور',
   librarySvgAssets: 'مكتبة موارد SVG',
   librarySounds: 'مكتبة الأصوات',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: 'عند اختيار عنصر',
   libraryModeNew: 'ملف جديد',
   libraryModeInsert: 'إدراج في {name}',
@@ -815,7 +816,7 @@ export default {
   versionsLoadFailed: 'تعذّر تحميل محفوظات الإصدارات: {error}',
   versionKeepFailed: 'تعذّر الاحتفاظ بإصدار من «{name}» في محفوظات الإصدارات: {error}',
   versionMissing: 'لم يعد هذا الإصدار محفوظًا على هذا الجهاز.',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: 'الاحتفاظ بالمحفوظات في مجلد…',
   gitFolderPickHolder: 'اختر المجلد الذي يحتوي على {name}، أو أحد المجلدات الأعلى منه.',
   gitFolderLarge:
@@ -905,7 +906,7 @@ export default {
   openElsewhereEditHere: 'تحرير هنا',
   openElsewhereSaveBlocked:
     'الملف «{name}» مفتوح في نافذة أخرى، لذلك لم يُحفظ هنا. اختر «تحرير هنا» أولًا.',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: 'يتطلب {name} إصدارًا أحدث من GladOffice',
   newerFile: 'أُنشئ هذا الملف بإصدار أحدث من GladOffice. حدّث GladOffice لفتحه.',
   newerFileGet: 'احصل على أحدث إصدار من GladOffice',

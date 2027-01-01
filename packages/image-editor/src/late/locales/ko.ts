@@ -94,7 +94,6 @@ export default {
   generativeFillTip: 'AI 제공업체를 통해 설명에 맞춰 선택 영역 채우기',
   contentAwareFillTip: '주변 영역의 내용으로 선택 영역 채우기',
   selectAreaFirst: '먼저 영역을 선택하세요',
-  // English until translated
   autoButton: '자동',
   setBlackPoint: '검정점 설정',
   setGrayPoint: '회색점 설정',
@@ -287,7 +286,7 @@ export default {
   lossLayers: 'Photoshop 레이어',
   lossBits: '채널당 8비트를 넘는 색 심도',
   lossDeep:
-    '이 이미지는 채널당 16비트입니다. 밝기/대비, 레벨, 곡선, 색상 반전, 색온도 및 색조(조정 레이어로 추가됨)만 변경하면 PNG나 TIFF는 16비트를 유지합니다. 그 밖의 편집을 하면 8비트로 저장됩니다.',
+    '이 이미지는 채널당 16비트입니다. 조정 레이어만 변경하면(마스크 유무와 관계없으며, 한계값과 그레이디언트 맵은 제외) PNG나 TIFF는 16비트를 유지합니다. 이미지 메뉴의 조정은 이런 레이어로 추가됩니다. 그 밖의 편집을 하면 8비트로 저장됩니다.',
   lossCmyk: 'CMYK 색상',
   lossMetadata: 'EXIF 또는 XMP 메타데이터',
   lossSmartObjects: '고급 개체',

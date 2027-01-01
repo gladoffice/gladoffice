@@ -827,7 +827,6 @@ export default {
   'io.lottie.markersIgnored':
     'Lottie में निर्यात करने की यह सुविधा रेखाओं के सिरों पर चिह्नों का समर्थन नहीं करती, इसलिए वे शामिल नहीं किए गए।',
   'shortcuts.regions': 'ऊपरी बार और एडिटर के बीच जाएँ',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'mode.code': 'कोड मोड',
   'menu.view.codeMode': 'कोड मोड',
   'code.region': 'कोड',
@@ -877,7 +876,6 @@ export default {
     'फ़ाइल इतनी बड़ी है कि उसके ग्रेडिएंट, ब्लेंड मोड और सॉफ़्ट मास्क पढ़े नहीं जा सकते। सामग्री इन प्रभावों के बिना दिखाई गई है।',
   'io.vector.picture': 'एक इमेज पढ़ी नहीं जा सकी, इसलिए उसे छोड़ दिया गया।',
   'io.vector.rotated': 'फ़ाइल में पृष्ठ घूमा हुआ है। उसे बिना घुमाए आयात किया गया।',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'io.vector.text': 'कुछ टेक्स्ट आयात नहीं किया जा सका, इसलिए उसे छोड़ दिया गया।',
   'io.vector.simplified':
     'कुछ प्रभाव हूबहू आयात नहीं किए जा सके; उन्हें सरल रूप में दिखाया गया है।',

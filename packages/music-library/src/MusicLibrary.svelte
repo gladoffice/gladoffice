@@ -28,6 +28,7 @@
   import { sortPieces, type LibrarySort } from './sort'
   import { buildSearchIndex, searchPieces } from './search'
   import { watchQueryPositions, type QueryPositions } from '@gladoffice/platform/search-lexicon'
+  import { soundOutputText } from '@gladoffice/ui/sound-output'
   import { TAGS, isGameTag } from './tags'
   import {
     DEFAULT_VIEW,
@@ -563,6 +564,10 @@
     const id = player.current
     untrack(() => {
       if (!error) return
+      if (typeof error !== 'string')
+        return void soundOutputText(error, lang).then((text) => {
+          if (player.error === error) message = text
+        })
       const piece = catalog?.pieces.find((entry) => entry.id === id)
       message = t('previewFailed', { name: piece ? nameOf(piece) : '', error })
     })

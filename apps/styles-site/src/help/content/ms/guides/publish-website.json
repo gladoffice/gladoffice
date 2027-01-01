@@ -1,0 +1,64 @@
+{
+  "title": "Terbitkan laman web ke Cloudflare atau GitHub | GladOffice",
+  "description": "Letakkan laman web yang anda reka dalam GladOffice di web: terus ke akaun Cloudflare anda sendiri, atau melalui repositori milik anda di GitHub.",
+  "h1": "Terbitkan laman web",
+  "lead": "Laman web yang anda reka dalam aplikasi [Laman Web & Apl](apps/site) dihantar ke akaun Cloudflare anda sendiri atau repositori GitHub anda sendiri. Sesiapa sahaja di internet boleh membukanya.",
+  "glyph": "globe",
+  "sections": [
+    {
+      "h2": "Terbitkan laman web ke Cloudflare (aplikasi desktop)",
+      "steps": [
+        {
+          "title": "Buka Terbitkan",
+          "text": "Pilih Fail › Eksport reka bentuk › **Terbitkan…**, kemudian **Cloudflare**."
+        },
+        {
+          "title": "Daftar masuk",
+          "text": "Kali pertama, tekan **Daftar masuk dengan Cloudflare**, beri persetujuan dalam pelayar anda dan kembali ke GladOffice. Jika ada beberapa akaun, pilih satu. Atau pilih **Guna token akses sebagai ganti** dan tampalkan token dengan kebenaran Workers Scripts, Edit, dan Account Settings, Read."
+        },
+        {
+          "title": "Pilih nama laman",
+          "text": "Nama ini menjadi bahagian pertama alamat."
+        },
+        {
+          "title": "Terbitkan",
+          "text": "Tekan **Terbitkan** dan bersetuju dalam tetingkap seterusnya. Laman dibuka di `https://name.account.workers.dev`; alamat baharu mungkin mengambil masa seminit."
+        }
+      ],
+      "paragraphs": [
+        "Terbitkan semula selepas perubahan dan hanya fail yang berubah dihantar.",
+        "Untuk menurunkan laman, padamkan Worker laman itu dalam papan pemuka Cloudflare."
+      ]
+    },
+    {
+      "h2": "Terbitkan laman web melalui GitHub",
+      "steps": [
+        {
+          "title": "Cipta repositori",
+          "text": "Cipta repositori di GitHub, atau pilih folder baharu dalam repositori yang anda ada."
+        },
+        {
+          "title": "Buka Terbitkan",
+          "text": "Pilih Fail › Eksport reka bentuk › **Terbitkan…** dan, dalam aplikasi desktop, **GitHub**."
+        },
+        {
+          "title": "Daftar masuk dan pilih repositori",
+          "text": "Dalam aplikasi desktop, tekan **Daftar masuk dengan GitHub**, masukkan kod pada halaman GitHub dan pilih repositori daripada senarai. Jika tiada di situ, tekan **Benarkan GladOffice menggunakan repositori**. Dalam aplikasi web, tulis repositori sebagai `owner/name`, buka halaman token GitHub daripada dialog, pilih repositori ini sahaja di situ, dan tampalkan token."
+        },
+        {
+          "title": "Terbitkan",
+          "text": "Tekan **Terbitkan**. Aplikasi desktop meminta anda bersetuju dalam tetingkap seterusnya."
+        },
+        {
+          "title": "Sambungkan Cloudflare, sekali sahaja",
+          "text": "Ikut pautan dialog ke Cloudflare, pilih GitHub dan repositori, lalu tekan Save and Deploy. Jika dialog menunjukkan cawangan, direktori akar atau arahan binaan, masukkannya di situ."
+        }
+      ],
+      "paragraphs": [
+        "Selepas itu, setiap penerbitan mengemas kini laman web.",
+        "Sebagai ganti langkah 5, anda boleh menghidupkan Pilihan › **Terbitkan dengan GitHub Actions** dan menambah rahsia `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID` pada repositori. Token kemudiannya turut memerlukan kebenaran Workflows, Read and write. Pilihan › **Terbitkan sebagai** menentukan apa yang dimasukkan ke dalam repositori: fail tapak web, projek Astro atau projek Hugo. Dengan projek, Cloudflare membina laman web menggunakan arahan binaan yang ditunjukkan oleh dialog (`npm run build` atau `hugo`), dan anda boleh menyunting artikel dalam repositori. Jika anda bertukar daripada satu projek kepada yang lain, artikel anda turut dipindahkan."
+      ]
+    }
+  ],
+  "related": ["guides/desktop", "guides/privacy"]
+}

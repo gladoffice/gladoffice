@@ -33,8 +33,10 @@ const row = (cells: string[], trPr = '') =>
   `<w:tr>${trPr}${cells.map((c) => `<w:tc><w:p>${r(c)}</w:p></w:tc>`).join('')}</w:tr>`
 const table = (trPr = '') => `<w:tbl>${row(['Item', 'Price'], trPr)}${row(['Tea', '3'])}</w:tbl>`
 
-async function open(bodyXml: string) {
-  const parsed = await parseDocx(await buildDocx({ bodyXml, withImage: true }))
+async function open(bodyXml: string, more: { extraStylesXml?: string } = {}) {
+  const parsed = await parseDocx(
+    await buildDocx({ bodyXml, withImage: true, withNumbering: true, ...more }),
+  )
   const editor = new Editor({
     element: document.createElement('div'),
     extensions: editorExtensions,
@@ -160,6 +162,86 @@ describe('headings', () => {
   })
 })
 
+describe('a fix does not disturb what stands around it', () => {
+  it('the headings beside one that skips a level move with it', async () => {
+    const doc = await open(
+      heading(1, 'Results') +
+        ['North', 'South'].map((name) => heading(3, name) + body).join('') +
+        heading(4, 'Ports') +
+        heading(3, 'West') +
+        heading(1, 'Outlook') +
+        heading(3, 'Risks'),
+    )
+    const skips = () => check(doc).filter((f) => f.rule === 'heading_skip')
+    expect(skips().map((f) => f.fix)).toEqual([
+      { op: 'setHeadingLevel', target: { blockIndexes: [1, 3, 6] }, level: 2 },
+      { op: 'setHeadingLevel', target: { blockIndexes: [8] }, level: 2 },
+    ])
+    while (skips().length) run(doc.editor, skips()[0]!.fix!)
+    const levels = doc.editor.state.doc.children.flatMap((n) => n.attrs.level ?? [])
+    expect(levels).toEqual([1, 2, 2, 3, 2, 1, 2])
+  })
+
+  it('a heading beside it that has a number of its own keeps it', async () => {
+    const number = '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="2"/></w:numPr>'
+    const doc = await open(
+      heading(1, 'Report') +
+        heading(3, 'North') +
+        p(r('South'), `<w:pStyle w:val="Heading3"/>${number}`) +
+        body,
+      {
+        extraStylesXml:
+          '<w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/>' +
+          '<w:pPr><w:outlineLvl w:val="2"/></w:pPr></w:style>',
+      },
+    )
+    doc.editor.storage.listNumbering.styles = doc.parsed.styles
+    const [skip] = check(doc)
+    expect(skip!.fix!.target).toEqual({ blockIndexes: [1, 2] })
+    run(doc.editor, skip!.fix!)
+    expect(check(doc)).toEqual([])
+    expect((await saved(doc)).xml).toContain(`<w:pStyle w:val="Heading2"/>${number}`)
+  })
+
+  it('a bold line becomes a heading under the headings there are, not one beside the first level', async () => {
+    const line = (text: string) => p(r(text, '<w:b/>')) + body
+    const doc = await open(heading(1, 'Report') + body + line('Costs') + line('Staff'))
+    const fakes = () => check(doc).filter((f) => f.rule === 'fake_heading')
+    expect(fakes().map((f) => f.fix)).toMatchObject([{ level: 2 }, { level: 2 }])
+    run(doc.editor, fakes()[0]!.fix!)
+    expect(fakes().map((f) => f.fix)).toMatchObject([{ level: 2 }])
+  })
+
+  it('a form of labels and values has no header row, a table that stands out or counts has', async () => {
+    const bold = (cells: string[]) =>
+      `<w:tr>${cells.map((c) => `<w:tc>${p(r(c, '<w:b/>'))}</w:tc>`).join('')}</w:tr>`
+    const form = row(['Client', 'Aurora Foods']) + row(['Address', '12 Mill Lane'])
+    const named = bold(['Site', 'Manager']) + row(['Leeds', 'Anna Berg'])
+    const counted = row(['Site', 'Output']) + row(['Leeds', '412']) + row(['York', '38.5 %'])
+    const doc = await open([form, named, counted].map((t) => `<w:tbl>${t}</w:tbl>${body}`).join(''))
+    expect(check(doc).map((f) => [f.rule, f.block])).toEqual([
+      ['table_header', 2],
+      ['table_header', 4],
+    ])
+  })
+
+  it("the document's title is offered before its first section's", async () => {
+    const doc = await open(
+      p(r('Annual review'), '<w:pStyle w:val="Title"/>') + heading(1, 'Results') + body,
+    )
+    doc.parsed.styles.set('Title', { styleId: 'Title', name: 'Title', type: 'paragraph' })
+    expect(check(doc, { title: '' }).map((f) => f.fix)).toEqual([
+      { op: 'setDocumentInfo', title: 'Annual review' },
+    ])
+  })
+})
+
+it('a file name is no alternative text', async () => {
+  const named = (descr: string) => p(picture(`<wp:docPr id="1" name="P" descr="${descr}"/>`))
+  const doc = await open(named('IMG_2041.jpg') + named('The logo of example.org') + body)
+  expect(check(doc).map((f) => [f.rule, f.block])).toEqual([['missing_alt_text', 0]])
+})
+
 describe('tables', () => {
   it('a table without a header row is found, and the fix repeats its first row', async () => {
     const doc = await open(table() + body + table('<w:trPr><w:tblHeader/></w:trPr>'))
@@ -246,6 +328,30 @@ describe('the document', () => {
     expect(check(doc, { title: '' }).map((f) => f.fix)).toEqual([
       { op: 'setDocumentInfo', title: 'Report' },
     ])
+  })
+
+  it('hidden text is in no finding and no fix', async () => {
+    const secret = r('SECRET', '<w:vanish/>')
+    const doc = await open(
+      p(r('Report') + secret, '<w:pStyle w:val="Heading1"/>') +
+        p(secret) +
+        p(picture(PLAIN)) +
+        p(secret) +
+        p(r('Costs', '<w:b/>') + secret) +
+        body +
+        table().replaceAll('</w:p>', `${secret}</w:p>`) +
+        p(r('Pale', '<w:color w:val="DDDDDD"/>') + secret + r('ink', '<w:color w:val="DDDDDD"/>')),
+    )
+    const found = check(doc, { title: '' })
+    expect(JSON.stringify(found)).not.toContain('SECRET')
+    expect(found.map((f) => f.rule)).toEqual([
+      'missing_alt_text',
+      'fake_heading',
+      'table_header',
+      'low_contrast',
+      'no_title',
+    ])
+    expect(check(await open(p(secret)), { title: '' })).toEqual([])
   })
 
   it('a missing language and title are found with their fixes; an empty document has nothing to say', async () => {

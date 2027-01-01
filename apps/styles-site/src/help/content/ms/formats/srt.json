@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Perkara yang dilakukan oleh aplikasi Sari kata dengan SRT",
+      "h2": "Perkara yang dilakukan oleh Editor sari kata dengan SRT",
       "list": [
         {
           "text": "Memaparkan sari kata dalam jadual supaya anda boleh membetulkan teks, memisahkan dan menggabungkan baris, serta menganjak, meregangkan atau menyegerakkan masa di sebelah video yang dipautkan."
@@ -100,7 +100,7 @@
     },
     {
       "q": "Bolehkah saya mengalihkan semua masa sari kata serentak?",
-      "a": "Boleh. Dalam aplikasi Sari kata, Pemasaan › **Anjak masa…** mengalihkan semua sari kata, atau sari kata yang dipilih dan semua selepasnya. **Tukar kelajuan…** meregangkannya untuk kadar bingkai yang lain."
+      "a": "Boleh. Dalam Editor sari kata, Pemasaan › **Anjak masa…** mengalihkan semua sari kata, atau sari kata yang dipilih dan semua selepasnya. **Tukar kelajuan…** meregangkannya untuk kadar bingkai yang lain."
     }
   ],
   "related": ["formats/vtt", "formats/ass", "formats/mp4", "formats/txt"]

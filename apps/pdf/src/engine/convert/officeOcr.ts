@@ -4,6 +4,7 @@ import { extractPageText, FPDF_PAGEOBJ_TEXT } from '../pdfium/text';
 import { scannedPages } from '../pdfium/page-content';
 import { generateContent } from '../pdfium/objects';
 import { ocrPages, type OcrAssets } from '../ocr';
+import type { OcrPass } from '@gladoffice/ocr';
 
 interface OfficeOcrOptions {
   assets: OcrAssets;
@@ -20,6 +21,20 @@ interface OfficeOcrOptions {
  * random letters score 42 to 48, printed pages 93 and more.
  */
 const PAGE_OF_TEXT = 60;
+/**
+ * The large model says nothing of what it is unsure of, so the words of a sign in a photo score
+ * as a page does: its page of text has this many letters over this share of the page as well.
+ */
+const PAGE_LETTERS = 60;
+const PAGE_SHARE = 0.03;
+
+function isPageOfText({ score, large, words, width, height }: OcrPass): boolean {
+  if (score < PAGE_OF_TEXT) return false;
+  if (!large) return true;
+  const letters = words.reduce((n, w) => n + (w.text.match(/[\p{L}\p{N}]/gu)?.length ?? 0), 0);
+  const covered = words.reduce((sum, w) => sum + (w.x1 - w.x0) * (w.y1 - w.y0), 0);
+  return letters >= PAGE_LETTERS && covered >= PAGE_SHARE * width * height;
+}
 
 /** Recognize only image pages without text, on a disposable conversion copy. */
 export async function prepareOfficePdf(
@@ -35,7 +50,7 @@ export async function prepareOfficePdf(
       langs: options.langs,
       workers: options.workers,
       skipPagesWithText: false,
-      minScore: PAGE_OF_TEXT,
+      isText: isPageOfText,
       // pages are read several at once: the first page not yet done keeps the count going forward
       onProgress: ({ done }) =>
         options.onProgress?.(pages[Math.min(done, pages.length - 1)]! + 1, doc.pageCount),

@@ -39,6 +39,8 @@ export default {
   detectLanguage: 'Detectar automaticamente',
   standardModel: 'Padrão ({size})',
   betterModel: 'Melhor, mais lento ({size})',
+  bestModel: 'O melhor ({size})',
+  smallerModel: 'Não foi possível executar o modelo maior aqui, então um menor fez o trabalho.',
   sttMissing: 'A conversão de fala em texto não está disponível nesta versão.',
   staysHere: 'A fala permanece neste dispositivo.',
   sttFailed: 'Não foi possível transcrever a fala.',

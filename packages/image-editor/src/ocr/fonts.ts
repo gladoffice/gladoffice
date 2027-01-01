@@ -11,6 +11,7 @@ import { turnPixels } from '../size/turn'
 import { compose, translate, type Affine } from '../text/affine'
 import type { TextSpec } from '../text/commit'
 import { aboveBaseline } from '../text/layout'
+import { seeThrough } from './area'
 import { unturn, wordsByLine, type OcrLine } from './lines'
 import { TURNS } from './read'
 
@@ -66,7 +67,7 @@ export async function lineFonts(
 }
 
 /** the map from the upright reading to the picture */
-function toPicture({ pixels, offset, pass }: Reading): Affine {
+export function toPicture({ pixels, offset, pass }: Reading): Affine {
   const at = (x: number, y: number) =>
     unturn(x, y, pass.rotation as OcrRotation, pixels.width, pixels.height)
   const [ex, ey] = at(0, 0)
@@ -91,14 +92,6 @@ export interface ReplaceWith {
   fill?: Fill | undefined
   signal?: AbortSignal | undefined
   progress?: Progress
-}
-
-/** whether the picture is mostly transparent somewhere in `box` */
-function seeThrough({ data, width, height }: Pixels, [x0, y0, x1, y1]: OcrLine['box']): boolean {
-  for (let y = Math.max(0, Math.floor(y0)); y < Math.min(height, y1); y++)
-    for (let x = Math.max(0, Math.floor(x0)); x < Math.min(width, x1); x++)
-      if (data[(y * width + x) * 4 + 3]! < 128) return true
-  return false
 }
 
 /**

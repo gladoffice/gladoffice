@@ -603,7 +603,8 @@ it('a chart of a layout is no element, so its part and its workbook stay', async
   for (const path of [`ppt/${chart}`, `ppt/${book}`]) expect(saved[path]).toEqual(zip[path])
 })
 
-it('undoing slide deletion keeps both cached charts without creating or reporting a workbook', async () => {
+/** two slides with a chart each that has cached values and no workbook */
+async function cachedDeck() {
   const opened = await openPptx(await createBlankPptx())
   insertBlankSlide(opened, 0)
   for (const index of [0, 1])
@@ -626,7 +627,27 @@ it('undoing slide deletion keeps both cached charts without creating or reportin
         ),
       )
   }
-  const { base } = await open(zipSync(zip))
+  return open(zipSync(zip))
+}
+
+it('a changed value undone after a save is saved again in a chart that came without a workbook', async () => {
+  const { doc, base } = await cachedDeck()
+  const values = chartsIn(doc.pages[0]!.elements)[0]!.chart.series[0]!.values
+  values[0] = 9
+  const first = await savePptxOnto(doc, base)
+  const saved = await savePptxOnto(base.snapshot, { ...first, snapshot: doc })
+  const { pages } = (await importPptx(saved.bytes)).doc
+  expect(chartsIn(pages[0]!.elements)[0]!.chart.series[0]!.values).toEqual([4.3])
+  const zip = unzipSync(saved.bytes)
+  const books = Object.keys(zip).filter((path) => path.endsWith('.xlsx'))
+  expect(books).toHaveLength(1)
+  const sheet = strFromU8(unzipSync(zip[books[0]!]!)['xl/worksheets/sheet1.xml']!)
+  expect(/r="B2"[^>]*><v>([^<]*)/.exec(sheet)![1]).toBe('4.3')
+  expect(exportLosses(saved.notice).workbooks).toBe(0)
+})
+
+it('undoing slide deletion keeps both cached charts without creating or reporting a workbook', async () => {
+  const { base } = await cachedDeck()
   const saved = await savePptxOnto({ ...base.snapshot, show: { loop: true } }, base)
   const back = await importPptx(saved.bytes)
   expect(back.doc.pages.map((p) => chartsIn(p.elements)[0]?.chart.series[0]?.values)).toEqual([

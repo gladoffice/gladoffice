@@ -6,6 +6,7 @@ import { dirname, isAbsolute, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { stripPictureMetadata } from '@gladoffice/ooxml-repair/picture'
 import { cutText } from '@gladoffice/platform/cut-text'
+import { documentLanguage } from '@gladoffice/templates/detect-lang'
 import { ensureDom } from '../dom'
 import { isAllowed, type PathContext } from '../fs'
 import type { Warning } from '../result'
@@ -131,8 +132,11 @@ export async function htmlToMarkdown(html: string): Promise<string> {
   return (await pipeline()).htmlToMarkdown(html)
 }
 
+/** The language an exported page's words are in; '' when they do not tell. */
+export const textLanguage = (words: string): string => documentLanguage(words, '').lang
+
 export async function markdownToHtml(markdown: string, title: string): Promise<string> {
-  return (await pipeline()).markdownToHtml(markdown, title)
+  return (await pipeline()).markdownToHtml(markdown, title, textLanguage)
 }
 
 export async function renderMathInHtml(html: string): Promise<string> {

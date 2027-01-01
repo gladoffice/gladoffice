@@ -90,7 +90,6 @@ export default {
   generativeFillTip: '由你的AI服务提供商根据描述填充选区',
   contentAwareFillTip: '用周围内容填充选区',
   selectAreaFirst: '请先框选一个区域',
-  // English until translated
   autoButton: '自动',
   setBlackPoint: '设置黑点',
   setGrayPoint: '设置灰点',
@@ -277,7 +276,7 @@ export default {
   lossLayers: 'Photoshop图层',
   lossBits: '每通道超过8位的颜色深度',
   lossDeep:
-    '此图像为每通道16位。如果只更改亮度/对比度、色阶、曲线、反相以及色温与色调（它们以调整图层的形式添加），PNG或TIFF会保留16位。进行任何其他编辑后，保存时写入8位。',
+    '此图像为每通道16位。如果只更改调整图层（带或不带蒙版，“阈值”和“渐变映射”除外），PNG或TIFF会保留16位。“图像”菜单中的调整项就是以这类图层添加的。进行任何其他编辑后，保存时写入8位。',
   lossCmyk: 'CMYK颜色',
   lossMetadata: 'EXIF或XMP元数据',
   lossSmartObjects: '智能对象',

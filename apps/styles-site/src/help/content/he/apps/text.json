@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-left-right",
       "title": "המרת נתונים וכתוביות",
-      "text": "קובץ › שמירה בשם… ממיר JSON, ‏YAML, ‏TOML ו-XML זה לזה (XML ל-JSON או ל-YAML בלבד), כותב CSV מתוך JSON או YAML, קורא CSV ו-TSV ל-JSON, ל-YAML או ל-XML, והופך כתוביות SRT ל-WebVTT ובחזרה. קובצי כתוביות נפתחים תחילה ב[יישום הכתוביות](apps/subtitles), שכותב יותר פורמטים. קובץ שאי אפשר לפענח אינו נכתב, ושורת המצב מסבירה מדוע. ראה [CSV ל-JSON](convert/csv-to-json) ו-[XML ל-YAML](convert/xml-to-yaml)."
+      "text": "קובץ › שמירה בשם… ממיר JSON, ‏YAML, ‏TOML ו-XML זה לזה (XML ל-JSON או ל-YAML בלבד), כותב CSV מתוך JSON או YAML, קורא CSV ו-TSV ל-JSON, ל-YAML או ל-XML, והופך כתוביות SRT ל-WebVTT ובחזרה. קובצי כתוביות נפתחים תחילה ב[עורך הכתוביות](apps/subtitles), שכותב יותר פורמטים. קובץ שאי אפשר לפענח אינו נכתב, ושורת המצב מסבירה מדוע. ראה [CSV ל-JSON](convert/csv-to-json) ו-[XML ל-YAML](convert/xml-to-yaml)."
     },
     {
       "glyph": "languages",

@@ -103,6 +103,7 @@ export const ALLOWED = [
   // test helpers and fixtures of another workspace stay relative: they are no package API
   { target: 'packages/audio-core/tests/', reason: TEST_HELPER },
   { target: 'packages/cloud-storage/tests/', reason: TEST_HELPER },
+  { target: 'packages/site-content/tests/', reason: TEST_HELPER },
   { target: 'packages/cutout/tests/', reason: TEST_HELPER },
   { target: 'packages/fonts/tests/', reason: TEST_HELPER },
   { target: 'packages/platform/tests/', reason: TEST_HELPER },
@@ -179,6 +180,7 @@ export const ARTBOARD_LAYERS = {
     './PageRenderer.svelte',
     './video-encoder',
     './export-fonts',
+    './site/post-names',
     // the Keyboard shortcuts list for Help's keyboard pages (editors.md, Keyboard shortcuts button)
     './shortcut-list',
     // the Design editor's strings for another editor (svg-editor.md, Basic shapes)

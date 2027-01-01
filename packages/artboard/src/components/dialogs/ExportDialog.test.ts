@@ -26,12 +26,12 @@ const { saveExport } = config
 const handed = vi.hoisted(() => [] as [string, string[], number[] | undefined][])
 const ids = (doc: ArtboardDocument) => doc.pages.map((p) => p.id)
 vi.mock('../config', () => ({ getEditorConfig: () => config }))
-// the packer itself is tested in export/html/astro.test.ts; the writers in their own tests
+// the packers themselves are tested in export/html/{astro,hugo}.test.ts; the writers in their own tests
 vi.mock('../../export/dialog-exports', async (original) => ({
   ...(await original<typeof import('../../export/dialog-exports')>()),
-  astroExport: async (_doc: ArtboardDocument, name: string) => ({
+  projectExport: async (framework: string, _doc: ArtboardDocument, name: string) => ({
     blob: new Blob([], { type: 'application/zip' }),
-    file: `${name}-astro.zip`,
+    file: `${name}-${framework}.zip`,
   }),
   pagePicture: async (doc: ArtboardDocument, index: number) => {
     handed.push(['png', ids(doc), [index]])
@@ -299,15 +299,18 @@ it('HyperFrames and Remotion sit under For developers at the end of the formats'
   )
 })
 
-it('a website exports an Astro project from For developers', async () => {
+it.each([
+  ['an Astro', 'astro'],
+  ['a Hugo', 'hugo'],
+])('a website exports %s project from For developers', async (_, framework) => {
   await openOn('site')
   const group = document.querySelector('[data-developer-formats]')!
   expect(group.textContent).toContain('For developers')
   const tiles = [...group.querySelectorAll<HTMLElement>('[data-export-format]')]
-  expect(tiles.map((tile) => tile.dataset.exportFormat)).toEqual(['astro'])
+  expect(tiles.map((tile) => tile.dataset.exportFormat)).toEqual(['astro', 'hugo'])
   await fireEvent.click(document.querySelector('[data-export-format="html"]')!)
   expect(text()).toContain('Exact layout')
-  await fireEvent.click(tiles[0]!)
+  await fireEvent.click(tiles.find((tile) => tile.dataset.exportFormat === framework)!)
   expect(text()).not.toContain('Exact layout')
   expect(text()).not.toContain('Quality')
   expect(pressed(/^All \(2\)$/)).toBeUndefined()
@@ -315,7 +318,7 @@ it('a website exports an Astro project from For developers', async () => {
   await vi.waitFor(() => expect(ui.dialog).toBeNull())
   expect(saveExport).toHaveBeenCalledWith(
     expect.objectContaining({ type: 'application/zip' }),
-    'Project-astro.zip',
+    `Project-${framework}.zip`,
   )
 })
 

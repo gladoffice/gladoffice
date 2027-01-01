@@ -56,4 +56,12 @@ export default {
   colorizeHelp:
     'Obarví černobílou fotografii. Barvy se odhadují a při nižší intenzitě budou jemnější.',
   colorizeFailed: 'Kolorování na tomto zařízení nefunguje.',
+  recognizeText: 'Rozpoznat text',
+  speechToText: 'Převod řeči na text',
+  largerName: 'Větší model AI: {tool} ({size})',
+  largerOffer: 'Větší model dává lepší výsledky. Stáhne se jen jednou, velikost je {size}.',
+  largerDownload: 'Stáhnout',
+  largerLater: 'Teď ne',
+  largerRemove: 'Odebrat',
+  largerFell: 'Větší model se tu nepodařilo spustit, takže práci odvedl standardní.',
 } satisfies Record<keyof typeof en, string>

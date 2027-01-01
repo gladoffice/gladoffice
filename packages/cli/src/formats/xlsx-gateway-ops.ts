@@ -30,7 +30,6 @@ import { holds, outside } from '@gladoffice/xlsx-gateway/glad/move-references'
 import type { DvWireRule } from '@gladoffice/xlsx-gateway/gateway/xlsx-dv'
 import {
   areasOverlap,
-  buildPivotLayout,
   PivotLayoutError,
   type PivotScalar,
 } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
@@ -83,6 +82,7 @@ import {
   isUnread,
   ruleFrom,
   sharesRows,
+  sourcePivot,
   type FilterDraft,
 } from './xlsx-gateway-wire'
 import type {
@@ -816,12 +816,12 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         }
         let layout
         try {
-          layout = buildPivotLayout(grid, op)
+          layout = sourcePivot(sheetAfter(op.sheetId), source, grid, op, file.date1904 === true)
         } catch (err) {
           if (err instanceof PivotLayoutError) reject(i, op.op, err.message)
           throw err
         }
-        const { anchor, matrix, headerRows, block, location } = placePivot(layout!, op.targetCell)
+        const { anchor, matrix, formatAt, block, location } = placePivot(layout!, op.targetCell)
         const ref = `${columnLabel(block.startColumn)}${block.startRow + 1}:${columnLabel(block.endColumn)}${block.endRow + 1}`
         if (targetId === op.sheetId && areasOverlap(block, source)) {
           reject(i, op.op, `the pivot output ${ref} would overlap its source ${op.sourceRange}`)
@@ -870,12 +870,10 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           name: pivotName,
           ...layout!.definition,
         })
-        const formats = new Map(layout!.numberFormats.map((f) => [f.columnOffset, f.format]))
         matrix.forEach((line, r) => {
           line.forEach((value, c) => {
             if (value === null || value === '') return
-            // a value's numFmt covers its data rows and grand total, as Excel formats them
-            const format = r >= headerRows ? formats.get(c) : undefined
+            const format = formatAt(r, c)
             baked.push({
               sheetName: targetName,
               row: anchor.row + r,

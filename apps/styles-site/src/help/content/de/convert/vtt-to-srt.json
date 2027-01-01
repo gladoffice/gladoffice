@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Ihre VTT-Datei öffnen",
-      "text": "Drücken Sie auf dieser Seite **Untertitel öffnen**, wählen Sie Datei › Öffnen… und die `.vtt`-Datei, oder ziehen Sie sie in das Fenster."
+      "text": "Drücken Sie auf dieser Seite **Untertitel-Editor öffnen**, wählen Sie Datei › Öffnen… und die `.vtt`-Datei, oder ziehen Sie sie in das Fenster."
     },
     {
       "title": "Als SRT speichern",

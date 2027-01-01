@@ -30,7 +30,7 @@
           "text": "W plikach Word, Excel i PowerPoint krok schematu **Znajdź i zamień tekst** zostawia formuły, liczby, pola i adresy linków, a uwaga podaje, w ilu miejscach stary tekst nadal występuje. **Kompresuj obrazy w pliku** zmienia JPEG lub PNG tylko wtedy, gdy dzięki temu będzie mniejszy. **Usuń właściwości i dane osobowe** usuwa właściwości, nazwy autorów i metadane obrazów. Każda zmiana unieważnia podpis cyfrowy, o czym informuje uwaga, a plik wymagający hasła do otwarcia jest odrzucany."
         },
         {
-          "text": "Kafelek **Inne przeglądarki** na stronie głównej zawiera dziesięć przeglądarek plików i narzędzie **Hex**. Pokazuje ono bajty dowolnego pliku, niezależnie od typu, i pozwala je nadpisywać (**Otwórz plik jako hex**)."
+          "text": "Kafelek **Inne przeglądarki/edytory** na stronie głównej zawiera **Edytor napisów**, dziesięć przeglądarek plików i **Edytor hex**. Ten ostatni pokazuje bajty dowolnego pliku, niezależnie od typu, i pozwala je nadpisywać (**Otwórz plik jako hex**)."
         },
         {
           "text": "Biblioteka szablonów pokazuje najpierw szablony, których prawdopodobnie szuka najwięcej osób. Szablony na specjalne okazje trafiają wyżej w miarę zbliżania się daty: od sześciu tygodni przed największymi świętami, takimi jak Boże Narodzenie, chiński Nowy Rok, Black Friday lub Diwali, od dwóch tygodni przed większością pozostałych okazji, a od tygodnia przed dniami międzynarodowymi i dniami świadomości. W przypadku okazji obchodzonych tylko w niektórych regionach szablony przesuwają się mniej w innych regionach. Aplikacja rozpoznaje to na podstawie języka przeglądarki. Kolejność jest obliczana w przeglądarce, bez wysyłania jakichkolwiek danych."

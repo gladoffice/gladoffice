@@ -135,7 +135,7 @@ export async function clearAllData(data: OriginData = originData()): Promise<voi
   })
   const factory = data.indexedDB
   if (factory) {
-    let names = ['gladoffice-browser-v1', 'gladoffice-versions-v1']
+    let names = ['gladoffice-browser-v1', 'gladoffice-versions-v1', 'gladoffice-content-v1']
     if (factory.databases)
       try {
         const listed = await factory.databases()

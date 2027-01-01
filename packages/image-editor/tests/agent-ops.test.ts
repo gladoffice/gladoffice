@@ -120,6 +120,7 @@ const FILTER_VALUES: Record<string, Record<string, unknown>> = {
   emboss: { angle: 45, embossHeight: 2, amount: 150 },
   findEdges: {},
   removeScratches: { sensitivity: 100, maxSize: 2 },
+  smoothSkin: { amount: 100, size: 2 },
   filmGrain: { amount: 60, size: 1 },
   vignette: { amount: 80, size: 20 },
   lightLeak: { amount: 100, angle: 180, variation: 3 },
@@ -198,6 +199,13 @@ describe('adjustment and filter ops', () => {
             const p = doc.layers[0]!.pixels.data.subarray((y * 40 + x) * 4)
             p.set(p[0]! + p[1]! + p[2]! < 384 ? [255, 255, 255] : [0, 0, 0])
           }
+      // Smooth Skin only skin colours: a light and a slightly darker one in squares
+      if (def.name === 'smoothSkin')
+        for (let i = 0; i < 1200; i++)
+          doc.layers[0]!.pixels.data.set(
+            (((i % 40) >> 1) + ((i / 80) >> 0)) % 2 ? [226, 178, 150] : [210, 162, 134],
+            i * 4,
+          )
       const before = copy(doc.layers[0]!.pixels)
       await ok(doc, [{ op: 'selectRect', x: 0, y: 0, width: 20, height: 30 }])
       await ok(doc, [{ op: def.name, ...FILTER_VALUES[def.name] }])

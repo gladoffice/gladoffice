@@ -10,7 +10,14 @@ import type {
 import { allowedByValueFilter, matchesLabelFilter } from './pivot-filters'
 import { evaluatePivotFormula, parsePivotFormula, type PivotFormulaAst } from './pivot-formula'
 import { groupLabel } from './pivot-grouping'
-import { PivotMembers } from '../glad/pivot-members'
+import {
+  hasDates,
+  memberCaption,
+  membersOf,
+  plainCaption,
+  PivotMembers,
+  type PivotCaption,
+} from '../glad/pivot-members'
 import { showDataAsNeedsBaseField } from './pivot-value-modes'
 
 /// Recomputes a pivot table's DATA AREA from fresh source values, keeping the
@@ -28,13 +35,6 @@ export interface PivotRecomputeResult {
 
 type SourceCell = string | number | boolean | null | undefined
 
-const memberTables = new WeakMap<readonly PivotSharedItem[], PivotMembers>()
-function membersOf(items: readonly PivotSharedItem[]): PivotMembers {
-  let members = memberTables.get(items)
-  if (!members) memberTables.set(items, (members = new PivotMembers(items)))
-  return members
-}
-
 interface AxisPredicate {
   readonly field: number
   readonly key: string
@@ -44,9 +44,10 @@ interface AxisPredicate {
 /// member. Grouped fields (date/numeric ranges) are first bucketed into labels,
 /// which are the cache's sharedItems.
 function sourceKey(definition: PivotDefinition, field: number, value: SourceCell): string {
-  const grouping = definition.fields[field]?.grouping
-  const members = membersOf(definition.fields[field]?.sharedItems ?? [])
-  return String(members.indexOf(grouping ? groupLabel(grouping, value) : value))
+  const known = definition.fields[field]
+  if (!known) return 'undefined'
+  const { grouping } = known
+  return String(membersOf(known).indexOf(grouping ? groupLabel(grouping, value) : value))
 }
 
 /// Fixed members of a layout line as source-value predicates. The data-field
@@ -558,6 +559,7 @@ export interface PivotGrowth {
 export function growPivotDefinition(
   definition: PivotDefinition,
   sourceValues: readonly (readonly SourceCell[])[],
+  caption: PivotCaption = plainCaption,
 ): PivotGrowth {
   assertSourceMatchesCache(definition, sourceValues)
   const rows = sourceValues.slice(1)
@@ -568,9 +570,9 @@ export function growPivotDefinition(
   const additionsByField = new Map<number, PivotSharedItem[]>()
   const sharedByField = new Map<number, number[]>()
   for (const field of axisFields(definition)) {
-    const grouping = definition.fields[field]?.grouping
-    const known = new PivotMembers(definition.fields[field]?.sharedItems ?? [])
-    const before = definition.fields[field]?.sharedItems.length ?? 0
+    const { grouping, sharedItems } = definition.fields[field]!
+    const known = new PivotMembers(sharedItems, hasDates(definition.fields[field]!))
+    const before = sharedItems.length
     const additions: PivotSharedItem[] = []
     // members another PivotTable on the same cache brought in are new to this one
     const listed = new Set(definition.fieldItems[field]?.map(({ x }) => x))
@@ -585,6 +587,11 @@ export function growPivotDefinition(
       known.add(value)
       // Blank cells are represented in the cache as <m/> (null).
       additions.push(value === undefined || value === '' ? null : value)
+    }
+    if (additions.length > 0 && definition.fields[field]!.errors) {
+      throw new PivotRefreshError(
+        `The field "${definition.fields[field]!.name}" has error values; a new item in it needs a refresh in Excel.`,
+      )
     }
     if (additions.length + shared.size > 0) {
       additionsByField.set(field, additions)
@@ -612,7 +619,7 @@ export function growPivotDefinition(
   // Reapply value/label filters: filtered-out members are marked as hidden
   // items (this handles both newly grown members and old members that no
   // longer qualify after aggregates changed).
-  const reapplied = reapplyPivotFilters(grownBase, rows)
+  const reapplied = reapplyPivotFilters(grownBase, rows, caption)
   if (reapplied.changedFields.size > 0) {
     grownBase = { ...grownBase, fieldItems: reapplied.fieldItems }
   }
@@ -660,6 +667,7 @@ export function applyPivotSlicer(
   sourceValues: readonly (readonly SourceCell[])[],
   field: number,
   selectedMembers: readonly number[] | null,
+  caption: PivotCaption = plainCaption,
 ): PivotDefinition {
   assertSourceMatchesCache(definition, sourceValues)
   if (!axisFields(definition).has(field)) {
@@ -701,7 +709,7 @@ export function applyPivotSlicer(
   // enough; row/col fields need their axis rebuilt.
   const rows = sourceValues.slice(1)
   // a file does not mark what a value or label filter takes out
-  const filtered = reapplyPivotFilters(sliced, rows)
+  const filtered = reapplyPivotFilters(sliced, rows, caption)
   const base: PivotDefinition = {
     ...sliced,
     fieldItems: filtered.fieldItems.map((items, index) =>
@@ -732,6 +740,7 @@ export function applyPivotSlicer(
 function reapplyPivotFilters(
   definition: PivotDefinition,
   rows: readonly (readonly SourceCell[])[],
+  caption: PivotCaption,
 ): {
   fieldItems: readonly (readonly PivotFieldItem[])[]
   changedFields: Set<number>
@@ -742,10 +751,6 @@ function reapplyPivotFilters(
   }
 
   const itemsOf = (field: number): readonly PivotFieldItem[] => definition.fieldItems[field] ?? []
-  const memberLabel = (field: number, item: PivotFieldItem): string => {
-    const shared = item.x === null ? undefined : definition.fields[field]?.sharedItems[item.x]
-    return shared === null || shared === undefined ? '' : String(shared)
-  }
   // Candidate member sets (in fieldItems order), lazily initialized per field
   // to all real items.
   const allowedByField = new Map<number, Set<number>>()
@@ -767,7 +772,8 @@ function reapplyPivotFilters(
     const allowed = ensureAllowed(filter.field)
     itemsOf(filter.field).forEach((item, member) => {
       if (item.x === null || !allowed.has(member)) return
-      if (!matchesLabelFilter(filter, memberLabel(filter.field, item))) allowed.delete(member)
+      if (!matchesLabelFilter(filter, memberCaption(definition, filter.field, member, caption)))
+        allowed.delete(member)
     })
   }
 

@@ -65,7 +65,7 @@
   import { lazyParts } from '../lazy-parts'
   import { ui } from '../uiState.svelte'
   import { choiceDialog } from '../overlays.svelte'
-  import { focusShow, startPresenter } from '../actions'
+  import { focusShow, showFullScreen, startPresenter } from '../actions'
 
   /**
    * Full-screen presenter: one page at a time, scaled to fit.
@@ -184,6 +184,7 @@
           { id: 'keep', label: t('Keep'), primary: true },
           { id: 'discard', label: t("Don't keep") },
         ],
+        unasked: 'keep',
       }).then((answer) => {
         if (answer === 'keep') editor.setPageTimings(times)
         return keepInk(tools.ink)
@@ -340,7 +341,7 @@
   $effect(() => {
     // Reading View plays in the window; the show takes the screen: the whole page, so that
     // Alt+F5 hands it to presenter view without asking again (presentation.md, Presenter view)
-    if (!ui.reading) document.documentElement.requestFullscreen?.()?.catch(() => undefined)
+    if (!ui.reading) showFullScreen(document.documentElement)
     // the keys are the show's, not the field the editor had focused
     focusShow(root)
     poke()

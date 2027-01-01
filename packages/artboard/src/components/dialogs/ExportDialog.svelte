@@ -13,13 +13,13 @@
   import { htmlLang } from '@gladoffice/i18n'
   import { locale, t } from '../../i18n'
   import {
-    astroExport,
     hasCaptionCues,
     htmlExport,
     motionDefaults,
     pagePicture,
     pagesZip,
     PER_PAGE_MS,
+    projectExport,
     svgExport,
   } from '../../export/dialog-exports'
   import { GLADOFFICE_MIME, htmlOutputFor } from '../../export/formats'
@@ -51,13 +51,20 @@
   import Segmented from '../ui/Segmented.svelte'
   import { ui } from '../uiState.svelte'
   import { templateMusicReady } from '../template-music-wait.svelte'
-  import { exportTiles, hyperFramesNotice, videoNotice, type Format } from './export-formats'
+  import {
+    exportTiles,
+    hyperFramesNotice,
+    isProject,
+    videoNotice,
+    type Format,
+  } from './export-formats'
   import { canEncodeWebpFrames } from '../../export/video/webp-probe'
   import ExportFooter from './ExportFooter.svelte'
   import ExportFormats from './ExportFormats.svelte'
   import { annotate } from '@gladoffice/annotate/state'
   import ExportHtmlOptions from './ExportHtmlOptions.svelte'
   import ExportMotionOptions from './ExportMotionOptions.svelte'
+  import PublishSiteRow from './PublishSiteRow.svelte'
   import FontScopeChoice from '@gladoffice/fonts/FontScopeChoice.svelte'
 
   type Scale = '1' | '2' | '3'
@@ -106,7 +113,7 @@
   const chosenPages = $derived(range === 'all' && multiPage ? allPages : [currentIndex])
   // a notice, never blocking (docs/spec/editors/website-app.md, Semantic HTML export)
   const noAlt = $derived(
-    format === 'html' || format === 'astro'
+    format === 'html' || isProject(format)
       ? missingAltList(
           missingAlt(doc, format === 'html' ? kind : resolveKind(doc)),
           t('Picture|missing alt text'),
@@ -377,6 +384,8 @@
       if (['pdf', 'png', 'jpeg', 'handouts'].includes(format) && !(await confirmExportFonts(doc)))
         return
       if (config.confirm && !(await confirmReplacedFonts(doc, format, config.confirm))) return
+      if ((format === 'html' || isProject(format)) && !ui.exportDoc)
+        await editor.standard.namePosts()
       const name = fileStem()
       const pageIndex = currentIndex
       if (format === 'pptx') {
@@ -440,8 +449,8 @@
         })
         saved = await save(out.blob, out.file)
         notice = 'Exported. Not embedded, so other devices may show another font: {fonts}'
-      } else if (format === 'astro') {
-        const out = await astroExport(doc, name, resolveKind(doc), {
+      } else if (isProject(format)) {
+        const out = await projectExport(format, doc, name, resolveKind(doc), {
           onMissingFonts,
           uiLang: htmlLang(locale.current),
           loadScheme: () => editor.loadScheme(),
@@ -629,6 +638,9 @@
     }}
     onHtmlFormat={pickHtmlFormat}
   />
+  {#if resolveKind(doc) === 'site' && !ui.exportDoc}
+    <PublishSiteRow disabled={exporting} />
+  {/if}
 
   {#if ui.macros && (format === 'gladoffice' || format === 'pptx')}
     <!-- a .pptm's VBA project stays only in its own type (docs/spec/conversions.md, 11) -->
@@ -688,7 +700,7 @@
     />
   {/if}
 
-  {#if !['gladoffice', 'html', 'svg', 'handouts', 'docx', 'hyperframes', 'remotion', 'astro'].includes(format) && !animated}
+  {#if !['gladoffice', 'html', 'svg', 'handouts', 'docx', 'hyperframes', 'remotion', 'astro', 'hugo'].includes(format) && !animated}
     <div class="artboard-option-row quality-row">
       <span class="artboard-option-label">{t('Quality')}</span>
       <Segmented
@@ -775,7 +787,7 @@
     </label>
   {/if}
 
-  {#if !['gladoffice', 'html', 'handouts', 'hyperframes', 'remotion', 'astro'].includes(format) && multiPage}
+  {#if !['gladoffice', 'html', 'handouts', 'hyperframes', 'remotion', 'astro', 'hugo'].includes(format) && multiPage}
     <div class="artboard-option-row pages-row">
       <span class="artboard-option-label">{isVideo(doc) ? t('Scenes') : t('Pages')}</span>
       <Segmented

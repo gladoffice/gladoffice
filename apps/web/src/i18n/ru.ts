@@ -70,10 +70,8 @@ export default {
   action_audio: 'Новое аудио',
   description_audio: 'Запись, нарезка, микширование, очистка, эффекты и дорожки',
   untitled_audio: 'Аудио без названия',
-  label_subtitles: 'Субтитры',
+  label_subtitles: 'Редактор субтитров',
   action_subtitles: 'Новые субтитры',
-  description_subtitles:
-    'Редактирование, синхронизация, проверка и преобразование субтитров рядом с видео',
   untitled_subtitles: 'Субтитры без названия',
   label_scene3d: '3D',
   action_scene3d: 'Новая 3D-сцена',
@@ -87,13 +85,13 @@ export default {
   label_notebook: 'Блокнот',
   label_video: 'Видео',
   label_model: '3D-модель',
-  label_hex: 'Hex',
+  label_hex: 'Hex-редактор',
   label_paged: 'DjVu и XPS',
   label_cad: 'Чертёж CAD',
   looksLike: '{name} похож на файл {format}; открыт в приложении {app}',
-  label_viewers: 'Другие просмотрщики',
+  label_viewers: 'Другие просмотрщики/редакторы',
   description_viewers:
-    'Эл. книги, архивы, шрифты, почта, календари, блокноты, видео, 3D-модели и любой файл в hex',
+    'Субтитры, эл. книги, архивы, шрифты, почта, календари, блокноты, видео, 3D-модели и любой файл в hex',
   backToHome: 'На главную',
   viewersOpenAsHex: 'Открыть файл в виде hex',
   label_convert: 'Пакетное преобразование',
@@ -109,6 +107,7 @@ export default {
   convertPerType: 'Формат для каждого типа',
   convertUseRecipe: 'По рецепту',
   convertPictures: 'Изображения',
+  convertSubtitles: 'Субтитры',
   convertQuality: 'Качество',
   convertResize: 'Изменить размер',
   convertResizeNone: 'Нет',
@@ -730,7 +729,7 @@ export default {
   saveFormat_gladsheet: 'Книга GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Папка книги GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Папка дизайна GladOffice (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
   saveFormat_gladsound: 'Звук GladOffice (.gladsound)',
   saveFormat_gladaudio: 'Аудиопроект GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Папка аудиопроекта GladOffice (.gladaudio)',
@@ -759,6 +758,7 @@ export default {
   saveFormat_hyperframes: 'Композиция HyperFrames (.zip)',
   saveFormat_remotion: 'Проект Remotion (.zip)',
   saveFormat_astro: 'Проект Astro (.zip)',
+  saveFormat_hugo: 'Проект Hugo (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Связано с {document}',
   linkedPictureUpdated: 'Изображение обновлено из вкладки редактирования',
@@ -820,7 +820,7 @@ export default {
   libraryPictures: 'Библиотека изображений',
   librarySvgAssets: 'Библиотека ресурсов SVG',
   librarySounds: 'Библиотека звуков',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: 'При выборе элемента',
   libraryModeNew: 'Новый файл',
   libraryModeInsert: 'Вставить в {name}',
@@ -844,7 +844,7 @@ export default {
   versionsLoadFailed: 'Не удалось загрузить историю версий: {error}',
   versionKeepFailed: 'Не удалось сохранить версию «{name}» в истории: {error}',
   versionMissing: 'Эта версия больше не хранится на этом устройстве.',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: 'Хранить историю в папке…',
   gitFolderPickHolder: 'Выберите папку, содержащую {name}, или одну из её родительских папок.',
   gitFolderLarge:
@@ -936,7 +936,7 @@ export default {
   openElsewhereEditHere: 'Редактировать здесь',
   openElsewhereSaveBlocked:
     'Файл «{name}» открыт в другом окне, поэтому здесь он не сохранён. Сначала выберите «Редактировать здесь».',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: 'Для файла {name} нужна более новая версия GladOffice',
   newerFile:
     'Этот файл создан в более новой версии GladOffice. Обновите GladOffice, чтобы открыть его.',

@@ -18,6 +18,7 @@ import { maskSource } from '../../animation/material-sig'
 import { SHADER_SOURCE } from '../../animation/shader'
 import { LENS_SOURCE } from '../../animation/lens'
 import { livingScript } from './living'
+import { seamlessScript } from '../../media/seamless'
 import { SEGMENT_SOURCE } from '../../animation/segment'
 import { scrollNeeded, type Pin } from '../../animation/scroll'
 import { SCROLL_SOURCE } from '../../animation/scroll-dom'
@@ -472,6 +473,7 @@ ${motionRuntime(opts.policy)}
 ${piecesRuntime(timelines)}
 ${DECK_RUNTIME}
 ${MEDIA_RUNTIME}
+${seamlessScript(sections)}
 ${linksNeeded(sections) ? LINKS_SOURCE : ''}
 ${loops ? `${PAUSE_RUNTIME}artboardPause(${json(opts.pause)});` : ''}
 ${codeSiteStart(sections)}
@@ -830,6 +832,7 @@ ${pause ? PAUSE_RUNTIME : ''}
 ${opts.mode === 'site' && timeline.loops?.length ? LOOPS_RUNTIME : ''}
 ${PAGE_RUNTIME}
 ${MEDIA_RUNTIME}
+${seamlessScript(opts.markup)}
 ${codeSiteStart(opts.markup)}
 </script>${ownScripts(opts.markup, opts.policy)}
 </body>

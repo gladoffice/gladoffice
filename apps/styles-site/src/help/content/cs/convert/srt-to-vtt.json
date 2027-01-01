@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Otevřete soubor SRT",
-      "text": "Na této stránce stiskněte **Otevřít Titulky**, zvolte Soubor › Otevřít… a vyberte soubor `.srt`, nebo ho přetáhněte do okna."
+      "text": "Na této stránce stiskněte **Otevřít Editor titulků**, zvolte Soubor › Otevřít… a vyberte soubor `.srt`, nebo ho přetáhněte do okna."
     },
     {
       "title": "Uložte jako VTT",
@@ -63,7 +63,7 @@
     {
       "h2": "Staré soubory SRT v jiných kódováních",
       "paragraphs": [
-        "Mnoho SRT bylo uloženo ve starším kódování, například Windows-1252, GB18030 nebo Big5. Aplikace Titulky zobrazuje použité kódování ve stavovém řádku. Pokud znaky vypadají chybně, před úpravami nebo převodem tam vyberte správné. VTT je vždy UTF-8, jak prohlížeče očekávají."
+        "Mnoho SRT bylo uloženo ve starším kódování, například Windows-1252, GB18030 nebo Big5. Editor titulků zobrazuje použité kódování ve stavovém řádku. Pokud znaky vypadají chybně, před úpravami nebo převodem tam vyberte správné. VTT je vždy UTF-8, jak prohlížeče očekávají."
       ]
     }
   ],

@@ -11,8 +11,8 @@ This directory is the source of truth for behaviour. Change a spec before changi
 behaviour it describes, and phrase acceptance criteria as test names.
 
 The table lists the specs to start from. A detail of one editor or engine has a file of its own,
-named after it (`docs-*`, `pdf-*`, `pptx-*`, `sheets-*`, `music-*`, `desktop-*`); the spec it belongs
-to links to it.
+named after it (`docs-*`, `pdf-*`, `pptx-*`, `sheets-*`, `music-*`, `desktop-*`); not every one is
+linked from another spec, so look for the name in this folder. For people who take GladOffice or a part of it and change it: [FORKING.md](../FORKING.md).
 
 | Spec                                           | Covers                                                                                                            |
 | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
@@ -24,6 +24,9 @@ to links to it.
 | [desktop-electron.md](desktop-electron.md)     | How the desktop app is built: main process, security model, native addon, screen sharing                          |
 | [desktop-ci.md](desktop-ci.md)                 | The desktop checks in CI                                                                                          |
 | [phone-remote.md](phone-remote.md)             | A phone as the remote of a slide show (desktop app)                                                               |
+| [publish-site.md](publish-site.md)             | A website published to the user's own Cloudflare account (desktop app, CLI) or GitHub repository                  |
+| [publish-sign-in.md](publish-sign-in.md)       | Signing in with GitHub and Cloudflare in place of an access token, in the desktop app and the CLI                 |
+| [site-content.md](site-content.md)             | The articles of a published website, edited in the user's repository: `.pages.yml`, entries, drafts, conflicts    |
 | [native-compute.md](native-compute.md)         | What the desktop app runs natively instead of in WebAssembly                                                      |
 | [generated-pictures.md](generated-pictures.md) | Generate a picture and Generative fill by the user's own AI provider: endpoints, CORS, what is stored             |
 | [version-history.md](version-history.md)       | Local version history: a version per save, retention, the dialog, Preview, Restore, Compare                       |
@@ -94,7 +97,7 @@ to links to it.
 | [mobile.md](mobile.md)                         | The Android (and later iOS) app: what differs, keys, building                                                     |
 | [quality.md](quality.md)                       | Tests, CI, budgets, licensing, release checks                                                                     |
 | [accessibility.md](accessibility.md)           | The interface's own accessibility: keyboard, focus, names and roles, the axe scan, screen-reader checks           |
-| [doc accessibility](document-accessibility.md) | The accessibility checkers of Docs, Slides, Sheets and PDF, the PDF repairs, and tagged PDF from Docs             |
+| [doc accessibility](document-accessibility.md) | The accessibility checkers of Docs, Slides, Sheets and PDF, the PDF repairs, and the tags of our PDFs             |
 | [site-pages.md](site-pages.md)                 | The static About, Privacy and Licences pages                                                                      |
 | [styles-site.md](styles-site.md)               | gladoffice.com/styles: a page per visual style, templates, live previews                                          |
 
@@ -366,8 +369,8 @@ One line each; the details are in the spec named, and the open questions are in
   editors. Design, Website & App, Video and Slides are `packages/artboard` with its templates in
   `packages/templates`; Image is `packages/image-editor`. The viewers are `packages/viewer-*`.
 - **Home categories, in order:** Document, Spreadsheet, Presentation, Design, Website & App,
-  Video, PDF, Image, SVG Vector, Code & Text, Music & Scores, Audio, Subtitles, then Other
-  viewers and Batch convert.
+  Video, PDF, Image, SVG Vector, Code & Text, Music & Scores, Audio, 3D, then Other
+  viewers/editors (with the Subtitle editor) and Batch convert.
 - **Storage model.** Every editor works on files.
   - Design, Website & App and Slides documents are saved as `.glad` (an artboard JSON
     project) or exported.
@@ -421,6 +424,9 @@ The phase ledger with status and next command is in [`/TODO.md`](../../TODO.md).
 - [Desktop file access and launch files](desktop-file-access.md)
 - [Desktop network access](desktop-network.md)
 - [Phone remote for a slide show](phone-remote.md) (desktop app)
+- [Publish a website](publish-site.md) to Cloudflare or a GitHub repository
+- [Sign in to publish](publish-sign-in.md): GitHub and Cloudflare in the browser, in place of a token
+- [Website content](site-content.md): a published website's articles, edited in its repository
 - [Native compute](native-compute.md)
 
 ## Provider retirement

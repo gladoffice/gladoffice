@@ -215,6 +215,15 @@
       "min": 1
     },
     {
+      "id": "replace-sky-op",
+      "files": [
+        "packages/image-editor/src/agent/replace-sky.ts"
+      ],
+      "pattern": "op: '(\\w+)'",
+      "prefix": "op.",
+      "min": 1
+    },
+    {
       "id": "retouch-ops",
       "files": [
         "packages/image-editor/src/agent/retouch.ts"
@@ -292,7 +301,8 @@
         "packages/image-editor/src/filters/halftone.ts",
         "packages/image-editor/src/filters/glitch.ts",
         "packages/image-editor/src/filters/pencil-sketch.ts",
-        "packages/image-editor/src/filters/comic.ts"
+        "packages/image-editor/src/filters/comic.ts",
+        "packages/image-editor/src/filters/smooth-skin.ts"
       ],
       "pattern": "^  name: '(\\w+)'",
       "flags": "m",
@@ -966,6 +976,27 @@
       "defined": "packages/image-editor/src/packs/filters.ts",
       "tests": [
         "packages/image-editor/tests/photo-fixes.test.ts › remove scratches and dust raises the PSNR of a damaged picture and leaves a clean one nearly as it was"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.smoothSkin",
+      "label": "smoothSkin",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/filters.ts",
+      "tests": [
+        "packages/image-editor/tests/retouch-photo.test.ts › Smooth Skin changes the layer’s own pixels in one step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.replaceSky",
+      "label": "replaceSky",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/filters.ts",
+      "tests": [
+        "packages/image-editor/tests/retouch-photo.test.ts › Replace Sky puts the sky in and tones the land in the layer’s own pixels in one step, as the op does",
+        "packages/image-editor/tests/retouch-photo.test.ts › Replace Sky without a sky says so, opens nothing and changes nothing"
       ],
       "status": "covered"
     },
@@ -4053,6 +4084,28 @@
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
         "packages/image-editor/tests/colorize.test.ts › the colorize op colours the layer inside the selection in one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.smoothSkin",
+      "label": "smoothSkin",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/filters/smooth-skin.ts",
+      "tests": [
+        "packages/image-editor/tests/retouch-photo.test.ts › smoothSkin and replaceSky are ops inside the selection, and replaceSky is rejected without a sky",
+        "packages/cli/tests/image-photo-fixes.test.ts › image apply replaces a sky and smooths skin"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.replaceSky",
+      "label": "replaceSky",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/replace-sky.ts",
+      "tests": [
+        "packages/image-editor/tests/retouch-photo.test.ts › smoothSkin and replaceSky are ops inside the selection, and replaceSky is rejected without a sky",
+        "packages/cli/tests/image-photo-fixes.test.ts › image apply replaces a sky and smooths skin"
       ],
       "status": "covered"
     },

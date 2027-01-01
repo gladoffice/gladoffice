@@ -143,7 +143,7 @@
   --file-on: var(--kind-scene3d-on-accent);
 }
 /* the viewers: a soft tile with a dark glyph and their own accent (viewers, owner
-   2026-11-12); the Other viewers page card stays neutral (viewers.md, Kinds) */
+   2026-11-12); the Other viewers/editors page card stays neutral (viewers.md, Kinds) */
 .ebook {
   --file-color: var(--kind-ebook-accent);
   --file-tile: var(--kind-ebook);

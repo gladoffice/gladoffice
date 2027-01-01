@@ -13,6 +13,7 @@ import { createBlankProject } from '@gladoffice/svg/model/factories'
 import type { Project } from '@gladoffice/svg/model/types'
 import { defaultRegistry } from '../src/cli'
 import { ensureDom } from '../src/dom'
+import { svgTracer } from '../src/formats/svg-trace'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
 import { run, tempDir } from './helpers'
@@ -29,6 +30,13 @@ function writeOps(dir: string, ops: unknown[], name = 'ops.json') {
   const path = join(dir, name)
   writeFileSync(path, JSON.stringify(ops))
   return path
+}
+
+/** a cream picture */
+function blank(width: number, height: number) {
+  const png = new PNG({ width, height })
+  for (let i = 0; i < png.data.length; i += 4) png.data.set([250, 245, 230, 255], i)
+  return png
 }
 
 /** Track and key ids are random: numbered in order, so two runs of a batch compare. */
@@ -307,6 +315,64 @@ describe('svg command', () => {
     expect(bad.code).not.toBe(0)
     expect(bad.json().message).toContain('is not an image layer')
   })
+
+  it('svg apply traceImage keepText turns a line into text in its font and traces the rest', async () => {
+    const dir = tempDir()
+    const picture = join(dir, 'sign.png')
+    writeFileSync(picture, PNG.sync.write(blank(400, 200)))
+    const made = [
+      { op: 'text', text: 'Garden Party', x: 40, y: 60, font: 'Lato', size: 48, color: '#142878' },
+    ]
+    for (const argv of [
+      ['image', 'apply', picture, '--ops', writeOps(dir, made)],
+      ['svg', 'create', '--out', join(dir, 'sign.svg'), '--width', '800', '--height', '400'],
+    ]) {
+      const r = await cli(argv, dir)
+      expect(r.code, r.stdout + r.stderr).toBe(0)
+    }
+    const file = join(dir, 'sign.svg')
+    const href = `data:image/png;base64,${readFileSync(picture).toString('base64')}`
+    const add = [{ op: 'addImage', id: 'pic', href, x: 0, y: 0, width: 800, height: 400 }]
+    expect((await cli(['svg', 'apply', file, '--ops', writeOps(dir, add)], dir)).code).toBe(0)
+    const trace = [{ op: 'traceImage', image: 'pic', keepText: true }]
+    const r = await cli(['svg', 'apply', file, '--ops', writeOps(dir, trace)], dir)
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    const { nodes } = opened(file).project
+    const texts = Object.values(nodes).filter((node) => node.type === 'text')
+    expect(texts).toMatchObject([{ text: 'Garden Party', fontFamily: 'Lato', fontWeight: 400 }])
+    // 48 px in a picture drawn at twice its size
+    expect(Math.abs(texts[0]!.fontSize - 96)).toBeLessThan(1)
+    expect(Math.abs(texts[0]!.transform.x - 80)).toBeLessThan(3)
+    expect(texts[0]!.fill).toEqual({ kind: 'solid', color: '#142878' })
+    // no letter is left in the trace: the ground alone
+    const [group] = r.json().detail.created as string[]
+    const colours = (nodes[group!] as { children: string[] }).children.map((c) => nodes[c]!.type)
+    expect(colours).toEqual(['group', 'text'])
+  }, 300_000)
+
+  it('traceImage keepText traces on without the language data and says why', async () => {
+    const dir = tempDir()
+    const file = join(dir, 'sign.svg')
+    await cli(['svg', 'create', '--out', file, '--width', '40', '--height', '20'], dir)
+    const href = `data:image/png;base64,${PNG.sync.write(blank(40, 20)).toString('base64')}`
+    const add = [{ op: 'addImage', id: 'pic', href, x: 0, y: 0, width: 40, height: 20 }]
+    expect((await cli(['svg', 'apply', file, '--ops', writeOps(dir, add)], dir)).code).toBe(0)
+    const trace = [{ op: 'traceImage', image: 'pic', keepText: true }]
+    const r = await run(['svg', 'apply', file, '--ops', writeOps(dir, trace), '--json'], {
+      cwd: dir,
+      env: { ...env, GLADOFFICE_TESSDATA_DIR: tempDir() },
+    })
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    expect(r.stdout).toContain('no_text_kept')
+    expect(r.stdout).toContain('could not be read (the OCR language data eng')
+  }, 120_000)
+
+  it('a trace without keepText is of the whole picture, scaled down once', async () => {
+    const href = `data:image/png;base64,${PNG.sync.write(blank(3000, 2000)).toString('base64')}`
+    const tracer = svgTracer(undefined as never, { env } as never)
+    const box = { width: 300, height: 200 }
+    expect(await tracer(href, { preset: 'auto' }, box)).toMatchObject({ width: 1600, height: 1067 })
+  }, 120_000)
 
   it("svg apply runs an asset's motions and swatches, an anchor and a Lottie import headless", async () => {
     const dir = tempDir()

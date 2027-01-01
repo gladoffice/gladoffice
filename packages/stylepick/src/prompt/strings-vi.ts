@@ -335,6 +335,38 @@ export const PROMPT_VI: PromptStrings = {
       profession: 'một công cụ hoặc sản phẩm của nghề',
       'world-contemporary': 'một vật từ đường phố và màn hình của nền văn hóa đó',
     },
+    craft: {
+      photo:
+        'Để ống kính tạo chuyển động: đẩy vào chậm, lướt qua một vật gần bị mờ, chuyển nét từ gần ra xa. Ảnh chỉ phóng to trông như trang trình chiếu: tách chủ thể khỏi nền và cho hai lớp chuyển động với tốc độ khác nhau. Âm thanh: chính nơi đó (gió, phố, phòng), tay chạm đồ vật, nhiều nhất một tiếng màn trập.',
+      print:
+        'Dựng hình như máy in: mỗi lần một màu mực phẳng, lệch chồng màu một chút, rồi ép xuống; các tờ giấy nhấc lên, lật và xếp chồng dưới máy quay vuông góc với giấy. Bóng mềm và quầng sáng biến mực thành ánh sáng: bỏ chúng đi, để màu hiện ra trọn vẹn. Âm thanh: trục lăn, tiếng dập của máy ép, giấy trượt và rách.',
+      'east-asian':
+        'Cho khoảng trống trong tranh diễn: máy quay đi dọc theo nó như tay mở cuộn tranh, và sương, nước hoặc nền trơn nối hai nơi. Hoa văn kín từ mép này sang mép kia khiến mắt không có lối đi: chỉ cho một vật chuyển động ở khoảng mở và để nó lắng lại trước khi cắt cảnh. Âm thanh: một tiếng gảy dây hoặc gõ gỗ giữa tĩnh lặng, nước, giấy.',
+      painting:
+        'Để màu vẽ tạo thay đổi: một nét cọ đặt hình, mảng loang lan ra, màu này luồn xuống dưới màu bên cạnh; máy quay trôi sát bề mặt, dù là thớ vải, gờ sơn hay độ bóng. Chất liệu bò trên hình đang di chuyển trông như bộ lọc: cố định hạt vào nền và nét cọ vào vật của nó. Âm thanh: lông cọ, nước, khăn lau trên mặt tranh.',
+      drawing:
+        'Để nét hiện ra đúng cách tay vẽ (đường, chấm, chà, vết mực), hình chính trước chi tiết, máy quay gần nơi nét chạm xuống. Hình vẽ hiện ra khắp nơi cùng lúc trông như máy làm: để một chỗ dẫn đầu. Nét của sinh vật sống có thể run từ hình này sang hình khác; tờ giấy đứng yên. Âm thanh: dụng cụ trên nền vẽ.',
+      craft:
+        'Di chuyển các mảnh như ngón tay làm: trượt, gấp, xoay quanh bản lề, đặt xuống, nghỉ một nhịp ngắn khi tay buông; máy quay thấp và gần. Mảnh trượt không trọng lượng trông như dán vào: giữ một ngọn đèn cố định phía trước hoặc sau, đáp lại từng chuyển động, để giấy nhăn, chỉ căng, đất sét lõm. Âm thanh: vật liệu được chạm, gấp, gõ.',
+      digital:
+        'Chuyển động theo đúng quy tắc dựng nên hình: điểm ảnh nhảy trọn ô, ký tự đổi tại chỗ, đường viền uốn theo điểm neo, khối quay dưới một nguồn sáng cố định. Điểm ảnh hay ký tự xoay, co giãn mượt sẽ phá lưới: vẽ lại ở mỗi bước và lia theo trọn ô; chỗ khác máy quay có thể lướt. Âm thanh: âm ngắn và trong, tiếng phím, tiếng ù trầm.',
+      'art-movement':
+        'Cho chính ý tưởng của trào lưu chuyển động: các mặt phẳng trượt qua nhau, chấm tụ thành hình, một nhân vật có khối quay dưới ánh sáng xiên. Bức tranh nổi tiếng với cú zoom chậm là trang chiếu bảo tàng: dựng cảnh mới từ loại hình khối của nó và cho chúng diễn lần lượt. Âm thanh: dụng cụ trên nền, cùng một nhạc cụ hay tiếng động của thời đó.',
+      'world-folk':
+        'Để hoa văn được làm ra trước mắt: lớn dần theo thứ tự dệt, thêu, chạm hoặc vẽ, máy quay đi theo đường viền rồi lùi ra toàn cảnh. Họa tiết bị bóp méo hay trộn với vùng khác sẽ mất ý nghĩa: di chuyển nguyên khối và giữ tính đối xứng. Âm thanh: khung cửi, kim, đục hay cọ đang làm việc, sân nhà phía sau.',
+      design:
+        'Chuyển động theo cấu trúc: các phần trượt theo trục của bố cục, khớp vào, tách ra, xoay quanh một trục thật; máy quay đi thẳng theo cạnh hoặc lên tường. Khi mọi thứ cùng động, trật tự mất: cho một phần chuyển động, các phần khác đáp lại, và kết cảnh ở khung hình đủ làm áp phích. Âm thanh: tiếng tách khô, then cài, gỗ, kính hay thép.',
+      animation:
+        'Đi từ tư thế này sang tư thế khác: lấy đà nhỏ, đổi nhanh, rồi nghỉ, chỉ còn mắt, tóc hoặc vải chuyển động, trong khi nền trôi theo nhịp riêng. Nhân vật được làm mượt đều khắp trông như lơ lửng: để trọng lượng dẫn trước, phần lỏng theo sau. Không có nhân vật thì nét vẽ nhảy và đổi theo từng khung hình. Âm thanh: bước chân, vải, mỗi va chạm một tiếng chuẩn xác.',
+      genre:
+        'Để ánh sáng tạo không khí trước mọi đồ vật: nó quét, lóe, chập chờn hoặc tắt, và chủ thể đáp lại; máy quay tìm ra sự vật từ sau một góc hoặc dọc theo dấu vết. Bày hết đạo cụ của thể loại cùng lúc là thành tiệm phục trang: mỗi cảnh một manh mối, phần còn lại để ngoài khung. Âm thanh: căn phòng hoặc thời tiết, rồi một tiếng động chưa được giải thích.',
+      literature:
+        'Kể qua những gì người ta để lại: cánh cửa hé, hơi nước trên tách, ngọn đèn đang tắt; máy quay đi từ chi tiết nhỏ đến ý nghĩa của nó, một cú cắt trả lời hoặc trì hoãn câu hỏi. Hình lặp lại lời bên cạnh không thêm gì: hãy cho thấy khoảnh khắc trước hoặc sau đó. Âm thanh: trang giấy, ngòi bút, bước chân phòng bên, rồi im lặng.',
+      profession:
+        'Cho thấy công việc theo đúng trình tự: dụng cụ bám vào, làm một việc chính xác, và kết quả vẫn trong khung; máy quay đi từ bàn làm việc đến điểm tiếp xúc rồi quay lại. Bắt tay và biểu tượng bay lơ lửng hợp với mọi nghề: hãy quay động tác chỉ nghề này mới có, trong ánh sáng nơi làm việc của nó. Âm thanh: dụng cụ trên vật liệu, căn phòng đang làm việc.',
+      'world-contemporary':
+        'Chuyển động như chính nơi đó: biển hiệu sáng dần từng phần, tấm pa-nô vẽ lăn qua, cửa cuốn kéo lên, nhãn dán đập xuống; máy quay đi ngang tầm mắt và dừng ở một vật. Một đống biểu tượng quốc gia là quầy lưu niệm: chọn một đồ vật hằng ngày, để màu sắc và vết mòn nói lên nơi chốn. Âm thanh: xe cộ, tiếng người, radio trong nhà.',
+    },
   },
   check: {
     strongest:

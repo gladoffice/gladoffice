@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-// English until translated (TR10d).
 import type { en } from './en'
 
 export default {
@@ -60,7 +59,6 @@ export default {
   settingsOfflineRemove: 'Hapus salinan luring',
   settingsOfflineNoNetwork: 'Bekerja sepenuhnya luring (tanpa jaringan)',
   settingsOfflineNoNetworkNote: 'Tidak ada yang diunduh, dan pembaruan juga tidak diperiksa.',
-  // English until translated (Dot, next package: the quick bar, 2026-12-15)
   settingsQuickBar: 'Bilah cepat',
   settingsQuickBarNote: 'Bilah kecil untuk mengonversi dan membuka file dari program apa pun.',
   settingsQuickBarOn: 'Buka bilah cepat dengan pintasan keyboard',

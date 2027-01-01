@@ -2,6 +2,7 @@
 // A live Univer sheet filled by the app's own load (patchWorksheetRange) with the app's own
 // rules for writes and line breaks, for tests that open, edit and save. Needs jsdom.
 import {
+  type IRange,
   IUniverInstanceService,
   LifecycleService,
   LifecycleStages,
@@ -28,8 +29,10 @@ import type { WorkbookCellStyle, WorkbookRangeResult } from '../../src/shared/de
 import { watchEdits } from '../../src/renderer/calc-options'
 import { watchEntries } from '../../src/renderer/cell-entry'
 import { installCellWriteRule } from '../../src/renderer/cell-write-rule'
-import { cellMoveOf, recordCellMove, type CellMoveParams } from '../../src/renderer/cell-moves'
-import type { CellMove } from '../../src/renderer/edit-journal'
+import { REORDER_RANGE_MUTATION } from '../../src/renderer/app-constants'
+import { cellMoveOf, type CellMoveParams } from '../../src/renderer/cell-moves'
+import { createEditJournal, recordStructuralOp } from '../../src/renderer/edit-journal'
+import { pushOperation, removeStructuralOp } from '../../src/renderer/edit-journal-moves'
 import { activeSheetCsvRequest, type DelimitedFormat } from '../../src/renderer/csv-export'
 import { csvForm } from '../../src/renderer/csv-source'
 import { installMultilineText } from '../../src/renderer/multiline-text'
@@ -139,18 +142,31 @@ export async function openedCsv(
   const { runtime, sheet } = liveGrid(engine, file.metadata, width, calculates)
 
   // as sheet-listeners.ts records it
-  const moves = new Map<string, CellMove[]>()
-  runtime.univerAPI.addEvent(runtime.univerAPI.Event.CommandExecuted, ({ id, params }) => {
+  const journal = createEditJournal()
+  const sheetId = sheet.getSheetId()
+  const { Event } = runtime.univerAPI
+  let undoing = false
+  runtime.univerAPI.addEvent(Event.BeforeUndo, () => void (undoing = true))
+  runtime.univerAPI.addEvent(Event.Undo, () => void (undoing = false))
+  runtime.univerAPI.addEvent(Event.CommandExecuted, ({ id, params }) => {
     const move = cellMoveOf(id, (params ?? {}) as CellMoveParams)
-    if (move) recordCellMove(moves, sheet.getSheetId(), move)
+    if (move) recordStructuralOp(journal, sheetId, move, undefined, undoing)
+    if (id !== REORDER_RANGE_MUTATION) return
+    const { range: area, order } = params as { range: IRange; order: Record<number, number> }
+    const sorts = journal.structuralOps.get(sheetId)?.filter(({ kind }) => kind === 'sort-rows')
+    if (undoing) return removeStructuralOp(journal, sheetId, sorts!.at(-1)!)
+    const rows = Array.from({ length: area.endRow - area.startRow + 1 }, (_, at) => {
+      const row = area.startRow + at
+      return order[row] ?? row
+    })
+    pushOperation(journal, sheetId, { kind: 'sort-rows', area, rows })
   })
   const opened = {
     name: delimiter === '\t' ? 'a.tsv' : 'a.csv',
     textDelimiter: file.delimiter,
     textDecimal: decimal,
   }
-  const form = (format: DelimitedFormat) =>
-    csvForm(text, opened, format, () => moves.get(sheet.getSheetId()) ?? [])
+  const form = (format: DelimitedFormat) => csvForm(text, opened, format, [journal, sheetId])
 
   const ctx = { univerRef: { current: runtime }, lazyWorkbookRef: { current: null } }
   const content = (request: unknown) => (request as { content: string }).content

@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // PPTX import: the report, the source and options, and the per-slide context (import.ts).
-import type { CanvasElement, DocTheme, LineCap, LineElement } from '@gladoffice/artboard/model'
+import type {
+  CanvasElement,
+  DocTheme,
+  LineCap,
+  LineElement,
+  MediaElement,
+} from '@gladoffice/artboard/model'
 import {
   elementSpid,
   type LinkTarget,
@@ -66,6 +72,8 @@ export interface PptxSource {
   >
   /** the effects a save writes as the file had them */
   effects?: FileEffects
+  /** a file with living pictures: the clips some of them are there, by element id */
+  living?: Record<string, MediaElement>
 }
 
 export interface ImportOptions {

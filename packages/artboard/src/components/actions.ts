@@ -306,6 +306,18 @@ export function focusShow(root: HTMLElement | undefined): void {
 }
 
 /**
+ * A show's page goes full screen. A show ended before the browser was ready finds no full screen
+ * to leave, and the one that comes after it would cover the editor: that one is left at once.
+ */
+export function showFullScreen(root: HTMLElement): void {
+  void root.requestFullscreen?.()?.then(leaveEndedShow, () => undefined)
+}
+export function leaveEndedShow(): void {
+  if (!ui.presenting && !ui.presenter && document.fullscreenElement)
+    void document.exitFullscreen?.()?.catch(() => undefined)
+}
+
+/**
  * Presenter view (the Present menu, Alt+F5; docs/spec/editors/presentation.md, Presenter
  * view): the gesture opens the presenter window before the view's code loads; the page goes
  * full screen on its next click. Code that fails to load switches the view off again.

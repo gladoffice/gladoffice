@@ -21,7 +21,7 @@ async function designWithPicture(page: Page): Promise<FrameLocator> {
 async function addPicture(frame: FrameLocator): Promise<FrameLocator> {
   await frame.getByRole('button', { name: 'Uploads', exact: true }).first().click()
   const uploads = frame.locator('[aria-label="Uploads"]')
-  await uploads.locator('input[type="file"]').setInputFiles(PICTURE)
+  await uploads.locator('[data-uploads-input]').setInputFiles(PICTURE)
   await uploads.locator('[role="button"][draggable="true"]').first().click()
   await expect(frame.locator(`${canvas} [data-el-type="image"] img`).last()).toBeVisible()
   return frame

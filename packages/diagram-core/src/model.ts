@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The SmartArt outline (docs/spec/smartart.md, Model).
+import { firstStrongDir } from '@gladoffice/platform/text-direction'
 
 /** mind maps and flowcharts: nodes joined by links (docs/spec/diagrams.md) */
 export const GRAPH_LAYOUTS = ['mind-map', 'flowchart-down', 'flowchart-right'] as const
@@ -87,7 +88,13 @@ export interface DiagramNode {
 export interface Diagram {
   layout: DiagramLayout
   nodes: DiagramNode[]
+  /** the way it runs whatever its text says (a file's, a right-to-left table's); absent: as its
+   * text does */
+  rtl?: boolean
 }
+
+export const isRightToLeft = ({ rtl, nodes }: Diagram): boolean =>
+  rtl ?? firstStrongDir(nodes.map((n) => n.text).join('\n')) === 'rtl'
 
 /** the index after `i`'s subtree */
 export function subtreeEnd(nodes: readonly DiagramNode[], i: number): number {
@@ -241,5 +248,5 @@ export function normalizeDiagram(value: unknown): Diagram {
     }
   if (!nodes.length) nodes.push({ id: 'n1', text: '', level: 0 })
   tidyLinks(nodes)
-  return { layout, nodes }
+  return { layout, nodes, ...(typeof v.rtl === 'boolean' ? { rtl: v.rtl } : {}) }
 }

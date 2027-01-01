@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "O que o app Legendas faz com ASS",
+      "h2": "O que o Editor de legendas faz com ASS",
       "list": [
         {
           "text": "Edita o texto e os tempos. Os códigos continuam visíveis no texto."
@@ -78,7 +78,7 @@
   "faq": [
     {
       "q": "O GladOffice consegue mostrar as fontes e cores de um arquivo ASS?",
-      "a": "Não. O app Legendas mostra os códigos no texto e apenas as palavras na imagem. Um player como VLC ou mpv desenha os estilos, e o GladOffice os mantém para ele quando você salva."
+      "a": "Não. O Editor de legendas mostra os códigos no texto e apenas as palavras na imagem. Um player como VLC ou mpv desenha os estilos, e o GladOffice os mantém para ele quando você salva."
     }
   ],
   "related": ["formats/srt", "formats/vtt", "formats/lrc", "formats/mp4"]

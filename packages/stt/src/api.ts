@@ -3,7 +3,9 @@
 
 /** the models a build may carry, smallest first (docs/spec/stt.md, 1) */
 export const STT_MODELS = ['base', 'small'] as const
-export type SttModel = (typeof STT_MODELS)[number]
+/** the desktop app's larger model, Whisper large-v3-turbo; `missing` elsewhere (docs/spec/stt.md, 11) */
+export const LARGE_MODEL = 'turbo'
+export type SttModel = (typeof STT_MODELS)[number] | typeof LARGE_MODEL
 
 /** a recognised word; `p` is the model's mean token probability, 0 to 1 */
 export interface SttWord {
@@ -26,6 +28,8 @@ export interface Transcript {
   /** the audio's length */
   duration: number
   segments: SttSegment[]
+  /** the smaller model that did the work, when the larger one asked for could not */
+  instead?: SttModel
 }
 
 /** the longest sound a host decodes for one transcript, ms (docs/spec/stt.md, 4) */
@@ -60,10 +64,12 @@ export interface TranscribeOptions {
 
 /**
  * `missing` (this build or install has no such model), `download` (`bytes` still to download
- * first), `ready` (stored, works offline)
+ * first), `ready` (stored, works offline; `unfit`: not with the memory that is free now)
  */
 export type SttAvailability =
-  { state: 'missing' } | { state: 'download'; bytes: number } | { state: 'ready'; bytes: number }
+  | { state: 'missing' }
+  | { state: 'download'; bytes: number }
+  | { state: 'ready'; bytes: number; unfit?: true }
 
 /** what the browser client (`./client`) and the Node entry (`./node`) offer */
 export interface Transcriber {

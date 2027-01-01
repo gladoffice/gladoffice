@@ -56,4 +56,12 @@ export default {
   colorizeHelp:
     'Nadaje kolory czarno-białemu zdjęciu. Kolory są dobierane w przybliżeniu, a mniejsza intensywność daje łagodniejsze barwy.',
   colorizeFailed: 'Kolorowanie nie działa na tym urządzeniu.',
+  recognizeText: 'Rozpoznaj tekst',
+  speechToText: 'Zamiana mowy na tekst',
+  largerName: 'Większy model AI: {tool} ({size})',
+  largerOffer: 'Większy model daje lepsze wyniki. Wystarczy raz pobrać {size}.',
+  largerDownload: 'Pobierz',
+  largerLater: 'Nie teraz',
+  largerRemove: 'Usuń',
+  largerFell: 'Większego modelu nie udało się tu uruchomić, więc pracę wykonał model standardowy.',
 } satisfies Record<keyof typeof en, string>

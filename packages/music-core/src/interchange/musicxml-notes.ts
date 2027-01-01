@@ -23,6 +23,7 @@ import {
 import { child, children, descendants, number, value, xmlText, type Xml } from './musicxml-xml'
 import { MAX_KEPT_ON_NOTE, MAX_KEPT_XML, MAX_TUPLET } from '../file'
 import { readDynamics } from './musicxml-directions'
+import { fragments, STEP_PITCH, TYPES } from './musicxml-written'
 import { UNKNOWN_LYRIC_LANG } from '../lyric-versions'
 import { ornamentNeighbor, parseKey, spelledName } from '../theory'
 import { MAX_STRINGS, setStrings } from '../tab'
@@ -55,7 +56,6 @@ function keepLost(lost: Lost[], node: Xml, event: NoteEvent, report: Report): vo
     for (const w of what) report(kept ? 'kept' : 'dropped', w)
   }
 }
-export const TYPES = ['whole', 'half', 'quarter', 'eighth', '16th', '32nd', '64th']
 export const typeBase = (name: string) => DURATION_BASES[TYPES.indexOf(name)]
 export interface RawNote {
   event: NoteEvent
@@ -105,7 +105,6 @@ type AuxAlter = (letter: string, octave: number) => number
 export const close = (a: number, b: number) => Math.abs(a - b) < 1e-6
 /** The attribute a note's tablature string is in after `readTabs` (musicxml-tab.ts). */
 export const TAB_STRING = 'gladoffice-string'
-export const STEP_PITCH: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
 
 /** What a cue note keeps as a rest: its time, voice, staff and tuplet. */
 const CUE_REST = new Set(['duration', 'voice', 'type', 'dot', 'time-modification', 'staff'])
@@ -584,40 +583,6 @@ export function appendChord(previous: RawNote | undefined, note: RawNote, report
   if (JSON.stringify(previous.event.art) !== JSON.stringify(note.event.art) && note.event.art)
     report('dropped', 'different articulations on chord members')
   return true
-}
-
-/** Split an exact duration into written tied fragments; rests have no ties. */
-export function fragments(event: NoteEvent, ticks: number): NoteEvent[] {
-  const durations = durationFor(ticks) ? [durationFor(ticks)!] : fillTicks(ticks)
-  return durations.map((dur, i) => {
-    const e: NoteEvent = { ...event, dur }
-    if (i) {
-      delete e.art
-      delete e.dyn
-      delete e.hairpin
-      delete e.hairpinText
-      delete e.pedal
-      delete e.tuplet
-      delete e.orn
-      delete e.tech
-      delete e.ottava
-      delete e.words
-      delete e.rehearsal
-      delete e.lyric
-      delete e.extra
-      if (e.slur?.start) {
-        // the slur starts on the first fragment and ends on the last
-        e.slur = e.slur.end ? { end: e.slur.end } : undefined
-        if (!e.slur) delete e.slur
-      }
-    }
-    if (i < durations.length - 1 && e.slur?.end && durations.length > 1) {
-      e.slur = e.slur.start ? { start: e.slur.start } : undefined
-      if (!e.slur) delete e.slur
-    }
-    if (event.pitch !== null && i < durations.length - 1) e.tie = true
-    return e
-  })
 }
 
 /** A tuplet group of a voice, closed with rests where its notes sit on another staff. */

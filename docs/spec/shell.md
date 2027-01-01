@@ -839,7 +839,10 @@ named as the file, and a later rename in the editor reaches it`
       (`rename_file`, [desktop-file-access.md](desktop-file-access.md)) for a path the user
       granted, and never over a file that has the name. Where it cannot (the name is taken or
       not allowed there, a read-only folder, a file system that cannot promise not to replace,
-      a link, a document folder), the file is left and it goes as in a browser, next;
+      a link, a document folder), the file is left and it goes as in a browser, next. A tab that
+      still has the new path, its own file gone from there, asks where on its next save (`a file
+renamed to the path of a document whose file is gone is that path’s only document`,
+      `packages/platform/tests/desktop.test.ts`);
     - in a browser a file with a handle is never renamed in place. `FileSystemFileHandle.move()` replaces a
       file that already has the name (Chromium 151 with its web platform experiments on, and
       in the private file system of Chromium and Firefox), a handle cannot tell whether there
@@ -981,7 +984,12 @@ title and the tooltip name the kind in English and Chinese` (`apps/web/tests/doc
     input. With `prefers-reduced-motion: reduce`, both directions are immediate, without
     movement.
     The static disclosure also keeps its exit visible until the transition finishes,
-    including without JavaScript. Acceptance (`e2e/web/topbar-motion.spec.ts`):
+    including without JavaScript. Only the exit has that transition
+    (`::details-content`, `content-visibility`): on an opening disclosure it kept Arrow
+    Down's focus from reaching the page's language in Chromium and Firefox, and dropped it
+    to the page as the transition ended in WebKit, where Escape and the arrows then did
+    nothing (2027-01-01). Acceptance (`e2e/web/topbar-motion.spec.ts`):
+    `the site language menu opened with Arrow Down keeps the focus on the page’s language`,
     `the app language dropdown opens and closes with the shared pop transition`,
     `the site language dropdown opens and closes with the shared pop transition`,
     `the site language dropdown without JavaScript opens and closes with the shared pop transition`,
@@ -1316,9 +1324,10 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
   section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
   Video ([video.md](video.md), 2), PDF, Image ([image-editor.md](image-editor.md);
   kind id `image`; owner decisions, 2026-11-11), SVG Vector ([svg-editor.md](svg-editor.md); kind id `svg`; named on 2026-11-14), Code & Text,
-  Music ([music/interchange.md](music/interchange.md)), Audio ([audio.md](audio.md)), Subtitles
-  ([subtitles.md](subtitles.md)), 3D ([scene3d.md](scene3d.md)) and, last, Other viewers
-  ([viewers.md](viewers.md), Shell; owner decision, 2026-11-11; Image and SVG Vector before
+  Music ([music/interchange.md](music/interchange.md)), Audio ([audio.md](audio.md)),
+  3D ([scene3d.md](scene3d.md)) and, last, Other viewers/editors
+  ([viewers.md](viewers.md), Shell; owner decision, 2026-11-11; the Subtitle editor is on its
+  page and has no card, decision 2026-12-31; Image and SVG Vector before
   Code & Text, owner decision, 2026-11-14). Video, SVG and 3D are there
   only with their feature switches on ([architecture.md](architecture.md), Feature switches),
   so the Alpha build (3D off) shows fourteen cards and a build with every switch on fifteen.
@@ -1329,10 +1338,12 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
   the accessible description (accessibility.md, Label in name). Each card is a link to its New
   link (`#/new/doc`, `#/new/sheet`, `#/new/slides`, `#/new/design`, `#/new/site`,
   `#/new/video`, `#/new/pdf`, `#/new/text`, `#/new/music`, `#/new/image` (with `#/new/picture` and
-  `#/new/photo` as aliases), `#/new/audio`, `#/new/subtitles`); a plain click
-  makes the document in place. Other viewers is a link to the viewers page (`#/viewers`)
+  `#/new/photo` as aliases), `#/new/audio`); a plain click
+  makes the document in place. Other viewers/editors is a link to its page (`#/viewers`)
   and has no format bubbles and no count; a viewer's extensions are on no card. A layout
-  saved before Audio, Subtitles and Other viewers existed gets them after Image, after Audio and last; one saved
+  saved before Audio and Other viewers/editors existed gets them after Image and last; one that
+  names the former Subtitles card, moved or hidden, loses only that (`a layout saved with a
+Subtitles card, moved or hidden, loads without it`, `apps/web/tests/home-layout.test.ts`); one saved
   before Video gets it after Website & App. Video's card id is `movie` (its i18n keys
   `label_movie`, `action_movie`, `description_movie`, `untitled_movie`, its tile and CSS
   class), because `video` is the Video viewer's kind; a design tab holding a video
@@ -2255,7 +2266,10 @@ placeholder's box without its own styles` (`apps/web/tests/components/home-music
     One piece plays at a time: another item's Play switches to it. While loading the button
     shows a spinner, while playing a Stop square; pressing it again stops. Leaving Home (a
     tab in front, the strip hidden or unmounted) stops it. Its accessible name and tooltip
-    are "Play {name}" or "Stop {name}".
+    are "Play {name}" or "Stop {name}". When no sound output opens within 5 s
+    (music/editor.md, Transport), the piece stops and a line under the strip says to connect
+    speakers or headphones, until the next Play; its code and words load on that failure only
+    (`Home music says what to connect when no sound output opens, until the next Play`).
   - **Open.** The rest of the item is a link to the piece's address `#/new/music?piece=<id>`
     (New links). A plain primary click opens a copy of the piece in a new music tab, as the
     library's Open does; a modified click is the browser's (a new tab at that address, which
@@ -2848,7 +2862,7 @@ first`, `the installed app on a metered connection prefetches the editor used be
 ## New links
 
 `https://gladoffice.com/new/<type>` opens a new, unsaved document of one kind. The
-types are the Home cards; an alias is another way to write a type, matched
+types are the Home cards and the Subtitle editor; an alias is another way to write a type, matched
 case-insensitively (`/new/DOCX` is `/new/docx`):
 
 | Type     | Opens       | Aliases                                                |
@@ -2918,17 +2932,17 @@ offline too` (`apps/web/tests/service-worker-cache.test.ts`), `the manifest has 
   (`apps/web/tests/manifest.test.ts`); acceptance (`e2e/web/new-links.spec.ts`): `/new/doc
 opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
   `/new/md saves as .md`, `/new/music opens a new song`, `an unknown /new type opens Home`,
-  `/new opens Home`, `a viewer's new link without a click opens the Other viewers page`.
+  `/new opens Home`, `a viewer's new link without a click opens the Other viewers/editors page`.
 
 ## Batch convert page (owner, 2026-11-16, Alpha)
 
-- **Home card.** The last create card, after Other viewers: **Batch convert** (`label_convert`,
+- **Home card.** The last create card, after Other viewers/editors: **Batch convert** (`label_convert`,
   `description_convert` "Convert many files at once: documents, sheets, images, sound and
   more"), a link to `#/convert`. Its colour is the **logo's red and blue, split
   diagonally**, and its icon two arcs that convert back and forth (owner, 2026-11-17; Kind
   colours below). No format
   bubbles, no template count; Hide and Move like the other cards; a layout saved before it
-  existed gets it after Other viewers. Other viewers and Batch convert are the two **page
+  existed gets it after Other viewers/editors. Other viewers/editors and Batch convert are the two **page
   cards**: each is one entry of `homePageCards` in `apps/web/src/shell-registry.ts` (`id`,
   `route`, `icon`), which Home, its hidden-items list, the layout's card list
   (`home-layout.ts`) and the command palette read; nothing else names them one by one.
@@ -2957,10 +2971,10 @@ opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
   exact-path matching), the deploy check and the service worker's offline navigation do the
   same (`apps/web/STATIC-HOSTING.md`).
 - **Other viewers page.** Its Batch convert images button is gone (viewers.md, Shell).
-- Tests: `Home ends with Other viewers and Batch convert, both page cards from the
+- Tests: `Home ends with Other viewers/editors and Batch convert, both page cards from the
 registry` (`apps/web/tests/components/home.test.ts`), `the page cards are registry
 entries` (`apps/web/tests/shell-registry.test.ts`), `a layout saved before Batch convert
-gets it after Other viewers` (`apps/web/tests/home-layout.test.ts`), `the command palette
+gets it after Other viewers/editors` (`apps/web/tests/home-layout.test.ts`), `the command palette
 offers Batch convert` (`apps/web/tests/components/command-palette.test.ts`), `the convert
 route reads to and from from the hash or the search` (`apps/web/tests/convert-route.test.ts`),
   `/convert and /viewers redirect to their hash routes with the query, /convert/ files do
@@ -3743,7 +3757,9 @@ original opens it in a tab of its own` (also after a Save that asks where).
     saved file (a new document, or a converted copy of an opened CSV or XLSB file, or
     of an XLS or ODS where the office converter cannot write it back). Tests: `closing an untouched new document leaves no recovery copy`,
     `closing a clean tab removes its recovery copy, so an older copy is never offered
-as newer`.
+as newer`. A first copy still being written is removed once it is, and the tab closes at once: `closing an untouched new
+document while its first recovery copy is written leaves none`
+    (`apps/web/tests/workspace-recovery.test.ts`).
   - Unsaved work is in a recovery copy until another holds it (2026-12-24). A tab that stays open
     after its copy was removed (a Restore given up, an edit made meanwhile) takes one again at once.
     A tab that reopens with its unsaved work (Inspect document › Remove) puts that work in the
@@ -4561,7 +4577,7 @@ done`).
     button either. A recovery copy no window shows is what it deletes.
     Confirmed, it unregisters the service worker and deletes every Cache Storage cache,
     every IndexedDB database of the origin (`indexedDB.databases()`, else
-    `gladoffice-browser-v1` and `gladoffice-versions-v1`), localStorage and sessionStorage,
+    `gladoffice-browser-v1`, `gladoffice-versions-v1` and `gladoffice-content-v1`), localStorage and sessionStorage,
     then loads a fresh Home at the app's base address. A database it cannot list or delete
     may still hold documents and keys: the rest is cleared, the dialog says what failed
     ("Some data could not be cleared: …") and nothing reloads (2026-12-16 review). Tests:
@@ -5204,7 +5220,7 @@ time or colour field in its chrome`). Offline, the shared `Select` and the edito
   shell loads the stylesheet for itself and every editor mounted in the page; Docs, Sheets
   and PDF inline it into their frame's stylesheet; the artboard island, whose first-open
   CSS has a byte budget, states the same values in its own dialog styles: `Modal.svelte` for
-  every artboard dialog and OverlayHost's choice dialog, whose close is the editor's 28 px
+  every artboard dialog and the choice dialog (`ChoiceDialog.svelte`), whose close is the editor's 28 px
   icon button so the first-open CSS does not grow (`the artboard modal states the shared
 dialog frame` and the other tests in `packages/artboard/src/components/ui/Modal-frame.test.ts`;
   `e2e/web/dialog-frame-artboard.spec.ts`), the × in a system colour in high contrast included.
@@ -5421,7 +5437,7 @@ Sheets insert a link; Design, Slides, Website & App and Video open their command
 command-search.md, which replaced the design editor's own Commands palette on 2026-11-20):
 the editor's meaning wins, as
 in the desktop suites, and the palette opens from any editor that leaves the key
-unused. It offers: a new document for each of Home's create cards, in Home's order, with the
+unused. It offers: a new document for each of Home's create cards and for the Subtitle editor, in Home's order, with the
 card's name and action, then Batch convert (Batch convert page, above) (`homeCategories`, `createNew`: New Website opens a blank website as the
 Website & App card does, New Video a blank video; owner decision, 2026-11-14), open file (any, or a PDF), Install
 app (see Install), save and save as (while an editor tab is active), Home, switch tab, theme, language,
@@ -5749,7 +5765,7 @@ The editors per format, the first being the default, are one list,
 | `.svg`                          | SVG (edits it as a drawing), Code & Text, Image (rasterised)  |
 | `.txt`                          | Code & Text, Docs (conversions.md, 8. PDF)                    |
 | `.json`                         | Code & Text, Sheets (a JSON table; conversions.md, 6. Sheets) |
-| `.srt`, `.vtt`                  | Subtitles, Code & Text (subtitles.md, 9)                      |
+| `.srt`, `.vtt`                  | Subtitle editor, Code & Text (subtitles.md, 9)                |
 | `.mp4`, `.webm`, `.mov`, `.m4v` | the Video viewer, Audio (its sound; viewers.md, Video)        |
 
 A HyperFrames composition is not an editor choice: an `.html`/`.htm` file with a

@@ -258,7 +258,7 @@ export const he = {
   ribbonPicture: 'תמונה',
   ribbonPictureTip: 'הוסף תמונה',
   ribbonPictureLabel: 'תמונה ({name})',
-  // English until translated (docs/spec/docs-insert-ui.md, Picture)
+  // docs/spec/docs-insert-ui.md, Picture
   ribbonPictureUpload: 'העלאת תמונה…',
   ribbonPictureImageLibrary: 'ספריית תמונות…',
   ribbonPictureSvgLibrary: 'ספריית משאבי SVG…',

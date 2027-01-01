@@ -95,7 +95,6 @@ export default {
   generativeFillTip: 'Isi pilihan berdasarkan deskripsi dengan penyedia AI Anda',
   contentAwareFillTip: 'Isi area terpilih dengan konten dari sekitarnya',
   selectAreaFirst: 'Pilih area terlebih dahulu',
-  // English until translated
   autoButton: 'Otomatis',
   setBlackPoint: 'Atur titik hitam',
   setGrayPoint: 'Atur titik abu-abu',
@@ -289,7 +288,7 @@ export default {
   lossLayers: 'lapisan Photoshop',
   lossBits: 'lebih dari 8 bit per saluran',
   lossDeep:
-    'Gambar ini memiliki 16 bit per saluran. PNG atau TIFF mempertahankannya selama satu-satunya perubahan adalah Kecerahan/Kontras, Level, Kurva, Balikkan warna, serta Suhu dan semburat warna, yang ditambahkan sebagai lapisan penyesuaian. Setelah edit lain apa pun, penyimpanan menulis 8 bit.',
+    'Gambar ini memiliki 16 bit per saluran. PNG atau TIFF mempertahankannya selama satu-satunya perubahan adalah lapisan penyesuaian, dengan atau tanpa mask, kecuali Ambang batas dan Peta gradasi. Menu Gambar menambahkan penyesuaiannya sebagai lapisan seperti itu. Setelah edit lain apa pun, penyimpanan menulis 8 bit.',
   lossCmyk: 'warna CMYK',
   lossMetadata: 'metadata EXIF atau XMP',
   lossSmartObjects: 'objek pintar',

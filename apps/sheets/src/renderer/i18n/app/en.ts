@@ -315,14 +315,14 @@ export const en = {
   appIconSetUnsupported:
     'This icon combination cannot be saved to xlsx — please choose a different icon set.',
   appNeedFullLoadSort:
-    'Sorting, filtering, moving ranges, and splitting text need the fully-loaded mode — this workbook is too large and streams partially.',
-  appFullLoadFilterTitle: 'Filtering needs the full workbook',
+    'This workbook is large and contains formulas. Its cells cannot be sorted, moved, split or removed as duplicates.',
+  appFullLoadFilterTitle: 'This command needs the full workbook',
   appFullLoadFilterBody:
-    'This workbook is large and only partially streamed in. Filtering (including value counts) needs the complete data to be correct. Load the entire workbook now?',
+    'This workbook is large, and only part of it is loaded. This command needs all the data to be correct. Load the entire workbook now, and then choose the command again?',
   appFullLoadStart: 'Load all',
-  appFullLoadRunning: 'Loading the entire workbook — filtering unlocks when it finishes…',
+  appFullLoadRunning: 'Loading the entire workbook…',
   appFullLoadTooLarge:
-    'This workbook is too large to load fully into memory; filtering is unavailable for this file.',
+    'This workbook is too large to load fully into memory, so this command is unavailable for this file.',
   appDialogCancel: 'Cancel',
   appPivotSheetNoMove: 'This sheet contains a PivotTable — moving ranges is not supported yet.',
   appMergeOverTable:

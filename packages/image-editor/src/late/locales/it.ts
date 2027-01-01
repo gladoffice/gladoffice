@@ -95,7 +95,6 @@ export default {
   generativeFillTip: 'Riempi la selezione a partire da una descrizione con il tuo provider AI',
   contentAwareFillTip: 'Riempi la selezione con il contenuto circostante',
   selectAreaFirst: 'Seleziona prima un’area',
-  // English until translated
   autoButton: 'Automatico',
   setBlackPoint: 'Imposta il punto di nero',
   setGrayPoint: 'Imposta il punto di grigio',
@@ -288,7 +287,7 @@ export default {
   lossLayers: 'i livelli Photoshop',
   lossBits: 'la profondità di oltre 8 bit per canale',
   lossDeep:
-    'Questa immagine ha 16 bit per canale. Un PNG o un TIFF li conserva finché le uniche modifiche sono Luminosità/Contrasto, Livelli tonali, Curve, Inverti colori e Temperatura e tinta, aggiunte come livelli di regolazione. Dopo qualsiasi altra modifica, il salvataggio scrive 8 bit.',
+    'Questa immagine ha 16 bit per canale. Un PNG o un TIFF li conserva finché le uniche modifiche sono livelli di regolazione, con o senza maschere, tranne Soglia e Mappa gradiente. Il menu Immagine aggiunge le sue regolazioni come livelli di questo tipo. Dopo qualsiasi altra modifica, il salvataggio scrive 8 bit.',
   lossCmyk: 'i colori CMYK',
   lossMetadata: 'i metadati EXIF o XMP',
   lossSmartObjects: 'gli oggetti avanzati',

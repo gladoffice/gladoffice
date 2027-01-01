@@ -4,6 +4,7 @@ import { readDataText } from '../exports/data'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, extname, join } from 'node:path'
+import { exportedText } from '@gladoffice/docs-core/editor/headings'
 import { PdfLoadError } from '@gladoffice/pdf2docx'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { csvChoiceFlags, csvToXlsx, sheetNameFromStem } from '../formats/csv'
@@ -16,6 +17,7 @@ import {
   markdownToDocx,
   markdownToHtml,
   renderMathInHtml,
+  textLanguage,
 } from '../formats/markdown'
 import {
   closeDocument,
@@ -553,8 +555,9 @@ async function produce(
       const { stripPicturesIn } = await import('@gladoffice/ooxml-repair/picture')
       const pictures = stripPicturesIn(exported.html)
       const body = await renderMathInHtml(notesInHtml(pictures, exported.notes))
+      const lang = textLanguage(exportedText(doc.editor.state.doc))
       const html =
-        '<!doctype html>\n<html><head><meta charset="utf-8">' +
+        `<!doctype html>\n<html${lang && ` lang="${lang}"`}><head><meta charset="utf-8">` +
         `<title>${escapeMarkup(title)}</title></head>\n<body>\n${body}\n</body></html>\n`
       if (exported.skipped.images > 0) {
         ctx.warn({
@@ -707,6 +710,7 @@ async function convertMusic(
 
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
 export const CONVERT_WARNING_CODES = [
+  'charts_as_text',
   'legacy_sheet_loss',
   'formatting_dropped',
   'macros_removed',

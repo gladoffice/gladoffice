@@ -1,6 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { tick } from 'svelte'
   import { editor } from '../../../store/editorStore.svelte'
   import { t } from '../../../i18n'
   import { startDrag } from '../../../utils/drag'
@@ -161,18 +160,16 @@
   }
 
   // phones: the panel's sheet covers the lower canvas, so the picture moves (and shrinks if
-  // need be) into the part above it, once per picture
-  let shown = ''
+  // need be) into the part above it, for each picture and when the sheet's size changes: its
+  // rows load after it and make it taller
+  const id = $derived(el?.id)
   $effect(() => {
-    const pic = el
-    const at = place
-    const node = frame
-    if (!pic || !at || !node || shown === pic.id) return
-    shown = pic.id
-    void tick().then(() => {
-      const sheet = document.querySelector('.artboard-sheet')
-      const viewport = node.offsetParent
-      if (!sheet || !viewport) return
+    const viewport = id && frame?.offsetParent
+    const sheet = document.querySelector('.artboard-sheet')
+    if (!viewport || !sheet) return
+    const observer = new ResizeObserver(() => {
+      const at = place
+      if (!at) return
       const v = viewport.getBoundingClientRect()
       const room = { w: v.width, h: sheet.getBoundingClientRect().top - v.top }
       const { zoom, pan } = editor
@@ -184,6 +181,8 @@
         y: room.h / 2 - (at.y + at.height / 2) * z,
       })
     })
+    observer.observe(sheet)
+    return () => observer.disconnect()
   })
 
   const horizonY = $derived(el?.living ? photoToBox(el, 0.5, el.living.horizon ?? 0.5)[1] : null)

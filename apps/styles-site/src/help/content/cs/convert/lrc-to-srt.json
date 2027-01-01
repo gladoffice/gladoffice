@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Otevřete text písně",
-      "text": "Na této stránce stiskněte **Otevřít Titulky**, zvolte Soubor › Otevřít… a vyberte soubor `.lrc`."
+      "text": "Na této stránce stiskněte **Otevřít Editor titulků**, zvolte Soubor › Otevřít… a vyberte soubor `.lrc`."
     },
     {
       "title": "Zkontrolujte konce",

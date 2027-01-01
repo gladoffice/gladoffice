@@ -15,6 +15,7 @@
     "tools/check-imports.mjs",
     "tools/check-worker-imports.mjs",
     "tools/pack-packages.mjs",
+    "tools/parts.mjs",
     "tools/test-affected.mjs"
   ]
 }

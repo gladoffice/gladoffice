@@ -437,6 +437,15 @@ test('Firefox on a Linux runner gets a silent sound output, since it never start
     assert.match(job(text, name), /browsers: \$\{\{ matrix\.(browser|target\.browser) \}\}/, name)
 })
 
+test('Firefox on a Windows runner gets a virtual sound device, as those runners have none', () => {
+  const setup = readFileSync(new URL('.github/actions/web-setup/action.yml', repo), 'utf8')
+  const step = setup.split(/^ {4}- name: /m).find((s) => /sound-ci-helpers/.test(s)) ?? ''
+  assert.match(step, /if: runner\.os == 'Windows' && contains\(inputs\.browsers, 'firefox'\)/)
+  assert.match(step, /uses: LABSN\/sound-ci-helpers@[0-9a-f]{40}\b/)
+  // a driver that does not install fails the sound tests, not the whole shard
+  assert.match(step, /continue-on-error: true/)
+})
+
 test('only the full suite runs the UI sweep, the app Lighthouse and the axe-core scan; the sites run in every level, and the sites level runs nothing else', () => {
   const text = suite()
   const jobs = [...text.split(/^jobs:$/m)[1].matchAll(/^ {2}([a-z0-9-]+):\s*$/gm)].map((m) => m[1])
@@ -477,12 +486,19 @@ test('the full suite holds Lighthouse to 95 on every page in four categories ove
   // 2026-11-22); Beta removes the flag to restore the performance gate
   assert.match(lighthouse, /--perf-report-only/)
   const sites = job(suite(), 'sites')
-  assert.equal(sites.match(/lighthouse-pages\.mjs[^\n]*--perf-report-only/g)?.length, 2)
+  assert.equal(sites.match(/lighthouse-pages\.mjs[^\n]*--perf-report-only/g)?.length, 5)
+  assert.equal(sites.match(/lighthouse-pages\.mjs/g)?.length, 5)
+  // axe-core, the keyboard and 320 px on every site: the small pages where the app's build is
+  assert.match(
+    sites,
+    /check:a11y-sites --project=styles --project=help --project=docs\n\s+--global-timeout/,
+  )
   assert.match(lighthouse, /exit "\$status"/)
   const a11y = job(suite(), 'a11y')
   assert.match(a11y, /scripts\['check:a11y'\]/)
   assert.match(a11y, /::warning::.*axe-core scan was skipped/)
-  assert.match(a11y, /bun run check:a11y/)
+  assert.match(a11y, /bun run check:a11y \|\|/)
+  assert.match(a11y, /bun run check:a11y-sites --project=small/)
   assert.match(a11y, /GLADOFFICE_A11Y_REPORT:/)
 })
 

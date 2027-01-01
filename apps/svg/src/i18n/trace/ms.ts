@@ -60,5 +60,11 @@ export default {
   'trace.decimals': 'Tempat perpuluhan',
   'trace.nodeWarning': 'Ambang amaran (bilangan nod)',
   'trace.keepOriginal': 'Kekalkan paparan imej asal',
+  'trace.keepText': 'Kekalkan teks sebagai teks',
+  'trace.readingText': 'Membaca teks… {percent}',
+  'trace.noText':
+    'Tiada teks di sini yang cukup hampir dengan mana-mana fon GladOffice. Huruf-huruf menjadi bentuk.',
+  'trace.textFailed':
+    'Teks tidak dapat dibaca. Semak sambungan anda, kemudian pilih “Kekalkan teks sebagai teks” sekali lagi.',
   'trace.groupName': 'Imej tersurih',
 } satisfies Record<TraceKey, string>

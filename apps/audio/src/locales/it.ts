@@ -171,7 +171,7 @@ export default {
     '{count, plural, one {Esportato # intervallo con etichetta.} many {Esportati # intervalli con etichetta.} other {Esportati # intervalli con etichetta.}}',
   labelsNotKept:
     'Le etichette nello stato attuale non sono in questo file. Per conservarle, salvalo come WAV, FLAC o progetto .gladaudio.',
-  // English until translated (docs/spec/audio.md, Project file)
+  // docs/spec/audio.md, Project file
   projectUnusedSources:
     '{count, plural, one {# suono del progetto non è usato da alcuna clip e verrà omesso al prossimo salvataggio.} many {# di suoni del progetto non sono usati da alcuna clip e verranno omessi al prossimo salvataggio.} other {# suoni del progetto non sono usati da alcuna clip e verranno omessi al prossimo salvataggio.}}',
   projectUnknownEntries:

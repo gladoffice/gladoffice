@@ -36,6 +36,26 @@ it('a menu opened with the mouse marks no row where a press focuses no button (S
   focus.mockRestore()
 })
 
+it('an icon stands for the text, which still names the button, and a note belongs to the menu', () => {
+  host = mount(MenuButton, {
+    target: document.body,
+    props: {
+      label: 'More',
+      icon: [['path', { d: 'M0 0' }]],
+      note: 'Drafts can be read.',
+      items: [{ label: 'One', run: () => {} }],
+    },
+  })
+  flushSync()
+  const button = document.querySelector<HTMLButtonElement>('button')!
+  expect(button.textContent).toBe('')
+  expect(button.getAttribute('aria-label')).toBe('More')
+  button.click()
+  flushSync()
+  const about = document.querySelector('[role="menu"]')!.getAttribute('aria-describedby')!
+  expect(document.getElementById(about)!.textContent).toBe('Drafts can be read.')
+})
+
 const key = (target: Element, name: string) => {
   const event = new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true })
   target.dispatchEvent(event)

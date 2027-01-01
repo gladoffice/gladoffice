@@ -140,8 +140,8 @@ const blendsInside = (el) =>
 
 /**
  * The validator's checks of an element's clipShape, blend and corner radius: errors, and a warning when a
- * clipped or animated group holds a blended element (the preview mixes it with the group's
- * own parts only, 10.2)
+ * clipped or animated group holds a blended element (it mixes with the group's own parts
+ * only, 10.2)
  */
 export function checkComposite(el, where, errors, warnings) {
   if (el.clipShape !== undefined) {
@@ -159,6 +159,6 @@ export function checkComposite(el, where, errors, warnings) {
   )
     warnings.push({
       code: 'blend',
-      message: `${where}: a blended element inside a clipped or animated group mixes with the group's own parts only in the preview; move it out of the group`,
+      message: `${where}: a blended element inside a clipped or animated group mixes with the group's own parts only; move it out of the group`,
     })
 }

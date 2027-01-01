@@ -265,6 +265,36 @@ describe('one Undo takes the edit back and no other, one Redo brings it again', 
     expect(edits()).toEqual([])
   })
 
+  it("Undo of the later edits of a cell keeps the file's theme colour, and what the first set", async () => {
+    f.worksheet
+      .getSheet()
+      .getCellMatrix()
+      .setValue(1, 1, { v: 21, s: { cl: { rgb: '#4472C4' } } })
+    const at = { sheetId: 'data', address: 'B2' } as const
+    const edits = [
+      { op: 'set_cell', ...at, value: 42 },
+      { op: 'set_cell', ...at, value: 17 },
+      { op: 'format_range', sheetId: 'data', range: 'B2', format: { bold: true } },
+      { op: 'format_range', sheetId: 'data', range: 'B2', format: { italic: true } },
+      { op: 'set_cell', ...at, value: 5 },
+    ] as const
+    const saved = () => toSaveEdits(f.state.editJournal)
+    const states = [saved()]
+    for (const edit of edits) {
+      await f.runOps([edit])
+      states.push(saved())
+    }
+    expect(states[1]).toHaveLength(1)
+    for (const state of states.slice(0, -1).reverse()) {
+      await undo()
+      expect(saved()).toEqual(state)
+    }
+    for (const state of states.slice(1)) {
+      await redo()
+      expect(saved()).toEqual(state)
+    }
+  })
+
   it('of two sizes for the same lines Undo takes back the later one only', async () => {
     f.select('B2:C3')
     const opened = await look()

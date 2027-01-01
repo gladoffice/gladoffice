@@ -128,4 +128,5 @@ export default {
   'panel.status.fly-through':
     'Kamerafahrt, Durchflug, 3D-Modell, Jump ’n’ Run, Straße in Perspektive, Szene hinter den Folien',
   'export.astro': 'Astro, statische website, webprojekt, quellcode',
+  'export.hugo': 'Hugo, statische website, webprojekt, quellcode',
 }

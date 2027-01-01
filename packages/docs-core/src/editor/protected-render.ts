@@ -26,7 +26,6 @@ export {
   renderChartSpec,
   chartPlotWidth,
   CHART_MAX_WIDTH_PX,
-  CHART_TITLE_ROW_PX,
   chartTitleRowPx,
 } from './protected-render/chart'
 export {

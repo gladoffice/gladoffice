@@ -194,8 +194,8 @@ describe('cell contents', () => {
     const text = `a,b\n1,${whole}\n`
     /** B2 as a real save writes it: of the CSV, and of a workbook that holds the same */
     const saved = async () => {
-      const moves = () => f.state.editJournal.cellMoves.get('data')
-      const form = csvForm(text, { name: 'a.csv', textDelimiter: ',' }, 'csv', moves)
+      const from = [f.state.editJournal, 'data'] as const
+      const form = csvForm(text, { name: 'a.csv', textDelimiter: ',' }, 'csv', from)
       const csv = await activeSheetCsvRequest(f.refs, 'csv', form)
       const edits = (await f.save())?.edits ?? []
       const { buffer } = await applyCellEditsToXlsx(

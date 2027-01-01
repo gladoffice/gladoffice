@@ -393,6 +393,17 @@ test('a selection is highlighted or noted; notes are listed, edited, followed an
   frame.remove()
 })
 
+test("a page's links lose the ping they name, in every browser", async () => {
+  const { view } = await open()
+  const doc = document.body.appendChild(document.createElement('iframe')).contentDocument!
+  doc.body.innerHTML =
+    '<a href="https://example.com/" ping="https://tracker.example/">out</a>' +
+    '<map><area href="c2.xhtml" ping="/ping"></map>'
+  view.dispatchEvent(new CustomEvent('load', { detail: { doc, index: 0 } }))
+  expect(doc.querySelectorAll('[ping]')).toHaveLength(0)
+  expect(doc.querySelector('a')!.getAttribute('href')).toBe('https://example.com/')
+})
+
 test('a book closed right after a page turn keeps that place', async () => {
   const { relocate } = await open('book-3')
   await relocate('epubcfi(/6/4!/4/2)', 'Chapter Two', 0.5)

@@ -20,7 +20,7 @@ export default {
   // About
   aboutTitle: 'Acerca de {brand}',
   aboutDescription:
-    'Ofimática libre que cuida tu privacidad en web y escritorio: documentos, hojas de cálculo, presentaciones, PDF, diseño, vídeo, imágenes, música… Sin cuenta ni rastreo',
+    'Qué es esta aplicación y qué hace, qué versión está en línea, dónde están su código fuente y sus licencias, y cómo contactarnos.',
   aboutIntro:
     '{brand} es una suite ofimática gratuita y de código abierto para el navegador y el escritorio.',
   aboutApps:
@@ -114,8 +114,7 @@ export default {
     'Real-ESRGAN (ampliación de imágenes; sus autores lo entrenaron con los conjuntos de imágenes DF2K y OST. DIV2K forma parte de DF2K y «se ofrece exclusivamente para la investigación académica»);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba y pypinyin (síntesis de voz sin conexión; los datos de entrenamiento de las voces en chino de Kokoro se obtuvieron bajo licencia de LongMaoData);',
-  builtOnSpeechToText:
-    'Whisper, Silero VAD y OpenCC (voz a texto sin conexión; OpenAI entrenó Whisper con 680 000 horas de audio y transcripciones recopiladas de Internet, que no ha publicado);',
+  builtOnSpeechToText: 'Whisper, Silero VAD y OpenCC (voz a texto sin conexión);',
   enginesText:
     'Sus licencias y créditos se encuentran en {notices}; hay más agradecimientos en {notice}.',
   mtxText:
@@ -170,13 +169,20 @@ export default {
     'Sin recursos externos. Las plantillas y los demás archivos se alojan en nuestro propio dominio; no cargamos ni incrustamos contenido de otros sitios.',
   documentsHeading: 'Tus documentos',
   documentsText:
-    'Los documentos que abres, creas y editas nunca salen de tu dispositivo. Aparte de lo que se envía a un proveedor de IA (más abajo), hay dos excepciones, y las dos las inicias tú. Cuando otro sitio web envía un archivo a GladOffice y aceptas abrirlo, al guardar se devuelve el archivo editado a ese sitio web. El mando con el móvil de la aplicación de escritorio envía las diapositivas y tus notas del orador al móvil por la red local, sin cifrado. La lista de archivos recientes y las copias de recuperación que protegen el trabajo sin guardar se conservan en el almacenamiento del navegador (IndexedDB). La caché sin conexión contiene solo la aplicación y los archivos que descarga de nuestros propios sitios (plantillas, imágenes, música y fuentes, además del conversor, los datos de reconocimiento de texto, los modelos de IA y las voces una vez que los hayas usado), nunca tus documentos.',
+    'Los documentos que abres, creas y editas nunca salen de tu dispositivo. Aparte de lo que se envía a un proveedor de IA (más abajo), hay tres excepciones, y las tres las inicias tú. Cuando otro sitio web envía un archivo a GladOffice y aceptas abrirlo, al guardar se devuelve el archivo editado a ese sitio web. El mando con el móvil de la aplicación de escritorio envía las diapositivas y tus notas del orador al móvil por la red local, sin cifrado. Cuando publicas un sitio web, sus archivos se envían al servicio que has elegido (más abajo).La lista de archivos recientes y las copias de recuperación que protegen el trabajo sin guardar se conservan en el almacenamiento del navegador (IndexedDB). La caché sin conexión contiene solo la aplicación y los archivos que descarga de nuestros propios sitios (plantillas, imágenes, música y fuentes, además del conversor, los datos de reconocimiento de texto, los modelos de IA y las voces una vez que los hayas usado), nunca tus documentos.',
   aiHeading: 'IA',
   aiText:
     'La IA está desactivada de forma predeterminada. Una vez que configures tu propio proveedor de IA, el contenido solo se le envía, directamente desde tu navegador, cuando pulsas Enviar o inicias un comando de IA, como Traducir documento, Revisar ortografía o Generar una imagen. Probar conexión y Usar estos ajustes envían una prueba breve. No hay ningún servidor nuestro de por medio y tus claves se quedan en tu dispositivo. El reconocimiento de texto, el reconocimiento de voz, la eliminación de fondos, la eliminación de objetos con IA, la ampliación y mejora inteligentes, la reducción de ruido inteligente y la conversión de texto a voz no necesitan proveedor: se ejecutan en tu dispositivo, con modelos y datos descargados de nuestro propio sitio la primera vez que los usas, y lo que procesan se queda en tu dispositivo.',
   externalHeading: 'Contenido externo en los documentos',
   externalText:
     'Las imágenes que un documento enlaza desde otros sitios no se cargan: GladOffice muestra un marcador de posición o un enlace. Así, al abrir un documento no se establece contacto con ningún otro sitio. El contenido que tú insertes en Design, Website & App y Slides, como un vídeo o un mapa, solo se carga desde su sitio al pulsar Vista previa; si exportas un sitio, este carga el contenido de la forma habitual. Cuando firmas un documento con un sello de tiempo, solo se envía una huella digital de la firma al servidor de sellado de tiempo que indiques.',
+  publishHeading: 'Publicación de un sitio web',
+  publishText:
+    'Cuando pulsas Publicar, GladOffice envía los archivos del sitio web y tu token de acceso o tu inicio de sesión directamente desde tu dispositivo al servicio que has elegido, Cloudflare o GitHub, y a nadie más. Cuando pulsas «Iniciar sesión», o abres o guardas los artículos de un sitio web publicado, GladOffice también se comunica directamente con ese servicio. Por lo demás, no se envía nada antes de que pulses Publicar. Cualquiera puede abrir el sitio publicado, y todo el mundo puede ver los archivos de un repositorio público.',
+  publishToken:
+    'El token o el inicio de sesión nunca forma parte de un documento ni de una copia de seguridad de los ajustes. En la aplicación de escritorio se guarda en el llavero del sistema o, si no hay ninguno, solo hasta que cierras la aplicación; la línea de comandos guarda su inicio de sesión en un archivo que solo tú puedes leer. En la aplicación web, que solo publica en GitHub, el token se guarda en memoria hasta que cierras o recargas la página o, si decides recordarlo, sin cifrar en este navegador hasta que borres los datos del sitio. «Olvidar token» o «Cerrar sesión» lo elimina en cualquier momento.',
+  publishKept:
+    'El documento recuerda dónde está el sitio web: en Cloudflare, la cuenta, el nombre y la dirección; en GitHub, el repositorio, la rama y la carpeta. El repositorio contiene además el identificador interno del documento y una lista de los archivos del sitio web.',
   logsHeading: 'Registros del servidor',
   logsText:
     'El sitio consta de páginas estáticas alojadas en Cloudflare; no operamos ningún servidor propio ni conservamos registros de acceso. Para servir las páginas y bloquear ataques, Cloudflare procesa datos técnicos de cada visita (como la dirección IP y datos del navegador, y una cookie de seguridad cuando es necesaria) de acuerdo con {cloudflarePolicy}, fuera de nuestro control. Hemos desactivado todas las funciones opcionales de estadísticas de Cloudflare (como Web Analytics y las métricas de rendimiento del navegador), y nuestras páginas no contienen ningún script de analítica; el panel solo muestra los totales integrados en la plataforma, nunca visitantes individuales.',
@@ -194,7 +200,7 @@ export default {
     'El uso de la información por parte de GladOffice Bridge cumple la Política de Datos de Usuario de Chrome Web Store, incluidos los requisitos de uso limitado (Limited Use).',
   desktopHeading: 'Aplicaciones de escritorio y móviles, línea de comandos',
   desktopText:
-    'Las aplicaciones de escritorio y para móviles y la herramienta de línea de comandos no recopilan ningún dato. En las aplicaciones, la IA funciona como se ha descrito, salvo que las solicitudes se envían desde la aplicación y no desde un navegador, y las claves que decidas recordar se guardan en el almacenamiento seguro del sistema. Aproximadamente una vez al día, la aplicación de escritorio busca una versión nueva en GitHub, donde se publican sus versiones. No envía ningún identificador aparte del número de versión. En Actualizaciones y almacenamiento puedes elegir que se te avise antes o que no se busquen actualizaciones. La herramienta de línea de comandos solo descarga las imágenes cuya dirección le indiques, así como plantillas, música, imágenes y archivos de reconocimiento de texto de nuestros propios sitios cuando un comando los necesita; su comando verify-site también lee el sitio que indiques y la lista de versiones en GitHub.',
+    'Las aplicaciones de escritorio y para móviles y la herramienta de línea de comandos no recopilan ningún dato. En las aplicaciones, la IA funciona como se ha descrito, salvo que las solicitudes se envían desde la aplicación y no desde un navegador, y las claves que decidas recordar se guardan en el almacenamiento seguro del sistema. Aproximadamente una vez al día, la aplicación de escritorio busca una versión nueva en GitHub, donde se publican sus versiones. No envía ningún identificador aparte del número de versión. En Actualizaciones y almacenamiento puedes elegir que se te avise antes o que no se busquen actualizaciones. La herramienta de línea de comandos solo descarga las imágenes cuya dirección le indiques, así como plantillas, música, imágenes y archivos de reconocimiento de texto de nuestros propios sitios cuando un comando los necesita; su comando verify-site también lee el sitio que indiques y la lista de versiones en GitHub. Sus comandos publish y content se conectan a Cloudflare o GitHub con tu token de acceso cuando los ejecutas, para publicar un sitio web o para leer y guardar sus artículos.',
   changesHeading: 'Cambios',
   changesText: 'Cuando esta página cambia, actualizamos la fecha que aparece al final.',
   questionsHeading: 'Sugerencias y preguntas',

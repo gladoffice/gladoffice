@@ -30,10 +30,8 @@ export default {
     'Dieser Browser kann den Ton für {format} nicht kodieren: Das gespeicherte Video hat keinen Ton',
   scaledDown:
     'Dieser Browser kann {format} in dieser Videogröße nicht kodieren: Es wurde mit {width} × {height} gespeichert',
-  // English until translated
   opusSound:
     'Der Ton ist in Opus codiert, weil dieser Browser kein AAC codieren kann. Manche Wiedergabeprogramme und Apps können ihn möglicherweise nicht abspielen',
-  // English until translated
   gifTitle: 'Als GIF speichern',
   gifWidth: 'Breite',
   gifFrameRate: 'Bildrate',

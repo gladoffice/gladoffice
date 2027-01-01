@@ -351,6 +351,10 @@ export async function blankDocument(): Promise<OpenDocument> {
 
 export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
   if (doc.side.translated) return doc.side.translated
+  if (doc.side.themeColors) {
+    const { setSmartArtTheme } = await import('@gladoffice/docs-core/editor/smartart-pick')
+    await setSmartArtTheme(doc.editor, doc.side.themeColors, true)
+  }
   const pmJson = doc.editor.getJSON()
   const { side, parsed } = doc
   const { pmDocToSavePlan } = doc.mods.convert

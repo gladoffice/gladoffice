@@ -13,6 +13,8 @@ import {
   mayLeave,
   ownOrigins,
   permissionAllowed,
+  publishMayReach,
+  signInMayReach,
   updaterMayReach,
   updateTrust,
 } from './policy'
@@ -26,6 +28,145 @@ it("only the app's own downloads are saved", () => {
     'data:application/octet-stream,x',
   ])
     expect(isAppDownload(url), url).toBe(false)
+})
+
+it("a publish reaches only Cloudflare's paths for it, while it runs", () => {
+  const api = 'https://api.cloudflare.com/client/v4/accounts'
+  const workers = `${api}/${'a'.repeat(32)}/workers`
+  const own = [
+    `${api}?per_page=50`,
+    `${workers}/subdomain`,
+    `${workers}/scripts`,
+    `${workers}/scripts/my-site`,
+    `${workers}/scripts/my-site/assets-upload-session`,
+    `${workers}/scripts/my-site/subdomain`,
+    `${workers}/assets/upload?base64=true`,
+  ]
+  for (const url of own) {
+    expect(publishMayReach({ url, method: 'GET' }, { requesting: true }), url).toBe(true)
+    expect(publishMayReach({ url, method: 'GET' }, { requesting: false }), url).toBe(false)
+  }
+  for (const url of [
+    'https://api.cloudflare.com/client/v4/user/tokens',
+    'https://api.cloudflare.com/client/v4/zones',
+    `${workers}/scripts/my-site/secrets`,
+    `${workers}/scripts/../../storage`,
+    `${api}/me/workers/scripts`,
+    'https://dash.cloudflare.com/client/v4/accounts',
+    'http://api.cloudflare.com/client/v4/accounts',
+    'https://api.cloudflare.com.example.com/client/v4/accounts',
+    'not an address',
+  ])
+    expect(publishMayReach({ url, method: 'GET' }, { requesting: true }), url).toBe(false)
+})
+
+it("a publish reaches only the repository's own paths at GitHub, while it runs", () => {
+  const repository = 'https://api.github.com/repos/ada/bakery.site'
+  for (const url of [
+    repository,
+    'https://api.github.com/repositories/42',
+    `${repository}/git/ref/heads/a/b`,
+    `${repository}/git/refs/heads/main`,
+    `${repository}/git/commits`,
+    `${repository}/git/trees/${'a'.repeat(40)}?recursive=1`,
+    `${repository}/git/blobs`,
+    `${repository}/contents/web/.gladoffice.json`,
+  ]) {
+    expect(publishMayReach({ url, method: 'GET' }, { requesting: true }), url).toBe(true)
+    expect(publishMayReach({ url, method: 'GET' }, { requesting: false }), url).toBe(false)
+  }
+  for (const url of [
+    'https://api.github.com/user',
+    'https://api.github.com/user/repos/x',
+    `${repository}/actions/secrets`,
+    `${repository}/actions/runs/1`,
+    `${repository}/commits/main/check-runs`,
+    `${repository}/contents/README.md`,
+    `${repository}/git/tags`,
+    `${repository}/git/refs/../../keys`,
+    'https://github.com/repos/ada/bakery',
+    'http://api.github.com/repos/ada/bakery',
+  ])
+    expect(publishMayReach({ url, method: 'GET' }, { requesting: true }), url).toBe(false)
+  // a token's repositories and a commit's builds are read, never made
+  for (const url of [
+    'https://api.github.com/user/repos?sort=pushed',
+    `${repository}/commits/${'a'.repeat(40)}/check-runs`,
+    `${repository}/actions/runs?head_sha=${'a'.repeat(40)}`,
+  ]) {
+    expect(publishMayReach({ url, method: 'GET' }, { requesting: true }), url).toBe(true)
+    expect(publishMayReach({ url, method: 'GET' }, { requesting: false }), url).toBe(false)
+    expect(publishMayReach({ url, method: 'POST' }, { requesting: true }), url).toBe(false)
+  }
+})
+
+it('a sign-in reaches only its own addresses, while it runs', () => {
+  const user = 'https://api.github.com/user'
+  for (const [method, url] of [
+    ['POST', 'https://github.com/login/device/code'],
+    ['POST', 'https://github.com/login/oauth/access_token'],
+    ['POST', 'https://api.github.com/credentials/revoke'],
+    ['POST', 'https://dash.cloudflare.com/oauth2/token'],
+    ['POST', 'https://dash.cloudflare.com/oauth2/revoke'],
+    ['GET', user],
+    ['GET', `${user}/installations?per_page=100&page=1`],
+    ['GET', `${user}/installations/42/repositories?per_page=100&page=1`],
+    ['GET', 'https://api.cloudflare.com/client/v4/accounts?per_page=50'],
+  ] as const) {
+    expect(signInMayReach({ url, method }, { requesting: true }), url).toBe(true)
+    expect(signInMayReach({ url, method }, { requesting: false }), url).toBe(false)
+    const other = method === 'GET' ? 'DELETE' : 'GET'
+    expect(signInMayReach({ url, method: other }, { requesting: true }), url).toBe(false)
+    // a publish does not open them
+    if (!url.includes('/accounts'))
+      expect(publishMayReach({ url, method }, { requesting: true }), url).toBe(false)
+  }
+  for (const url of [
+    `${user}/repos`,
+    `${user}/installations/42`,
+    'https://github.com/login/device',
+    'https://dash.cloudflare.com/oauth2/auth',
+    'https://github.com.example.com/login/device/code',
+    'not an address',
+  ])
+    for (const method of ['GET', 'POST'])
+      expect(signInMayReach({ url, method }, { requesting: true }), url).toBe(false)
+})
+
+it('GraphQL is reached for queries alone, while a call for content is served', () => {
+  const ask = (query: unknown, method = 'POST', requesting = true) =>
+    publishMayReach(
+      {
+        url: 'https://api.github.com/graphql',
+        method,
+        uploadData: [{ bytes: Buffer.from(JSON.stringify({ query })) }],
+      },
+      { requesting: false },
+      { requesting },
+    )
+  const query = 'query ($owner: String!) { repository(owner: $owner, name: "a") { id } }'
+  expect(ask(query)).toBe(true)
+  expect(ask(query, 'POST', false)).toBe(false)
+  expect(ask(query, 'GET')).toBe(false)
+  for (const refused of [
+    'mutation { deleteRef(input: {}) { clientMutationId } }',
+    `${query} mutation M { a }`,
+    '{ viewer { login } }',
+    'subscription { a }',
+    '# query\nmutation { a }',
+    ['query { a }'],
+    undefined,
+  ])
+    expect(ask(refused), String(refused)).toBe(false)
+  const url = 'https://api.github.com/graphql'
+  const running = { requesting: true }
+  expect(publishMayReach({ url, method: 'POST' }, running)).toBe(false)
+  const cut = [{ bytes: Buffer.from('{"query":"query') }]
+  expect(publishMayReach({ url, method: 'POST', uploadData: cut }, running)).toBe(false)
+  const halves = ['{"query":"query { a }', ' mutation { b }"}'].map((half) => ({
+    bytes: Buffer.from(half),
+  }))
+  expect(publishMayReach({ url, method: 'POST', uploadData: halves }, running)).toBe(false)
 })
 
 describe('links that leave the app', () => {

@@ -261,7 +261,9 @@ called a function that was gone, and every PDF case passed as refused.
 **Fuzz campaign.** `node tools/fuzz-campaign.mjs` damages ordinary fixtures a little (one to
 three changes a file: an attribute, an element, a number, a PDF object, a package's part, now
 and then raw bytes), so that most of them still open, and works until its minutes are up.
-What opens is saved and opened again, and must hold the same. Kinds: docx, xlsx, pptx, pdf,
+What opens is saved and opened again, and must hold the same: a glad file and a score all of
+it, a PDF its pages and the text of the first three, an SVG its kinds of objects. An EPUB and a
+CSV are only opened. Kinds: docx, xlsx, pptx, pdf,
 glad, svg, music, midi, musicxml, epub, archive and csv. Case n of a seed is always the same
 file (acceptance `case n of … is the same file every time`). A fault is a crash, a hang over
 the limit, memory over the limit, an exception outside the open call, an entry of an archive
@@ -2007,7 +2009,7 @@ chooser inside keeps the dialog open`, `packages/ui/tests/modal.test.ts`). A pre
   of Export and Print) is a modal `<dialog>` of its own, so it opens above; a toast is a
   manual popover, so it shows over a modal (the shared toast, shell.md › One editor toast).
   The artboard's `Modal.svelte` and
-  `OverlayHost.svelte`, the PDF editor's dialog frame (`Modal.svelte`, through the `modal`
+  `ChoiceDialog.svelte`, the PDF editor's dialog frame (`Modal.svelte`, through the `modal`
   action since 2026-11-20, like its XFA warning and CJK region dialogs: Tab wraps, the
   Escape keydown closes, the `[data-autofocus]` control takes the first focus, else the
   first control after the close button), the Docs dialog shell
@@ -2177,7 +2179,7 @@ where the browser has it`, `yieldToMain falls back to a new task without schedul
   (`packages/platform/tests/yield-to-main.test.ts`). Long computing of our own is a generator
   that yields between small steps: `inSlices` (`@gladoffice/platform/slices`) runs it on a page
   in 12 ms slices, each a task of its own, and `atOnce` where nothing waits (the CLI, a
-  worker). Users: the first template search, the SVG import, 7z, zip and WOFF2 in the viewers, the WAV reader,
+  worker). Users: the first template search, the SVG import, 7z, zip, WOFF2 and calendars in the viewers, the WAV reader,
   the audio mix and the first waveform, the password hash of encrypted Word files, the pages of
   an HTML export, a sheet's CSV, TSV and JSON (spreadsheet.md). The last step of a design's
   export is one long call, so it runs in the `.glad` worker, or on the page where there is none: the zip of an HTML, Astro or SVG export
@@ -2655,7 +2657,12 @@ list stays manual ([`docs/RELEASE.md`](../RELEASE.md) › Release checks still d
   accessibility, best practices and SEO, each the median of three runs:
   `node tools/lighthouse-pages.mjs <preview url> --runs 3 --out <dir>` prints the table and
   the audits that hold a category under 95, and exits 1 when a median is under 95
-  (`tools/tests/lighthouse-pages.test.mjs`). With `--perf-report-only`, which the full and
+  (`tools/tests/lighthouse-pages.test.mjs`). Every run sees the same local day (`MEASURED_DAY`), as
+  Home's template strip changes daily: a hard one, whose first card has a picture over its
+  whole page, larger than the subtitle and so the largest paint. When the catalogue moves
+  another template there, choose another such day (`on the day Lighthouse measures, the first
+card of the Home strip has a picture over its whole page`,
+  `packages/templates/src/shelf-core.test.ts`). With `--perf-report-only`, which the full and
   sites suites pass during Alpha, performance is printed in the table but never fails;
   accessibility, best practices and SEO still must reach 95 (`during Alpha
 --perf-report-only prints performance but only the other three fail`). Beta removes the

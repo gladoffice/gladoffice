@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-// English until translated.
 import type { en } from './en'
 
 export default {
   cloudGoOnAsk: 'Google Drive se abre en una ventana aparte.',
   cloudGoOn: 'Continuar',
   cloudWaiting: 'Continúa en la ventana de Google. Se cerrará sola cuando termines.',
+  cloudWaitingBrowser: 'Continúa en el navegador. Cuando termines allí, vuelve aquí.',
   cloudOpenAgain: 'Volver a abrir la ventana',
   cloudWindowDone: 'Listo. Puedes cerrar esta ventana.',
   cloudSaveWhere: '¿En qué lugar de Google Drive quieres guardarlo?',

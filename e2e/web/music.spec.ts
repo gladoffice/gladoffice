@@ -207,31 +207,41 @@ test('music scrubber replaces all previous audio and Stop silences every source'
 }) => {
   // Observe native Web Audio sources while the real Worker renders the sample.
   await page.evaluate(() => {
-    const sources = new Set<AudioBufferSourceNode>()
-    ;(window as unknown as { musicSources: Set<AudioBufferSourceNode> }).musicSources = sources
+    const sources = new Map<AudioBufferSourceNode, { from: number; to: number }>()
+    ;(window as unknown as { musicSources: typeof sources }).musicSources = sources
     const start = AudioBufferSourceNode.prototype.start
-    AudioBufferSourceNode.prototype.start = function (...args: Parameters<typeof start>) {
-      const result = start.apply(this, args)
-      sources.add(this)
+    AudioBufferSourceNode.prototype.start = function (when = 0, offset = 0) {
+      // a start that comes too late begins then, and ends as much later
+      const from = Math.max(when, this.context.currentTime)
+      start.call(this, when, offset)
+      sources.set(this, { from, to: from + this.buffer!.duration - offset })
       this.addEventListener('ended', () => sources.delete(this), { once: true })
-      return result
     }
     const stop = AudioBufferSourceNode.prototype.stop
     AudioBufferSourceNode.prototype.stop = function (when = 0) {
-      const result = stop.call(this, when)
+      stop.call(this, when)
+      const source = sources.get(this)
       if (when <= this.context.currentTime) sources.delete(this)
-      return result
+      else if (source) source.to = Math.min(source.to, when)
     }
   })
-  const sourceCount = () =>
-    page.evaluate(
-      () => (window as unknown as { musicSources: Set<AudioBufferSourceNode> }).musicSources.size,
-    )
+  // a piece over a minute plays in sources scheduled back to back (docs/spec/music.md, Transport):
+  // what counts is how many sound at the same moment, now or later
+  const atOnce = () =>
+    page.evaluate(() => {
+      const sources = (
+        window as unknown as { musicSources: Map<unknown, { from: number; to: number }> }
+      ).musicSources
+      const spans = [...sources.values()]
+      // a millisecond in, as one starts on the sample the one before ends at
+      const sounding = (at: number) => spans.filter(({ from, to }) => from <= at && at < to).length
+      return Math.max(0, ...spans.map(({ from }) => sounding(from + 0.001)))
+    })
   await openFile(page, sample)
   const music = await editor(page, 'music')
   await music.getByRole('button', { name: 'Play', exact: true }).click()
   await ready(music)
-  await expect.poll(sourceCount).toBeGreaterThan(0)
+  await expect.poll(atOnce).toBe(1)
   const slider = music.getByRole('slider', { name: 'Playback position' })
   for (const seconds of [4, 8, 12]) {
     await slider.fill(String(seconds))
@@ -239,16 +249,17 @@ test('music scrubber replaces all previous audio and Stop silences every source'
       'aria-valuetext',
       new RegExp(`^0:${String(seconds).padStart(2, '0')} of `),
     )
-    await expect.poll(sourceCount).toBe(1)
+    // at once: a source that was left would end by itself meanwhile
+    expect(await atOnce()).toBe(1)
   }
   await music.getByRole('button', { name: 'Pause', exact: true }).click()
-  await expect.poll(sourceCount).toBe(0)
+  await expect.poll(atOnce).toBe(0)
   const paused = Number(await slider.inputValue())
   await music.getByRole('button', { name: 'Play', exact: true }).click()
-  await expect.poll(sourceCount).toBe(1)
+  await expect.poll(atOnce).toBe(1)
   await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(paused)
   await music.getByRole('button', { name: 'Stop', exact: true }).click()
-  await expect.poll(sourceCount).toBe(0)
+  await expect.poll(atOnce).toBe(0)
   await expect(slider).toHaveAttribute('aria-valuetext', /^0:00 of /)
 })
 

@@ -143,10 +143,16 @@ file the app takes from our sites (`tmpl0`, `img0`–`img2`, `font0`, `font1` an
   allows `gladoffice-offline:` wherever it names our sites. A URL the list does not name goes to
   the network as before. The editors' code does not change.
 - **Download for offline use**, in Settings (desktop only), two choices with their sizes from the
-  list: **Essentials** (everything but the pictures in templates and the picture library: templates, translations, style data,
-  the SVG library, music, search, 3D models, motion, fonts, the two on-use models and picture
-  thumbnails, which only the 2,659 style pictures have, so most pictures in templates are missing
-  offline until they were used once; speech is in the app) and **Everything** (Essentials and every full-size picture).
+  list: **Essentials** (everything but the large pictures in templates and the picture library: templates, translations, style data,
+  the SVG library, music, search, 3D models, motion, fonts, the two on-use models, the drawings
+  (SVG) in templates, pictures of at most 12 KB, which are as small as a thumbnail, and picture
+  thumbnails; speech is in the app) and **Everything** (Essentials and every full-size picture).
+  Thumbnails: the style pictures have theirs (architecture.md, Style pictures and thumbnails). The
+  other large WebP pictures that templates use get one of at most 320 px a side from
+  `node tools/offline-thumbs.mjs`, in `assets/img/offline-thumb/` of the picture pack, served as
+  `thumb/<name>` by a picture site of their own, `img3`; a picture that only the picture library
+  has gets none. Until that pack and site are live, those pictures are missing offline until they
+  were used once.
   Download shows progress and can be paused; downloading again resumes, as each kept file is
   skipped. Before it starts the app checks the free disk space against what is missing; a disk
   (or a user's quota) that fills up while it runs stops it with the same message instead of
@@ -172,7 +178,8 @@ file the app takes from our sites (`tmpl0`, `img0`–`img2`, `font0`, `font1` an
   `fetch_send` unless its URL is on this computer (a local model; desktop-network.md, Requests
   to this computer), and refuses `agent_start`, as a local agent's own traffic is outside the app. Both
   answer `offline`, and the AI panel says that Work fully offline is on (`problem_offline`,
-  `acpProblem_offline`). A phone remote (phone-remote.md) is refused too. Turning the switch on
+  `acpProblem_offline`). A phone remote (phone-remote.md) and publishing a website
+  (publish-site.md) are refused too. Turning the switch on
   stops the local agents and the phone remote already running. A local AI provider on this
   computer keeps working, as its requests go through `fetch_send`, not Chromium.
 - **The start.** Only the switch (`settings.json`) is read before the window opens. The pinned
@@ -207,7 +214,8 @@ file the app takes from our sites (`tmpl0`, `img0`–`img2`, `font0`, `font1` an
 Acceptance: (`apps/desktop/electron/offline.test.ts`) `a pinned URL maps to its file by content
 and an unpinned one goes to the network`, `a tampered file is discarded and never kept` (as
 long as its pin, so only the SHA-256 refuses it),
-`Essentials leaves out only full-size pictures`, `a download skips kept files and stops when
+`Essentials leaves out only full-size pictures`, `a drawing and a picture as small as a thumbnail
+are in Essentials themselves`, `a download skips kept files and stops when
 paused`, `files no longer pinned are stale`, `without network a missing picture is answered
 with its kept thumbnail`, `Remove offline copy deletes only files named by a SHA-256`, `a kept
 file cut short is fetched again`, `a request for a file a paused download was fetching still
@@ -231,6 +239,49 @@ every served file of the sites and the models with size and SHA-256`; end to end
 (`e2e/desktop/offline.spec.ts`) `after a download a font, a template picture and an SVG load
 with the network switched off`, `started with the network switched off, the app asks no site for
 anything, a spelling dictionary included`.
+
+## Larger AI models
+
+The desktop app offers, for some tools, a larger model than the one every build has (decision
+2026-12-31). The web and mobile apps never do. Size budget of this shared part: 250 source lines
+without tests and strings; it took about 320, a third of them the line's component.
+
+- **The catalogue** is `LARGER_MODELS` (`@gladoffice/cutout/larger`): each model's files and the free
+  memory below which it is neither offered nor run. Each runs on the app's own ONNX Runtime, on the
+  processor (`onnx.keep` in the caps; Intel Macs and apps up to dev.9 lack it). The files are the
+  `larger` pack, `packages/cutout/larger/` (not in git). Every web deploy serves them at
+  `models/<sha>/larger/<name>` and every build lists their pieces in `downloads.json` like the other
+  models downloaded on their own (What the app carries). A build without a file does not offer its
+  model.
+- **The offer.** The tool shows one line with the size, **Download** and **Not now**
+  (`LargerModel.svelte`). Nothing is downloaded before Download is pressed. Not now is kept
+  (`gladoffice.larger-model.<id>`) and hides the line for good; Settings › Offline use lists every model
+  this computer can run or holds, with **Download** or **Remove**.
+- **The download** comes from our own site, one piece of at most 20 MiB after another, with progress and
+  Cancel. Each piece is checked against the size and SHA-256 in the app's own list and kept in Cache
+  Storage (`gladoffice-models`), so a download that was cancelled or failed goes on from the last whole
+  piece. Pieces of an earlier version are deleted first. A full disk is a failed download.
+- **Not in Download for offline use.** The pinned list leaves out names under `larger/`, so Essentials and
+  Everything do not grow and a larger model is kept once, in Cache Storage. Work fully offline
+  refuses its download; a downloaded one runs offline.
+- **This computer.** Free memory is asked of the compute process each time (`native_memory`, answered
+  in GB without the addon; on macOS half of the installed memory, since its free figure leaves out
+  what it can reclaim). No answer counts as none.
+- **The choice.** `withLarger` runs the larger model when it is here and fits, else the standard one. A
+  downloaded model that does not fit now, or that fails, leaves the work to the standard one; the
+  user is told once a visit (a toast), and a failed one is not tried again in that visit.
+
+No model is taken whose training data is for non-commercial research only (decision 2026-12-31). Every
+larger picture model looked at is of that kind, so Smart Upscale & Enhance, Remove background and AI fill keep the
+standard model.
+
+Acceptance: (`packages/cutout/tests/larger.test.ts`) `a larger model is offered in the desktop app
+only, with the app's own runtime and enough free memory`, `every model of the catalogue is offered from
+a build that lists its files`, `a download checks and keeps each piece,
+goes on where it stopped and drops an earlier version`, `a download the disk has no room for fails`,
+`a removed model is offered again, and other models stay`, `the standard model does the work when the
+larger one is absent, unfit or fails, and says so once`;
+(`apps/desktop/electron/compute.test.ts`) `says how much memory is free, without the addon`; the offline list's test (Offline mode) leaves a larger model out.
 
 ## Video and sound
 
@@ -769,7 +820,7 @@ comparison table:
   **Clear all data…** asks the same confirmation, then the page clears its storage and the
   app deletes an update waiting to install with the updater's cache folder,
   turns local agents off and stops them (their settings back to the defaults,
-  docs/spec/ai-acp.md), deletes the keychain's AI entry, the update setting and any downloaded installer,
+  docs/spec/ai-acp.md), deletes the keychain's entries (AI, Google Drive, Cloudflare, GitHub), the update setting and any downloaded installer,
   the granted paths, the dialogs' last folder ([Dialog start folder](#dialog-start-folder)),
   the spelling languages and added words (desktop-electron.md, Spelling in the documents editor)
   and every bit of Chromium's web data (`clear_app_data`, with `clearStorageData()`), and Home

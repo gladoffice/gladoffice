@@ -5,7 +5,16 @@
  * goes on over several sheets is one element. Headers, footers, repeated header rows and
  * decorative pictures get none.
  */
-import { isWebLink, lineShows, type PageRun, type PdfTag } from '@gladoffice/pdf-text'
+import {
+  isWebLink,
+  lineShows,
+  listItem,
+  shownBox,
+  shownPart,
+  type OpenList,
+  type PageRun,
+  type PdfTag,
+} from '@gladoffice/pdf-text'
 
 /** the parts of a sheet that hold the document's own content */
 const BODY = '.pv-content, .pv-footnotes, .pv-endnotes, .pv-markup'
@@ -34,23 +43,6 @@ const isEmptyCell = (element: Element) =>
   element.matches('td, th') &&
   !element.textContent!.trim() &&
   !element.querySelector(`${FIGURE}, math`)
-
-/** The characters of `node` the sheet shows: a clip or the page's end can cut the rest. */
-function shownPart(node: Text, sheet: HTMLElement): string {
-  const range = sheet.ownerDocument.createRange()
-  const shows = (rect: DOMRect) => lineShows(node.parentElement!, rect, sheet)
-  range.selectNodeContents(node)
-  if ([...range.getClientRects()].every(shows)) return node.data
-  let from = 0
-  return Array.from(node.data)
-    .filter((char) => {
-      range.setStart(node, from)
-      range.setEnd(node, (from += char.length))
-      return !char.trim() || [...range.getClientRects()].some(shows)
-    })
-    .join('')
-    .trim()
-}
 
 /** A formula in one line, as it is said: (a+b)/2, x^2, √(x). */
 function formula(element: Element): string {
@@ -83,13 +75,6 @@ function formula(element: Element): string {
   }
 }
 
-interface OpenList {
-  level: number
-  id: string
-  list: PdfTag
-  item: PdfTag
-}
-
 export class SheetTags {
   /** by the element's place in the document: the same block on another sheet finds its tag */
   private readonly tags = new Map<string, PdfTag | undefined>()
@@ -110,7 +95,6 @@ export class SheetTags {
     this.sheet++
     this.keys = new Map()
     this.places = new Map()
-    const origin = copy.getBoundingClientRect()
     const indexes = new Map(read.map((node, i) => [node, i]))
     const runs: PageRun[] = []
     const runOf: (number | undefined)[] = []
@@ -118,16 +102,8 @@ export class SheetTags {
     /** the part of the picture under `element` (or a text in it), when the sheet shows it */
     const inPicture = (tag: PdfTag, element: Element, rects: Iterable<DOMRect>) => {
       const shown = [...rects].filter((rect) => lineShows(element, rect, copy))
-      if (!shown.length) return
-      runs.push({
-        tag,
-        picture: {
-          left: Math.max(0, Math.min(...shown.map((r) => r.left)) - origin.left),
-          top: Math.max(0, Math.min(...shown.map((r) => r.top)) - origin.top),
-          right: Math.min(origin.width, Math.max(...shown.map((r) => r.right)) - origin.left),
-          bottom: Math.min(origin.height, Math.max(...shown.map((r) => r.bottom)) - origin.top),
-        },
-      })
+      const picture = shown.length ? shownBox(element, shown, copy) : undefined
+      if (picture) runs.push({ tag, picture })
     }
     const text = (node: Text) => {
       const element = node.parentElement!
@@ -261,17 +237,9 @@ export class SheetTags {
     const id = element.dataset.num ?? String(element.matches('.doc-li-ordered'))
     const before = element.previousElementSibling
     const goesOn = before?.matches('.doc-li, .pv-prune-spacer')
-    const open = (goesOn ? (this.lists.get(parent) ?? []) : []).filter((l) => l.level <= level)
-    if (open.at(-1)?.level === level && open.at(-1)!.id !== id) open.pop()
-    let own = open.at(-1)
-    if (own?.level !== level) {
-      const list: PdfTag = { role: 'L', parent: own ? own.item : parent }
-      own = { level, id, list, item: list }
-      open.push(own)
-    }
+    const open = (goesOn && this.lists.get(parent)) || []
     this.lists.set(parent, open)
-    own.item = { role: 'LBody', parent: { role: 'LI', parent: own.list } }
-    return own.item
+    return listItem(open, level, id, parent)
   }
 
   /** The number or bullet before a block, which CSS draws: read once, where the block starts. */

@@ -33,8 +33,9 @@
   let choice: CellsChoice = $state(DEFAULT_CELLS_CHOICE)
 
   function apply(): void {
-    chrome.actions.applyCells(mode, choice)
+    // before the command: it may open the offer to load the workbook
     chrome.closeDialog()
+    chrome.actions.applyCells(mode, choice)
   }
 </script>
 

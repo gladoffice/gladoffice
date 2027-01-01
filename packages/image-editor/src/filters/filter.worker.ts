@@ -32,6 +32,7 @@ export async function runFilter(
     // its two functions by name: the dead-code check does not follow a whole module passed on
     useDetector({ findDefects: scratches.findDefects, fillDefects: scratches.fillDefects })
   }
+  if (def.workerOnly) await import('../photo/worker-pixels')
   const dst = blank(request.src.width, request.src.height)
   def.render(request.values, request.data)(request.src, dst, progress)
   return dst

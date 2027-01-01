@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Which results of the local engine count when a workbook holds formulas it cannot compute
-// (docs/spec/ai.md, sheet check). AGGREGATE over a calculated array stays uncomputed.
+// (docs/spec/ai.md, sheet check). AGGREGATE(9, …) over a calculated array stays uncomputed.
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
@@ -8,7 +8,7 @@ import { computeFormulaCells } from '../src/formats/xlsx-formulas'
 import { run, tempDir } from './helpers'
 import { book } from './xlsx-helpers'
 
-const GAP = '=IFERROR(AGGREGATE(14,0,A1:A1*1,1),0)'
+const GAP = '=IFERROR(AGGREGATE(9,0,A1:A1*1),0)'
 
 /** Of these formulas, in row 1 from column E on, those whose result counts. */
 async function counted(file: string, formulas: readonly unknown[], sheet = 'table') {
@@ -79,7 +79,12 @@ it('a circular formula is 0 and what reads it counts from 0', async () => {
 })
 
 it('a formula the engine cannot parse and a name it does not know are cells it cannot compute', async () => {
-  for (const gap of ['=SUM((A1:A2,A3:A3))', '=SUM(A1:A3 A2:A2)', '=SUM(Table9[x])', '=NOSUCHNAME'])
+  for (const gap of [
+    '=SUM((A1:A2,A3:A3))',
+    '=SUM(A1:A3 (A2,A3))',
+    '=SUM(Table9[x])',
+    '=NOSUCHNAME',
+  ])
     for (const hidden of [gap, `=IFERROR(${gap.slice(1)},0)`]) {
       const formulas = [hidden, '=IFERROR(E1,0)', '=IFERROR(F1*2,0)', '=A1']
       const file = await book(tempDir(), [[1, null, null, null, ...formulas], [2], [3]])
@@ -158,7 +163,7 @@ it('the cells a gap reaches are followed through names, tables, other sheets and
       {
         op: 'addDefinedName',
         name: 'Hidden',
-        ref: "IFERROR(AGGREGATE(14,0,'My Data'!$A$2*1,1),0)",
+        ref: "IFERROR(AGGREGATE(9,0,'My Data'!$A$2*1),0)",
       },
       { op: 'addTable', sheet: 'My Data', range: 'A1:B3', name: 'Sales' },
     ]),

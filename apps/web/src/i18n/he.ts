@@ -70,9 +70,8 @@ export default {
   action_audio: 'אודיו חדש',
   description_audio: 'הקלטה, גזירה, ניקוי ומיקס של קול, עם אפקטים ורצועות',
   untitled_audio: 'אודיו ללא שם',
-  label_subtitles: 'כתוביות',
+  label_subtitles: 'עורך כתוביות',
   action_subtitles: 'כתוביות חדשות',
-  description_subtitles: 'עריכה, תזמון, בדיקה והמרה של כתוביות לצד הווידאו שלהן',
   untitled_subtitles: 'כתוביות ללא שם',
   label_scene3d: '3D',
   action_scene3d: 'סצנת 3D חדשה',
@@ -86,13 +85,13 @@ export default {
   label_notebook: 'מחברת',
   label_video: 'וידאו',
   label_model: 'מודל תלת-ממדי',
-  label_hex: 'Hex',
+  label_hex: 'עורך הקסדצימלי',
   label_paged: 'DjVu ו-XPS',
   label_cad: 'שרטוט CAD',
   looksLike: 'נראה ש-{name} הוא קובץ {format}; נפתח באמצעות {app}',
-  label_viewers: 'מציגים נוספים',
+  label_viewers: 'מציגים/עורכים נוספים',
   description_viewers:
-    'ספרים אלקטרוניים, ארכיונים, גופנים, אימייל, לוחות שנה, מחברות, וידאו, מודלים תלת-ממדיים וכל קובץ בהקסדצימלי',
+    'כתוביות, ספרים אלקטרוניים, ארכיונים, גופנים, אימייל, לוחות שנה, מחברות, וידאו, מודלים תלת-ממדיים וכל קובץ בהקסדצימלי',
   backToHome: 'חזרה לבית',
   viewersOpenAsHex: 'פתיחת קובץ בהקסדצימלי',
   label_convert: 'המרה בכמות',
@@ -107,6 +106,7 @@ export default {
   convertPerType: 'פורמט לכל סוג',
   convertUseRecipe: 'שימוש במתכון',
   convertPictures: 'תמונות',
+  convertSubtitles: 'כתוביות',
   convertQuality: 'איכות',
   convertResize: 'שינוי גודל',
   convertResizeNone: 'ללא',
@@ -694,7 +694,7 @@ export default {
   saveFormat_gladsheet: 'גיליון אלקטרוני GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'תיקיית גיליון אלקטרוני GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'תיקיית עיצוב של GladOffice (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
   saveFormat_gladsound: 'צליל GladOffice (.gladsound)',
   saveFormat_gladaudio: 'פרויקט שמע של GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'תיקיית פרויקט שמע של GladOffice (.gladaudio)',
@@ -721,6 +721,7 @@ export default {
   saveFormat_hyperframes: 'קומפוזיציית HyperFrames (.zip)',
   saveFormat_remotion: 'פרויקט Remotion (.zip)',
   saveFormat_astro: 'פרויקט Astro (.zip)',
+  saveFormat_hugo: 'פרויקט Hugo (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'מקושר אל {document}',
   linkedPictureUpdated: 'התמונה עודכנה מכרטיסיית העריכה שלה',
@@ -781,7 +782,7 @@ export default {
   libraryPictures: 'ספריית תמונות',
   librarySvgAssets: 'ספריית משאבי SVG',
   librarySounds: 'ספריית צלילים',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: 'בעת בחירת פריט',
   libraryModeNew: 'קובץ חדש',
   libraryModeInsert: 'הוספה אל {name}',
@@ -804,7 +805,7 @@ export default {
   versionsLoadFailed: 'לא ניתן לטעון את היסטוריית הגרסאות: {error}',
   versionKeepFailed: 'לא ניתן לשמור גרסה של “{name}” בהיסטוריית הגרסאות: {error}',
   versionMissing: 'הגרסה הזאת כבר לא שמורה במכשיר הזה.',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: 'שמירת היסטוריה בתיקייה…',
   gitFolderPickHolder: 'יש לבחור בתיקייה שמכילה את {name} או בתיקייה שמעליה.',
   gitFolderLarge:
@@ -892,7 +893,7 @@ export default {
   openElsewhereEditHere: 'ערוך כאן',
   openElsewhereSaveBlocked:
     'הקובץ “{name}” פתוח בחלון אחר ולכן לא נשמר כאן. תחילה יש לבחור באפשרות “ערוך כאן”.',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: 'לפתיחת {name} דרושה גרסה חדשה יותר של GladOffice',
   newerFile: 'הקובץ נוצר בגרסה חדשה יותר של GladOffice. עדכנו את GladOffice כדי לפתוח אותו.',
   newerFileGet: 'הורידו את הגרסה העדכנית של GladOffice',

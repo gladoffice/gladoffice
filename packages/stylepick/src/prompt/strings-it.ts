@@ -350,6 +350,38 @@ export const PROMPT_IT: PromptStrings = {
       profession: 'un solo strumento o prodotto del mestiere',
       'world-contemporary': 'un solo oggetto delle strade e degli schermi di quella cultura',
     },
+    craft: {
+      photo:
+        'Lascia muovere l’obiettivo: una carrellata lenta in avanti, un passaggio accanto a qualcosa di vicino e fuori fuoco, un cambio di fuoco dal vicino al lontano. Una foto che si limita a ingrandirsi sembra una diapositiva: stacca il soggetto dallo sfondo e muovili a velocità diverse. Suono: il luogo (vento, strada, stanza), mani sulle cose, al massimo uno scatto.',
+      print:
+        'Costruisci l’immagine come un torchio: un inchiostro pieno alla volta, di un filo fuori registro, poi pressato; i fogli si alzano, si voltano e si impilano sotto una camera perpendicolare. Ombre morbide e bagliori fanno dell’inchiostro una luce: toglili e fai arrivare ogni colore intero. Suono: il rullo, il colpo del torchio, carta che scorre e si strappa.',
+      'east-asian':
+        'Fai recitare il vuoto: la camera lo percorre come una mano srotola un rotolo, e nebbia, acqua o fondo nudo uniscono due luoghi. Un ornamento da bordo a bordo non lascia dove guardare: muovi una sola cosa nella parte libera e falla posare prima dello stacco. Suono: una corda pizzicata o un colpo di legno circondato dal silenzio, acqua, carta.',
+      painting:
+        'Sia la pittura a fare il cambiamento: una pennellata posa una forma, una velatura si allarga, un colore si insinua sotto il vicino; la camera si accosta alla superficie, trama, rilievo o lucido. Una texture che striscia su una forma in movimento sembra un filtro: lega la grana al fondo e le pennellate al loro oggetto. Suono: setole, acqua, un panno sulla superficie.',
+      drawing:
+        'I segni arrivano come li fa la mano (linea, punto, sfregatura, macchia), la forma principale prima dei dettagli, la camera vicina a dove cadono. Un disegno che si traccia ovunque insieme pare fatto a macchina: guidi un solo punto. La linea di un essere vivo può tremare da un disegno all’altro; il foglio resta fermo. Suono: lo strumento sul suo supporto.',
+      craft:
+        'Muovi i pezzi come farebbero le dita: far scorrere, piegare, incernierare, posare, con una breve sosta quando la mano lascia; camera bassa e vicina. Un pezzo che scivola senza peso sembra incollato: tieni una lampada fissa, davanti o dietro, che risponda a ogni mossa, e lascia che la carta si sgualcisca, il filo si tenda, l’argilla si ammacchi. Suono: il materiale toccato, piegato, picchiettato.',
+      digital:
+        'Muovi secondo la regola che costruisce l’immagine: i pixel saltano celle intere, i caratteri cambiano sul posto, i contorni si curvano dai loro punti, i solidi girano sotto una luce fissa. Pixel o caratteri che ruotano o scalano in modo fluido rompono la griglia: ridisegnali a ogni passo e fai panoramiche a celle intere; altrove la camera può scivolare. Suono: toni brevi e netti, tasti, un ronzio basso.',
+      'art-movement':
+        'Metti in moto l’idea stessa del movimento artistico: piani che si incrociano, punti che si raccolgono in forma, una figura modellata che gira in una luce radente. Una tela nota sotto uno zoom lento è una diapositiva da museo: crea una scena nuova con le sue forme e falle agire una dopo l’altra. Suono: lo strumento sul supporto e uno strumento musicale o rumore dell’epoca.',
+      'world-folk':
+        'Fai nascere il motivo sotto gli occhi: cresce nell’ordine in cui è tessuto, ricamato, intagliato o dipinto, la camera segue un bordo e poi si allarga sull’insieme. Un motivo deformato o mescolato con quello di un’altra regione perde il senso: muovilo intero e mantieni la simmetria. Suono: telaio, ago, scalpello o pennello al lavoro, un cortile dietro.',
+      design:
+        'Muovi per costruzione: le parti scorrono sugli assi dell’impaginato, si bloccano, si dividono, ruotano su un perno reale; la camera corre dritta lungo un bordo o sale su una parete. Se tutto si muove, l’ordine si perde: muovine una, le altre rispondano, e chiudi l’inquadratura su un fotogramma degno di un manifesto. Suono: clic secchi, un chiavistello, legno, vetro o acciaio.',
+      animation:
+        'Muovi di posa in posa: un piccolo caricamento, un cambio rapido, poi una sosta in cui si muovono solo occhi, capelli o stoffa, mentre lo sfondo scorre al proprio passo. Una figura ammorbidita ovunque allo stesso modo sembra galleggiare: guidi il peso e le parti libere seguano. Senza figura, i segni saltano e cambiano di fotogramma in fotogramma. Suono: passi, stoffa, un colpo esatto a ogni contatto.',
+      genre:
+        'La luce crea l’atmosfera prima di ogni oggetto: spazza, luccica, tremola o si spegne, e il soggetto le risponde; la camera scopre le cose da dietro uno spigolo o lungo una traccia. Tutti gli oggetti di scena del genere insieme sono un negozio di costumi: un indizio per inquadratura, il resto fuori campo. Suono: la stanza o il tempo, poi un rumore ancora inspiegato.',
+      literature:
+        'Racconta con ciò che la gente lascia: una porta socchiusa, vapore su una tazza, una lampada che si spegne; la camera va da un dettaglio al suo significato, e uno stacco risponde a una domanda o la rimanda. Un’immagine che ripete le parole accanto non aggiunge nulla: mostra l’istante prima o dopo. Suono: una pagina, una penna, passi nella stanza accanto, poi silenzio.',
+      profession:
+        'Mostra il lavoro nel suo vero ordine: l’attrezzo fa presa, compie un gesto preciso, e il risultato resta in vista; la camera va dal banco al punto di contatto e torna. Strette di mano e icone fluttuanti vanno bene per ogni mestiere: filma l’unico gesto proprio di questo, nella luce del suo luogo di lavoro. Suono: l’attrezzo sul materiale, la stanza al lavoro.',
+      'world-contemporary':
+        'Muoviti come fa il luogo: un’insegna si accende a pezzi, un pannello dipinto scorre via, una saracinesca si alza, un’etichetta viene schiaffata su; la camera passa ad altezza d’occhi e si ferma su una cosa. Un mucchio di simboli nazionali è una bancarella di souvenir: scegli un oggetto quotidiano e lascia che colori e usura dicano il luogo. Suono: traffico, voci, una radio.',
+    },
   },
   check: {
     strongest:

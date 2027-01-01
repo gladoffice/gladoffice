@@ -36,7 +36,7 @@
       "src": ["general: ASS file format description", "docs/spec/subtitles.md › 1. The document"]
     },
     {
-      "h2": "What the Subtitles app does with ASS",
+      "h2": "What the Subtitle editor does with ASS",
       "list": [
         {
           "text": "Edits the text and the times. The codes stay in sight in the text.",
@@ -82,7 +82,7 @@
   "faq": [
     {
       "q": "Can GladOffice show the fonts and colours of an ASS file?",
-      "a": "No. The Subtitles app shows the codes in the text and the plain words on the picture. A player such as VLC or mpv draws the styles, and GladOffice keeps them for it when you save.",
+      "a": "No. The Subtitle editor shows the codes in the text and the plain words on the picture. A player such as VLC or mpv draws the styles, and GladOffice keeps them for it when you save.",
       "src": [
         "docs/spec/subtitles.md › 1. The document",
         "docs/spec/subtitles.md › 2. Nothing is lost on Save"

@@ -54,4 +54,12 @@ export default {
   colorizeStrength: 'ความเข้มของสี',
   colorizeHelp: 'เติมสีให้ภาพถ่ายขาวดำ ระบบคาดเดาสีที่ใช้ หากลดความเข้มลง สีจะดูอ่อนลง',
   colorizeFailed: 'ฟีเจอร์เติมสีใช้ไม่ได้บนอุปกรณ์นี้',
+  recognizeText: 'ดึงข้อความ',
+  speechToText: 'แปลงเสียงพูดเป็นข้อความ',
+  largerName: 'โมเดล AI ขนาดใหญ่ขึ้นสำหรับ{tool} ({size})',
+  largerOffer: 'โมเดลที่ใหญ่กว่าให้ผลลัพธ์ดีกว่า ดาวน์โหลดขนาด {size} เพียงครั้งเดียว',
+  largerDownload: 'ดาวน์โหลด',
+  largerLater: 'ไว้ก่อน',
+  largerRemove: 'เอาออก',
+  largerFell: 'โมเดลที่ใหญ่กว่าทำงานบนเครื่องนี้ไม่ได้ จึงใช้โมเดลมาตรฐานทำงานแทน',
 } satisfies Record<keyof typeof en, string>

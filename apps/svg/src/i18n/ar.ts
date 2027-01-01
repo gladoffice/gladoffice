@@ -802,7 +802,6 @@ export default {
   'io.lottie.markersIgnored':
     'لا تدعم مجموعة ميزات Lottie المستخدمة هنا علامات أطراف الخطوط، لذا استُبعدت من التصدير.',
   'shortcuts.regions': 'التنقّل بين الشريط العلوي والمحرر',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'mode.code': 'وضع الكود',
   'menu.view.codeMode': 'وضع الكود',
   'code.region': 'الكود',
@@ -850,7 +849,6 @@ export default {
     'الملف كبير جدًا بحيث لا يمكن قراءة تدرجاته وأوضاع المزج والأقنعة الناعمة فيه، لذا يُرسم المحتوى دون هذه التأثيرات.',
   'io.vector.picture': 'تم استبعاد صورة تعذّرت قراءتها.',
   'io.vector.rotated': 'الصفحة مدوّرة في الملف، لكن تم استيرادها دون تدوير.',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'io.vector.text': 'تعذّر استيراد بعض النص فتم استبعاده.',
   'io.vector.simplified': 'تعذّر استيراد بعض التأثيرات بدقة، لذا تُرسم بشكل مبسّط.',
   'export.area': 'النطاق',

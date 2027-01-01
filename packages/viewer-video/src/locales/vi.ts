@@ -28,10 +28,8 @@ export default {
   noSound: 'Trình duyệt này không thể mã hóa âm thanh cho {format}: video đã lưu không có âm thanh',
   scaledDown:
     'Trình duyệt này không thể mã hóa {format} ở kích thước video này: đã lưu ở {width} × {height}',
-  // English until translated
   opusSound:
     'Âm thanh dùng Opus vì trình duyệt này không mã hóa được AAC. Một số trình phát và ứng dụng có thể không phát được âm thanh này',
-  // English until translated
   gifTitle: 'Lưu dưới dạng GIF',
   gifWidth: 'Chiều rộng',
   gifFrameRate: 'Tốc độ khung hình',

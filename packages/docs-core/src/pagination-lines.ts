@@ -31,6 +31,7 @@ export {
   lineBreakBoundaries,
   anchorElement,
   breakLineAnchor,
+  isOnLine,
   lineStartAnchor,
   nextLineAnchor,
   singleCutCell,

@@ -7,6 +7,7 @@ import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import Ribbon from '../src/web-svelte/Ribbon.svelte'
 import type { RibbonProps } from '../src/renderer/ribbon-props'
 import { computeFormatState } from '../src/renderer/components/ribbon-format-state'
+import { handleRevision } from '../src/renderer/settle-command'
 import { ribbonProps } from './helpers/ribbon-props'
 
 // editors.md (Docs, First open): every ribbon tab but Home loads on its first use.
@@ -116,6 +117,25 @@ it('a ribbon tab other than Home loads on first use and renders as before', asyn
   flushSync()
   expect(second.content()).toBe(loaded.replaceAll(idOf(first), idOf(second)))
   expect(gate.imported).toBe(1)
+}, 60_000)
+
+it('Accept pressed right after the opening waits for the Review tab and then works', async () => {
+  const onAcceptRevision = vi.fn()
+  const { tab, body, view } = ribbon({ revisionCount: 1, onAcceptRevision })
+  const press = (command: string) => {
+    view.container.querySelector<HTMLButtonElement>(`[data-command="review.${command}"]`)!.click()
+    flushSync()
+  }
+  tab('review').click()
+  flushSync()
+  // the tab is chosen and busy, and has no button that could do nothing
+  expect(tab('review').getAttribute('aria-selected')).toBe('true')
+  expect(body.getAttribute('aria-busy')).toBe('true')
+  expect(view.container.querySelector('[data-command^="review."]')).toBeNull()
+  await settle(() => !!view.container.querySelector('[data-command="review.acceptRev"]'))
+  press('acceptRev')
+  press('accept-one')
+  expect(onAcceptRevision).toHaveBeenCalledWith(false, handleRevision)
 }, 60_000)
 
 /** The ribbon's own id prefix ($props.id), which each mount numbers anew. */

@@ -60,6 +60,7 @@ licences.
 GladOffice
 Copyright 2026 Tom Chen and GladOffice contributors
 https://gladoffice.com
+https://github.com/gladoffice/gladoffice
 
 This product includes software developed for GladOffice.
 ```
@@ -480,7 +481,8 @@ writes WebM and MP4 with Mediabunny and GIFs with gifenc (both above).
 Code & Text (`apps/code`) converts between JSON, YAML, TOML, XML and CSV on Save As. YAML is
 read and written with yaml 2.9.1 (https://github.com/eemeli/yaml, ISC, Copyright Eemeli Aro)
 and TOML with smol-toml 1.9.1 (https://github.com/squirrelchat/smol-toml, BSD-3-Clause,
-Copyright (c) Squirrel Chat et al.), both loaded only when such a conversion runs.
+Copyright (c) Squirrel Chat et al.), both loaded only when such a conversion runs. The content
+manager for websites (`packages/site-content`) reads front matter with the same two.
 
 ### Picture formats
 
@@ -598,14 +600,6 @@ object or blemish) runs MI-GAN 512 (Places2 weights) by Picsart AI Research
 in `packages/cutout/assets/inpaint`. The model was trained on Places2, offered by its authors
 for academic research and education purposes; GladOffice's owner accepted those terms.
 
-### Image editor Colorize model
-
-The image editor's Colorize runs DDColor tiny by Xiaoyang Kang et al.
-(https://github.com/piddnad/DDColor, Apache-2.0, code and weights), converted by GladOffice to
-ONNX with fp16 weights. Its licence is in `packages/cutout/assets/colorize`. The model was
-trained on ImageNet, whose terms allow non-commercial research and educational use;
-GladOffice's owner accepted those terms.
-
 ### Image editor Smart Denoise model
 
 The image editor's Smart Denoise runs NAFNet-SIDD-width32 by Megvii Research
@@ -613,6 +607,16 @@ The image editor's Smart Denoise runs NAFNet-SIDD-width32 by Megvii Research
 BasicSR's Apache-2.0 notice), converted by GladOffice to ONNX with fp16 weights. Its licence
 is in `packages/cutout/assets/denoise`. The model was trained on SIDD (Smartphone Image
 Denoising Dataset), which its authors publish under the MIT License.
+
+### Text recognition's larger models (desktop app)
+
+The desktop app's Recognize text can read with PP-OCRv6 small (detection and recognition), the
+PP-OCRv5 mobile recognisers for Korean, Devanagari and Thai, and PP-LCNet's page
+orientation model, all by the PaddlePaddle authors (https://github.com/PaddlePaddle/PaddleOCR,
+Apache-2.0, code and weights; the ONNX files of https://huggingface.co/PaddlePaddle). Modified by
+GladOffice: the first and last steps are in the graphs, the weights unchanged. The licence is in
+`packages/cutout/assets/ppocr`. Their authors trained them on collected, partly unnamed pictures and
+synthetic text. The reading of the detector's map follows PaddleOCR's.
 
 ### Offline speech model and data
 
@@ -626,18 +630,20 @@ the Chinese speakers' data was licensed to its authors by LongMaoData
 (https://www.longmaosoft.com/). The pronunciation data is built from the CMU Pronouncing
 Dictionary (https://github.com/cmusphinx/cmudict, BSD-style licence, Copyright (c) Carnegie
 Mellon University), the jieba dictionary (https://github.com/fxsjy/jieba, MIT) and pypinyin's
-phrase and character readings (https://github.com/mozillazg/python-pinyin, MIT). The music
+phrase and character readings (https://github.com/mozillazg/python-pinyin, MIT); Traditional
+Chinese is looked up with a character table from OpenCC (https://github.com/BYVoid/OpenCC,
+Apache License 2.0). The music
 editor's robot singer reads words with parts of the CMU Pronouncing Dictionary and of
 pypinyin's readings (`packages/music-core/src/sing/lexicon-en.json`, `models/sing-zh.txt`).
 
 ### Offline speech to text models
 
-Speech to text (`packages/stt`) runs Whisper base and small by OpenAI
-(https://github.com/openai/whisper, MIT, Copyright (c) 2022 OpenAI) in the browser and the
-CLI, exported to ONNX and quantised to 8 bits by GladOffice (`ASSET-MODIFICATIONS.md`), with
+Speech to text (`packages/stt`) runs Whisper base and small, and in the desktop app large-v3-turbo, by OpenAI
+(https://github.com/openai/whisper, MIT, Copyright (c) 2022 OpenAI) on the device, exported to ONNX and quantised to 8 bits by GladOffice (`ASSET-MODIFICATIONS.md`), with
 Silero VAD v6 (https://github.com/snakers4/silero-vad, MIT, Copyright (c) 2020-present Silero
 Team) to find the speech. OpenAI trained Whisper on 680,000 hours of audio and transcripts
-collected from the internet; the data is not published. Chinese results are put into one script
+collected from the internet, and large-v3 and its turbo version on about 5 million hours, partly with
+transcripts made by an earlier Whisper; the data is not published. Chinese results are put into one script
 with character tables from OpenCC (https://github.com/BYVoid/OpenCC, Apache License 2.0). The
 models are downloaded from our own site on first use.
 

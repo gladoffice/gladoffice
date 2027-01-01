@@ -227,13 +227,66 @@ export function columnSeparatorStyles(
   return styles
 }
 
+interface ColumnPlace {
+  start: number
+  end: number
+  section: number
+  /** absent in a single-column region */
+  widthPx?: number
+  dx: number
+  dy: number
+  natural: boolean
+}
+
+/**
+ * The columns of a page: each one's window of the stacked flow, and the
+ * translate that takes it to its slot. dy = region top − the column
+ * start's offset from the page start (negative for later columns/regions:
+ * they pull up over the vacated stacked space).
+ */
+export function columnPlaces(slice: PageSlice, sections: SectionInfo[]): ColumnPlace[] {
+  const { start, end } = slice
+  if (!slice.regions) return [{ start, end, section: -1, dx: 0, dy: 0, natural: true }]
+  return slice.regions.flatMap((region) => {
+    const sec = sections[Math.max(0, Math.min(region.section, sections.length - 1))]
+    if (!sec || sectionVertical(sec.settings)) return []
+    const geom = sectionColGeom(sec)
+    const rtl = geom.cols > 1 && sectionBidi(sec)
+    // left edge of each column (LTR): cumulative widths + gaps
+    const xs: number[] = []
+    let x = 0
+    for (let c = 0; c < geom.cols; c++) {
+      xs.push(x)
+      x += geom.widths[c] + (geom.gaps[c] ?? 0)
+    }
+    return region.columns.map((col, c) => {
+      const w = geom.widths[Math.min(c, geom.widths.length - 1)]
+      const dx = geom.cols > 1 ? (rtl ? x - (xs[c] ?? 0) - w : (xs[c] ?? 0)) : 0
+      const dy = region.top - (col.start - start)
+      return {
+        start: col.start,
+        end: col.end,
+        section: region.section,
+        ...(geom.cols > 1 ? { widthPx: w } : {}),
+        dx,
+        dy,
+        // untouched single-column region at its natural place: no decorations
+        natural: geom.cols <= 1 && Math.abs(dy) < 0.01,
+      }
+    })
+  })
+}
+
+/** How far from the left edge of its paragraph the narrower part of right-to-left text stands:
+ *  the float of the split is on that side. */
+export const splitIndent = (split: ColumnSplitShape | undefined, part: 'head' | 'tail') =>
+  split?.rtl && split.insetPx > 0 === (part === 'tail') ? split.floatPx : 0
+
 /**
  * Mixed-column canvas placements: for every block on a regioned page, the
- * column width plus a per-column constant translate mapping its stacked
- * single-flow position into the column slot. dy = region top − the column
- * start's offset from the page start (negative for later columns/regions:
- * they pull up over the vacated stacked space). Blocks are placed by their
- * top. A paragraph cut at a line boundary between columns of different widths
+ * column width plus the translate of its column (columnPlaces). Blocks are
+ * placed by their top; buildPrintPageGaps moves the lines of a later column on.
+ * A paragraph cut at a line boundary between columns of different widths
  * (w:equalWidth="0") takes the wider width plus a split shape that rewraps
  * the head or the tail at the narrower one (columnLineSplits); any other
  * block whose lines run on into narrower columns takes the narrowest of them
@@ -273,61 +326,7 @@ export function columnLayoutSpecs(
       ...(rtl ? { rtl } : {}),
     })
   }
-  type Col = {
-    start: number
-    end: number
-    section: number
-    widthPx: number | undefined
-    dx: number
-    dy: number
-    natural: boolean
-  }
-  const cols: Col[] = []
-  for (const slice of slices) {
-    if (!slice.regions) {
-      cols.push({
-        start: slice.start,
-        end: slice.end,
-        section: -1,
-        widthPx: undefined,
-        dx: 0,
-        dy: 0,
-        natural: true,
-      })
-      continue
-    }
-    for (const region of slice.regions) {
-      const sec = sections[Math.max(0, Math.min(region.section, sections.length - 1))]
-      if (!sec || sectionVertical(sec.settings)) continue
-      const geom = sectionColGeom(sec)
-      const rtl = geom.cols > 1 && sectionBidi(sec)
-      // left edge of each column (LTR): cumulative widths + gaps
-      const xs: number[] = []
-      let x = 0
-      for (let c = 0; c < geom.cols; c++) {
-        xs.push(x)
-        x += geom.widths[c] + (geom.gaps[c] ?? 0)
-      }
-      const totalW = x
-      for (let c = 0; c < region.columns.length; c++) {
-        const col = region.columns[c]
-        const w = geom.widths[Math.min(c, geom.widths.length - 1)]
-        const dx = geom.cols > 1 ? (rtl ? totalW - (xs[c] ?? 0) - w : (xs[c] ?? 0)) : 0
-        const dy = region.top - (col.start - slice.start)
-        const widthPx = geom.cols > 1 ? w : undefined
-        cols.push({
-          start: col.start,
-          end: col.end,
-          section: region.section,
-          widthPx,
-          dx,
-          dy,
-          // untouched single-column region at its natural place: no decorations
-          natural: widthPx === undefined && Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01,
-        })
-      }
-    }
-  }
+  const cols = slices.flatMap((slice) => columnPlaces(slice, sections))
   let bi = 0
   cols.forEach((col, k) => {
     while (bi < blocks.length && blocks[bi].top < col.end - 0.5) {
@@ -342,7 +341,7 @@ export function columnLayoutSpecs(
         specs.push({
           el: b.el,
           widthPx: blockColumnWidth(b.el, w),
-          dx: col.dx,
+          dx: col.dx - splitIndent(shape, 'head'),
           dy: col.dy,
           split: shape,
         })
@@ -375,6 +374,12 @@ export function columnLayoutSpecs(
     ) {
       specs.push({ el: mark, dx: spec.dx, dy: spec.dy })
     }
+  }
+  // a drop cap is a float, no block of the columns: it goes with the paragraph beside it
+  for (const { el, dx, dy } of [...specs]) {
+    const cap = el.previousElementSibling
+    if (cap instanceof HTMLElement && cap.classList.contains('drop-cap-frame'))
+      specs.push({ el: cap, dx, dy })
   }
   return specs
 }

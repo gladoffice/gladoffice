@@ -221,10 +221,9 @@ test('an editor prefetched by the installed app can be opened for the first time
       ignoreVary: true,
     })
     if (!response) return false
-    const html = new DOMParser().parseFromString(await response.text(), 'text/html')
-    const source = html
-      .querySelector<HTMLScriptElement>('script[type="module"][src]')
-      ?.getAttribute('src')
+    // no DOMParser: the page's Trusted Types policy refuses one
+    const [script] = /<script\b[^>]*\btype="module"[^>]*>/.exec(await response.text()) ?? []
+    const source = /\bsrc="([^"]+)"/.exec(script ?? '')?.[1]
     return (
       !!source &&
       !!(await caches.match(new URL(source, document.baseURI).href, { ignoreVary: true }))
@@ -325,7 +324,7 @@ test("Audio opened once online shows a WAV's labels and saves it as FLAC, MP3 an
   for (const part of [
     /\/write-guard-[^/]+\.js$/,
     /\/LabelStrip-[^/]+\.js$/,
-    /\/tags-[^/]+\.js$/,
+    /\/sound-tags-[^/]+\.js$/,
     /\/mp3-[^/]+\.js$/,
     /\/rusty_mp3-[^/]+\.wasm$/,
     /\/project-media-[^/]+\.js$/,
@@ -486,7 +485,7 @@ test('a .pptx opens, presents and saves with a new picture for the first time of
   await frame.getByRole('button', { name: 'Uploads', exact: true }).first().click()
   const uploads = frame.locator('[aria-label="Uploads"]')
   await uploads
-    .locator('input[type="file"]')
+    .locator('[data-uploads-input]')
     .setInputFiles(resolve(repoRoot, 'apps/web/public/icon-192.png'))
   await uploads.locator('[role="button"][draggable="true"]').first().click()
   await expect(pictures).toHaveCount(before + 1)

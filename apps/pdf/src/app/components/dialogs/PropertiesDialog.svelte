@@ -8,12 +8,12 @@
   import Modal from './Modal.svelte';
   import DocInfoFields from '@gladoffice/ui/svelte/DocInfoFields.svelte';
   import { fromPdfDate, readMetadata } from '@/engine/pdfium/metadata';
-  import { PDF_INFO_FIELDS, readPdfInfo, writePdfInfo, type PdfInfo } from '@/engine/pdfium/info';
+  import { PDF_INFO_FIELDS, readPdfInfo, type PdfInfo } from '@/engine/pdfium/info';
   import type { PdfAccessibility, PdfFigure } from '@/engine/pdfium/accessibility';
   import type { AccessibilityFix } from '@/engine/pdfdoc/accessibility-fix';
   import { rectToDevice } from '@/engine/pdfium/coords';
   import { isEncrypted, userPermissions } from '@/engine/pdfium/security';
-  import { runDocumentOp, runNamedOp } from '@/app/document/runDocumentOp';
+  import { runEdit, runNamedOp } from '@/app/document/runDocumentOp';
   import { accessibilityOf, renderPageBitmap } from '@/app/render/pageMirror';
   import { onPages } from '@/app/document/edits';
   import { documentStore } from '@/app/stores/documentStore';
@@ -141,9 +141,7 @@
     if (creator !== (meta?.creator ?? '')) patch.creator = creator;
     if (!Object.keys(patch).length) return done();
     // the dates stay as they were (docs/format/README.md, Common metadata)
-    const written = await runDocumentOp(`properties: ${JSON.stringify(patch)}`, (d) =>
-      writePdfInfo(d, patch),
-    );
+    const written = await runEdit(`properties: ${JSON.stringify(patch)}`, 'writePdfInfo', [patch]);
     if (written) done();
   };
   const created = $derived(fromPdfDate(meta?.creationDate ?? ''));

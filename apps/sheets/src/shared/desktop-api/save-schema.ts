@@ -18,6 +18,8 @@ import {
 } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 import { cellScalarSchema, cellAreaSchema, filterColumnStateSchema } from './file-schema'
 
+const pivotMemberSchema = z.union([z.string(), z.number(), z.boolean(), z.null()])
+
 export const workbookCellEditSchema = z
   .object({
     sheetId: z.string().min(1),
@@ -545,6 +547,8 @@ export const workbookPivotAddSchema = z
     sourceSheetId: z.string().min(1),
     /// Source data range, header row included (final coordinates).
     sourceArea: cellAreaSchema,
+    /// The table it reads instead, where that stands now; the save finds it by the area.
+    sourceTable: z.string().optional(),
     /// Baked output area, headers and grand totals included.
     location: cellAreaSchema,
     name: z.string().min(1).max(255),
@@ -555,17 +559,18 @@ export const workbookPivotAddSchema = z
     columnFieldIndex: z.number().int().nonnegative().optional(),
     /// Indices into fieldNames for page (report-filter) fields.
     pageFieldIndices: z.array(z.number().int().nonnegative()).max(4).optional(),
+    /// The number format of each field's members, when they have one.
+    fieldFormats: z.array(z.string().nullable()).max(200).optional(),
     /// Their member lists (parallel), and the selected member per field (null = all). Items
-    /// are cells' whole texts here and below: the cache's records find them by their text.
-    pageLevelItems: z.array(z.array(z.string())).max(4).optional(),
+    /// are cells' whole values here and below: the cache's records find them by their value.
+    pageLevelItems: z.array(z.array(pivotMemberSchema)).max(4).optional(),
     pageItems: z.array(z.number().int().nonnegative().nullable()).max(4).optional(),
-    labels: z.record(z.string(), z.string()).optional(),
     sourceColumns: z.array(z.number().int().nonnegative().nullable()).max(200).optional(),
-    /// Distinct row/column item captions in baked (first-appearance) order.
-    rowItems: z.array(z.string()).min(1),
+    /// Distinct row/column items in baked order.
+    rowItems: z.array(pivotMemberSchema).min(1),
     /// Deduplicated member lists per row level (required for multi-level rows;
     /// omissible for single level = [rowItems]).
-    rowLevelItems: z.array(z.array(z.string())).max(8).optional(),
+    rowLevelItems: z.array(z.array(pivotMemberSchema)).max(8).optional(),
     /// Row-by-row layout of the output data rows (required for multi-level rows):
     /// data rows' members cover all levels; default (subtotal) rows only hold the
     /// fixed prefix levels.
@@ -579,13 +584,13 @@ export const workbookPivotAddSchema = z
           .strict(),
       )
       .optional(),
-    columnItems: z.array(z.string()).max(1_000).optional(),
+    columnItems: z.array(pivotMemberSchema).max(1_000).optional(),
     /// Multi-level columns: column dimension field indices (outer → inner). Takes
     /// precedence over columnFieldIndex when provided.
     columnFieldIndices: z.array(z.number().int().nonnegative()).min(1).max(8).optional(),
     /// Deduplicated member lists per column level (required with ≥2 column levels,
     /// symmetric with rowLevelItems).
-    colLevelItems: z.array(z.array(z.string()).max(1_000)).max(8).optional(),
+    colLevelItems: z.array(z.array(pivotMemberSchema).max(1_000)).max(8).optional(),
     /// Column-by-column layout of the output data columns (excluding the trailing
     /// grand-total column; required with ≥2 column levels): data columns' members
     /// cover all levels; default (subtotal) columns only hold the fixed prefix
@@ -644,6 +649,7 @@ export const workbookPivotAddSchema = z
               kind: z.literal('date'),
               fieldIndex: z.number().int().nonnegative(),
               dateUnit: z.enum(['year', 'quarter', 'month']),
+              date1904: z.boolean().optional(),
             })
             .strict(),
           z
@@ -706,11 +712,12 @@ const pivotRefreshLayoutSchema = z
         z
           .object({
             field: z.number().int().nonnegative(),
-            items: z.array(z.union([z.string(), z.number(), z.boolean(), z.null()])).readonly(),
+            items: z.array(pivotMemberSchema).readonly(),
             shown: z
               .array(z.object({ x: z.number().int().nullable(), hidden: z.boolean() }).strict())
               .readonly(),
             item: z.number().int().nullable(),
+            dates: z.boolean(),
           })
           .strict(),
       )

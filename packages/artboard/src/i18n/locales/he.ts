@@ -1067,6 +1067,8 @@ export default {
   'Screen recording': 'הקלטת מסך',
   Recording: 'מקליט',
   'Stop recording': 'עצור הקלטה',
+  'Looking for places to zoom in on… {percent}%': 'מתבצע חיפוש מקומות להתקרבות… {percent}%',
+  'This browser cannot decode the video.': 'הדפדפן הזה לא יכול לפענח את הסרטון.',
   'Smart Upscale': 'הגדלה חכמה',
   'Remove background': 'הסר רקע',
   'Edit image': 'עריכת תמונה',
@@ -2111,8 +2113,14 @@ export default {
     'הייצוא הושלם. חלק מהתנועות נשארות במצבן הסופי: {elements}',
   'Remotion project (.zip)': 'פרויקט Remotion (.zip)',
   'React code to render with Remotion': 'קוד React לעיבוד עם Remotion',
+  // ── a website published to Cloudflare (docs/spec/publish-site.md)
+  'Publish…': 'פרסום…',
+  'The desktop app can publish the website straight to Cloudflare.':
+    'אפליקציית שולחן העבודה יכולה לפרסם את האתר ישירות ב-Cloudflare.',
   'Astro project (.zip)': 'פרויקט Astro (.zip)',
   'Website code to build with Astro': 'קוד האתר לבנייה באמצעות Astro',
+  'Hugo project (.zip)': 'פרויקט Hugo (.zip)',
+  'Website code to build with Hugo': 'קוד האתר לבנייה באמצעות Hugo',
   'Exported. Some motion is left out: {elements}': 'הייצוא הושלם. חלק מהתנועות הושמטו: {elements}',
   Resolution: 'רזולוציה',
   'Page size': 'גודל עמוד',
@@ -2591,8 +2599,8 @@ export default {
   'Editable document (.docx)': 'מסמך הניתן לעריכה (.docx)',
   'Edit image in a new tab': 'עריכת תמונה בכרטיסייה חדשה',
   'Edit in the Music editor': 'עריכה בעורך המוזיקה',
-  // ── 3D models (English until translated)
-  // ── the code layer: English until the translators run
+  // ── 3D models
+  // ── the code layer
   Code: 'קוד',
   'Insert code': 'הוספת קוד',
   'This code came from another file and has not run.': 'הקוד הזה הגיע מקובץ אחר ועדיין לא הורץ.',
@@ -2780,7 +2788,7 @@ export default {
   'Upload video': 'העלאת וידאו',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     'לא ניתן להוריד חלק מהגופנים: {fonts}. הייצוא בוצע עם גופנים חלופיים.',
-  // ── interactive slides (English until translated)
+  // ── interactive slides
   Interactive: 'אינטראקטיבי',
   'Calculated result': 'תוצאה מחושבת',
   'Name|number input': 'שם',
@@ -3047,7 +3055,7 @@ export default {
   'Show the next hidden slide': 'הצגת השקופית המוסתרת הבאה',
   'B / W': 'B / W',
   'Black / white screen': 'מסך שחור / לבן',
-  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7)
   'The fly-through moves between scenes': 'המעבר בין הסצנות נעשה בתנועת מצלמה רציפה',
   'Drag a piece onto the scene to place it.|platformer palette':
     'יש לגרור פריט אל הסצנה כדי למקם אותו.',
@@ -3181,7 +3189,7 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'יש להשתמש בקובץ מודל קטן יותר או להסיר תחילה מודל קיים.',
-  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10)
   '2D canvas|fly-through kind': '2D משטח ציור',
   'Slight depth|canvas fly-through': 'עומק עדין',
   'Decorations|canvas fly-through': 'עיטורים',
@@ -3196,7 +3204,7 @@ export default {
   'Canvas map|canvas fly-through': 'מפת משטח הציור',
   'Scale|canvas map': 'שינוי גודל',
   'Turn|canvas map': 'סיבוב',
-  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5)
   'PowerPoint leaves out: {list}|fly-through pptx notice':
     'PowerPoint משמיט את הפריטים הבאים: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'ההליכה והקפיצות של הדמות הראשית',
@@ -3297,7 +3305,7 @@ export default {
   'Country or region|globe place type': 'מדינה או אזור',
   'Continent|globe place type': 'יבשת',
   'Ocean|globe place type': 'אוקיינוס',
-  // ── hand-drawn fills and the two-pass outline (English until translated)
+  // ── hand-drawn fills and the two-pass outline
   sketch: 'סקיצה',
   Hachure: 'קווקוו',
   'Cross-hatch': 'קווקוו מוצלב',
@@ -3472,10 +3480,11 @@ export default {
   'This text stays text: its font or its formatting cannot be converted to outlines.':
     'הטקסט הזה נשאר טקסט: אי אפשר להמיר את הגופן או העיצוב שלו לקווי מתאר.',
   'Record the screen': 'הקלטת המסך',
-  'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'המסך, החלון או הכרטיסייה שמשתפים הופכים לסצנה בסרטון הזה, באורך של עד 10 דקות. שום דבר לא יוצא מהמכשיר.',
+  'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
+    'המסך, החלון או הכרטיסייה שמשתפים הופכים לסצנה בסרטון הזה; אחרי 10 דקות ההקלטה ממשיכה בסצנה הבאה. שום דבר לא יוצא מהמכשיר.',
   Microphone: 'מיקרופון',
   'Zoom in where things happen': 'התקרבות למקומות שבהם קורה משהו',
+  'The recording stopped because it reached 380 MB.': 'ההקלטה נעצרה כי הגיעה ל-380 MB.',
   'This browser could not record the screen.': 'הדפדפן הזה לא הצליח להקליט את המסך.',
   'Nothing to zoom in on was found in the recording.': 'לא נמצא בהקלטה משהו להתקרב אליו.',
   'Zooms were added where things happen in the recording.':

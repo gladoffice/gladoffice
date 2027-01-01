@@ -56,4 +56,13 @@ export default {
   colorizeHelp:
     'Colorizza una foto in bianco e nero. I colori sono stimati e risultano più tenui se riduci l’intensità.',
   colorizeFailed: 'La funzione «Colorizza» non funziona su questo dispositivo.',
+  recognizeText: 'Riconosci il testo',
+  speechToText: 'Da voce a testo',
+  largerName: 'Modello IA più grande per {tool} ({size})',
+  largerOffer: 'Un modello più grande dà risultati migliori. Si scaricano {size} una sola volta.',
+  largerDownload: 'Scarica',
+  largerLater: 'Non ora',
+  largerRemove: 'Rimuovi',
+  largerFell:
+    'Non è stato possibile eseguire qui il modello più grande, quindi il lavoro è stato svolto da quello standard.',
 } satisfies Record<keyof typeof en, string>

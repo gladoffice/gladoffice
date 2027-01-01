@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest';
 import { unzipSync, strFromU8 } from 'fflate';
-import { processBatch, batchArchive, outputName, type BatchStep } from '@/engine/batch';
+import * as batch from '@/engine/batch';
+import { batchArchive, outputName, type BatchStep } from '@/engine/batch';
+import { decorate } from '@/engine/pdfium/decorate';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { extractPageText } from '@/engine/pdfium/text';
 import { encryptDocument, PERMISSION } from '@/engine/pdfium/security';
@@ -21,6 +23,19 @@ const bates: BatchStep = {
     style: { font: 'Helvetica', size: 10, color: { r: 0, g: 0, b: 0, a: 255 } },
   },
 };
+const mark: batch.BatchOptions['mark'] = async (bytes, password, edit) => {
+  const doc = await PdfDocument.open(bytes, password);
+  try {
+    return (await decorate(doc, edit))!;
+  } finally {
+    doc.dispose();
+  }
+};
+const processBatch = (
+  inputs: Parameters<typeof batch.processBatch>[0],
+  steps: BatchStep[],
+  options: Partial<batch.BatchOptions> = {},
+) => batch.processBatch(inputs, steps, { mark, ...options });
 describe('batch processing', () => {
   it('isolates failures, keeps Bates numbers contiguous and makes collision-free archives', async () => {
     const bytes = await makeFixture('two-pages'),
@@ -56,7 +71,7 @@ describe('batch processing', () => {
         { name: 'b.pdf', bytes },
         { name: 'c.pdf', bytes },
       ],
-      [bates],
+      [bates, { kind: 'flatten' }],
       {
         signal: abort.signal,
         onProgress: (_records, current, _total, page) => {

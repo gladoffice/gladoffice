@@ -35,7 +35,7 @@ import { formatNumber } from './i18n/numbers'
 import { formulaCheck } from './formula-cost'
 import { ownReplacements, replaceAllOccurrences, replacedCell } from './find-replaced-cells'
 import { installSparseFind, type SpillLookup } from './sparse-find'
-import { netAxisDelta } from './view-transform'
+import { lazySheetScreenExtent } from './file-cells'
 import {
   lazySheetMeta,
   type LazyWorkbookState,
@@ -861,9 +861,10 @@ class LazyExtendedFindModel extends FindModel {
         this.emitMerged()
         continue
       }
-      const ops = this.state.editJournal.structuralOps.get(sheetId) ?? []
-      const screenRows = Math.max(meta.rowCount + netAxisDelta(ops, 'row'), 0)
-      const screenColumns = Math.max(meta.columnCount + netAxisDelta(ops, 'column'), 0)
+      const { rows: screenRows, columns: screenColumns } = lazySheetScreenExtent(
+        this.state,
+        sheetId,
+      )!
       if (screenRows <= 0 || screenColumns <= 0) continue
       const shadowed = journalShadowKeys(this.state, sheetId)
       const batchRows = Math.max(1, Math.floor(FILE_READ_BATCH_CELLS / screenColumns))

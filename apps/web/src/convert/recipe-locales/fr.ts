@@ -53,7 +53,7 @@ export default {
   'only word': 'Cette recette accepte les fichiers Word',
   'office notFound': '« {find} » est introuvable',
   'office left':
-    '« {find} » reste présent à {n} endroits que cette étape ne modifie pas, comme les formules, les nombres, les champs ou les liens',
+    '« {find} » reste présent à {n, plural, one {# endroit} other {# endroits}} que cette étape ne modifie pas, comme les formules, les nombres, les champs ou les liens',
   'office signature': 'La signature numérique a été supprimée, car le fichier a changé',
   noQuality: 'Le format {format} n’a pas de qualité à réduire ; convertissez en JPEG, WebP ou AVIF',
   animated: 'Une image animée perdrait ses images successives',

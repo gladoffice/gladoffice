@@ -370,6 +370,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
     diagram: obj(
       {
         layout: oneOf(DIAGRAM_LAYOUTS),
+        rtl: bool,
         nodes: list(
           obj(
             {
@@ -426,6 +427,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
           fadeIn: posInt,
           fadeOut: posInt,
           still: yes,
+          voice: yes,
         },
         [],
         true,

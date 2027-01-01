@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // The fly-through in the HTML export (docs/spec/fly-through.md, 5), with a test kind.
+import { strFromU8, unzipSync } from 'fflate'
 import { describe, expect, it, vi } from 'vitest'
+import { projectExport } from '../../export/dialog-exports'
 import {
   createDocument,
   createGroup,
@@ -282,6 +284,26 @@ describe('the fly-through in the HTML export', () => {
     )
     expect([...out.keys()]).toContain('js/fly-through-road.js')
   })
+
+  it.each([
+    ['astro', 'src/pages/index.astro', 'public/'],
+    ['hugo', 'layouts/page-index.html', 'static/'],
+  ] as const)(
+    'the stills are in the %s project by the names its page has',
+    async (framework, path, served) => {
+      vi.stubGlobal('fetch', async () => new Response('/* runtime */'))
+      const doc = { ...createDocument({ width: 1440, height: 900 }), kind: 'site' as const }
+      doc.pages[0]!.elements = [{ ...createShape(), role: 'section' }]
+      doc.pages[0]!.flyThrough = { kind: 'road', theme: 'neon' }
+      const { blob } = await projectExport(framework, doc, 'Chair', 'site', { uiLang: 'en' })
+      vi.unstubAllGlobals()
+      const files = unzipSync(new Uint8Array(await blob.arrayBuffer()))
+      const page = strFromU8(files[path]!)
+      const still = /-fly-through-backdrop".*?<img [^>]*src="([^"]+)"/.exec(page)![1]!
+      expect(page).toContain(`"stills":["${still}"]`)
+      expect(files[served + still]?.length).toBeGreaterThan(0)
+    },
+  )
 
   it("an exported website lists a wrapped section's revealing elements through the group", async () => {
     const doc = { ...createDocument({ width: 1440, height: 900 }), kind: 'site' as const }

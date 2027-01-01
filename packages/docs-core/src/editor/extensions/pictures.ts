@@ -13,7 +13,12 @@ import {
 } from '@gladoffice/docx-engine'
 // the defining module, not protected-render.ts: its exports reach back here, and a module in an
 // import cycle that two imports load at once hands one of them its unfinished exports
-import { CHART_MAX_WIDTH_PX, chartTitleRowPx } from '../protected-render/chart'
+import {
+  CHART_MAX_WIDTH_PX,
+  chartHeight,
+  chartPlotWidth,
+  chartTitleRowPx,
+} from '../protected-render/chart'
 import { isStraightLineKind } from '../shape-svg'
 import { PERSISTABLE_IMAGE_URL } from '../sanitize-markdown-html'
 
@@ -248,12 +253,12 @@ export function imageResizePlugin(): Plugin {
             view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, boxPos)))
 
             const zoom = zoomOf(view.dom)
-            const startRect = boxEl.getBoundingClientRect()
+            // the plot is only a part of a chart, whose size is what the file says
             const startW = isChart
-              ? startRect.width / zoom
+              ? chartPlotWidth(chart!)
               : parseFloat(getComputedStyle(boxEl).width) || boxes![0].widthPx || 189
             const startH = isChart
-              ? startRect.height / zoom
+              ? chartHeight(chart!)
               : parseFloat(getComputedStyle(boxEl).height) || boxes![0].heightPx || 113
             const startX = event.clientX
             const startY = event.clientY
@@ -271,7 +276,7 @@ export function imageResizePlugin(): Plugin {
             const onMove = (e: MouseEvent) => {
               const { w, h } = sizeAt(e)
               boxEl.style.width = `${w}px`
-              boxEl.style.height = `${h}px`
+              boxEl.style.height = `${isChart ? h - chartTitleRowPx(chart!) : h}px`
             }
             const onUp = (e: MouseEvent) => {
               window.removeEventListener('mousemove', onMove)
@@ -287,9 +292,8 @@ export function imageResizePlugin(): Plugin {
                     ...node.attrs,
                     chartDisplay: {
                       ...display,
-                      widthPx: Math.round(w),
-                      // the handle measures the plot SVG; heightPx spans title row + plot
-                      heightPx: Math.round(h) + chartTitleRowPx(display),
+                      ...(e.clientX === startX ? {} : { widthPx: Math.round(w) }),
+                      ...(e.clientY === startY ? {} : { heightPx: Math.round(h) }),
                     },
                   }),
                 )

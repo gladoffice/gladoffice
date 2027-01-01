@@ -18,22 +18,22 @@ const CENTRED =
   'z-index:-251657216;mso-position-horizontal:center;mso-position-horizontal-relative:margin;' +
   'mso-position-vertical:center;mso-position-vertical-relative:margin'
 
-function wmShape(attrs: string, inner: string): string {
+function wmShape(attrs: string, inner: string, path = ''): string {
   return (
     `<w:pict>${SHAPETYPE}<v:shape id="PowerPlusWaterMarkObject1" type="#_x0000_t136" style="${CENTRED}"` +
     ` o:allowincell="f"${attrs}>${inner}` +
-    '<v:textpath style="font-family:&quot;Arial Black&quot;;font-size:1pt" string="DRAFT"/>' +
-    '</v:shape></w:pict>'
+    '<v:textpath style="font-family:&quot;Arial Black&quot;;font-size:1pt" string="DRAFT"' +
+    `${path}/></v:shape></w:pict>`
   )
 }
 
-async function headerWatermark(attrs: string, inner: string) {
+async function headerWatermark(attrs: string, inner: string, path = '') {
   const headerXml =
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
     '<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"' +
     ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"' +
     VML_NS +
-    `><w:p><w:r>${wmShape(attrs, inner)}</w:r></w:p></w:hdr>`
+    `><w:p><w:r>${wmShape(attrs, inner, path)}</w:r></w:p></w:hdr>`
   const doc = await parseDocx(
     await buildDocx({
       bodyXml: '<w:p><w:r><w:t>Body</w:t></w:r></w:p>',
@@ -65,6 +65,11 @@ async function headerWatermark(attrs: string, inner: string) {
 }
 
 describe('WordArt watermark paint (VML defaults)', () => {
+  it('only a textpath with trim="t" is trimmed to its letters', async () => {
+    expect((await headerWatermark('', '')).wordArt?.trim).toBeUndefined()
+    expect((await headerWatermark('', '', ' trim="t"')).wordArt?.trim).toBe(true)
+  })
+
   it("a header watermark without fillcolor paints VML's default white with a black outline", async () => {
     const wm = await headerWatermark('', '')
     expect(wm.wordArt).toMatchObject({

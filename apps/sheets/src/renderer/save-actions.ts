@@ -8,9 +8,7 @@
  * to the original archive, so the live workbook and its journal never change.
  */
 import { FormulaDataModel } from '@univerjs/engine-formula'
-import { formatAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
-import { pivotAxes } from '@gladoffice/xlsx-gateway/glad/pivot-definition'
 import { sourceColumns } from '@gladoffice/xlsx-gateway/glad/pivot-fields'
 import { isLineMove } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { sheetProtectionWrite } from '@gladoffice/xlsx-gateway/glad/sheet-protection-wish'
@@ -35,6 +33,7 @@ import { brokenArrayValues } from './fixed-arrays'
 import { fileFormulaAt } from './file-cells'
 import { cellAreas, isArrayResult, isHeld as held } from './held-cells'
 import { t } from './i18n/locale'
+import { withSource } from './sheet-pivots'
 import { deletedAsErrors, toSaveTableGrowth } from './table-references'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import {
@@ -47,7 +46,6 @@ import {
   editedThreads,
 } from './univer-sync'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
-import { pivotLabel } from './workbook-ops'
 import { loadedWorkbookVisuals } from './visuals-loader'
 
 /** The App refs/state the save flow needs; built fresh per call. */
@@ -137,28 +135,12 @@ export async function handleSave(
   const visualAdditions = toSaveVisualAdds(state.editJournal)
   const tableGrowth = toSaveTableGrowth(runtime!, state)
   const tableAdditions = toSaveTableAdds(state.editJournal)
-  const pivotAdditions = toSavePivotAdds(state.editJournal).map((pivot) => {
+  const pivotAdditions = toSavePivotAdds(state.editJournal).map((add) => {
+    const pivot = withSource(state, add)
     const sheet = runtime!.univerAPI.getActiveWorkbook()!.getSheetBySheetId(pivot.sourceSheetId)!
-    const { startRow, endRow, startColumn, endColumn } = pivot.sourceArea
+    const { startRow, startColumn, endColumn } = pivot.sourceArea
     const header = sheet.getRange(startRow, startColumn, 1, endColumn - startColumn + 1)
-    const columns = sourceColumns(pivot.fieldNames, header.getValues()[0]!)
-    const labels: Record<string, string> = {}
-    for (const { fields, items } of Object.values(pivotAxes(pivot))) {
-      for (const [level, field] of fields.entries()) {
-        const members = new Set(items[level])
-        const offset = columns[field]
-        if (offset === null || offset === undefined) continue
-        const col = startColumn + offset
-        const range = sheet.getRange(startRow + 1, col, endRow - startRow, 1)
-        const patterns = range.getNumberFormats()
-        range.getRawValues().forEach(([value], i) => {
-          const label = pivotLabel(value, patterns[i]![0]!, state.file.date1904 === true)
-          if (label !== undefined && !members.has(String(value)))
-            labels[formatAddress(startRow + 1 + i, col)] = label
-        })
-      }
-    }
-    return { ...pivot, labels, sourceColumns: columns }
+    return { ...pivot, sourceColumns: sourceColumns(pivot.fieldNames, header.getValues()[0]!) }
   })
   const sparklineAdditions = toSaveSparklineAdds(state.editJournal)
   const sheetOps = toSaveSheetOps(state.editJournal)
@@ -186,7 +168,7 @@ export async function handleSave(
     sheetId: update.sheetId,
     newOutputRef: update.newOutputRef,
     ...(update.layout === undefined ? {} : { layout: update.layout }),
-    ...(update.relayout === undefined ? {} : { relayout: update.relayout }),
+    ...(update.relayout === undefined ? {} : { relayout: withSource(state, update.relayout) }),
   }))
   const definedNamesState = collectDefinedNamesState(ctx.univerRef.current, state)
   for (const name of definedNamesState?.names ?? []) name.formula = asWritten(name.formula)

@@ -38,6 +38,7 @@ interface SheetArrayLike {
   getValueOrDefault(row: number, column: number): BaseValueObject | null | undefined
   getUnitId(): string
   getSheetId(): string
+  getCurrentRow(): number
   getCurrentColumn(): number
   getRowCount(): number
 }
@@ -54,7 +55,7 @@ interface InvertedIndexCacheLike {
     unitId: string,
     sheetId: string,
     column: number,
-  ): ReadonlyMap<unknown, unknown> | null | undefined
+  ): ReadonlyMap<unknown, ReadonlySet<number>> | null | undefined
 }
 
 const keysOf = (cache: InvertedIndexCacheLike, array: SheetArrayLike, column: number) =>
@@ -63,6 +64,25 @@ const keysOf = (cache: InvertedIndexCacheLike, array: SheetArrayLike, column: nu
     array.getSheetId(),
     column + array.getCurrentColumn(),
   )
+
+/// The cache writes every text in lower case, so `#VALUE!` came out of it as a text, greater than
+/// any number: the first =D1>5 said the error, the next one TRUE.
+const ERROR_KEYS = Array.from(ERROR_TYPE_SET, (error) => error.toLowerCase())
+
+/** The rows of `array` that hold an error, as far as the cache knows the column. */
+function errorRows(cache: InvertedIndexCacheLike, array: SheetArrayLike, column: number) {
+  const keyed = keysOf(cache, array, column)
+  const from = array.getCurrentRow()
+  const count = array.getRowCount()
+  return ERROR_KEYS.flatMap((key) => {
+    const rows = keyed?.get(key)
+    if (!rows) return []
+    // whichever is shorter: a sheet of errors and single cells, or one error in a long column
+    return rows.size > count
+      ? [...Array(count).keys()].filter((at) => rows.has(at + from))
+      : [...rows].map((row) => row - from).filter((at) => at >= 0 && at < count)
+  })
+}
 
 /// Keys are only ever added to a column's cache map (clear() replaces the
 /// map object), so a verdict memoized by map identity stays valid until the
@@ -79,11 +99,10 @@ function cacheHoldsStringKeys(
   if (!keyed) return false
   const memo = stringKeyVerdicts.get(keyed)
   if (memo && memo.size === keyed.size) return memo.hasStringKey
-  const errorLiterals = ERROR_TYPE_SET as ReadonlySet<string>
   let hasStringKey = false
   for (const key of keyed.keys()) {
     // Error literals are stored as strings too but never coerce to numbers.
-    if (typeof key === 'string' && !errorLiterals.has(key)) {
+    if (typeof key === 'string' && !ERROR_KEYS.includes(key)) {
       hasStringKey = true
       break
     }
@@ -119,11 +138,11 @@ export function installCriteriaCompareCacheFix(): { dispose(): void } {
     isCaseSensitive,
   ) {
     if (
-      operator === '='
-        ? valueObject?.isString?.() === false &&
-          valueObject.isError?.() === false &&
-          cacheHoldsStringKeys(cache, this, column)
-        : operator && (keysOf(cache, this, column)?.size ?? 0) > this.getRowCount()
+      operator &&
+      (valueObject.isError() ||
+        (operator === '='
+          ? !valueObject.isString() && cacheHoldsStringKeys(cache, this, column)
+          : (keysOf(cache, this, column)?.size ?? 0) > this.getRowCount()))
     ) {
       const canUseCache = cache.canUseCache
       cache.canUseCache = () => ({ rowsInCache: [], rowsNotInCache: [] })
@@ -142,7 +161,11 @@ export function installCriteriaCompareCacheFix(): { dispose(): void } {
       }
     }
     original.call(this, valueObject, column, result, batchOperatorType, operator, isCaseSensitive)
-    if (!operator || valueObject.isError()) return
+    if (!operator) return
+    for (const at of errorRows(cache, this, column)) {
+      const cell = this.getValueOrDefault(at, column)
+      if (cell?.isError()) (result[at] ??= [])[column] = cell
+    }
     // the cache has one key for the text "100" and the number 100
     const isNumberText = (of: BaseValueObject) => of.isString() && !isNaN(Number(of.getValue()))
     const isAsked = isNumberText(valueObject)
@@ -151,6 +174,9 @@ export function installCriteriaCompareCacheFix(): { dispose(): void } {
       if (cell && !cell.isError() && (isAsked || isNumberText(cell)))
         row[column] = cell.compare(valueObject, operator, isCaseSensitive)
     })
+    // the cache leaves out the rows that are not equal, and ISERROR, IFERROR or a minus read a row
+    // that is not there as #VALUE!, one without a value as FALSE
+    for (let at = 0; at < this.getRowCount(); at++) result[at] ??= []
   }
   proto._batchOperatorValue = patched
   return {

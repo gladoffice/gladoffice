@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { parseMusicFile, serializeText, type MusicDoc } from '@gladoffice/music-core'
 import { dataFilesFor, registerData } from '@gladoffice/music-core/data'
 import { MusicRenderer } from '@gladoffice/music-core/engine'
+import { SoundOutputError } from '@gladoffice/platform/sound-output'
 import type { LibraryCatalog } from '../src/catalog'
 import {
   AHEAD_SECONDS,
@@ -128,6 +129,7 @@ describe('preview render', () => {
     const doc = piece(shortPiece.id)
     const replies: PreviewReply[] = []
     const handle = previewService(loadData, (reply) => replies.push(reply), racing())
+    const whole = new MusicRenderer().update(doc)
     const progressive = vi.spyOn(MusicRenderer.prototype, 'progressive')
     await handle({ type: 'prepare', key: 'a', doc })
     expect(progressive).toHaveBeenCalledTimes(1)
@@ -135,7 +137,6 @@ describe('preview render', () => {
     expect(replies).toEqual([])
     await handle({ type: 'play', id: 1, key: 'a', doc })
     expect(progressive).toHaveBeenCalledTimes(1)
-    const whole = new MusicRenderer().update(doc)
     const chunks = replies.filter((r): r is Chunk => r.kind === 'chunk')
     expect(chunks[0]!.left.length).toBe(FIRST_CHUNK_SECONDS * SAMPLE_RATE)
     expect(chunks.reduce((n, c) => n + c.left.length, 0)).toBe(whole.left.length)
@@ -254,6 +255,30 @@ describe('preview player', () => {
     player.stop()
     expect(player.status).toBe('idle')
     vi.unstubAllGlobals()
+  })
+
+  it('a preview without a sound output stops after 5 s and says so', async () => {
+    const { context, posts, player, chunk } = harness()
+    // Firefox without an output device: resume() never settles and the clock stands still
+    context.resume = () => new Promise<void>(() => {})
+    vi.useFakeTimers()
+    try {
+      player.toggle('a', async () => serializeText(piece(shortPiece.id)))
+      await vi.waitFor(() => expect(posts.some((p) => p.type === 'play')).toBe(true))
+      chunk(0, 1)
+      expect(player.status).toBe('playing')
+      await vi.advanceTimersByTimeAsync(5000)
+      expect(player.error).toBeInstanceOf(SoundOutputError)
+      expect([player.status, player.current]).toEqual(['idle', 'a'])
+      // a piece stopped meanwhile says nothing
+      player.toggle('a', async () => serializeText(piece(shortPiece.id)))
+      player.stop()
+      await vi.advanceTimersByTimeAsync(5000)
+      expect(player.error).toBeNull()
+    } finally {
+      vi.useRealTimers()
+      vi.unstubAllGlobals()
+    }
   })
 
   it('pointing at ▶ prepares the piece without sound and the click reuses it', async () => {

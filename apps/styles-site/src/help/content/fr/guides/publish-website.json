@@ -1,0 +1,64 @@
+{
+  "title": "Publier un site web sur Cloudflare ou GitHub | GladOffice",
+  "description": "Mettez en ligne un site web conçu dans GladOffice : directement sur votre propre compte Cloudflare, ou en passant par un dépôt GitHub à vous.",
+  "h1": "Publier un site web",
+  "lead": "Un site web conçu dans l’application [Site web et application](apps/site) est publié sur votre propre compte Cloudflare ou votre propre dépôt GitHub. N’importe qui sur Internet peut l’ouvrir.",
+  "glyph": "globe",
+  "sections": [
+    {
+      "h2": "Publier un site web sur Cloudflare (application de bureau)",
+      "steps": [
+        {
+          "title": "Ouvrir la publication",
+          "text": "Choisissez Fichier › Exporter le design › **Publier…**, puis **Cloudflare**."
+        },
+        {
+          "title": "Se connecter",
+          "text": "La première fois, appuyez sur **Se connecter avec Cloudflare**, donnez votre accord dans votre navigateur et revenez à GladOffice. Si vous avez plusieurs comptes, choisissez-en un. Ou choisissez **Utiliser plutôt un jeton d’accès** et collez un jeton doté des autorisations Workers Scripts, Edit, et Account Settings, Read."
+        },
+        {
+          "title": "Choisir un nom de site",
+          "text": "Il devient la première partie de l’adresse."
+        },
+        {
+          "title": "Publier",
+          "text": "Appuyez sur **Publier** et donnez votre accord dans la fenêtre suivante. Le site s’ouvre à l’adresse `https://name.account.workers.dev` ; une nouvelle adresse peut mettre une minute à répondre."
+        }
+      ],
+      "paragraphs": [
+        "Publiez de nouveau après une modification : seuls les fichiers modifiés sont envoyés.",
+        "Pour mettre un site hors ligne, supprimez son Worker dans le tableau de bord de Cloudflare."
+      ]
+    },
+    {
+      "h2": "Publier un site web via GitHub",
+      "steps": [
+        {
+          "title": "Créer un dépôt",
+          "text": "Créez un dépôt sur GitHub, ou choisissez un nouveau dossier dans un dépôt que vous avez déjà."
+        },
+        {
+          "title": "Ouvrir la publication",
+          "text": "Choisissez Fichier › Exporter le design › **Publier…** puis, dans l’application de bureau, **GitHub**."
+        },
+        {
+          "title": "Se connecter et choisir le dépôt",
+          "text": "Dans l’application de bureau, appuyez sur **Se connecter avec GitHub**, saisissez le code sur la page de GitHub et choisissez le dépôt dans la liste. S’il n’y figure pas, appuyez sur **Autoriser GladOffice à utiliser un dépôt**. Dans l’application web, saisissez le dépôt sous la forme `owner/name`, ouvrez la page des jetons de GitHub depuis la boîte de dialogue, sélectionnez-y uniquement ce dépôt, puis collez le jeton."
+        },
+        {
+          "title": "Publier",
+          "text": "Appuyez sur **Publier**. L’application de bureau vous demande votre accord dans la fenêtre suivante."
+        },
+        {
+          "title": "Connecter Cloudflare, une seule fois",
+          "text": "Suivez le lien vers Cloudflare dans la boîte de dialogue, choisissez GitHub et le dépôt, puis appuyez sur Save and Deploy. Si la boîte de dialogue affiche une branche, un répertoire racine ou une commande de build, saisissez-les à cet endroit."
+        }
+      ],
+      "paragraphs": [
+        "Dès lors, chaque publication met le site web à jour.",
+        "Au lieu de l’étape 5, vous pouvez activer Options › **Publier avec GitHub Actions** et ajouter au dépôt les secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`. Le jeton a alors aussi besoin de l’autorisation Workflows, Read and write. Options › **Publier sous forme de** détermine ce qui est placé dans le dépôt : les fichiers du site, un projet Astro ou un projet Hugo. Avec un projet, Cloudflare génère le site avec la commande de build qu’affiche la boîte de dialogue (`npm run build` ou `hugo`), et vous pouvez modifier les articles dans le dépôt. Si vous passez d’un projet à l’autre, vos articles suivent."
+      ]
+    }
+  ],
+  "related": ["guides/desktop", "guides/privacy"]
+}

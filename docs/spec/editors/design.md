@@ -35,13 +35,17 @@ saved in GBK`, `components/dialogs/dialog-effects.test.ts`).
   (`packages/artboard/src/components/lazy-parts.ts`, `lazyPart` from
   `@gladoffice/ui/svelte/lazy-part`, the helper Docs uses): the dialogs (Export, Print,
   Header & Footer, Custom Shows, Zoom, Equation, Remove Background, Resize, Bulk create,
-  Shortcuts, Insert table, Embed, Chart data), the recording bar,
+  Shortcuts, Insert table, Embed, Chart data, the question with choices), the recording bar,
   the show (Present, the web presentation, Presenter view), the slide sorter and outline
   views, the side panels, the template library (Template library in the editor, below),
   the bars of a mode (Slide Master view, Find, the pen, Annotate) and the colour picker in
   its popover. While one loads nothing shows (a popover that opened empty is placed again
   once its content arrives); a failed load is reported as an error toast and can be tried
-  again; a dialog or show that cannot load is closed, so the shortcuts work on. Once loaded,
+  again; a dialog or show that cannot load is closed, so the shortcuts work on. A question that
+  cannot be asked is answered as dismissed, but where that would lose work: a show's ink and
+  new timings are kept, and a refused recording is offered as a file once more (`the ink of a
+show is kept when its question cannot be asked, also after another question`, `a recording
+whose question cannot be asked is offered as a file once more`). Once loaded,
   a part stays mounted, so a dialog keeps its choices between openings as before
   (Background music, Document properties and Site settings start anew each time). They are among the artboard
   editor's on-use parts, which the idle preload fetches for an open tab (shell.md, Idle
@@ -192,7 +196,8 @@ cannot tell` (`html.test.ts`), `a deck exported as HTML declares its text's lang
   (`outline.test.ts`): `deck README links use the shown slide numbers`, `hidden groups leave no text, links or effects in the README`.
   **Credit link**
   (owner, 2026-12-07): every README an export writes (this README, the Astro project's
-  README and its `DESIGN.md`, the Remotion project's README) names GladOffice as a link to
+  and the Hugo project's
+  README and their `DESIGN.md`, the Remotion project's README) names GladOffice as a link to
   `https://gladoffice.com/`: `[GladOffice](https://gladoffice.com/)` in Markdown,
   `GladOffice (https://gladoffice.com/)` in plain text. The exported pages and their CSS
   (which the single file inlines) carry no credit beyond

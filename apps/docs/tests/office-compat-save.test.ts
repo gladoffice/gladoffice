@@ -34,32 +34,44 @@ const files = dirs.flatMap((dir) =>
 const saves = new Map<string, Uint8Array>()
 ;(globalThis as { CSS?: unknown }).CSS ??= { escape: (v: string) => v }
 
+async function openAndSave(name: string, bytes: Uint8Array): Promise<Uint8Array> {
+  setModuleLang('en')
+  const editor = new Editor({
+    element: document.body.appendChild(document.createElement('div')),
+    extensions: editorExtensions,
+  })
+  try {
+    const { ctx, state } = context(editor)
+    expect(await loadFile(ctx, { path: null, name, hash: name, bytes } as never)).toBe('ok')
+    await vi.waitFor(() => expect(state.docLoading).not.toBe(true), { timeout: 60000 })
+    const saved = await buildDocBytes(ctx)
+    expect(saved).toBeTruthy()
+    return saved!
+  } finally {
+    editor.destroy()
+  }
+}
+
 it.each(files.map((f) => [path.basename(f), f]))(
   '%s opens and saves through the Docs editor',
   async (name, file) => {
-    setModuleLang('en')
-    const editor = new Editor({
-      element: document.body.appendChild(document.createElement('div')),
-      extensions: editorExtensions,
-    })
-    try {
-      const { ctx, state } = context(editor)
-      const bytes = new Uint8Array(fs.readFileSync(file))
-      expect(await loadFile(ctx, { path: null, name, hash: name, bytes } as never)).toBe('ok')
-      await vi.waitFor(() => expect(state.docLoading).not.toBe(true), { timeout: 60000 })
-      const saved = await buildDocBytes(ctx)
-      expect(saved).toBeTruthy()
-      if (name === 'simple.docx' || name === 'fixture-simple.docx') {
-        const xml = await (await JSZip.loadAsync(saved!)).file('word/styles.xml')!.async('string')
-        expect(xml).not.toContain('<w:docDefaults')
-      }
-      saves.set(file, saved!)
-    } finally {
-      editor.destroy()
+    const saved = await openAndSave(name, new Uint8Array(fs.readFileSync(file)))
+    if (name === 'simple.docx' || name === 'fixture-simple.docx') {
+      const xml = await (await JSZip.loadAsync(saved)).file('word/styles.xml')!.async('string')
+      expect(xml).not.toContain('<w:docDefaults')
     }
+    saves.set(file, saved)
   },
   120000,
 )
+
+it('a document without its first relationships part has one that names it after a save', async () => {
+  const zip = await JSZip.loadAsync(fs.readFileSync(files[0]!))
+  zip.remove('_rels/.rels')
+  const saved = await openAndSave('no-rels.docx', await zip.generateAsync({ type: 'uint8array' }))
+  const rels = await (await JSZip.loadAsync(saved)).file('_rels/.rels')!.async('string')
+  expect(rels).toMatch(/\/officeDocument" Target="word\/document.xml"/)
+}, 120000)
 
 it.skipIf(!xmllintAvailable()).each(files.map((f) => [path.basename(f), f]))(
   'a saved %s passes the Office schema check',

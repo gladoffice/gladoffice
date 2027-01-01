@@ -58,7 +58,13 @@ pptx-ops,xlsx-gateway,xlsx-wasm,pdf2docx,html2docx,file-parse,font-metrics,zip-g
   loads its embeds as usual (owner decision, 2026-11-03), and, in the desktop app only, the
   update check and download from the
   project's GitHub releases, as the user's update setting allows; the first run asks for that
-  setting before any check (owner decision, 2026-12-10). The CLI and MCP server run as the
+  setting before any check (owner decision, 2026-12-10), and, only when the user presses
+  Publish for a website, opens a website's content or signs in for either, the requests to the
+  place they chose, with their own token or sign-in: `api.cloudflare.com` (desktop app and CLI)
+  or `api.github.com` (web, desktop app and CLI), and, only for signing in, renewing and signing
+  out in the desktop app and the CLI, `github.com/login/device/code`,
+  `github.com/login/oauth/access_token`, `dash.cloudflare.com/oauth2/token` and
+  `dash.cloudflare.com/oauth2/revoke` (owner decision, 2026-12-31). The CLI and MCP server run as the
   user's own command: they download a picture's http(s) URL the user wrote in a spec or op
   (owner decision, 2026-12-16). The CLI and MCP server fetch template, music, picture and
   OCR files from GladOffice's own sites when a command needs them and the installation does not
@@ -106,7 +112,7 @@ pptx-ops,xlsx-gateway,xlsx-wasm,pdf2docx,html2docx,file-parse,font-metrics,zip-g
   from Simplified Chinese (`tools/zh-tw.mjs`, `docs/spec/i18n.md`).
 
 - Templates, their translations and the lexicon live in `gladoffice/assets`: `bun run assets:edit templates`, change them, `bun run assets:save templates`, commit there, then `bun run assets:pack --snapshot templates`.
-- Coding subagents on Claude Code use Opus 5.5.
+- Coding subagents on Claude Code use the newest Opus.
 - Every code review is registered in `../reviews/log.jsonl` (its `README.md` explains the
   fields): the commits or paths read, the model, what was found and what was not looked at. A
   review without an entry does not count. Never register as read what was only skimmed.
@@ -207,7 +213,7 @@ Owner-approved, 2026-11-15 (from the architecture refactor):
 ## Repository map
 
 See `docs/spec/architecture.md`. In short: `apps/web` is the Svelte 5 shell and
-static build; `apps/*` are editors; `packages/*` are engines and shared libraries;
+static build; `apps/*` are editors, and the desktop, mobile, extension and styles-site packages; `packages/*` are engines and shared libraries;
 `packages/cli` is the Node CLI and MCP server for outside agents. `apps/styles-site` is the style site at gladoffice.com/styles, deployed with the main site (Astro, static, a page per
 style in 21 languages; docs/spec/styles-site.md).
 

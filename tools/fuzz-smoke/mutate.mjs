@@ -48,10 +48,12 @@ export function mutateXml(xml, random) {
   if (action === 3) {
     // the content alone goes
     if (tag[3]) return cut(tag.index, end)
-    return cut(tag.index + tag[0].length, xml.lastIndexOf('</', end))
+    // from before `end`, where the parent's closing tag may follow at once
+    return cut(tag.index + tag[0].length, xml.lastIndexOf('</', end - 1))
   }
-  const [whole, name, value] = attributes[pick(attributes.length)]
-  const at = tag.index + 1 + tag[1].length + tag[2].indexOf(whole)
+  const attribute = attributes[pick(attributes.length)]
+  const [whole, name, value] = attribute
+  const at = tag.index + 1 + tag[1].length + attribute.index
   if (action === 4) return cut(at, at + whole.length)
   // another element's value of the same attribute: an id twice, a reference to the wrong one
   const others = [...xml.matchAll(new RegExp(`\\s${name}="([^"]*)"`, 'g'))]

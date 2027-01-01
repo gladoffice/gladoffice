@@ -2,7 +2,14 @@
 // The accessibility check of presentations (docs/spec/document-accessibility.md, Part D).
 import { expect, it } from 'vitest'
 import type { ArtboardDocument, CanvasElement, GroupElement, TableElement } from '../types'
-import { createDocument, createGroup, createImage, createPage, createText } from '../utils/factory'
+import {
+  createDocument,
+  createGroup,
+  createImage,
+  createPage,
+  createShape,
+  createText,
+} from '../utils/factory'
 import { createChart } from '../chart/data'
 import { createTable } from '../utils/table'
 import { checkDeck } from './accessibility'
@@ -43,6 +50,7 @@ it('pictures, charts and diagrams need alternative text unless they are decorati
     title('Plan'),
     image('photo'),
     image('told', { alt: 'A lake' }),
+    image('file', { alt: 'IMG_2041.jpg' }),
     image('ornament', { alt: '' }),
     image('empty', { src: '' }),
     image('formula', { equation: 'x^2' }),
@@ -55,11 +63,13 @@ it('pictures, charts and diagrams need alternative text unless they are decorati
   const doc = deck(elements)
   expect(found(doc)).toEqual([
     ['missing_alt_text', 0, 'photo'],
+    ['missing_alt_text', 0, 'file'],
     ['missing_alt_text', 0, 'chart'],
     ['missing_alt_text', 0, 'diagram'],
   ])
   const result = applyDesignOps(doc, [
     { op: 'updateElement', id: 'photo', set: { alt: 'The lake' } },
+    { op: 'updateElement', id: 'file', set: { alt: 'A "before.png" and after' } },
     { op: 'updateElement', id: 'chart', set: { alt: 'Sales rise' } },
     { op: 'updateElement', id: 'diagram', set: { alt: '' } },
   ])
@@ -74,6 +84,11 @@ it('a table whose first row names its columns is mended with its Header row', ()
   const doc = deck([title('Plan'), table])
   expect(found(doc)).toEqual([])
   set(0, 1, 'Year')
+  set(1, 1, 'Spring')
+  // labels and values, whose first row is none
+  expect(found(doc)).toEqual([])
+  set(1, 1, '2026')
+  set(2, 1, '2027')
   const [finding] = checkDeck(doc)
   expect(finding).toMatchObject({ rule: 'table_header', ids: ['table'] })
   const result = applyDesignOps(doc, [finding!.fix!])
@@ -86,6 +101,27 @@ it("text of too little contrast is the critic's finding", () => {
   const doc = deck([title('Plan'), body('pale', 400, { color: '#dddddd', fontSize: 30 })])
   const issues = critiqueDesign(doc, { layouter: estimateLayouter })
   expect(checkDeck(doc, issues)).toMatchObject([{ rule: 'low_contrast', ids: ['pale'] }])
+})
+
+it("text at the edge of an arrow is measured against the arrow, by its preset's outline", () => {
+  const label = (text: string, y: number, x: number, width: number, height: number) =>
+    body(text, y, { color: '#ffffff', fontSize: 16, x, width, height })
+  const contrast = (extra = {}, on = label('on', 105, 108, 60, 24)) => {
+    const arrow = createShape({
+      ...{ id: 'arrow', shapeId: 'prst:homePlate', x: 100, y: 100, width: 300, height: 120 },
+      ...{ fill: '#0b5563', ...extra },
+    })
+    return critiqueDesign(deck([arrow, on]), { layouter: estimateLayouter })
+      .filter((i) => i.check === 'contrast')
+      .map((i) => i.ids[0])
+  }
+  expect(contrast()).toEqual([])
+  // white on the page's white, beyond the corner the flipped arrow leaves free
+  expect(contrast({ flipH: true, adjust: { adj: 100000 } })).toEqual(['on'])
+  // near the middle of its box, and still beyond its point
+  const pointed = { width: 180, adjust: { adj: 100000 } }
+  expect(contrast(pointed, label('Hub', 114, 230, 40, 20))).toEqual(['Hub'])
+  expect(contrast(pointed, label('Hub', 150, 130, 40, 20))).toEqual([])
 })
 
 it('a described group is something on the slide, which needs a title', () => {

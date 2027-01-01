@@ -5,7 +5,7 @@
   import { locale, t } from '../../i18n'
   import { editor } from '../../store/editorStore.svelte'
   import { CameraChoice } from '../../talk/camera-choice.svelte'
-  import { CAMERA_MB_A_MINUTE, recordingBytes } from '../../talk/camera'
+  import { CAMERA_MB_A_MINUTE, recordingBytes, talkLength } from '../../talk/camera'
   import { TalkRecorder } from '../../talk/recorder.svelte'
   import { shownAt, withRetake } from '../../talk/retake'
   import { SCENE_MIN, VIDEO_MAX } from '../../video/model'
@@ -143,11 +143,26 @@
     ui.playDoc = doc
     ui.presenting = true
   }
+  let opening = $state(false)
+  /** scenes are deleted there: each has files of its own, which go with it */
   async function openIt() {
-    const doc = await video()
-    if (!doc) return
-    close()
-    await onCreateDocument?.(doc)
+    opening = true
+    const mine = turn
+    const talk = editor.documentNow.recording!
+    const ended = onBusy?.(t('Opening…'))
+    try {
+      const doc = await video()
+      if (!doc) return
+      const { cutAtScenes } = await import('../../video/split-recording')
+      await cutAtScenes(doc, talk)
+      // closed meanwhile: the person wants it no more
+      if (gone || mine !== turn) return
+      close()
+      await onCreateDocument?.(doc)
+    } finally {
+      opening = false
+      ended?.()
+    }
   }
   const again = $derived(!!recording && shownAt(recording, editor.page.id) >= 0)
   const megabytes = (n: number) =>
@@ -156,7 +171,8 @@
       unit: 'megabyte',
       maximumFractionDigits: n < 10 ? 1 : 0,
     }).format(n)
-  const tooLong = $derived((recording?.duration ?? 0) > VIDEO_MAX)
+  const length = $derived(recording ? talkLength(editor.doc, recording) : 0)
+  const tooLong = $derived(length > VIDEO_MAX)
 </script>
 
 <Modal {open} onClose={close} title={t('Record the presentation')} width={440}>
@@ -165,7 +181,7 @@
       <div class="kept">
         <span data-talk-kept
           >{t('Recorded: {time}, {size} in this presentation', {
-            time: clock(recording.duration),
+            time: clock(length),
             size: megabytes(recordingBytes(recording) / 1024 ** 2),
           })}</span
         >
@@ -178,9 +194,10 @@
             <button
               type="button"
               data-talk-open
-              disabled={tooLong}
+              disabled={tooLong || opening}
+              aria-busy={opening}
               title={tooLong ? t('A video is at most 30 minutes long.') : undefined}
-              onclick={openIt}>{t('Open as a video')}</button
+              onclick={openIt}>{opening ? t('Opening…') : t('Open as a video')}</button
             >
           {/if}
           {#if again}

@@ -3416,6 +3416,74 @@ previews, applies as one undo step`, `remove scratches previews, shows the mask 
 only and applies as one undo step` (its OK fills with the Smart fill model, asked for from our
   own origin)
 
+#### Smooth Skin and Replace Sky (Beta, 2027-01-01)
+
+Two photo fixes without a model, Filter menu rows after Remove Scratches & Dust. Both are filters like the
+others: they change the layer's own pixels, inside the selection, in one undo step, and Repeat
+Filter runs them again. No face is looked for, and no face is shaped.
+
+- **No layer is added** (decision 2027-01-01). They first added layers with a mask above the
+  picture, which did not share its visibility, opacity, mask and animation frame: a hidden
+  portrait's skin showed. Changed in place, the layer keeps all four.
+- **What can be adjusted afterwards:** the layer's opacity, mask and style as before, not the filter's own
+  mask. To keep the original, or to paint where the fix shows, run it on a duplicate of the layer and
+  give that a mask; a selection made first limits it.
+
+- **Smooth Skin…** `{amount, size}`: Amount 0–100 % (60), Size 0.2–2 % of the longer side (0.8),
+  the marks up to about that size. In the filter dialog, previewed as every filter.
+  - **What it does** (`src/photo/smooth-skin.ts`): a guided filter on a copy reduced by a whole
+    factor (a quarter of Size) finds what is uneven between the pores and the features; only that
+    difference is added to the picture, so everything finer (pores, hair, freckles' rims) and every
+    edge stays.
+  - **Where:** on skin colours, by the red-blue chroma light and dark skin share, along the
+    picture's edges. Wood, clay, sand and red hair have it too: a selection keeps them out. Where
+    the layer is not opaque, nothing is smoothed.
+- **Replace Sky…**: finds the sky; without one the notice says "No sky was found in this picture." and
+  no dialog opens. The dialog has four skies we draw (Clear, Clouds, Golden, Sunset: tiles) and
+  **Open image…** for a picture of the user's own; the canvas previews the choice, Clouds first. The
+  newest choice wins, also while a picture is still being read; OK waits for that picture, and one
+  that cannot be read leaves the dialog open with the reason.
+  - **Finding it** (`src/photo/sky-mask.ts`): Living Photo's Detect gives the rough sky on a copy of at
+    most 800 px. A dark smooth place at the top is taken out, a light cloud at the side is taken in, and
+    a place that is green, or dark and not blue, is no sky. Then, in a band round the edge, a pixel
+    is sky by how near its colour is to the sky's there, measured against the land's; eight rounds
+    on the copy reach the gaps in a tree, the last is on the full picture. Where land and sky have one
+    colour the rough edge stays. Transparent space counts as what lies below it in its column, so space
+    above the picture is no land.
+  - **What it cannot do:** a plain light wall at the top looks like an overcast sky and is taken for
+    one (a selection keeps it out); sky wholly enclosed by leaves or stems far from open sky stays old.
+  - **The skies** (`src/photo/skies.ts`): a gradient from the horizon up and noise on a flat layer seen
+    from below; no picture, the same on every run. An overcast one was drawn too and left out: it looked cheap.
+  - **The new sky** (`src/photo/replace-sky.ts`) covers the box from the top to the lowest sky, the middle of
+    what is too wide or high. Towards the horizon its mask thins by up to 30 %, so the old
+    haze shows through. A gamma for each channel moves the land's colour a fifth of the way the
+    sky's went. The layer's transparency stays as it was.
+- **Off the page:** both run whole in the filter worker; `src/filters/smooth-skin.ts` and `replace-sky.ts` are its
+  entries (`FilterDef.data` brings the sky's mask and the user's picture). Their pixel code, Detect and the
+  drawn skies are in no page chunk (`FilterDef.workerOnly`): only the worker and the command line import
+  `src/photo/worker-pixels.ts`, and the dialog's tiles come from the worker too. Loaded with the first use; the first open is unchanged.
+- **Ops:** `smoothSkin {amount?, size?, layer?}`, a filter op, and `replaceSky {sky?: clear | clouds | golden | sunset, picture?, layer?}`
+  (`picture` as `insertPicture`'s `name`), group picture, which makes the dialog's two runs (find, then
+  replace), in the app, the CLI and MCP. `replaceSky` is rejected when no sky is found.
+
+Acceptance (`packages/image-editor/tests/retouch-photo.test.ts`, pictures drawn in code):
+
+- `smooth skin evens out blotches on light and dark skin and keeps pores and edges`
+- `smooth skin leaves what has no skin colour alone`
+- `Smooth Skin changes the layer's own pixels in one step`
+- `the sky is found to its edge, through the gaps of a tree`
+- `a lawn, a dark room and a picture without a smooth top have no sky`
+- `transparent space above the picture is no land: the sky under it is found`
+- `the drawn skies are the same on every run and lighter at the horizon`
+- `Replace Sky puts the sky in and tones the land in the layer's own pixels in one step, as the op does`
+- `Replace Sky without a sky says so, opens nothing and changes nothing`
+- `the newest choice wins while a picture is still read, and OK waits for it`
+- `the dialog previews a sky, Cancel leaves the picture, and a picture of the user's own is taken`
+- `on a hidden or masked layer over others neither shows anything new, and no layer is added`
+- `smoothSkin and replaceSky are ops inside the selection, and replaceSky is rejected without a sky`
+- CLI (`packages/cli/tests/image-photo-fixes.test.ts`): `image apply replaces a sky and smooths skin`
+- E2E (`e2e/web/image-editor-photo-fixes.spec.ts`, Chromium): `replace sky finds the sky in its worker, previews a sky and applies it as one undo step`
+
 #### Auto adjustments (owner decision, 2026-12-10; Alpha)
 
 The automatic layer over the existing adjustments and filters, in Photoshop's conventions:
@@ -3552,9 +3620,10 @@ in its name; Search commands also finds it by its aliases (AI colorize, colouris
 colour, black and white to colour, old photo, and the Chinese words for "add colour" and
 "colour a black and white photo").
 
+- **Switched off, and not to ship with this model** (decision 2026-12-31: none whose training data is
+  for non-commercial research only). The notices no longer name it.
 - **Model:** DDColor tiny (`ddcolor_paper_tiny`; code and weights Apache-2.0; trained on
-  ImageNet, whose non-commercial research terms the owner accepted on 2026-12-10, as DIV2K and
-  Places2; disclosed on /licenses, in NOTICE.md and in ASSET-MODIFICATIONS.md), 55.0 M parameters,
+  ImageNet, whose terms allow non-commercial research; ASSET-MODIFICATIONS.md), 55.0 M parameters,
   converted by us from upstream's weights and code at pinned revisions
   (`packages/cutout/tools/convert-ddcolor.py`, pinned URLs and SHA-256; never a community ONNX
   file) to ONNX with fp16 weights and float32 input, output and arithmetic:
@@ -3568,8 +3637,7 @@ colour, black and white to colour, old photo, and the Chinese words for "add col
   carries) (owner decision D4, 2026-12-10:
   page-download on desktop too, so the desktop
   installer stays as it is). A build without the pack hides the row (`GLADOFFICE_COLORIZE=off`,
-  as the AI fill). Colorize ships in Beta (owner decision, 2026-12-10): until then a build uses
-  the pack only when the environment sets `GLADOFFICE_COLORIZE=on`.
+  as the AI fill). A build uses the pack only when the environment sets `GLADOFFICE_COLORIZE=on`.
 - **One pass, the picture's own lightness** (`src/colorize.ts`): the model sees the layer
   shrunk to 512 × 512 (each model pixel the mean of the layer pixels it covers) as grey of its
   own CIE L* (upstream's pre-processing: L* with a* = b* = 0, back to sRGB, 0–1), and answers
@@ -5942,8 +6010,10 @@ mirrored as its irot and imir say, once`.
 refused before UTIF.js reads it: directory loops, huge counts, huge sizes` (security
   review 2026-11-13).
 - **AVIF out** with jSquash's encoder (Apache-2.0; libavif and libaom, BSD-2-Clause), its
-  single-threaded WebAssembly build. The desktop app encodes it natively on all cores, with
-  the WebAssembly encoder as its fallback (native-compute.md, Image encoding).
+  single-threaded WebAssembly build. The desktop app encodes photos natively on all cores,
+  with the WebAssembly encoder as its fallback and for graphics and screenshots of up to 2 megapixels, whose
+  files it makes much smaller (native-compute.md, Image encoding). Everywhere it writes a
+  graphic or screenshot in 4:4:4, so thin lines keep their colours, and a photo in 4:2:0.
 - TIFF, PSD, GIF out and AVIF out run in the format worker (`src/formats/formats.worker.ts`;
   a pool of up to four for a batch, native-compute.md, Multi-core batch), started on the first such file and loading each format on its first use: a large picture
   does not stop the page, and the libraries never share a chunk with an editor that uses
@@ -6061,26 +6131,39 @@ whole-layer step in the history (capped at 256 MB) and a working copy.
 24 MP and touches every pixel loop, while the canvas shows 8 bits anyway. So the pixels edited stay
 8-bit, and the depth is kept where it matters: in the file written (next section).
 
-### 16 bits a channel (first step, 2026-12-31)
+### 16 bits a channel (2026-12-31)
 
 - **What stays 16-bit.** A PNG or TIFF of 16 bits a channel opens as before, at 8 bits. A Save, Save
   As, export or conversion to PNG (full colour) or TIFF has 16 bits when the bottom layer still has the pixels
-  that were opened and above it lie only hidden layers and adjustment layers of single channels, at Normal,
-  outside a group and without a mask: Brightness/Contrast, Levels, Curves, Invert colors, Temperature and tint, at any
-  layer opacity. The opened file's own samples are read again and go through those adjustments. Any
+  that were opened and above it lie only hidden layers and adjustment layers at Normal, outside a group, at any
+  layer opacity and with or without a mask: all adjustments but Threshold and Gradient map, whose results have few
+  levels anyway. The opened file's own samples are read again and go through those adjustments. Any
   other edit gives 8 bits; undoing it gives 16 again.
 - **How it is told.** `PictureDoc.deep` is a print (a checksum) of the pixels as opened; a save
   compares it with the bottom layer's. No flag follows the edits, so undo, redo and an
-  assistant's edits need nothing of their own. `deepTables` (`src/formats/deep.ts`) answers what the
-  layers make of a sample: one table of 65,536 values a channel, all layers in one, unrounded between them.
+  assistant's edits need nothing of their own. `deepSteps` (`src/formats/deep.ts`) lists the
+  layers as steps, without those behind a wholly black mask, and `deepFile` runs each on a row of 64-bit
+  floats, so nothing is rounded before the file is written. Only the first ones, while they are of single
+  channels (Brightness/Contrast, Levels, Curves, Invert colors, Temperature and tint) and have no
+  mask, are joined in a table of 65,536 values a channel, which is exact for the file's own samples; a
+  table after another step would round shadows away between two Levels. `DEEP_MAPS`
+  (`src/adjust/maps.ts`) holds the adjustments that can do this.
 - **One sum for both depths.** An adjustment of single channels is defined by its `tones` (0–255 in and out,
-  unrounded); its 8-bit table is made from the same function, so the canvas and the file cannot differ
-  by more than each layer's rounding.
+  unrounded), and its 8-bit table is made from the same function. The `apply` of one that mixes channels
+  takes 8-bit pixels or rows of 64-bit floats, and rounds for the 8-bit ones only. So canvas and
+  file differ by each layer's rounding, and by more only where an adjustment jumps between two
+  neighbouring colours, as HSL by colour does at a grey: its colour ranges fade in over the first
+  8-bit level of colour, or a grey's noise would show at 16 bits; at 8 bits that changes nothing.
+- **Masks** weigh a step a pixel, in 8 bits (`maskValue`), one byte a pixel; everything else is a few rows.
 - **The file.** `deepFile` (`src/formats/deep-file.ts`) runs in the formats worker and on the command
   line. PNG is read and written a row at a time (`@gladoffice/platform/png16`, on fflate), so 24 MP is
   never held whole; a TIFF is unpacked whole by UTIF.js. A noisy 24 MP PNG took 39 s and 165 MB on a
   busy computer (load 50, 2026-12-31), about half of it in fflate; the page stays free meanwhile, and the
-  save reports every 20 s, so the shell keeps waiting. The Save As card shows no size for such a file. The new file is grey where the source is
+  save reports every 20 s, so the shell keeps waiting. With another 24 MP PNG (64 MB, Bun, one
+  run each, processor time as the computer was busy) Invert took 29 s (27 s before the steps),
+  Hue/Saturation 32 s, with a mask 28 s, with Levels after it 42 s, and Invert, Hue/Saturation with a mask
+  and Selective Color together 40 s; memory grew by 172 (163 before), 281, 304, 395 and 526 MB, of
+  which the file written is 64 to 96 MB. The Save As card shows no size for such a file. The new file is grey where the source is
   and no adjustment tints it, has alpha where the source has, and no colour under transparent pixels. Info, EXIF,
   XMP and a TIFF's profile go with it as in every save.
 - **Files that keep 8 bits** and are told as before (What a file holds beside the picture): an
@@ -6092,8 +6175,10 @@ whole-layer step in the history (capped at 256 MB) and a working copy.
 - **In the tab.** The notice on opening says which edits keep the 16 bits (`lossDeep`), and the
   first Save does not ask where. The edit that ends them makes the next Save ask (`onSaveAsFirst`; not in a linked tab), and so
   does a tab restored from a recovery copy that has not got them. On such a
-  picture, without a selection, those adjustments of the Image menu and Auto Tone and Auto Color
-  go in as an adjustment layer above the active layer, as on the pixels they would end the 16 bits.
+  picture those adjustments of the Image menu and Auto Tone and Auto Color go in as an adjustment
+  layer above the active layer, a selection as its mask, as on the pixels they would end the 16 bits.
+  The dialog works as on the pixels: until OK the picture only shows the layer, which is not in the document,
+  so OK is one step, and Cancel changes nothing and keeps Redo (`menuAdjustmentLayer`).
 - **CLI and MCP.** `image apply`, `convert` and recipes write 16 bits by the same rule and say `bits: 16` in
   `saved`; the ops keep them with `asLayer: true`. Otherwise `content_not_kept` warns, and
   `image apply` without `--out` refuses and names those ops. `image read` says which edits keep them.
@@ -6102,26 +6187,26 @@ whole-layer step in the history (capped at 256 MB) and a working copy.
 channels reads back sample for sample`, `a TIFF with its low byte first, white at zero or associated alpha is read
 as it looks`, `a PNG cut short is not read to its end`, `without an edit of its pixels keeps every sample, also
 from PNG to TIFF`, `takes adjustment layers at 16 bits, and at 8 bits the layer shows the same`, `has 8 bits
-after an edit of the pixels, a mask, another layer or adjustment, and 16 again after undo`, `has 8 bits where the
+after an edit of the pixels, another layer or blend mode, a mask of its own, and 16 again after undo`,
+  `a menu adjustment previews without a step: OK is one, Cancel keeps Redo, Preview off shows the picture`, `a menu adjustment goes in as a layer with the
+selection as its mask, Threshold on the pixels`, `has 8 bits where the
 browser converts the colours, and where the samples are not those shown`, `has 8 bits once turned, also
 where no 8-bit pixel changed`, `Auto Tone goes in as a
 Levels layer, and on the pixels once they have 8 bits`, `keeps no colour under transparent pixels`; (`tests/open-notices.test.ts`): `a file of 16 bits a channel keeps them under an adjustment, and
 an edit that ends them asks where`; (`packages/cli/tests/image-losses.test.ts`): `image apply keeps 16 bits a
 channel under adjustment layers, in place and as TIFF`.
 
-**Second step (design, 2026-12-31; not built).** Worth building, but only this much, about 250 lines:
+(`tests/deep-mix.test.ts`): `%s %j gives an 8-bit picture the same bytes as before` (hashes taken
+before 16 bits came in), `%s %j is saved at 16 bits, as the canvas shows it`, `Threshold and Gradient map have 8
+bits`, `a grey picture stays grey under them unless one tints it`, `a grey between two 8-bit levels takes a
+colour range no more than its colour is worth`, `%s (case %i) at full opacity holds every sample worked out
+another way`, `a black mask changes nothing: no shadow is lost between the layers round it, and grey stays grey`,
+`a mask partly black keeps those shadows too`, `keep the samples where they are black, and mix by their weight
+elsewhere`.
 
-- The adjustments that mix channels: Hue/Saturation, HSL by colour, Desaturate, Black & White, Color
-  Balance, Channel Mixer, Photo Filter and Selective Color, and masks on any of them. They are what a
-  photographer adds after Levels and Curves, and a mask is how a correction is kept to the sky.
-- Their `apply` already reckons in unrounded numbers and rounds only as it writes. It gets rows of 32-bit
-  floats (`Pixels` with a `Float32Array`) and writes unrounded; the 8-bit caller rounds. `deepTables` then gives a list of
-  steps instead of one table: single-channel ones still joined into tables, the others run on a row at a time,
-  each mixed in by its opacity and its mask's 8-bit weight. Memory stays a few rows.
-- Not worth it: Threshold and Gradient Map (their result has few levels), filters (they need
-  neighbours, so strips with margins, and their loops are 8-bit throughout), crop and turn alone (cheap on rows, but
-  the print then has to follow the geometry), and strokes or text (real 16-bit layers, the
-  table above).
+Not worth building: filters (they need neighbours, so strips with margins, and their loops are 8-bit
+throughout), crop and turn alone (cheap on rows, but the print then has to follow the geometry), and
+strokes or text (real 16-bit layers, the table above).
 
 ### Tiled canvas (built without a tile store)
 
@@ -6150,9 +6235,13 @@ own size any more. `src/editor/large-view.ts`, loaded with the first such pictur
 
 - the **whole picture reduced** by halvings to at most 2048 × 2048 px (16 MB), always up to date;
 - the **part in view**, in whole 256 px tiles, at the last halving that still gives every device
-  pixel a pixel of its own: at most about 3700 × 2500 px (37 MB) for a 1600 × 1000 view, and none
-  while the reduced picture is fine enough, as at the fit of a 50 MP picture. A 50 MP picture's
-  composite took 200 MB.
+  pixel a pixel of its own, and none while the reduced picture is fine enough, as at the fit of a
+  50 MP picture at pixel ratio 1. Measured in Chromium with a 50 MP picture in a 1600 × 1000 view
+  (2026-12-31): at most 3584 × 2304 px (33 MB) at pixel ratio 1 and 6656 × 4352 px (116 MB) at
+  pixel ratio 2, just above 25 %, where one device pixel shows almost two of the picture's each way;
+  50 MB at the fit, 33 MB at 50 % and 10 MB at 100 %. A pan past its edge holds the old and the new
+  one until the first is copied. Less would need a halving more, which is softer, or a resampling for
+  each zoom. A 50 MP picture's composite took 200 MB.
 
 A change is composited once, in strips of 1024 rows, and written into both, so a change of the
 whole picture holds no second whole picture. A pan or zoom composites only the tiles that come

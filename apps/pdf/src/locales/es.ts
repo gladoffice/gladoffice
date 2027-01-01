@@ -554,7 +554,7 @@ export default {
   'edit.case.menu': 'Cambiar mayúsculas y minúsculas',
   'edit.case.sentence': 'Tipo oración',
   'edit.image.insert': 'Imagen',
-  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  // docs/spec/pdf-image-tools.md, Insert image
   'edit.image.upload': 'Subir imagen…',
   'edit.image.imageLibrary': 'Biblioteca de imágenes…',
   'edit.image.svgLibrary': 'Biblioteca de recursos SVG…',

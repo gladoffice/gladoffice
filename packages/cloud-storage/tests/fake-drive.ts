@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A Drive of our own on 127.0.0.1, at a port the system chooses: files with revisions, uploads in
-// one request and in pieces, and the faults a test asks for. Used by the shell's test too.
+// one request and in pieces, the exchange of a sign-in's code for tokens, and the faults a test asks
+// for. Used by the shell's test too.
 import { createHash } from 'node:crypto'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -28,6 +29,11 @@ export async function fakeDrive() {
     { id: string; about: Record<string, unknown>; total: number; bytes: Buffer; done?: unknown }
   >()
   const tokens = new Set(['token-1'])
+  /** the codes a sign-in gave, each good for one exchange, with their challenge */
+  const codes = new Map<string, string>()
+  /** the refresh tokens that still count */
+  const lasting = new Set<string>()
+  let renewed = 0
   /** `METHOD path?query` of each request */
   const log: string[] = []
   const faults: { match: RegExp; fault: Fault }[] = []
@@ -90,6 +96,25 @@ export async function fakeDrive() {
     const done = (status: number, value: unknown) =>
       fault === 'lost' ? void request.socket.destroy() : say(status, value)
 
+    if (url.pathname === '/token') {
+      const form = Object.fromEntries(new URLSearchParams(body.toString()))
+      const { code = '', code_verifier: verifier = '', refresh_token: refresh = '' } = form
+      const challenge = createHash('sha256').update(verifier).digest('base64url')
+      const taken = code ? codes.get(code) === challenge : lasting.has(refresh)
+      codes.delete(code)
+      if (!taken || form.client_id !== 'desk' || form.client_secret !== 'public')
+        return say(400, { error: 'invalid_grant' })
+      const access = `renewed-${++renewed}`
+      tokens.add(access)
+      if (code) lasting.add(`refresh-${code}`)
+      return say(200, {
+        access_token: access,
+        expires_in: 3599,
+        scope: 'https://www.googleapis.com/auth/drive.file',
+        token_type: 'Bearer',
+        ...(code ? { refresh_token: `refresh-${code}` } : {}),
+      })
+    }
     const session = url.searchParams.get('session')
     if (session) {
       const open = sessions.get(session)
@@ -158,6 +183,8 @@ export async function fakeDrive() {
     url: base(),
     files,
     tokens,
+    codes,
+    lasting,
     log,
     options,
     fail: (match: RegExp, fault: Fault, times = 1) => {

@@ -134,7 +134,7 @@ test('Design phone image cutout and bulk creation edit real content', async ({ p
   await clickReachable(frame.getByRole('button', { name: 'Uploads', exact: true }).first())
   const uploads = frame.locator('[aria-label="Uploads"]')
   await uploads
-    .locator('input[type="file"]')
+    .locator('[data-uploads-input]')
     .setInputFiles(resolve(repoRoot, 'apps/web/public/icon-192.png'))
   await clickReachable(uploads.locator('[role="button"][draggable="true"]').first())
   const picture = frame.locator(`${canvas} [data-el-type="image"] img`)

@@ -730,7 +730,7 @@ field's description names); `errors`, each code with its exit code; `warning_cod
 Acceptance: `the public API matches api/contract.json`, `the app control tools match
 api/live-tools.json`, and `tools/tests/api-diff.test.mjs` (`a name moved to aliases is
 neither breaking nor additive`, `a breaking change needs an api bump and a Breaking line; an
-addition an Added line`, `a dropped bound is additive, an added bound breaking`, `an op that
+addition an Added line`, `a dropped bound is additive, an added bound breaking`, `an input that takes any name instead of those of a list is an addition`, `an op that
 needed the app gains its required fields as an addition`).
 
 ## Alpha scope

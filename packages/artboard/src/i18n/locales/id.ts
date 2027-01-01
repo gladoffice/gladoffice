@@ -1075,6 +1075,9 @@ export default {
   'Screen recording': 'Perekaman layar',
   Recording: 'Merekam',
   'Stop recording': 'Hentikan perekaman',
+  'Looking for places to zoom in on… {percent}%':
+    'Mencari bagian yang perlu diperbesar… {percent}%',
+  'This browser cannot decode the video.': 'Browser ini tidak dapat mendekode video.',
   'Smart Upscale': 'Perbesar secara cerdas',
   'Remove background': 'Hapus latar belakang',
   'Edit image': 'Edit gambar',
@@ -2172,8 +2175,14 @@ export default {
     'Diekspor. Sebagian gerakan tetap pada keadaan akhirnya: {elements}',
   'Remotion project (.zip)': 'Proyek Remotion (.zip)',
   'React code to render with Remotion': 'Kode React untuk dirender dengan Remotion',
+  // ── a website published to Cloudflare (docs/spec/publish-site.md)
+  'Publish…': 'Publikasikan…',
+  'The desktop app can publish the website straight to Cloudflare.':
+    'Aplikasi desktop dapat memublikasikan situs web langsung ke Cloudflare.',
   'Astro project (.zip)': 'Proyek Astro (.zip)',
   'Website code to build with Astro': 'Kode sumber situs untuk dibangun dengan Astro',
+  'Hugo project (.zip)': 'Proyek Hugo (.zip)',
+  'Website code to build with Hugo': 'Kode sumber situs untuk dibangun dengan Hugo',
   'Exported. Some motion is left out: {elements}':
     'Diekspor. Sebagian gerakan dilewati: {elements}',
   Resolution: 'Resolusi',
@@ -2685,8 +2694,8 @@ export default {
   'Editable document (.docx)': 'Dokumen yang dapat diedit (.docx)',
   'Edit image in a new tab': 'Edit gambar di tab baru',
   'Edit in the Music editor': 'Edit di editor musik',
-  // ── 3D models (English until translated)
-  // ── the code layer: English until the translators run
+  // ── 3D models
+  // ── the code layer
   Code: 'Kode',
   'Insert code': 'Sisipkan kode',
   'This code came from another file and has not run.':
@@ -2877,7 +2886,7 @@ export default {
   'Upload video': 'Unggah video',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     'Beberapa font tidak dapat diunduh: {fonts}. Diekspor dengan font pengganti.',
-  // ── interactive slides (English until translated)
+  // ── interactive slides
   Interactive: 'Interaktif',
   'Calculated result': 'Hasil perhitungan',
   'Name|number input': 'Nama',
@@ -3148,7 +3157,7 @@ export default {
   'Show the next hidden slide': 'Tampilkan slide tersembunyi berikutnya',
   'B / W': 'B / W',
   'Black / white screen': 'Layar hitam / putih',
-  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7)
   'The fly-through moves between scenes': 'Jelajah kamera mengatur perpindahan antaradegan',
   'Drag a piece onto the scene to place it.|platformer palette':
     'Seret satu komponen ke adegan untuk menempatkannya.',
@@ -3283,7 +3292,7 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'Gunakan model dengan ukuran berkas lebih kecil atau hapus salah satu model terlebih dahulu.',
-  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10)
   '2D canvas|fly-through kind': '2D kanvas',
   'Slight depth|canvas fly-through': 'Efek kedalaman ringan',
   'Decorations|canvas fly-through': 'Dekorasi',
@@ -3299,7 +3308,7 @@ export default {
   'Canvas map|canvas fly-through': 'Peta kanvas',
   'Scale|canvas map': 'Ubah ukuran',
   'Turn|canvas map': 'Putar',
-  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5)
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint tidak menyertakan: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'langkah dan lompatan tokoh utama',
   'the parallax layers|fly-through pptx loss': 'lapisan paralaks',
@@ -3402,7 +3411,7 @@ export default {
   'Country or region|globe place type': 'Negara atau wilayah',
   'Continent|globe place type': 'Benua',
   'Ocean|globe place type': 'Samudra',
-  // ── hand-drawn fills and the two-pass outline (English until translated)
+  // ── hand-drawn fills and the two-pass outline
   sketch: 'sketsa',
   Hachure: 'Arsiran sejajar',
   'Cross-hatch': 'Arsiran silang',
@@ -3583,10 +3592,12 @@ export default {
   'This text stays text: its font or its formatting cannot be converted to outlines.':
     'Teks ini tetap berupa teks: font atau formatnya tidak dapat diubah menjadi garis bentuk.',
   'Record the screen': 'Rekam layar',
-  'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'Layar, jendela, atau tab yang Anda bagikan menjadi adegan video ini, paling lama 10 menit. Tidak ada yang meninggalkan perangkat ini.',
+  'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
+    'Layar, jendela, atau tab yang Anda bagikan menjadi adegan video ini; setelah 10 menit, rekaman berlanjut di adegan berikutnya. Tidak ada yang meninggalkan perangkat ini.',
   Microphone: 'Mikrofon',
   'Zoom in where things happen': 'Perbesar di tempat sesuatu terjadi',
+  'The recording stopped because it reached 380 MB.':
+    'Perekaman berhenti karena ukurannya mencapai 380 MB.',
   'This browser could not record the screen.': 'Browser ini tidak dapat merekam layar.',
   'Nothing to zoom in on was found in the recording.':
     'Tidak ditemukan bagian yang perlu diperbesar dalam rekaman.',

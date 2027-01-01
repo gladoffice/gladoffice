@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abre tu archivo SRT",
-      "text": "Pulsa **Abrir Subtítulos** en esta página, elige Archivo › Abrir… y selecciona el `.srt`, o suéltalo en la ventana."
+      "text": "Pulsa **Abrir Editor de subtítulos** en esta página, elige Archivo › Abrir… y selecciona el `.srt`, o suéltalo en la ventana."
     },
     {
       "title": "Guarda como VTT",
@@ -63,7 +63,7 @@
     {
       "h2": "SRT antiguos con otras codificaciones",
       "paragraphs": [
-        "Muchos SRT se guardaron con una codificación antigua, como Windows-1252, GB18030 o Big5. La aplicación Subtítulos muestra en la línea de estado la codificación que ha usado. Si las letras se ven mal, elige allí la correcta antes de editar o convertir. El VTT siempre es UTF-8, como esperan los navegadores."
+        "Muchos SRT se guardaron con una codificación antigua, como Windows-1252, GB18030 o Big5. El Editor de subtítulos muestra en la línea de estado la codificación que ha usado. Si las letras se ven mal, elige allí la correcta antes de editar o convertir. El VTT siempre es UTF-8, como esperan los navegadores."
       ]
     }
   ],

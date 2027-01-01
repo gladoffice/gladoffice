@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: MIT
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
+// Modified by GladOffice.
 import type { Page } from '@/engine/text/model/Page';
 import type { TextRun } from '@/engine/text/model/TextRun';
+import type { LettersByObject } from '@/engine/text/pdfium/lineWords';
 
 /** Cluster adjacent text runs on a page into "line groups". */
 interface LineGroupInfo {
@@ -23,15 +25,32 @@ const MIN_SPACE_UNIT_RATIO = 0.3;
 const MAX_SPACE_UNIT_RATIO = 1;
 const MULTI_SPACE_UNITS = 1.7;
 
-function junctionGapRatio(prev: TextRun, cur: TextRun): number {
+/** Below this the pen made no space, as Poppler and PDF.js have it too. */
+const MIN_PEN_GAP_RATIO = 0.1;
+
+/**
+ * Whether `cur` begins where the pen stood after `prev`: the ink of a 1 or a period ends far before
+ * that. Only for upright text: PDFium's boxes of slanted letters are wider than the pen's way.
+ */
+function penGoesOn(prev: TextRun, cur: TextRun, letters: LettersByObject): boolean {
+  const [before, after] = [prev, cur].map(({ pdfiumObjPtr, matrix: { a, b, c } }) =>
+    Math.max(Math.abs(b), Math.abs(c)) < 1e-3 * a ? letters.get(pdfiumObjPtr) : undefined,
+  );
+  if (!before || !after) return false;
+  const gap = Math.min(...after.map(({ x }) => x)) - Math.max(...before.map(({ right }) => right));
+  return gap < MIN_PEN_GAP_RATIO * Math.max(prev.fontSize, 4);
+}
+
+function junctionGapRatio(prev: TextRun, cur: TextRun, letters: LettersByObject): number {
+  if (penGoesOn(prev, cur, letters)) return 0;
   const fontSize = Math.max(prev.fontSize, 4);
   return (cur.bounds.x - (prev.bounds.x + prev.bounds.width)) / fontSize;
 }
 
-function lineSpaceUnitRatio(members: TextRun[]): number {
+function lineSpaceUnitRatio(members: TextRun[], letters: LettersByObject): number {
   const wordGaps: number[] = [];
   for (let i = 1; i < members.length; i++) {
-    const ratio = junctionGapRatio(members[i - 1], members[i]);
+    const ratio = junctionGapRatio(members[i - 1], members[i], letters);
     if (ratio > WORD_GAP_MIN_RATIO) wordGaps.push(ratio);
   }
   if (wordGaps.length < 2) return FALLBACK_SPACE_UNIT_RATIO;
@@ -113,7 +132,7 @@ function groupPartitionIntoLines(runs: TextRun[], out: LineGroupInfo[]): void {
 
 export class LineGrouper {
   /** Group a page's runs and store the result back onto the page. */
-  static apply(page: Page): LineGroupInfo[] {
+  static apply(page: Page, letters: LettersByObject = new Map()): LineGroupInfo[] {
     // Partition by form-xobject container BEFORE grouping.
     const partitions = new Map<number, TextRun[]>();
     for (const run of page.runs) {
@@ -186,13 +205,13 @@ export class LineGrouper {
       const parts: string[] = [memberTexts[0]];
       const memberCharStarts: number[] = [0];
       let cumulativeLen = memberTexts[0].length;
-      const spaceUnitRatio = lineSpaceUnitRatio(group.members);
+      const spaceUnitRatio = lineSpaceUnitRatio(group.members, letters);
       for (let i = 1; i < group.members.length; i++) {
         const prev = group.members[i - 1];
         const cur = group.members[i];
         const prevTail = memberTexts[i - 1].slice(-1);
         const curHead = memberTexts[i].slice(0, 1);
-        const extraSpaces = spacesForGap(junctionGapRatio(prev, cur), spaceUnitRatio);
+        const extraSpaces = spacesForGap(junctionGapRatio(prev, cur, letters), spaceUnitRatio);
         const prevEndsInSpace = /\s/.test(prevTail);
         const curStartsWithSpace = /\s/.test(curHead);
         const alreadyHave = (prevEndsInSpace ? 1 : 0) + (curStartsWithSpace ? 1 : 0);

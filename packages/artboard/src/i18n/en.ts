@@ -684,15 +684,19 @@ export const en = {
   'This text stays text: its font or its formatting cannot be converted to outlines.':
     'This text stays text: its font or its formatting cannot be converted to outlines.',
   'Record the screen': 'Record the screen',
-  'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.',
+  'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
+    'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
   Microphone: 'Microphone',
   'Zoom in where things happen': 'Zoom in where things happen',
+  'The recording stopped because it reached 380 MB.':
+    'The recording stopped because it reached 380 MB.',
   'This browser could not record the screen.': 'This browser could not record the screen.',
   'Nothing to zoom in on was found in the recording.':
     'Nothing to zoom in on was found in the recording.',
   'Zooms were added where things happen in the recording.':
     'Zooms were added where things happen in the recording.',
+  'Looking for places to zoom in on… {percent}%': 'Looking for places to zoom in on… {percent}%',
+  'This browser cannot decode the video.': 'This browser cannot decode the video.',
   'Smart Upscale': 'Smart Upscale',
   'Remove background': 'Remove background',
   'Edit image': 'Edit image',
@@ -2267,8 +2271,14 @@ export const en = {
     'Exported. Some motion stays at its end state: {elements}',
   'Remotion project (.zip)': 'Remotion project (.zip)',
   'React code to render with Remotion': 'React code to render with Remotion',
+  // ── a website published (docs/spec/publish-site.md)
+  'Publish…': 'Publish…',
+  'The desktop app can publish the website straight to Cloudflare.':
+    'The desktop app can publish the website straight to Cloudflare.',
   'Astro project (.zip)': 'Astro project (.zip)',
   'Website code to build with Astro': 'Website code to build with Astro',
+  'Hugo project (.zip)': 'Hugo project (.zip)',
+  'Website code to build with Hugo': 'Website code to build with Hugo',
   'Exported. Some motion is left out: {elements}': 'Exported. Some motion is left out: {elements}',
   Resolution: 'Resolution',
   'Page size': 'Page size',

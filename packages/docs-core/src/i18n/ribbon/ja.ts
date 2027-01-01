@@ -269,7 +269,7 @@ export const ja = {
   ribbonPicture: '画像',
   ribbonPictureTip: '画像を挿入',
   ribbonPictureLabel: '画像({name})',
-  // English until translated (docs/spec/docs-insert-ui.md, Picture)
+  // docs/spec/docs-insert-ui.md, Picture
   ribbonPictureUpload: '画像をアップロード…',
   ribbonPictureImageLibrary: '画像ライブラリ…',
   ribbonPictureSvgLibrary: 'SVG素材ライブラリ…',

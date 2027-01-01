@@ -41,6 +41,12 @@ export function withShelfVideo(items, candidates) {
 /** How many templates take turns on each category's card, one a day. */
 export const SHELF_POOL = 15
 
+/**
+ * The local day Lighthouse measures (tools/lighthouse-pages.mjs): its first card has a picture
+ * over the whole page, which is then Home's largest paint, the hard case.
+ */
+export const MEASURED_DAY = '2026-12-31T12:00:00'
+
 /** Interface languages (`zh-TW` shares the `zh` pool; packages/i18n). */
 export const SHELF_LANGS = [
   'en',

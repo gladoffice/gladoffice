@@ -561,7 +561,7 @@ export default {
   'edit.case.menu': 'Groß-/Kleinschreibung ändern',
   'edit.case.sentence': 'Erster Buchstabe im Satz groß',
   'edit.image.insert': 'Bild',
-  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  // docs/spec/pdf-image-tools.md, Insert image
   'edit.image.upload': 'Bild hochladen…',
   'edit.image.imageLibrary': 'Bildbibliothek…',
   'edit.image.svgLibrary': 'SVG-Asset-Bibliothek…',

@@ -552,7 +552,7 @@ export default {
   'edit.case.menu': 'Cambia maiuscole/minuscole',
   'edit.case.sentence': 'Maiuscolo come nelle frasi',
   'edit.image.insert': 'Immagine',
-  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  // docs/spec/pdf-image-tools.md, Insert image
   'edit.image.upload': 'Carica immagine…',
   'edit.image.imageLibrary': 'Libreria di immagini…',
   'edit.image.svgLibrary': 'Libreria di risorse SVG…',

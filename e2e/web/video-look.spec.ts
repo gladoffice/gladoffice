@@ -102,3 +102,89 @@ test('the video export draws a glow under an inset clip and adds plus-lighter re
   expect(px(150, 350)[1]).toBeLessThan(60)
   expect(px(350, 350)[0]).toBeLessThan(60)
 })
+
+// docs/spec/editors/design-animation.md, Groups as one picture
+test('the video export draws a group as the browser does: blur over inner clips, fades and blends as one', async ({
+  page,
+}) => {
+  test.setTimeout(480_000)
+  const still = (frame: object) =>
+    kf([
+      { offset: 0, ...frame },
+      { offset: 1, ...frame },
+    ])
+  const part = (id: string, x: number, fill: string, frame: object, more: object = {}) =>
+    createShape({ id, x, y: 0, width: 200, height: 160, fill, animation: still(frame), ...more })
+  const group = (id: string, x: number, y: number, frame: object, children: CanvasElement[]) =>
+    ({
+      ...{ id, type: 'group', name: id, x, y, width: 300, height: 160, rotation: 0, opacity: 1 },
+      ...{ locked: false, hidden: false, animation: still(frame), children },
+    }) as unknown as CanvasElement
+  const clip = { inset: [15, 15, 15, 15] }
+  const doc = createDocument({ name: 'Groups', width: W, height: H })
+  doc.kind = 'video'
+  const scene = createPage('#e8e0c0')
+  scene.advanceAfter = 1000
+  scene.elements = [
+    group('blur', 40, 40, { blur: 12 }, [part('a', 0, '#d02020', clip)]),
+    group('edge', -120, 340, { blur: 20, scale: 1.2 }, [
+      part('b', 0, '#d02020', clip),
+      part('c', 100, '#2040d0', { x: 1 }),
+    ]),
+    group('fade', 360, 40, { opacity: 0.5 }, [
+      part('d', 0, '#d02020', { x: 0 }),
+      part('e', 100, '#2040d0', { x: 1 }),
+    ]),
+    group('nest', 360, 340, { blur: 6, opacity: 0.8 }, [
+      group('in', 0, 0, { opacity: 0.6, inset: [0, 20, 0, 0] }, [
+        part('f', 0, '#d02020', clip),
+        part('g', 100, '#2040d0', { x: 1 }),
+      ]),
+    ]),
+    group('mix', 680, 200, { x: 2 }, [
+      part('h', 0, '#d0c020', { x: 0 }),
+      part('i', 60, '#40d0d0', { x: 1 }, { blend: 'multiply' }),
+    ]),
+  ] as CanvasElement[]
+  doc.pages = [scene]
+  await page.setViewportSize({ width: W + 40, height: H + 40 })
+  await page.goto(
+    new URL('render.html', process.env.GLADOFFICE_RENDER_URL ?? 'http://127.0.0.1:4400/').href,
+  )
+  await page.waitForFunction(() => typeof window.__videoFrames === 'function')
+  const area: [number, number, number, number] = [0, 0, W, H]
+  const { frames } = await page.evaluate(([d, o]) => window.__videoFrames(d, o), [
+    doc,
+    { width: W, height: H, times: [300] as number[], area, glyphs: true },
+  ] as const)
+  await page.evaluate(async (d) => {
+    const w = window as unknown as {
+      __playPage(doc: unknown, page: number): Promise<unknown>
+      __seek(ms: number): void
+    }
+    await w.__playPage(d, 0)
+    w.__seek(300)
+  }, doc)
+  const shot = (await page.locator('#artboard-page').screenshot()).toString('base64')
+  // how many px differ visibly in each group's part of the page
+  const off = await page.evaluate(
+    async ([b64, got, w, h]) => {
+      const image = await createImageBitmap(
+        await (await fetch(`data:image/png;base64,${b64}`)).blob(),
+      )
+      const g = new OffscreenCanvas(w, h).getContext('2d')!
+      g.drawImage(image, 0, 0)
+      const want = g.getImageData(0, 0, w, h).data
+      const parts = { blur: 0, edge: 0, fade: 0, nest: 0, mix: 0 }
+      for (let i = 0; i < want.length; i++) {
+        if (Math.abs(want[i]! - got[i]!) <= 12) continue
+        const x = (i >> 2) % w
+        const low = (i >> 2) / w > 280
+        parts[x > 675 ? 'mix' : x > 330 ? (low ? 'nest' : 'fade') : low ? 'edge' : 'blur']++
+      }
+      return parts
+    },
+    [shot, frames[0]!, W, H] as const,
+  )
+  expect(off).toEqual({ blur: 0, edge: 0, fade: 0, nest: 0, mix: 0 })
+})

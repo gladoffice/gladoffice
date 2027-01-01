@@ -23,6 +23,14 @@ The ones that matter; `package.json` lists them all.
   without a worker, and reads that use a `prepare` hook.
 - `@gladoffice/artboard`: the editor contract and the types the template library uses.
 
+## Parts of `src/` with a spec of their own
+
+- `talk/`: recording a talk and its video (docs/spec/editors/design-slide-tools.md, Record a talk).
+- `publish/`: the Publish dialog's targets, Cloudflare and GitHub (docs/spec/publish-site.md).
+- `translate/`: Translate document (docs/spec/translate-document.md).
+- `photos/`: photos to pages and to video (docs/spec/photo-film.md).
+- `fold/`: folded leaflets (docs/spec/leaflets.md).
+
 ## Styles
 
 Components carry their own scoped styles. `src/styles.css` gathers the shared ones:

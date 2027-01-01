@@ -284,6 +284,7 @@ async function exportDesign(
   frame: Awaited<ReturnType<typeof designReady>>,
   format: 'PDF' | 'HTML' | 'SVG' | 'JPG',
   testInfo: import('@playwright/test').TestInfo,
+  asksForFonts = false,
 ) {
   await frame.locator('.gladoffice-file-menu-trigger').click()
   await frame.getByRole('menuitem', { name: /^Export design/ }).click()
@@ -291,6 +292,12 @@ async function exportDesign(
   await dialog.getByTitle(`Export as ${format}`).click()
   const next = page.waitForEvent('download')
   await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+  if (asksForFonts)
+    await page
+      .getByRole('dialog')
+      .filter({ hasText: 'aren’t available here and will be replaced' })
+      .getByRole('button', { name: 'Export', exact: true })
+      .click()
   const download = await next
   const path = testInfo.outputPath(download.suggestedFilename())
   await download.saveAs(path)
@@ -375,7 +382,8 @@ test("an export without a font's bytes names the font in its notice", async ({
     ['GladOffice Missing Sans', 'Made elsewhere'],
     ['Lora', 'Quarterly results'],
   ])
-  await exportDesign(page, frame, 'PDF', testInfo)
+  // asked once for each file and set of fonts: not again before the HTML
+  await exportDesign(page, frame, 'PDF', testInfo, true)
   await expect(
     frame.getByText(
       'Exported. Text in GladOffice Missing Sans is part of the page image, not selectable text',
@@ -447,9 +455,8 @@ test('home lists the categories in order', async ({ page }) => {
     code: 'Code & Text',
     music: 'Music & Scores',
     audio: 'Audio',
-    subtitles: 'Subtitles',
     scene3d: '3D',
-    viewers: 'Other viewers',
+    viewers: 'Other viewers/editors',
     convert: 'Batch convert',
   }
   // the spec's order (owner, 2026-11-14: Image and SVG before Code & Text)

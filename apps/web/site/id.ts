@@ -20,7 +20,7 @@ export default {
   // About
   aboutTitle: 'Tentang {brand}',
   aboutDescription:
-    'Aplikasi kantor web/desktop sumber terbuka, privasi diutamakan: dokumen, spreadsheet, presentasi, PDF, desain, video, gambar, musik & partitur… tanpa akun, tanpa pelacakan',
+    'Apa itu aplikasi ini dan apa kegunaannya, versi mana yang sedang online, di mana kode sumber dan lisensinya, serta cara menghubungi kami.',
   aboutIntro:
     '{brand} adalah paket aplikasi perkantoran gratis dan bersumber terbuka untuk browser dan desktop.',
   aboutApps:
@@ -114,8 +114,7 @@ export default {
     'Real-ESRGAN (untuk memperbesar gambar; pembuatnya melatih model ini dengan kumpulan gambar DF2K dan OST. DIV2K, bagian dari DF2K, “disediakan hanya untuk keperluan penelitian akademis”);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba, dan pypinyin (teks ke suara luring; data pelatihan suara Mandarin Kokoro dilisensikan dari LongMaoData).',
-  builtOnSpeechToText:
-    'Whisper, Silero VAD, dan OpenCC (ucapan ke teks secara offline; OpenAI melatih Whisper dengan 680.000 jam audio dan transkrip yang dikumpulkan dari internet, yang tidak dipublikasikannya);',
+  builtOnSpeechToText: 'Whisper, Silero VAD, dan OpenCC (ucapan ke teks secara offline);',
   enginesText:
     'Lisensi dan atribusinya ada di {notices}; ucapan terima kasih lebih lanjut ada di {notice}.',
   mtxText:
@@ -170,13 +169,20 @@ export default {
     'Tidak ada sumber daya eksternal. Template dan file lain dihosting di domain kami sendiri; kami tidak melakukan hotlink atau menyematkan konten dari situs lain.',
   documentsHeading: 'Dokumen Anda',
   documentsText:
-    'Dokumen yang Anda buka, buat, dan edit tidak pernah meninggalkan perangkat Anda. Selain yang dikirim ke penyedia AI (di bawah), ada dua pengecualian, dan keduanya Anda sendiri yang memulai. Saat situs web lain mengirim file ke GladOffice dan Anda setuju untuk membukanya, menyimpan akan mengirim kembali file yang sudah diedit ke situs web tersebut. Fitur Kendali via ponsel pada aplikasi desktop mengirim slide dan catatan pembicara Anda ke ponsel melalui jaringan lokal, tanpa enkripsi. Penyimpanan browser Anda (IndexedDB) menyimpan daftar file terbaru dan salinan pemulihan untuk melindungi pekerjaan yang belum Anda simpan. Cache luring hanya berisi aplikasi dan file yang diunduh aplikasi dari situs kami sendiri (templat, gambar, musik, dan font, serta konverter, data pengenalan teks, model AI, dan suara setelah Anda menggunakannya), bukan dokumen Anda.',
+    'Dokumen yang Anda buka, buat, dan edit tidak pernah meninggalkan perangkat Anda. Selain yang dikirim ke penyedia AI (di bawah), ada tiga pengecualian, dan semuanya Anda sendiri yang memulai. Saat situs web lain mengirim file ke GladOffice dan Anda setuju untuk membukanya, menyimpan akan mengirim kembali file yang sudah diedit ke situs web tersebut. Fitur Kendali via ponsel pada aplikasi desktop mengirim slide dan catatan pembicara Anda ke ponsel melalui jaringan lokal, tanpa enkripsi. Saat Anda memublikasikan situs web, filenya dikirim ke layanan yang Anda pilih (di bawah).Penyimpanan browser Anda (IndexedDB) menyimpan daftar file terbaru dan salinan pemulihan untuk melindungi pekerjaan yang belum Anda simpan. Cache luring hanya berisi aplikasi dan file yang diunduh aplikasi dari situs kami sendiri (templat, gambar, musik, dan font, serta konverter, data pengenalan teks, model AI, dan suara setelah Anda menggunakannya), bukan dokumen Anda.',
   aiHeading: 'AI',
   aiText:
     'AI nonaktif secara bawaan. Setelah Anda mengonfigurasi penyedia AI sendiri, konten dikirim ke penyedia tersebut, langsung dari browser Anda, hanya saat Anda menekan Kirim atau memulai perintah AI, seperti Terjemahkan dokumen, Periksa ejaan, atau Buat gambar. Uji koneksi dan Gunakan pengaturan ini mengirim tes singkat. Tidak ada server kami sebagai perantara, dan kunci Anda tetap di perangkat Anda. Pengenalan teks, pengenalan ucapan, penghapusan latar belakang, penghapusan objek dengan AI, Perbesar dan sempurnakan secara cerdas, Pengurangan derau cerdas, dan konversi teks ke suara tidak memerlukan penyedia: semuanya berjalan di perangkat Anda dengan model dan data yang diunduh dari situs kami sendiri saat pertama kali digunakan, dan data yang diproses tetap di perangkat Anda.',
   externalHeading: 'Konten eksternal dalam dokumen',
   externalText:
     'Aplikasi tidak memuat gambar dari situs lain yang ditautkan di dalam dokumen. GladOffice menampilkan penanda tempat atau tautan sebagai gantinya. Jadi, membuka dokumen tidak mengirim permintaan ke situs lain. Konten sematan yang Anda tambahkan sendiri di Design, Website & App, dan Slides, seperti video atau peta, hanya dimuat dari situs asalnya setelah Anda menekan Pratinjau. Situs yang Anda ekspor memuatnya seperti biasa. Saat Anda menandatangani dokumen dengan stempel waktu, hanya sidik jari tanda tangan yang dikirim ke server stempel waktu yang Anda tentukan.',
+  publishHeading: 'Memublikasikan situs web',
+  publishText:
+    'Saat Anda menekan Publikasikan, GladOffice mengirim file situs web dan token akses atau data masuk Anda langsung dari perangkat Anda ke layanan yang Anda pilih, Cloudflare atau GitHub, dan tidak ke pihak lain. Saat Anda menekan Masuk, atau membuka atau menyimpan artikel situs web yang sudah dipublikasikan, GladOffice juga berkomunikasi langsung dengan layanan tersebut. Selain itu, tidak ada yang dikirim sebelum Anda menekan Publikasikan. Siapa pun dapat membuka situs yang sudah dipublikasikan, dan semua orang dapat melihat file di repositori publik.',
+  publishToken:
+    'Token atau data masuk tidak pernah menjadi bagian dari dokumen atau cadangan pengaturan. Di aplikasi desktop, data tersebut disimpan di keychain sistem Anda atau, jika tidak ada, hanya sampai Anda menutup aplikasi; baris perintah menyimpan data masuknya dalam file yang hanya bisa Anda baca. Di aplikasi web, yang hanya memublikasikan ke GitHub, token disimpan di memori sampai Anda menutup atau memuat ulang halaman atau, jika Anda memilih untuk mengingatnya, disimpan tanpa enkripsi di browser ini sampai Anda menghapus data situs. Lupakan token atau Keluar menghapusnya kapan saja.',
+  publishKept:
+    'Dokumen mengingat letak situs web: untuk Cloudflare berupa akun, nama, dan alamat, untuk GitHub berupa repositori, cabang, dan folder. Repositori juga menyimpan ID internal dokumen dan daftar file situs web.',
   logsHeading: 'Log server',
   logsText:
     'Situs ini berupa halaman statis yang dihosting di Cloudflare; kami tidak menjalankan server sendiri dan tidak menyimpan log akses. Untuk mengirimkan halaman dan memblokir serangan, Cloudflare memproses detail teknis setiap kunjungan (seperti alamat IP dan detail browser, serta cookie keamanan jika diperlukan) berdasarkan {cloudflarePolicy}, bukan di bawah kendali kami. Kami telah menonaktifkan setiap fitur statistik opsional Cloudflare (seperti Web Analytics dan informasi performa browser), dan halaman kami tidak memuat skrip analitik dalam bentuk apa pun; dasbor hanya menampilkan jumlah total bawaan platform, tidak pernah menampilkan pengunjung individual.',
@@ -194,7 +200,7 @@ export default {
     'Penggunaan informasi oleh GladOffice Bridge mematuhi Kebijakan Data Pengguna Chrome Web Store, termasuk persyaratan Penggunaan Terbatas (Limited Use).',
   desktopHeading: 'Aplikasi desktop dan seluler, baris perintah',
   desktopText:
-    'Aplikasi desktop dan seluler serta alat baris perintah tidak mengumpulkan data apa pun. AI di aplikasi bekerja seperti yang dijelaskan di atas, tetapi permintaan dikirim dari aplikasi, bukan dari browser. Jika Anda memilih untuk menyimpan kunci, kunci itu disimpan di penyimpanan aman sistem. Sekitar sekali sehari, aplikasi desktop memeriksa versi baru di GitHub, tempat rilisnya dipublikasikan. Aplikasi hanya mengirim nomor versinya, tanpa pengenal lain. Di Pembaruan & penyimpanan, Anda dapat memilih untuk diberi tahu terlebih dahulu atau menonaktifkan pemeriksaan. Alat baris perintah hanya mengunduh gambar yang alamatnya Anda berikan, serta templat, musik, gambar, dan file pengenalan teks dari situs kami sendiri saat suatu perintah memerlukannya; perintah verify-site miliknya juga membaca situs yang Anda sebutkan dan daftar rilis di GitHub.',
+    'Aplikasi desktop dan seluler serta alat baris perintah tidak mengumpulkan data apa pun. AI di aplikasi bekerja seperti yang dijelaskan di atas, tetapi permintaan dikirim dari aplikasi, bukan dari browser. Jika Anda memilih untuk menyimpan kunci, kunci itu disimpan di penyimpanan aman sistem. Sekitar sekali sehari, aplikasi desktop memeriksa versi baru di GitHub, tempat rilisnya dipublikasikan. Aplikasi hanya mengirim nomor versinya, tanpa pengenal lain. Di Pembaruan & penyimpanan, Anda dapat memilih untuk diberi tahu terlebih dahulu atau menonaktifkan pemeriksaan. Alat baris perintah hanya mengunduh gambar yang alamatnya Anda berikan, serta templat, musik, gambar, dan file pengenalan teks dari situs kami sendiri saat suatu perintah memerlukannya; perintah verify-site miliknya juga membaca situs yang Anda sebutkan dan daftar rilis di GitHub. Perintah publish dan content miliknya terhubung ke Cloudflare atau GitHub dengan token akses Anda saat Anda menjalankannya, untuk memublikasikan situs web atau untuk membaca dan menyimpan artikelnya.',
   changesHeading: 'Perubahan',
   changesText: 'Saat halaman ini berubah, kami memperbarui tanggal di bagian akhirnya.',
   questionsHeading: 'Saran dan pertanyaan',

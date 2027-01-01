@@ -14,7 +14,8 @@ Exports `.` and the subpaths below:
 - `parseDocx` (`src/parse.ts`) and `saveDocx` (`src/patch.ts`).
 - `generateParagraphXml`, `generateTableXml` and the other builders (`src/generate.ts`).
 - `assertZipWithinLimits`, `assertZipInflatesWithinLimits`, `DOCX_ZIP_LIMITS` (over `zip-gate`).
-- Subpaths: `./metafile` (EMF/WMF), `./tiff`, `./math` (OMML), `./lazy-media`, `./zip-splice`.
+- Subpaths: `./metafile` (EMF/WMF), `./tiff`, `./math` (OMML), `./lazy-media`, `./zip-splice`,
+  `./doc-properties` (a package's creator and dates, shared with pptx-engine), `./chart-workbook` (a chart's workbook with changed data).
 
 ## Layout
 

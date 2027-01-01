@@ -60,6 +60,7 @@ const CORE = [
   'pipelines',
   'scene3d-core',
   'sheets-core',
+  'site-content',
   'subtitles-core',
   'cloud-storage',
   ...ENGINES,
@@ -111,6 +112,8 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/video-categories',
   '@gladoffice/platform/text',
   '@gladoffice/platform/contrast',
+  // what the accessibility checks judge alike: string code, no globals
+  '@gladoffice/platform/accessibility',
   // numbers as a Region writes them: Intl and strings, no globals
   '@gladoffice/platform/region-number',
   // the same by the viewer's Region (the Docs chart's cells): no storage or page reads as unset
@@ -144,6 +147,12 @@ const ALLOWED_SUBPATHS = new Set([
   // whether an error says that a chunk did not load: one pattern over its message
   '@gladoffice/platform/stale-chunk',
   '@gladoffice/platform/unzip-capped',
+  // where a published website is: a type and its checks
+  '@gladoffice/platform/github-place',
+  '@gladoffice/platform/site-place',
+  '@gladoffice/platform/site-worker',
+  // an exported website file's media type: one table by extension
+  '@gladoffice/platform/web-file-type',
   '@gladoffice/platform/zip-head',
   // the format a file's first bytes name, and the encrypted-Office test: byte code only
   '@gladoffice/platform/magic',

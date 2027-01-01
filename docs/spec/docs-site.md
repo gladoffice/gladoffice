@@ -157,6 +157,12 @@ translation goes to Dot, and nothing is translated here.
   has its routes and no pages: its paths answer `dist-docs/404.html` with status 404.
 - **Not found.** `dist-docs/404.html`: the docs' layout, a heading, one line and links to the
   docs' home and the app; `noindex`, no canonical, hreflang or JSON-LD.
+- **Head data.** Title, description, canonical, `hreflang`, Open Graph and Twitter tags with the
+  main site's share picture (`OG_IMAGE`), and a `TechArticle`. A page's description is its line
+  in lists, else its first paragraph, and an op catalogue's what its groups of operations do
+  (`pageDescription`, `src/docs/lib/model.ts`): sentences the docs already have, so a
+  translation covers them. An op catalogue is titled with its section too (`Spreadsheet · AI
+operations`), and a title that names GladOffice has no brand after it (2026-12-31).
 - **Headers.** One site-wide `/*` rule, built as the style site's (`site-headers.mjs`), with
   the docs' own content security policy (inline scripts by hash), `/docs/_assets/*` immutable
   and `/docs/samples/*` downloaded as attachments.
@@ -175,8 +181,11 @@ Unit (`apps/styles-site/tests/docs.test.ts`):
 - `every page comes from a source of the repository, at /docs/<id>`
 - `the newest changelog entry of each format is the version the code reads and writes`
 - `a link between the sources is a docs address; another file of the repository is on GitHub`
+- `no page skips a heading level after its title`
 - `identifiers and code are never translation units; prose is, block by block`
 - `a language is published only when delivered in full, and the untranslated list is complete`
+- `a page is described by its line, its first paragraph or what its operations do`
+- `the built docs pass the head audit`
 - `a language that is not delivered has no page, no sitemap and no hreflang`
 - `every format has a minimal sample from its page, and the fixtures are there`
 - `the command help and the contract types read as the docs show them`

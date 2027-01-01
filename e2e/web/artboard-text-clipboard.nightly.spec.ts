@@ -48,7 +48,8 @@ test('the text menu selects all, cuts, copies and pastes the text being edited',
   await menu(/^Select all/)
   await menu(/^Copy/)
   await expect(editing).toHaveText('Plain words')
-  await page.keyboard.press('End')
+  // not End: on a Mac it only scrolls, and the paste then went over the selection
+  await page.keyboard.press('ArrowRight')
   await menu(/^Paste/, true)
   await expect(editing).toHaveText('Plain wordsPlain words')
   await page.keyboard.press('Escape')

@@ -18,10 +18,12 @@ import {
   chartDataFromValues,
   comboSeriesSetDefaults,
   isComboChartTypes,
+  type ChartStateEdit,
 } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import { withCategoryFormat } from '@gladoffice/xlsx-gateway/glad/chart-values'
 import { buildPivotChartData } from '@gladoffice/xlsx-gateway/domain/pivot-chart'
+import { plotsPivot } from '@gladoffice/xlsx-gateway/glad/pivot-plot'
 import { seriesDataEdit } from '@gladoffice/sheets-core/chart-series'
 import type {
   AddChartOperation,
@@ -45,7 +47,8 @@ import { isCellPicture } from './workbook-picture'
 import { readCellFormats } from './cell-formats'
 import { t } from './i18n/locale'
 import { findPivotAt, findPivotAtSelection, type PivotActionContext } from './pivot-actions'
-import { readPivotDefinition } from './sheet-pivots'
+import { replotted } from './pivot-chart-replot'
+import { pivotCaption, readPivotDefinition, sheetPivots, shownDefinition } from './sheet-pivots'
 import {
   pictureFileProblem,
   pictureMediaType,
@@ -346,7 +349,13 @@ export async function handleInsertPivotChart(
   }
   if (ctx.lazyWorkbookRef.current !== state || isSheetRemoved(state.editJournal, found.sheetId))
     return
-  const chartData = buildPivotChartData(definition, worksheet.getSheetName(), bounds, outputValues)
+  const chartData = buildPivotChartData(
+    definition,
+    worksheet.getSheetName(),
+    bounds,
+    outputValues,
+    pivotCaption(state),
+  )
   if (chartData.series.length === 0) {
     ctx.setMessage(t('appPivotNoChartData'))
     return
@@ -602,6 +611,28 @@ export function applyAiShapeEdit(
   queueCtxVisualInstall(ctx, runtime)
 }
 
+/** The PivotTable of the sheet whose PivotChart a chart of these cells is. */
+async function plottedPivot(
+  state: LazyWorkbookState,
+  sheetId: string,
+  sheet: string,
+  refs: readonly string[],
+) {
+  for (const { path } of sheetPivots(state, sheetId)) {
+    await readPivotDefinition(state, path)
+    const definition = shownDefinition(state, path)
+    // its name comes with its definition
+    const { name, outputRef } = sheetPivots(state, sheetId).find((one) => one.path === path) ?? {}
+    if (!definition || !name || !outputRef) continue
+    const { firstDataRow, firstDataCol, rowLines, colLines } = definition
+    const totals = (lines: typeof rowLines) => lines.filter(({ t }) => t === 'grand').length
+    const [totalRows, totalColumns] = [totals(rowLines), totals(colLines)]
+    const pivot = { sheet, outputRef, firstDataRow, firstDataCol, totalRows, totalColumns }
+    if (plotsPivot(refs, pivot)) return { name, outputRef, definition }
+  }
+  return undefined
+}
+
 /// AI add_chart: same visual-add pipeline as the ribbon's Insert Chart,
 /// fed an explicit data range instead of the selection. Values come from
 /// the sidecar-mapped read, so ranges outside the streamed viewport work.
@@ -631,6 +662,27 @@ export async function insertAiChartVisual(
     numberFormatAt: (row, column) => formats[row - startRow]?.[column - startColumn],
     columnWidthPx: (column) => target.getColumnWidth(column),
   })
+  const { chart } = visual
+  if (chart && op.chartType !== 'scatter') {
+    const [sheet, refs] = [target.getSheetName(), chart.series.map((one) => one.valuesRef ?? '')]
+    const pivot = await plottedPivot(state, op.sheetId, sheet, refs)
+    let edit: ChartStateEdit | null = null
+    // the names of its series stand in the second header row, which the chart took for values
+    if (pivot && pivot.definition.firstDataRow > 1) {
+      const { definition, outputRef } = pivot
+      const shown = await readChartGridValues(state, runtime, op.sheetId, outputRef)
+      const area = parseRange(outputRef)
+      edit = replotted(
+        chart,
+        buildPivotChartData(definition, sheet, area, shown, pivotCaption(state)),
+      )
+    }
+    if (pivot)
+      visual.chart = {
+        ...(edit ? applyChartStateEdit(chart, edit) : chart),
+        pivotTable: pivot.name,
+      }
+  }
   write(() => pushVisualAddUndo(ctx, runtime, state, visual))
   queueCtxVisualInstall(ctx, runtime)
 }

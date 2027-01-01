@@ -15,6 +15,7 @@
     ungroupSelection,
   } from '../../store/editor-actions'
   import type { ArrangeDirection } from '../../store/structure-commands'
+  import { focusCanvas } from '../../utils/focus-canvas'
   import { boneEntries, indentedName } from '../BonesPanel/tree'
   import Icon from '../Icon.svelte'
   import '../../i18n/en-late'
@@ -53,6 +54,8 @@
 
   function run(action: () => void) {
     action()
+    // the pressed entry has the focus and goes: with it on nothing, Ctrl+Z would do nothing
+    focusCanvas(element)
     onClose()
   }
 </script>

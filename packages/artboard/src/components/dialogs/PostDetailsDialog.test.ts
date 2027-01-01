@@ -28,7 +28,13 @@ async function openPostDetails() {
 
 it('post details are saved as one step', async () => {
   await openEditor([], { kind: 'site' })
-  const previous = { date: '2026-11-01', author: 'Ana', tags: ['news'], excerpt: 'About the fair' }
+  const previous = {
+    date: '2026-11-01',
+    author: 'Ana',
+    tags: ['news'],
+    excerpt: 'About the fair',
+    slug: 'fair',
+  }
   editor.addPage()
   editor.mapDocument((doc) => {
     doc.pages[1]!.role = 'article'
@@ -64,6 +70,7 @@ it('post details are saved as one step', async () => {
     tags: ['fair', 'workshop'],
     draft: true,
     excerpt: 'About the fair',
+    slug: 'fair',
   })
   expect(editor.doc.pages[0]!.post).toBeUndefined()
   expect(editor.past.length).toBe(steps + 1)

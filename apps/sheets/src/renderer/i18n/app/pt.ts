@@ -330,15 +330,14 @@ export const pt = {
   appIconSetUnsupported:
     'Esta combinação de ícones não pode ser salva em xlsx — escolha outro conjunto de ícones.',
   appNeedFullLoadSort:
-    'Classificar, filtrar, mover intervalos e dividir texto exigem o modo de carregamento completo — esta pasta de trabalho é muito grande e é carregada parcialmente por streaming.',
-  appFullLoadFilterTitle: 'A filtragem requer o carregamento completo',
+    'Esta pasta de trabalho é grande e contém fórmulas. Suas células não podem ser classificadas, movidas, divididas nem removidas como duplicatas.',
+  appFullLoadFilterTitle: 'Este comando precisa da pasta de trabalho completa',
   appFullLoadFilterBody:
-    'Esta pasta de trabalho é grande e foi carregada apenas parcialmente em streaming. A filtragem (incluindo a contagem de valores) precisa dos dados completos. Carregar toda a pasta agora?',
+    'Esta pasta de trabalho é grande e apenas parte dela foi carregada. Este comando precisa de todos os dados para ficar correto. Carregar toda a pasta de trabalho agora e depois escolher o comando novamente?',
   appFullLoadStart: 'Carregar tudo',
-  appFullLoadRunning:
-    'Carregando toda a pasta de trabalho — a filtragem ficará disponível ao concluir…',
+  appFullLoadRunning: 'Carregando toda a pasta de trabalho…',
   appFullLoadTooLarge:
-    'Esta pasta de trabalho é grande demais para ser totalmente carregada na memória; a filtragem não está disponível para este arquivo.',
+    'Esta pasta de trabalho é grande demais para ser totalmente carregada na memória; por isso, este comando não está disponível para este arquivo.',
   appDialogCancel: 'Cancelar',
   appPivotSheetNoMove:
     'Esta planilha contém uma Tabela Dinâmica — mover intervalos ainda não é suportado.',

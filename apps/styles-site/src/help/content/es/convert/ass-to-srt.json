@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abre tu archivo ASS",
-      "text": "Pulsa **Abrir Subtítulos** en esta página, elige Archivo › Abrir… y selecciona el `.ass`."
+      "text": "Pulsa **Abrir Editor de subtítulos** en esta página, elige Archivo › Abrir… y selecciona el `.ass`."
     },
     {
       "title": "Quita lo que no es diálogo",

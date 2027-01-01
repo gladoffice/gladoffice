@@ -71,10 +71,8 @@ export default {
   action_audio: 'Nieuwe audio',
   description_audio: 'Geluid opnemen, knippen, opschonen en mixen, met effecten en sporen',
   untitled_audio: 'Naamloze audio',
-  label_subtitles: 'Ondertitels',
+  label_subtitles: 'Ondertiteleditor',
   action_subtitles: 'Nieuwe ondertitels',
-  description_subtitles:
-    'Ondertitels naast de bijbehorende video bewerken, timen, controleren en converteren',
   untitled_subtitles: 'Naamloze ondertitels',
   label_scene3d: '3D',
   action_scene3d: 'Nieuwe 3D-scène',
@@ -88,13 +86,13 @@ export default {
   label_notebook: 'Notebook',
   label_video: 'Video',
   label_model: '3D-model',
-  label_hex: 'Hex',
+  label_hex: 'Hex-editor',
   label_paged: 'DjVu en XPS',
   label_cad: 'CAD-tekening',
   looksLike: '{name} lijkt op een {format}-bestand; geopend met {app}',
-  label_viewers: 'Andere viewers',
+  label_viewers: 'Andere viewers/editors',
   description_viewers:
-    'E-books, archieven, lettertypen, e-mail, agenda’s, notebooks, video, 3D-modellen en elk bestand als hex',
+    'Ondertitels, e-books, archieven, lettertypen, e-mail, agenda’s, notebooks, video, 3D-modellen en elk bestand als hex',
   backToHome: 'Terug naar Start',
   viewersOpenAsHex: 'Bestand als hex openen',
   label_convert: 'Bulkconversie',
@@ -110,6 +108,7 @@ export default {
   convertPerType: 'Een indeling per type',
   convertUseRecipe: 'Recept gebruiken',
   convertPictures: 'Afbeeldingen',
+  convertSubtitles: 'Ondertitels',
   convertQuality: 'Kwaliteit',
   convertResize: 'Formaat wijzigen',
   convertResizeNone: 'Geen',
@@ -736,7 +735,7 @@ export default {
   saveFormat_gladsheet: 'GladOffice-spreadsheet (.gladsheet)',
   saveFormat_gladsheet_folder: 'GladOffice-spreadsheetmap (.gladsheet)',
   saveFormat_glad_folder: 'GladOffice-ontwerpmap (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
   saveFormat_gladsound: 'GladOffice-geluid (.gladsound)',
   saveFormat_gladaudio: 'GladOffice-audioproject (.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOffice-audioprojectmap (.gladaudio)',
@@ -766,6 +765,7 @@ export default {
   saveFormat_hyperframes: 'HyperFrames-compositie (.zip)',
   saveFormat_remotion: 'Remotion-project (.zip)',
   saveFormat_astro: 'Astro-project (.zip)',
+  saveFormat_hugo: 'Hugo-project (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Gekoppeld aan {document}',
   linkedPictureUpdated: 'Afbeelding bijgewerkt vanuit het bewerkingstabblad',
@@ -826,7 +826,7 @@ export default {
   libraryPictures: 'Afbeeldingenbibliotheek',
   librarySvgAssets: 'SVG-materiaalbibliotheek',
   librarySounds: 'Geluidsbibliotheek',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: 'Bij het kiezen van een item',
   libraryModeNew: 'Nieuw bestand',
   libraryModeInsert: 'Invoegen in {name}',
@@ -851,7 +851,7 @@ export default {
   versionKeepFailed:
     'Er kon geen versie van ‘{name}’ in de versiegeschiedenis worden bewaard: {error}',
   versionMissing: 'Deze versie is niet meer op dit apparaat opgeslagen.',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: 'Geschiedenis bewaren in een map…',
   gitFolderPickHolder: 'Kies de map waarin {name} staat, of een bovenliggende map.',
   gitFolderLarge:
@@ -944,7 +944,7 @@ export default {
   openElsewhereEditHere: 'Hier bewerken',
   openElsewhereSaveBlocked:
     '‘{name}’ is geopend in een ander venster en is daarom hier niet opgeslagen. Kies eerst ‘Hier bewerken’.',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: '{name} vereist een nieuwere versie van GladOffice',
   newerFile:
     'Dit bestand is gemaakt met een nieuwere versie van GladOffice. Werk GladOffice bij om het te openen.',

@@ -8,7 +8,8 @@
 import { arrange, secondsAt, secondsFor, type Arrangement } from '../arrange'
 import type { MusicDoc, Track } from '../model'
 import { playedScore, sings, trackVoice } from '../played-track'
-import { sungPhrases, type PhraseNote } from '../sing/phrases'
+import { singing } from '../sing/on-use'
+import type { PhraseNote } from '../sing/phrases'
 import type { VoiceData } from './voice-data'
 import { renderVoiceData, voiceDataSamples } from './voice-render'
 import { applyMaster, compressorFor } from './master'
@@ -117,7 +118,12 @@ export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number
         number,
         { bar: number; firstNote: number; placed: SegmentSpec['events'] }
       >()
-      for (const { start, first, bar, notes } of sungPhrases(doc, arrangement, track, events)) {
+      for (const { start, first, bar, notes } of singing().sungPhrases(
+        doc,
+        arrangement,
+        track,
+        events,
+      )) {
         const at = Math.round(start * sr)
         const event = {
           offset: 0,
@@ -297,7 +303,8 @@ export function aloneMix(out: Float32Array) {
     }
     const gain = Math.hypot(gains.dryL, gains.dryR)
     const end = Math.min(samples.length, out.length - start)
-    for (let i = 0; i < end; i++) {
+    // a segment may start before the window `out` holds
+    for (let i = Math.max(0, -start); i < end; i++) {
       const x = samples[i]!
       const l = side ? first![i]! : 0
       out[start + i]! += (side ? Math.sign(l || x) * Math.hypot(l, x) : x) * gain

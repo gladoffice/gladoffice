@@ -329,14 +329,14 @@ export const de = {
   appIconSetUnsupported:
     'Diese Symbolkombination kann nicht als xlsx gespeichert werden — bitte wählen Sie einen anderen Symbolsatz.',
   appNeedFullLoadSort:
-    'Sortieren, Filtern, Verschieben von Bereichen und Text in Spalten erfordern den Volllademodus — diese Arbeitsmappe ist zu groß und wird teilweise per Streaming geladen.',
-  appFullLoadFilterTitle: 'Filtern erfordert vollständiges Laden',
+    'Diese Arbeitsmappe ist groß und enthält Formeln. Ihre Zellen können nicht sortiert, verschoben, aufgeteilt oder als Duplikate entfernt werden.',
+  appFullLoadFilterTitle: 'Dieser Befehl benötigt die vollständige Arbeitsmappe',
   appFullLoadFilterBody:
-    'Diese Arbeitsmappe ist groß und bisher nur teilweise geladen. Filtern (einschließlich Wertezählung) braucht die vollständigen Daten. Jetzt die gesamte Arbeitsmappe laden?',
+    'Diese Arbeitsmappe ist groß und nur teilweise geladen. Dieser Befehl braucht alle Daten, um korrekt zu sein. Jetzt die gesamte Arbeitsmappe laden und dann den Befehl erneut wählen?',
   appFullLoadStart: 'Alles laden',
-  appFullLoadRunning: 'Die gesamte Arbeitsmappe wird geladen — Filtern ist danach verfügbar…',
+  appFullLoadRunning: 'Die gesamte Arbeitsmappe wird geladen…',
   appFullLoadTooLarge:
-    'Diese Arbeitsmappe ist zu groß, um vollständig geladen zu werden; Filtern ist für diese Datei nicht verfügbar.',
+    'Diese Arbeitsmappe ist zu groß, um vollständig in den Speicher geladen zu werden. Daher ist dieser Befehl für diese Datei nicht verfügbar.',
   appDialogCancel: 'Abbrechen',
   appPivotSheetNoMove:
     'Dieses Blatt enthält eine PivotTable — das Verschieben von Bereichen wird noch nicht unterstützt.',

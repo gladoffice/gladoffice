@@ -13,7 +13,7 @@ import {
   type BulkEncoding,
   type BulkJob,
 } from '../scripts/classical-bulk'
-import { restoreNames, sameNotes } from '../scripts/classical-scores'
+import { linkedStavesAsOne, restoreNames, sameNotes } from '../scripts/classical-scores'
 
 const PACKAGE = join(import.meta.dirname, '..')
 
@@ -274,6 +274,22 @@ describe('cross-checked bulk import', () => {
     expect(sameNotes(plain, kept)).toBe(false)
   })
 
+  it('a guitar kept as two tracks of the same notes is one with its TAB staff, two parts are not', async () => {
+    const guitar = await doc(score([melody]))
+    guitar.tracks[0]!.tab = { strings: [64, 59, 55, 50, 45, 40] }
+    const [first] = Object.values(guitar.sections[0]!.bars[0]!.notes)[0]!
+    first!.strings = [2]
+    first!.dyn = 'mf'
+    const older = await doc(score([melody, melody]))
+    const copy = older.tracks[1]!.id
+    older.sections[0]!.bars[0]!.notes[copy]![0]!.dyn = 'mf'
+    expect(sameNotes(guitar, linkedStavesAsOne(older, guitar))).toBe(true)
+    const duet = await doc(score([melody, bass]))
+    expect(linkedStavesAsOne(duet, guitar)).toBe(duet)
+    delete guitar.tracks[0]!.tab
+    expect(linkedStavesAsOne(older, guitar)).toBe(older)
+  })
+
   it('a score file matches its piece whatever its tracks are called, but not with its tracks in another order', async () => {
     const plain = await doc(score([melody, bass]))
     const renamed = structuredClone(plain)
@@ -342,7 +358,8 @@ describe('cross-checked bulk import', () => {
       const piece = parseMusicFile(
         readFileSync(join(PACKAGE, 'library', 'pieces', `${id}.gladmusic`)),
       )
-      expect(sameNotes((await importMusicXml(pack)).doc, piece), id).toBe(true)
+      const { doc } = await importMusicXml(pack)
+      expect(sameNotes(doc, linkedStavesAsOne(piece, doc)), id).toBe(true)
     }
   }, 900_000)
 })

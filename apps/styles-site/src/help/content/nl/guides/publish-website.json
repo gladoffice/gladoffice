@@ -1,0 +1,64 @@
+{
+  "title": "Een website publiceren op Cloudflare of GitHub | GladOffice",
+  "description": "Zet een website die je in GladOffice hebt ontworpen online: rechtstreeks in je eigen Cloudflare-account of via een eigen repository op GitHub.",
+  "h1": "Een website publiceren",
+  "lead": "Een website die je in de app [Website en app](apps/site) hebt ontworpen, gaat naar je eigen Cloudflare-account of je eigen GitHub-repository. Iedereen op internet kan hem openen.",
+  "glyph": "globe",
+  "sections": [
+    {
+      "h2": "Een website publiceren op Cloudflare (desktopapp)",
+      "steps": [
+        {
+          "title": "Publiceren openen",
+          "text": "Kies Bestand › Ontwerp exporteren › **Publiceren…** en daarna **Cloudflare**."
+        },
+        {
+          "title": "Aanmelden",
+          "text": "Druk de eerste keer op **Aanmelden met Cloudflare**, geef toestemming in je browser en ga terug naar GladOffice. Heb je meerdere accounts, kies er dan een. Of kies **In plaats daarvan een toegangstoken gebruiken** en plak een token met de machtigingen Workers Scripts, Edit, en Account Settings, Read."
+        },
+        {
+          "title": "Een sitenaam kiezen",
+          "text": "Die wordt het eerste deel van het adres."
+        },
+        {
+          "title": "Publiceren",
+          "text": "Druk op **Publiceren** en ga in het volgende venster akkoord. De site is te openen op `https://name.account.workers.dev`; bij een nieuw adres kan dat een minuut duren."
+        }
+      ],
+      "paragraphs": [
+        "Publiceer opnieuw na een wijziging en alleen de gewijzigde bestanden worden verzonden.",
+        "Wil je een site offline halen, verwijder dan de bijbehorende Worker in het dashboard van Cloudflare."
+      ]
+    },
+    {
+      "h2": "Een website via GitHub publiceren",
+      "steps": [
+        {
+          "title": "Een repository maken",
+          "text": "Maak een repository op GitHub of kies een nieuwe map in een repository die je al hebt."
+        },
+        {
+          "title": "Publiceren openen",
+          "text": "Kies Bestand › Ontwerp exporteren › **Publiceren…** en in de desktopapp **GitHub**."
+        },
+        {
+          "title": "Aanmelden en de repository kiezen",
+          "text": "Druk in de desktopapp op **Aanmelden met GitHub**, voer de code in op de pagina van GitHub en kies de repository uit de lijst. Staat die er niet in, druk dan op **GladOffice een repository laten gebruiken**. Schrijf in de webapp de repository als `owner/name`, open vanuit het dialoogvenster de tokenpagina van GitHub, selecteer daar alleen deze repository en plak het token."
+        },
+        {
+          "title": "Publiceren",
+          "text": "Druk op **Publiceren**. De desktopapp vraagt je in het volgende venster om akkoord te gaan."
+        },
+        {
+          "title": "Cloudflare koppelen, eenmalig",
+          "text": "Volg de link van het dialoogvenster naar Cloudflare, kies GitHub en de repository en druk op Save and Deploy. Toont het dialoogvenster een branch, hoofdmap of build-opdracht, vul die daar dan in."
+        }
+      ],
+      "paragraphs": [
+        "Vanaf dan werkt elke publicatie de website bij.",
+        "In plaats van stap 5 kun je Opties › **Publiceren met GitHub Actions** inschakelen en de secrets `CLOUDFLARE_API_TOKEN` en `CLOUDFLARE_ACCOUNT_ID` aan de repository toevoegen. Het token heeft dan ook de machtiging Workflows, Read and write nodig. Met Opties › **Publiceren als** kies je wat er in de repository komt: de websitebestanden, een Astro-project of een Hugo-project. Bij een project bouwt Cloudflare de website met de build-opdracht die het dialoogvenster toont (`npm run build` of `hugo`), en kun je de artikelen in de repository bewerken. Als je van het ene project naar het andere overstapt, verhuizen je artikelen mee."
+      ]
+    }
+  ],
+  "related": ["guides/desktop", "guides/privacy"]
+}

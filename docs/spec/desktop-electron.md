@@ -58,7 +58,10 @@ keeps its behaviour and its spec.
   Enter or Space within a second of it (no other key: typing in a document opens nothing):
   Electron has no popup blocker, and a script in a previewed embed could otherwise open tabs
   without end. Electron does not say which frame asks, so an embed can still use a click made
-  elsewhere in the app.
+  elsewhere in the app. Accepted (2027-01-01): an embed runs only after the user presses
+  Preview and ends when another element is selected, and what it can gain is one http(s) tab
+  in the system's browser per click. Taking popups from its frame would stop that, and its
+  own links ("Watch on YouTube") too.
 
 ## Rust layout
 
@@ -126,6 +129,7 @@ function unchanged behind napi; "Electron" means an Electron API replaces a Taur
 | Bridge server           | `bridge_receive`, `bridge_send`, `bridge-mail`                                                                                                                                                                         | addon (`bridge.rs`, `bridge_server.rs`), its socket or named pipe and manifest unchanged                                                                                                                                                             |
 | Keychain                | `keychain_get`, `keychain_set`, `keychain_delete`                                                                                                                                                                      | addon (`keyring`: Secret Service, Keychain, Credential Manager). Not Electron's `safeStorage`, which would change where existing secrets live between platforms                                                                                      |
 | Fetch                   | `fetch_send`, `fetch_read`, `fetch_cancel`                                                                                                                                                                             | addon (`fetch.rs`, reqwest with the system proxy), unchanged rules                                                                                                                                                                                   |
+| Google's sign-in        | none                                                                                                                                                                                                                   | commands `cloud_sign_in`, `cloud_sign_in_cancel`: the main process (`cloud-sign-in.ts`) opens the system's browser and listens on 127.0.0.1 for its answer (cloud-storage.md, 7)                                                                     |
 | Updates                 | `updates_get`, `updates_set_mode`, `updates_check`, `updates_install`, `updates_open_download`, `update-status`                                                                                                        | addon policy, electron-updater download, see Updates                                                                                                                                                                                                 |
 | Storage                 | `app_storage`, `clear_web_cache`, `clear_app_data`                                                                                                                                                                     | measuring and deleting folders: addon; the web cache and web data: Electron `session.defaultSession.clearCache()` and `clearStorageData()`; the cache folder is `<userData>/Cache`                                                                   |
 | System region           | `system_region`                                                                                                                                                                                                        | addon (`system_region.rs`); Electron's `app.getSystemLocale()` is kept as a cross-check in its test                                                                                                                                                  |
@@ -464,6 +468,7 @@ agree:
 - **Events.** One channel, `gladoffice:event`, `(name, payload)`, sent to the main window
   only: `window-maximized`, `close-requested`, `open-files`, `bridge-mail`,
   `agent-message`, `agent-permission-answered`, `update-status`, `phone-remote` (phone-remote.md),
+  `publish-progress` (publish-site.md),
   `quickbar-open-recent` (the
   quick bar window has its own channel, `gladoffice:quickbar-event`: `quickbar-files`,
   `quickbar-shown`, `quickbar-toggle`: the shortcut while the bar has the focus).
@@ -588,6 +593,14 @@ asked for while the window waits for a pending version asks nothing more`.
   time, in the order they were asked. The user's input in the window (a click, tap, Enter
   or Space) only decides when a refused address on this computer may be asked again; no
   permission depends on it. Turning Work fully offline on stops the agents it started.
+- **Publishing a website** (`publish_*`; `electron/publish.ts`, publish-site.md, 3): the main
+  process asks in the app's native dialog before each publish and alone talks to Cloudflare or GitHub, in a
+  session whose guard lets out nothing else (`publishMayReach`). The articles of a published website
+  (`content_*`; `electron/content.ts`, site-content.md, 7) go through the same session: the page reads without
+  a question, and a person agrees to the first save to each repository. Signing in with GitHub or
+  Cloudflare (`sign_in_*`; `electron/sign-in.ts`, publish-sign-in.md, 4) is the main process's too: the
+  page gets the code to type in and a name, never a token. The page's `keychain_*` commands
+  take the AI entry alone, so they never read a token of Publish.
 - **Downloads.** Chromium saves only the page's own downloads (`blob:app://gladoffice/…`,
   `downloadFile`); any other download, from an embed or a content frame, is cancelled
   (`will-download`). Test: `only the app's own downloads are saved` (`policy.test.ts`).

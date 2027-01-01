@@ -9,7 +9,6 @@ import PictureDialog from './PictureDialog.svelte'
 import { makePictures, pictureMaker, type PictureRequest } from './pictures'
 
 export interface PictureAsk {
-  lang?: string
   /** width over height of the frame; absent: the user chooses the shape */
   aspect?: number
   /** the picture there now (PNG data URL): the user may have it changed; made as `fill` is */
@@ -39,7 +38,7 @@ const strings = lazyStrings<PictureStrings>(
 
 /** The picture the user had made, or null: cancelled, or no provider that makes pictures. */
 export async function askPicture(ask: PictureAsk = {}): Promise<MadePicture | null> {
-  const lang = normalizeLang(ask.lang ?? document.documentElement.lang)
+  const lang = normalizeLang(document.documentElement.lang)
   const [maker, words] = await Promise.all([pictureMaker(), strings.stringsFor(lang)])
   if (!maker || ask.signal?.aborted) return null
   return new Promise((resolve) => {
@@ -54,7 +53,7 @@ export async function askPicture(ask: PictureAsk = {}): Promise<MadePicture | nu
     const cancelled = () => done(null)
     const dialog = mount(PictureDialog, {
       target: document.body,
-      props: { ask, maker, lang, words, text: strings.text, make: makePictures, done },
+      props: { ask, maker, lang, words, strings, make: makePictures, done },
     })
     ask.signal?.addEventListener('abort', cancelled, { once: true })
   })

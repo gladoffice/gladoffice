@@ -3,7 +3,7 @@
 // a stand-in, and the text of the built addon against onnxruntime-web's. The second runs with
 // the addon in GLADOFFICE_ADDON, ONNX Runtime in GLADOFFICE_NATIVE_RESOURCES/onnxruntime/ and
 // speech (a mono 16 kHz WAV) in GLADOFFICE_STT_SPEECH; GLADOFFICE_STT_PROVIDER names another
-// provider than the processor.
+// provider than the processor. It reads base, which both runtimes hold.
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

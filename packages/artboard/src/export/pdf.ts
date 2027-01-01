@@ -7,10 +7,12 @@ import { pageHeight, pxPerInch } from '../utils/pages'
 import { pdfFonts } from '../fonts/pdf-faces'
 import { pictureFonts } from '@gladoffice/fonts/picture'
 import { pageShot } from '../fly-through/shot'
+import { documentLang } from '../layout/direction'
 import { safeLinkUrl } from '../utils/links'
 import { shownPages } from './print'
 import { foldLayout } from '../fold/fold'
 import { addPrintMarks, MARGIN_PT } from './pdf-marks'
+import { DesignTags, splitLines } from './pdf-tags'
 
 /** the longest PDF page side, in points: 200 in, the PDF limit */
 const MAX_PAGE_PT = 14400
@@ -85,6 +87,12 @@ export async function exportPdf(
   const load = text.faceLoader(async (url) => fonts.bytes.get(url) ?? (await text.fetchFace(url)))
   // the font slices each picture draws, each file fetched once (docs/spec/fonts.md, Exports)
   const pictureFont = pictureFonts()
+  // what a screen reader walks (docs/spec/document-accessibility.md, Part F)
+  const structure = new text.PdfTags(pdf)
+  const exported = new Set(indexes.map((i) => doc.pages[i]!.id))
+  const leads = ({ dataset: { linkPage, linkUrl } }: HTMLElement) =>
+    linkPage ? exported.has(linkPage) : !!safeLinkUrl(linkUrl)
+  const design = new DesignTags(text, leads)
   const drawn = []
   const inPicture: string[] = []
   let done = 0
@@ -98,12 +106,13 @@ export async function exportPdf(
       opts.scale,
       opts.marks ? 2 * MARGIN_PT : 0,
     )
-    const { words, jpeg, links } = await withRenderedPage(
+    const { words, jpeg, links, tags } = await withRenderedPage(
       page,
       w,
       h,
       async (node) => {
-        const links = linkBoxes(node)
+        const links = linkBoxes(node, leads)
+        splitLines(node)
         const leaves = Array.from(
           node.querySelectorAll<HTMLElement>('[data-el-type]:not([data-el-type="group"])'),
           (leaf) => ({
@@ -116,12 +125,17 @@ export async function exportPdf(
         const covered = coveredLeaves(leaves)
         for (const { leaf } of covered) leaf.setAttribute('data-pdf-picture-text', '')
         try {
-          const words = await text.readWords(node, fonts.choose, load, (read) => {
-            if (opts.onPictureTexts) inPicture.push(...text.pictureTexts(node, new Set(read)))
+          let tags!: ReturnType<DesignTags['page']>
+          const hide = (read: Text[]) => {
+            const pictured = new Set<Text>()
+            inPicture.push(...text.pictureTexts(node, new Set(read), (at) => pictured.add(at)))
+            tags = design.page(page, node, read, pictured)
             text.hideText(read)
-          })
+          }
+          const words = await text.readWords(node, fonts.choose, load, hide, true)
+          for (const word of words) word.run = tags.runOf[word.run!]
           const svg = await domToForeignObjectSvg(node, { font: await pictureFont(node) })
-          return { words, jpeg: await text.pagePicture(node, svg, pictureScale), links }
+          return { words, jpeg: await text.pagePicture(node, svg, pictureScale), links, tags }
         } finally {
           for (const { leaf } of covered) leaf.removeAttribute('data-pdf-picture-text')
         }
@@ -131,9 +145,16 @@ export async function exportPdf(
     )
     const out = pdf.addPage([w * ptPerPx, h * ptPerPx])
     const picture = await pdf.embedJpg(jpeg)
-    out.drawImage(picture, { x: 0, y: 0, width: w * ptPerPx, height: h * ptPerPx })
-    const linked = links.map((link) => ({
+    text.asArtifact(out, () =>
+      out.drawImage(picture, { x: 0, y: 0, width: w * ptPerPx, height: h * ptPerPx }),
+    )
+    const open = structure.page(out, tags.runs)
+    // words the page does not show lead nowhere; an element is a place to click, seen or not
+    const shown = links.filter(({ el }) => el.dataset.elId || tags.links.has(el))
+    // without its element: that would keep the whole page's tree until the file is written
+    const linked = shown.map(({ el, ...link }) => ({
       ...link,
+      ...tags.links.get(el),
       rect: [
         link.x * ptPerPx,
         (h - link.y - link.height) * ptPerPx,
@@ -141,45 +162,54 @@ export async function exportPdf(
         (h - link.y) * ptPerPx,
       ],
     }))
-    drawn.push({ id: page.id, out, words, ptPerPx, linked, picture, page })
+    drawn.push({ out, words, ptPerPx, linked, picture, page, runs: tags.runs, open })
     // each page's progress paints before the next page is drawn
     if (opts.onProgress) {
       opts.onProgress(++done, indexes.length)
       await nextPaint()
     }
   }
-  // a slide a link names may come after it, or not be exported
-  const pageOf = new Map(drawn.map((d) => [d.id, d.out]))
+  // a slide a link names may come after it
+  const pageOf = new Map(drawn.map(({ page, out }, i) => [page.id, { page: out, number: i + 1 }]))
   for (const { out, linked } of drawn)
-    for (const { url, page: to, rect } of linked) {
-      const page = pageOf.get(to!)
-      const target = url ?? (page && { page })
-      if (target) text.addPdfLink(out, target, rect)
+    for (const { url, page: to, rect, tag, said } of linked) {
+      const place = pageOf.get(to!)
+      const annotation = text.addPdfLink(out, url ?? { page: place!.page }, rect)
+      if (annotation && tag)
+        structure.link(out, annotation, tag, said || (url ?? String(place!.number)))
     }
   // each face embedded once, cut to the characters of the whole document
   const all = drawn.flatMap((d) => d.words)
   opts.onPictureTexts?.(text.notInTextLayer(inPicture, all))
   const faces = await text.embedFaces(pdf, all, load, text.subsetter(text.fetchSubsetWasm))
-  for (const { out, words, ptPerPx } of drawn) await text.drawWords(out, words, ptPerPx, faces)
+  for (const { out, words, ptPerPx, picture, runs, open } of drawn) {
+    text.drawPictureRuns(out, picture, runs, ptPerPx, open)
+    await text.drawWords(out, words, ptPerPx, faces, open)
+  }
   opts.onTextLayer?.(faces.size > 0)
   if (opts.marks)
     for (const { out, picture, ptPerPx, page } of drawn)
       await addPrintMarks(out, picture, foldLayout(doc, page)?.lines ?? [], ptPerPx)
+  // a screen reader's voice, and the name it says for the window
+  const lang = documentLang({ site: doc.site, pages: drawn.map(({ page }) => page) }, '')
+  structure.finish({ lang, title: doc.name })
   const bytes = await pdf.save()
   return new Blob([bytes as BlobPart], { type: 'application/pdf' })
 }
 
 /** The elements and words that link to a web address or a page, with their boxes on the rendered
  * page (page px). The words' come after their element's: in a PDF the later link is on top. */
-function linkBoxes(node: HTMLElement) {
+function linkBoxes(node: HTMLElement, leads: (el: HTMLElement) => boolean) {
   const origin = node.getBoundingClientRect()
   const linked = node.querySelectorAll<HTMLElement>('[data-link-url],[data-link-page]')
   return [...linked].flatMap((el) => {
     const { linkUrl: url, linkPage: page } = el.dataset
-    if (!page && !safeLinkUrl(url)) return []
+    if (!leads(el)) return []
     // words may run over several lines
     const boxes = el.dataset.elId ? [el.getBoundingClientRect()] : [...el.getClientRects()]
-    return boxes.map((box) => ({
+    const shown = boxes.filter((box) => overlaps(box, origin))
+    return shown.map((box) => ({
+      el,
       page,
       url: page ? undefined : url,
       x: box.left - origin.left,

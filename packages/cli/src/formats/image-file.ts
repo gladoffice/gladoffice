@@ -137,11 +137,11 @@ export async function deepPicture(
 ): Promise<Uint8Array | undefined> {
   if (!doc.deep || !source.length || (target !== 'tiff' && (target !== 'png' || flags.colors)))
     return undefined
-  const tables = (await import('@gladoffice/image-editor/formats/deep')).deepTables(doc)
-  if (!tables) return undefined
+  const steps = (await import('@gladoffice/image-editor/formats/deep')).deepSteps(doc)
+  if (!steps) return undefined
   const { deepFile } = await import('@gladoffice/image-editor/formats/deep-file')
   const type = target === 'png' ? 'image/png' : 'image/tiff'
-  return deepFile({ source, pixels: doc.layers[0]!.pixels, tables, type })
+  return deepFile({ source, pixels: doc.layers[0]!.pixels, steps: steps(), type })
 }
 
 /** what the picture's file loses in `target`: not the 16 bits a channel that `deep` keeps */
@@ -169,7 +169,7 @@ export function warnLosses(ctx: CommandContext, path: string, loses: readonly Lo
 
 /** the ops that leave 16 bits a channel */
 export const DEEP_OPS =
-  'brightnessContrast, levels, curves, invertColors and temperatureTint with "asLayer": true keep the 16 bits a channel'
+  'every adjustment op but threshold and gradientMap keeps the 16 bits a channel with "asLayer": true, also under a mask'
 
 /** says, as the app's notice does, which edits of a picture of 16 bits a channel keep them */
 export const warnDeep = (ctx: CommandContext, path: string): void =>

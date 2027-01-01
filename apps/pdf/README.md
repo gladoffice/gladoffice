@@ -44,6 +44,12 @@ is skipped and font substitution assumes the common Windows/macOS families. Word
 PowerPoint recognise the text of scanned pages by themselves (`docs/spec/pdf-office-ocr.md`);
 Excel keeps no picture of a page.
 
+## Translation and batch recipes
+
+`src/engine/translate/` reads a PDF's texts and writes their translation back
+(`docs/spec/translate-document.md`, PDFs). `./recipe-pdf` runs a batch recipe's PDF steps for the
+shell's Batch convert (`docs/spec/conversions.md`, 10.9).
+
 ## Assets (all served from our origin)
 
 - `assets/fonts`: Noto Sans fallback, loaded when first needed; GladOffice Rare Han

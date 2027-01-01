@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Shared-formula (si) materialization for the edit journal.
  *
@@ -12,6 +14,7 @@
  * follower's offset — the same rule Univer applies when evaluating.
  */
 import { LexerTreeBuilder } from '@univerjs/engine-formula'
+import { COPY_TYPE, type ISheetClipboardHook } from '@univerjs/sheets-ui'
 
 import type { UniverRuntime } from './univer-state'
 
@@ -52,6 +55,28 @@ export function makeSharedFormulaResolver(
     return moveRefOffset(master.f, column - master.column, row - master.row)
   }
 }
+
+/**
+ * A pasted cell takes its formula along, not the id of the group it was copied from: pasted over
+ * the one cell that holds the group's text, it had no formula left, in the grid and in the file.
+ */
+export const formulaPaste = (runtime: UniverRuntime): ISheetClipboardHook => ({
+  id: 'gladoffice-formula-paste',
+  priority: -1, // before Univer's own hooks read the cells
+  onPasteCells(from, _to, data, { copyType }) {
+    if (from && copyType === COPY_TYPE.COPY) {
+      const { rows, cols } = from.range
+      const formulaOf = sharedFormulaResolverFor(runtime, from.subUnitId)
+      data.forValue((r, c, cell) => {
+        if (!cell.si) return
+        const { si, ...own } = cell
+        const f = cell.f || formulaOf(rows[r % rows.length]!, cols[c % cols.length]!, si)
+        if (f) data.setValue(r, c, { ...own, f })
+      })
+    }
+    return { redos: [], undos: [] }
+  },
+})
 
 export function sharedFormulaResolverFor(
   runtime: UniverRuntime,

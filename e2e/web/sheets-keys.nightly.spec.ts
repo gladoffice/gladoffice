@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Sheets keyboard commands that live on the grid (excel-shortcuts.ts, excel-jump-nav.ts,
 // global-shortcuts.ts): each test presses the keys on the canvas and reads the result
-// through the grid's debug API. Not in WebKit: the Excel key set differs per platform
-// (Univer reads Cmd as Ctrl on a Mac, sheets-focus.spec.ts).
+// through the grid's debug API. On a Mac Ctrl is ⌘ here, but for ⌃Space. Not in WebKit:
+// Univer reads Cmd as Ctrl there on every system (modKey, sheets-nightly-helpers.ts).
 import { expect, test } from '@playwright/test'
 import { allowClipboard, clipboardTestOptions } from './helpers'
 import { api, fill, newSheet, select, selection } from './sheets-nightly-helpers'
@@ -35,9 +35,9 @@ test('Sheets navigation keys move the selection like Excel', async ({ page }) =>
   await fill(frame, 'E10', [['end']])
   await select(frame, 'B2')
 
-  await page.keyboard.press('Control+End')
+  await page.keyboard.press('ControlOrMeta+End')
   await expect.poll(() => selection(frame)).toBe('E10')
-  await page.keyboard.press('Control+Home')
+  await page.keyboard.press('ControlOrMeta+Home')
   await expect.poll(() => selection(frame)).toBe('A1')
 
   await select(frame, 'C3')
@@ -46,10 +46,10 @@ test('Sheets navigation keys move the selection like Excel', async ({ page }) =>
 
   // Ctrl+Arrow jumps to the block edge; Ctrl+Shift+Arrow extends to it
   await select(frame, 'A1')
-  await page.keyboard.press('Control+ArrowDown')
+  await page.keyboard.press('ControlOrMeta+ArrowDown')
   await expect.poll(() => selection(frame)).toBe('A5')
   await select(frame, 'A1')
-  await page.keyboard.press('Control+Shift+ArrowRight')
+  await page.keyboard.press('ControlOrMeta+Shift+ArrowRight')
   await expect.poll(() => selection(frame)).toBe('A1:C1')
 
   // Ctrl+Space selects the column, Shift+Space the row
@@ -107,9 +107,9 @@ test('Sheets Ctrl+PgDn and Ctrl+PgUp step through the sheets', async ({ page }) 
     frame,
     'return api.getActiveWorkbook().getSheets().map((s) => s.getSheetName())',
   )
-  await page.keyboard.press('Control+PageDown')
+  await page.keyboard.press('ControlOrMeta+PageDown')
   await expect.poll(active).toBe(names[1])
-  await page.keyboard.press('Control+PageUp')
+  await page.keyboard.press('ControlOrMeta+PageUp')
   await expect.poll(active).toBe(names[0])
 })
 
@@ -118,20 +118,20 @@ test('Sheets Ctrl+9, Ctrl+0 and their Shift forms hide and show rows and columns
 }) => {
   const frame = await newSheet(page)
   await select(frame, 'B2:B3')
-  await page.keyboard.press('Control+9')
+  await page.keyboard.press('ControlOrMeta+9')
   await expect.poll(() => rowHidden(frame, 1)).toBe(true)
   expect(await rowHidden(frame, 2)).toBe(true)
   expect(await rowHidden(frame, 0)).toBe(false)
   await select(frame, 'A1:A5')
-  await page.keyboard.press('Control+Shift+9')
+  await page.keyboard.press('ControlOrMeta+Shift+9')
   await expect.poll(() => rowHidden(frame, 1)).toBe(false)
   expect(await rowHidden(frame, 2)).toBe(false)
 
   await select(frame, 'C1')
-  await page.keyboard.press('Control+0')
+  await page.keyboard.press('ControlOrMeta+0')
   await expect.poll(() => columnHidden(frame, 2)).toBe(true)
   await select(frame, 'B1:D1')
-  await page.keyboard.press('Control+Shift+0')
+  await page.keyboard.press('ControlOrMeta+Shift+0')
   await expect.poll(() => columnHidden(frame, 2)).toBe(false)
 })
 
@@ -148,15 +148,15 @@ test('Sheets Ctrl+- deletes and Ctrl+Shift+= inserts whole rows at the selection
   // a whole-row selection acts without asking (insert-delete-cells.ts)
   await select(frame, 'A2')
   await page.keyboard.press('Shift+Space')
-  await page.keyboard.press('Control+Minus')
+  await page.keyboard.press('ControlOrMeta+Minus')
   await expect.poll(column).toEqual(['one', 'three', null])
   await select(frame, 'A2')
   await page.keyboard.press('Shift+Space')
-  await page.keyboard.press('Control+Shift+Equal')
+  await page.keyboard.press('ControlOrMeta+Shift+Equal')
   await expect.poll(column).toEqual(['one', null, 'three'])
   // a single cell asks which way to shift, in the Insert/Delete Cells dialog
   await select(frame, 'A1')
-  await page.keyboard.press('Control+Minus')
+  await page.keyboard.press('ControlOrMeta+Minus')
   await expect(frame.locator('[data-command="dialog.cells"]')).toBeAttached()
 })
 
@@ -215,11 +215,11 @@ test('Sheets Ctrl+Shift+V pastes the copied values only', async ({ page, context
     )
     .toBe(20)
   await select(frame, 'B1')
-  await page.keyboard.press('Control+C')
+  await page.keyboard.press('ControlOrMeta+C')
   // the copy reaches the system clipboard asynchronously, and paste values reads it from there
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('20')
   await select(frame, 'D1')
-  await page.keyboard.press('Control+Shift+V')
+  await page.keyboard.press('ControlOrMeta+Shift+V')
   await expect
     .poll(() =>
       api(frame, "return api.getActiveWorkbook().getActiveSheet().getRange('D1').getValue()"),

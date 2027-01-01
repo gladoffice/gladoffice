@@ -265,7 +265,7 @@ export const zh = {
   ribbonPicture: '图片',
   ribbonPictureTip: '插入图片',
   ribbonPictureLabel: '图片({name})',
-  // English until translated (docs/spec/docs-insert-ui.md, Picture)
+  // docs/spec/docs-insert-ui.md, Picture
   ribbonPictureUpload: '上传图片…',
   ribbonPictureImageLibrary: '图片库…',
   ribbonPictureSvgLibrary: 'SVG素材库…',

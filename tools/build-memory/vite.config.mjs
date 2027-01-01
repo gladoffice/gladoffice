@@ -20,6 +20,7 @@ const HOOKS = [
 ]
 const gb = (n) => (n / 1024 ** 3).toFixed(2)
 const modules = []
+const workerModules = []
 
 /** a plugin's hooks timed in place (a plugin may add a filter to its hook object later) */
 function timed(plugin, tag) {
@@ -52,7 +53,7 @@ async function writeModuleReport() {
   for (const { id, len } of modules) {
     const path = id.split('?')[0].replaceAll('\\', '/')
     const rel = path.startsWith(`${repoRoot}/`) ? path.slice(repoRoot.length + 1) : path
-    const parts = rel.slice(rel.lastIndexOf('node_modules/')).split('/')
+    const parts = rel.slice(Math.max(0, rel.lastIndexOf('node_modules/'))).split('/')
     const scoped = parts[0] === 'node_modules' && parts[1]?.startsWith('@')
     const key = parts.slice(0, scoped ? 3 : 2).join('/')
     const group = groups.get(key) ?? { n: 0, chars: 0 }
@@ -68,6 +69,19 @@ async function writeModuleReport() {
     JSON.stringify({ count: modules.length, chars, byGroup, top }, null, 1),
   )
   writeFileSync(`${dir}/modules.tsv`, modules.map((m) => `${m.len}\t${m.id}`).join('\n'))
+}
+
+/** each loaded module's characters and how many of them are in the output: what is loaded for nothing */
+async function writeKeptReport(bundle) {
+  const { writeFileSync } = await import('node:fs')
+  const kept = new Map()
+  for (const chunk of Object.values(bundle))
+    for (const [id, m] of Object.entries(chunk.modules ?? {}))
+      kept.set(id, (kept.get(id) ?? 0) + m.renderedLength)
+  writeFileSync(
+    `${process.env.BUILD_MEM_DIR}/kept.tsv`,
+    modules.map((m) => `${m.len}\t${kept.get(m.id) ?? 0}\t${m.id}`).join('\n'),
+  )
 }
 
 /** phase marks, module counts and the worker builds (one instance per build) */
@@ -94,6 +108,7 @@ function marks(main) {
       count++
       chars += info.code?.length ?? 0
       if (main) modules.push({ id: info.id, len: info.code?.length ?? 0 })
+      else workerModules.push(new WeakRef(info))
     },
     async buildEnd() {
       if (!main) return
@@ -103,6 +118,8 @@ function marks(main) {
       console.log(
         `[bm] main loaded: ${count} modules, ${(chars / 1e6).toFixed(0)} M chars; heapUsed ${gb(before.heapUsed)} GiB, after a full GC ${gb(after.heapUsed)} GiB, rss ${gb(before.rss)} -> ${gb(after.rss)} GiB`,
       )
+      const alive = workerModules.filter((ref) => ref.deref()).length
+      console.log(`[bm] worker modules still in memory: ${alive} of ${workerModules.length}`)
       if (process.env.BM_STOP !== 'buildEnd') return
       await writeModuleReport()
       process.exit(0)
@@ -110,9 +127,13 @@ function marks(main) {
     renderStart() {
       if (main) bm().phase = 'render'
     },
-    generateBundle() {
-      if (!main) return
+    async generateBundle(_options, bundle) {
+      if (!main) {
+        console.log(`[bm] worker files ${name}: ${Object.keys(bundle).sort().join(' ')}`)
+        return
+      }
       bm().phase = 'generate'
+      await writeKeptReport(bundle)
       bm().dump('generateBundle')
     },
     writeBundle() {

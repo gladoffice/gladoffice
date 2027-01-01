@@ -523,6 +523,44 @@ it('Docs Save As Web Page keeps raised and lowered text, and Markdown says that 
   expect(await save('md')).toEqual({ text: '10**2** H2O\n', codes: ['unsupported-mark'] })
 })
 
+it('Save As HTML and Markdown keep the alternative text of pictures, and HTML names its language', async () => {
+  const src = 'data:image/png;base64,iVBORw0KGgo='
+  const xml =
+    '<w:drawing><wp:inline><wp:docPr id="1" name="a" descr="A boat"/></wp:inline></w:drawing>'
+  const words = 'Die Kosten sind in diesem Jahr nicht gestiegen, und das ist gut.'
+  const document = () => ({
+    type: 'doc',
+    content: [
+      {
+        type: 'docParagraph',
+        content: [
+          { type: 'text', text: words },
+          { type: 'docInlineImage', attrs: { dataUrl: src, xml } },
+        ],
+      },
+      {
+        type: 'docProtected',
+        attrs: {
+          blockType: 'image',
+          imageDataUrl: src,
+          label: 'Picture 1',
+          alt: { text: 'A lake' },
+        },
+      },
+    ],
+  })
+  const save = async (target: 'html' | 'md') =>
+    new TextDecoder().decode(
+      (await encodeDocsAs(target, { ...unused, document, title: 'T' })).bytes,
+    )
+  const page = new DOMParser().parseFromString(await save('html'), 'text/html')
+  expect([...page.images].map((img) => img.alt)).toEqual(['A boat', 'A lake'])
+  expect(page.documentElement.lang).toBe('de')
+  const markdown = await save('md')
+  expect(markdown).toContain('![A boat](')
+  expect(markdown).toContain('![A lake](')
+})
+
 it('Docs converter targets convert the current DOCX without macros', async () => {
   const source = await withMacros('docm')
   const convert = vi.fn(async (_format: string, bytes: Uint8Array) => ({

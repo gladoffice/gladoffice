@@ -53,12 +53,3 @@ export function textSize(text: string, most: number): { width: number; height: n
   // real fonts differ from the estimate: without some slack a word drops to a line of its own
   return { width: widest * 1.04 + 0.4, height: lines * LINE }
 }
-
-/** whether the first letter with a direction runs from right to left */
-export function startsRightToLeft(texts: readonly string[]): boolean {
-  for (const text of texts) {
-    const letter = /\p{L}/u.exec(text)?.[0]
-    if (letter) return /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/.test(letter)
-  }
-  return false
-}

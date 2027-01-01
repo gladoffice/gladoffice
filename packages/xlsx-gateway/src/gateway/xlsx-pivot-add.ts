@@ -25,12 +25,15 @@ import {
   type MutablePackage,
 } from './xlsx-drawing-add'
 import { parseSheetElements } from './xlsx-sheets'
-import { CELL_TEXT_MAX, cutText, longTextAttribute } from '../glad/excel-limits'
-import { PivotMembers } from '../glad/pivot-members'
+import { sharedItemsXml, unlistedItemsXml } from '../glad/pivot-cache-items'
+import { isDateFormat, PivotMembers } from '../glad/pivot-members'
+import { losesField } from '../glad/pivot-definition'
 import * as ours from '../glad/pivot-parts'
 import { pivotNumberFormats } from '../glad/pivot-parts'
 import { cellStringText, sharedStringTexts } from '@gladoffice/ooxml-repair/shared-strings'
 import { GLAD } from '../glad/switch'
+import { workbookDate1904 } from '../glad/xlsx-workbook-xml'
+import { setPivotRefreshOnLoad, WRITES_VALUES, type PivotSharedItem } from './xlsx-pivot'
 
 /// Persists pivots created in the editor as native OOXML parts: a cache
 /// definition with real sharedItems + records derived from the source range,
@@ -89,7 +92,6 @@ export interface PivotAddRowLine {
 }
 
 export interface PivotAddition {
-  readonly labels?: Readonly<Record<string, string>> | undefined
   /// Worksheet part that receives the pivot output.
   readonly worksheetPath: string
   /// File name of the source sheet (worksheetSource@sheet).
@@ -103,6 +105,8 @@ export interface PivotAddition {
   readonly name: string
   /// All source headers in column order — the cacheFields order.
   readonly fieldNames: readonly string[]
+  /// The number format of each field's members, when they have one.
+  readonly fieldFormats?: readonly (string | null)[] | undefined
   /// Indices into fieldNames for the row dimension levels (outer → inner).
   readonly rowFieldIndices: readonly number[]
   readonly columnFieldIndex?: number | undefined
@@ -110,28 +114,28 @@ export interface PivotAddition {
   readonly pageFieldIndices?: readonly number[] | undefined
   /// Member lists per page field (that field's sharedItems order), parallel to
   /// pageFieldIndices; absent = no items written (filter shows (All)).
-  readonly pageLevelItems?: readonly (readonly string[])[] | undefined
+  readonly pageLevelItems?: readonly (readonly PivotSharedItem[])[] | undefined
   /// Selected member per page field (index into pageLevelItems[p]); null = (All).
   readonly pageItems?: readonly (number | null)[] | undefined
   /// Deduplicated members of the level-0 (outermost) row field; with multiple
   /// levels this equals rowLevelItems[0].
-  readonly rowItems: readonly string[]
+  readonly rowItems: readonly PivotSharedItem[]
   /// Deduplicated member lists per row level (i.e. each level's sharedItems
   /// order). When omitted, treated as single-level [rowItems]; required when
   /// there are ≥2 row levels.
-  readonly rowLevelItems?: readonly (readonly string[])[] | undefined
+  readonly rowLevelItems?: readonly (readonly PivotSharedItem[])[] | undefined
   /// Row-by-row layout of the baked output data rows (excluding the header row
   /// and the trailing grand-total row). When omitted, treated as single-level
   /// rowItems expanded one per row; required with ≥2 row levels and must match
   /// the baked grid one-to-one.
   readonly rowLines?: readonly PivotAddRowLine[] | undefined
-  readonly columnItems?: readonly string[] | undefined
+  readonly columnItems?: readonly PivotSharedItem[] | undefined
   /// Multi-level columns: column dimension field indices (outer first). Takes
   /// precedence over columnFieldIndex when provided.
   readonly columnFieldIndices?: readonly number[] | undefined
   /// Deduplicated member lists per column level (required with ≥2 column levels,
   /// symmetric with rowLevelItems).
-  readonly colLevelItems?: readonly (readonly string[])[] | undefined
+  readonly colLevelItems?: readonly (readonly PivotSharedItem[])[] | undefined
   /// Column-by-column layout of the baked output data columns (excluding the
   /// trailing grand-total column; required with ≥2 column levels, symmetric with
   /// rowLines: data columns cover all levels, default columns are subtotals).
@@ -152,7 +156,7 @@ export interface PivotAddition {
 }
 
 /// Per-level row member lists: compatible with the legacy single-level rowItems form.
-function rowLevelItemsOf(addition: PivotAddition): readonly (readonly string[])[] {
+function rowLevelItemsOf(addition: PivotAddition): readonly (readonly PivotSharedItem[])[] {
   return addition.rowLevelItems ?? [addition.rowItems]
 }
 
@@ -174,7 +178,7 @@ function colFieldIndicesOf(addition: PivotAddition): readonly number[] {
 
 /// Per-level column member lists: compatible with the legacy single-level
 /// columnItems form.
-function colLevelItemsOf(addition: PivotAddition): readonly (readonly string[])[] {
+function colLevelItemsOf(addition: PivotAddition): readonly (readonly PivotSharedItem[])[] {
   if (addition.colLevelItems !== undefined) return addition.colLevelItems
   return addition.columnItems === undefined ? [] : [addition.columnItems]
 }
@@ -224,8 +228,8 @@ const AGG_SUBTOTALS: Record<PivotAggregation, string | null> = {
 }
 
 /// Page fields with a member list are index fields like row/column levels.
-function pageLevelItemsByField(addition: PivotAddition): Map<number, readonly string[]> {
-  const byField = new Map<number, readonly string[]>()
+function pageLevelItemsByField(addition: PivotAddition): Map<number, readonly PivotSharedItem[]> {
+  const byField = new Map<number, readonly PivotSharedItem[]>()
   ;(addition.pageFieldIndices ?? []).forEach((fieldIdx, index) => {
     const items = addition.pageLevelItems?.[index]
     if (items !== undefined) byField.set(fieldIdx, items)
@@ -257,9 +261,11 @@ export async function applyPivotAdditions(
 
     // Read actual source data so the cache is pre-populated and LibreOffice /
     // WPS can display the correct values without a manual refresh.
-    const sourceRows = await readSourceRows(pkg, addition)
-
-    const recordsXml = buildCacheRecordsXml(sourceRows, addition)
+    const read = await readSourceRows(pkg, addition)
+    // a source changed since the layout has values that no member stands for: Excel reads it again
+    const listed = losesField(addition) ? undefined : buildCacheRecordsXml(read, addition)
+    const sourceRows = listed === undefined ? [] : read
+    const recordsXml = listed ?? buildCacheRecordsXml([], addition)!
     const recordCount = sourceRows.length
 
     const recordsPath = await allocatePartPath(pkg, 'xl/pivotCache/pivotCacheRecords', '.xml')
@@ -275,7 +281,15 @@ export async function applyPivotAdditions(
       relativeTarget(cachePath, recordsPath),
     )
     touchedEntries.add(relsPathFor(cachePath))
-    pkg.add(cachePath, buildCacheDefinitionXml(recordsRelId, addition, recordCount))
+    const cacheXml = buildCacheDefinitionXml(
+      recordsRelId,
+      addition,
+      recordCount,
+      numberFormats.customNumFmtId,
+      workbookDate1904(workbookXml),
+      sourceRows,
+    )
+    pkg.add(cachePath, recordCount === 0 ? setPivotRefreshOnLoad(cacheXml) : cacheXml)
     touchedEntries.add(cachePath)
     await registerContentTypeOverride(pkg, cachePath, PIVOT_CACHE_CONTENT_TYPE, touchedEntries)
 
@@ -318,7 +332,7 @@ export async function applyPivotAdditions(
 
 /// One raw source row: element per cacheField, in fieldNames order.
 /// Strings are the decoded text; numbers are JS numbers; null = blank.
-type SourceValue = string | number | null
+type SourceValue = string | number | boolean | null
 
 /// Read the shared-string table from the package (returns [] when absent).
 async function readPivotSharedStrings(pkg: MutablePackage): Promise<readonly string[]> {
@@ -397,10 +411,7 @@ async function readSourceRows(
       }
       const c = startColumn + column
       const address = `${columnLabel(c)}${r + 1}`
-      row.push(
-        addition.labels?.[address] ??
-          extractCellValue(cells.get(address) ?? '', address, sharedStrings),
-      )
+      row.push(extractCellValue(cells.get(address) ?? '', address, sharedStrings))
     }
     rows.push(row)
   }
@@ -433,14 +444,22 @@ function extractCellValue(
     return sharedStrings[idx] ?? null
   }
   if (type === 'str') return decodePivotXmlEntities(rawValue)
-  if (type === 'b') return isTrueBooleanCell(rawValue) ? 1 : 0
+  if (type === 'b') return isTrueBooleanCell(rawValue)
   const n = Number(rawValue)
   return Number.isFinite(n) ? n : decodePivotXmlEntities(rawValue)
 }
 
 // ─── Cache records XML builder ───────────────────────────────────────────────
 
-/// Build the pivotCacheRecords XML from raw source rows.
+/// What the records have of a field that is not laid out.
+function recordValue(value: SourceValue): string | number | null {
+  if (value === null || value === '') return null
+  const n = Number(value)
+  return Number.isFinite(n) ? n : String(value)
+}
+
+/// Build the pivotCacheRecords XML from raw source rows; undefined when a dimension field has a
+/// value that is not in its sharedItems.
 /// Each <r> element has one child per cacheField:
 ///   - dimension fields (rowFieldIndices, columnFieldIndex): <x v="N"/> (sharedItems index)
 ///   - numeric value fields: <n v="V"/>
@@ -449,7 +468,7 @@ function extractCellValue(
 function buildCacheRecordsXml(
   sourceRows: readonly SourceValue[][],
   addition: PivotAddition,
-): string {
+): string | undefined {
   if (sourceRows.length === 0) {
     return (
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
@@ -471,12 +490,13 @@ function buildCacheRecordsXml(
   const sharedItemsByField = new Map<number, PivotMembers>()
   const registerLevelItems = (
     fieldIndices: readonly number[],
-    levelItems: readonly (readonly string[])[],
+    levelItems: readonly (readonly PivotSharedItem[])[],
   ): void => {
     levelItems.forEach((items, level) => {
       const fieldIdx = fieldIndices[level]
       if (fieldIdx === undefined) return
-      sharedItemsByField.set(fieldIdx, new PivotMembers(items))
+      const dates = isDateFormat(addition.fieldFormats?.[fieldIdx] ?? undefined)
+      sharedItemsByField.set(fieldIdx, new PivotMembers(items, dates))
     })
   }
   registerLevelItems(addition.rowFieldIndices, rowLevelItemsOf(addition))
@@ -492,28 +512,26 @@ function buildCacheRecordsXml(
     groupingByField.set(fieldIndex, grouping)
   }
 
+  let unlisted = false
   const records = sourceRows
     .map((row) => {
       const cells = row.map((value, colOffset) => {
         if (dimensionFields.has(colOffset)) {
           const lookup = sharedItemsByField.get(colOffset)!
           const grouping = groupingByField.get(colOffset)
-          const key = grouping ? groupLabel(grouping, value) : value === null ? '' : String(value)
-          const idx = lookup.indexOf(key)
-          if (idx === undefined) {
-            return '<m/>'
-          }
+          const idx = lookup.indexOf(grouping ? groupLabel(grouping, value) : value)
+          if (idx === undefined) unlisted = true
           return `<x v="${idx}"/>`
         }
-        if (value === null || value === '') return '<m/>'
-        if (typeof value === 'number') return `<n v="${value}"/>`
-        const n = Number(value)
-        if (Number.isFinite(n)) return `<n v="${n}"/>`
-        return `<s v="${escapeAttribute(encodeXlsxEscapes(String(value)))}"/>`
+        const recorded = recordValue(value)
+        if (recorded === null) return '<m/>'
+        if (typeof recorded === 'number') return `<n v="${recorded}"/>`
+        return `<s v="${escapeAttribute(encodeXlsxEscapes(recorded))}"/>`
       })
       return `<r>${cells.join('')}</r>`
     })
     .join('')
+  if (unlisted) return undefined
 
   return (
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
@@ -606,7 +624,7 @@ function validateAddition(addition: PivotAddition): void {
   const validateAxisLines = (
     axis: 'row' | 'column',
     levels: number,
-    levelItems: readonly (readonly string[])[] | undefined,
+    levelItems: readonly (readonly PivotSharedItem[])[] | undefined,
     lines: readonly PivotAddRowLine[] | undefined,
   ): void => {
     if (levels < 2) return
@@ -657,7 +675,7 @@ function validateAddition(addition: PivotAddition): void {
   }
   const validateHidden = (
     hiddenPerLevel: readonly (readonly number[])[] | undefined,
-    levelItems: readonly (readonly string[])[],
+    levelItems: readonly (readonly PivotSharedItem[])[],
   ): boolean =>
     (hiddenPerLevel ?? []).every((hidden, level) =>
       hidden.every((member) => member >= 0 && member < (levelItems[level]?.length ?? 0)),
@@ -716,12 +734,24 @@ export function addWorkbookPivotCache(workbookXml: string, cacheId: number, relI
   return workbookXml.slice(0, closeAt) + element + workbookXml.slice(closeAt)
 }
 
+function fieldNumFmtId(
+  addition: PivotAddition,
+  field: number,
+  customNumFmtId: (pattern: string) => number,
+): number {
+  const format = addition.fieldFormats?.[field]
+  return format ? (builtinNumFmtId(format) ?? customNumFmtId(format.trim())) : 0
+}
+
 /// Exported for pivot layout edits (A3): the cacheDefinition is regenerated
 /// with the edited dimension fields' sharedItems, keeping the records rel id.
 export function buildCacheDefinitionXml(
   recordsRelId: string,
   addition: PivotAddition,
   recordCount: number,
+  customNumFmtId: (pattern: string) => number = () => 0,
+  date1904 = false,
+  sourceRows: readonly SourceValue[][] = [],
 ): string {
   // All dimension fields (row levels + column levels + page) get sharedItems lists.
   const colFieldIndices = colFieldIndicesOf(addition)
@@ -732,7 +762,7 @@ export function buildCacheDefinitionXml(
   ])
   // Row/column fields have one member table per level (cacheField sharedItems
   // order = index within the level).
-  const levelItemsByField = new Map<number, readonly string[]>()
+  const levelItemsByField = new Map<number, readonly PivotSharedItem[]>()
   addition.rowFieldIndices.forEach((fieldIdx, level) => {
     levelItemsByField.set(fieldIdx, rowLevelItemsOf(addition)[level] ?? [])
   })
@@ -746,21 +776,17 @@ export function buildCacheDefinitionXml(
   const fields = addition.fieldNames
     .map((name, index) => {
       if (!dimensionFieldSet.has(index)) {
-        return `<cacheField name="${escapeAttribute(name)}" numFmtId="0"><sharedItems/></cacheField>`
+        const values = unlistedItemsXml(sourceRows.map((row) => recordValue(row[index] ?? null)))
+        return `<cacheField name="${escapeAttribute(name)}" numFmtId="0">${values}</cacheField>`
       }
-      const items: readonly string[] = levelItemsByField.get(index) ?? []
-      const sharedItems =
-        items.length === 0
-          ? '<sharedItems/>'
-          : `<sharedItems count="${items.length}"${longTextAttribute(items)}>` +
-            items
-              .map(
-                (item) =>
-                  `<s v="${escapeAttribute(encodeXlsxEscapes(cutText(item, CELL_TEXT_MAX)))}"/>`,
-              )
-              .join('') +
-            '</sharedItems>'
-      return `<cacheField name="${escapeAttribute(name)}" numFmtId="0">${sharedItems}</cacheField>`
+      const format = addition.fieldFormats?.[index] ?? undefined
+      const sharedItems = sharedItemsXml(
+        levelItemsByField.get(index) ?? [],
+        isDateFormat(format),
+        date1904,
+      )
+      const numFmtId = fieldNumFmtId(addition, index, customNumFmtId)
+      return `<cacheField name="${escapeAttribute(name)}" numFmtId="${numFmtId}">${sharedItems}</cacheField>`
     })
     .join('')
   // Calculated fields are appended after all source fields: databaseField="0",
@@ -778,7 +804,7 @@ export function buildCacheDefinitionXml(
   return (
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
     `<pivotCacheDefinition xmlns="${MAIN_NS}" xmlns:r="${REL_NS}" r:id="${recordsRelId}" ` +
-    `refreshedBy="gladoffice" createdVersion="8" refreshedVersion="8" ` +
+    `refreshedBy="${WRITES_VALUES}" createdVersion="8" refreshedVersion="8" ` +
     `minRefreshableVersion="3" recordCount="${recordCount}">` +
     '<cacheSource type="worksheet">' +
     `<worksheetSource ref="${areaToRef(addition.sourceArea)}" ` +
@@ -815,9 +841,14 @@ export function buildPivotTableXml(
   const pivotFields = addition.fieldNames
     .map((_, index) => {
       const level = levelByField.get(index)
+      const numFmtId = fieldNumFmtId(addition, index, customNumFmtId)
+      const isValue = addition.values.some((value) => value.fieldIndex === index)
+      const attributes =
+        (numFmtId ? ` numFmtId="${numFmtId}"` : '') + (isValue ? ' dataField="1"' : '')
       if (level !== undefined) {
         return axisPivotField(
           'axisRow',
+          attributes,
           (rowLevelItems[level] ?? []).length,
           tabular,
           new Set(addition.rowHiddenItems?.[level] ?? []),
@@ -827,18 +858,17 @@ export function buildPivotTableXml(
       if (colLevel !== undefined) {
         return axisPivotField(
           'axisCol',
+          attributes,
           (colLevelItems[colLevel] ?? []).length,
           tabular,
           new Set(addition.colHiddenItems?.[colLevel] ?? []),
         )
       }
-      if (addition.values.some((value) => value.fieldIndex === index)) {
-        return `<pivotField dataField="1" showAll="0"${tabular ? ' compact="0" outline="0"' : ''}/>`
-      }
       if (pageFieldSet.has(index)) {
-        return axisPivotField('axisPage', (pageItemsByField.get(index) ?? []).length, tabular)
+        const count = (pageItemsByField.get(index) ?? []).length
+        return axisPivotField('axisPage', attributes, count, tabular)
       }
-      return `<pivotField showAll="0"${tabular ? ' compact="0" outline="0"' : ''}/>`
+      return `<pivotField${isValue ? ' dataField="1"' : ''} showAll="0"${tabular ? ' compact="0" outline="0"' : ''}/>`
     })
     .join('')
   // Calculated fields follow the same append order as cacheFields, each taking a
@@ -1082,6 +1112,7 @@ export function builtinNumFmtId(numFmt: string): number | undefined {
 
 function axisPivotField(
   axis: 'axisRow' | 'axisCol' | 'axisPage',
+  attributes: string,
   itemCount: number,
   tabular = false,
   hidden?: ReadonlySet<number>,
@@ -1093,7 +1124,7 @@ function axisPivotField(
     (_, index) => `<item x="${index}"${hidden?.has(index) ? ' h="1"' : ''}/>`,
   ).join('')
   return (
-    `<pivotField axis="${axis}" showAll="0"${tabular ? ' compact="0" outline="0"' : ''}>` +
+    `<pivotField axis="${axis}"${attributes} showAll="0"${tabular ? ' compact="0" outline="0"' : ''}>` +
     `<items count="${itemCount + 1}">${items}<item t="default"/></items>` +
     '</pivotField>'
   )

@@ -601,6 +601,13 @@
           "file": "zip",
           "via": "export",
           "docKind": ["site", "app"]
+        },
+        {
+          "id": "hugo",
+          "ext": "hugo",
+          "file": "zip",
+          "via": "export",
+          "docKind": ["site", "app"]
         }
       ]
     },

@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Ouvrez votre fichier SRT",
-      "text": "Appuyez sur **Ouvrir Sous-titres** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.srt`, ou déposez-le dans la fenêtre."
+      "text": "Appuyez sur **Ouvrir Éditeur de sous-titres** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.srt`, ou déposez-le dans la fenêtre."
     },
     {
       "title": "Enregistrez en VTT",
@@ -63,7 +63,7 @@
     {
       "h2": "Anciens SRT dans d’autres encodages",
       "paragraphs": [
-        "De nombreux fichiers SRT ont été enregistrés avec un ancien encodage comme Windows-1252, GB18030 ou Big5. L’application Sous-titres affiche dans la ligne d’état l’encodage utilisé. Si les lettres semblent fausses, choisissez-y le bon avant de modifier ou de convertir. Le fichier VTT est toujours en UTF-8, ce qu’attendent les navigateurs."
+        "De nombreux fichiers SRT ont été enregistrés avec un ancien encodage comme Windows-1252, GB18030 ou Big5. L’Éditeur de sous-titres affiche dans la ligne d’état l’encodage utilisé. Si les lettres semblent fausses, choisissez-y le bon avant de modifier ou de convertir. Le fichier VTT est toujours en UTF-8, ce qu’attendent les navigateurs."
       ]
     }
   ],

@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest'
-import { herPhoneOf, phoneOf, type PhoneName, type VowelName } from '../../src/sing/phones'
+import { loadSinging } from '../../src/sing/on-use'
+import {
+  herPhoneOf,
+  phoneOf,
+  phoneSeconds,
+  type PhoneName,
+  type VowelName,
+} from '../../src/sing/phones'
 import type { PhraseNote } from '../../src/sing/phrases'
 import { SINGERS } from '../../src/synth/instruments/singer'
 import { biquad, mtof, type Voice } from '../../src/synth/instruments/voice'
@@ -8,6 +15,7 @@ import { mulberry32 } from '../../src/synth/prng'
 import { cents, checkFamily, pitchOf, rms, rmsAt } from './family'
 
 const SR = 44_100
+await loadSinging()
 
 checkFamily('singers', SINGERS, {
   budget: 40,
@@ -60,6 +68,23 @@ it("the singer's vowels have their resonances where the table says", () => {
   }
 })
 
+it('a nasal vowel has a gap where the plain one is full, and is as loud', () => {
+  const singers = [SINGERS.singer, SINGERS.singerHigh]
+  for (const [i, midi] of [41, 60, 69, 79].entries()) {
+    const voice = singers[i >> 1]!
+    const [plain, nasal] = (['AA', 'AA*'] as const).map((held) =>
+      phrase(vowel(held, midi), { breath: 0 }, voice),
+    ) as [Float64Array, Float64Array]
+    expect(rmsAt(nasal, 0.3, 0.9) / rmsAt(plain, 0.3, 0.9), `${midi}`).toBeCloseTo(1, 0)
+    const sounding = nasal.subarray(0.3 * SR)
+    expect(Math.abs(cents(pitchOf(sounding, mtof(midi)), mtof(midi))), `${midi}`).toBeLessThan(5)
+    if (i) continue
+    const share = (x: Float64Array, hz: number) => band(x, hz, 0.3, 0.9, 8) / rmsAt(x, 0.3, 0.9)
+    expect(share(nasal, 470)).toBeLessThan(0.6 * share(plain, 470))
+    expect(share(nasal, 260)).toBeGreaterThan(share(plain, 260))
+  }
+})
+
 it("the high singer's vowels have a woman's resonances and a softer pulse", () => {
   const high = (held: VowelName, midi: number) =>
     phrase(vowel(held, midi), { breath: 0 }, SINGERS.singerHigh)
@@ -102,6 +127,26 @@ it('an s is noise above 4 kHz and a t is a silence', () => {
   expect(band(s, 7000, 0.42, 0.48)).toBeGreaterThan(5 * band(s, 7000, 0.2, 0.3))
   const t = between('T')
   expect(rms(t.subarray(0.425 * SR, 0.44 * SR))).toBeLessThan(0.1 * rmsAt(t, 0.2, 0.3))
+})
+
+it('k bursts higher before "ee" than before "oh"', () => {
+  // the burst's share of high sound; the breath and the vowel come after it
+  const high = (held: VowelName) => {
+    const x = phrase([
+      { at: 0, end: 0.5, midi: 50, vel: 1, syllable: { on: [], held: 'A', off: [] } },
+      { at: 0.5, end: 1, midi: 50, vel: 1, syllable: { on: ['K'], held, off: [] } },
+    ])
+    const breath = phoneOf('K').d / 2
+    const [from, to] = [0.5 - breath - 0.012, 0.5 - breath]
+    return band(x, 2900, from, to) / band(x, 1500, from, to)
+  }
+  expect(high('IY')).toBeGreaterThan(3 * high('O'))
+})
+
+it('a Chinese ch hisses about twice as long as zh', () => {
+  const [, ch] = phoneSeconds(['T', 'SH'])
+  const [, zh] = phoneSeconds(['D', 'SH'])
+  expect(ch! / zh!).toBeGreaterThan(1.7)
 })
 
 it('vowels are equally loud from low to high', () => {

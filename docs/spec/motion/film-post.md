@@ -60,7 +60,7 @@ Owner rule: blur by on-screen speed, only for moving layers.
   with a move of its own is a run of one. A run's **travel** is the farthest any corner of
   its pictures moves from the open to the close, in output px. Under 2 px the run is drawn
   as without blur. A layer drawn as the player shows it (`sampled`) or from a deep zoom's
-  picture (`deep`), a blended layer (`blend`) and an opted-out element's layer never join a
+  picture (`deep`), a blended layer (`blend`, its own or its group's) and an opted-out element's layer never join a
   run and are never blurred; an op not drawn at an end (an entrance starting, a page across a cut), or drawn
   there by the player (`sampled`: its op has no matrix), stays where the frame has it at
   that end.
