@@ -308,6 +308,13 @@ describe('every command from the packed package', { timeout: 600_000 }, () => {
     ok('setup --remove')
   })
 
+  it('everyday: a sum, the holidays and a QR code read back, all from the package', () => {
+    expect(ok('everyday calc --expression 0.1+0.2').out).toContain('0.3')
+    expect(ok('everyday holidays --country DE --year 2027').out).toContain('2027-10-03')
+    ok('everyday qr_make --text https://example.com --out qr.png')
+    expect(ok('everyday qr_read --file qr.png').out).toContain('https://example.com')
+  })
+
   it('the MCP server lists its tools and answers a call', async () => {
     tried.add('mcp')
     const client = new Client({ name: 'packed', version: '1' })

@@ -12,5 +12,3 @@ export const tools = [
   { id: 'units', icon: Ruler, load: () => import('./units/Tool.svelte') },
   { id: 'text', icon: Type, load: () => import('./text/Tool.svelte'), wide: true },
 ] as const
-
-export type Tool = (typeof tools)[number]

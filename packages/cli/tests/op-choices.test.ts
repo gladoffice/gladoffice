@@ -249,7 +249,7 @@ describe('a field with a list of values refuses another value and names the choi
           })),
         )
       // a catalog of another shape must not pass as one without choices
-      expect(cases.length > 0).toBe(domain !== 'text' && domain !== 'subtitles')
+      expect(cases.length > 0).toBe(domain !== 'subtitles')
       if (!cases.length) return
       const dir = tempDir()
       const file = await make(dir)
