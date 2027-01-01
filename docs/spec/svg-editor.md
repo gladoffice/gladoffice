@@ -1606,7 +1606,8 @@ pictures that keep transparency`.
     unknown name is refused, naming it), and the MCP `convert` tool's `.svg` → `svg`
     route with `options.svgo`. Same code, same defaults. `--text embed|outline|names` (MCP
     `text`, the workspace's `document_export` option `text`) is the dialog's Text; without
-    it, font names only (2026-12-09; conversions.md 10.7).
+    it, font names only (2026-12-09; conversions.md 10.7). With `embed` each text also names,
+    after its font, the script fallbacks embedded for it.
   - Acceptance (`io/svg-optimize.test.ts`, `ExportDialog.optimize.test.ts`,
     `packages/cli/tests/svg-export.test.ts`, `e2e/web/svg-export.spec.ts`: `the Optimized SVG
 keeps the bone animation playing and drops the editor model`): `the optimized SVG has no editor model or editor
