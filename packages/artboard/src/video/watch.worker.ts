@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // A screen recording watched off the page (watch-clip.ts): the file in, what was seen out, or
 // `{ error }`. One job per worker (runWorkerTask).
+// first: for a clip with transparency Mediabunny starts workers in this one
+import '@gladoffice/platform/trusted-types-default'
 import { wholePercents } from '@gladoffice/platform/worker-task'
 import { watchFrames } from './watch-frames'
 
