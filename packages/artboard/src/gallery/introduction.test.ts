@@ -66,7 +66,9 @@ const libraryOf = (index: TemplateMeta[]): TemplateLibrary => ({
   loadLookNames: async () => ({ puppet: 'Character animation' }),
   loadNames: async (_category, lang) =>
     lang === 'es' ? { [INTRODUCTION_FILM]: 'Conoce GladOffice' } : {},
-  loadTranslatedTags: async () => ({ [INTRODUCTION_FILM]: ['产品介绍', 'suite bureautique'] }),
+  loadTranslatedTags: async () => ({
+    [INTRODUCTION_FILM]: ['产品介绍', '办公套件', 'suite bureautique'],
+  }),
   load: vi.fn(),
 })
 const library = libraryOf(rows)
@@ -100,12 +102,10 @@ it('a query puts the introduction film first only when it asks for it', async ()
     'product intro',
     'Product introduction',
     'introduction video',
-    'collage',
     '介绍',
     'GladOffice介绍',
     '产品介绍',
     'decouvrir',
-    'suite bureautique',
   ])
     expect(await asksForIntroduction(library, query, 'en'), query).toBe(true)
   expect(await asksForIntroduction(library, 'conoce', 'es')).toBe(true)
@@ -115,6 +115,11 @@ it('a query puts the introduction film first only when it asks for it', async ()
     'app',
     'video',
     'concert',
+    'collage',
+    'launch video',
+    'suite bureautique',
+    '办公套件',
+    '公司介绍',
     'introduction to biology',
     'int',
     '婚礼',

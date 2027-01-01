@@ -985,10 +985,11 @@ computed in the browser from bundled data; nothing is sent anywhere.
   editor's "All" view. The other filters apply to it as to any template, and it goes before the
   reader's own language. With a query the order stays relevance, and the film is first only when
   the query asks for it: the query names it (names first, editors/design.md) in any language the
-  catalogue has its name in, is one of its tags (translated ones too), or has only words of its
-  names and tags, at least one of them from a name ("product introduction"); five letters or more
-  that begin a word of a name count as that word ("intro"). So "wedding", or a word found only in
-  its description or inside one of its tags ("app"), never puts it first. Every other list keeps
+  catalogue has its name in, or has only words of its names and tags (translated ones too), at
+  least one of them from a name ("product introduction"); five letters or more that begin a word
+  of a name count as that word ("intro"), and a Chinese tag that holds a name's word counts whole
+  (the Chinese for "product introduction"). So a subject never puts it first, not even one of its own tags ("collage",
+  "app") or a word of its description. Every other list keeps
   its order: "All" in Home's gallery, Home's strip, and what agents are given (`template_search`,
   `design search`, the host's `templates`), since an agent takes the first hits as candidates for
   the user's own video. The film is named once, in

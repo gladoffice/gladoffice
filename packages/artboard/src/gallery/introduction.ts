@@ -2,7 +2,7 @@
 // The film that introduces GladOffice stands first where a person browses films, or asks for it
 // (docs/spec/template-semantics.md, Importance and the library's order). Only the gallery does
 // this: an agent's first hits are candidates for the user's own video.
-import { namesIndex, normalize, queryWords, TIER, words } from '@gladoffice/i18n/search-rank'
+import { namesIndex, normalize, queryWords, words } from '@gladoffice/i18n/search-rank'
 import type { TemplateLibrary } from '../host/catalog-types'
 
 export const INTRODUCTION_FILM = 'video-gladoffice-introduction-g42102'
@@ -16,7 +16,7 @@ export function introductionFirst<T extends { id: string }>(list: T[]): T[] {
 /** a shorter beginning of a word is still on its way to other words ("int": interior) */
 const BEGINNING = 5
 
-/** whether `query` asks for the introduction film, by its names and tags */
+/** whether `query` asks for the introduction film: by a name, or by a name's word beside its tags' */
 export async function asksForIntroduction(
   library: TemplateLibrary,
   query: string,
@@ -39,16 +39,18 @@ export async function asksForIntroduction(
   ].filter((name): name is string => !!name)
   const tags = [...film.tags, ...(tagged?.[film.id] ?? [])]
 
-  const index = namesIndex([
-    ['name', names],
-    ['tag', tags],
-  ] as const)
-  const tiers = index.tiers(query, lang)
-  if (tiers.has('name') || tiers.get('tag') === TIER.EXACT) return true
+  if (namesIndex([[film.id, names]]).tiers(query, lang).size) return true
 
   const wordsOf = (texts: string[]) => texts.flatMap((text) => words(normalize(text)))
   const nameWords = wordsOf(names)
   const tagWords = wordsOf(tags)
+  // Chinese writes "product introduction" as one word, which holds the name's "introduction"
+  const asked = normalize(query)
+  if (
+    tagWords.includes(asked) &&
+    nameWords.some((each) => /^\p{Script=Han}{2,}$/u.test(each) && asked.includes(each))
+  )
+    return true
   const inName = (word: string) =>
     nameWords.some((each) => each === word || (word.length >= BEGINNING && each.startsWith(word)))
   const wanted = queryWords(query, lang)
