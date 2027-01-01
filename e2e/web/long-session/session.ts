@@ -214,8 +214,9 @@ export async function runSession(
   const earlier = await copyOf()
   const before = await shown(root)
   let last = before
-  // a chosen edit may change nothing, such as Delete on an empty page
-  for (let i = 0; i < 10 && last === before; i++) {
+  // a chosen edit may change nothing, such as Delete on an empty page; a panel that opens with it
+  // can still have the page drawn at another zoom
+  for (let i = 0; i < 10 && alike(last, before); i++) {
     await edit(root)
     last = await shown(root)
   }
