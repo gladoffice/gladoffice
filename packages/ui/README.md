@@ -15,6 +15,15 @@ Many subpath exports (see `package.json`); the ones that matter:
 - `./svelte/*`: `Dropdown`, `MenuSelect`, `MenuButton` (a button that opens a menu of commands, music-library.md, Download), `EditableMenuSelect`, `ColorPicker`, `ColorDropdown`, `HsvPicker`, `HexField`, `ZoomGroup`, `SliderField` (a number field whose slider shows while it has the focus, shell.md, Slider field), `UnitField` and `UnitBox` (a number field with its unit inside, and the box that draws a unit inside any field; `./units` parses, converts and formats typed values with units; shell.md, Units inside number fields), `Icon`, `menu`, `reactive-strings` (a lazy
   dictionary whose labels follow when their language arrives), `listbox-grid` (arrow, Home, End and
   Enter keys over a grid of option tiles; left and right follow the grid's text direction).
+- Signing in to publish (docs/spec/publish-sign-in.md): `./svelte/SignIn.svelte`,
+  `./svelte/RepositoryChoice.svelte`, `./svelte/TokenField.svelte`, words in `./svelte/sign-in-strings`.
+- `./svelte/AccessibilityFindings.svelte`: the findings panel of the accessibility checkers, words
+  in `./svelte/accessibility-strings` (docs/spec/document-accessibility.md).
+- Diagrams (docs/spec/diagrams.md, docs/spec/smartart.md): `./svelte/DiagramLayoutGallery.svelte`,
+  `./svelte/DiagramNodePanel.svelte`, `./svelte/DiagramMermaid.svelte`.
+- `./svelte/CurveLane.svelte` (a volume or pan curve drawn by hand, docs/spec/audio.md, Curves),
+  `./sound-output` (the words when no sound output opens), `./reduced-motion.css` (the interface
+  holds still, docs/spec/shell.md, Interface motion).
 - `./svelte/ShortcutsButton.svelte` and `./svelte/ShortcutsDialog.svelte`: every editor's Keyboard
   shortcuts button (the last control before Zoom out) and the list it opens, loaded on use
   (docs/spec/editors.md, Keyboard shortcuts button).
@@ -71,7 +80,8 @@ Many subpath exports (see `package.json`); the ones that matter:
 
 - Partly from GenOffice (Apache-2.0); edited files carry `Modified by GladOffice.`
 - Chrome colours only from `src/tokens.css`; document content never uses these tokens.
-- The Svelte controls carry no strings: every label comes in as a prop, from the app's `@gladoffice/i18n` keys.
+- The Svelte controls carry no strings: every label comes in as a prop, from the app's `@gladoffice/i18n`
+  keys. The sign-in, accessibility and sound-output words, which several hosts share, are the exception.
 - Subpaths listed in the spec stay free of React (`tests/react-free-subpaths.test.ts`).
 - Every button and dropdown shows the pointer cursor (`tests/pointer-cursor.test.ts`).
 

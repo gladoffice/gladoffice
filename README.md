@@ -37,7 +37,7 @@ GladOffice is based on GenOffice by Mainfunc, Inc. (Apache-2.0); see
 | Presentation   | PowerPoint-compatible decks with animations, presenter view and talks recorded as video (.pptx, .ppsx, .ppt, .odp); opens Keynote                            |
 | PDF            | Read, edit, annotate, fill forms, sign, check accessibility, recognise scanned text; convert to .docx, .pptx, .xlsx                                          |
 | Design         | Social posts, flyers, folded leaflets, posters, resumes, invitations, business cards (.glad; PNG, JPG, PDF, SVG); opens Visio and Publisher files            |
-| Website & App  | Responsive websites, landing pages and app screens, exported as HTML                                                                                         |
+| Website & App  | Responsive websites, landing pages and app screens, exported as HTML, Astro or Hugo; websites publish to your own GitHub repository or Cloudflare account    |
 | Video          | Animated and motion-graphics videos with a timeline, music, sound effects and voice (MP4, WebM, GIF)                                                         |
 | Image          | Photo editing with layers, masks, brushes, retouching, text and animation (PNG, JPEG, WebP, AVIF, GIF, PSD, TIFF; opens HEIC, JPEG XL and camera RAW)        |
 | SVG Vector     | Vector drawings, icons and animations with bones (SVG; PNG, PDF, Lottie, MP4, GIF); opens Illustrator .ai files                                              |
@@ -64,6 +64,8 @@ DOCX).
 - **Version history**: every save keeps a local copy (the last 20 of each document); File ›
   Version history… previews or restores one, and in Document, PDF and Code & Text compares it with
   the current file.
+- **Accessibility check** in Document, Spreadsheet, Presentation and PDF, with fixes; Document,
+  Presentation and Design write tagged PDF.
 - **Commands** (Ctrl+K, ⌘K on a Mac) reaches new documents, open, save, tabs, theme and
   language from the keyboard, and the interface works without a mouse (a skip link, F6
   between the top bar and the editor, Tab order, Escape).
@@ -137,7 +139,8 @@ start: AI goes to the provider you configured, and only when you press the butto
 it, such as Use these settings, Test connection, Send, Translate or Generate (a local agent or
 your own AI tool talks to its own provider, as it always does); embedded content you add
 yourself (a video or a map) loads in the editor only after you press Preview, while a site you
-export loads its embeds as usual; and signing a PDF with a timestamp sends a fingerprint of
+export loads its embeds as usual; publishing a website, and editing its articles afterwards, talks
+to GitHub or Cloudflare with your own account; and signing a PDF with a timestamp sends a fingerprint of
 the signature to the timestamp server you name. API keys stay in memory unless you choose to remember them on this device.
 The desktop app checks for and downloads new versions from the project's GitHub releases as
 your update setting allows, and its first run asks for that setting before any check. The
@@ -178,6 +181,9 @@ The desktop app adds:
   the file managers that take one (not GNOME Files)
 - a **phone remote** for slide shows: a phone on the same network shows the notes and turns
   the slides
+- **larger AI models** to download for some of the on-device tools
+- **publishing a website** to your Cloudflare account, and signing in to GitHub or Cloudflare
+  instead of pasting a token
 - **git folders**: Version history can keep every save of a document as a commit in a folder
   of yours
 - offline use: opening, editing, converting older formats, text recognition and Remove
