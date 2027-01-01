@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { getAbortSignal, untrack } from 'svelte'
-  import { arrange, loadLateOps, type VoiceNo } from '@gladoffice/music-core'
+  import { loadLateOps, type VoiceNo } from '@gladoffice/music-core'
   import { takeNotes, type PlayedKey } from '@gladoffice/music-core/record-take'
   import type { Address, MusicController } from './controller.svelte'
   import type { EditResult } from './entry'
@@ -9,6 +9,7 @@
   import { readMetronome, readRecordGrid } from './metronome'
   import { openMidi, stepEntry, type Listener } from './midi-in'
   import type { Player } from './player.svelte'
+  import { arrangedTime } from './score-read'
   import { playFailed, type MusicMessage } from './strings'
 
   /**
@@ -109,7 +110,8 @@
     const { doc, opened, track } = controller
     const at = currentBar
     const into = voice
-    const from = (at && secondsAtBar(arrange(doc), at.section, at.bar, 0, player.position())) ?? 0
+    const from =
+      (at && secondsAtBar(arrangedTime(doc), at.section, at.bar, 0, player.position())) ?? 0
     controller.taking = takeName
     keys = []
     held.clear()

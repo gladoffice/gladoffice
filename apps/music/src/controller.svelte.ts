@@ -5,7 +5,6 @@
  */
 import {
   applyMusicOps,
-  checkScore,
   notesTracks,
   sectionContexts,
   type VoiceNo,
@@ -17,6 +16,7 @@ import {
 import { COMPARED, documentEdits } from '@gladoffice/platform/document-edits'
 import type { OpFailure } from '@gladoffice/platform/op-catalog'
 import { voiceOf } from './entry'
+import { scoreIssues } from './score-read'
 
 /** One event of a notes track: section id, 1-based bar and note. */
 export interface Address {
@@ -70,7 +70,7 @@ export class MusicController {
   recording = $state(false)
   /** one more with every other document: a take of the one before is dropped */
   opened = 0
-  issues = $derived.by<Issue[]>(() => checkScore(this.doc))
+  issues = $derived.by<Issue[]>(() => scoreIssues(this.doc))
   /** bumps on every change, for the views that depend on the score */
   revision = $state(0)
   private undoStack: Step[] = []
