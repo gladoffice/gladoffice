@@ -326,6 +326,9 @@ break before a line that opens with a superscript still gets its page gap`
   mode 15; the other 4 are in files with odd headers). (16 paragraphs of 60 words with 9 and 24 pt
   between them: 180 of the 960 words stood on another page than in print, and every page was 27 px
   higher than its paper.)
+  A paragraph with "page break before" clears a picture or box that hangs below the page before, which
+  no longer reaches it on paper. At an ordinary turn, which is not known while measuring, such a box
+  still narrows the first lines of the next page.
 - **The room before a section that begins a page** is divided as if its first paragraph still stood
   below the one before: that one keeps its space after, and the new page begins with the rest
   (`foldSectionLeads`, once for the canvas, print and the page numbers of headings). Word shows
@@ -337,7 +340,7 @@ break before a line that opens with a superscript still gets its page gap`
 Tests: `apps/docs/tests/page-gap-full-sheet.test.ts`: `when a page break inside a paragraph ends it
 early`, `when it ends between two spaced paragraphs`, `when the turn falls in a row whose cells all
 go on`; `e2e/web/docs-columns.spec.ts`: `the canvas has every word where print has it: kept
-paragraphs with space before and after, in one column`, `… spaced paragraphs in sections that begin a
+paragraphs with space before and after, in one column`, `… a paragraph that begins a page behind a picture that hangs below its text`, `… spaced paragraphs in sections that begin a
 page`; `apps/docs/tests/anchor-shift-measure.test.ts`: `the room before a section that begins a page is
 divided as in Word`
 
