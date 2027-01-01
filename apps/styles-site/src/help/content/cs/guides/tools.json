@@ -9,7 +9,7 @@
       "h2": "Kde nástroje najdete",
       "list": [
         {
-          "text": "**Nástroje** jsou poslední kartou na domovské stránce. Nabídka **Příkazy** (Ctrl+K, na Macu ⌘K) najde každý nástroj i podle názvu."
+          "text": "**Nástroje** jsou poslední kartou na domovské stránce. V nabídce **Příkazy** (Ctrl+K, na Macu ⌘K) můžete hledat podle názvu nástroje nebo podle toho, co potřebujete. Zkuste třeba „stopky“ nebo „půjčka“."
         },
         {
           "text": "Každý nástroj má vlastní adresu, kterou si můžete uložit do záložek, například `gladoffice.com/#/tools/calculator`."
@@ -29,7 +29,7 @@
           "text": "**Sloučit PDF** vás požádá o soubory PDF, spojí je do jednoho souboru a ten otevře v [aplikaci PDF](apps/pdf)."
         },
         {
-          "text": "**Komprimovat obrázky** otevře hromadný převod s nastavením pro převod obrázků do formátu WebP."
+          "text": "Příkaz **Komprimovat obrázky** otevře **Hromadný převod** s nastavením pro uložení menších kopií obrázků ve formátu WebP. Nastavte možnosti **Kvalita** a **Změnit velikost** a potom přidejte obrázky."
         },
         {
           "text": "**Odstranit pozadí** a **Text z obrázku** vás požádají o obrázek, otevřou ho v [aplikaci Obrázek](apps/image) a spustí v ní příslušnou funkci."

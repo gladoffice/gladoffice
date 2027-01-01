@@ -9,7 +9,7 @@
       "h2": "Encontrar as ferramentas",
       "list": [
         {
-          "text": "**Ferramentas** é o último cartão da tela inicial. Você também pode procurar cada ferramenta pelo nome em **Comandos** (Ctrl+K, ⌘K no Mac)."
+          "text": "**Ferramentas** é o último cartão da tela inicial. Em **Comandos** (Ctrl+K, ⌘K no Mac), você também pode buscar cada ferramenta pelo nome ou por uma palavra que descreva o que precisa, como “cronômetro” ou “empréstimo”."
         },
         {
           "text": "Cada ferramenta tem um endereço que você pode salvar nos favoritos, como `gladoffice.com/#/tools/calculator`."
@@ -29,7 +29,7 @@
           "text": "**Mesclar PDFs** pede que você escolha arquivos PDF e junta todos em um novo PDF no [aplicativo PDF](apps/pdf)."
         },
         {
-          "text": "**Compactar imagens** abre Conversão em lote com a opção de converter imagens em WebP já selecionada."
+          "text": "**Compactar imagens** abre **Conversão em lote** com as opções predefinidas para salvar cópias mais leves das suas imagens em WebP. Ajuste as opções **Qualidade** e **Redimensionar** e depois adicione as imagens."
         },
         {
           "text": "**Remover fundo** e **Texto de uma imagem** pedem uma imagem, abrem o arquivo no [aplicativo Imagem](apps/image) e executam a função nele."

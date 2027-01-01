@@ -9,7 +9,7 @@
       "h2": "Gdzie znaleźć narzędzia",
       "list": [
         {
-          "text": "**Narzędzia** to ostatni kafelek na stronie głównej. Każde narzędzie znajdziesz też po nazwie w menu **Polecenia** (Ctrl+K, na Macu ⌘K)."
+          "text": "**Narzędzia** to ostatni kafelek na stronie głównej. W menu **Polecenia** (Ctrl+K, na Macu ⌘K) każde narzędzie znajdziesz też po nazwie lub po haśle, które opisuje to, czego potrzebujesz, np. „stoper” lub „pożyczka”."
         },
         {
           "text": "Każde narzędzie ma własny adres, który możesz dodać do zakładek, np. `gladoffice.com/#/tools/calculator`."
@@ -29,7 +29,7 @@
           "text": "Po wybraniu plików PDF polecenie **Połącz PDF-y** łączy je w jeden nowy plik i otwiera go w [aplikacji PDF](apps/pdf)."
         },
         {
-          "text": "Polecenie **Kompresuj obrazy** otwiera Konwersję zbiorczą z ustawioną konwersją obrazów na WebP."
+          "text": "Polecenie **Kompresuj obrazy** otwiera narzędzie **Konwersja zbiorcza** z ustawieniami umożliwiającymi zapisanie mniejszych kopii obrazów w formacie WebP. Ustaw opcje **Jakość** i **Zmień rozmiar**, a następnie dodaj obrazy."
         },
         {
           "text": "Polecenia **Usuń tło** i **Tekst z obrazu** proszą o wybranie obrazu, otwierają go w [aplikacji Obraz](apps/image) i uruchamiają odpowiednią funkcję."

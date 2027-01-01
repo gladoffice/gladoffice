@@ -9,7 +9,7 @@
       "h2": "Werkzeuge finden",
       "list": [
         {
-          "text": "**Werkzeuge** ist die letzte Kachel auf der Startseite. Unter **Befehle** (Strg+K, ⌘K auf dem Mac) finden Sie jedes Werkzeug auch über seinen Namen."
+          "text": "**Werkzeuge** ist die letzte Kachel auf der Startseite. Unter **Befehle** (Strg+K, ⌘K auf dem Mac) finden Sie jedes Werkzeug über seinen Namen oder einen passenden Suchbegriff wie „stoppuhr“ oder „kredit“."
         },
         {
           "text": "Für jedes Werkzeug gibt es eine Adresse, die Sie als Lesezeichen speichern können, etwa `gladoffice.com/#/tools/calculator`."
@@ -29,7 +29,7 @@
           "text": "Bei **PDFs zusammenführen** wählen Sie PDF-Dateien aus. Daraus entsteht ein neues PDF, das sich in der [PDF-App](apps/pdf) öffnet."
         },
         {
-          "text": "**Bilder komprimieren** öffnet die Stapelkonvertierung mit der Voreinstellung, Bilder in WebP umzuwandeln."
+          "text": "**Bilder komprimieren** öffnet die **Stapelkonvertierung** mit passenden Einstellungen, um kleinere Kopien Ihrer Bilder im WebP-Format zu speichern. Legen Sie die Optionen **Qualität** und **Größe ändern** fest und fügen Sie dann die Bilder hinzu."
         },
         {
           "text": "Bei **Hintergrund entfernen** und **Text aus einem Bild** wählen Sie ein Bild aus. Es öffnet sich in der [Bild-App](apps/image), wo die jeweilige Funktion startet."

@@ -9,7 +9,7 @@
       "h2": "Trouver les outils",
       "list": [
         {
-          "text": "**Outils** est la dernière carte de l’accueil. Vous pouvez aussi rechercher chaque outil par son nom dans **Commandes** (Ctrl+K, ⌘K sur Mac)."
+          "text": "**Outils** est la dernière carte de l’accueil. Dans **Commandes** (Ctrl+K, ⌘K sur Mac), vous pouvez aussi rechercher chaque outil par son nom ou par un mot qui correspond à votre besoin, comme « chronomètre » ou « prêt »."
         },
         {
           "text": "Chaque outil a une adresse que vous pouvez ajouter à vos favoris, par exemple `gladoffice.com/#/tools/calculator`."
@@ -29,7 +29,7 @@
           "text": "**Fusionner des PDF** vous demande de choisir des PDF, puis ouvre dans [l’application PDF](apps/pdf) un nouveau PDF qui les réunit."
         },
         {
-          "text": "**Compresser des images** ouvre Conversion par lot avec la conversion des images en WebP présélectionnée."
+          "text": "**Compresser des images** ouvre **Conversion par lot** avec les réglages prévus pour enregistrer des copies plus légères de vos images au format WebP. Réglez les options **Qualité** et **Redimensionner**, puis ajoutez vos images."
         },
         {
           "text": "**Supprimer l’arrière-plan** et **Extraire le texte d’une image** vous demandent de choisir une image, puis l’ouvrent dans [l’application Image](apps/image) et y lancent la fonction correspondante."

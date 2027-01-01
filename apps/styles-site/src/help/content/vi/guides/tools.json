@@ -9,7 +9,7 @@
       "h2": "Tìm công cụ",
       "list": [
         {
-          "text": "**Công cụ** là thẻ cuối trên Trang chủ. Bạn cũng có thể mở **Lệnh** (Ctrl+K, ⌘K trên Mac) để tìm từng công cụ theo tên."
+          "text": "**Công cụ** là thẻ cuối trên Trang chủ. Bạn cũng có thể mở **Lệnh** (Ctrl+K, ⌘K trên Mac) để tìm từng công cụ theo tên hoặc nhập từ khóa phù hợp với nhu cầu, chẳng hạn như “đồng hồ bấm giờ” hay “khoản vay”."
         },
         {
           "text": "Mỗi công cụ có một địa chỉ để bạn đánh dấu trang, chẳng hạn `gladoffice.com/#/tools/calculator`."
@@ -29,7 +29,7 @@
           "text": "**Gộp PDF** cho bạn chọn các tệp PDF rồi gộp chúng thành một tệp mới và mở trong [ứng dụng PDF](apps/pdf)."
         },
         {
-          "text": "**Nén hình ảnh** mở Chuyển đổi hàng loạt với định dạng đích đã đặt là WebP."
+          "text": "**Nén hình ảnh** mở **Chuyển đổi hàng loạt** với thiết lập sẵn để lưu bản sao ảnh có dung lượng nhỏ hơn ở định dạng WebP. Chọn các tùy chọn **Chất lượng** và **Đổi kích thước**, rồi thêm ảnh."
         },
         {
           "text": "**Xóa nền** và **Lấy văn bản từ hình ảnh** cho bạn chọn một ảnh, mở ảnh đó trong [ứng dụng Hình ảnh](apps/image) và chạy công cụ tương ứng."

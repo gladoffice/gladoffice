@@ -9,7 +9,7 @@
       "h2": "Cari alat",
       "list": [
         {
-          "text": "**Alat** ialah kad terakhir di Laman Utama. Anda juga boleh mencari setiap alat mengikut nama dalam **Arahan** (Ctrl+K, ⌘K pada Mac)."
+          "text": "**Alat** ialah kad terakhir di Laman Utama. Dalam **Arahan** (Ctrl+K, ⌘K pada Mac), anda juga boleh mencari setiap alat mengikut nama atau dengan kata kunci yang berkaitan dengan keperluan anda, seperti “jam randik” atau “pinjaman”."
         },
         {
           "text": "Setiap alat mempunyai alamat yang boleh anda tandakan, seperti `gladoffice.com/#/tools/calculator`."
@@ -29,7 +29,7 @@
           "text": "**Gabung PDF** meminta anda memilih fail PDF, kemudian menggabungkannya dan membuka satu PDF baharu dalam [aplikasi PDF](apps/pdf)."
         },
         {
-          "text": "**Mampatkan imej** membuka Tukar kelompok dengan tetapan untuk menukar imej kepada WebP."
+          "text": "**Mampatkan imej** membuka **Tukar kelompok** dengan tetapan untuk menyimpan salinan imej sebagai fail WebP yang lebih kecil. Tetapkan pilihan **Kualiti** dan **Ubah saiz**, kemudian tambahkan imej."
         },
         {
           "text": "**Buang latar belakang** dan **Teks daripada imej** meminta anda memilih imej, membukanya dalam [aplikasi Imej](apps/image) dan memulakan fungsi berkenaan di situ."

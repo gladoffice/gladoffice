@@ -9,7 +9,7 @@
       "h2": "Dónde encontrar las herramientas",
       "list": [
         {
-          "text": "**Herramientas** es la última tarjeta de Inicio. También pueden buscar cada herramienta por su nombre en **Comandos** (Ctrl+K, ⌘K en Mac)."
+          "text": "**Herramientas** es la última tarjeta de Inicio. En **Comandos** (Ctrl+K, ⌘K en Mac) también pueden buscar cada herramienta por su nombre o por lo que necesitan, por ejemplo, «cronómetro» o «préstamo»."
         },
         {
           "text": "Cada herramienta tiene una dirección que pueden guardar como marcador, por ejemplo `gladoffice.com/#/tools/calculator`."
@@ -29,7 +29,7 @@
           "text": "**Combinar PDF** les pide elegir archivos PDF y los reúne en un nuevo documento en la [aplicación PDF](apps/pdf)."
         },
         {
-          "text": "**Comprimir imágenes** abre Conversión por lotes con la conversión de imágenes a WebP ya seleccionada."
+          "text": "**Comprimir imágenes** abre **Conversión por lotes** con los ajustes para guardar copias de sus imágenes que ocupen menos espacio en formato WebP. Configuren las opciones **Calidad** y **Cambiar tamaño** y luego añadan las imágenes."
         },
         {
           "text": "**Quitar fondo** y **Extraer texto de una imagen** les piden una imagen, la abren en la [aplicación Imagen](apps/image) y ejecutan allí la función."

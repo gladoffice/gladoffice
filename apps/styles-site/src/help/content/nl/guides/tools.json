@@ -9,7 +9,7 @@
       "h2": "De hulpmiddelen vinden",
       "list": [
         {
-          "text": "**Hulpmiddelen** is de laatste kaart op de startpagina. In **Opdrachten** (Ctrl+K, ⌘K op een Mac) kun je elk hulpmiddel ook op naam vinden."
+          "text": "**Hulpmiddelen** is de laatste kaart op de startpagina. In **Opdrachten** (Ctrl+K, ⌘K op een Mac) kun je elk hulpmiddel ook vinden op naam of met een zoekwoord dat past bij wat je nodig hebt, zoals ‘stopwatch’ of ‘lening’."
         },
         {
           "text": "Elk hulpmiddel heeft een adres dat je als bladwijzer kunt opslaan, zoals `gladoffice.com/#/tools/calculator`."
@@ -29,7 +29,7 @@
           "text": "Bij **Pdf’s samenvoegen** kies je pdf-bestanden. De [PDF-app](apps/pdf) opent een nieuwe pdf waarin ze zijn samengevoegd."
         },
         {
-          "text": "**Afbeeldingen comprimeren** opent Bulkconversie met de instellingen om afbeeldingen naar WebP om te zetten."
+          "text": "**Afbeeldingen comprimeren** opent **Bulkconversie** met instellingen om kopieën van je afbeeldingen op te slaan als kleinere WebP-bestanden. Stel de opties **Kwaliteit** en **Formaat wijzigen** in en voeg daarna de afbeeldingen toe."
         },
         {
           "text": "Bij **Achtergrond verwijderen** en **Tekst uit een afbeelding** kies je een afbeelding. Die wordt in de [app Afbeelding](apps/image) geopend, waar de gekozen functie meteen start."

@@ -9,7 +9,7 @@
       "h2": "Trovare gli strumenti",
       "list": [
         {
-          "text": "**Strumenti** è l’ultima scheda della schermata iniziale. Puoi anche cercare ogni strumento per nome in **Comandi** (Ctrl+K, ⌘K su Mac)."
+          "text": "**Strumenti** è l’ultima scheda della schermata iniziale. In **Comandi** (Ctrl+K, ⌘K su Mac) puoi anche cercare ogni strumento per nome o con un termine che descrive ciò che ti serve, come «cronometro» o «prestito»."
         },
         {
           "text": "Ogni strumento ha un indirizzo che puoi salvare tra i preferiti, per esempio `gladoffice.com/#/tools/calculator`."
@@ -29,7 +29,7 @@
           "text": "**Unisci PDF** ti chiede di scegliere i PDF e li riunisce in un nuovo PDF nell’[app PDF](apps/pdf)."
         },
         {
-          "text": "**Comprimi immagini** apre Conversione batch con la conversione delle immagini in WebP già impostata."
+          "text": "**Comprimi immagini** apre **Conversione batch** con le impostazioni per salvare copie più leggere delle immagini in formato WebP. Regola le opzioni **Qualità** e **Ridimensiona**, poi aggiungi le immagini."
         },
         {
           "text": "**Rimuovi sfondo** e **Estrai testo da un’immagine** ti chiedono di scegliere un’immagine, la aprono nell’[app Immagine](apps/image) e avviano lì la funzione."

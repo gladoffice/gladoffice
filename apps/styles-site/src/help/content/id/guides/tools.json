@@ -9,7 +9,7 @@
       "h2": "Temukan alat",
       "list": [
         {
-          "text": "**Alat** adalah kartu terakhir di Beranda. Anda juga dapat mencari setiap alat berdasarkan namanya di **Perintah** (Ctrl+K, ⌘K di Mac)."
+          "text": "**Alat** adalah kartu terakhir di Beranda. Di **Perintah** (Ctrl+K, ⌘K di Mac), Anda juga dapat mencari setiap alat berdasarkan namanya atau kata yang sesuai dengan kebutuhan Anda, misalnya “stopwatch” atau “pinjaman”."
         },
         {
           "text": "Setiap alat punya alamat yang bisa Anda tandai, misalnya `gladoffice.com/#/tools/calculator`."
@@ -29,7 +29,7 @@
           "text": "**Gabungkan PDF** meminta Anda memilih file PDF, lalu menggabungkannya menjadi satu PDF baru dan membukanya di [aplikasi PDF](apps/pdf)."
         },
         {
-          "text": "**Kompres gambar** membuka Konversi massal dengan pengaturan untuk mengubah gambar menjadi WebP."
+          "text": "**Kompres gambar** membuka **Konversi massal** dengan pengaturan untuk menyimpan salinan gambar sebagai berkas WebP yang lebih kecil. Atur opsi **Kualitas** dan **Ubah ukuran**, lalu tambahkan gambar."
         },
         {
           "text": "**Hapus latar belakang** dan **Teks dari gambar** meminta Anda memilih gambar, membukanya di [aplikasi Gambar](apps/image), lalu menjalankan fungsi yang dipilih."
