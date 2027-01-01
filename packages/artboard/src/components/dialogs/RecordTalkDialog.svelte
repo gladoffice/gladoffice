@@ -143,11 +143,26 @@
     ui.playDoc = doc
     ui.presenting = true
   }
+  let opening = $state(false)
+  /** scenes are deleted there: each has files of its own, which go with it */
   async function openIt() {
-    const doc = await video()
-    if (!doc) return
-    close()
-    await onCreateDocument?.(doc)
+    opening = true
+    const mine = turn
+    const talk = editor.documentNow.recording!
+    const ended = onBusy?.(t('Opening…'))
+    try {
+      const doc = await video()
+      if (!doc) return
+      const { cutAtScenes } = await import('../../video/split-recording')
+      await cutAtScenes(doc, talk)
+      // closed meanwhile: the person wants it no more
+      if (gone || mine !== turn) return
+      close()
+      await onCreateDocument?.(doc)
+    } finally {
+      opening = false
+      ended?.()
+    }
   }
   const again = $derived(!!recording && shownAt(recording, editor.page.id) >= 0)
   const megabytes = (n: number) =>
@@ -178,9 +193,10 @@
             <button
               type="button"
               data-talk-open
-              disabled={tooLong}
+              disabled={tooLong || opening}
+              aria-busy={opening}
               title={tooLong ? t('A video is at most 30 minutes long.') : undefined}
-              onclick={openIt}>{t('Open as a video')}</button
+              onclick={openIt}>{opening ? t('Opening…') : t('Open as a video')}</button
             >
           {/if}
           {#if again}
