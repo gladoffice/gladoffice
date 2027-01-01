@@ -33,6 +33,12 @@ export function vmlStyleProp(style: string, key: string): string | undefined {
   return new RegExp(`(?:^|;)\\s*${key}:([^;]+)`).exec(style)?.[1]?.trim()
 }
 
+/** the margins that place a floating shape, in px; Word writes whole inches as "1in" and nought as "0" */
+export function vmlMarginsPx(style: string): { x?: number; y?: number } {
+  const [x, y] = ['margin-left', 'margin-top'].map((key) => vmlLengthPx(vmlStyleProp(style, key)))
+  return { ...(x === undefined ? {} : { x }), ...(y === undefined ? {} : { y }) }
+}
+
 /** VML style="width:189.9pt;height:626pt" dimension → CSS px */
 export function vmlStyleDimPx(style: string, key: 'width' | 'height'): number | undefined {
   const px = vmlLengthPx(vmlStyleProp(style, key))
@@ -379,12 +385,9 @@ export function vmlWordArtBox(shape: XNode): TextboxDisplay | null {
   // floating WordArt keeps the flow like other absolute shapes
   if (/position:\s*absolute/.test(style)) {
     box.floating = true
-    const marginPx = (key: string): number => {
-      const pt = parseFloat(new RegExp(`(?:^|;)\\s*${key}:(-?[\\d.]+)pt`).exec(style)?.[1] ?? '')
-      return Number.isFinite(pt) ? (pt / 72) * 96 : 0
-    }
-    box.offsetXEmu = Math.round(marginPx('margin-left') * EMU_PER_PX)
-    box.offsetYEmu = Math.round(marginPx('margin-top') * EMU_PER_PX)
+    const { x = 0, y = 0 } = vmlMarginsPx(style)
+    box.offsetXEmu = Math.round(x * EMU_PER_PX)
+    box.offsetYEmu = Math.round(y * EMU_PER_PX)
   }
   const tpStyle = attrsOf(tp)['style'] ?? ''
   const family = /font-family:\s*"?([^;"]+)"?/.exec(tpStyle)?.[1]?.trim()

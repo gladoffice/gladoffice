@@ -350,6 +350,7 @@ import {
   vmlFloatingRule,
   vmlFraction,
   vmlGroupScale,
+  vmlMarginsPx,
   vmlOutline,
   vmlRotationDeg,
   vmlShapeDimPx,
@@ -4379,10 +4380,9 @@ function extractTextboxes(
     ): void => {
       if (!scale && /position:absolute/.test(style)) {
         box.floating = true
-        const mx = parseFloat(/margin-left:(-?[\d.]+)pt/.exec(style)?.[1] ?? '')
-        const my = parseFloat(/margin-top:(-?[\d.]+)pt/.exec(style)?.[1] ?? '')
-        if (Number.isFinite(mx)) box.offsetXEmu = Math.round(mx * EMU_PER_PT)
-        if (Number.isFinite(my)) box.offsetYEmu = Math.round(my * EMU_PER_PT)
+        const { x, y } = vmlMarginsPx(style)
+        if (x !== undefined) box.offsetXEmu = Math.round(x * EMU_PER_PX)
+        if (y !== undefined) box.offsetYEmu = Math.round(y * EMU_PER_PX)
         if (opts?.section) applyVmlMsoPosition(box, style, opts.section)
       } else if (scale && origin) {
         box.floating = true
@@ -4596,12 +4596,7 @@ function extractTextboxes(
               y: vmlCoordPx(gStyle, 'top', scale, origin),
             }
           } else if (gScale && /position:absolute/.test(gStyle)) {
-            const mx = parseFloat(/margin-left:(-?[\d.]+)pt/.exec(gStyle)?.[1] ?? '')
-            const my = parseFloat(/margin-top:(-?[\d.]+)pt/.exec(gStyle)?.[1] ?? '')
-            gOrigin = {
-              x: Number.isFinite(mx) ? (mx * 96) / 72 : 0,
-              y: Number.isFinite(my) ? (my * 96) / 72 : 0,
-            }
+            gOrigin = { x: 0, y: 0, ...vmlMarginsPx(gStyle) }
           } else if (gScale && !nested) {
             // inline canvas: reserve its flow footprint so the floated
             // children overlay it instead of collapsing the paragraph
@@ -10123,10 +10118,9 @@ function vmlImageMeta(xml: string): ImageMeta {
   else if (jc === 'right' || jc === 'end') meta.imageAlign = 'right'
   if (/position:absolute/.test(style)) {
     meta.imageWrap = /z-index:\s*-/.test(style) ? 'behind' : 'front'
-    const mx = parseFloat(/margin-left:(-?[\d.]+)pt/.exec(style)?.[1] ?? '')
-    const my = parseFloat(/margin-top:(-?[\d.]+)pt/.exec(style)?.[1] ?? '')
-    if (Number.isFinite(mx)) meta.imageOffsetXEmu = Math.round(mx * EMU_PER_PT)
-    if (Number.isFinite(my)) meta.imageOffsetYEmu = Math.round(my * EMU_PER_PT)
+    const { x, y } = vmlMarginsPx(style)
+    if (x !== undefined) meta.imageOffsetXEmu = Math.round(x * EMU_PER_PX)
+    if (y !== undefined) meta.imageOffsetYEmu = Math.round(y * EMU_PER_PX)
     const posH = /mso-position-horizontal:(\w+)/.exec(style)?.[1]
     const posV = /mso-position-vertical:(\w+)/.exec(style)?.[1]
     const relH = /mso-position-horizontal-relative:(\w+)/.exec(style)?.[1]

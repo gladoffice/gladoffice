@@ -221,6 +221,13 @@ describe('VML textbox frame and Word placement keywords', () => {
     expect(box?.offsetYEmu).toBe(-38100)
   })
 
+  it('reads a place in whole inches and a nought without a unit, as Word writes them', async () => {
+    const box = await boxOf(
+      para('position:absolute;margin-left:4in;margin-top:0;width:204pt;height:54pt'),
+    )
+    expect([box?.offsetXEmu, box?.offsetYEmu]).toEqual([4 * 914400, 0])
+  })
+
   it('inherits stroked="f" and stroke colors from the shapetype, honors strokeweight', async () => {
     const off = await boxOf(para('width:100pt;height:50pt', '', shapeType('stroked="f"')))
     expect(off?.borderColor).toBeUndefined()
