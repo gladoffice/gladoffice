@@ -110,8 +110,8 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   the text of all its cells, or of those in `target.cells {row, col, rowEnd?, colEnd?}` (0-based
   grid, as the table ops' `range`; any slot of a merged cell names it), found in the tables the
   target's other conditions leave (`target.cells reaches a merged cell from any slot, in the table
-the other conditions leave`). `setFont` on a selection of several cells is refused, as
-  `findReplace` is. An unknown target field is refused. An inserted HTML table is
+the other conditions leave`). `setFont` and `setParagraphFormat` on a selection of
+  several cells are refused, as `findReplace` is. An unknown target field is refused. An inserted HTML table is
   as wide as the text (`widthPct` 100, as the ribbon's) and takes a cell's `align` or
   `text-align`; a Markdown table keeps its columns' alignment. Tests
   (`packages/cli/tests/docx-table-text.test.ts`): `an inserted table is as wide as the text and

@@ -124,6 +124,7 @@ it.each([
   { op: 'findReplace', find: 'TBD', replace: 'done' },
   { op: 'changeCase', mode: 'lower' },
   { op: 'setFont', bold: true },
+  { op: 'setParagraphFormat', align: 'center' },
 ])('$op refuses a selection of several table cells and changes nothing', (op) => {
   const editor = editorWith(
     '<table><tbody><tr><td><p>TBD</p></td><td><p>TBD</p></td></tr></tbody></table>',

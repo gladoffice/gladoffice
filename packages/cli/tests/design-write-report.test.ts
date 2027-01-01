@@ -99,9 +99,24 @@ describe('design write', () => {
     const check = await run(['design', 'check', file, '--json'])
     const { error, warning, info } = check.json().detail.counts
     expect(j.detail.check).toMatchObject({ errors: error, warnings: warning, info })
-    const anything = !!j.detail.unplaced || !!j.detail.emptySections || error > 0
+    const { unplaced, emptySections, sampleText } = j.detail
+    const anything = !!unplaced || !!emptySections || !!sampleText || error > 0
     expect(j.status).toBe(anything ? 'partial' : 'ok')
     if (j.detail.emptySections) expect(j.summary).toContain('left without text')
+  })
+
+  it('design write names the sample texts of the template that are still in place', async () => {
+    const { file, r } = await site(tempDir(), menu, 'website-hamburg-workshop-table-g12125')
+    expect(r.code, r.stdout).toBe(0)
+    const j = r.json()
+    const { count, texts } = j.detail.sampleText
+    expect(count).toBeGreaterThanOrEqual(texts.length)
+    expect(j.summary).toContain(`${count} sample text(s) of the template`)
+    const written = JSON.stringify(await readGladFile(file))
+    for (const { id, text } of texts) {
+      expect(written).toContain(id)
+      expect(JSON.stringify(menu)).not.toContain(JSON.stringify(text))
+    }
   })
 
   it('design write keeps a template texture whose seed is above 9999, with no value_reset', async () => {

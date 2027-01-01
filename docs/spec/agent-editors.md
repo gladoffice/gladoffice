@@ -1463,7 +1463,9 @@ slide step`).
     URL or the picture of an image element already in the document; nothing is fetched.
   - Tables and charts (`utils/table.ts`, `chart/data.ts`): `addTable` (Insert ›
     Table's size, centred, optional cell text and style), `setTableCell`,
-    `tableStructure`, `tableMerge`, `setTableStyle`, `tableToInfographic`
+    `tableStructure`, `tableMerge`, `setTableStyle` (`header: true` on a table without a
+    style or fills of its own takes the light grid's header row: `setTableStyle header on a
+table without a style shows a header row, and takes it away`), `tableToInfographic`
     (design-objects.md, A table as an infographic), `addChart` (Insert › Chart's
     size, the data given), `setChartData`. Both chart ops take the chart style fields
     (`lineWidth` 0.5–24, `barRadius` 0–0.5, `gridColor`, `fontSize` 8–120, `marker`;
@@ -1709,7 +1711,9 @@ elements`, `write_design lays a website out as auto layout, as templates are`).
 - `restyle_design {items?, palette?, mode?, font?}` ("Restyle") maps the design onto a
   palette with the Recolor panel's mapping and its contrast repair, in both modes (an
   accent can land on a headline over a dark band: `restyle_design accents mode keeps text
-readable`), and
+readable`); chart series that a smaller palette would make alike, or like their ground, take
+  other colours of it, then tints (`recolorDoc`, the panel too: `the series of a chart keep
+colours of their own, none of them its ground`), and
   optionally sets one self-hosted font family. `items` (design item → option id) changes
   those design items as the Design panel does (editors/design-styles.md, Changing design items), before
   the palette and font; it needs the app's design service. "Fill content" is

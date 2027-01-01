@@ -14,6 +14,7 @@ import {
   writeContent,
   type ContentSlide,
 } from '@gladoffice/artboard/agent/content'
+import { sampleTextOf, wordsOf } from '@gladoffice/artboard/agent/sample-text'
 import {
   hitOf,
   ONE_PAGE_HINT_CLI,
@@ -325,6 +326,7 @@ export function layContent(
       // pages beyond those given: entries split over more pages, text with no slot
       added: result.pages.length - slides.length,
       roles,
+      ...sampleTextOf(result, from?.t ?? doc, wordsOf(slides)),
       moved: result.moved,
       ...(result.split ? { split: result.split } : {}),
       ...(result.emptySections.length ? { emptySections: result.emptySections } : {}),

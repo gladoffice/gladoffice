@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 import { describe, expect, it } from 'vitest'
+import { createChart } from '../chart/data'
 import { createDocument, createImage, createShape, createText } from './factory'
 import {
   designPalette,
@@ -114,6 +115,20 @@ describe('whole-design palette', () => {
   })
   it('handles a single design color and a single palette color', () => {
     expect(wholePaletteMapping(['#ffffff'], ['#ff0000']).size).toBe(1)
+  })
+})
+
+describe('charts under a smaller palette', () => {
+  it('the series of a chart keep colours of their own, none of them its ground', () => {
+    const d = createDocument({ width: 800, height: 600 })
+    const chart = createChart({ type: 'line', width: 400, height: 300 })
+    const colors = ['#c8553d', '#2f7e9e', '#8aa1b1', '#dfe8ec']
+    chart.chart.series = colors.map((color, i) => ({ name: `S${i}`, values: [i, 2], color }))
+    d.pages[0].background = '#eaf1f4'
+    d.pages[0].elements = [chart, createText({ text: 'T', color: '#163a5f' })]
+    restyle(d, { palette: ['#f4f1e6', '#1f4d3a', '#e0a526'] })
+    const now = chart.chart.series.map((s) => colorKey(s.color!))
+    expect(new Set([...now, colorKey(d.pages[0].background as string)]).size).toBe(5)
   })
 })
 
