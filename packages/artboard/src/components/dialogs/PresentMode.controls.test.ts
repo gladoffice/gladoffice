@@ -745,6 +745,32 @@ describe('the show and the page', () => {
     expect(open).toHaveBeenCalledTimes(1)
   })
 
+  it('a show ended before the browser put it full screen leaves full screen when it comes', async () => {
+    let arrive = () => {}
+    document.documentElement.requestFullscreen = () =>
+      new Promise<void>((resolve) => (arrive = resolve))
+    const exit = vi.fn(() => Promise.resolve())
+    document.exitFullscreen = exit
+    const land = async () => {
+      arrive()
+      for (let i = 0; i < 5; i++) await Promise.resolve()
+    }
+    present(3)
+    await land()
+    expect(exit).not.toHaveBeenCalled()
+    key('Escape')
+    present(3)
+    key('Escape')
+    expect(ui.presenting).toBe(false)
+    expect(exit).not.toHaveBeenCalled()
+    Object.defineProperty(document, 'fullscreenElement', {
+      configurable: true,
+      value: document.documentElement,
+    })
+    await land()
+    expect(exit).toHaveBeenCalledTimes(1)
+  })
+
   it('the show takes the keys from a field that had the focus', () => {
     const notes = document.body.appendChild(document.createElement('textarea'))
     notes.focus()

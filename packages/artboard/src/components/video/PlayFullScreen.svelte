@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte'
+  import { showFullScreen } from '../actions'
   import { ui } from '../uiState.svelte'
   import PreviewStage from './PreviewStage.svelte'
   import { timeline } from './state.svelte'
@@ -27,7 +28,7 @@
       }
       timeline.play()
     })
-    root.requestFullscreen?.().catch(() => undefined)
+    showFullScreen(root)
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       e.preventDefault()
