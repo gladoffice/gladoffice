@@ -13,17 +13,17 @@ The commit above is the clone. The engine packages have moved on since; each has
 
 | engine       | upstream commit | changed lines |
 | ------------ | --------------- | ------------- |
-| zip-gate     | `6f20ab6380`    | 6             |
+| zip-gate     | `6f20ab6380`    | 8             |
 | font-metrics | `6f20ab6380`    | 14            |
-| html2docx    | `8dd25fb523`    | 229           |
-| file-parse   | `6f20ab6380`    | 8             |
-| pdf2docx     | `6f20ab6380`    | 404           |
-| pptx-engine  | `6f20ab6380`    | 1467          |
+| html2docx    | `8dd25fb523`    | 266           |
+| file-parse   | `6f20ab6380`    | 12            |
+| pdf2docx     | `6f20ab6380`    | 406           |
+| pptx-engine  | `6f20ab6380`    | 1471          |
 | pptx-ops     | `6f20ab6380`    | 106           |
-| pptx-render  | `6f20ab6380`    | 91            |
-| xlsx-gateway | `6f20ab6380`    | 3831          |
+| pptx-render  | `6f20ab6380`    | 101           |
+| xlsx-gateway | `6f20ab6380`    | 3833          |
 | xlsx-engine  | `6f20ab6380`    | 7630          |
-| docx-engine  | `6f20ab6380`    | 4719          |
+| docx-engine  | `6f20ab6380`    | 4725          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -137,6 +137,8 @@ that no test misses. A whole engine takes hours.
 - `src/generate.ts`, `src/generate/page-settings.ts`, `src/generate/table-renderers.ts`: bytes
   without Node's Buffer, zlib and process, as we convert in a browser
   (`tests/glad/png.test.ts`, e2e/web/code.spec.ts).
+- `src/generate/word-utils.ts`: no `PictureBookmarkLink`, as docx 9.24 writes the relationship of a
+  picture's link to a bookmark itself, and two were written. Test: `tests/inline-images.test.ts`.
 
 ### file-parse
 
@@ -347,6 +349,8 @@ our words in upstream's prompt files, and its test names each one whose place up
 
 The entry is `src/glad/index.ts`: `src/glad/chart.ts` stands around upstream's chart layout.
 
+- `tests/build-chart-crowded-labels.test.ts`: measured without kern pairs, which opentype.js reads in
+  Carlito since 2.0.2; upstream's line counts are of 2.0.0.
 - `src/build-chart.ts`: `dashArray` is exported, a label's own separator, no more x labels of a
   scatter chart than fit, and room for a line's legend key beside the plot. Test: `tests/glad/chart.test.ts`.
 - `src/build-slide.ts`: `show="false"` hides a slide. Test: `tests/glad/hidden-slide.test.ts`.
