@@ -403,7 +403,7 @@ test('Tesseract reads with a cache folder whose name is not ASCII, one language 
 
 /** A LibreOffice as far as the app asks one: it tells its version, and leaves the file `started`. */
 async function fakeLibreOffice(folder: string, started: string): Promise<void> {
-  const version = 'LibreOffice 25.8.2.2 1(Build:1)'
+  const version = 'LibreOffice 26.8.4.1 1(Build:1)'
   if (process.platform !== 'win32') {
     const program = join(folder, 'soffice')
     await writeFile(program, `#!/bin/sh\n: > '${started}'\necho '${version}'\n`)
@@ -423,7 +423,7 @@ async function fakeLibreOffice(folder: string, started: string): Promise<void> {
   ])
 }
 
-test('an installed LibreOffice is started on Linux only', async () => {
+test('an installed LibreOffice is started on Linux and Windows, never on macOS', async () => {
   const folder = await realpath(await mkdtemp(join(tmpdir(), 'gladoffice-office-')))
   const programs = join(folder, 'programs')
   const started = join(folder, 'started')
@@ -434,9 +434,9 @@ test('an installed LibreOffice is started on Linux only', async () => {
   })
   try {
     const { libreoffice } = await capsOf(launched.page)
-    // Linux is the control: there the same program is found and asked for its version
-    const used = process.platform === 'linux'
-    expect(libreoffice?.version).toBe(used ? '25.8.2.2' : undefined)
+    // the other two are the control: there the same program is found and asked for its version
+    const used = process.platform !== 'darwin'
+    expect(libreoffice?.version).toBe(used ? '26.8.4.1' : undefined)
     expect(existsSync(started)).toBe(used)
   } finally {
     await launched.close()
