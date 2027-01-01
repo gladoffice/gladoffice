@@ -495,7 +495,8 @@ a sounding track has no stems`.
 
 `MusicRenderer` (in `music-core`, used by the editor's Worker) renders a score in time order,
 window by window (`progressive`), and holds no buffer as long as the piece (2027-01-01: the
-fourth movement of Beethoven's Ninth, 24 minutes and 36 tracks, took 6 GB in the Worker).
+fourth movement of Beethoven's Ninth, 24 minutes and 36 tracks, held 6.2 GB of sound in the
+tab; now about 390 MB, and up to 600 MB while it renders).
 
 - **Windows.** A window mixes the segments (track × bar) that sound in it, in the order of a
   whole render; the reverb's network and the compressor's detector run on from the window

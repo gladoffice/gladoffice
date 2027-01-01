@@ -4,8 +4,7 @@
  * section with `cutTails`, the sound still ringing from before stops with a 5 ms fade.
  * A track's segments that reach past the cut fade out there (render.ts); the reverb's
  * network fades its old tail out and starts again at rest, so it takes only the section's
- * own sound. Both stay linear in the send bus, so the editor's renderer can still patch
- * the reverb with the reverb of a difference.
+ * own sound.
  */
 import { secondsAt, type Arrangement } from '../arrange'
 import type { MusicDoc, Section, Track } from '../model'
