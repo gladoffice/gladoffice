@@ -1272,8 +1272,7 @@ it('Website content comes in when Home is shown again after a website was connec
 
 it('Home shows a website that another browser tab connected', () => {
   const target = showHome()
-  const href = () =>
-    target.querySelector('.create-card[data-kind="content"]')?.getAttribute('href')
+  const href = () => target.querySelector('.create-card[data-kind="content"]')?.getAttribute('href')
   const elsewhere = (repository: string) => {
     rememberSite({ repository })
     window.dispatchEvent(new StorageEvent('storage', { key: 'gladoffice.content.sites' }))
