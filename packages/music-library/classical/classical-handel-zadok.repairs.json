@@ -55,36 +55,7 @@
     "ownerDecision": "2026-10-26",
     "batch": "top500",
     "status": "pending",
-    "scoreIssues": [
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 49-94",
-        "value": 45,
-        "min": 49,
-        "max": 94,
-        "preset": "clarinet",
-        "note": 1,
-        "track": "track12",
-        "section": "score",
-        "bar": 8,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 49-94",
-        "value": 45,
-        "min": 49,
-        "max": 94,
-        "preset": "clarinet",
-        "note": 1,
-        "track": "track12",
-        "section": "score",
-        "bar": 30,
-        "voice": 2
-      }
-    ],
+    "scoreIssues": [],
     "deviations": [
       {
         "kind": "kept",
