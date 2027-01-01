@@ -475,6 +475,7 @@
   }
 
   .next-frame {
+    direction: ltr;
     overflow: hidden;
     border-radius: 0.25rem;
   }

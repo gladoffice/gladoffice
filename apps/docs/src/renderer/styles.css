@@ -4237,6 +4237,8 @@ th.cell-rev-del {
 }
 
 .pv-page {
+  /* as .editor-scroll: the text boxes are placed from the left margin in every language */
+  direction: ltr;
   position: relative;
   /* own stacking context: behind-text layers (picture watermarks, z-index -1)
      must stay above this page's background, not sink under it */

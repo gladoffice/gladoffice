@@ -4779,7 +4779,9 @@ time`). Keys ("Ctrl + ← ↑ → ↓") and the letters inside an icon stay left
   `an icon that points on is turned round right to left` (`packages/ui/tests/icon-mirrors.test.ts`),
   `keys keep their order in a right-to-left language`,
   `the letters inside a ribbon icon are placed from the left in every language`,
-  `rows of the chrome start at the side the language starts at`
+  `rows of the chrome start at the side the language starts at`,
+  `a document’s printed page keeps its margins in a right-to-left interface`,
+  `a slide drawn smaller than it is keeps its place in a right-to-left interface`
   (`packages/ui/tests/right-to-left-css.test.ts`),
   `left and right change places right to left, the rows keep their order`
   (`packages/ui/tests/color-palette.test.ts`).

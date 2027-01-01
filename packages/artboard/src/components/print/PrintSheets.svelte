@@ -154,6 +154,7 @@
     justify-content: center;
   }
   .print-slide {
+    direction: ltr;
     position: relative;
     overflow: hidden;
     flex: none;
