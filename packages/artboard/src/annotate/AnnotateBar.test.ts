@@ -182,9 +182,11 @@ it('the annotate bar arms tools, places pins with notes and leaves with Esc', as
   expect($('[data-annotate-bar]')).toBeNull()
   expect($('[data-annotate-layer]')!.hasAttribute('data-faded')).toBe(true)
   expect(editor.past.length).toBe(history)
-  // Esc leaves annotate mode
+  // Esc leaves annotate mode, but not the one that cancels an input method's conversion
   handle.annotate!()
   flushSync()
+  await fireEvent.keyDown($('[data-annotate-comment]')!, { key: 'Escape', isComposing: true })
+  expect(annotate.active).toBe(true)
   await fireEvent.keyDown($('[data-annotate-comment]')!, { key: 'Escape' })
   flushSync()
   expect(annotate.active).toBe(false)

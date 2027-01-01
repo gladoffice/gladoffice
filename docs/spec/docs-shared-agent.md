@@ -196,7 +196,9 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   as stored. Also refused is `^p` in the replacement
   (a paragraph mark: the op edits within one paragraph). The replacement takes the
   formatting of the run the match starts in; tracked deletions are skipped.
-  Whole words include combining marks. Docs read shows a ruby's base. A literal
+  Whole words include combining marks. Chinese and Japanese write no spaces, so their
+  characters beside a match do not make it part of a longer word, here and in Design and
+  Slides (`whole words find Chinese and Japanese, which write no spaces between words`). Docs read shows a ruby's base. A literal
   find cannot cross the ruby atom, which occupies one editor position.
   Acceptance: `docs read shows ruby bases and edits after them keep the reading`.
   Acceptance (`packages/docs-core/tests/find-replace-op.test.ts`):

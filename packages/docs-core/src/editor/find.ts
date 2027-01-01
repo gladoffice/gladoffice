@@ -6,7 +6,7 @@
  * functions over ProseMirror documents so the panel stays thin and testable.
  */
 import type { Node as PmNode } from '@tiptap/pm/model'
-import { composedText, WORD_CHAR } from '@gladoffice/platform/composed-text'
+import { composedText, JOINED_CHAR, WORD_CHAR } from '@gladoffice/platform/composed-text'
 import { SLICE_BUDGET_MS } from '../slice-budget'
 
 export type FindMode = 'literal' | 'wildcard' | 'regex'
@@ -57,7 +57,7 @@ export const LEAF_CHAR = '\u0000'
 export const BREAK_CHAR = '\n'
 /** wildcard `?`: any character that is not a leaf or a break */
 const ANY_CHAR = '[^\\u0000\\n]'
-const isWordChar = (ch: string | undefined) => !!ch && WORD_CHAR.test(ch)
+const isJoined = (ch: string | undefined) => !!ch && JOINED_CHAR.test(ch)
 /** the whole character (code point) at or before a UTF-16 index, not half a surrogate pair */
 const charAt = (s: string, i: number) =>
   i < s.length ? String.fromCodePoint(s.codePointAt(i)!) : undefined
@@ -432,7 +432,7 @@ function scanBlock(flat: FlatBlock, q: CompiledQuery, opts: FindOptions, out: Fi
     if (text.slice(start, start + len).includes(LEAF_CHAR)) return false
     if (
       opts.wholeWord &&
-      (isWordChar(charBefore(text, start)) || isWordChar(charAt(text, start + len)))
+      (isJoined(charBefore(text, start)) || isJoined(charAt(text, start + len)))
     )
       return false
     out.push({

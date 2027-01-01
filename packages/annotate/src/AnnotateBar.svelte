@@ -2,6 +2,7 @@
 <script lang="ts">
   import { Check, Circle, Highlighter, MapPin, Send, Square, Trash, X } from 'lucide'
   import { tick } from 'svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import type { AnnotateHost } from './host'
   import { annotate, type AnnotateTool } from './state.svelte'
@@ -123,7 +124,7 @@
   aria-label={t('Annotate for AI')}
   data-annotate-bar
   onkeydown={(e) => {
-    if (e.key !== 'Escape') return
+    if (e.key !== 'Escape' || isComposing(e)) return
     e.preventDefault()
     e.stopPropagation()
     annotate.close()

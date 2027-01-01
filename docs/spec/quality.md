@@ -2202,7 +2202,10 @@ instruction while an input method commits it, and sends it on Enter`
   (`apps/sheets/tests/ai-mark-failure.test.ts`), `a read of the event's own composition state is
 refused` (`tools/tests/check-composing.test.mjs`). The AI panel's Escape (it stops a run) and the
   rename fields of Audio's labels, the image editor's layers, the 3D outliner and Music's title
-  ask it too.
+  ask it too, and since 2027-01-01 the font picker's search, Subtitles' text and find bar
+  (`Escape that cancels an input method's conversion stays in the cue's text and the find bar`,
+  `apps/subtitles/tests/editor.test.ts`), the Annotate bar, the Edit image window, a gallery
+  filter's search and the 3D name field.
 - **Shortcut letters** follow the keyboard layout: a key handler asks `letterKey`
   (`@gladoffice/ui/letter-key`), never `event.code` alone (AZERTY's A is on the `KeyQ` place) nor
   `event.key` alone (a Russian S types `ы`). A Latin letter is itself, so AZERTY and Dvorak
