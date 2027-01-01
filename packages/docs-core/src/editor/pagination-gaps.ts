@@ -24,6 +24,7 @@ export type { GapMetrics, GapKind, PageGapSpec } from './pagination-gaps/page-ga
 export {
   pageBorderArtStripStyle,
   pageBorderStyleOf,
+  pageBorderStyles,
   pageFramesFromGaps,
   syncPageBorders,
 } from './pagination-gaps/page-borders'

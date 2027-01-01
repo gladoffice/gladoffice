@@ -355,20 +355,36 @@ export function pageFramesFromGaps(
   return frames
 }
 
+/** each page's border: that of its section, where w:display counts the section's own pages */
+export function pageBorderStyles(
+  pages: readonly { section: number }[],
+  settingsAt: (section: number) => PageBorderSection | undefined,
+): (PageBorderStyle | null)[] {
+  const styles = new Map<number, PageBorderStyle | null>()
+  return pages.map(({ section }, i) => {
+    if (!styles.has(section)) {
+      const settings = settingsAt(section)
+      styles.set(section, settings ? pageBorderStyleOf(settings) : null)
+    }
+    const style = styles.get(section) ?? null
+    const leads = i === 0 || pages[i - 1]!.section !== section
+    return style?.display && (style.display === 'firstPage') !== leads ? null : style
+  })
+}
+
 /**
  * Page borders (w:pgBorders) as absolute per-page overlays on the page wrap.
- * The continuous canvas can't carry a real border per page, and w:display
- * needs pages skipped; page rects come from the gap widgets, like the
- * per-page screenshot slicing does.
+ * The continuous canvas can't carry a real border per page; page rects come
+ * from the gap widgets, like the per-page screenshot slicing does.
  */
 export function syncPageBorders(
   wrap: HTMLElement,
-  style: PageBorderStyle | null,
+  pages: readonly (PageBorderStyle | null)[],
   zoomFactor: number,
   first?: { left: number; width: number },
 ): void {
   let layer = wrap.querySelector(':scope > .page-border-overlays') as HTMLElement | null
-  if (!style) {
+  if (!pages.some(Boolean)) {
     layer?.remove()
     return
   }
@@ -379,15 +395,16 @@ export function syncPageBorders(
   }
   // zOrder=back: the paper (.doc-page) is the editor root and owns its DOM, so
   // the layer stays a sibling and blends under the text instead (CSS)
-  layer.classList.toggle('page-border-overlays-back', style.zOrder === 'back')
+  layer.classList.toggle(
+    'page-border-overlays-back',
+    pages.some((style) => style?.zOrder === 'back'),
+  )
   layer.textContent = ''
-  const { sides } = style
   let page = 0
   for (const f of pageFramesFromGaps(wrap, zoomFactor, first)) {
     if (f.bottom - f.top <= 10) continue
-    const pageIdx = page++
-    if (style.display === 'firstPage' && pageIdx > 0) continue
-    if (style.display === 'notFirstPage' && pageIdx === 0) continue
+    const sides = pages[page++]?.sides
+    if (!sides) continue
     const el = document.createElement('div')
     el.className = 'page-border-overlay'
     const insetTop = sides.top?.insetPx ?? 0

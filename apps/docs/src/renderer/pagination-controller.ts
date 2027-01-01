@@ -48,7 +48,7 @@ import {
   syncPageSheets,
   clampCellBoxTops,
   clampCellImageTops,
-  pageBorderStyleOf,
+  pageBorderStyles,
   type PageGapSpec,
   LayoutBatch,
 } from '@gladoffice/docs-core/editor/pagination-gaps'
@@ -698,15 +698,16 @@ export function mountPagination(context: PaginationContext): () => void {
       syncCutOverlays((pm.closest('.page-wrap') as HTMLElement) ?? pm, overlayCutAnchors, factor)
       stage('cutOverlays')
       {
-        // page border (w:pgBorders): per-page overlay boxes (w:display can
-        // exclude pages; the border must not run through the page gaps)
         const pbSec = secList?.[0]?.settings ?? section
-        const borderStyle = pbSec ? pageBorderStyleOf(pbSec) : null
+        const borders = pageBorderStyles(
+          slices.length ? slices : [{ section: 0 }],
+          (at) => secList?.[Math.min(at, secList.length - 1)]?.settings ?? section ?? undefined,
+        )
         const wrapEl = (pm.closest('.page-wrap') as HTMLElement) ?? pm
         const firstFrame = pbSec
           ? { left: pageLeftOf(pbSec), width: twipsToPx(pbSec.pageWidth) }
           : undefined
-        syncPageBorders(wrapEl, borderStyle, factor, firstFrame)
+        syncPageBorders(wrapEl, borders, factor, firstFrame)
         syncColumnSeparators(
           wrapEl,
           slices,

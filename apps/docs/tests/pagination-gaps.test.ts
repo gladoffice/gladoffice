@@ -18,6 +18,7 @@ import {
   clampCellImageTops,
   pageBorderArtStripStyle,
   pageBorderStyleOf,
+  pageBorderStyles,
   rowFillAttrs,
   syncPageBorders,
   type PageGapSpec,
@@ -921,23 +922,43 @@ describe('pageBorderStyleOf', () => {
         top: artSide('gems'),
         left: { val: 'single', widthPt: 1, spacePt: 24 },
       })
-      syncPageBorders(wrap, style, 1)
+      syncPageBorders(wrap, [style], 1)
       const box = wrap.querySelector('.page-border-overlays > .page-border-overlay') as HTMLElement
       expect(box.style.borderLeft).toBe('1px solid rgb(0, 0, 0)')
       expect(box.style.borderTop).toBe('')
       const strip = box.querySelector('.page-border-art') as HTMLElement
       expect(strip.style.height).toBe('21px')
       expect(strip.style.backgroundRepeat).toBe('repeat-x')
-      syncPageBorders(wrap, { ...style, zOrder: 'back' }, 1)
+      syncPageBorders(wrap, [{ ...style, zOrder: 'back' }], 1)
       const layer = wrap.querySelector('.page-border-overlays') as HTMLElement
       expect(layer.parentElement).toBe(wrap)
       expect(paper.querySelector('.page-border-overlays')).toBeNull()
       expect(layer.classList.contains('page-border-overlays-back')).toBe(true)
-      syncPageBorders(wrap, style, 1)
+      syncPageBorders(wrap, [style], 1)
       expect(layer.classList.contains('page-border-overlays-back')).toBe(false)
       expect(wrap.querySelectorAll('.page-border-overlays').length).toBe(1)
-      syncPageBorders(wrap, null, 1)
+      syncPageBorders(wrap, [null], 1)
       expect(wrap.querySelector('.page-border-overlays')).toBeNull()
+    })
+
+    it('each section has its own page border, and first page means the first of the section', () => {
+      const bordered = (display?: 'firstPage' | 'notFirstPage') => ({
+        ...margins,
+        pageBorder: true,
+        pageBorderProps: { spacePt: 24, widthPt: 1, ...(display ? { display } : {}) },
+      })
+      const plain = { ...margins, pageBorder: false }
+      const drawn = (sections: (typeof plain | ReturnType<typeof bordered>)[]) =>
+        pageBorderStyles([{ section: 0 }, { section: 1 }, { section: 1 }], (i) => sections[i]).map(
+          Boolean,
+        )
+      expect(drawn([plain, bordered()])).toEqual([false, true, true])
+      expect(drawn([plain, bordered('firstPage')])).toEqual([false, true, false])
+      expect(drawn([bordered('notFirstPage'), bordered('notFirstPage')])).toEqual([
+        false,
+        false,
+        true,
+      ])
     })
 
     it('zOrder=back carries through to the style', () => {

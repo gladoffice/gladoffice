@@ -411,7 +411,7 @@
         const wrap = getRoot()?.querySelector('.editor-scroll .page-wrap')
         if (wrap) {
           syncCutOverlays(wrap as HTMLElement, [], 1)
-          syncPageBorders(wrap as HTMLElement, null, 1)
+          syncPageBorders(wrap as HTMLElement, [], 1)
           syncLineNumbers(wrap as HTMLElement, wrap as HTMLElement, [], [], 1)
           syncPageSheets(wrap as HTMLElement, 1, null)
           clearMarginAnnotations(wrap as HTMLElement)

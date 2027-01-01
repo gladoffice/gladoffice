@@ -1654,6 +1654,11 @@ read, a pattern is not`, `a page colour takes the place of the picture, and an e
 is as wide as the picture at its own resolution`; `apps/docs/tests/svelte-pagination-preview.test.ts`:
 `Docs preview draws the page picture on every page at its own size`.
 
+**Page borders** (`w:pgBorders`) are those of each page's own section, on the canvas as in the preview
+and the PDF; `w:display="firstPage"` and `notFirstPage` count from the section's first page. Test:
+`each section has its own page border, and first page means the first of the section`
+(`apps/docs/tests/pagination-gaps.test.ts`).
+
 ## Harness results
 
 The 500-file sample (`tools/docs-fidelity`, `--sample 500 --seed 1`, Word's own PDFs as the
