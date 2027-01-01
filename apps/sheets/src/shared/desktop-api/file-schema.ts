@@ -220,6 +220,16 @@ const worksheetMetadataSchema = z
     rightToLeft: z.boolean().optional(),
     /// Saved normal-view zoom percent (10-400); omitted at the 100% default.
     zoomScale: z.number().int().min(10).max(400).optional(),
+    /// The active cell and the top left cell of the view, left out at A1.
+    savedView: z
+      .object({
+        row: z.number().int().nonnegative(),
+        column: z.number().int().nonnegative(),
+        topRow: z.number().int().nonnegative(),
+        topColumn: z.number().int().nonnegative(),
+      })
+      .strict()
+      .optional(),
     /// sheetFormatPr/@outlineLevelRow|Col — outline depth before rows stream in.
     outlineLevelRow: z.number().int().min(1).max(7).optional(),
     outlineLevelCol: z.number().int().min(1).max(7).optional(),

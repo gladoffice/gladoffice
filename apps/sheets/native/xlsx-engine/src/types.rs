@@ -122,6 +122,8 @@ pub struct SheetMetadata {
     /// Saved normal-view zoom percent (10-400); omitted at the 100% default.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub zoom_scale: Option<u16>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub saved_view: Option<crate::glad::saved_view::SavedView>,
     /// sheetFormatPr/@outlineLevelRow|Col: the outline gutter sizes itself
     /// from these before any row streams in.
     #[serde(skip_serializing_if = "is_zero_u8")]

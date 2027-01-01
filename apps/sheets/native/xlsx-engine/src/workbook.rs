@@ -271,6 +271,7 @@ pub(crate) struct SheetDimensions {
     pub(crate) show_row_col_headers: bool,
     pub(crate) right_to_left: bool,
     pub(crate) zoom_scale: Option<u16>,
+    pub(crate) saved_view: Option<glad::saved_view::SavedView>,
     pub(crate) outline_level_row: u8,
     pub(crate) outline_level_col: u8,
     pub(crate) outline_summary_below: bool,
@@ -373,6 +374,7 @@ fn read_sheet_dimensions_inner(
     let mut show_row_col_headers = true;
     let mut right_to_left = false;
     let mut zoom_scale = None;
+    let mut view = glad::saved_view::ViewReader::default();
     let mut dimension_trusted = false;
     let mut stored_cell_count = 0usize;
     let mut value_cell_count = 0usize;
@@ -447,6 +449,15 @@ fn read_sheet_dimensions_inner(
                     percent("zoomScale")?,
                     percent("zoomScaleNormal")?,
                 );
+                view.starts_at(attribute_value(&reader, &element, "topLeftCell")?);
+            }
+            Event::Start(element) | Event::Empty(element)
+                if first_row && element.local_name().as_ref() == "selection" =>
+            {
+                view.selection(
+                    attribute_value(&reader, &element, "pane")?,
+                    attribute_value(&reader, &element, "activeCell")?,
+                );
             }
             Event::Start(element) | Event::Empty(element)
                 if element.local_name().as_ref() == "sheetFormatPr" =>
@@ -480,10 +491,13 @@ fn read_sheet_dimensions_inner(
                 outline_level_col = level("outlineLevelCol")?;
             }
             Event::Start(element) | Event::Empty(element)
-                if element.local_name().as_ref() == "pane" =>
+                // a pane after the cells belongs to a custom view
+                if first_row && element.local_name().as_ref() == "pane" =>
             {
+                view.pane(attribute_value(&reader, &element, "activePane")?);
                 let state = attribute_value(&reader, &element, "state")?;
                 if matches!(state.as_deref(), Some("frozen") | Some("frozenSplit")) {
+                    view.starts_at(attribute_value(&reader, &element, "topLeftCell")?);
                     let split = |name: &str| -> Result<usize, SidecarError> {
                         Ok(attribute_value(&reader, &element, name)?
                             .and_then(|value| value.parse::<f64>().ok())
@@ -672,6 +686,7 @@ fn read_sheet_dimensions_inner(
         show_row_col_headers,
         right_to_left,
         zoom_scale,
+        saved_view: view.finish(),
         outline_level_row,
         outline_level_col,
         outline_summary_below,

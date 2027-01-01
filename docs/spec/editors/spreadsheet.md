@@ -3516,6 +3516,16 @@ one cell, by its column in place`, `sorts every selected row where the first is 
   `patches/@univerjs%2Fcore@0.25.1.patch`. Acceptance (`undo-depth.test.ts`): `Undo goes back 100
 steps, not further`, `of steps that write many cells, the newest 20 stay and older ones while
 they are small`.
+- **Open where the file was saved (2027-01-01):** a workbook opens as Excel opens it: on its
+  active sheet, with every sheet's saved active cell selected and its view scrolled to where it
+  was left. The reader gives both as the sheet's `savedView`, left out at A1
+  (`native/xlsx-engine/src/glad/saved_view.rs`): the active cell is the one of the active pane,
+  the place is the frozen pane's `topLeftCell`, else the view's own; a saved custom view says
+  nothing about them, nor about frozen panes. Only the active cell is selected, not a saved range
+  around it, so that Delete right after opening clears one cell. A right-to-left sheet gets its
+  cell, not its place, and a cell outside the grid is passed over. A save without a move of the
+  person's leaves the file's selection (`a_sheet_tells_its_active_cell_and_where_its_view_starts`,
+  `saved-view.test.ts`: `every sheet opens at the cell and the place it was saved at`).
 - **Hidden rows without an element (2026-12-26):** a sheet whose unused rows are hidden to its
   end has `<sheetFormatPr zeroHeight="1">`: every row without a `<row>` is hidden. The reader
   gives those rows as runs in the sheet's metadata (`hiddenRowRuns`,
