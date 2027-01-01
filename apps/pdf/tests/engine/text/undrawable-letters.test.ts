@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // A line whose letters no font at hand can draw anew never loses them to a break
 // (docs/spec/pdf-reading-ui.md).
+import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { resetFallbackFonts } from '@/engine/fonts/fallback';
 import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
+import { objectsOf } from '@/engine/text/commands/splitObject';
 import { close, open, reopen, runs } from './cov-obj-helpers';
 import { buildClassicPdf, streamBody } from './pdfFixtures';
 
@@ -86,6 +88,43 @@ it.each([
   expect(await savedText(s)).toBe(lines.map(hebrew).join(' '));
   close(s);
 });
+
+/** A page of `tests/fixtures`, turned left when asked, with no font at hand but the standard ones. */
+async function fixture(name: string, turned: boolean) {
+  resetFallbackFonts();
+  const s = await open(new Uint8Array(readFileSync(`tests/fixtures/${name}.pdf`)));
+  if (!turned) return s;
+  const { module: m } = s.doc;
+  const page = s.doc.page(0);
+  for (const object of objectsOf(m, page.pagePtr))
+    m.FPDFPageObj_Transform(object, 0, 1, -1, 0, 800, 0);
+  page.markDirty();
+  page.markNeedsGenerate();
+  const again = await reopen(s);
+  close(s);
+  return again;
+}
+
+it.each([
+  ['chromium-subset', false, 'Tidewater Print Co.', 'Tidewater™ Print Co.'],
+  ['chromium-accents', false, 'Modèle de lettre à terme', 'Modèle… de lettre à terme'],
+  ['chromium-accents', true, 'Modèle de lettre à terme', 'Modèle… de lettre à terme'],
+])(
+  'a letter that the page would not have afterwards refuses the edit: %s, turned %s',
+  async (name, turned, text, nextText) => {
+    const s = await fixture(name, turned);
+    const before = await savedText(s);
+    const objects = objectsOf(s.doc.module, s.doc.page(0).pagePtr);
+    const { id } = runs(s).find((run) => run.text === text)!;
+    const command = new EditTextCommand({ pageIndex: 0, runId: id, nextText });
+    s.store.dispatch(command);
+    expect(command.refused()).toBe(true);
+    expect(runs(s).find((run) => run.id === id)!.text).toBe(text);
+    expect(objectsOf(s.doc.module, s.doc.page(0).pagePtr)).toEqual(objects);
+    expect(await savedText(s)).toBe(before);
+    close(s);
+  },
+);
 
 it('Enter in a Hebrew line keeps every letter', async () => {
   const { s, run } = await paragraph();

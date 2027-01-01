@@ -66,17 +66,18 @@ export function removeOriginal(
   m: import('@embedpdf/pdfium').WrappedPdfiumModule,
   pagePtr: number,
   ptr: number,
-): void {
+): boolean {
   const index = journal ? pageObjectIndex(m, pagePtr, ptr) : -1;
   try {
-    if (!m.FPDFPage_RemoveObject(pagePtr, ptr)) return;
+    if (!m.FPDFPage_RemoveObject(pagePtr, ptr)) return false;
   } catch {
-    return;
+    return false;
   }
   if (journal) {
     if (index >= 0) journal.removed.push({ ptr, index });
     else journal.complete = false;
   }
+  return true;
 }
 
 /** Translate an original object, recording it for undo. */
@@ -748,7 +749,6 @@ interface PartialEditApplyResult {
   newMergedFromBounds: Array<{ x: number; right: number }>;
   /** Per-sub-run char-start positions in the NEW run.text (post-edit). */
   newMergedFromCharStarts: number[];
-  insertedPtrs: number[];
   newBoundsX: number;
   newBoundsWidth: number;
 }
@@ -795,7 +795,6 @@ export function applyPartialEditPlan(
   const newMergedFromTexts: string[] = [];
   const newMergedFromBounds: Array<{ x: number; right: number }> = [];
   const newMergedFromCharStarts: number[] = [];
-  const insertedPtrs: number[] = [];
 
   // Font-borrow strategy for inserted text: Embedded CID fonts have no reliable
   // Unicode→CID reverse lookup (ToUnicode CMaps are one-way by design).
@@ -896,6 +895,8 @@ export function applyPartialEditPlan(
     if (!letters.length) return null;
     // the last one read stands at the left in Hebrew and Arabic
     const last = letters.reduce((a, b) => (b.x > a.x ? b : a));
+    // the letters of one glyph, as of a Hindi syllable, stand at one place: none of them tells its width
+    if (letters.filter(({ x }) => x === last.x).length > 1) return null;
     const own = textAdvance(last.text + text.slice(text.trimEnd().length), objFontPtr(m, ptr));
     return own == null ? null : last.x + own - start;
   }
@@ -1128,7 +1129,6 @@ export function applyPartialEditPlan(
           newMergedFromTexts.push(piece);
           newMergedFromBounds.push({ x: bnds.x, right: bnds.right });
           newMergedFromCharStarts.push(op.startBIdx + start);
-          insertedPtrs.push(ptrs[i]);
         }
       } else if (ptrs.length === insertWords.length) {
         for (let i = 0; i < ptrs.length; i++) {
@@ -1146,7 +1146,6 @@ export function applyPartialEditPlan(
           newMergedFromTexts.push(word.text);
           newMergedFromBounds.push({ x: bnds.x, right: bnds.right });
           newMergedFromCharStarts.push(op.startBIdx + word.start);
-          insertedPtrs.push(ptrs[i]);
         }
       } else {
         // Per-char (or mismatched) emit: slice the insert text across ptrs.
@@ -1169,7 +1168,6 @@ export function applyPartialEditPlan(
             right: runningCursor + sliceWidth,
           });
           newMergedFromCharStarts.push(op.startBIdx + charCursor);
-          insertedPtrs.push(ptrs[i]);
           runningCursor += sliceWidth;
           charCursor += sliceText.length;
         }
@@ -1208,7 +1206,6 @@ export function applyPartialEditPlan(
     newMergedFromTexts,
     newMergedFromBounds,
     newMergedFromCharStarts,
-    insertedPtrs,
     newBoundsX: firstX,
     newBoundsWidth: lastEnd - firstX,
   };
@@ -1224,8 +1221,6 @@ export interface ParagraphEditPlan {
   }>;
   /** Per-VISUAL-line next text, parallel to `run.paragraphLineSlots`. */
   nextLines: string[];
-  /** Snapshot of the rep's slots for revert. */
-  prevSlots: ParagraphLineSlot[];
 }
 
 /** Count occurrences of a single char in a string. */
@@ -1420,13 +1415,11 @@ export function planParagraphEdit(
   return {
     perSlot: [{ slotIdx: hitSlot, plan: planLine(run, hit, prevLine, nextLine), nextLine }],
     nextLines,
-    prevSlots: slots.map((s) => cloneSlot(s)),
   };
 }
 
 interface ParagraphEditApplyResult {
   newSlots: ParagraphLineSlot[];
-  insertedPtrs: number[];
   newBoundsX: number;
   newBoundsWidth: number;
 }
@@ -1450,7 +1443,6 @@ export function applyParagraphEditPlan(
     });
   }
 
-  const allInsertedPtrs: number[] = [];
   let minX = Infinity;
   let maxRight = -Infinity;
 
@@ -1513,7 +1505,6 @@ export function applyParagraphEditPlan(
           slot.fontSubset = false;
         }
         slot.containerPtr = 0;
-        allInsertedPtrs.push(...ptrs);
         for (const b of built.bounds) {
           if (b.x < minX) minX = b.x;
           if (b.right > maxRight) maxRight = b.right;
@@ -1536,7 +1527,6 @@ export function applyParagraphEditPlan(
     slot.mergedFromTexts = result.newMergedFromTexts;
     slot.mergedFromBounds = result.newMergedFromBounds;
     slot.mergedFromCharStarts = result.newMergedFromCharStarts;
-    allInsertedPtrs.push(...result.insertedPtrs);
     if (result.newBoundsX < minX) minX = result.newBoundsX;
     if (result.newBoundsX + result.newBoundsWidth > maxRight) {
       maxRight = result.newBoundsX + result.newBoundsWidth;
@@ -1570,7 +1560,6 @@ export function applyParagraphEditPlan(
 
   return {
     newSlots,
-    insertedPtrs: allInsertedPtrs,
     newBoundsX: isFinite(minX) ? minX : run.bounds.x,
     newBoundsWidth: isFinite(maxRight)
       ? maxRight - (isFinite(minX) ? minX : run.bounds.x)

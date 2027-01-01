@@ -4,21 +4,20 @@
 // Modified by GladOffice.
 import type { Command } from '@/engine/text/commands/Command';
 import type { EditorDocument } from '@/engine/text/model/EditorDocument';
-import { PdfiumTextWriter } from '@/engine/text/pdfium/PdfiumTextWriter';
 import { sampleBackground } from '@/engine/text/pdfium/BackgroundSampler';
 import { inkOf } from '@/engine/text/pdfium/lineWords';
 import { liftRunOutOfForms } from '@/engine/text/commands/liftFromForm';
 import { emptySlot, relayLines } from '@/engine/text/commands/lineObjects';
 import {
+  UnwritableText,
   charcodesResolveFully,
-  collectContainersByPtr,
   collectMemberPtrs,
   emitFillRect,
   emitTextLine,
   everyCharIn,
   inkFromRun,
   measureObjSpanPt,
-  removeMemberPtrs,
+  readObjTexts,
   rotationFromMatrix,
   planLineOrigins,
   emitRunLines,
@@ -32,34 +31,18 @@ import {
   planParagraphEdit,
   planPartialEdit,
   recordEdits,
+  removeOriginal,
   undoJournal,
   type EditJournal,
   type ParagraphEditPlan,
-  type PartialEditPlan,
 } from '@/engine/text/commands/partialEdit';
+import { objectsOf } from '@/engine/text/commands/splitObject';
 import { fallbackFamilyFor, fallbackFontIdFor } from '@/engine/text/util/fontCapability';
 import type { Page } from '@/engine/text/model/Page';
 import type { ParagraphLineSlot, TextRun } from '@/engine/text/model/TextRun';
 import { cloneParagraphLineSlot as cloneSlot } from '@/engine/text/model/TextRun';
 
-interface RevertLine {
-  text: string;
-  x: number;
-  y: number;
-  fill: { r: number; g: number; b: number; a: number };
-  fontSize: number;
-  /** Source run's letter-spacing so an undo re-emit keeps the tracking. */
-  charSpacingPt: number;
-}
-
-/** One rebuilt line for {@link EditTextCommand.rebuildAsOverlayModel}. */
-interface RebuildLine {
-  baselineY: number;
-  fontSize: number;
-  subRuns: Array<{ ptr: number; text: string; x: number; removed: boolean }>;
-}
-
-/** Snapshot of a run's paragraph model for the line-edit revert. */
+/** A run's model before an edit, for the undo. */
 interface RunModelSnapshot {
   text: string;
   matrixE: number;
@@ -79,15 +62,15 @@ interface RunModelSnapshot {
   fontId: string;
   fontSubset: boolean;
   pdfiumObjPtr: number;
+  coverRectPtr: number;
 }
 
-/** How many letters of a run none of its objects draws. */
-function undrawn(
-  run: Pick<RunModelSnapshot, 'text' | 'mergedFromTexts' | 'paragraphLineSlots'>,
-): number {
-  const lines = run.paragraphLineSlots.length > 1 ? run.paragraphLineSlots : [run];
-  const drawn = lines.flatMap((line) => line.mergedFromTexts).join('');
-  return inkOf(run.text).length - inkOf(drawn).length;
+/** Whether `a` and `b` have the same letters. Their order is left out: PDFium reads Hebrew turned round. */
+function sameLetters(a: string[], b: string[]): boolean {
+  const [one, other] = [a, b].map((texts) =>
+    [...inkOf(texts.join('')).normalize('NFKC')].sort().join(''),
+  );
+  return one === other;
 }
 
 /** Edit a text run. */
@@ -98,50 +81,18 @@ export class EditTextCommand implements Command {
   private readonly nextText: string;
   private prevText: string | null = null;
 
-  private overlaid = false;
-  private prevObjPtr = 0;
-  private prevFontId: string | null = null;
-  /**
-   * The original object's PDFium font handle, captured before the overlay
-   * replaces it. Font handles are document-level and outlive the object, so
-   * the revert can re-emit in the run's OWN face instead of a base-14
-   * lookalike.
-   */
-  private prevFontPtr = 0;
-  private coverRectPtr = 0;
-  private createdPtrs: number[] = [];
-  private newTextPtr = 0;
-  private revertLines: RevertLine[] = [];
-  /** Rotation of the run when apply() snapshotted it; re-applied on revert. */
-  private revertRotation: { cos: number; sin: number } | null = null;
-  /** Set when the apply path took the partial-edit (LCS) shortcut. */
-  private partialPlan: PartialEditPlan | null = null;
-  private partialInsertedPtrs: number[] = [];
-  private prevMergedFromPtrs: number[] = [];
-  private prevMergedFromTexts: string[] = [];
-  private prevMergedFromBounds: Array<{ x: number; right: number }> = [];
-  /** Set when the apply path took the paragraph-aware partial shortcut. */
-  private paragraphPlan: ParagraphEditPlan | null = null;
-  private paragraphInsertedPtrs: number[] = [];
-  private prevParagraphSlots: ParagraphLineSlot[] = [];
-  // Full pre-edit model snapshot, captured by the partial / paragraph-partial
-  // apply paths.
-  private editSnapshot: RunModelSnapshot | null = null;
-  /** Page-object changes of the partial / paragraph paths, for an exact undo. */
-  private journal: EditJournal | null = null;
-  private lastRevertExact = false;
-  private lettersLost = false;
+  /** The run before the edit, and what the edit did to the objects of the page. */
+  private made: { before: RunModelSnapshot; journal: EditJournal; added: number[] } | null = null;
+  private notMade = false;
 
-  /** The edit was not made: it would have taken letters out of the document that nobody deleted. */
+  /** The edit was not made: the page would not have had the text asked for. */
   refused(): boolean {
-    return this.lettersLost;
+    return this.notMade;
   }
 
   revertedExactly(): boolean {
-    return this.lastRevertExact;
+    return true;
   }
-  /** Set when the apply path appended lines: their objects, and the run before. */
-  private lineEdit: { createdPtrs: number[]; prev: RunModelSnapshot } | null = null;
 
   constructor(opts: { pageIndex: number; runId: string; nextText: string }) {
     this.pageIndex = opts.pageIndex;
@@ -160,55 +111,78 @@ export class EditTextCommand implements Command {
 
     // Text in a form XObject becomes page text before anything is planned or
     // snapshotted, so every path below (and undo) sees page objects only.
-    if (run.containerPtr || run.paragraphLineSlots.some((s) => s.containerPtr)) {
-      liftRunOutOfForms(doc.module, page, run);
-    }
+    const inForm = run.containerPtr || run.paragraphLineSlots.some((s) => s.containerPtr);
+    this.notMade = !!inForm && !liftRunOutOfForms(doc.module, page, run);
+    if (this.notMade) return;
 
-    const alreadyBase14 = /^base14:/.test(run.fontId);
+    const m = doc.module;
+    const before = snapshotRunModel(run);
+    const old = new Set(objectsOf(m, page.pagePtr));
+    const own = new Set([
+      ...collectMemberPtrs(run),
+      ...run.mergedFromPtrs,
+      ...run.paragraphLineSlots.flatMap((slot) => slot.mergedFromPtrs),
+    ]);
+    const present = [...own].filter((ptr) => old.has(ptr));
+    const was = readObjTexts(m, page.pagePtr, present);
+    let failure: unknown;
+    const { journal } = recordEdits(() => {
+      try {
+        this.make(doc, page, run);
+      } catch (error) {
+        failure = error;
+      }
+    });
+    const added = objectsOf(m, page.pagePtr).filter((ptr) => !old.has(ptr));
+    this.made = { before, journal, added };
+
+    // Every way of an edit ends here: what the page has instead of the old objects is the text asked for.
+    const gone = new Set(journal.removed.map(({ ptr }) => ptr));
+    const written = added.filter((ptr) => !journal.halves.has(ptr));
+    const halves = added.filter((ptr) => journal.halves.has(ptr));
+    const done =
+      !failure &&
+      sameLetters(
+        [this.nextText, ...present.map((ptr, i) => (gone.has(ptr) ? (was[i] ?? '') : ''))],
+        [
+          this.prevText,
+          ...readObjTexts(m, page.pagePtr, written, true).map((text) => text ?? ''),
+          ...readObjTexts(m, page.pagePtr, halves).map((text) => text ?? ''),
+        ],
+      );
+    if (done) return;
+    this.notMade = true;
+    this.revert(doc);
+    if (failure && !(failure instanceof UnwritableText)) throw failure;
+  }
+
+  private make(doc: EditorDocument, page: Page, run: TextRun): void {
+    const prevText = run.text;
     // A run rotated within the page can't use the surgical partial/paragraph
     // paths - those assume horizontal layout.
     const isRotated = !!rotationFromMatrix(run.matrix);
 
     // PARAGRAPH-AWARE PARTIAL PATH: paragraphs (multi-line runs) keep per-line
     // sub-run data in `paragraphLineSlots`.
-    if (
-      this.partialPlan === null &&
-      this.paragraphPlan === null &&
-      run.paragraphLineSlots.length > 1 &&
-      !isRotated
-    ) {
-      const paraPlan = planParagraphEdit(run, this.prevText ?? '', this.nextText);
+    if (run.paragraphLineSlots.length > 1 && !isRotated) {
+      const paraPlan = planParagraphEdit(run, prevText, this.nextText);
       if (paraPlan) {
-        this.editParagraph(doc, page, run, () => ({ plan: paraPlan }));
-        this.refuseWhenLettersAreLost(doc, run);
+        this.editParagraph(doc, page, run, paraPlan);
         return;
       }
     }
 
     // PARAGRAPH LINE ADD/REMOVE PATH.
-    if (
-      this.partialPlan === null &&
-      this.paragraphPlan === null &&
-      this.lineEdit === null &&
-      this.prevText !== null &&
-      this.prevText.length > 0 &&
-      run.paragraphLineSlots.length >= 1 &&
-      !isRotated
-    ) {
-      const prevLines = this.prevText.split(/\r?\n/);
+    if (prevText.length > 0 && run.paragraphLineSlots.length >= 1 && !isRotated) {
+      const prevLines = prevText.split(/\r?\n/);
       const nextLines = this.nextText.split(/\r?\n/);
       if (prevLines.length !== nextLines.length) {
         if (run.paragraphLineSlots.length === prevLines.length) {
           // Slots map 1:1 to lines (a grow-mode paragraph) - diff per line.
           const lineHeight = run.paragraphLineHeight || run.fontSize * 1.2;
-          const family = fallbackFamilyFor(this.prevFontId ?? run.fontId);
-          this.editParagraph(doc, page, run, () =>
-            relayLines(doc, page, run, prevLines, nextLines, lineHeight, family),
-          );
-          if (this.lettersLost) {
-            this.revert(doc);
-            return;
-          }
+          const family = fallbackFamilyFor(run.fontId);
+          const plan = relayLines(doc, page, run, prevLines, nextLines, lineHeight, family);
+          this.editParagraph(doc, page, run, plan);
           const slots = run.paragraphLineSlots;
           run.paragraphMemberPtrs = slots.map((slot) => slot.mergedFromPtrs[0] ?? 0);
           run.paragraphMemberContainers = slots.map(() => 0);
@@ -224,11 +198,11 @@ export class EditTextCommand implements Command {
           return;
         }
         if (
-          this.nextText.startsWith(this.prevText) &&
-          /^\r?\n/.test(this.nextText.slice(this.prevText.length))
+          this.nextText.startsWith(prevText) &&
+          /^\r?\n/.test(this.nextText.slice(prevText.length))
         ) {
           // Soft-wrapped paragraph: can't diff per line.
-          this.applyParagraphAppend(doc, page, run);
+          this.applyParagraphAppend(doc, page, run, prevText);
           run.text = this.nextText;
           run.dirty = true;
           page.markDirty();
@@ -240,26 +214,16 @@ export class EditTextCommand implements Command {
 
     // SURGICAL DIFF PATH (single-line).
     if (
-      this.partialPlan === null &&
       run.mergedFromPtrs.length > 0 &&
       run.paragraphLineSlots.length < 2 &&
       !/\r?\n/.test(this.nextText) &&
       !isRotated
     ) {
-      const partial = planPartialEdit(run, this.prevText ?? '', this.nextText, {
+      const partial = planPartialEdit(run, prevText, this.nextText, {
         rebuildInterior: true,
       });
       if (partial) {
-        this.partialPlan = partial;
-        this.prevMergedFromPtrs = [...run.mergedFromPtrs];
-        this.prevMergedFromTexts = [...run.mergedFromTexts];
-        this.prevMergedFromBounds = run.mergedFromBounds.map((b) => ({ ...b }));
-        this.editSnapshot = snapshotRunModel(run);
-        const { result, journal } = recordEdits(() =>
-          applyPartialEditPlan(doc, page, run, partial),
-        );
-        this.journal = journal;
-        this.partialInsertedPtrs = result.insertedPtrs;
+        const result = applyPartialEditPlan(doc, page, run, partial);
         run.mergedFromPtrs = result.newMergedFromPtrs;
         run.mergedFromTexts = result.newMergedFromTexts;
         run.mergedFromBounds = result.newMergedFromBounds;
@@ -275,52 +239,17 @@ export class EditTextCommand implements Command {
         run.text = this.nextText;
         run.dirty = true;
         page.markDirty();
-        this.refuseWhenLettersAreLost(doc, run);
         return;
       }
     }
 
-    // Force overlay whenever the in-place SetText path can't keep every PDFium
-    // object up to date: - paragraphs or newline-containing text.
-    const needsMultiObjectEmit =
-      run.paragraphMemberPtrs.length > 1 ||
-      run.paragraphLeafPtrs.length > 1 ||
-      /\r?\n/.test(this.nextText) ||
-      /\s\s/.test(this.nextText);
-    const needsOverlay =
-      needsMultiObjectEmit ||
-      (!this.overlaid &&
-        !alreadyBase14 &&
-        (run.mergedFromPtrs.length > 0 || run.fontSubset || run.pdfiumObjPtr !== 0));
-
-    if (!needsOverlay) {
-      const restoreText = run.text;
-      const restoreBounds = run.bounds;
-      run.text = this.nextText;
-      run.dirty = true;
-      page.markDirty();
-      if (PdfiumTextWriter.commitRunText(doc, page, run)) return;
-      // The object's font could not encode the new text - `run.fontId` said
-      // base-14 but `pdfiumObjPtr` still pointed at the original (Type 3 /
-      // symbolic subset) object, so SetText wrote filler charcodes. Undo and
-      // take the overlay path, which resolves charcodes and validates the emit.
-      run.text = restoreText;
-      run.bounds = restoreBounds;
-    }
-
-    this.overlaid = true;
-    this.prevObjPtr = run.pdfiumObjPtr;
-    if (this.prevFontId === null) this.prevFontId = run.fontId;
-    if (this.prevFontPtr === 0 && run.containerPtr === 0 && run.pdfiumObjPtr) {
-      this.prevFontPtr = safeGetFont(doc.module, run.pdfiumObjPtr);
-    }
-    const fallbackFamily = fallbackFamilyFor(this.prevFontId);
+    const fallbackFamily = fallbackFamilyFor(run.fontId);
     const m = doc.module;
 
     const bg = sampleBackground(m, page, run.bounds);
     // \r/\n are split into separate output lines, so they must NOT gate font
     // reuse.
-    const safeChars = everyCharIn(this.nextText.replace(/[\r\n]/g, ''), this.prevText ?? '');
+    const safeChars = everyCharIn(this.nextText.replace(/[\r\n]/g, ''), prevText);
     // Reusing the source font handle works when every nextText char already
     // appears in prevText, which guarantees a glyph. That proxy is strict: it
     // threw away a fully embedded face the moment a NEW letter was typed. So
@@ -355,36 +284,20 @@ export class EditTextCommand implements Command {
         (run.pdfiumObjPtr ? safeGetFont(m, run.pdfiumObjPtr) : 0)
       : 0;
 
-    this.revertLines = snapshotRevertLines(run, this.prevText ?? '');
-    this.revertRotation = rotationFromMatrix(run.matrix) ?? null;
-
     // Detach any cover rect that a PRIOR overlay edit left on the page.
-    if (run.coverRectPtr) {
-      try {
-        m.FPDFPage_RemoveObject(page.pagePtr, run.coverRectPtr);
-      } catch {
-        /* best-effort */
-      }
-      run.coverRectPtr = 0;
-    }
+    if (run.coverRectPtr) removeOriginal(m, page.pagePtr, run.coverRectPtr);
+    run.coverRectPtr = 0;
 
     // Measure the page's glyph advances BEFORE the source objects go away:
     // for a Type 3 face this is the only place a real advance can come from.
     warmOnPageAdvances(m, page.pagePtr);
 
-    const memberPtrs = collectMemberPtrs(run);
-    const containers = collectContainersByPtr(run);
-    const allRemoved = removeMemberPtrs(m, page, memberPtrs, containers, run.containerPtr);
+    const removed = borrowPtrs.map((ptr) => !!ptr && removeOriginal(m, page.pagePtr, ptr));
 
     // Only stamp a cover rect when the sampler is CONFIDENT it found a uniform
     // background colour.
-    if (!allRemoved && bg.confident) {
-      this.coverRectPtr = emitFillRect(m, page, run.bounds, bg.fill);
-      if (this.coverRectPtr) {
-        this.createdPtrs.push(this.coverRectPtr);
-        run.coverRectPtr = this.coverRectPtr;
-      }
-    }
+    if (removed.includes(false) && bg.confident)
+      run.coverRectPtr = emitFillRect(m, page, run.bounds, bg.fill);
 
     const outputLines = this.nextText.split(/\r?\n/);
     const lineHeight = run.paragraphLineHeight > 0 ? run.paragraphLineHeight : run.fontSize * 1.2;
@@ -436,7 +349,6 @@ export class EditTextCommand implements Command {
         });
         continue;
       }
-      this.createdPtrs.push(...line.ptrs);
       allEmittedPtrs.push(...line.ptrs);
       lineAnchorPtrs.push(line.ptrs[0]);
       lineAnchorYs.push(line.y);
@@ -450,7 +362,6 @@ export class EditTextCommand implements Command {
     }
 
     if (lineAnchorPtrs.length > 0) {
-      this.newTextPtr = lineAnchorPtrs[0];
       run.pdfiumObjPtr = lineAnchorPtrs[0];
       if (originalFontPtr === 0) {
         run.fontId = fallbackFontIdFor(fallbackFamily);
@@ -510,302 +421,28 @@ export class EditTextCommand implements Command {
     page.markNeedsGenerate();
   }
 
-  // Exactly one revert strategy member may be set per apply. Enforced only by
-  // guard ordering, so fail fast in dev if two paths ran or a member leaked.
-  private assertSingleRevertPath(): void {
-    const set =
-      (this.lineEdit !== null ? 1 : 0) +
-      (this.paragraphPlan !== null ? 1 : 0) +
-      (this.partialPlan !== null ? 1 : 0) +
-      (this.overlaid ? 1 : 0);
-    if (set > 1) {
-      console.error(`EditTextCommand revert: ${set} strategy members set, expected <=1`);
-    }
-  }
-
   revert(doc: EditorDocument): void {
     const page = doc.page(this.pageIndex);
     const run = page.findRun(this.runId);
     // a refused edit in a group has already been undone
-    if (!run || this.prevText === null || run.text === this.prevText) return;
-    this.assertSingleRevertPath();
-    const m = doc.module;
-    this.lastRevertExact = false;
-
-    // Appended lines: drop them, the others were not touched.
-    if (this.lineEdit) {
-      for (const ptr of this.lineEdit.createdPtrs) {
-        if (!ptr) continue;
-        try {
-          m.FPDFPage_RemoveObject(page.pagePtr, ptr);
-        } catch {
-          /* best-effort */
-        }
-      }
-      restoreRunModel(run, this.lineEdit.prev);
-      run.text = this.prevText;
-      run.dirty = true;
-      this.lineEdit = null;
-      page.markDirty();
-      page.markNeedsGenerate();
-      return;
-    }
-
-    // Exact undo of the partial / paragraph paths: drop the added objects, move the
-    // originals back and reinsert the removed ones where they were, then restore the
-    // pre-edit model. The originals keep their fonts and charcodes, so nothing is
-    // re-typeset (re-emitting them used a fallback font and left gaps behind).
-    if ((this.paragraphPlan || this.partialPlan) && this.journal?.complete && this.editSnapshot) {
-      undoJournal(
-        m,
-        page.pagePtr,
-        this.journal,
-        this.paragraphPlan ? this.paragraphInsertedPtrs : this.partialInsertedPtrs,
-      );
-      restoreRunModel(run, this.editSnapshot);
-      run.text = this.prevText;
-      run.dirty = true;
-      this.paragraphPlan = null;
-      this.partialPlan = null;
-      this.paragraphInsertedPtrs = [];
-      this.partialInsertedPtrs = [];
-      this.journal = null;
-      this.lastRevertExact = true;
-      page.markDirty();
-      page.markNeedsGenerate();
-      return;
-    }
-
-    // Paragraph-aware partial revert: remove every per-slot insert ptr, re-emit
-    // fallback chunks at each removed sub-run's original spot.
-    if (this.paragraphPlan) {
-      // Remove the chunks the forward apply inserted.
-      for (const ptr of this.paragraphInsertedPtrs) {
-        if (!ptr) continue;
-        try {
-          m.FPDFPage_RemoveObject(page.pagePtr, ptr);
-        } catch {
-          /* best-effort */
-        }
-      }
-      this.paragraphInsertedPtrs = [];
-      // Pure-insert edit (no original object freed/mutated): every original
-      // object is still alive, so restore the exact pre-edit model.
-      const pureInsert = this.paragraphPlan.perSlot.every(
-        (e) => e.plan !== null && e.plan.removePtrs.length === 0,
-      );
-      if (pureInsert && this.editSnapshot) {
-        restoreRunModel(run, this.editSnapshot);
-        run.text = this.prevText;
-        run.dirty = true;
-        this.paragraphPlan = null;
-        page.markDirty();
-        page.markNeedsGenerate();
-        return;
-      }
-      const revertFallback = fallbackFamilyFor(this.prevFontId ?? run.fontId);
-      // Rebuild every line from the pre-edit slots: kept/modified sub-runs keep
-      // their live original object.
-      const lines: RebuildLine[] = [];
-      for (let s = 0; s < this.prevParagraphSlots.length; s++) {
-        const prevSlot = this.prevParagraphSlots[s];
-        const entry = this.paragraphPlan.perSlot.find((e) => e.slotIdx === s);
-        // A fresh-emit slot (plan === null) had ALL its original objects
-        // removed during apply, so re-emit every one of them on revert.
-        const removed = new Set(
-          entry
-            ? entry.plan
-              ? entry.plan.removePtrs.map((r) => r.ptr)
-              : prevSlot.mergedFromPtrs
-            : [],
-        );
-        lines.push({
-          baselineY: prevSlot.baselineY,
-          fontSize: prevSlot.fontSize,
-          subRuns: prevSlot.mergedFromPtrs.map((ptr, i) => ({
-            ptr,
-            text: prevSlot.mergedFromTexts[i] ?? '',
-            x: prevSlot.mergedFromBounds[i]?.x ?? prevSlot.matrixE,
-            removed: removed.has(ptr),
-          })),
-        });
-      }
-      this.rebuildAsOverlayModel(doc, page, run, lines, revertFallback);
-      run.text = this.prevText;
-      run.dirty = true;
-      this.paragraphPlan = null;
-      page.markDirty();
-      page.markNeedsGenerate();
-      return;
-    }
-
-    // Partial-edit fast path revert: the removed sub-objects are gone from
-    // PDFium permanently.
-    if (this.partialPlan) {
-      for (const ptr of this.partialInsertedPtrs) {
-        if (!ptr) continue;
-        try {
-          m.FPDFPage_RemoveObject(page.pagePtr, ptr);
-        } catch {
-          /* best-effort */
-        }
-      }
-      this.partialInsertedPtrs = [];
-      // No original objects were destroyed: restore the EXACT pre-edit model so
-      // undo keeps the original embedded fonts AND redo re-engages the.
-      if (this.partialPlan.removePtrs.length === 0 && this.editSnapshot) {
-        restoreRunModel(run, this.editSnapshot);
-        run.text = this.prevText;
-        run.dirty = true;
-        this.partialPlan = null;
-        page.markDirty();
-        page.markNeedsGenerate();
-        return;
-      }
-      const revertFallback = fallbackFamilyFor(this.prevFontId ?? run.fontId);
-      const removed = new Set(this.partialPlan.removePtrs.map((r) => r.ptr));
-      this.rebuildAsOverlayModel(
-        doc,
-        page,
-        run,
-        [
-          {
-            baselineY: run.matrix.f,
-            fontSize: run.fontSize,
-            subRuns: this.prevMergedFromPtrs.map((ptr, i) => ({
-              ptr,
-              text: this.prevMergedFromTexts[i] ?? '',
-              x: this.prevMergedFromBounds[i]?.x ?? run.matrix.e,
-              removed: removed.has(ptr),
-            })),
-          },
-        ],
-        revertFallback,
-      );
-      run.text = this.prevText;
-      run.dirty = true;
-      this.partialPlan = null;
-      page.markDirty();
-      page.markNeedsGenerate();
-      return;
-    }
-
-    if (!this.overlaid) {
-      run.text = this.prevText;
-      run.dirty = true;
-      page.markDirty();
-      PdfiumTextWriter.commitRunText(doc, page, run);
-      return;
-    }
-
-    for (const ptr of this.createdPtrs) {
-      if (!ptr) continue;
-      try {
-        m.FPDFPage_RemoveObject(page.pagePtr, ptr);
-      } catch {
-        /* best-effort */
-      }
-    }
-    this.coverRectPtr = 0;
-    this.newTextPtr = 0;
-    this.createdPtrs = [];
-
-    // Everything else the run still owns goes too, because the re-emit below
-    // rebuilds the run whole.
-    //
-    // A typed burst coalesces into ONE undo step covering several commands.
-    // The first revert removes its own createdPtrs and re-emits; the second
-    // then finds ITS createdPtrs already gone, removes nothing, and re-emits
-    // again - leaving the first revert's objects orphaned on the page. Two
-    // characters typed mid-word undid to "Heading in a Qbigger bigger
-    // sizesize": doubled, overlapping glyphs that read as a changed font.
-    for (const ptr of run.paragraphLeafPtrs) {
-      if (!ptr) continue;
-      try {
-        m.FPDFPage_RemoveObject(page.pagePtr, ptr);
-      } catch {
-        /* best-effort - the ptr may already be gone */
-      }
-    }
-
-    // PDFium has no insert-into-form-xobject API, so the truly-original
-    // pointers (if they lived in a form) are gone forever.
-    const revertFallback = fallbackFamilyFor(this.prevFontId ?? '');
-    const lineAnchorPtrs: number[] = [];
-    const allRestoredPtrs: number[] = [];
-    for (const line of this.revertLines) {
-      const ptrs = emitTextLine({
-        doc,
-        page,
-        text: line.text,
-        x: line.x,
-        y: line.y,
-        fontSize: line.fontSize,
-        fill: line.fill,
-        // The run's own font, not a base-14 stand-in: re-emitting an embedded
-        // face as Helvetica is what made undo look like it changed the font.
-        originalFontPtr: this.prevFontPtr,
-        charSpacingPt: line.charSpacingPt,
-        fallbackFamily: revertFallback,
-        // Keep the run's original orientation - without this, undoing an
-        // edit on a rotated run scattered its text axis-aligned.
-        rotation: this.revertRotation ?? undefined,
-        // ...and its ink. applyInkState writes the mode unconditionally, so
-        // omitting this forced every restored object back to fill: undo on
-        // invisible OCR text stamped visible glyphs over the scan.
-        ...inkFromRun(run),
-      });
-      if (ptrs.length === 0) continue;
-      lineAnchorPtrs.push(ptrs[0]);
-      allRestoredPtrs.push(...ptrs);
-    }
-
-    run.pdfiumObjPtr = lineAnchorPtrs[0] ?? this.prevObjPtr;
-    // Only claim the fallback when we actually emitted in it.
-    if (this.prevFontPtr === 0) {
-      run.fontId = fallbackFontIdFor(revertFallback);
-      run.fontSubset = false;
-    } else if (this.prevFontId !== null) {
-      run.fontId = this.prevFontId;
-    }
-    run.text = this.prevText;
-    run.mergedFromPtrs = [];
-    run.paragraphMemberPtrs = lineAnchorPtrs;
-    run.paragraphMemberContainers = lineAnchorPtrs.map(() => 0);
-    run.paragraphMemberFs = this.revertLines.map((l) => l.y);
-    run.paragraphLeafPtrs = allRestoredPtrs;
-    run.paragraphLeafContainers = allRestoredPtrs.map(() => 0);
-    run.containerPtr = 0;
+    if (!run || !this.made) return;
+    const { before, journal, added } = this.made;
+    undoJournal(doc.module, page.pagePtr, journal, added);
+    restoreRunModel(run, before);
+    this.made = null;
     run.dirty = true;
-    this.overlaid = false;
     page.markDirty();
     page.markNeedsGenerate();
   }
 
-  /** A rebuilt object may hold letters that no font at hand can write: then the edit is taken back. */
-  private refuseWhenLettersAreLost(doc: EditorDocument, run: TextRun): void {
-    if (undrawn(run) <= undrawn(this.editSnapshot!)) return;
-    this.lettersLost = true;
-    this.revert(doc);
-  }
-
-  /** Edit the lines of a paragraph by the plan that `prepare` makes. */
+  /** Edit the lines of a paragraph by `plan`. */
   private editParagraph(
     doc: EditorDocument,
     page: Page,
     run: TextRun,
-    prepare: () => { plan: ParagraphEditPlan; lettersLost?: boolean },
+    plan: ParagraphEditPlan,
   ): void {
-    this.editSnapshot = snapshotRunModel(run);
-    const { result, journal } = recordEdits(() => {
-      const { plan, lettersLost = false } = prepare();
-      this.lettersLost = lettersLost;
-      this.paragraphPlan = plan;
-      this.prevParagraphSlots = plan.prevSlots;
-      return applyParagraphEditPlan(doc, page, run, plan);
-    });
-    this.paragraphInsertedPtrs = [...journal.halves, ...result.insertedPtrs];
-    this.journal = journal;
+    const result = applyParagraphEditPlan(doc, page, run, plan);
     run.paragraphLineSlots = result.newSlots;
     run.bounds = {
       ...run.bounds,
@@ -829,24 +466,27 @@ export class EditTextCommand implements Command {
   }
 
   /** Apply a paragraph edit that APPENDED lines (Enter + text at the end). */
-  private applyParagraphAppend(doc: EditorDocument, page: Page, run: TextRun): void {
+  private applyParagraphAppend(
+    doc: EditorDocument,
+    page: Page,
+    run: TextRun,
+    prevText: string,
+  ): void {
     const m = doc.module;
     const slots = run.paragraphLineSlots;
     const lineHeight = run.paragraphLineHeight > 0 ? run.paragraphLineHeight : run.fontSize * 1.2;
     const leftX = slots[0]?.matrixE ?? run.matrix.e;
     const bottomBaseline = Math.min(run.matrix.f, ...slots.map((s) => s.baselineY));
-    const fallbackFamily = fallbackFamilyFor(this.prevFontId ?? run.fontId);
-
-    this.lineEdit = { createdPtrs: [], prev: snapshotRunModel(run) };
+    const fallbackFamily = fallbackFamilyFor(run.fontId);
 
     // The caller only routes here when the suffix is a pure newline-prefixed
     // append, so split keeps a leading "" entry for that first break, skipped.
-    const appendedLines = this.nextText.slice(this.prevText!.length).split(/\r?\n/);
+    const appendedLines = this.nextText.slice(prevText.length).split(/\r?\n/);
     const newSlots: ParagraphLineSlot[] = [];
     const newLeaf: number[] = [];
     const newMemberPtrs: number[] = [];
     const newMemberFs: number[] = [];
-    let cursor = this.prevText!.length;
+    let cursor = prevText.length;
     let below = 0;
     for (let li = 1; li < appendedLines.length; li++) {
       const text = appendedLines[li];
@@ -874,7 +514,6 @@ export class EditTextCommand implements Command {
           fallbackFamily,
           outTexts: emittedTexts,
         });
-        this.lineEdit.createdPtrs.push(...ptrs);
         newLeaf.push(...ptrs);
         newMemberPtrs.push(ptrs[0] ?? 0);
         newMemberFs.push(y);
@@ -912,82 +551,6 @@ export class EditTextCommand implements Command {
       y: bottomBaseline - below * lineHeight - run.fontSize * 0.25,
       height: run.bounds.height + below * lineHeight,
     };
-  }
-
-  // After an undo of a partial/paragraph edit, re-register the run's live
-  // PDFium objects as a flat overlay model.
-  private rebuildAsOverlayModel(
-    doc: EditorDocument,
-    page: Page,
-    run: TextRun,
-    lines: RebuildLine[],
-    fallbackFamily: string,
-  ): void {
-    const m = doc.module;
-    // Drop everything the run still owns that this rebuild is not keeping.
-    // A coalesced burst reverts several commands in a row, each re-emitting
-    // the whole run, so the earlier reverts' objects would stay painted under
-    // the later ones (5 objects -> 15 -> 48 on four characters).
-    //
-    // Both lists: the paragraph path tracks paragraphLeafPtrs, the partial
-    // (split) path repoints mergedFromPtrs at what it emitted.
-    const keep = new Set<number>();
-    for (const line of lines) {
-      for (const sr of line.subRuns) {
-        if (!sr.removed && sr.ptr) keep.add(sr.ptr);
-      }
-    }
-    for (const ptr of [...run.paragraphLeafPtrs, ...run.mergedFromPtrs]) {
-      if (!ptr || keep.has(ptr)) continue;
-      try {
-        m.FPDFPage_RemoveObject(page.pagePtr, ptr);
-      } catch {
-        /* best-effort - the ptr may already be gone */
-      }
-    }
-
-    const orderedLive: number[] = [];
-    const lineAnchors: number[] = [];
-    const anchorFs: number[] = [];
-    for (const line of lines) {
-      const slotLive: number[] = [];
-      for (const sr of line.subRuns) {
-        if (sr.removed) {
-          if (!sr.text) continue;
-          const ptrs = emitTextLine({
-            doc,
-            page,
-            text: sr.text,
-            x: sr.x,
-            y: line.baselineY,
-            fontSize: line.fontSize,
-            fill: run.fill,
-            ...inkFromRun(run),
-            originalFontPtr: 0,
-            charSpacingPt: run.charSpacingPt,
-            fallbackFamily,
-          });
-          slotLive.push(...ptrs);
-        } else if (sr.ptr) {
-          slotLive.push(sr.ptr);
-        }
-      }
-      if (slotLive.length === 0) continue;
-      lineAnchors.push(slotLive[0]);
-      anchorFs.push(line.baselineY);
-      orderedLive.push(...slotLive);
-    }
-    run.mergedFromPtrs = [];
-    run.mergedFromTexts = [];
-    run.mergedFromBounds = [];
-    run.mergedFromCharStarts = [];
-    run.paragraphLineSlots = [];
-    run.paragraphLeafPtrs = orderedLive;
-    run.paragraphLeafContainers = orderedLive.map(() => 0);
-    run.paragraphMemberPtrs = lineAnchors;
-    run.paragraphMemberContainers = lineAnchors.map(() => 0);
-    run.paragraphMemberFs = anchorFs;
-    if (orderedLive.length > 0) run.pdfiumObjPtr = orderedLive[0];
   }
 
   describe(): string {
@@ -1058,22 +621,6 @@ function safeGetFont(m: import('@embedpdf/pdfium').WrappedPdfiumModule, objPtr: 
   } catch {
     return 0;
   }
-}
-
-function snapshotRevertLines(
-  run: import('@/engine/text/model/TextRun').TextRun,
-  prevText: string,
-): RevertLine[] {
-  const lines = prevText.split(/\r?\n/);
-  const lineHeight = run.paragraphLineHeight > 0 ? run.paragraphLineHeight : run.fontSize * 1.2;
-  return lines.map((text, idx) => ({
-    text,
-    x: run.matrix.e,
-    y: run.matrix.f - idx * lineHeight,
-    fill: { ...run.fill },
-    fontSize: Math.max(4, run.fontSize),
-    charSpacingPt: run.charSpacingPt,
-  }));
 }
 
 // Reconstruct `paragraphLineSlots` from the data the overlay loop just emitted.
@@ -1282,10 +829,13 @@ function snapshotRunModel(run: TextRun): RunModelSnapshot {
     fontId: run.fontId,
     fontSubset: run.fontSubset,
     pdfiumObjPtr: run.pdfiumObjPtr,
+    coverRectPtr: run.coverRectPtr,
   };
 }
 
 function restoreRunModel(run: TextRun, snap: RunModelSnapshot): void {
+  run.text = snap.text;
+  run.coverRectPtr = snap.coverRectPtr;
   run.matrix = { ...run.matrix, e: snap.matrixE, f: snap.matrixF };
   run.bounds = { ...snap.bounds };
   run.paragraphLineHeight = snap.paragraphLineHeight;

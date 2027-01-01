@@ -230,10 +230,14 @@ nothing to undo`, `Enter cuts an object also when PDFium leaves a gradient of th
 of the content it writes` (`apps/pdf/tests/engine/text/joined-line-styles.test.ts`), `Enter in a Hebrew line
 keeps every letter` (`apps/pdf/tests/engine/text/undrawable-letters.test.ts`).
 
-A letter typed or deleted within an object writes that object anew. When no font at hand can write the letters
-that stay, as in Hebrew and Arabic words whose own font reads from the right, the edit is refused with the same
-message and nothing changes; one Backspace took the whole phrase off the page (2027-01-01, `a letter deleted in a
-Hebrew word of … takes no other letter with it`, the same file).
+An edit of a text counts as done only when the page then has the text asked for: whichever way it is made, the
+objects it wrote are read back by their fonts' own maps, and together with the objects that stayed they must have
+the letters of the new text. Anything else puts the same objects back where they were, and the edit is refused with
+the message that it was not applied (`EditTextCommand.apply`, 2027-01-01). It holds for a letter no font at hand can
+write, and for the letters that stay when their object is written anew, as in Hebrew and Arabic words whose own font
+reads from the right: one Backspace took the whole phrase off the page. Undo of every edit puts back the page's own
+objects too, also in turned text. Tests: `a letter deleted in a Hebrew word of … takes no other letter with it`,
+`a letter that the page would not have afterwards refuses the edit: …` (the same file).
 
 A letter typed at the end of a line stands where the pen is after the one before it: a full-width
 comma, stop or bracket takes its whole square, not only its ink (`a full-width stop typed into a line
@@ -251,7 +255,10 @@ have them (2027-01-01, `apps/pdf/tests/engine/text/typed-places.test.ts`):
   its spacing, and a line whose first word was deleted still begins where it began
   (`in the middle and at the start of a line spaced by …`).
 - The end of a line is the end of its last letter as drawn: the letters of a justified line stand further apart than
-  their widths add up to, and a word typed there touched the last one (`at the end of a justified line`).
+  their widths add up to, and a word typed there touched the last one (`at the end of a justified line`). Letters
+  drawn as one glyph, as of a Hindi syllable, end where its ink does (`after a syllable that is one glyph`).
+- Near 45° the box of a letter does not tell its width, so nothing is measured there: the way to the next letter would
+  bring the spacing of a watermark into other lines (`in a heading beside a spaced watermark turned by 45°`).
 
 Typing never stops for a font. A letter the text's font lacks may have to wait for its font
 (fonts.md, PDF editor); whatever is typed, pasted, composed or deleted in the text box meanwhile

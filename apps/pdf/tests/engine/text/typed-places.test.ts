@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A word of a line is replaced letter by letter: every letter ends up where the same line, written
 // by the maker of the file, has it (docs/spec/editors/pdf.md, What an edit keeps of its page).
+import { readFileSync } from 'node:fs';
 import '../helpers/pdfium';
 import { expect, it } from 'vitest';
 import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
@@ -131,6 +132,35 @@ it('in text that a scaled form holds', () =>
     0,
     true,
   ));
+
+it('in a heading beside a spaced watermark turned by 45°', async () => {
+  const mark = '/F1 1 Tf .08 Tc 8.485 8.485 -8.485 8.485 100 200 Tm (DRAFT COPY) Tj';
+  const sheet = (text: string) => file(`BT ${mark} 0 Tc ${HEADING} Tm (${text}) Tj ET`);
+  const heading = (found: { x: number; y: number }[]) =>
+    found.filter(({ y }) => y > 600).map(({ x }) => x);
+  const want = heading(await letters(sheet('DRAFT COPIES'), 'DRAFT COPIES'));
+  const session = await open(sheet('DRAFT COPY'));
+  const { id } = runs(session).find(({ bounds }) => bounds.y > 600)!;
+  session.store.dispatch(
+    new EditTextCommand({ pageIndex: 0, runId: id, nextText: 'DRAFT COPIES' }),
+  );
+  const found = lettersOf(session.doc.module, session.doc.page(0).pagePtr);
+  close(session);
+  const got = heading(found.filter((letter) => letter.text.trim()));
+  expect(got.map((x, i) => Math.abs(x - want[i]!)).filter((off) => off > 0.5)).toEqual([]);
+  expect(got).toHaveLength(want.length);
+});
+
+it('after a syllable that is one glyph', async () => {
+  const session = await open(new Uint8Array(readFileSync('tests/fixtures/libreoffice-hindi.pdf')));
+  const [run] = runs(session);
+  const nextText = run!.text.replace('बुद्धि', 'बुद्धि!');
+  session.store.dispatch(new EditTextCommand({ pageIndex: 0, runId: run!.id, nextText }));
+  const found = lettersOf(session.doc.module, session.doc.page(0).pagePtr);
+  close(session);
+  // the ink of the syllable ends there
+  expect(found.find(({ text }) => text === '!')!.x).toBeCloseTo(555.7, 0);
+});
 
 it('at the end of a justified line', async () => {
   const text = 'Rules for the sport';

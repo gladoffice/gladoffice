@@ -184,7 +184,8 @@ function buildOnPageAdvMap(
         looseEm <= MAX_PLAUSIBLE_ADVANCE_EM
       ) {
         advEm = looseEm;
-      } else {
+      } else if (adv != null) {
+        // not near 45°, where it would bring the letter spacing of a watermark into other lines
         const next = i + 1 < count ? charOriginPt(m, tp, i + 1) : null;
         const [dx, dy] = here && next ? [next.x - here.x, next.y - here.y] : [0, 0];
         if (Math.abs(dy * axis.cos - dx * axis.sin) < 0.5) {

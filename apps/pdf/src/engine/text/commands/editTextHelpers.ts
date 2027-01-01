@@ -218,6 +218,9 @@ export function removeMemberPtrs(
   return allOk;
 }
 
+/** A text that no font at hand can write. */
+export class UnwritableText extends Error {}
+
 interface CreatedTextOptions {
   doc: EditorDocument;
   page: Page;
@@ -285,7 +288,7 @@ export function cssFontSpecFor(fontFamily: string, sizePx: number): string {
 /** Measure the natural advance width of `s` in PDF points. */
 function measureAdvancePt(text: string, fontFamily: string, fontSizePt: number): number {
   const ctx = measureCtx();
-  if (!ctx) return text.length * fontSizePt * 0.5;
+  if (!ctx) return text.length * fontSizePt * (text.trim() ? 0.5 : 0.27);
   ctx.font = cssFontSpecFor(fontFamily, fontSizePt);
   return ctx.measureText(text).width;
 }
@@ -870,9 +873,7 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
         const ptr = emitWord(piece, cursor);
         if (!ptr) {
           for (const p of ptrs) removeAndDestroyObject(m, opts.page.pagePtr, p);
-          // who asks for the texts sees what is missing, and can still undo
-          if (opts.outTexts) return [];
-          throw new Error(`Cannot render character ${piece}`);
+          throw new UnwritableText(`Cannot render character ${piece}`);
         }
         ptrs.push(ptr);
         texts.push(piece);
@@ -1179,20 +1180,6 @@ function drawsWrong(
   return [...text].some(
     (ch) => !!ch.trim() && (foreignLetters.has(`${font}:${ch}`) || lacksGlyph(m, font, ch)),
   );
-}
-
-/** Whether `ptr`, just written with `text`, reads as that text by its font's own maps and draws all of it. */
-export function drawsAs(
-  m: WrappedPdfiumModule,
-  docPtr: number,
-  pagePtr: number,
-  ptr: number,
-  text: string,
-): boolean {
-  const got = readObjTexts(m, pagePtr, [ptr], true)[0]!;
-  if (got === null) return true;
-  if (got.replace(/\s+/g, '') !== text.replace(/\s+/g, '')) return false;
-  return !drawsWrong(m, docPtr, pagePtr, m.FPDFTextObj_GetFont(ptr), text);
 }
 
 /** `text` cut into runs the probed codes spell (with their codes) and runs they cannot (codes null). */
