@@ -11,8 +11,7 @@ import type { SnapLine } from '../utils/snapping'
 import { parseCellId } from '../utils/table'
 import { sameTree } from './same-tree'
 import { synced } from './edit-stamp'
-
-export const HISTORY_LIMIT = 100
+import { HISTORY_LIMIT, withinLimits } from './history-size'
 
 /** a step inside a text edit session: the document and the box's selection before it */
 interface TextStep {
@@ -112,13 +111,9 @@ export class Steps {
     this.#joins = null
   }
 
-  /** `before` is the state a new step goes back to */
-  #push(before: ArtboardDocument) {
-    this.past = [...this.past.slice(-(HISTORY_LIMIT - 1)), before]
-    this.dropFuture()
-  }
-
-  protected dropFuture() {
+  /** `before` is the state a new step goes back to, `after` the one it makes */
+  protected pushStep(before: ArtboardDocument, after: ArtboardDocument) {
+    this.past = withinLimits([...this.past, before], after)
     if (this.future.length) this.branches++
     this.future = []
   }
@@ -127,7 +122,7 @@ export class Steps {
   protected split() {
     const start = this.gestureStart
     if (!start) return
-    if (this.gestureChanged()) this.#push(start)
+    if (this.gestureChanged()) this.pushStep(start, this.doc)
     this.gestureStart = this.doc
   }
 
@@ -172,7 +167,7 @@ export class Steps {
       return
     }
     own ||= !this.session
-    if (!this.gestureStart) this.#push(before)
+    if (!this.gestureStart) this.pushStep(before, next)
     else if (own !== this.#own) this.split()
     this.#own = own
     this.doc = produce(next, (draft) => {

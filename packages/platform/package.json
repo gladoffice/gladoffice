@@ -54,6 +54,7 @@
     "./quiet-platform": "./src/quiet-platform.ts",
     "./content-digest": "./src/content-digest.ts",
     "./same-bytes": "./src/same-bytes.ts",
+    "./history-size": "./src/history-size.ts",
     "./shared-strings": "./src/shared-strings.ts",
     "./base64": "./src/base64.ts",
     "./accessibility": "./src/accessibility.ts",

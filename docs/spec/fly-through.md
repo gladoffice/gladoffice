@@ -1078,6 +1078,13 @@ the fly-through).
   writer (`fly-through/sanitize.ts`, `fly-through/edit.ts`), the hosts' `fly-through/shot.ts` and the names
   (`fly-through/names.ts`). The first-open budgets (`firstOpenMs` in `kindBuild`) are unchanged.
 - The runtimes' budgets: 5.
+- **Offline.** What draws the kinds, their stills and the slides' pictures (58 KB Brotli) is fetched
+  while idle with the on-use parts of Slides and Design (`artboardOnUse`,
+  apps/web/src/kind-build-rules.ts), so the first drawing of a fly-through and its first export to
+  PowerPoint work offline. What needs three.js (190 KB: a 3D space's objects and bodies, the live 3D
+  model) is not kept, as for 3D models elsewhere: offline it is there only once it was drawn online;
+  a model fly-through is exported from its stops' posters, where they are up to date. Acceptance (`apps/web/tests/shell-registry.test.ts`):
+  `what a fly-through loads to be drawn or exported is kept for a first offline use, but for WebGL`.
 
 ## 8. Acceptance
 

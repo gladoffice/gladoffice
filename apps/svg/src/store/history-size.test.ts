@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // What the undo history may hold (docs/spec/svg-editor.md, Undo history).
+import { MAX_HISTORY_BYTES, trimmed } from '@gladoffice/platform/history-size'
 import { expect, it } from 'vitest'
 import { createBlankProject, createImage, createRect } from '../model/factories'
 import type { Project } from '../model/types'
 import { ReplaceProjectCommand } from '../utils/file-operations'
 import { forAll, SetNodePropsCommand } from './commands'
 import { Editor } from './editor.svelte'
-import { heldBytes, MAX_HISTORY_BYTES, trimmed } from './history-size'
+import { heldBytes } from './history-size'
 import { AddNodeCommand, RemoveNodesCommand } from './structure-commands'
 
 const MB = 1024 * 1024

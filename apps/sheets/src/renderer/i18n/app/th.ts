@@ -1019,6 +1019,7 @@ export const th = {
   appWatchValue: 'ค่า',
   appWatchFormula: 'สูตร',
   appGroupCalculation: 'การคำนวณ',
+  appCalculating: 'กำลังคำนวณ…',
   appCalculationOptions: 'ตัวเลือกการคำนวณ',
   appCalculationOptionsTitle: 'คำนวณใหม่อัตโนมัติหรือด้วยตนเอง',
   appCalcAuto: 'อัตโนมัติ',

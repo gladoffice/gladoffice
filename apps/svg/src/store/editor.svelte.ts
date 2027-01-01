@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { getContext, setContext } from 'svelte'
 import { COMPARED, documentEdits } from '@gladoffice/platform/document-edits'
+import { trimmed } from '@gladoffice/platform/history-size'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { boneWorldMatrices, ikBoneIds, poseAt, stretchedMatrices, validIk } from '../bones/pose'
 import type { Pose, PosePatch } from '../bones/types'
@@ -21,7 +22,7 @@ import { createBlankProject } from '../model/factories'
 import type { Bone, BoneId, NodeId, Project, SceneNode, Vec2 } from '../model/types'
 import { prepareAnimationAwareCommand } from './animation-interceptor'
 import type { Command } from './commands'
-import { heldBytes, trimmed } from './history-size'
+import { heldBytes } from './history-size'
 import type { ExportFormat } from '../components/ExportDialog/formats'
 
 /**

@@ -96,7 +96,7 @@ import { provideCanvasHost } from '../components/canvas/host'
 import { designedCount, StandardPagesStore, withoutGenerated } from './standard-pages'
 import { endGestures } from './end-gestures'
 import { sameTree } from './same-tree'
-import { HISTORY_LIMIT, Steps } from './steps.svelte'
+import { Steps } from './steps.svelte'
 import { relaidOut } from './relaid-out'
 import type { MasterView } from './master-view'
 import { FIT_MARGIN, fitView, type FitMode } from './fit-view'
@@ -338,10 +338,10 @@ class EditorStore extends Steps {
       JSON.stringify([view.slides, view.masters, view.before.show])
     this.masterView = null
     this.doc = changed ? closed : this.upToDate(view.before)
-    this.past = changed ? [...view.past, view.before].slice(-HISTORY_LIMIT) : view.past
+    this.past = view.past
     this.future = view.future
     if (changed) {
-      this.dropFuture()
+      this.pushStep(view.before, closed)
       this.dirty = true
     }
     this.pageIndex = clamp(view.pageIndex, 0, this.doc.pages.length - 1)

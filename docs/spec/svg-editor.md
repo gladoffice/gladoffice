@@ -638,7 +638,8 @@ that added or removed layers selects what was selected before it`). Redo restore
   (`hooks/node-tool.test.ts`: `undo and redo drop the selected points of a path whose points
 changed`, `undo with the Node tool makes no step, so Redo brings every layer back`). A disabled Add node (Node tool) says how to add a
   point: "Double-click the path to add a point".
-- **Undo history** (`store/history-size.ts`): at most 256 MB, as the picture editor's, counted by
+- **Undo history** (`store/history-size.ts`, on `@gladoffice/platform/history-size`, which Design,
+  Slides, Video and Website & App share): at most 256 MB, as the picture editor's, counted by
   what each step alone keeps alive: what the drawing before it has that the one after it does not
   share (about 1 KB for a moved layer, 4 KB in a drawing of 200; a removed picture's whole data).
   A step keeps the two drawings, never its command. Beyond the limit the oldest
