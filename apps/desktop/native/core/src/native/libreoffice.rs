@@ -216,9 +216,9 @@ const OPENED_DIRECTLY: &[&str] = &[
 ];
 
 /// What leads Windows's OLE to a file, which LibreOffice hands a linked object to: any OLE object
-/// of a binary document, an RTF, an ODF or an Office XML one.
+/// of an RTF, an ODF or an Office XML document (`holds_an_ole_object` for a binary one).
 const OPENED_BY_OLE: &[&str] = &[
-    "\u{1}Ole", "\\obj", "object-ole", "OLEObject", "oleObj", "oleLink", "ddeLink",
+    "\\obj", "object-ole", "OLEObject", "oleObj", "oleLink", "ddeLink",
 ];
 
 /// Whether an ODF object is anything but a part of its own document (`./Object 1`): LibreOffice
@@ -229,6 +229,29 @@ fn links_an_object(text: &str) -> bool {
         rest.starts_with(char::is_whitespace)
             && tag.split("href").skip(1).any(|value| !value.starts_with("=\"./"))
     })
+}
+
+/// Whether a binary document holds an OLE object: a storage below its root with a class or with
+/// OLE's own stream, which the root of any document may have, or a PowerPoint object's record
+/// (ExOleObjAtom, as its storage is compressed). One inside another document is an object itself.
+fn holds_an_ole_object(bytes: &[u8], letters: &str, inside: bool) -> bool {
+    if !bytes.starts_with(b"\xD0\xCF\x11\xE0") {
+        return false;
+    }
+    let Ok(mut file) = cfb::CompoundFile::open(std::io::Cursor::new(bytes)) else {
+        return true;
+    };
+    // counted in the bytes, so that an entry this reader leaves out is seen too
+    let own = usize::from(!inside && file.exists("/\u{1}Ole"));
+    let mut slides = Vec::new();
+    if let Ok(mut stream) = file.open_stream("/PowerPoint Document") {
+        if stream.read_to_end(&mut slides).is_err() {
+            return true;
+        }
+    }
+    letters.matches("\u{1}Ole").count() > own
+        || file.walk().any(|entry| entry.is_storage() && !entry.is_root() && !entry.clsid().is_nil())
+        || slides.windows(2).any(|pair| pair == [0xC3, 0x0F])
 }
 
 /// Whether an XML part says it is written in letters this look does not read, such as UTF-7.
@@ -244,15 +267,22 @@ fn in_another_encoding(text: &str) -> bool {
         })
 }
 
+/// How many documents inside one another are looked into.
+const DEPTH: u8 = 3;
+
 /// Whether the document may name such a file. Its content decides, as it does for LibreOffice,
 /// not its extension; a zip that cannot be read in full, or whose headers disagree, may.
 fn may_open_files_itself(bytes: &[u8], ole: bool, depth: u8) -> bool {
+    let inside = depth < DEPTH;
     // UTF-16 without its zero bytes reads as its letters
     let letters: Vec<u8> = bytes.iter().copied().filter(|b| *b != 0).collect();
     let text = String::from_utf8_lossy(&letters);
     if OPENED_DIRECTLY.iter().any(|name| text.contains(name))
         || in_another_encoding(&text)
-        || ole && (OPENED_BY_OLE.iter().any(|name| text.contains(name)) || links_an_object(&text))
+        || ole
+            && (OPENED_BY_OLE.iter().any(|name| text.contains(name))
+                || links_an_object(&text)
+                || holds_an_ole_object(bytes, &text, inside))
         // a gzipped picture, which may be an SVG
         || bytes.starts_with(&[0x1f, 0x8b])
     {
@@ -471,7 +501,7 @@ impl Pool {
         timeout: Duration,
     ) -> Result<Vec<u8>, String> {
         let to = target(meta)?;
-        if may_open_files_itself(bytes, cfg!(windows), 3) {
+        if may_open_files_itself(bytes, cfg!(windows), DEPTH) {
             return Err("This document may name files LibreOffice would open.".into());
         }
         private_base(&self.base)?;

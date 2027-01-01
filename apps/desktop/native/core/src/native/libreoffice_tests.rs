@@ -573,7 +573,10 @@ fn a_document_with_an_ole_object_never_reaches_windows_ole() {
         br#"<draw:object-ole xlink:href="./Object 1"/>"#,
         br"{\rtf1 {\object\objautlink{\*\objdata 01050000}}}",
         br#"<o:OLEObject Type="Link" r:id="rId2"/>"#,
-        b"\xD0\xCF\x11\xE0 \x01\0O\0l\0e\0",
+        &compound(&["/ObjectPool", "/ObjectPool/_1"], "/ObjectPool/_1/\u{1}Ole", b"", None),
+        &compound(&["/MBD1"], "/MBD1/CONTENTS", b"", Some("/MBD1")),
+        &compound(&[], "/PowerPoint Document", b"\x01\x00\xC3\x0F\x18\0\0\0", None),
+        &zipped(&[("Object 1", &compound(&[], "/\u{1}Ole", b"", None))]),
     ] {
         let text = String::from_utf8_lossy(document);
         assert!(may_open_files_itself(document, true, 3), "{text}");
@@ -582,6 +585,33 @@ fn a_document_with_an_ole_object_never_reaches_windows_ole() {
     // a chart or formula of the document's own
     let own = br#"<draw:object xlink:href="./Object 1" xlink:type="simple"/><text:a xlink:href="https://example.com/">an object</text:a>"#;
     assert!(!may_open_files_itself(own, true, 3));
+    // the stream in every binary document's root
+    let plain = compound(&["/Macros"], "/\u{1}Ole", b"", None);
+    assert!(!may_open_files_itself(&plain, true, 3));
+    for path in [
+        "packages/file-parse/tests/fixtures/legacy-sample.doc",
+        "packages/file-parse/tests/fixtures/legacy-sample.ppt",
+        "e2e/fixtures/conversion-matrix/matrix.xls",
+        "fixtures/generated/styled-workbook.xls",
+    ] {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+        let bytes = std::fs::read(root.join(path)).unwrap();
+        assert!(!may_open_files_itself(&bytes, true, 3), "{path}");
+    }
+}
+
+/// A binary document with these storages and one stream; `class` gives a storage an OLE class.
+fn compound(storages: &[&str], stream: &str, bytes: &[u8], class: Option<&str>) -> Vec<u8> {
+    let mut file = cfb::CompoundFile::create(std::io::Cursor::new(Vec::new())).unwrap();
+    for storage in storages {
+        file.create_storage(storage).unwrap();
+    }
+    file.create_stream(stream).unwrap().write_all(bytes).unwrap();
+    if let Some(storage) = class {
+        let class = "00020820-0000-0000-c000-000000000046".parse().unwrap();
+        file.set_storage_clsid(storage, class).unwrap();
+    }
+    file.into_inner().into_inner()
 }
 
 #[test]
