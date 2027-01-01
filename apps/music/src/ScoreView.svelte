@@ -32,7 +32,7 @@
   import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
   import { ZOOM_MAX, ZOOM_MIN, fitWidthZoom, layoutWidth, zoomStep, zoomTo } from './zoom'
   import { followCursor } from './cursor-follow'
-  import { drawNear } from './near-systems'
+  import { SystemDrawing } from './near-systems'
   import {
     cursorAt,
     first,
@@ -179,10 +179,13 @@
   })
   /** a drag along the bar-number strip selects the bars it crosses */
   let dragging = false
-  /** each system's drawn bars, once drawn */
+  /** each system's bars, once drawn or, in a long score, placed */
   let drawn = $state.raw<(DrawnBar[] | undefined)[]>([])
-  let drawnKeys: string[] = []
   const targets: HTMLDivElement[] = $state([])
+  const drawing = new SystemDrawing(
+    (index) => targets[index],
+    (places) => (drawn = places),
+  )
   let notation: typeof import('./notation') | undefined
   let ready = $state(false)
 
@@ -375,36 +378,16 @@
     return () => (cancelled = true)
   })
 
-  // Systems draw one per frame, so no long task holds the page; unchanged ones are kept.
   $effect(() => {
     const list = systems
-    if (!ready || !player.front) return
-    let frame = 0
-    let index = 0
-    untrack(() => {
-      drawnKeys.length = list.length
-      if (drawn.length !== list.length) drawn = list.map((_, i) => drawn[i])
-    })
-    const next = () => {
-      untrack(() => {
-        while (index < list.length && drawnKeys[index] === list[index]!.key && drawn[index]) index++
-        if (index >= list.length) return
-        const i = index++
-        const target = targets[i]
-        if (!target || !notation) return
-        try {
-          const bars = drawNear(target, list.length, list[i]!.spec, notation.drawSystem)
-          drawnKeys[i] = list[i]!.key
-          drawn = drawn.map((was, at) => (at === i ? bars : was))
-        } catch (error) {
-          console.warn(error)
-          drawnKeys[i] = ''
-        }
-        frame = requestAnimationFrame(next)
-      })
+    if (ready && notation && player.front) {
+      const { drawSystem } = notation
+      return untrack(() => drawing.start(list, drawSystem))
     }
-    frame = requestAnimationFrame(next)
-    return () => cancelAnimationFrame(frame)
+  })
+  $effect(() => {
+    const count = systems.length
+    return untrack(() => drawing.watch(count))
   })
 
   const selectedSet = $derived.by(() => {
@@ -423,13 +406,25 @@
    * bar selection scrolls just enough to show it, once it is drawn.
    */
   let shownSelection = ''
+  let soughtSelection = ''
   $effect(() => {
     const key = focusKey || (bars ? `bars:${bars.from}` : '')
     void drawn
     if (!key) shownSelection = ''
     if (!key || key === shownSelection) return
     const node = host?.querySelector(focusKey ? '.music-selected.focus' : '.music-bar-selected')
-    if (!node) return
+    if (!node) {
+      // its system is drawn once it is near the view; once, as the person may scroll away
+      if (key === soughtSelection) return
+      soughtSelection = key
+      const f = controller.selection?.focus
+      const system = drawn.findIndex((bars) =>
+        bars?.some((b) => b.sketch && b.section === f?.section && b.bar === f.bar),
+      )
+      scrollIntoViewGently(targets[system], { block: 'nearest' })
+      return
+    }
+    soughtSelection = ''
     shownSelection = key
     scrollIntoViewGently(node, { block: 'nearest', inline: 'nearest' })
   })
@@ -530,7 +525,7 @@
     if (!bars || !target) return null
     const { x, y } = local(event, target)
     const bar = bars.find((b) => x >= b.x && x < b.x + b.width)
-    return bar ? { bar, x, y } : null
+    return bar && !bar.sketch ? { bar, x, y } : null
   }
 
   /** The translucent note under the pointer: where a click writes, or a dragged note goes. */
@@ -1045,8 +1040,9 @@
     }
     return null
   })
-  /** the staff of the track being edited */
-  const editing = (bar: DrawnBar) => bar.staves.find((s) => s.track === controller.track)
+  /** the staff of the track being edited, once its notes have places */
+  const editing = (bar: DrawnBar) =>
+    bar.sketch ? undefined : bar.staves.find((s) => s.track === controller.track)
 </script>
 
 <!-- The application surface accepts score keyboard commands. -->
@@ -1118,7 +1114,7 @@
           {#if drawn[index]}
             {#each drawn[index] as bar, b (b)}
               {@const laid = system.bars[b]}
-              {#if b === 0 && bar.staves.length > 1}
+              {#if b === 0 && bar.staves.length > 1 && !bar.sketch}
                 {#each bar.staves as staff, k (staff.staff)}
                   {@const track = controller.doc.tracks.find((t) => t.id === staff.track)}
                   {#if system.spec.staves[k]?.label !== false}

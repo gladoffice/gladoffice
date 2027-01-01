@@ -1495,15 +1495,21 @@ name stands clear of the chord symbols in every system`);
     staves never overlap. The system's height follows (`SystemSpec.staffTops` and
     `height`, which print spacing already uses). Print spacing (Score PDF and image) keeps
     its measured second drawing; the editor's estimate is its first drawing.
-- **Long scores**: systems are drawn one per frame, and a score of more than 60 keeps the
-  drawings of those within 1,500 px of the view only, made again as they come near. Their
-  places stay, so the cursor, the selection and the bar numbers work in the whole score. With
-  every drawing kept, the 242 systems of Beethoven's Ninth (fourth movement) make about a
-  million elements; now about 10,000 are there at a time (`apps/music/tests/near-systems.test.ts`:
-  `a long score keeps the drawing of the systems near the view only`, `a shorter score keeps
-every system drawn`). A system keeps what it is drawn from, not the layout of the whole score,
-  which each edit makes anew (`near-systems-memory.test.ts`: `an edit of a long score does not
-keep the layout it was drawn from`). A score is laid out once as it opens, at its fit zoom.
+- **Long scores**: systems are drawn one per frame, and a score of more than 60 draws only
+  those within 1,500 px of the view, as they come near, and takes the drawing away as they
+  leave. The others have their height, bars and staff lines from the layout, without notes or
+  staff names, so the page's length, the bar numbers, the chord symbols, the selection of bars
+  and the view that follows the music work in the whole score; a selected note's system is
+  scrolled to, drawn, and then shows it. Clicks wait for the drawing. Print and the exports draw
+  for themselves. With every system drawn once, the 242 of Beethoven's Ninth (fourth movement)
+  made a million elements, 24 s of long tasks and 2.5 GB in the first minute; now 1.2 s and up
+  to 1.5 GB (development server, 2027-01-01). Tests (`apps/music/tests/near-systems.test.ts`): `a
+long score draws the systems near the view only, and places the bars of all`, `an edit of a long
+score draws what is near, one system a frame`, `a shorter score keeps every system drawn`;
+  (`near-systems-view.test.ts`) `bar numbers, the selection and the cursor reach the systems of a
+long score not drawn yet`. The layout of the whole score, which each edit makes anew, is not
+  kept (`near-systems-memory.test.ts`: `an edit of a long score does not keep the layout it was
+drawn from`). A score is laid out once as it opens, at its fit zoom.
 - **Zoom**: the score zooms from 50 % to 200 %. Zooming scales the drawn music (CSS
   `zoom` on the page, so the notation, its overlays and the lyrics field scale together
   and pointer positions are divided by the zoom) and lays the systems out again for the

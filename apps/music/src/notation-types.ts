@@ -120,6 +120,8 @@ export interface DrawnStaff {
   lyrics?: { base: number; line: number; size: number; rows: LyricRow[] }
 }
 export interface DrawnBar {
+  /** not drawn yet: its place from the layout, and no notes (near-systems.ts) */
+  sketch?: true
   section: string
   bar: number
   x: number
