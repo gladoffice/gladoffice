@@ -4,7 +4,7 @@ import { countTrackedChangesXml } from '@gladoffice/docx-engine'
 import JSZip from 'jszip'
 import { flushSync } from 'svelte'
 import { expect, it, vi } from 'vitest'
-import { placesLeft } from '@gladoffice/docs-core/editor/unsettled-changes'
+import { handleRevision } from '../src/renderer/settle-command'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { PLACES } from '../../../packages/docx-engine/tests/helpers/tracked-places'
 import { fixture } from './helpers/agent-controller-fixture'
@@ -105,7 +105,7 @@ it('without an assistant, Reject All takes a tracked Replace All back in every p
     'footnotes',
     'header',
   ])
-  controller.ribbonActions.onRejectRevision(true, placesLeft)
+  controller.ribbonActions.onRejectRevision(true, handleRevision)
   await vi.waitFor(() => expect(controller.status).toBe('All changes rejected'), 20_000)
   flushSync()
   expect(controller.revisionsElsewhere).toEqual([])

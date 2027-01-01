@@ -5,7 +5,6 @@ import type { Lang } from '@gladoffice/i18n'
 import type { DocsCommandRegistry } from '@gladoffice/docs-core/commands'
 import type { InkTool } from '@gladoffice/docs-core/editor/ink'
 import type { RevisionDisplayMode } from '@gladoffice/docs-core/editor/revision-view'
-import type { placesLeft } from '@gladoffice/docs-core/editor/unsettled-changes'
 import type { PickImageResult } from '@gladoffice/docs-core/shared/ipc'
 import type {
   Block,
@@ -25,6 +24,7 @@ import type { ListDialogKind } from './list-dialog-model'
 import type { TableDialogKind, TablePropertiesTab } from './table-dialog-values'
 import type { HfAction, HfEditingInfo } from './header-footer-ui'
 import type { InkPenSettings } from './ink-controls'
+import type { handleRevision } from './settle-command'
 import type { ViewMode } from './doc-state'
 import type { WindowCommands } from './view-controls'
 
@@ -69,8 +69,9 @@ export interface ReviewControlsProps {
   revisionCount: number
   /** the changes Accept All and Reject All settle beside those, by place */
   revisionsElsewhere: [place: string, count: number][]
-  onAcceptRevision: (all: boolean, check: typeof placesLeft) => void
-  onRejectRevision: (all: boolean, check: typeof placesLeft) => void
+  /** `handle`: the code, which the Review tab brings */
+  onAcceptRevision: (all: boolean, handle: typeof handleRevision) => void
+  onRejectRevision: (all: boolean, handle: typeof handleRevision) => void
   onGotoRevision: (dir: 1 | -1) => void
   /** an editing restriction or write lock makes the body read-only */
   isProtected: boolean

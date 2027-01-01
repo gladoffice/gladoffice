@@ -3,12 +3,14 @@
 // Splits and joins while tracking): real docxIndex values, saved, reopened and settled.
 import {
   acceptAllRevisions,
-  acceptCurrentRevision,
   applyRevisionsBy,
   collectRevisions,
   rejectAllRevisions,
-  rejectCurrentRevision,
 } from '@gladoffice/docs-core/editor/revisions'
+import {
+  acceptCurrentRevision,
+  rejectCurrentRevision,
+} from '@gladoffice/docs-core/editor/settle-current'
 import { bookmarkRanges } from '@gladoffice/docs-core/editor/bookmarks'
 import { clearFormatting } from '@gladoffice/docs-core/editor/caret-marks'
 import { keepsChanges } from '@gladoffice/docs-core/editor/unsettled-changes'

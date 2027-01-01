@@ -723,6 +723,15 @@ describe("PDF's idle part", () => {
       ).not.toMatch(/^import (?!type )[^\n]*from '[^']*\/accessibility(?:-tool)?'/m)
   })
 
+  it("Accept and Reject come with the Review tab, out of Docs' first open", () => {
+    for (const file of ['settle-revisions', 'settle-current'])
+      expect(sharedLibraryChunk(`/repo/packages/docs-core/src/editor/${file}.ts`)).toBe('docs-text')
+    for (const file of ['review-actions', 'document-ribbon-actions.svelte'])
+      expect(readFileSync(resolve(repo, `apps/docs/src/renderer/${file}.ts`), 'utf8')).not.toMatch(
+        /^import (?!type )[^\n]*from '[^']*\/settle-(?:command|current|revisions)'|\bapplyRevisions\b/m,
+      )
+  })
+
   it('Docs reads a paste in the idle chunk, never in its first open', () => {
     for (const file of [
       'apps/docs/src/renderer/paste-html.ts',
