@@ -25,12 +25,24 @@ export const CODE_PAGE_SHOW = 'function (data, ports) { gladofficeCode.answerPar
  * First in a page that runs a file's own script (docs/spec/architecture.md, A file's own
  * script): no CSP directive stops WebRTC, so its constructor goes, and Trusted Types refuse
  * every way to a frame with a script of its own, which would have a fresh one. The file's
- * script may replace any built-in function, so the policy calls only the ones kept here
+ * script may replace any built-in function, so the policy calls only the ones kept here.
+ * `__gladLoop`, called in each loop of a drawing's script (apps/svg/src/io/loop-guard.ts), ends
+ * what has held the page for five seconds without a pause
  */
 export const GUARD = `(function () {
   delete window.RTCPeerConnection
   delete window.webkitRTCPeerConnection
   delete window.XSLTProcessor
+  var clock = performance, now = clock.now, later = setTimeout, call = Reflect.apply, calls = 0, since = null, over = false
+  window.__gladLoop = function () {
+    if (!over) {
+      if (++calls & 63) return
+      var time = call(now, clock, [])
+      if (since === null) { since = time; later(function () { since = null; over = false }, 0) }
+      over = time - since > 5000
+    }
+    if (over) throw new Error('A loop ran for more than 5 seconds')
+  }
   if (!window.trustedTypes) return
   var apply = Reflect.apply, lower = String.prototype.toLowerCase, indexOf = String.prototype.indexOf
   trustedTypes.createPolicy('default', {

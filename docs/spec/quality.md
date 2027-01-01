@@ -2669,6 +2669,14 @@ most 20 seconds`). The copy of a new document nobody has edited is
   the next (`a slow copy of a new document nobody edited is followed by no pause`,
   `apps/web/tests/workspace-recovery.test.ts`). A hidden page has no such pause, and when a copy was
   being made as it was hidden, another follows if something was edited since.
+- **Before a file's own script** (`EditorContext.keepWork`, `lib/workspace/keep-work.ts`): a script
+  that hangs the page takes every tab with it. So the editor first asks the shell, which makes the
+  copies a hidden page would and answers once they and the session are stored. When one cannot be
+  stored, or its editor cannot answer now, a notice names the document and the editor does not run
+  the script (svg-editor.md, A script that never returns). Acceptance
+  (`apps/web/tests/keep-work.test.ts`): `keepWork answers once the unsaved work of every tab is in
+its recovery copy`, `keepWork during a copy waits for one more, with the edit made meanwhile`,
+  `keepWork says no, and why, each time the work could not be kept`.
 - **What a copy holds.** The whole open document. Where the file's own format cannot hold it, the
   copy never leads to less or something else being written over the file. A Docs .txt, .md or .html
   then has a .docx copy marked `asNew` (docs-markdown-ui.md), restored as a new document of that
