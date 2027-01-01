@@ -15,7 +15,7 @@
     "build-data": "node tools/build-data.mjs"
   },
   "devDependencies": {
-    "@types/node": "^24.19.5",
+    "@types/node": "^24.10.1",
     "typescript": "~6.0.3",
     "vite": "^7.3.7",
     "vitest": "^4.1.12"

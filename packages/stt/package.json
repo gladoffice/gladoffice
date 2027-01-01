@@ -25,7 +25,7 @@
   },
   "devDependencies": {
     "@gladoffice/tts": "*",
-    "@types/node": "^24.19.5",
+    "@types/node": "^24.10.1",
     "typescript": "~6.0.3",
     "vitest": "^4.1.12"
   }
