@@ -42,7 +42,7 @@
           "text": "**Ovládání telefonem** při promítání v počítačové aplikaci posílá snímky a vaše poznámky do telefonu přes vaši vlastní síť, bez šifrování, dokud nezavřete jeho panel nebo neukončíte promítání. Používejte ho jen v síti, které důvěřujete."
         },
         {
-          "text": "Publikování webu odešle jeho soubory a váš přístupový token do služby Cloudflare nebo GitHub, když stisknete **Publikovat**, jak popisuje [Publikování webu](guides/publish-website)."
+          "text": "Publikování webu odešle jeho soubory a váš přístupový token nebo přihlášení do služby Cloudflare nebo GitHub, když stisknete **Publikovat**, jak popisuje [Publikování webu](guides/publish-website). Tuto službu kontaktuje také přihlášení a otevírání či ukládání článků publikovaného webu."
         },
         {
           "text": "Kamera, mikrofon a obrazovka se čtou jen během nahrávání nebo diktování, poté co se vás zeptal prohlížeč nebo systém. Nahrávka jde do vašeho dokumentu a nikam jinam. Z diktovaného se vkládají jen slova; zvuk se neuchovává."

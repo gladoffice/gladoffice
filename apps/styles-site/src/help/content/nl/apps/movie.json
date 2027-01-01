@@ -77,7 +77,7 @@
     {
       "glyph": "monitor-down",
       "title": "Het scherm opnemen",
-      "text": "Elementen › Video en audio › **Schermopname** neemt een scherm, venster of tabblad tot 10 minuten op als een eigen scène, met je microfoon en camera als je die kiest. **Inzoomen waar iets gebeurt** voegt zooms toe op de drukke plekken, die je op de tijdlijn kunt verplaatsen of verwijderen."
+      "text": "Elementen › Video en audio › **Schermopname** neemt een scherm, venster of tabblad op als een eigen scène, met je microfoon en camera als je die kiest. Na elke 10 minuten gaat de opname verder in een nieuwe scène, tot de 30 minuten van de video. **Inzoomen waar iets gebeurt** voegt zooms toe op de drukke plekken, die je op de tijdlijn kunt verplaatsen of verwijderen; bij een elders gemaakte schermopname staat dit in het menu van de clip."
     },
     {
       "glyph": "chart-column",

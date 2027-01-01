@@ -77,7 +77,7 @@
     {
       "glyph": "monitor-down",
       "title": "Graba la pantalla",
-      "text": "Elementos › Vídeo y audio › **Grabación de pantalla** graba una pantalla, una ventana o una pestaña durante un máximo de 10 minutos como una escena aparte, con tu micrófono y tu cámara si los eliges. **Acercar donde ocurre algo** añade ampliaciones en los momentos con actividad, que puedes mover o eliminar en la línea de tiempo."
+      "text": "Elementos › Vídeo y audio › **Grabación de pantalla** graba una pantalla, una ventana o una pestaña como una escena aparte, con tu micrófono y tu cámara si los eliges. Cada 10 minutos sigue en una escena nueva, hasta los 30 minutos del vídeo. **Acercar donde ocurre algo** añade ampliaciones en los momentos con actividad, que puedes mover o eliminar en la línea de tiempo; en una grabación de pantalla hecha en otro programa, la opción está en el menú de su clip."
     },
     {
       "glyph": "chart-column",

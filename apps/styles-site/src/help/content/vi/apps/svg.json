@@ -87,7 +87,7 @@
     {
       "glyph": "image-plus",
       "title": "Đặt ảnh",
-      "text": "Tệp › Chèn hình ảnh…, thả hoặc dán ảnh sẽ thêm PNG, JPEG, WebP, GIF hoặc SVG. Ảnh được giữ bên trong bản vẽ nên vẫn chỉ có một tệp."
+      "text": "Tệp › Chèn hình ảnh…, thả hoặc dán ảnh sẽ thêm PNG, JPEG, WebP, GIF hoặc SVG. Ảnh được giữ bên trong bản vẽ nên vẫn chỉ có một tệp. Chỉnh sửa › **Đồ lại ảnh…** biến ảnh đã chèn thành các hình, mỗi màu một nhóm, và có thể giữ chữ trong ảnh dưới dạng văn bản với phông phù hợp."
     },
     {
       "glyph": "layout-grid",

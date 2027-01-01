@@ -115,7 +115,7 @@
     {
       "h2": "Lưu và xuất",
       "paragraphs": [
-        "Mỗi trang trở thành một trang PDF, với kích thước tính theo 96 pixel mỗi inch, để thiết kế A4 hoặc US Letter tạo ra trang có kích thước thực của A4 hoặc Letter. Văn bản chọn được, trừ khi bị thành phần khác che hoặc phông của nó không nhúng được. Thông báo nêu tên các phông bị thiếu. Liên kết vẫn nhấp được.",
+        "Mỗi trang trở thành một trang PDF, với kích thước tính theo 96 pixel mỗi inch, để thiết kế A4 hoặc US Letter tạo ra trang có kích thước thực của A4 hoặc Letter. Văn bản chọn được, trừ khi bị thành phần khác che hoặc phông của nó không nhúng được. Thông báo nêu tên các phông bị thiếu. Liên kết vẫn nhấp được, và PDF có các thẻ, ngôn ngữ và văn bản thay thế mà trình đọc màn hình cần.",
         "Bản xuất HTML và SVG nhúng những phông nhúng được và nêu tên các phông còn lại."
       ]
     },

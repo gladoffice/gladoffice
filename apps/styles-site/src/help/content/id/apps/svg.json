@@ -87,7 +87,7 @@
     {
       "glyph": "image-plus",
       "title": "Tempatkan gambar",
-      "text": "File › Sisipkan gambar…, menjatuhkan gambar, atau menempelkannya menambahkan PNG, JPEG, WebP, GIF, atau SVG. Gambar disimpan di dalam gambar kerja, sehingga tetap berupa satu berkas."
+      "text": "File › Sisipkan gambar…, menjatuhkan gambar, atau menempelkannya menambahkan PNG, JPEG, WebP, GIF, atau SVG. Gambar disimpan di dalam gambar kerja, sehingga tetap berupa satu berkas. Edit › **Jiplak gambar…** mengubah gambar yang disisipkan menjadi bentuk, satu grup per warna, dan dapat mempertahankan teksnya sebagai teks dengan font yang sesuai."
     },
     {
       "glyph": "layout-grid",

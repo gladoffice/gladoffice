@@ -52,7 +52,7 @@
     {
       "glyph": "scan-text",
       "title": "Reconnaissez le texte numérisé (OCR)",
-      "text": "Convertir › **Reconnaître le texte** lit les pages numérisées avec le moteur Tesseract sur votre appareil et leur superpose du texte invisible que vous pouvez rechercher et copier. Choisissez l’une des 21 langues : ses données sont téléchargées depuis le site de GladOffice à sa première utilisation, puis disponibles hors ligne. La langue choisie est aussi mémorisée pour la reconnaissance de texte de l’[application Image](apps/image)."
+      "text": "Convertir › **Reconnaître le texte** lit les pages numérisées avec le moteur Tesseract sur votre appareil et leur superpose du texte invisible que vous pouvez rechercher et copier. Choisissez l’une des 21 langues : ses données sont téléchargées depuis le site de GladOffice à sa première utilisation, puis disponibles hors ligne. La langue choisie est aussi mémorisée pour la reconnaissance de texte de l’[application Image](apps/image). L’application de bureau propose aussi un modèle plus grand, qui lit mieux ([Application de bureau](guides/desktop))."
     },
     {
       "glyph": "eraser",

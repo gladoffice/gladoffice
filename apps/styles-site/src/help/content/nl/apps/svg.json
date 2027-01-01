@@ -87,7 +87,7 @@
     {
       "glyph": "image-plus",
       "title": "Afbeeldingen plaatsen",
-      "text": "Bestand › Afbeelding plaatsen…, een gesleepte of geplakte afbeelding voegt PNG, JPEG, WebP, GIF of SVG toe. De afbeelding wordt in de tekening bewaard, zodat het één bestand blijft."
+      "text": "Bestand › Afbeelding plaatsen…, een gesleepte of geplakte afbeelding voegt PNG, JPEG, WebP, GIF of SVG toe. De afbeelding wordt in de tekening bewaard, zodat het één bestand blijft. Bewerken › **Afbeelding overtrekken…** maakt van een geplaatste afbeelding vormen, één groep per kleur, en kan de tekst erin als tekst in een passend lettertype behouden."
     },
     {
       "glyph": "layout-grid",

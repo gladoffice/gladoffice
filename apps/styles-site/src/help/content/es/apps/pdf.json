@@ -52,7 +52,7 @@
     {
       "glyph": "scan-text",
       "title": "Reconoce texto escaneado (OCR)",
-      "text": "Convertir › **Reconocer texto** lee las páginas escaneadas con el motor Tesseract, que se ejecuta en tu dispositivo. Superpone una capa de texto invisible para que puedas buscar y copiar las palabras. Elige uno de los 21 idiomas: la primera vez que usas cada idioma se descargan sus datos del sitio de GladOffice. Después funciona sin conexión. Se recuerda el idioma elegido y también lo usa la función Reconocer texto de la [aplicación Imagen](apps/image)."
+      "text": "Convertir › **Reconocer texto** lee las páginas escaneadas con el motor Tesseract, que se ejecuta en tu dispositivo. Superpone una capa de texto invisible para que puedas buscar y copiar las palabras. Elige uno de los 21 idiomas: la primera vez que usas cada idioma se descargan sus datos del sitio de GladOffice. Después funciona sin conexión. Se recuerda el idioma elegido y también lo usa la función Reconocer texto de la [aplicación Imagen](apps/image). La aplicación de escritorio ofrece además un modelo más grande que lee mejor ([Aplicación de escritorio](guides/desktop))."
     },
     {
       "glyph": "eraser",

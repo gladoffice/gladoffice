@@ -107,7 +107,7 @@
       "h2": "Limites",
       "paragraphs": [
         "MP3, WAV e outros arquivos de som abrem no [app Áudio](apps/audio). Em Música e partituras, use Adicionar áudio de referência… para tocar junto, ou Gravar melodia ou Melodia de um arquivo de áudio… para transformar uma melodia em notas.",
-        "As letras são mantidas e impressas, mas as vozes não as cantam. Um arquivo MuseScore precisa vir do MuseScore 3 ou 4; abra um mais antigo lá e salve-o de novo. O GladOffice não grava arquivos MuseScore, então exporte MusicXML para voltar."
+        "As letras são mantidas e impressas, e somente os instrumentos **Canto robótico** e **Canto robótico, agudo** as cantam, com uma voz feita para soar como máquina. Um arquivo MuseScore precisa vir do MuseScore 3 ou 4; abra um mais antigo lá e salve-o de novo. O GladOffice não grava arquivos MuseScore, então exporte MusicXML para voltar."
       ]
     }
   ],

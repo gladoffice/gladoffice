@@ -50,7 +50,7 @@
     {
       "glyph": "bandage",
       "title": "Retusz i usuwanie obiektów",
-      "text": "Stempel, pędzel korygujący, punktowy pędzel korygujący, Łatka i Wypełnienie z uwzględnieniem zawartości. Zaznacz obszar, a wypełnienie z uwzględnieniem zawartości odtworzy go w pełnej rozdzielczości na podstawie otaczającej tekstury."
+      "text": "Stempel, pędzel korygujący, punktowy pędzel korygujący, Łatka i Wypełnienie z uwzględnieniem zawartości. Zaznacz obszar, a wypełnienie z uwzględnieniem zawartości odtworzy go w pełnej rozdzielczości na podstawie otaczającej tekstury. W menu Filtr **Wygładzanie skóry…** wyrównuje skórę i zachowuje jej pory, a **Zamień niebo…** wstawia jedno z czterech nieb lub własny obraz. Oba działają bez AI."
     },
     {
       "glyph": "sparkles",
@@ -189,7 +189,7 @@
       "h2": "Ograniczenia",
       "list": [
         {
-          "text": "Edytor wyświetla i maluje w 8 bitach na kanał koloru. 16-bitowy PNG lub TIFF nadal zapisuje się w 16 bitach, gdy jedynymi zmianami są warstwy dopasowania Jasność/kontrast, Poziomy, Krzywe, Odwróć kolory albo Temperatura i odcień; każda inna edycja daje 8 bitów, o czym informuje komunikat przy otwarciu pliku. 16-bitowy PSD otwiera się w 8 bitach."
+          "text": "Edytor wyświetla i maluje w 8 bitach na kanał koloru. 16-bitowy PNG lub TIFF nadal zapisuje się w 16 bitach, gdy jedynymi zmianami są warstwy dopasowania, z maskami lub bez, inne niż Próg i Mapa gradientu; menu Obraz dodaje do takiego obrazu swoje korekty jako warstwy. Każda inna edycja daje 8 bitów, o czym informuje komunikat przy otwarciu pliku. 16-bitowy PSD otwiera się w 8 bitach."
         },
         {
           "text": "Zmieniony plik JPEG, PNG, WebP lub PSD zachowuje dane aparatu i lokalizację, także przy zapisie w innym z tych formatów. Aby utworzyć kopie bez nich, użyj Plik › Konwersja zbiorcza…. Kolory są konwertowane do sRGB; profil kolorów zachowują tylko pliki PSD i TIFF. Niezmieniony obraz jest zapisywany w oryginalnej postaci."

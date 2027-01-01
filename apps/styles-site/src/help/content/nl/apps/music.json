@@ -107,7 +107,7 @@
       "h2": "Beperkingen",
       "paragraphs": [
         "MP3, WAV en andere geluidsbestanden openen in de [app Audio](apps/audio). Gebruik in Muziek en partituren Referentieopname toevoegen… om mee te spelen, of Melodie opnemen of Melodie uit audiobestand… om een wijsje in noten om te zetten.",
-        "Liedteksten blijven behouden en worden afgedrukt, maar de stemmen zingen ze niet. Een MuseScore-bestand moet uit MuseScore 3 of 4 komen; open een ouder bestand daar en sla het opnieuw op. GladOffice schrijft geen MuseScore-bestanden, dus exporteer MusicXML om terug te gaan."
+        "Liedteksten blijven behouden en worden afgedrukt, en alleen de instrumenten **Robotzang** en **Robotzang, hoog** zingen ze, met een stem die als een machine moet klinken. Een MuseScore-bestand moet uit MuseScore 3 of 4 komen; open een ouder bestand daar en sla het opnieuw op. GladOffice schrijft geen MuseScore-bestanden, dus exporteer MusicXML om terug te gaan."
       ]
     }
   ],

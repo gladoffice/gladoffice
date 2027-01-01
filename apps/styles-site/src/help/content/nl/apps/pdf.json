@@ -52,7 +52,7 @@
     {
       "glyph": "scan-text",
       "title": "Gescande tekst herkennen (OCR)",
-      "text": "Converteren › **Tekst herkennen** leest gescande pagina's met Tesseract, dat op je apparaat draait. Het legt er een onzichtbare tekstlaag overheen zodat je de woorden kunt zoeken en kopiëren. Kies een van 21 talen. Bij het eerste gebruik van een taal downloadt de app de gegevens van de eigen site van GladOffice. Daarna werkt de taal ook offline. Je keuze wordt onthouden, ook door Tekstherkenning in de [app Afbeelding](apps/image)."
+      "text": "Converteren › **Tekst herkennen** leest gescande pagina's met Tesseract, dat op je apparaat draait. Het legt er een onzichtbare tekstlaag overheen zodat je de woorden kunt zoeken en kopiëren. Kies een van 21 talen. Bij het eerste gebruik van een taal downloadt de app de gegevens van de eigen site van GladOffice. Daarna werkt de taal ook offline. Je keuze wordt onthouden, ook door Tekstherkenning in de [app Afbeelding](apps/image). De desktopapp biedt ook een groter model aan dat beter leest ([Desktopapp](guides/desktop))."
     },
     {
       "glyph": "eraser",

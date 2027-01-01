@@ -107,7 +107,7 @@
       "h2": "Límites",
       "paragraphs": [
         "Los archivos MP3, WAV y otros archivos de sonido se abren en la [aplicación Audio](apps/audio). En Música y partituras, usa Añadir audio de referencia… para tocar encima, o Grabar melodía o Melodía de un archivo de audio… para convertir una melodía en notas.",
-        "Las letras se conservan e imprimen, pero las voces no las cantan. Un archivo MuseScore debe proceder de MuseScore 3 o 4; abre ahí uno más antiguo y vuelve a guardarlo. GladOffice no escribe archivos MuseScore, así que exporta a MusicXML para volver."
+        "Las letras se conservan e imprimen, y solo las cantan los instrumentos **Canto robótico** y **Canto robótico, agudo**, con una voz que quiere sonar a máquina. Un archivo MuseScore debe proceder de MuseScore 3 o 4; abre ahí uno más antiguo y vuelve a guardarlo. GladOffice no escribe archivos MuseScore, así que exporta a MusicXML para volver."
       ]
     }
   ],
