@@ -71,21 +71,21 @@
   function editRun(run: TextRunSnapshot, nextText: string): void {
     const current = () => editorStore.document?.page(pageIndex).findRun(run.id);
     const edit = (text: string) => {
-      if ((current()?.text ?? text) === text) return;
+      if ((current()?.text ?? text) === text) return true;
       const command = new EditTextCommand({ pageIndex, runId: run.id, nextText: text });
       editorStore.dispatch(command);
       if (command.refused())
         uiStore
           .getState()
           .showError(t('dialogs.error.title'), t('dialogs.error.fontCoverage'), true);
+      return !command.refused();
     };
     // what takes the place of text goes in whole or not at all, or the text would be lost for a part
     const editWithout = (lacking: string[]) => {
       const rest = [...nextText].filter((ch) => !lacking.includes(ch)).join('');
       const { start, prevEnd } = diffSpan(current()?.text ?? '', rest);
       if (prevEnd > start) return false;
-      edit(rest);
-      return true;
+      return edit(rest);
     };
     const landing = withTextFonts(
       nextText,

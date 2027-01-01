@@ -17,13 +17,16 @@ import { getActiveCharcodeStrategy } from '@/engine/text/charcode/CharcodeStrate
 import { emitFallbackTextObject, emitFamilyTextObject } from '@/engine/text/util/fallbackFont';
 import { nearestStandardFont } from '@/engine/text/util/fontFamily';
 import {
+  hasFontProgram,
   lacksGlyph,
   numbersItsLetters,
   readsAsCode,
   resetMissingGlyphs,
 } from '@/engine/text/util/missing-glyph';
 import { fallbackFontFor, fallbackSegments, familyFontFor } from '@/engine/fonts/fallback';
+import { lineFonts } from './lineFonts';
 import { onPageAdvanceEm } from './pageAdvances';
+import { composeProbedCharcodes, splitByProbedCodes } from './probedCodes';
 
 // Remove a PAGE-level object and FREE its PDFium allocation.
 // `FPDFPage_RemoveObject` only detaches the object.
@@ -439,9 +442,12 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
   };
   // Set when emitWord had to leave the source face for a substitute.
   let substitutedWord = false;
+  // Pen advance of the word emitWord wrote in another font of the line, else 0.
+  let lineFontAdvance = 0;
 
   // Emit ONE word at (x, y) and return its pointer (0 on failure).
   const emitWord = (text: string, x: number): number => {
+    lineFontAdvance = 0;
     // base-14 can only render Latin-1; drop the rest so PDFium never emits
     // U+00FF tofu.
     const base14Text = sanitizeForBase14(text);
@@ -467,6 +473,38 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
       }
       return ptr;
     };
+    /** The object put in its place, 0 (and gone) when it does not read as `text` or has no width. */
+    const placeChecked = (obj: number): number => {
+      applyFillAndPos(m, opts.page, obj, opts.fill, x, opts.y);
+      const width = measureObjRightEdgePt(m, obj) - x;
+      const letters = text.replace(/\s+/g, '');
+      if (
+        width >= letters.length * size * 0.15 &&
+        readBack(obj, text)?.replace(/\s+/g, '') === letters
+      )
+        return obj;
+      removeAndDestroyObject(m, opts.page.pagePtr, obj);
+      return 0;
+    };
+    const emitInLineFont = (): number => {
+      for (const font of lineFonts()) {
+        if (font === opts.originalFontPtr || !hasFontProgram(m, font)) continue;
+        if ([...text].some((ch) => lacksGlyph(m, font, ch))) continue;
+        const write = (letters: string): number => {
+          const obj = m2.FPDFPageObj_CreateTextObj?.(opts.doc.docPtr, font, size) ?? 0;
+          if (obj) setTextOn(m, obj, letters);
+          return obj;
+        };
+        const obj = write(text);
+        if (!obj || !placeChecked(obj)) continue;
+        // the codes of this font are not known, so its widths cannot be asked for
+        const twice = write(text + text);
+        lineFontAdvance = measureObjRightEdgePt(m, twice) - (measureObjRightEdgePt(m, obj) - x);
+        m.FPDFPageObj_Destroy(twice);
+        return obj;
+      }
+      return 0;
+    };
     const emitSubstitute = (): number => {
       // A prepared subset of the chosen family (a GladOffice or device font)
       // emits in its REAL face. Standard names skip this, and text no subset
@@ -488,6 +526,8 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
       if ([...text].length > [...base14Text].length) {
         const fp = emitFallbackTextObject(opts.doc, opts.page, text, size, opts.fill, x, opts.y);
         if (fp) return fp;
+        const own = emitInLineFont();
+        if (own) return own;
         // The bundled Noto fallback couldn't render the non-Latin chars either,
         // so the base-14 emit below drops them.
       }
@@ -542,19 +582,6 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
         return 0;
       }
       return placeChecked(probe);
-    };
-    /** The object put in its place, 0 (and gone) when it does not read as `text` or has no width. */
-    const placeChecked = (obj: number): number => {
-      applyFillAndPos(m, opts.page, obj, opts.fill, x, opts.y);
-      const width = measureObjRightEdgePt(m, obj) - x;
-      const letters = text.replace(/\s+/g, '');
-      if (
-        width >= letters.length * size * 0.15 &&
-        readBack(obj, text)?.replace(/\s+/g, '') === letters
-      )
-        return obj;
-      removeAndDestroyObject(m, opts.page.pagePtr, obj);
-      return 0;
     };
     const rejectGuess = (): number => {
       const probed = viaProbedCodes();
@@ -799,9 +826,10 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
         ptrs.push(ptr);
         texts.push(ch);
         const metric = m.pdfium.wasmExports.malloc(4);
-        let advance = 0;
+        let advance = lineFontAdvance;
         try {
           if (
+            !advance &&
             m.FPDFFont_GetGlyphWidth(m.FPDFTextObj_GetFont(ptr), ch.codePointAt(0)!, size, metric)
           ) {
             advance = m.pdfium.getValue(metric, 'float');
@@ -883,9 +911,9 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
           (embedFamily ? familyFontFor(embedFamily, piece) : null) ?? fallbackFontFor(piece);
         const ours = !!program && opts.doc.ownedFont(program.id)?.pointer === font;
         const metric = m.pdfium.wasmExports.malloc(4);
-        let advance = 0;
+        let advance = lineFontAdvance;
         try {
-          for (const ch of piece) {
+          for (const ch of lineFontAdvance ? '' : piece) {
             const cp = ch.codePointAt(0)!;
             const code = ours && program ? (program.coverage.get(cp) ?? cp) : cp;
             if (!m.FPDFFont_GetGlyphWidth(font, code, size, metric)) {
@@ -1180,54 +1208,6 @@ function drawsWrong(
   return [...text].some(
     (ch) => !!ch.trim() && (foreignLetters.has(`${font}:${ch}`) || lacksGlyph(m, font, ch)),
   );
-}
-
-/** `text` cut into runs the probed codes spell (with their codes) and runs they cannot (codes null). */
-function splitByProbedCodes(
-  codes: Map<string, number>,
-  text: string,
-): Array<{ text: string; codes: number[] | null }> {
-  let longest = 1;
-  for (const key of codes.keys()) longest = Math.max(longest, key.length);
-  const out: Array<{ text: string; codes: number[] | null }> = [];
-  for (let i = 0; i < text.length;) {
-    let len = Math.min(longest, text.length - i);
-    let code: number | undefined;
-    for (; len > 0; len--) {
-      code = codes.get(text.slice(i, i + len));
-      if (code !== undefined) break;
-    }
-    const piece =
-      code === undefined ? String.fromCodePoint(text.codePointAt(i)!) : text.slice(i, i + len);
-    const last = out[out.length - 1];
-    if (last && (last.codes === null) === (code === undefined)) {
-      last.text += piece;
-      if (code !== undefined) last.codes!.push(code);
-    } else {
-      out.push({ text: piece, codes: code === undefined ? null : [code] });
-    }
-    i += piece.length;
-  }
-  return out;
-}
-
-/** Charcodes spelling `text` in `font`, longest probed sequence first (ligatures), or null. */
-function composeProbedCharcodes(codes: Map<string, number>, text: string): number[] | null {
-  let longest = 1;
-  for (const key of codes.keys()) longest = Math.max(longest, key.length);
-  const out: number[] = [];
-  for (let i = 0; i < text.length;) {
-    let len = Math.min(longest, text.length - i);
-    for (; len > 0; len--) {
-      const code = codes.get(text.slice(i, i + len));
-      if (code === undefined) continue;
-      out.push(code);
-      break;
-    }
-    if (len === 0) return null;
-    i += len;
-  }
-  return out;
 }
 
 export function measureObjRightEdgePt(m: WrappedPdfiumModule, objPtr: number): number {

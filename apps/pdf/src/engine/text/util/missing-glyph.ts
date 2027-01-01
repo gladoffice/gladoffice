@@ -15,7 +15,7 @@ function glyphOutline(m: WrappedPdfiumModule, font: number, char: number): strin
   return outline;
 }
 
-function hasFontProgram(m: WrappedPdfiumModule, font: number): boolean {
+export function hasFontProgram(m: WrappedPdfiumModule, font: number): boolean {
   if (m.FPDFFont_GetIsEmbedded(font) !== 1) return false;
   const size = m.pdfium.wasmExports.malloc(4);
   try {
