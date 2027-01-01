@@ -77,8 +77,11 @@
   function own<T>(v: T): T | undefined {
     return sheen ? undefined : v
   }
-  /** a By Paragraph build: one block per paragraph, so the show can play each */
-  const builds = $derived(effectsOf(el).some((a) => a.byParagraph))
+  /** a By Paragraph build, or the effects a timeline splits it into: one block per paragraph, so
+   * the show can play each */
+  const builds = $derived(
+    effectsOf(el).some((a) => a.byParagraph || typeof a.params?.paragraph === 'number'),
+  )
   const blocks = $derived(builds ? textParagraphs(view) : paragraphs)
   /** list rows: blank lines separate items without consuming a number */
   const rows = $derived.by(() => {
