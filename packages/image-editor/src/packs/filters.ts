@@ -46,6 +46,15 @@ const commands: CommandDef[] = [
   filter('filmGrain'),
   filter('reduceNoise'),
   filter('removeScratches'),
+  filter('smoothSkin'),
+  // it finds the sky before its dialog opens
+  {
+    id: 'replaceSky',
+    name: 'replaceSky',
+    menu: 'filter',
+    dialog: true,
+    run: async (ctx, surface) => (await (await onUse()).replaceSky()).replaceSky(ctx, surface),
+  },
   filter('pixelate'),
   filter('vignette'),
   // Further filters (docs/spec/image-editor.md, More adjustments and filters → Further filters)

@@ -81,6 +81,7 @@
 - Mind maps and flowcharts (docs/spec/diagrams.md): `addSmartArt` takes the layouts `mind-map`, `flowchart-down` and `flowchart-right`, and `outline`, the diagram as indented text; `editSmartArt` takes `setOutline`, `setKind`, `setLabel`, `link` and `unlink`.
 - `slides apply` (MCP `slides_apply`): `setElementAltText {target, text?, decorative?}` sets what a screen reader says of a picture, chart, diagram or group.
 - `docs apply` (MCP `docs_apply`): `insertBookmark` takes `text` and `occurrence`, to enclose a part of a paragraph; `setTableProperties` takes `rightToLeft`.
+- `image apply` (MCP `image_apply`): `smoothSkin {amount?, size?}` evens out skin and `replaceSky {sky?, picture?}` puts a drawn sky (`clear`, `clouds`, `golden`, `sunset`) or a picture in the place of the sky it finds; both add layers with a mask, and `replaceSky` is rejected when no sky is found.
 - `image apply` (MCP `image_apply`): the filters `halftone`, `lightLeak`, `halation`, `glitch`, `pencilSketch` and `comic`. `recognizeText` takes `identifyFonts` (each line's likely fonts and colour) and `replace` (each line it reads surely becomes a text layer over the repaired picture).
 - `svg apply` (MCP `svg_apply`): `attach` takes `bendWith`, more bones a path bends with; an empty list makes it rigid again.
 - `music apply` (MCP `music_apply`): `setTrackClef` takes `section` and `bar`, for a clef that changes from that bar on. A song with one is a `.gladmusic` 2.2 file.

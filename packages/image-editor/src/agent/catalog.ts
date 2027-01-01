@@ -28,6 +28,7 @@ import { LAYER_TOOL_OPS } from './layer-tools'
 import { LAYER_STYLE_OP } from './layer-style'
 import { INFO_OP_DEF } from './info'
 import { NEW_IMAGE_OP_DEF } from './new-image'
+import { PHOTO_LAYER_OPS } from './photo-layers'
 import { PIXEL_OPS, RESAMPLE } from './pixel'
 import { RECOGNIZE_TEXT_OP_DEF } from './ocr'
 import { COORD, int, LAYER, LAYERS, num, POINT, req, TEXT_LOOK, WARP } from './fields'
@@ -103,7 +104,7 @@ const GROUP_SUMMARY: Record<Group, string> = {
     'pixel art, exact pixels without anti-aliasing: the Pixel art mode, pencil strokes, set pixels from a list or from rows with a palette, the paint bucket',
   retouch:
     'one stroke along points: spot heal, healing brush, clone stamp, dodge, burn, blur and sharpen brushes; content-aware fill of the selection (remove an object)',
-  picture: `remove or blur the background, upscale or enhance, smart denoise, ${COLORIZE_SUMMARY}insert a picture as a layer, recognize text (OCR)`,
+  picture: `remove or blur the background, smooth skin, replace the sky, upscale or enhance, smart denoise, ${COLORIZE_SUMMARY}insert a picture as a layer, recognize text (OCR)`,
   frames:
     'an animation (GIF, APNG, WebP): its Frames group, the frames numbered from 1 in play order; make, delay, reorder, add, delete, loop, flatten',
   document:
@@ -242,6 +243,9 @@ const found = import.meta.glob<{ default: FilterDef }>(
     '!../filters/blur-background.ts',
     // Looks' map: its op is applyLook (agent/look.ts), by the look's id
     '!../filters/look.ts',
+    // Smooth Skin's and Replace Sky's: their ops add layers (agent/photo-layers.ts)
+    '!../filters/smooth-skin.ts',
+    '!../filters/replace-sky.ts',
   ],
   { eager: true },
 )
@@ -767,6 +771,7 @@ export function imageOps(withColorize = colorizeShipped()): OpDef[] {
     ...FILTERS.map(filterOp),
     LOOK_OP_DEF,
     ...OTHER,
+    ...PHOTO_LAYER_OPS,
     LAYER_STYLE_OP,
     ...RETOUCH_OPS,
     ...STROKE_OPS,

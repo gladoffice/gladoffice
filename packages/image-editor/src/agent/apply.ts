@@ -69,6 +69,7 @@ import { renderOpOf } from './auto'
 import { renderOn, wholeOf } from './render-on'
 import { MODEL_OP_NAMES, modelOp } from './models'
 import { STROKE_OP_NAMES, strokeOp } from './strokes'
+import { photoLayerOp } from './photo-layers'
 import { pixelOp } from './pixel'
 import { LAYER_EXTRA_OP_NAMES, layerExtraOp, shapeLabel } from './layer-extras'
 import { LAYER_TOOL_OP_NAMES, layerToolOp } from './layer-tools'
@@ -83,7 +84,7 @@ import { RECOGNIZE_TEXT_OP, recognizeText, type OcrRead } from './ocr'
 import type { Fill } from '../patch'
 import type { GrayMap } from '../brush/grain'
 import type { PaperId, TipId } from '../brush/ids'
-import type { FilterValues } from '../filters/def'
+import type { FilterData, FilterValues } from '../filters/def'
 
 /** what the ops that need more than pixels get from where they run */
 export interface ApplyEnv {
@@ -122,7 +123,7 @@ export interface ApplyEnv {
   /** the brush's bitmap tips and papers where their files cannot be fetched (the command line: drawnBrushMedia) */
   brushMedia?: (id: TipId | PaperId) => Promise<readonly GrayMap[]>
   /** the filter `src/filters/<name>.ts` on `src`, in the filter worker (the page runs it without one) */
-  filter?(name: string, values: FilterValues, src: Pixels): Promise<Pixels>
+  filter?(name: string, values: FilterValues, src: Pixels, data?: FilterData): Promise<Pixels>
   /** why an op of this need cannot run here (the catalogue's reason without it) */
   unavailable?(need: Need): string
   /** runs `write`, which records the batch as one step: a throw takes the batch back */
@@ -434,6 +435,19 @@ async function run(
     default:
       return other(doc, def, raw, env, name, warn)
   }
+}
+
+/** `insertPicture`'s and `replaceSky`'s picture; one that cannot be used says why (its reader's message) */
+async function libraryPicture(env: ApplyEnv, def: OpDef, name: string) {
+  const found = await env.library!(name).catch((err: unknown) => {
+    throw fail(err instanceof Error ? err.message : String(err), def)
+  })
+  if (found) return found
+  throw fail(
+    `no library picture "${name}": use a name from picture_search`,
+    def,
+    'target_not_found',
+  )
 }
 
 async function other(
@@ -887,17 +901,17 @@ async function other(
       renderOn(doc, 'blurBackground', blurBackground.render(values, data))
       return `${raw.blurSubject ? 'subject' : 'background'} blurred in #${doc.active}`
     }
-    case 'insertPicture': {
-      // an attached picture that cannot be used says why (its reader's message)
-      const found = await env.library!(raw.name as string).catch((err: unknown) => {
-        throw fail(err instanceof Error ? err.message : String(err), def)
+    case 'smoothSkin':
+    case 'replaceSky':
+      return photoLayerOp(doc, raw, env, {
+        pick: () => pick(doc, def, raw),
+        needPixels: () => needPixels(doc, def),
+        name,
+        fail: (message) => fail(message, def),
+        library: (picture) => libraryPicture(env, def, picture),
       })
-      if (!found)
-        throw fail(
-          `no library picture "${raw.name as string}": use a name from picture_search`,
-          def,
-          'target_not_found',
-        )
+    case 'insertPicture': {
+      const found = await libraryPicture(env, def, raw.name as string)
       doc.addLayer(fitInto(found.pixels, doc.width, doc.height), found.title, 'libraryInsert')
       doc.target = 'pixels'
       return `picture ${JSON.stringify(found.title)} added as #${doc.active}`

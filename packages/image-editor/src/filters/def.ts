@@ -4,6 +4,7 @@
 // the command line read the filters without the editor's UI. `filter.ts` adds the dialog.
 import type { Key } from '../i18n'
 import type { Render } from '../adjust/maths'
+import type { Pixels } from '../pixels'
 import type { ToolContext } from '../tools/context'
 
 /** a filter's values: numbers for sliders, an option's key for a choice, flags for boxes */
@@ -37,6 +38,8 @@ export interface FilterData {
   width: number
   height: number
   data: Uint8Array
+  /** a second picture (Replace Sky's new sky) */
+  picture?: Pixels
 }
 
 export interface FilterDef {
@@ -61,6 +64,11 @@ export interface FilterDef {
   grid?(values: FilterValues): number
   /** laid out on the picture's frame (a vignette): it changes the canvas part alone, as its preview shows */
   framed?(values: FilterValues): boolean
+  /**
+   * OK adds its result as a layer instead of changing the pixels (photo/masked-layer.ts): run with
+   * `asLayer`, it answers with the colours, and the layer's mask as their alpha
+   */
+  layered?: true
   /** its module's name (`src/filters/<file>.ts`), set when `loadFilter` loads it: the filter worker loads it by this name */
   file?: string
   /** goes with the pixels wherever it runs, the filter worker too */
@@ -78,6 +86,7 @@ export function defineFilter<V extends FilterValues>(def: {
   fields: readonly Field[]
   render(values: V, data?: FilterData): Render
   patchFill?: true
+  layered?: true
   place?: { turn: number; reach: number }
   grid?(values: V): number
   framed?(values: V): boolean
