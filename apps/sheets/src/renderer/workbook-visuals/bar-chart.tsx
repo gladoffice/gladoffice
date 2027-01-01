@@ -14,6 +14,7 @@ import {
   axisSideReservePt,
   bottomAxisLayout,
 } from '../chart-text-scale'
+import { ErrorBars, errorValues } from './error-bars'
 import { seriesColor } from './install'
 import {
   type ChartSeries,
@@ -143,14 +144,18 @@ export function BarChart({
   const isPercent = grouping === 'percentStacked' && seriesList.length > 1
   const categoryTotal = (index: number): number =>
     seriesList.reduce((sum, series) => sum + Math.max(0, series.values[index] ?? 0), 0)
+  const barValues = [...seriesList.flatMap((series) => series.values), ...errorValues(seriesList)]
   const barMax = isStacked
     ? Math.max(...Array.from({ length: visibleCount }, (_, index) => categoryTotal(index)), 0)
-    : Math.max(...seriesList.flatMap((series) => [...series.values]), 0)
+    : Math.max(...barValues, 0)
   // Stacked segments clamp negatives to 0 (categoryTotal), so only the plain
   // branch can plot below the baseline.
-  const barMin = isStacked ? 0 : Math.min(...seriesList.flatMap((series) => [...series.values]))
+  const barMin = isStacked ? 0 : Math.min(...barValues)
   // Combo lines without their own value axis share the primary scale.
-  const lineValues = lineSeriesList.flatMap((series) => [...series.values])
+  const lineValues = [
+    ...lineSeriesList.flatMap((series) => series.values),
+    ...errorValues(lineSeriesList),
+  ]
   const lineOnPrimary = lineSeriesList.length > 0 && secondaryAxis === undefined
   const bounds = isPercent
     ? { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1] }
@@ -393,6 +398,17 @@ export function BarChart({
             </g>
           )
         })}
+        {!isStacked &&
+          seriesList.map((series, seriesIndex) => (
+            <ErrorBars
+              key={`error-${seriesIndex}`}
+              series={series}
+              count={visibleCount}
+              across={(index) => groupTop(index) + barHeight * (seriesSlot(seriesIndex) + 0.5)}
+              along={plotX}
+              horizontal
+            />
+          ))}
         {/* Outer multiLvlStrCache level: a rotated label column left of the
             category labels with separator lines at the group edges. */}
         {rowGroups.map((group, groupIndex) => {
@@ -464,15 +480,14 @@ export function BarChart({
         : bounds
       : undefined
   const lineSpan = lineScale ? lineScale.max - lineScale.min || 1 : 1
+  const lineY = (value: number): number =>
+    280 - Math.max(0, Math.min(1, (value - (lineScale?.min ?? 0)) / lineSpan)) * 240
   const comboX = (index: number): number => groupLeft(index) + groupWidth / 2
   const comboLines = lineSeriesList.map((series, lineIndex) => {
     // Palette slots continue after the bar series, as Excel cycles accents.
     const paletteIndex = seriesList.length + lineIndex
     const stroke = lineStroke(series, paletteIndex)
-    const y = (index: number): number =>
-      280 -
-      Math.max(0, Math.min(1, ((series.values[index] ?? 0) - (lineScale?.min ?? 0)) / lineSpan)) *
-        240
+    const y = (index: number): number => lineY(series.values[index] ?? 0)
     const symbol =
       series.marker === 'none'
         ? null
@@ -669,8 +684,24 @@ export function BarChart({
             />
           ) : null,
         )}
+      {!isStacked &&
+        seriesList.map((series, seriesIndex) => (
+          <ErrorBars
+            key={`error-${seriesIndex}`}
+            series={series}
+            count={visibleCount}
+            across={(index) => groupLeft(index) + barWidth * (seriesSlot(seriesIndex) + 0.5)}
+            along={(value) => 280 - norm(value) * 240}
+          />
+        ))}
       {comboLines.map(({ stroke, symbol, ...line }, lineIndex) => (
         <g key={`combo-${lineIndex}`}>
+          <ErrorBars
+            series={lineSeriesList[lineIndex]!}
+            count={visibleCount}
+            across={comboX}
+            along={lineY}
+          />
           {stroke !== null &&
             line.segments.map((segment, segmentIndex) => (
               <polyline

@@ -524,6 +524,9 @@ grows only its table`).
   words change (`src/glad/chart-titles.ts`), and
   `src/glad/chart-labels.ts` where the type or stacking changes. Test: `tests/chart-labels.test.ts`.
 - `src/gateway/xlsx-chart.ts`, `src/gateway/xlsx-drawing-add.ts`, `src/domain/chart-visual.ts`,
+  `src/shared/edit-schemas.ts`: a series' error bars (`src/glad/chart-statistics.ts`).
+  Test: `tests/glad/chart-statistics.test.ts`.
+- `src/gateway/xlsx-chart.ts`, `src/gateway/xlsx-drawing-add.ts`, `src/domain/chart-visual.ts`,
   `src/shared/edit-schemas.ts`: a blank cell of a chart has no point in the file
   (`src/glad/chart-values.ts`). Test: `tests/chart-values.test.ts`.
 - `src/shared/edit-schemas.ts` (`drawingAnchorSchema`): an anchor carries `editAs`, for
@@ -808,7 +811,7 @@ are `src/glad/*_tests.rs`; "reader tests" below means `src/glad/reader_tests.rs`
 - `src/main.rs`, `src/protocol.rs`, `.cargo/config.toml`: left out, as nothing here runs a program.
 - `src/workbook.rs`, `src/worksheet.rs`, `src/types.rs`: the cell and the place a workbook was saved at
   (`src/glad/saved_view.rs`), and its first window's sheet; `src/visuals.rs`, `src/visuals/charts.rs`:
-  high-low lines, up-down bars and which series the second value axis measures.
+  high-low lines, up-down bars, error bars and which series the second value axis measures.
   Tests: reader tests, `src/glad/visuals_tests.rs`.
 - `src/recalc.rs`: left out for `src/glad/recalc.rs`, as upstream's needs IronCalc 0.9 and ours is the
   patched 0.7.1 in `packages/xlsx-wasm/vendor`. Goes when that is updated. Test:

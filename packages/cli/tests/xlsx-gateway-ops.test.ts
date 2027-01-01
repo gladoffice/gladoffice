@@ -1093,6 +1093,19 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     ])
     expect(pie.code).not.toBe(0)
   })
+
+  it('editChart puts error bars on a series', async () => {
+    const out = await book(tempDir())
+    const bars = { type: 'percentage', value: 10 }
+    const chartPath = 'xl/charts/chart1.xml'
+    await apply(out, [{ op: 'addChart', chartType: 'column', dataRange: 'A1:C4' }])
+    const edited = await apply(out, [{ op: 'editChart', chartPath, errorBars: { '1': bars } }])
+    expect(edited.code, edited.stdout).toBe(0)
+    expect(edited.json().detail.plan.join('\n')).toContain('series 1 percentage 10 error bars')
+    const [first, second] = (await parts(out)).get(chartPath)!.match(/<c:ser>[^]*?<\/c:ser>/g)!
+    expect(first).not.toContain('errBars')
+    expect(second).toContain('<c:errValType val="percentage"/>')
+  })
 })
 
 it('addImage places a picture in a cell', async () => {

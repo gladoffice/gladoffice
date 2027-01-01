@@ -184,13 +184,22 @@ const refs = ['nameRef', 'valuesRef', 'categoriesRef'] as const
 
 export const mapSeriesRefs =
   (chart: string, change: (ref: string | undefined, key: string) => string | undefined) =>
-  <T extends Pick<ChartSeriesVisualState, (typeof refs)[number]>>(entry: T, at: number) => {
+  <T extends Pick<ChartSeriesVisualState, (typeof refs)[number] | 'errorBars'>>(
+    entry: T,
+    at: number,
+  ) => {
     const next = { ...entry }
     for (const field of refs) {
       const moved = change(entry[field], `${chart}:${at}:${field}`)
       if (moved === undefined) delete next[field]
       else next[field] = moved
     }
+    if (entry.errorBars)
+      next.errorBars = entry.errorBars.map((bars, index) => ({
+        ...bars,
+        plusRef: change(bars.plusRef, `${chart}:${at}:plus${index}`),
+        minusRef: change(bars.minusRef, `${chart}:${at}:minus${index}`),
+      }))
     return next
   }
 

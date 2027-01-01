@@ -9,6 +9,7 @@ import { Buffer } from 'buffer'
 
 import { ensureRelationshipNamespace } from './xlsx-namespace'
 import { nextFreeRelationshipId } from './xlsx-sheets'
+import { type ShownErrorBars, withStatistics } from '../glad/chart-statistics'
 import * as ours from '../glad/chart-values'
 import * as parts from '../glad/package-parts'
 import { namePivotSource } from '../glad/pivot-charts'
@@ -49,6 +50,7 @@ export interface ChartAddSeries {
   readonly plot?: 'barChart' | 'lineChart' | undefined
   /// Combo chart: the series rides the secondary axis pair.
   readonly secondaryAxis?: boolean | undefined
+  readonly errorBars?: readonly ShownErrorBars[] | undefined
 }
 
 export interface ChartAdd {
@@ -207,7 +209,7 @@ export async function applyVisualAdditions(
     const drawing = await ensureSheetDrawing(pkg, addition.worksheetPath, touchedEntries)
     if (addition.chart) {
       const chartPath = await allocatePartPath(pkg, 'xl/charts/chart', '.xml')
-      pkg.add(chartPath, buildChartXml(addition.chart))
+      pkg.add(chartPath, withStatistics(buildChartXml(addition.chart), addition.chart.series))
       touchedEntries.add(chartPath)
       await registerContentTypeOverride(pkg, chartPath, CHART_CONTENT_TYPE, touchedEntries)
       const chartRelId = await appendRelationship(

@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 /** The opened workbook as it crosses the bridge (desktop-api.ts). */
 import { z } from 'zod'
+import { shownErrorBarsSchema } from '@gladoffice/xlsx-gateway/glad/chart-statistics'
 import { drawingAnchorSchema } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 
 export const MAX_RANGE_CELLS = 100_000
@@ -628,6 +629,7 @@ export const visualObjectSchema = z
               /// Parent plot group (barChart, lineChart, ...) of the series.
               plot: z.string().optional(),
               secondaryAxis: z.boolean().optional(),
+              errorBars: z.array(shownErrorBarsSchema).optional(),
               /// c:hiLowLines and c:upDownBars of the series' line or stock plot, and which plot.
               rangeMarks: z
                 .object({ highLow: z.boolean(), upDown: z.boolean(), plot: z.number().int() })

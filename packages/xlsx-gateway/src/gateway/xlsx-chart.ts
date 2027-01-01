@@ -1212,8 +1212,8 @@ function sanitizeSeries(serXml: string, forPie: boolean): string {
     .replace(/<c:smooth val="[^"]*"\/>/g, '')
     .replace(/<c:shape val="[^"]*"\/>/g, '')
     .replace(/<c:explosion val="[^"]*"\/>/g, '')
-  // CT_PieSer has no trendline slot.
-  return forPie ? cleaned.replace(/<c:trendline>[\s\S]*?<\/c:trendline>/g, '') : cleaned
+  // CT_PieSer has no trendline or errBars slot.
+  return forPie ? cleaned.replace(/<c:(trendline|errBars)>[\s\S]*?<\/c:\1>/g, '') : cleaned
 }
 
 /// Sets a series' solid color (fill + line, so bars and lines both take it).

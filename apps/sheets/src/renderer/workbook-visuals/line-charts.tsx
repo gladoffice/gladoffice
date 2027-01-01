@@ -13,6 +13,7 @@ import {
   chartTextStyle,
   chartTextUnit,
 } from '../chart-text-scale'
+import { ErrorBars, errorValues } from './error-bars'
 import { seriesColor } from './install'
 import {
   type ChartSeries,
@@ -259,7 +260,8 @@ export function LineChart(
   }
   const isSecondary = (series: ChartSeries): boolean =>
     secondaryAxis !== undefined && !isStacked && series.onSecondaryAxis === true
-  const primaryValues = seriesList.flatMap((series) => (isSecondary(series) ? [] : series.values))
+  const plotted = (series: ChartSeries): number[] => [...series.values, ...errorValues([series])]
+  const primaryValues = seriesList.flatMap((series) => (isSecondary(series) ? [] : plotted(series)))
   const bounds = isPercent
     ? { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1] }
     : axisBounds(
@@ -271,7 +273,7 @@ export function LineChart(
         isStacked ? 0 : Math.min(...primaryValues),
       )
   const secondarySeries = seriesList.filter(isSecondary)
-  const secondaryValues = secondarySeries.flatMap((series) => series.values)
+  const secondaryValues = secondarySeries.flatMap(plotted)
   const secondaryBounds = secondarySeries.length
     ? axisBounds(Math.max(...secondaryValues, 0), secondaryAxis, Math.min(...secondaryValues))
     : bounds
@@ -324,6 +326,15 @@ export function LineChart(
           />
         )
       })}
+      {!isStacked &&
+        seriesList.map((series, seriesIndex) => (
+          <ErrorBars
+            key={`error-${seriesIndex}`}
+            series={series}
+            across={plotX}
+            along={(value) => plotY(value, boundsOf(series))}
+          />
+        ))}
       {seriesList.map((series, seriesIndex) => {
         const stroke = lineStroke(series, seriesIndex)
         if (stroke === null) return null

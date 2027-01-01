@@ -608,6 +608,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           'valueAxis',
           'seriesAxis',
           'trendlines',
+          'errorBars',
         ] as const) {
           if (op[k] !== undefined) Object.assign(edit, { [k]: op[k] })
         }

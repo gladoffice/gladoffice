@@ -2007,6 +2007,20 @@ the Excel 2007 beta`.
       (`chart-range-marks.test.ts`), `a day without its opening price has no body`, `the marks of one plot pass over the series of another`,
       `the lines and the marks of a plot on the second axis are measured by that axis`,
       `a day the first series has no value for keeps its line`.
+    - **Error bars (2027-01-01):** `c:errBars` of a column, bar, line, stock or scatter series are
+      drawn as Excel 2024 draws them (compared with its PDFs of 12 workbooks): a fixed amount, a
+      percentage of the value, the standard error, or the amounts the file gives (one amount
+      stands for every point; a point past the last has no bar), each from its point; standard
+      deviations from the mean of the series. They reach over the largest value when the axis
+      finds its end, and stop at the axis. Amounts that name cells follow the cells, also when
+      the file stored none. Not drawn: on stacked series, where no workbook of the corpus has them,
+      and amounts in two or more ranges stay those of the file.
+      `editChart` has `errorBars` (sheets-agent.md, Chart axes). Acceptance: Rust
+      `error_bars_and_trendlines_are_read`; Sheets (`chart-error-bars.test.ts`)
+      `error bars are as long as Excel draws them`,
+      `standard deviations stand on the mean, and one amount is every point’s`,
+      `scatter and bar charts draw error bars along their value axis`,
+      `the axis reaches over the error bars`, `amounts from cells move with their cells`.
     - The browser bridge builds a workbook's metadata from the engine's open result and
       checks it against the strict schema, with a real engine in its test (the bridge
       test mocks the schema). Acceptance: `a workbook opened through the browser bridge

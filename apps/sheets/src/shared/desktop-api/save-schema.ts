@@ -4,6 +4,7 @@
 import { z } from 'zod'
 import { ADDABLE_SHAPE_TYPES } from '@gladoffice/xlsx-gateway/shared/shape-types'
 import { PIVOT_AGGREGATIONS } from '@gladoffice/xlsx-gateway/domain/pivot-value-modes'
+import { shownErrorBarsSchema } from '@gladoffice/xlsx-gateway/glad/chart-statistics'
 import { savedShowDataAs } from '@gladoffice/xlsx-gateway/glad/pivot-show-as'
 import { CELL_TEXT_MAX, CHART_GRID_CELLS } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import {
@@ -425,6 +426,7 @@ export const workbookVisualAddSchema = z
                 color: hexColorSchema.optional(),
                 plot: z.enum(['barChart', 'lineChart']).optional(),
                 secondaryAxis: z.boolean().optional(),
+                errorBars: z.array(shownErrorBarsSchema).optional(),
                 /// Per-point fills (`c:dPt`), keyed by 0-based point index.
                 pointColors: z.record(z.string().regex(/^[0-9]{1,3}$/), hexColorSchema).optional(),
                 explosionPct: z.number().int().min(0).max(400).optional(),

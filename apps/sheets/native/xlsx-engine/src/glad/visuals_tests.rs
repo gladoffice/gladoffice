@@ -115,6 +115,34 @@ fn a_stock_chart_tells_its_kind_and_what_joins_its_series() {
 }
 
 #[test]
+fn error_bars_and_trendlines_are_read() {
+    let series = |statistics: &str| {
+        let xml = format!(
+            r#"<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><c:chart><c:plotArea><c:lineChart><c:ser><c:idx val="0"/>{statistics}<c:val><c:numLit><c:ptCount val="1"/><c:pt idx="0"><c:v>3</c:v></c:pt></c:numLit></c:val></c:ser></c:lineChart></c:plotArea></c:chart></c:chartSpace>"#
+        );
+        let chart = chart_metadata(
+            &Document::parse(&xml).unwrap(),
+            &ColorContext::default(),
+            &mut |_| None,
+        );
+        serde_json::to_value(&chart.series[0]).unwrap()
+    };
+    let bars = series(
+        r#"<c:errBars><c:errDir val="x"/><c:errBarType val="minus"/><c:errValType val="percentage"/><c:noEndCap val="1"/><c:val val="5"/><c:spPr><a:ln><a:solidFill><a:srgbClr val="FF0000"/></a:solidFill></a:ln></c:spPr></c:errBars>
+        <c:errBars><c:errBarType val="both"/><c:errValType val="cust"/><c:plus><c:numRef><c:f>Sheet1!$C$2:$C$4</c:f><c:numCache><c:ptCount val="3"/><c:pt idx="0"><c:v>1</c:v></c:pt><c:pt idx="2"><c:v>2</c:v></c:pt></c:numCache></c:numRef></c:plus><c:minus><c:numLit><c:ptCount val="1"/><c:pt idx="0"><c:v>4</c:v></c:pt></c:numLit></c:minus></c:errBars>"#,
+    );
+    assert_eq!(
+        bars["errorBars"],
+        serde_json::json!([
+            { "axis": "x", "side": "minus", "kind": "percentage", "value": 5.0, "endCap": false, "color": "#FF0000" },
+            { "axis": "y", "side": "both", "kind": "cust", "endCap": true,
+              "plus": [1.0, 0.0, 2.0], "plusRef": "Sheet1!$C$2:$C$4", "minus": [4.0] },
+        ])
+    );
+    assert!(series("").get("errorBars").is_none());
+}
+
+#[test]
 fn chart_data_table_flags_are_read() {
     let bytes = include_bytes!(concat!(
         env!("CARGO_MANIFEST_DIR"),

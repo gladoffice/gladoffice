@@ -4,6 +4,7 @@
 import { z } from 'zod'
 
 import { PATTERN_TYPES } from '../domain/style-color'
+import { errorBarsEditSchema } from '../glad/chart-statistics'
 import { CHART_GRID_CELLS, cutText } from '../glad/excel-limits'
 
 export const richRunSchema = z
@@ -228,6 +229,8 @@ export const workbookChartEditSchema = z
       .optional(),
     /// GladOffice (sheets-core chart-axes): series index → its trendline; 'none' removes it.
     trendlines: z.record(z.string().regex(/^[0-9]{1,3}$/), z.enum(['linear', 'none'])).optional(),
+    /// GladOffice (glad/chart-statistics): series index → its error bars; 'none' removes them.
+    errorBars: z.record(z.string().regex(/^[0-9]{1,3}$/), errorBarsEditSchema).optional(),
     /// Bar family gap between categories, % of one bar width.
     gapWidthPct: z.number().int().min(0).max(500).optional(),
     /// Doughnut hole diameter, % of chart size.
@@ -309,6 +312,7 @@ export const workbookChartEditSchema = z
       edit.valueAxis !== undefined ||
       (edit.seriesAxis && Object.keys(edit.seriesAxis).length > 0) ||
       (edit.trendlines && Object.keys(edit.trendlines).length > 0) ||
+      (edit.errorBars && Object.keys(edit.errorBars).length > 0) ||
       edit.gapWidthPct !== undefined ||
       edit.holeSizePct !== undefined ||
       edit.explosionPct !== undefined ||

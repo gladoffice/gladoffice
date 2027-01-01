@@ -55,6 +55,9 @@ export function recordChartEdit(
     ...(previous?.trendlines || edit.trendlines
       ? { trendlines: { ...previous?.trendlines, ...edit.trendlines } }
       : {}),
+    ...(previous?.errorBars || edit.errorBars
+      ? { errorBars: { ...previous?.errorBars, ...edit.errorBars } }
+      : {}),
     ...(previous?.series || edit.series
       ? { series: mergeSeriesEdits(previous?.series, edit.series) }
       : {}),
@@ -385,6 +388,7 @@ export function toSaveVisualAdds(journal: EditJournal): WorkbookVisualAdd[] {
           ...(series.categoriesRef === undefined ? {} : { categoriesRef: series.categoriesRef }),
           ...(series.categoryFormat === undefined ? {} : { categoryFormat: series.categoryFormat }),
           ...(series.color === undefined ? {} : { color: series.color }),
+          ...(series.errorBars === undefined ? {} : { errorBars: series.errorBars }),
           ...(series.pointColors === undefined || series.pointColors.length === 0
             ? {}
             : {

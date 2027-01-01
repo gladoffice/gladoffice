@@ -626,6 +626,12 @@ Ships in Alpha (owner decision, 2026-11-19); no feature switch, it widens an exi
   primary axis keeps at least one series.
 - **trendlines** `{"<index>": "linear" | "none"}` writes `<c:trendline>` (linear, no equation,
   no R²) in the series before its data, or removes it. Bar, column, line and scatter series.
+- **errorBars** (2027-01-01) `{"<index>": {type, value?, direction?} | "none"}` puts error bars along
+  the value axis of a series, in place of those it had, or removes them: `standardError`,
+  `standardDeviation` (value = how many, 1), `percentage` (5) and `fixedValue` (1), `direction`
+  `both`, `plus` or `minus`. Column, bar, line, scatter and bubble series; the chart on screen shows
+  them at once, and a chart added this session is saved with them. Reader, writer and schema:
+  `xlsx-gateway/src/glad/chart-statistics.ts`; how they are drawn: spreadsheet.md, Error bars.
 - **Where the writers live.** The chart part is the engine's (`xlsx-chart.ts`); the three
   writers are GladOffice code in `@gladoffice/sheets-core/chart-axes`. The engine's hook is
   `setChartPartPatch` (`glad/chart-patch.ts`): `applyChartEdit` runs the installed patch
@@ -649,6 +655,10 @@ bounds`, `editChart sets the major unit, a secondary-axis series and a linear tr
 null removes it`, `a series moves to a secondary axis of its own and back`, `a scatter chart
 takes the major unit on its vertical axis and a secondary pair of value axes`, `a linear
 trendline goes before the series data and none removes it`.
+- `packages/xlsx-gateway/tests/glad/chart-statistics.test.ts › error bars go before the series
+data, past labels with an extension of their own`, `a new chart is saved with the error bars its
+series have`, `the chart on screen takes the error bars of an edit, and a pie chart has none`.
+- `packages/cli/tests/xlsx-gateway-ops.test.ts › editChart puts error bars on a series`.
 
 ### Chart series
 

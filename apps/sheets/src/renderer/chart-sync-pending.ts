@@ -81,6 +81,8 @@ interface ChartSeriesRefsLike {
   readonly categoriesRef?: string | undefined
   readonly values: readonly unknown[]
   readonly categories: readonly unknown[]
+  readonly errorBars?:
+    readonly { plusRef?: string | undefined; minusRef?: string | undefined }[] | undefined
 }
 
 /// Touched refs whose file vector is empty (no strCache/numCache): the
@@ -96,6 +98,9 @@ export function cacheLessRefs(
   if (series.categoriesRef && series.categories.length === 0 && touched(series.categoriesRef)) {
     refs.push(series.categoriesRef)
   }
+  // the amounts of error bars always come from the grid
+  for (const { plusRef, minusRef } of series.errorBars ?? [])
+    for (const ref of [plusRef, minusRef]) if (ref && touched(ref)) refs.push(ref)
   return refs
 }
 

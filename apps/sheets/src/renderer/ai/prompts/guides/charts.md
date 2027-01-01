@@ -17,7 +17,7 @@
 
 ## Editing an existing chart
 
-`{op:"editChart", chartPath:"v1-2", title?, chartType?, seriesColors?, legend?, dataLabels?, grouping?, axisTitles?, valueAxis?, seriesAxis?, trendlines?, seriesData?, switchRowColumn?}` — at least one property:
+`{op:"editChart", chartPath:"v1-2", title?, chartType?, seriesColors?, legend?, dataLabels?, grouping?, axisTitles?, valueAxis?, seriesAxis?, trendlines?, errorBars?, seriesData?, switchRowColumn?}` — at least one property:
 
 - To see which charts the workbook has, check the "Charts in the workbook" list from get_workbook_context: each entry gives the chartPath, current title, type, and owning sheetId. **chartPath must come from that list** — never invent one.
 - Charts that came with the file use their visual id, such as `v1-2`; charts added this session and demo-workbook charts use the visual id from the list (like `added-chart-…` / `demo-chart-…`) as the chartPath and are equally editable.
@@ -31,6 +31,7 @@
 - `valueAxis`: {min?, max?, majorUnit?} — value-axis bounds and step between gridlines (numbers), null resets one to automatic; min below max; axis charts only
 - `seriesAxis`: {"1": "secondary"} — plot a series on a secondary value axis (right side); "primary" moves it back; at least one series stays on the primary axis
 - `trendlines`: {"0": "linear"} — a linear trendline on a bar, column, line or scatter series; "none" removes it. The file gets them; the chart on screen does not draw a secondary axis or trendline yet
+- `errorBars`: {"0": {type:"standardError"|"standardDeviation"|"percentage"|"fixedValue", value?, direction?:"both"|"plus"|"minus"}} — error bars on a bar, column, line or scatter series; value is the amount, percent or number of deviations; "none" removes them
 - `seriesData`: [{index, name?, valuesRange?:"B2:B13", categoriesRange?:"A2:A13", sheetId?, remove?}] — rename a series or **repoint its data ranges** (single row or single column; sheetId defaults to the chart's sheet). On apply, the current worksheet values are synced into the chart cache, and reference formulas are written into the file as well.
   Use `remove: true` to drop a series or the next index and `valuesRange` to add one. In a bar and line combo it joins the preceding series' plot and axis.
 - Use `switchRowColumn: true` in a separate edit to swap series and categories (1–24). It uses the current values and drops the range links.

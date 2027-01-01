@@ -4,6 +4,7 @@
 // runs after the edits of src/gateway/xlsx-chart.ts.
 import { ChartEditError } from '../gateway/xlsx-chart'
 import type { WorkbookChartEdit } from '../shared/edit-schemas'
+import { errorBarsOf, setErrorBars } from './chart-statistics'
 import { orderedSeries } from './chart-values'
 
 export function editSeries(xml: string, index: number, edit: (series: string) => string) {
@@ -19,18 +20,20 @@ export function setChartPartPatch(patch: ChartPartPatch | null): void {
 }
 
 export function patchChartPart(xml: string, edit: WorkbookChartEdit): string {
-  if (
-    edit.valueAxis?.majorUnit === undefined &&
-    edit.seriesAxis === undefined &&
-    edit.trendlines === undefined
-  )
-    return xml
-  if (!chartPartPatch)
+  const ours =
+    edit.valueAxis?.majorUnit !== undefined ||
+    edit.seriesAxis !== undefined ||
+    edit.trendlines !== undefined
+  if (ours && !chartPartPatch)
     throw new ChartEditError(
       'Axis units, secondary axes and trendlines need the GladOffice chart writers.',
     )
   try {
-    return chartPartPatch(xml, edit)
+    const patched = ours ? chartPartPatch!(xml, edit) : xml
+    return Object.entries(edit.errorBars ?? {}).reduce(
+      (out, [index, bars]) => setErrorBars(out, Number(index), errorBarsOf(bars)),
+      patched,
+    )
   } catch (error) {
     throw new ChartEditError(error instanceof Error ? error.message : String(error))
   }

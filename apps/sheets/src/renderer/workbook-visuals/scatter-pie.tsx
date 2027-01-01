@@ -12,6 +12,7 @@ import {
   AXIS_TITLE_PT,
   chartTextStyle,
 } from '../chart-text-scale'
+import { ErrorBars, errorValues } from './error-bars'
 import { seriesColor } from './install'
 import {
   type ChartSeries,
@@ -92,9 +93,12 @@ export function ScatterChart({
   const allX = points.flatMap((entry) =>
     entry.xValues.filter((_, index) => !entry.blankSet.has(index)),
   )
-  const allY = points.flatMap((entry) =>
-    entry.series.values.filter((_, index) => !entry.blankSet.has(index)),
-  )
+  const allY = [
+    ...points.flatMap((entry) =>
+      entry.series.values.filter((_, index) => !entry.blankSet.has(index)),
+    ),
+    ...errorValues(seriesList),
+  ]
   if (allY.length === 0) return <></>
   const boundsX = scatterAxisBounds(allX, xAxis)
   const boundsY = scatterAxisBounds(allY, valueAxis)
@@ -200,6 +204,13 @@ export function ScatterChart({
               showRSquared={series.trendlineShowRSquared}
             />
           )}
+          <ErrorBars
+            series={{ ...series, blanks: [...blankSet] }}
+            xValues={xValues}
+            across={(index) => plotX(xValues[index] ?? 0)}
+            along={plotY}
+            xAlong={plotX}
+          />
           {styleWantsLines && series.lineColor !== 'none' && series.values.length > 1 && (
             <polyline
               points={series.values

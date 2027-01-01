@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import * as numfmt from 'numfmt'
 
+import { type ErrorBarsEdit, type ShownErrorBars, seriesStatistics } from '../glad/chart-statistics'
 import {
   blanksOf,
   canTranspose,
@@ -53,6 +54,7 @@ export interface ChartSeriesVisualState {
   categoryFormat?: string | undefined
   color?: string | undefined
   trendline?: string | undefined
+  errorBars?: ShownErrorBars[] | undefined
   valuesRef?: string | undefined
   categoriesRef?: string | undefined
   pointColors?: { index: number; color: string }[] | undefined
@@ -327,6 +329,7 @@ export function withDefaultBarLabels(chart: ChartVisualState): ChartVisualState 
 export interface ChartStateEdit {
   title?: string | undefined
   trendlines?: Record<string, 'linear' | 'none'> | undefined
+  errorBars?: Record<string, ErrorBarsEdit> | undefined
   chartType?: 'column' | 'bar' | 'line' | 'area' | 'pie' | 'doughnut' | undefined
   seriesColors?: Record<string, string> | undefined
   pointColors?: Record<string, Record<string, string>> | undefined
@@ -533,7 +536,9 @@ export function applyChartStateEdit(
   const valueAxis = mergeValueAxis(chart.valueAxis, edit.valueAxis)
   return {
     ...chart,
-    ...(edit.trendlines && Object.values(edit.trendlines).includes('linear')
+    ...([edit.trendlines, edit.errorBars].some((asked) =>
+      Object.values(asked ?? {}).some((one) => one !== 'none'),
+    )
       ? { seriesFixed: true }
       : {}),
     ...(derivedTypes === undefined ? {} : { chartTypes: derivedTypes }),
@@ -575,6 +580,7 @@ export function applyChartStateEdit(
         ...(typeOverride.chartTypes === undefined
           ? {}
           : { plot: undefined, secondaryAxis: undefined }),
+        ...seriesStatistics(edit, String(index)),
         ...(color === undefined ? {} : { color }),
         ...(pointColors === undefined ? {} : { pointColors }),
         ...(pointExplosions === undefined ? {} : { pointExplosions }),

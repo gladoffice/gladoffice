@@ -11,8 +11,9 @@ use super::memory_files::File;
 
 use crate::archive::resolve_relationship_target;
 use crate::visuals::{
-    ColorContext, Relationship, group_xfrm, hidden_attribute, media_type_for_path, parse_anchor,
-    parse_document, read_relationships, read_worksheet_envelope, relationship_id, shape_visual,
+    ColorContext, Relationship, cached_points, drawing_fill_color, formula_ref, group_xfrm,
+    hidden_attribute, media_type_for_path, parse_anchor, parse_document, read_relationships,
+    read_worksheet_envelope, relationship_id, shape_visual,
 };
 use crate::{
     SidecarError, WorkbookMetadata, normalize_worksheet_path, read_sheet_declarations,
@@ -93,6 +94,84 @@ pub(crate) fn on_secondary_axis(series: Node<'_, '_>) -> bool {
             plot.children()
                 .any(|node| node.has_tag_name("axId") && node.attribute("val") == Some(&id))
         })
+}
+
+/// A series' `c:errBars`, its kinds named as the file names them.
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ChartErrorBars {
+    pub axis: String,
+    pub side: String,
+    pub kind: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub value: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub plus: Option<Vec<f64>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub plus_ref: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub minus: Option<Vec<f64>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub minus_ref: Option<String>,
+    pub end_cap: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub color: Option<String>,
+}
+
+fn child<'a, 'i>(node: Node<'a, 'i>, name: &str) -> Option<Node<'a, 'i>> {
+    node.children().find(|child| child.has_tag_name(name))
+}
+
+fn child_value<'a>(node: Node<'a, '_>, name: &str) -> Option<&'a str> {
+    child(node, name)?.attribute("val")
+}
+
+fn stroke_color(node: Node<'_, '_>, colors: &ColorContext) -> Option<String> {
+    drawing_fill_color(child(child(node, "spPr")?, "ln")?, colors)
+}
+
+pub(crate) fn error_bars(
+    series: Node<'_, '_>,
+    colors: &ColorContext,
+) -> Option<Vec<ChartErrorBars>> {
+    let bars = series
+        .children()
+        .filter(|node| node.has_tag_name("errBars"))
+        .map(|bars| {
+            let amounts = |name| {
+                let node = child(bars, name);
+                let values = node.map(cached_points).unwrap_or_default();
+                // a blank amount is none
+                let number = |value: Option<String>| {
+                    let value = value.and_then(|value| value.trim().parse::<f64>().ok());
+                    value.filter(|value| value.is_finite()).unwrap_or(0.0)
+                };
+                let numbers = values.into_iter().map(number).collect::<Vec<_>>();
+                (
+                    (!numbers.is_empty()).then_some(numbers),
+                    node.and_then(formula_ref),
+                )
+            };
+            let (plus, plus_ref) = amounts("plus");
+            let (minus, minus_ref) = amounts("minus");
+            let text = |name, missing: &str| child_value(bars, name).unwrap_or(missing).to_owned();
+            ChartErrorBars {
+                axis: text("errDir", "y"),
+                side: text("errBarType", "both"),
+                kind: text("errValType", "fixedVal"),
+                value: child_value(bars, "val")
+                    .and_then(|value| value.parse().ok())
+                    .filter(|value: &f64| value.is_finite()),
+                plus,
+                plus_ref,
+                minus,
+                minus_ref,
+                end_cap: !matches!(child_value(bars, "noEndCap"), Some("1" | "true")),
+                color: stroke_color(bars, colors),
+            }
+        })
+        .collect::<Vec<_>>();
+    (!bars.is_empty()).then_some(bars)
 }
 
 /// A flag of a series' trendline (`dispEq`, `dispRSqr`).
