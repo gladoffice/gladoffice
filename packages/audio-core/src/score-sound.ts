@@ -15,6 +15,8 @@ const SILENCE_SECONDS = 1
 
 /** frames a meter takes at once: it keeps a buffer as long */
 const METER_FRAMES = 65_536
+/** seconds of a score rendered and metered between two pauses */
+const STEP_SECONDS = 8
 
 /** [track id, LU against the mix of the tracks], loudest first; null: not heard, or too short */
 type TrackLevels = [string, number | null][]
@@ -49,28 +51,31 @@ const seconds = (x: number) => round(x, 2)!
 /**
  * The meters of `doc`'s sound from its start to the score's end, where `music render` ends.
  * `hear` takes each track alone and (null) the mix of the tracks, as `renderScore` gives them
- * and in any order; `figures` takes the finished render.
+ * (whole) or a progressive render (piece by piece), and in any order; `figures` takes the
+ * finished render.
  */
 export function scoreMeter(doc: MusicDoc, rate: number) {
   const arrangement = arrange(playedScore(doc))
   const { bars } = arrangement
   const end = secondsAt(arrangement, arrangement.totalBeats)
   const starts = bars.map((bar) => secondsAt(arrangement, bar.start))
-  const toEnd = (x: Channels) => x.map((c) => c.subarray(0, Math.round(end * rate)))
-  const metered = (x: Channels) => {
-    const meter = loudnessMeter(rate, x.length)
-    const kept = toEnd(x)
-    for (let at = 0; at < kept[0]!.length; at += METER_FRAMES)
-      meter.add(kept.map((c) => c.subarray(at, at + METER_FRAMES)))
-    return meter
+  const frames = Math.round(end * rate)
+  /** Meters `x`, which follows the `after` frames heard before. */
+  const add = (meter: ReturnType<typeof loudnessMeter>, x: Channels, after = 0) => {
+    const length = Math.min(x[0]!.length, frames - after)
+    for (let at = 0; at < length; at += METER_FRAMES)
+      meter.add(x.map((c) => c.subarray(at, Math.min(at + METER_FRAMES, length))))
   }
-  const heard = new Map<string | null, ReturnType<typeof metered>>()
+  const heard = new Map<
+    string | null,
+    { meter: ReturnType<typeof loudnessMeter>; frames: number }
+  >()
   const levels = (of: typeof arrangement.tracks, from: number, to: number): TrackLevels => {
-    const mix = heard.get(null)!.lufs(from, to)
+    const mix = heard.get(null)!.meter.lufs(from, to)
     return of
       .map(({ track }): TrackLevels[number] => [
         track.id,
-        round((heard.get(track.id)?.lufs(from, to) ?? -Infinity) - mix),
+        round((heard.get(track.id)?.meter.lufs(from, to) ?? -Infinity) - mix),
       ])
       .sort((a, b) => (b[1] ?? -Infinity) - (a[1] ?? -Infinity))
   }
@@ -81,12 +86,14 @@ export function scoreMeter(doc: MusicDoc, rate: number) {
 
   const figures = (render: Channels): ScoreSound => {
     // a render stops with the last tail: rests after it are silence of the score too
-    const mix = toEnd(render).map((c) => {
-      const whole = new Float32Array(Math.round(end * rate))
+    const mix = render.map((c) => {
+      if (c.length >= frames) return c.subarray(0, frames)
+      const whole = new Float32Array(frames)
       whole.set(c)
       return whole
     })
-    const loud = metered(mix)
+    const loud = loudnessMeter(rate, mix.length)
+    add(loud, mix)
     const silences = quietStretches(mix, rate, SILENCE_DBFS, SILENCE_SECONDS).map(([a, b]) => ({
       // the bar as played, which also says the section
       at: starts.filter((start) => start <= a / rate + 0.01).length - 1,
@@ -125,7 +132,10 @@ export function scoreMeter(doc: MusicDoc, rate: number) {
     /** seconds */
     end,
     hear(track: string | null, channels: Channels) {
-      heard.set(track, metered(channels))
+      const before = heard.get(track) ?? { meter: loudnessMeter(rate, channels.length), frames: 0 }
+      add(before.meter, channels, before.frames)
+      before.frames += channels[0]!.length
+      heard.set(track, before)
     },
     figures,
   }
@@ -141,13 +151,15 @@ export async function measureScore(
   doc: MusicDoc,
   pause: () => Promise<void> | void = () => {},
 ): Promise<ScoreSound> {
-  const { left, right, sampleRate } = renderer.update(doc)
-  const meter = scoreMeter(doc, sampleRate)
-  meter.hear(null, renderer.dryMix)
-  for (const { id } of doc.tracks) {
+  const meter = scoreMeter(doc, renderer.sampleRate)
+  const pass = renderer.progressive(doc, 0, Infinity, meter.hear)
+  const left = new Float32Array(pass.length)
+  const right = new Float32Array(pass.length)
+  for (;;) {
     await pause()
-    meter.hear(id, [renderer.dryTrack(id)])
+    const chunk = pass.next(STEP_SECONDS * renderer.sampleRate)
+    if (!chunk) return meter.figures([left, right])
+    left.set(chunk.left, chunk.from)
+    right.set(chunk.right, chunk.from)
   }
-  await pause()
-  return meter.figures([left, right])
 }

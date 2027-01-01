@@ -129,6 +129,7 @@ describe('preview render', () => {
     const doc = piece(shortPiece.id)
     const replies: PreviewReply[] = []
     const handle = previewService(loadData, (reply) => replies.push(reply), racing())
+    const whole = new MusicRenderer().update(doc)
     const progressive = vi.spyOn(MusicRenderer.prototype, 'progressive')
     await handle({ type: 'prepare', key: 'a', doc })
     expect(progressive).toHaveBeenCalledTimes(1)
@@ -136,7 +137,6 @@ describe('preview render', () => {
     expect(replies).toEqual([])
     await handle({ type: 'play', id: 1, key: 'a', doc })
     expect(progressive).toHaveBeenCalledTimes(1)
-    const whole = new MusicRenderer().update(doc)
     const chunks = replies.filter((r): r is Chunk => r.kind === 'chunk')
     expect(chunks[0]!.left.length).toBe(FIRST_CHUNK_SECONDS * SAMPLE_RATE)
     expect(chunks.reduce((n, c) => n + c.left.length, 0)).toBe(whole.left.length)

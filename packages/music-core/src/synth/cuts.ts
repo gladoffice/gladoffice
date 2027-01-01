@@ -4,8 +4,7 @@
  * section with `cutTails`, the sound still ringing from before stops with a 5 ms fade.
  * A track's segments that reach past the cut fade out there (render.ts); the reverb's
  * network fades its old tail out and starts again at rest, so it takes only the section's
- * own sound. Both stay linear in the send bus, so the editor's renderer can still patch
- * the reverb with the reverb of a difference.
+ * own sound.
  */
 import { secondsAt, type Arrangement } from '../arrange'
 import type { MusicDoc, Section, Track } from '../model'
@@ -75,9 +74,9 @@ export function fadeOut(samples: Float32Array, [from, to]: [number, number]): Fl
 
 /**
  * The reverb with its tail cut at `cuts`: the network's output fades out over the 5 ms
- * before a cut and the network starts again at rest there. It runs over the send bus in
- * consecutive spans; a send index `i` is the piece's sample `i + sendBase`. Without cuts it
- * is the plain network (the same calls, the same samples).
+ * before a cut and the network starts again at rest there. It runs over the piece in
+ * consecutive spans from its sample `at`, whatever buffers hold them. Without cuts it is the
+ * plain network (the same calls, the same samples).
  */
 export class CutReverb {
   private state
@@ -87,13 +86,13 @@ export class CutReverb {
   constructor(
     private readonly plan: ReverbPlan,
     private readonly cuts: readonly number[],
-    private readonly sendBase: number,
+    private at: number,
     sr: number,
   ) {
     this.state = reverbState(plan)
     this.fade = fadeSamples(sr)
     // cuts at or before the first sample run do not apply: the network starts at rest there
-    while (this.next < cuts.length && cuts[this.next]! <= sendBase) this.next++
+    while (this.next < cuts.length && cuts[this.next]! <= at) this.next++
   }
 
   /** Run `count` send samples from send index `from`, adding `gain ×` the output at index − `outFrom`. */
@@ -108,12 +107,15 @@ export class CutReverb {
     gain: number,
   ): void {
     const end = from + count
+    // the piece's sample at send index 0
+    const base = this.at - from
+    this.at += count
     for (let pos = from; pos < end;) {
-      if (this.next < this.cuts.length && this.cuts[this.next]! - this.sendBase === pos) {
+      if (this.next < this.cuts.length && this.cuts[this.next]! - base === pos) {
         this.state = reverbState(this.plan)
         this.next++
       }
-      const cut = this.next < this.cuts.length ? this.cuts[this.next]! - this.sendBase : Infinity
+      const cut = this.next < this.cuts.length ? this.cuts[this.next]! - base : Infinity
       const fadeFrom = cut - this.fade
       if (pos < fadeFrom) {
         const stop = Math.min(end, fadeFrom)

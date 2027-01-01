@@ -1,25 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Incremental rendering (docs/spec/music.md, Incremental rendering) for the editor's
- * Worker. Segments are cached per track × bar by content. An update renders only new
- * segments, adds their difference to the dry bus, and adds the reverb of the difference
- * of the send bus to the cached reverb (the reverb is linear; the difference's response
- * is cut 1.5 × the decay after it ends, below −90 dB). Only the changed span goes through
- * the master again; with the compressor on, from its detector state before the span and on
- * past it until the detector agrees with the stored state again. A new length or reverb
- * setting rebuilds everything from the cache; a new master setting reruns the master.
- *
- * A progressive render (docs/spec/music.md, Transport › Progressive rendering) does the
- * same rebuild in time order, chunk by chunk, so playback can start after the first
- * chunk: from the piece's start its chunks equal the same slices of `update`'s output to
- * the bit; from a later place it warms the reverb and the compressor up first.
+ * The editor's renderer (docs/spec/music/synthesizer.md, Incremental rendering): a score in
+ * time order, window by window. It holds the rendered segments (track × bar, by content) up to
+ * a budget, and never a buffer as long as the piece. From the piece's start its chunks equal
+ * the same slices of a whole render to the bit; from a later place it warms the reverb and the
+ * compressor up first, and matches them to below −90 dB. An edit renders only the spans it
+ * changes that way (`changes`), from the segments held and the new ones.
  */
 import { arrange } from '../arrange'
 import { playedScore } from '../played-track'
-import type { Master, MusicDoc } from '../model'
+import type { MusicDoc } from '../model'
 import { reverbPlan, type ReverbPlan } from './reverb'
 import { CutReverb, tailCuts } from './cuts'
-import { applyMaster, compressed, compressorFor, outputStage } from './master'
+import { applyMaster, compressorFor } from './master'
 import {
   SAMPLE_RATE,
   aloneMix,
@@ -38,12 +31,8 @@ export { arrange, secondsAt } from '../arrange'
 export { playedScore } from '../played-track'
 
 interface Placement {
-  track: string
-  key: string
-  start: number
+  spec: SegmentSpec
   gains: TrackGains
-  /** one side of a track whose pan moves */
-  side: 0 | 1 | undefined
 }
 
 export interface RenderStats {
@@ -51,10 +40,6 @@ export interface RenderStats {
   rendered: number
   /** segments reused from the cache */
   reused: number
-  /** everything was rebuilt from the cache */
-  full: boolean
-  /** the span of samples whose output changed, or null */
-  changed: [number, number] | null
   ms: number
 }
 
@@ -67,474 +52,278 @@ export interface RenderChunk {
 
 /** A render in time order (`MusicRenderer.progressive`). */
 export interface ProgressiveRender {
-  /** samples the whole render lasts */
+  /** samples the whole piece lasts */
   readonly length: number
   /** the first sample it outputs */
   readonly start: number
+  /** where its output ends */
+  readonly end: number
   /** its chunks equal the same slices of a full render (it starts at the piece's start) */
   readonly exact: boolean
-  /** where the next chunk starts; `length` once done */
+  /** where the next chunk starts; `end` once done */
   readonly position: number
-  /** segments rendered so far (the rest came from the cache) */
+  /** segments rendered so far */
   readonly rendered: number
+  /** segments taken from the cache so far */
+  readonly reused: number
   /** Renders the next `samples` of output (at least one), or returns null once done. */
   next(samples: number): RenderChunk | null
 }
 
 /** One second of warm-up for the compressor's detector (its release takes 0.1 s per e-fold). */
 const DETECTOR_WARMUP_SECONDS = 1
+/** the chunks of a render nobody waits for piece by piece, in seconds */
+const WHOLE_CHUNK_SECONDS = 8
 
+/** A piece over this many seconds is long: its sound is kept in 16 bits, and its memory matters. */
+const LONG_SECONDS = 600
+/** bytes the sound of a piece and its rendered segments may take together */
+const SOUND_BUDGET = 320e6
+/** bytes of segments held however long the piece is: those around a few edits */
+const LEAST_SEGMENTS = 64e6
+
+const silent = (g: TrackGains) => !g.dryL && !g.dryR
 const sameGains = (a: TrackGains, b: TrackGains) =>
   a.dryL === b.dryL && a.dryR === b.dryR && a.sendL === b.sendL && a.sendR === b.sendR
 
-interface Prepared {
-  /** the score given; `doc` is it as it plays (`playedScore`) */
-  source: MusicDoc
-  doc: MusicDoc
-  specs: SegmentSpec[]
-  plan: ReverbPlan
+/** A score laid out for rendering: it holds no sound, and never changes with the document. */
+export interface ScorePlan {
+  /** the score as it plays (`playedScore`) */
+  readonly doc: MusicDoc
+  /** in time order, by track, start and side */
+  readonly placements: ReadonlyMap<string, Placement>
+  readonly reverb: ReverbPlan
   /** piece samples where the reverb's tail is cut (cuts.ts) */
-  cuts: number[]
-  length: number
-  next: Map<string, Placement>
-  reverbKey: string
-  outputKey: string
+  readonly cuts: number[]
+  /** samples */
+  readonly length: number
+  /** over ten minutes (docs/spec/music/synthesizer.md, Incremental rendering) */
+  readonly long: boolean
+  /** samples until what is before is below −90 dB: the reverb's and the detector's */
+  readonly settle: number
+  /** the settings that act on the whole piece */
+  readonly settings: string
 }
 
 export class MusicRenderer {
+  /** rendered segments by content, the least recently used first */
   private segments = new Map<string, Float32Array>()
-  private placements = new Map<string, Placement>()
-  private dryL = new Float32Array(0)
-  private dryR = new Float32Array(0)
-  /** the reverb of the send bus at unit gain */
-  private wetL = new Float32Array(0)
-  private wetR = new Float32Array(0)
-  private outL = new Float32Array(0)
-  private outR = new Float32Array(0)
-  /** the compressor's detector state after each sample of the output */
-  private levels = new Float32Array(0)
-  private reverbKey = ''
-  private outputKey = ''
-  /** bumped whenever the mix state is replaced, so a stale progressive render stops */
-  private generation = 0
-  private prepared: Prepared | null = null
+  private held = 0
   constructor(readonly sampleRate = SAMPLE_RATE) {}
 
-  /**
-   * The segments and keys of `doc`. `quickUpdate` keeps them for the `update` or
-   * `progressive` call on the same document right after it; any other call computes
-   * them afresh (a caller may change a document in place between renders).
-   */
-  private prepare(source: MusicDoc, keep = false): Prepared {
-    const kept = this.prepared
-    this.prepared = null
-    if (kept?.source === source) return keep ? (this.prepared = kept) : kept
+  plan(source: MusicDoc): ScorePlan {
     const doc = playedScore(source)
     const sr = this.sampleRate
     const arrangement = arrange(doc)
     const specs = segmentSpecs(doc, arrangement, sr)
     const cuts = tailCuts(doc, arrangement, sr).reverb
-    const plan = reverbPlan(doc.master.reverb, sr)
-    const length = renderLength(specs, plan.tail)
-    // a tempo that is not a number puts notes nowhere: refuse it as a full render's buffers would
+    const { reverb, driveDb, gainDb, limiter, compression } = doc.master
+    const network = reverbPlan(reverb, sr)
+    const length = renderLength(specs, network.tail)
+    // a tempo that is not a number puts notes nowhere: refuse it as a whole render's buffers would
     if (!Number.isSafeInteger(length) || length < 0)
       throw new RangeError(`Invalid typed array length: ${length}`)
-    const next = new Map<string, Placement>()
-    for (const spec of byStart(specs))
-      next.set(`${spec.track.id}:${spec.start}:${spec.pan?.side ?? ''}`, {
-        track: spec.track.id,
-        key: spec.key,
-        start: spec.start,
-        gains: trackGains(doc, spec),
-        side: spec.pan?.side,
-      })
-    const prepared: Prepared = {
-      source,
+    return {
       doc,
-      specs,
-      plan,
+      placements: new Map(
+        byStart(specs).map((spec) => [
+          `${spec.track.id}:${spec.start}:${spec.pan?.side ?? ''}`,
+          { spec, gains: trackGains(doc, spec) },
+        ]),
+      ),
+      reverb: network,
       cuts,
       length,
-      next,
-      reverbKey: JSON.stringify([
-        length,
-        cuts,
-        doc.master.reverb.decay,
-        doc.master.reverb.preDelayMs,
-        doc.master.reverb.damping,
-      ]),
-      outputKey: JSON.stringify([
-        doc.master.reverb.wet,
-        doc.master.driveDb,
-        doc.master.gainDb,
-        doc.master.limiter,
-        doc.master.compression,
-      ]),
+      long: length > LONG_SECONDS * sr,
+      settle: Math.ceil(network.tail * 1.5) + Math.round(DETECTOR_WARMUP_SECONDS * sr),
+      settings: JSON.stringify([length, cuts, reverb, driveDb, gainDb, limiter, compression]),
     }
-    if (keep) this.prepared = prepared
-    return prepared
   }
 
-  /**
-   * Whether `update(doc)` has little to do: at most `budget` samples of new segments to
-   * render (a few bars, not a whole track), and a patch of the last render or a short
-   * piece to rebuild.
-   */
-  quickUpdate(doc: MusicDoc, budget: number): boolean {
-    const p = this.prepare(doc, true)
-    if (p.reverbKey !== this.reverbKey && !(p.length <= budget)) return false
-    let missing = 0
-    for (const spec of p.specs)
-      if (!this.segments.has(spec.key) && (missing += spec.length) > budget) return false
-    return true
-  }
-
+  /** The whole score at once. */
   update(doc: MusicDoc): StereoBuffer & { stats: RenderStats } {
     const began = performance.now()
-    this.generation++
-    const sr = this.sampleRate
-    const p = this.prepare(doc)
-    const { specs, plan, cuts, length, next } = p
-    let rendered = 0
-    let reused = 0
-    const used = new Set<string>()
-    for (const spec of specs) {
-      if (!this.segments.has(spec.key)) {
-        this.segments.set(spec.key, renderSegment(spec, p.doc.seed, sr))
-        rendered++
-      } else reused++
-      used.add(spec.key)
+    const pass = this.progressive(doc)
+    const left = new Float32Array(pass.length)
+    const right = new Float32Array(pass.length)
+    for (let chunk; (chunk = pass.next(WHOLE_CHUNK_SECONDS * this.sampleRate));) {
+      left.set(chunk.left, chunk.from)
+      right.set(chunk.right, chunk.from)
     }
-    let changed: [number, number] | null
-    const full = p.reverbKey !== this.reverbKey
-    if (full) {
-      this.rebuild(next, length, plan, cuts)
-      changed = [0, length]
-    } else changed = this.patch(next, plan, cuts)
-    this.placements = next
-    this.reverbKey = p.reverbKey
-    for (const key of this.segments.keys()) if (!used.has(key)) this.segments.delete(key)
-    if (full || p.outputKey !== this.outputKey) {
-      this.outL = new Float32Array(length)
-      this.outR = new Float32Array(length)
-      this.levels = new Float32Array(length)
-      this.output(p.doc.master, 0, length)
-      changed = [0, length]
-    } else if (changed) changed = [changed[0], this.output(p.doc.master, changed[0], changed[1])]
-    this.outputKey = p.outputKey
+    const { rendered, reused } = pass
     return {
-      left: this.outL.slice(),
-      right: this.outR.slice(),
-      sampleRate: sr,
-      stats: { rendered, reused, full, changed, ms: performance.now() - began },
+      left,
+      right,
+      sampleRate: this.sampleRate,
+      stats: { rendered, reused, ms: performance.now() - began },
     }
   }
 
-  /** The last `update`'s mix of the tracks, before the reverb and the master. */
-  get dryMix(): [Float32Array, Float32Array] {
-    return [this.dryL, this.dryR]
+  /**
+   * Where the sound of `after` differs from that of `before`, as [from, to) samples in time order,
+   * each with the time until the reverb and the compressor are the same again. Null when a
+   * setting or the length of the whole piece differs.
+   */
+  changes(before: ScorePlan, after: ScorePlan): [number, number][] | null {
+    if (before.settings !== after.settings) return null
+    const spans: [number, number][] = []
+    const compare = (a: ScorePlan, b: ScorePlan) => {
+      for (const [id, { spec, gains }] of a.placements) {
+        if (silent(gains)) continue
+        const other = b.placements.get(id)
+        if (!other || other.spec.key !== spec.key || !sameGains(other.gains, gains))
+          spans.push([spec.start, Math.min(after.length, spec.start + spec.length + after.settle)])
+      }
+    }
+    compare(before, after)
+    compare(after, before)
+    spans.sort((a, b) => a[0] - b[0])
+    const merged: [number, number][] = []
+    for (const span of spans) {
+      const last = merged.at(-1)
+      // one render through the gap costs no more than the warm-up of a second one
+      if (last && span[0] - after.settle <= last[1]) last[1] = Math.max(last[1], span[1])
+      else merged.push(span)
+    }
+    return merged
   }
 
   /**
-   * One track's part of `dryMix` from the segments held, as one channel with the power of
-   * both sides (a pan keeps it). Zeros for a track that is not heard.
+   * Render a score in time order, chunk by chunk, over the piece's samples [from, to) (default
+   * all of it). From a later place the reverb and the compressor start at rest `settle` samples
+   * earlier. `hear` gets, chunk by chunk, each track alone as one channel with the power of both
+   * sides (zeros when it is not heard) and then (null) the mix of the tracks, before the reverb
+   * and the master; the channels are its own only during the call.
    */
-  dryTrack(id: string): Float32Array {
-    const out = new Float32Array(this.dryL.length)
-    const add = aloneMix(out)
-    for (const p of this.placements.values())
-      if (p.track === id) add(this.segments.get(p.key)!, p.start, p.gains, p.side)
-    return out
-  }
-
-  /**
-   * Render `doc` in time order, chunk by chunk, from the piece's sample `from` (default
-   * the start). From the start the chunks equal `update(doc)`'s output to the bit, and
-   * once the last chunk is out the renderer holds the same state as after `update(doc)`,
-   * so later edits patch it. From a later place the reverb and the compressor start at
-   * rest 1.5 × the reverb's tail plus a second earlier, and the output matches a full
-   * render to below −90 dB; the renderer's mix state is left alone (only the segment
-   * cache grows). Any `update` or newer `progressive` call stops an older render.
-   */
-  progressive(doc: MusicDoc, from = 0): ProgressiveRender {
-    const p = this.prepare(doc)
-    const { length, plan, cuts } = p
+  progressive(
+    score: MusicDoc | ScorePlan,
+    from = 0,
+    to = Infinity,
+    hear?: (track: string | null, channels: Float32Array[]) => void,
+  ): ProgressiveRender {
+    const plan = 'placements' in score ? score : this.plan(score)
+    const { doc, length, long, settle } = plan
     const sr = this.sampleRate
-    const warmup = Math.ceil(plan.tail * 1.5) + Math.round(DETECTOR_WARMUP_SECONDS * sr)
-    let start = Math.max(0, Math.min(Math.round(from), length))
+    const end = Math.max(0, Math.min(Math.round(to), length))
+    let start = Math.max(0, Math.min(Math.round(from), end))
     // close to the start, the exact render gets there as soon
-    if (start <= warmup) start = 0
-    const exact = start === 0
-    // the first sample mixed: the warm-up before `start`
-    const base = exact ? 0 : Math.max(0, start - warmup)
-    const span = length - base
-    const generation = ++this.generation
-    let dryL: Float32Array, dryR: Float32Array, wetL: Float32Array, wetR: Float32Array
-    let outL: Float32Array, outR: Float32Array, levels: Float32Array | null
-    if (exact) {
-      // the renderer's own state, rebuilt in place; invalid until the last chunk
-      this.reverbKey = ''
-      this.outputKey = ''
-      dryL = this.dryL = new Float32Array(length)
-      dryR = this.dryR = new Float32Array(length)
-      wetL = this.wetL = new Float32Array(length)
-      wetR = this.wetR = new Float32Array(length)
-      outL = this.outL = new Float32Array(length)
-      outR = this.outR = new Float32Array(length)
-      levels = this.levels = new Float32Array(length)
-    } else {
-      dryL = new Float32Array(span)
-      dryR = new Float32Array(span)
-      wetL = new Float32Array(span)
-      wetR = new Float32Array(span)
-      outL = new Float32Array(span)
-      outR = new Float32Array(span)
-      levels = null
-    }
-    const sendL = new Float64Array(span)
-    const sendR = new Float64Array(span)
-    const reverb = new CutReverb(plan, cuts, base, sr)
-    const master = p.doc.master
-    const compressor = compressorFor(master, sr)
-    const out = outputStage(master)
-    const wet = master.reverb.wet
-    // every placement reaching the mixed span, in the order `rebuild` adds them
-    const placements = [...p.next.values()]
-    const keyOf = new Map(p.specs.map((s) => [s.key, s]))
+    if (start <= settle) start = 0
+    const base = Math.max(0, start - settle)
+    const placements = [...plan.placements.values()]
+    const keys = new Set(placements.map(({ spec }) => spec.key))
+    for (const key of this.segments.keys()) if (!keys.has(key)) this.drop(key)
+    const limit = Math.max(LEAST_SEGMENTS, SOUND_BUDGET - length * (long ? 4 : 8)) / 4
+    const reverb = new CutReverb(plan.reverb, plan.cuts, base, sr)
+    const compressor = compressorFor(doc.master, sr)
+    const { wet } = doc.master.reverb
     let index = 0
+    /** the segments that sound in the window, in time order */
+    let active: (Placement & { samples: Float32Array })[] = []
     let position = base
     let rendered = 0
+    let reused = 0
 
-    const mix = (to: number) => {
-      for (; index < placements.length && placements[index]!.start < to; index++) {
+    /** The mix of the tracks over [a, b) into silent buffers, and what goes to the reverb. */
+    const mix = (
+      a: number,
+      b: number,
+      left: Float32Array,
+      right: Float32Array,
+      sendL: Float64Array,
+      sendR: Float64Array,
+    ) => {
+      for (; index < placements.length && placements[index]!.spec.start < b; index++) {
         const placement = placements[index]!
-        const spec = keyOf.get(placement.key)!
-        if (placement.start + spec.length <= base) continue
-        let samples = this.segments.get(placement.key)
-        if (!samples) {
-          samples = renderSegment(spec, p.doc.seed, sr)
-          this.segments.set(placement.key, samples)
+        const { spec, gains } = placement
+        // what a mute or a solo silences is held for its return, but not at a long piece's cost
+        if (spec.start + spec.length <= a || (long && silent(gains))) continue
+        let samples = this.segments.get(spec.key)
+        if (samples) {
+          this.segments.delete(spec.key)
+          reused++
+        } else {
+          samples = renderSegment(spec, doc.seed, sr)
+          this.held += samples.length
           rendered++
         }
-        this.addTo(samples, placement, 1, dryL, dryR, sendL, sendR, base)
-      }
-    }
-    /** master(dry + wet × reverb level) over [a, b) of the mixed span */
-    const master_ = (a: number, b: number) => {
-      if (!compressor) {
-        const left = outL.subarray(a, b)
-        const right = outR.subarray(a, b)
-        for (let i = a; i < b; i++) {
-          left[i - a] = dryL[i]! + wet * wetL[i]!
-          right[i - a] = dryR[i]! + wet * wetR[i]!
+        this.segments.set(spec.key, samples)
+        for (const key of this.segments.keys()) {
+          if (this.held <= limit || key === spec.key) break
+          this.drop(key)
         }
-        applyMaster(master, left, right, sr)
-        return
+        active.push({ ...placement, samples })
       }
-      for (let i = a; i < b; i++) {
-        const l = dryL[i]! + wet * wetL[i]!
-        const r = dryR[i]! + wet * wetR[i]!
-        const g = compressor.step(Math.fround(l), Math.fround(r))
-        if (levels) levels[i] = compressor.level
-        outL[i] = out(compressed(Math.fround(l), g))
-        outR[i] = out(compressed(Math.fround(r), g))
+      for (const { spec, gains, samples } of active) {
+        const n = Math.min(samples.length, b - spec.start)
+        const sends = gains.sendL !== 0 || gains.sendR !== 0
+        for (let i = Math.max(0, a - spec.start); i < n; i++) {
+          const x = samples[i]!
+          const at = spec.start + i - a
+          left[at] = left[at]! + x * gains.dryL
+          right[at] = right[at]! + x * gains.dryR
+          if (sends) {
+            sendL[at] = sendL[at]! + x * gains.sendL
+            sendR[at] = sendR[at]! + x * gains.sendR
+          }
+        }
       }
     }
-
-    let finished = false
-    /** from the start, the renderer now holds what `update(doc)` would have left */
-    const finish = () => {
-      finished = true
-      if (!exact) return
-      this.placements = p.next
-      this.reverbKey = p.reverbKey
-      this.outputKey = p.outputKey
-      const used = new Set(p.specs.map((s) => s.key))
-      for (const key of this.segments.keys()) if (!used.has(key)) this.segments.delete(key)
+    const tell = (a: number, left: Float32Array, right: Float32Array) => {
+      for (const { id } of doc.tracks) {
+        const alone = new Float32Array(left.length)
+        const add = aloneMix(alone)
+        for (const { spec, gains, samples } of active)
+          if (spec.track.id === id) add(samples, spec.start - a, gains, spec.pan?.side)
+        hear!(id, [alone])
+      }
+      hear!(null, [left, right])
     }
 
     return {
       length,
       start,
-      exact,
+      end,
+      exact: start === 0,
       get position() {
         return Math.max(position, start)
       },
       get rendered() {
         return rendered
       },
+      get reused() {
+        return reused
+      },
       next: (samples: number): RenderChunk | null => {
-        if (generation !== this.generation)
-          throw new Error('a newer render replaced this progressive render')
-        if (position >= length) {
-          if (!finished) finish()
-          return null
+        if (position >= end) return null
+        const a = position
+        const from = Math.max(a, start)
+        const b = Math.min(end, from + Math.max(1, Math.round(samples)))
+        const n = b - a
+        const left = new Float32Array(n)
+        const right = new Float32Array(n)
+        const sendL = new Float64Array(n)
+        const sendR = new Float64Array(n)
+        mix(a, b, left, right, sendL, sendR)
+        if (hear) tell(a, left, right)
+        active = active.filter(({ spec }) => spec.start + spec.length > b)
+        const wetL = new Float32Array(n)
+        const wetR = new Float32Array(n)
+        reverb.process(sendL, sendR, 0, n, wetL, wetR, 0, 1)
+        for (let i = 0; i < n; i++) {
+          left[i] = left[i]! + wet * wetL[i]!
+          right[i] = right[i]! + wet * wetR[i]!
         }
-        const from = Math.max(position, start)
-        const to = Math.min(length, from + Math.max(1, Math.round(samples)))
-        mix(to)
-        reverb.process(sendL, sendR, position - base, to - position, wetL, wetR, 0, 1)
-        master_(position - base, to - base)
-        position = to
-        if (position === length) finish()
-        return {
-          from,
-          left: outL.slice(from - base, to - base),
-          right: outR.slice(from - base, to - base),
-        }
+        applyMaster(doc.master, left, right, sr, compressor)
+        position = b
+        return from === a
+          ? { from, left, right }
+          : { from, left: left.slice(from - a), right: right.slice(from - a) }
       },
     }
   }
 
-  /**
-   * out = master(dry + wet × reverb level) over [from, to), and with the compressor on
-   * beyond `to` until its detector reaches the state stored there (the rest is then
-   * unchanged). Returns the end of the samples written.
-   */
-  private output(master: Master, from: number, to: number): number {
-    const wet = master.reverb.wet
-    const compressor = compressorFor(master, this.sampleRate)
-    if (!compressor) {
-      const left = this.outL.subarray(from, to)
-      const right = this.outR.subarray(from, to)
-      for (let i = from; i < to; i++) {
-        left[i - from] = this.dryL[i]! + wet * this.wetL[i]!
-        right[i - from] = this.dryR[i]! + wet * this.wetR[i]!
-      }
-      applyMaster(master, left, right, this.sampleRate)
-      return to
-    }
-    const out = outputStage(master)
-    const { levels, outL, outR } = this
-    compressor.level = from > 0 ? levels[from - 1]! : 0
-    for (let i = from; i < levels.length; i++) {
-      const l = this.dryL[i]! + wet * this.wetL[i]!
-      const r = this.dryR[i]! + wet * this.wetR[i]!
-      // Float32 like the stored mix, so the result equals a full render's
-      const g = compressor.step(Math.fround(l), Math.fround(r))
-      if (i >= to && compressor.level === levels[i]) return i
-      levels[i] = compressor.level
-      outL[i] = out(compressed(Math.fround(l), g))
-      outR[i] = out(compressed(Math.fround(r), g))
-    }
-    return levels.length
-  }
-
-  /**
-   * Add a segment's samples, signed, to dry buses and send buses whose first sample is
-   * the piece's sample `base`.
-   */
-  private addTo(
-    samples: Float32Array,
-    p: Placement,
-    sign: 1 | -1,
-    dryL: Float32Array,
-    dryR: Float32Array,
-    sendL: Float64Array,
-    sendR: Float64Array,
-    base: number,
-  ) {
-    const { gains } = p
-    const first = Math.max(0, base - p.start)
-    const n = Math.min(samples.length, dryL.length + base - p.start)
-    const sends = gains.sendL !== 0 || gains.sendR !== 0
-    for (let i = first; i < n; i++) {
-      const x = samples[i]! * sign
-      const at = p.start + i - base
-      dryL[at] = dryL[at]! + x * gains.dryL
-      dryR[at] = dryR[at]! + x * gains.dryR
-      if (sends) {
-        sendL[at] = sendL[at]! + x * gains.sendL
-        sendR[at] = sendR[at]! + x * gains.sendR
-      }
-    }
-  }
-
-  /** Add a placement's samples, signed, to the dry bus and to a send bus starting at `sendFrom`. */
-  private add(
-    p: Placement,
-    sign: 1 | -1,
-    sendL: Float64Array,
-    sendR: Float64Array,
-    sendFrom: number,
-  ) {
-    const samples = this.segments.get(p.key)
-    if (!samples) return
-    const { dryL, dryR } = this
-    const { gains } = p
-    const n = Math.min(samples.length, dryL.length - p.start)
-    const sends = gains.sendL !== 0 || gains.sendR !== 0
-    for (let i = 0; i < n; i++) {
-      const x = samples[i]! * sign
-      const at = p.start + i
-      dryL[at] = dryL[at]! + x * gains.dryL
-      dryR[at] = dryR[at]! + x * gains.dryR
-      if (sends) {
-        sendL[at - sendFrom] = sendL[at - sendFrom]! + x * gains.sendL
-        sendR[at - sendFrom] = sendR[at - sendFrom]! + x * gains.sendR
-      }
-    }
-  }
-
-  private rebuild(next: Map<string, Placement>, length: number, plan: ReverbPlan, cuts: number[]) {
-    this.dryL = new Float32Array(length)
-    this.dryR = new Float32Array(length)
-    this.wetL = new Float32Array(length)
-    this.wetR = new Float32Array(length)
-    const sendL = new Float64Array(length)
-    const sendR = new Float64Array(length)
-    // in time order (`prepare`), as a progressive render adds them
-    for (const p of next.values()) this.add(p, 1, sendL, sendR, 0)
-    new CutReverb(plan, cuts, 0, this.sampleRate).process(
-      sendL,
-      sendR,
-      0,
-      length,
-      this.wetL,
-      this.wetR,
-      0,
-      1,
-    )
-  }
-
-  /** Apply the placements that changed; update() drops unused segments only after this. */
-  private patch(
-    next: Map<string, Placement>,
-    plan: ReverbPlan,
-    cuts: number[],
-  ): [number, number] | null {
-    const changes: [Placement, 1 | -1][] = []
-    for (const [id, old] of this.placements) {
-      const now = next.get(id)
-      if (!now || now.key !== old.key || !sameGains(now.gains, old.gains)) changes.push([old, -1])
-    }
-    for (const [id, now] of next) {
-      const old = this.placements.get(id)
-      if (!old || now.key !== old.key || !sameGains(now.gains, old.gains)) changes.push([now, 1])
-    }
-    if (!changes.length) return null
-    let lo = Infinity
-    let hi = 0
-    for (const [p] of changes) {
-      lo = Math.min(lo, p.start)
-      hi = Math.max(hi, p.start + (this.segments.get(p.key)?.length ?? 0))
-    }
-    hi = Math.min(hi, this.dryL.length)
-    const sendL = new Float64Array(hi - lo)
-    const sendR = new Float64Array(hi - lo)
-    for (const [p, sign] of changes) this.add(p, sign, sendL, sendR, lo)
-    // the reverb of the difference, which is silent outside [lo, hi), for 1.5 × the decay after it
-    const reach = Math.max(0, Math.min(this.wetL.length - lo, hi - lo + Math.ceil(plan.tail * 1.5)))
-    new CutReverb(plan, cuts, lo, this.sampleRate).process(
-      sendL,
-      sendR,
-      0,
-      reach,
-      this.wetL,
-      this.wetR,
-      -lo,
-      1,
-    )
-    return [lo, Math.min(this.dryL.length, Math.max(hi, lo + reach))]
+  private drop(key: string): void {
+    this.held -= this.segments.get(key)!.length
+    this.segments.delete(key)
   }
 }

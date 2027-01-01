@@ -36,10 +36,29 @@ const tone = (seconds: number, db: number, silent: [number, number][] = []) => {
 /** A renderer that has rendered `mix`, its tracks at the given levels. */
 const rendered = (mix: Float32Array, dry: Record<string, Float32Array>) =>
   ({
-    update: () => ({ left: mix, right: mix, sampleRate: RATE }),
-    dryMix: [dry.mix, dry.mix],
-    // one channel with the power of both
-    dryTrack: (id: string) => dry[id]?.map((x) => x * Math.SQRT2) ?? new Float32Array(mix.length),
+    sampleRate: RATE,
+    progressive(
+      _doc: MusicDoc,
+      _from: number,
+      _to: number,
+      hear: (track: string | null, channels: Float32Array[]) => void,
+    ) {
+      let from = 0
+      return {
+        length: mix.length,
+        next(samples: number) {
+          if (from >= mix.length) return null
+          const part = (x: Float32Array) => x.subarray(from, from + samples)
+          for (const [id, x] of Object.entries(dry))
+            // one channel with the power of both
+            if (id !== 'mix') hear(id, [part(x).map((v) => v * Math.SQRT2)])
+          hear(null, [part(dry.mix!), part(dry.mix!)])
+          const chunk = { from, left: part(mix), right: part(mix) }
+          from += samples
+          return chunk
+        },
+      }
+    },
   }) as unknown as MusicRenderer
 
 it('measureScore gives a tone of known level its loudness, true peak, levels, bars and silences', async () => {
@@ -142,9 +161,10 @@ it('measureScore measures a rendered score, a muted track as not heard, and rend
   doc.tracks[1]!.mix.mute = true
   const renderer = new MusicRenderer(22_050)
   renderer.update(doc)
-  const update = vi.spyOn(renderer, 'update')
+  const progressive = vi.spyOn(renderer, 'progressive')
   const sound = await measureScore(renderer, doc)
-  expect(update.mock.results[0]!.value.stats.rendered).toBe(0)
+  const { position, length, rendered } = progressive.mock.results[0]!.value
+  expect([position, rendered]).toEqual([length, 0])
   expect(sound.lufs).toBeLessThan(0)
   const levels = [
     ['melody', 0],

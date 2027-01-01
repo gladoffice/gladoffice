@@ -303,7 +303,8 @@ export function aloneMix(out: Float32Array) {
     }
     const gain = Math.hypot(gains.dryL, gains.dryR)
     const end = Math.min(samples.length, out.length - start)
-    for (let i = 0; i < end; i++) {
+    // a segment may start before the window `out` holds
+    for (let i = Math.max(0, -start); i < end; i++) {
       const x = samples[i]!
       const l = side ? first![i]! : 0
       out[start + i]! += (side ? Math.sign(l || x) * Math.hypot(l, x) : x) * gain

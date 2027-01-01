@@ -328,28 +328,41 @@ whole piece before the first sample played. Now:
 - **Preloading.** The player asks the Worker for the data files of the score's presets
   (`loadDataFor`) as soon as the score opens and as soon as a preset changes, before the
   render's debounce and before Play.
-- **Quick or progressive.** The Worker renders at once (`MusicRenderer.update`) when
-  that is little work: at most 20 s of new segments, and a patch of the last render or a
-  piece of at most 20 s. Anything bigger renders progressively
+- **Quick or progressive.** An edit names the finished render the page holds (`have`), and
+  the Worker sends only the spans that differ from it (`patch`), when they take at most 60 s
+  of rendering with their warm-ups. Anything bigger, such as a score just opened, a mute
+  over the whole piece or a new master setting, renders progressively
   (`MusicRenderer.progressive`): chunks in time order, the first one 1 s long, doubling
   up to 8 s, each posted as soon as it is ready. The Worker takes up newer requests
   between chunks, so an edit or a seek does not wait for a whole render.
-- **Exact chunks.** A progressive render from the start adds the segments in the same
-  order as the full rebuild (by start, then track order), runs the reverb on from its
-  state and the compressor on from its detector state, so every chunk equals the same
-  slice of `update`'s output to the bit. After its last chunk the renderer holds the
-  same state as after `update`, so later edits patch it (Incremental rendering).
+- **Exact chunks.** A progressive render from the start equals the whole render to the bit,
+  whatever its chunks (synthesizer.md, Incremental rendering).
+- **What the page keeps.** The player holds the one copy of the finished sound: 32-bit samples,
+  or 16-bit ones for a piece over ten minutes (`PackedSound`: each 1,024 samples scaled by
+  their own peak, so a sample is off by at most 1/65,534 of the loudest one among them, and by
+  as much again for each later edit in the same 1,024). A patch is written into it, and so is a new
+  render of the same length. An export gets a copy.
 - **From the play position.** When playback wants sound later in the piece (Play after
   a seek, an edit while playing), the Worker first renders from there: the reverb and
   the compressor start at rest 1.5 × the reverb's tail plus 1 s earlier, which matches
-  the full render to below −90 dB, like an incremental edit. It then renders the whole
-  piece exactly from the start, which replaces those samples; WAV and the other exports
-  always wait for the exact render. Within that warm-up of the start, it renders from the
-  start.
+  the full render to below −90 dB, like an incremental edit. The exact render from the
+  start waits meanwhile, then goes on where it was and replaces those samples; of a piece
+  over ten minutes it renders only what is before that place, as the segments after it are no
+  longer held. WAV and the other exports always wait for that. A place the exact render
+  reaches within such a warm-up is left to it.
 - **Playing chunks.** The player plays as soon as the render covers 0.5 s from the play
-  position (with a loop: the whole loop), one node per chunk, scheduled back to back on
+  position (with a loop: the whole loop), in nodes scheduled back to back on
   the context's sample clock (the `AudioContext` runs at the render's 44.1 kHz, so they
-  join sample for sample). A finished render plays from one buffer. A new render takes
+  join sample for sample). The finished render of a piece of at most a minute plays from one
+  buffer. A longer one plays in nodes of at most 30 s: when one ends, the next is scheduled
+  up to a minute ahead, so a background tab or a busy page does not interrupt it. A loop is one
+  node over the loop's own sound, silent where the loop goes on past the piece's last sound.
+  Tests (`apps/music/tests/player-progressive.test.ts`): `a loop of a piece of 635 s from 664 to
+672 s is silent past its end`, `a long count-in leaves no gap after the first node, and a node
+copies its samples once`, `an edit that keeps the length of the sound takes the new speed`, `music
+player schedules at most a minute of a piece of 1500 seconds ahead`, `music player puts an edit
+into the render it has, and plays on`; (`packed-sound.test.ts`) `packed sound is within a
+16-bit step of the loudest sample around it, however it is written`. A new render takes
   over from the old audio at the same place once it covers the playhead; until then the
   old audio plays on. The place is the same second after an edit, and the same bar and beat
   after Undo and Redo, the person's own as well as the dock's Before and After (ai.md, Hear an

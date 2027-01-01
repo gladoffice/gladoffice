@@ -17,6 +17,7 @@ import {
 } from '../src'
 import { lossyHeadroom } from '../src/synth/lossy-headroom'
 import { truePeak } from '../src/true-peak'
+import { patched } from './helpers'
 
 const SR = 44_100
 const BAR = 2 // seconds: 4/4 at 120 BPM
@@ -146,15 +147,16 @@ describe('music master compression', () => {
     const edited = ok(doc, [
       { op: 'setNote', section: 'a', bar: 4, note: 1, track: 'cello', pitch: 'C3' },
     ])
-    const second = renderer.update(edited)
-    expect(second.stats).toMatchObject({ rendered: 1, full: false })
+    const second = patched(renderer, doc, edited)
+    expect(second.rendered).toBe(1)
     const fresh = renderScore(edited)
     expect(maxDiff(second.left, fresh.left)).toBeLessThan(1e-4)
     expect(maxDiff(second.right, fresh.right)).toBeLessThan(1e-4)
-    // a master change reruns the master over the whole piece
+    // a master change changes the whole piece, and renders no segment again
     const lighter = ok(edited, [{ op: 'setMaster', compression: 0.5 }])
+    expect(renderer.changes(renderer.plan(edited), renderer.plan(lighter))).toBeNull()
     const third = renderer.update(lighter)
-    expect(third.stats.changed).toEqual([0, third.left.length])
+    expect(third.stats.rendered).toBe(0)
     expect(maxDiff(third.left, renderScore(lighter).left)).toBeLessThan(1e-4)
   }, 60_000)
 
