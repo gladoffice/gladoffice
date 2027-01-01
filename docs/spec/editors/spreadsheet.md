@@ -4284,7 +4284,10 @@ among the rules and its stop`). "Blank" and "Not blank" are Excel's own
     of the extension list. The dialog does not name them, and "Clear rules" leaves them.
   - A date rule ("last week", `timePeriod`) is shown by the formula Excel writes beside it, and the
     dialog has it as a formula; unedited it stays the file's
-    (`a date rule is shown by its own formula and saved as it was`).
+    (`a date rule is shown by its own formula and saved as it was`). Over more than 20,000 cells
+    the grid's own date rule shows it, since a formula for each cell would slow the sheet
+    (`a date rule over many cells is the grid’s own, which needs no formula for each`); edited, it
+    is saved with Excel's formula for the period.
   - When the file's rules cannot be told apart for sure (the reader counted them otherwise), all of
     them stay.
   - An edited rule keeps the style of the file, with the borders and number format the grid does

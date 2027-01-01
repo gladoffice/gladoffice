@@ -265,7 +265,20 @@ describe('applyCfRules', () => {
     ).toBe(false)
   })
 
-  it('fails closed on Univer-only icon sets and time periods', () => {
+  it('a date rule is written with the formula Excel writes for it', () => {
+    const rule = (operator: string) => ({
+      ranges: [range],
+      stopIfTrue: false,
+      rule: { type: 'highlightCell', subType: 'timePeriod', operator, style: {} },
+    })
+    const saved = (operator: string) => applyCfRules(SHEET, [rule(operator)], new FakeDxfs())
+    expect(saved('yesterday')).toMatch(
+      /type="timePeriod"[^>]* timePeriod="yesterday"><formula>FLOOR\([A-Z]+\d+,1\)=TODAY\(\)-1</,
+    )
+    expect(saved('nextMonth')).toContain('EDATE(TODAY(),0+1)')
+  })
+
+  it('fails closed on Univer-only icon sets and unknown time periods', () => {
     expect(() =>
       applyCfRules(
         SHEET,
@@ -292,7 +305,7 @@ describe('applyCfRules', () => {
           {
             ranges: [range],
             stopIfTrue: false,
-            rule: { type: 'highlightCell', subType: 'timePeriod', operator: 'today', style: {} },
+            rule: { type: 'highlightCell', subType: 'timePeriod', operator: 'someday', style: {} },
           },
         ],
         new FakeDxfs(),

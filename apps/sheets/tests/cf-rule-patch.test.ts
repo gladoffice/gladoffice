@@ -115,6 +115,23 @@ describe('patchBuiltHighlightRule', () => {
 })
 
 describe('buildConditionalRule', () => {
+  it('a date rule over many cells is the grid’s own, which needs no formula for each', () => {
+    const built = (rows: number, operator?: string) =>
+      buildConditionalRule(
+        worksheet,
+        [],
+        cfRule({
+          ranges: [{ startRow: 0, startColumn: 0, endRow: rows - 1, endColumn: 0 }],
+          ruleType: 'timePeriod',
+          formulas: ['FLOOR(A1,1)=TODAY()'],
+          ...(operator && { operator }),
+        }),
+      )?.rule
+    expect(built(20_001, 'today')).toMatchObject({ subType: 'timePeriod', operator: 'today' })
+    expect(built(20_000, 'today')).toMatchObject({ value: '=FLOOR(A1,1)=TODAY()' })
+    expect(built(20_001)).toMatchObject({ value: '=FLOOR(A1,1)=TODAY()' })
+  })
+
   it('highlights the same above-average and below-standard-deviation cells as Excel', async () => {
     const book = workbookFixture(true, false, undefined, (univer) =>
       univer.registerPlugin(UniverSheetsConditionalFormattingPlugin),
