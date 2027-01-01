@@ -818,7 +818,7 @@ export const ms = {
   appRealExcelTable: 'Jadual Excel sebenar',
   appGroupIllustrations: 'Ilustrasi',
   appPictures: 'Imej',
-  appPictureTypes: 'PNG, JPEG, GIF',
+  appPictureTypes: 'PNG, JPEG, GIF, WebP, AVIF',
   appShapes: 'Bentuk',
   appInsertShapeTitle: 'Sisipkan bentuk pada pilihan',
   ribbonShapeGroupLines: 'Garisan',

@@ -866,7 +866,7 @@ export const de = {
   appRealExcelTable: 'Echte Excel-Tabelle',
   appGroupIllustrations: 'Illustrationen',
   appPictures: 'Bilder',
-  appPictureTypes: 'PNG, JPEG, GIF',
+  appPictureTypes: 'PNG, JPEG, GIF, WebP, AVIF',
   appShapes: 'Formen',
   appInsertShapeTitle: 'Eine Form an der Auswahl einfügen',
   ribbonShapeGroupLines: 'Linien',

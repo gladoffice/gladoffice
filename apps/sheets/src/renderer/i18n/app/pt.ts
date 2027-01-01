@@ -859,7 +859,7 @@ export const pt = {
   appRealExcelTable: 'Tabela real do Excel',
   appGroupIllustrations: 'Ilustrações',
   appPictures: 'Imagens',
-  appPictureTypes: 'PNG, JPEG, GIF',
+  appPictureTypes: 'PNG, JPEG, GIF, WebP, AVIF',
   appShapes: 'Formas',
   appInsertShapeTitle: 'Inserir uma forma na seleção',
   ribbonShapeGroupLines: 'Linhas',

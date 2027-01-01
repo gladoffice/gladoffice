@@ -856,7 +856,7 @@ export const ja = {
   appRealExcelTable: '実際のExcelテーブル',
   appGroupIllustrations: '図',
   appPictures: '画像',
-  appPictureTypes: 'PNG、JPEG、GIF',
+  appPictureTypes: 'PNG、JPEG、GIF、WebP、AVIF',
   appShapes: '図形',
   appInsertShapeTitle: '現在の選択位置に図形を挿入',
   ribbonShapeGroupLines: '線',

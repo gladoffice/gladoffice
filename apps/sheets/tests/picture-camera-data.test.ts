@@ -9,6 +9,8 @@ import { jpegMetadata, jpegOrientation } from '@gladoffice/ooxml-repair/jpeg'
 import { dataUrlBytes } from '@gladoffice/platform/base64'
 import { readAttachmentImages } from '../src/renderer/ai/attachment-images'
 import { toSaveVisualAdds } from '../src/renderer/edit-journal-visuals'
+import { t } from '../src/renderer/i18n/locale'
+import { PICTURE_MAX_BYTES } from '../src/renderer/picture-paste'
 import { handleInsertPicture } from '../src/renderer/visual-actions'
 import { ribbonOpsFixture } from './ribbon-ops-harness'
 
@@ -39,10 +41,11 @@ const stubImage = () =>
 
 // docs/spec/architecture.md, Office compatibility on save, pictures
 it('a WebP picture goes into the workbook as a PNG, and one that cannot be drawn is refused', async () => {
-  const png = Buffer.from(
+  const small = Buffer.from(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
     'base64',
   )
+  let png: Uint8Array = Buffer.concat([small, Buffer.alloc(PICTURE_MAX_BYTES)])
   stubImage()
   const draw = vi.fn().mockRejectedValueOnce(new Error('damaged'))
   draw.mockResolvedValue({ width: 40, height: 30, close() {} })
@@ -59,9 +62,13 @@ it('a WebP picture goes into the workbook as a PNG, and one that cannot be drawn
   const webp = new File(['RIFF\0\0\0\0WEBPVP8L\0\0\0\0\0\0'], 'jar.webp', { type: 'image/webp' })
   const context = f.ribbon.visualContext()
   const setMessage = vi.fn()
-  handleInsertPicture({ ...context, setMessage }, webp)
-  await vi.waitFor(() => expect(setMessage).toHaveBeenCalled(), { timeout: 10_000 })
+  // the second is drawn, but larger than the save takes
+  for (const said of [t('appImageNotLoaded', { path: 'jar.webp' }), t('appPictureTooLarge')]) {
+    handleInsertPicture({ ...context, setMessage }, webp)
+    await vi.waitFor(() => expect(setMessage.mock.lastCall).toEqual([said]), { timeout: 10_000 })
+  }
   expect(f.state.editJournal.visualAdds).toHaveLength(0)
+  png = small
   handleInsertPicture(context, webp)
   await vi.waitFor(() => expect(f.state.editJournal.visualAdds).toHaveLength(1), {
     timeout: 10_000,

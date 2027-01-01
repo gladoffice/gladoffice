@@ -50,6 +50,7 @@ import { findPivotAt, findPivotAtSelection, type PivotActionContext } from './pi
 import { replotted } from './pivot-chart-replot'
 import { pivotCaption, readPivotDefinition, sheetPivots, shownDefinition } from './sheet-pivots'
 import {
+  PICTURE_MAX_BYTES,
   PICTURE_MEDIA_TYPES,
   pictureFileProblem,
   pictureMediaType,
@@ -772,13 +773,13 @@ export function handleInsertPicture(
       async (read) => {
         if (mediaType === 'image/webp' || mediaType === 'image/avif') {
           // Excel files hold PNG or JPEG (docs/spec/architecture.md, Office compatibility on save)
-          const { browserConvertPicture, pictureFormat } =
-            await import('@gladoffice/ooxml-repair/pictures')
-          const bytes = dataUrlBytes(read)
-          const drawn = await browserConvertPicture()?.(bytes, mediaType, pictureFormat(bytes))
-          if (!drawn) return ctx.setMessage(t('appPictureBadType'))
-          mediaType = drawn[0] === 0xff ? 'image/jpeg' : 'image/png'
-          read = bytesToDataUrl(drawn, mediaType)
+          const { officePicture } = await import('@gladoffice/ooxml-repair/pictures')
+          const drawn = await officePicture(dataUrlBytes(read), mediaType)
+          if (!drawn) return ctx.setMessage(t('appImageNotLoaded', { path: file.name }))
+          // a PNG is often many times its AVIF, and the save takes no larger picture
+          if (drawn.bytes.length > PICTURE_MAX_BYTES) return ctx.setMessage(t('appPictureTooLarge'))
+          mediaType = drawn.mime
+          read = bytesToDataUrl(drawn.bytes, mediaType)
         }
         // without its camera data (docs/spec/office-hidden-data.md)
         const { stripPictureUrl } = await import('@gladoffice/ooxml-repair/picture')
