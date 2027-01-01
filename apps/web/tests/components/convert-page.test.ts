@@ -21,6 +21,7 @@ import { tablePairs } from '../../src/convert-map'
 import { setLanguage } from '../../src/i18n/runtime.svelte'
 import { handFiles } from '../../src/lib/handed-files'
 import { ui } from '../../src/lib/ui.svelte'
+import { shortcuts } from '../../src/tools/shortcuts'
 
 let component: ReturnType<typeof mount> | undefined
 let engine: ConvertEngine
@@ -271,6 +272,30 @@ it('a target is named for the asked types before a file is there', () => {
   show('to=webp&from=jpg,png')
   const target = document.querySelector('[data-convert-all-target]')!
   expect(target.textContent).toContain('WebP Image')
+})
+
+it('Compress pictures says so and shows quality and size before a file is there', async () => {
+  const href = shortcuts.find(({ id }) => id === 'compress-pictures')!
+  const target = show('href' in href ? href.href.split('?')[1] : '')
+  const note = () => within(target).queryByText(/^Makes pictures smaller/)
+  const quality = () => target.querySelector<HTMLInputElement>('[data-convert-quality]')
+  expect(note()).not.toBeNull()
+  expect(quality()!.value).toBe('80')
+  expect(target.querySelector('[data-convert-resize]')).not.toBeNull()
+  // what was set before the files stays with them
+  setValue(target, '[data-convert-quality]', '60')
+  await add(target, 'photo.jpg')
+  expect(await runSettings(target)).toMatchObject({ quality: 60, resize: { mode: 'none' } })
+  // a format without a quality compresses nothing
+  chooseAll(target, 'png')
+  expect(quality()).toBeNull()
+  expect(note()).toBeNull()
+})
+
+it('a link without a quality says nothing of compressing and shows no options yet', () => {
+  const target = show('to=webp&from=jpg')
+  expect(within(target).queryByText(/^Makes pictures smaller/)).toBeNull()
+  expect(target.querySelector('[data-convert-quality]')).toBeNull()
 })
 
 it('the page shows progress at once, and Cancel exports nothing', async () => {
@@ -654,7 +679,7 @@ it('removing a listed file leaves it out of the run', async () => {
 
 it('files dropped on the page join the list', async () => {
   const target = show()
-  const panel = target.querySelector<HTMLElement>('.convert-panel')!
+  const panel = target.querySelector<HTMLElement>('.convert-page')!
   const files = [new File([new Uint8Array([0])], 'dropped.docx')]
   const dataTransfer = { types: ['Files'], files, dropEffect: 'none' }
   const over = new Event('dragover', { bubbles: true, cancelable: true })
@@ -680,8 +705,6 @@ it('the way back leads to Tools', () => {
   const target = show()
   const back = within(target).getByRole('link', { name: 'Tools' })
   expect(back.getAttribute('href')).toBe('#/tools')
-  fireEvent.click(back)
-  expect(ui.page).toBe('tools')
 })
 
 it('the mode switch turns one format for all into a format per type and back', async () => {
@@ -729,8 +752,10 @@ it('Add files asks for files with the page’s file picker', async () => {
 
 it('Batch convert takes its kind colour for its accent', () => {
   // docs/spec/shell.md, UI consistency: primary buttons, links and choices in the kind colour
+  // it stands in the tools' frame
+  expect(show().querySelector('.convert-page > .tool > h1')?.textContent).toBe('Batch convert')
   const source = readFileSync(
-    resolve(dirname(fileURLToPath(import.meta.url)), '../../src/components/ConvertPage.svelte'),
+    resolve(dirname(fileURLToPath(import.meta.url)), '../../src/tools/tools.css'),
     'utf8',
   )
   expect(source).toContain('--accent: var(--kind-convert-accent);')

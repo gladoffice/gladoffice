@@ -3,13 +3,16 @@
  * The Batch convert page's route (docs/spec/conversions.md, 10.4): `#/convert?to=<ext>` and
  * `&from=<ext>[,<ext>…]`, read from the hash or, as a host redirect may leave it, from the
  * address's search. Values are lower-cased without a leading dot; the page drops the ones the
- * conversion table does not know.
+ * conversion table does not know. `&quality=<1 to 100>`, in the hash only, asks for compressed
+ * pictures.
  */
 
 /** what the route asks for: a target extension for all, and the source extensions to accept */
 interface ConvertRoute {
   to?: string
   from: string[]
+  /** the quality to start with: the page is opened to compress */
+  quality?: number
 }
 
 const NAMES = ['to', 'from'] as const
@@ -43,7 +46,9 @@ export function parseConvertQuery(query: string): ConvertRoute {
   const from = [
     ...new Set(params.getAll('from').flatMap((list) => list.split(',').map(extension))),
   ].filter(Boolean)
-  return to ? { to, from } : { from }
+  const quality = Number(params.get('quality'))
+  const valid = Number.isInteger(quality) && quality >= 1 && quality <= 100
+  return { ...(to && { to }), from, ...(valid && { quality }) }
 }
 
 /** the address without the search's `to` and `from` once the page has read them; undefined when it has none */

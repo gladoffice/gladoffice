@@ -96,6 +96,8 @@ export default {
   viewersOpenAsHex: '파일을 16진수로 열기',
   label_convert: '일괄 변환',
   description_convert: '여러 파일을 한 번에 변환: 문서, 스프레드시트, 이미지, 오디오 등',
+  convertCompress:
+    '이미지를 압축해 파일 용량을 줄입니다. 아래에서 품질과 이미지 크기를 설정한 뒤 압축된 사본을 저장하세요. 원본 파일은 그대로 유지됩니다.',
   convertAddFiles: '파일 추가…',
   convertFiles: '변환할 파일',
   convertRemove: '{name} 제거',

@@ -98,6 +98,8 @@ export default {
   viewersOpenAsHex: 'Buka fail sebagai hex',
   label_convert: 'Tukar kelompok',
   description_convert: 'Tukar banyak fail serentak: dokumen, hamparan, imej, bunyi dan banyak lagi',
+  convertCompress:
+    'Mampatkan imej untuk mengecilkan fail. Tetapkan kualiti dan saiz di bawah, kemudian simpan salinan yang telah dimampatkan. Fail asal anda kekal seperti sedia ada.',
   convertAddFiles: 'Tambah fail…',
   convertFiles: 'Fail untuk ditukar',
   convertRemove: 'Alih keluar {name}',

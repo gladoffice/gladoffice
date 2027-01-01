@@ -3,6 +3,7 @@
   import { plainClick } from '@gladoffice/ui/plain-click'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { tick, untrack } from 'svelte'
+  import { messageForError } from '../file-kind'
   import '../i18n/en-late'
   import { t as shellText } from '../i18n/runtime.svelte'
   import { handFiles } from '../lib/handed-files'
@@ -73,7 +74,15 @@
 >
   {#if tool}
     <!-- an address opened from elsewhere opens the tool anew; what is typed in it is kept -->
-    {#key `${tool.id} ${ui.pageVisit}`}<ToolFrame {tool} />{/key}
+    {#key `${tool.id} ${ui.pageVisit}`}
+      <ToolFrame id={tool.id} name={t(`tool_${tool.id}`)} wide={'wide' in tool}>
+        {#await tool.load() then { default: Body }}
+          <Body />
+        {:catch error}
+          <p class="tool-failure" role="alert">{t('failed', { error: messageForError(error) })}</p>
+        {/await}
+      </ToolFrame>
+    {/key}
   {:else}
     <section class="tool wide" aria-labelledby="tools-title" data-tools>
       <a class="tool-back" href="#/home">{shellText('backToHome')}</a>
@@ -128,10 +137,8 @@
 </div>
 
 <style>
-  .tools-page {
-    height: 100%;
-    overflow: auto;
-    background: var(--surface);
+  [data-tools] {
+    container-type: inline-size;
   }
   .tools-page h2 {
     margin: 0 0 var(--space-4);
@@ -147,14 +154,36 @@
     list-style: none;
   }
   .files {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 232px), 1fr));
     margin-bottom: 40px;
   }
-  .everyday {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 232px), 1fr));
+  /* Batch convert and the five shortcuts fill their rows at every number of columns */
+  @container (min-width: 480px) {
+    ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .large,
+    .files > :last-child {
+      grid-column: 1 / -1;
+    }
   }
-  .large {
-    grid-column: 1 / -1;
+  @container (min-width: 720px) {
+    ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .large {
+      grid-area: span 2 / span 2;
+    }
+    .files > :last-child {
+      grid-column: auto;
+    }
+  }
+  @container (min-width: 960px) {
+    ul {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .large {
+      grid-area: auto / span 3;
+    }
   }
   .tile {
     display: flex;

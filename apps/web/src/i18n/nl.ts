@@ -98,6 +98,8 @@ export default {
   label_convert: 'Bulkconversie',
   description_convert:
     'Veel bestanden tegelijk converteren: documenten, spreadsheets, afbeeldingen, geluid en meer',
+  convertCompress:
+    'Maak afbeeldingen kleiner. Kies hieronder de gewenste instellingen bij ‘Kwaliteit’ en ‘Formaat wijzigen’ en sla gecomprimeerde kopieën op. De originele bestanden blijven ongewijzigd.',
   convertAddFiles: 'Bestanden toevoegen…',
   convertFiles: 'Te converteren bestanden',
   convertRemove: '{name} verwijderen',

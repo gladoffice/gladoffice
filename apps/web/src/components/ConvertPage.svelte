@@ -18,10 +18,7 @@
     type ExportOptionGroup,
     type ExportSettings,
   } from '@gladoffice/platform/export-settings'
-  import { plainClick } from '@gladoffice/ui/plain-click'
   import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
-  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
-  import { ArrowLeft } from 'lucide'
   import MenuSelect from '@gladoffice/ui/svelte/MenuSelect.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { gladExportKind } from '../glad-export-kind'
@@ -29,10 +26,10 @@
   import { t } from '../i18n/runtime.svelte'
   import '../i18n/en-late'
   import { takeFiles } from '../lib/handed-files'
-  import { openHomePage } from '../lib/ui.svelte'
   import { exportFromEditor } from '../lib/workspace.svelte'
   import { parseConvertQuery } from '../convert-route'
   import { saveFormatLabel } from '../save-format-label'
+  import ToolFrame from '../tools/ToolFrame.svelte'
   import {
     acceptOf,
     categoriesOf,
@@ -77,6 +74,8 @@
     route.to && allTargetExtensions().includes(route.to) ? route.to : undefined,
   )
   const accept = $derived(acceptOf(route.from))
+  /** stand-ins of the asked types: they name a target until a file is there */
+  const asked = $derived(route.from.map((ext) => listFile(new File([], `file.${ext}`))))
 
   let files = $state.raw<Listed[]>([])
   // Use a recipe (10.9): its part and the steps' code load when it is chosen or a link has one
@@ -131,7 +130,11 @@
 
   const formatJobs = $derived(jobsOf(files, formatMode, allTarget, typeTargets))
   const jobs = $derived(mode === 'recipe' ? recipeJobs() : formatJobs)
-  const options = $derived(optionsOf(mode === 'recipe' ? [] : formatJobs.map((job) => job.choice)))
+  /** a link with a quality (10.4) shows what it sets before a file is there */
+  const shownJobs = $derived(
+    route.quality && !files.length ? jobsOf(asked, 'all', allTarget, {}) : formatJobs,
+  )
+  const options = $derived(optionsOf(mode === 'recipe' ? [] : shownJobs.map((job) => job.choice)))
   const recipeOf = (listed: Listed) =>
     recipe && listed.category ? recipeFit?.(recipe, listed.file.name) : undefined
   function recipeJobs(): ConvertJob[] {
@@ -157,7 +160,7 @@
   const qualityTarget = $derived(options.quality?.ext)
   const bitrateTarget = $derived(options.bitrate?.ext)
   $effect(() => {
-    if (qualityTarget) quality = untrack(() => options.quality?.start)
+    if (qualityTarget) quality = route.quality ?? untrack(() => options.quality?.start)
   })
   $effect(() => {
     if (bitrateTarget) bitrate = untrack(() => options.bitrate?.start)
@@ -199,8 +202,6 @@
   // leaving the page cancels a run after the current file; nothing is exported then
   $effect(() => () => controller?.abort())
 
-  /** stand-ins of the asked types: they name a target until a file is there */
-  const asked = $derived(route.from.map((ext) => listFile(new File([], `file.${ext}`))))
   /** a target's name, as Save as type says it */
   const targetLabel = (ext: string, listed: readonly Listed[] = files.length ? files : asked) =>
     targetName(ext, listed, saveFormatLabel)
@@ -348,21 +349,15 @@
     else if (category) typeChoices = { ...typeChoices, [category]: ext }
   }
 
-  function tools(event: MouseEvent): void {
-    if (!plainClick(event)) return
-    event.preventDefault()
-    openHomePage('tools')
-  }
   // what was dropped on the Tools page (tools.md)
   void add(takeFiles())
 </script>
 
-<div class="convert-panel" data-file-drop ondragover={dragover} ondrop={drop} role="presentation">
-  <section class="convert-page gladoffice-form" aria-labelledby="convert-page-title">
-    <a class="convert-back" href="#/tools" onclick={tools}
-      ><Icon icon={ArrowLeft} size={16} mirrors />{t('label_tools')}</a
-    >
-    <h1 id="convert-page-title">{t('label_convert')}</h1>
+{#snippet page()}
+  <div class="convert-body">
+    {#if route.quality && options.quality}
+      <p class="convert-intro">{t('convertCompress')}</p>
+    {/if}
     <details
       class="convert-map-toggle"
       ontoggle={(event) => (mapOpen ||= event.currentTarget.open)}
@@ -387,7 +382,7 @@
     />
     <button
       type="button"
-      class="convert-button"
+      class="tool-button"
       disabled={running}
       onclick={() => input?.click()}
       data-convert-add>{t('convertAddFiles')}</button
@@ -746,82 +741,47 @@
       {#if running}
         <button
           type="button"
-          class="convert-button"
+          class="tool-button"
           onclick={() => controller?.abort()}
           data-convert-cancel>{t('cancel')}</button
         >
       {/if}
       <button
         type="button"
-        class="primary-button"
+        class="tool-button primary"
         disabled={running || !jobs.length}
         onclick={() => void run()}
         data-convert-run>{t('convertRun')}</button
       >
     </div>
-  </section>
+  </div>
+{/snippet}
+
+<div
+  class="tools-page convert-page"
+  data-file-drop
+  ondragover={dragover}
+  ondrop={drop}
+  role="presentation"
+>
+  <ToolFrame id="convert" name={t('label_convert')} children={page} />
 </div>
 
 <style>
-  /* the Other viewers/editors page's look (ViewersPage.svelte) and the picture batch dialog's fields */
-  .convert-panel {
-    /* Batch convert's solid kind colour, the logo blue (shell.md, Kind colours and UI consistency) */
-    --accent: var(--kind-convert-accent);
-    --accent-dark: var(--kind-convert-accent-hover);
-    height: 100%;
-    overflow: auto;
-  }
-  .convert-page {
-    box-sizing: border-box;
+  .convert-body {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 12px;
-    width: 100%;
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 24px 16px 32px;
-    color: var(--text);
-    font-size: 14px;
+    gap: var(--space-4);
   }
-  /* as the way back of every tool (tools/tools.css) */
-  .convert-back {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    color: var(--text-secondary);
-    font-size: 14px;
-    text-decoration: none;
+  .convert-intro {
+    margin: 0;
   }
-  .convert-back:hover {
-    color: var(--text);
-    text-decoration: underline;
+  .convert-skipped h2 {
+    margin-bottom: var(--space-2);
   }
-  h1 {
-    margin: 0 0 8px;
-    font-size: 22px;
-    font-weight: 600;
-  }
-  h2 {
-    margin: 0 0 6px;
-    font-size: 14px;
-    font-weight: 600;
-  }
-  /* global within the panel: the recipe part (convert/RecipePart.svelte) wears them too */
-  .convert-panel :global(.convert-button) {
-    padding: 8px 14px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-    cursor: pointer;
-  }
-  .convert-panel :global(.convert-button:hover:not(:disabled)) {
-    border-color: var(--border-hover);
-    background: var(--bg-hover-subtle);
-  }
-  .convert-panel :global(.convert-files) {
+  /* global within the page: the recipe part (convert/RecipePart.svelte) wears them too */
+  .convert-page :global(.convert-files) {
     align-self: stretch;
     margin: 0;
     padding: 0;
@@ -830,7 +790,7 @@
     border-radius: 11px;
     background: var(--surface);
   }
-  .convert-panel :global(.convert-files li) {
+  .convert-page :global(.convert-files li) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -839,7 +799,7 @@
     min-height: 36px;
     padding: 4px 4px 4px 12px;
   }
-  .convert-panel :global(.convert-files li + li) {
+  .convert-page :global(.convert-files li + li) {
     border-top: 1px solid var(--border);
   }
   .convert-name {
@@ -899,14 +859,14 @@
     gap: 8px;
     cursor: pointer;
   }
-  .convert-panel :global(.convert-field) {
+  .convert-page :global(.convert-field) {
     display: flex;
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
     max-width: 100%;
   }
-  .convert-panel :global(.convert-field > span:first-child) {
+  .convert-page :global(.convert-field > span:first-child) {
     min-width: 96px;
   }
   /* the controls' look: @gladoffice/ui form-controls.css and menu-select.css */

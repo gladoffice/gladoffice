@@ -1172,6 +1172,9 @@ target as that target (`jpeg` is `jpg`, `tiff` is `tif`, `htm` is `html`, `midi`
 `markdown` is `md`), and an unknown value is ignored. Until a file is listed the target is named for the types of
 `from`: WebP for pictures is WebP Image, not the Animated WebP of a presentation. The same query on the address's search (`/?to=pdf#/convert`, as
 a host redirect may leave it) is read the same way and then removed from the address.
+`&quality=<1 to 100>`, in the hash only, is how Compress pictures opens the page (tools.md, 2; decision
+2027-01-01): with a target that has a quality, the page says that it makes pictures smaller (`convertCompress`),
+Quality starts there, and the options of that target show before a file is listed. What is set then stays for the files.
 The main site redirects the exact path `/convert` to `/#/convert` with its query, never
 `/convert/*`, where the converter's files live; the Help site's conversion pages are at
 `/help/conversions` (shell.md, Batch convert page).
@@ -1193,7 +1196,10 @@ to its caller`; `convertOfficeToPdf` keeps its tests (`office-pdf.test.ts`).
 - Component (`apps/web/tests/components/convert-page.test.ts`): `one format for all marks
 the files that cannot be written in it`, `a format per type offers only each category's
 real targets`, `options show only for chosen targets that have them`, `the route's to and
-from preselect the target and the accepted types`, `a target is named for the asked types before a file is there`; (`apps/web/tests/convert-route.test.ts`) `the convert route takes another name of a target as that target`.
+from preselect the target and the accepted types`, `a target is named for the asked types before a file is there`, `Compress pictures says so and shows quality and size
+before a file is there`, `a link without a quality says nothing of compressing and shows no options yet`;
+  (`apps/web/tests/convert-route.test.ts`) `the convert route takes another name of a target as that target`, `the convert
+route takes a quality from 1 to 100 and no other`.
 - Editors: `Save As CSV with agent asks nothing` (Sheets), `Save As MP3 takes the given
 bitrate` (Audio), `an export through the workspace control never asks about missing
 fonts` (artboard).

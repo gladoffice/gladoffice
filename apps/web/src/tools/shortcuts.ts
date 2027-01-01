@@ -47,7 +47,8 @@ export const shortcuts = [
   {
     id: 'compress-pictures',
     icon: ImageDown,
-    href: '#/convert?to=webp&from=jpg,jpeg,png,webp,avif,heic,bmp,tif,tiff',
+    // 80, not the Image editor's 90: about half of a photo's JPEG, where 90 saves a quarter to a third
+    href: '#/convert?to=webp&from=jpg,jpeg,png,webp,avif,heic,bmp,tif,tiff&quality=80',
   },
   {
     id: 'remove-background',

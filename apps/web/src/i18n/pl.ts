@@ -97,6 +97,8 @@ export default {
   viewersOpenAsHex: 'Otwórz plik jako hex',
   label_convert: 'Konwersja zbiorcza',
   description_convert: 'Konwertuj wiele plików naraz: dokumenty, arkusze, obrazy, dźwięk i więcej',
+  convertCompress:
+    'Zmniejsz rozmiar obrazów. Dostosuj poniżej ustawienia „Jakość” i „Zmień rozmiar”, a następnie zapisz skompresowane kopie. Pliki źródłowe pozostaną bez zmian.',
   convertAddFiles: 'Dodaj pliki…',
   convertFiles: 'Pliki do konwersji',
   convertRemove: 'Usuń {name}',

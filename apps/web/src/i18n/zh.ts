@@ -96,6 +96,8 @@ export default {
   viewersOpenAsHex: '以十六进制打开文件',
   label_convert: '批量转换',
   description_convert: '一次转换多个文件：文档、表格、图片、声音等',
+  convertCompress:
+    '压缩图片可减小文件体积。在下方设置质量和尺寸，然后保存压缩后的副本。原始文件会原样保留。',
   convertAddFiles: '添加文件…',
   convertFiles: '待转换的文件',
   convertRemove: '移除{name}',

@@ -98,6 +98,8 @@ export default {
   label_convert: 'Conversione batch',
   description_convert:
     'Converti molti file in una volta: documenti, fogli di calcolo, immagini, audio e altro',
+  convertCompress:
+    'Riduci il peso delle immagini regolando il parametro «Qualità» e le dimensioni qui sotto, poi salva le copie compresse. I file originali restano intatti.',
   convertAddFiles: 'Aggiungi file…',
   convertFiles: 'File da convertire',
   convertRemove: 'Rimuovi {name}',

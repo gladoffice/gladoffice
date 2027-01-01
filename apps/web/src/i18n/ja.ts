@@ -97,6 +97,8 @@ export default {
   label_convert: '一括変換',
   description_convert:
     '複数のファイルをまとめて変換：ドキュメント、スプレッドシート、画像、オーディオなど',
+  convertCompress:
+    '画像を圧縮してファイルサイズを小さくします。下で画質と画像のサイズを設定し、圧縮したコピーを保存できます。元のファイルはそのまま残ります。',
   convertAddFiles: 'ファイルを追加…',
   convertFiles: '変換するファイル',
   convertRemove: '{name}を削除',
