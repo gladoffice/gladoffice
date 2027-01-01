@@ -1817,7 +1817,8 @@
       "defined": "apps/pdf/src/app/stores/uiStore.ts",
       "tests": [
         "apps/pdf/tests/app/hidden-data.test.ts › Remove hidden data lists what the file holds, removes it in one step and undo brings it back",
-        "apps/pdf/tests/app/hidden-data.test.ts › Remove hidden data says why it refuses"
+        "apps/pdf/tests/app/hidden-data.test.ts › Remove hidden data says why it refuses",
+        "e2e/web/pdf-hidden-data.spec.ts › Remove hidden data leaves none of it in the saved file"
       ],
       "status": "covered"
     },
