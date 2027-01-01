@@ -135,20 +135,20 @@ it('a chart without cached values is redrawn once, and nothing is written into i
   expect(f.state.editJournal.chartEdits.size).toBe(0)
 })
 
-it('a chart whose bubble sizes or error amounts alone change is redrawn once', async () => {
-  const ref = 'Data!$B$1:$B$3'
-  const bar = { axis: 'y', side: 'both', kind: 'cust', plusRef: ref, endCap: true }
-  for (const live of [
-    { bubbles: { sizes: [1], sizesRef: ref, scale: 100, byWidth: false } },
-    { errorBars: [bar] },
-  ]) {
-    const stored = chart(CHART, 'Data!$D$1:$D$3', [1, 2, 3])
-    Object.assign(stored.chart.series[0]!, live)
-    const f = await open(stored)
-    await f.change(() => f.sheet().getRange('A1').setValue(10))
-    expect(f.redrawn).toHaveBeenCalledTimes(1)
-    expect(f.state.editJournal.chartEdits.size).toBe(0)
-  }
+const LIVE = 'Data!$B$1:$B$3'
+it.each([
+  ['bubble sizes', { bubbles: { sizes: [1], sizesRef: LIVE, scale: 100, byWidth: false } }],
+  [
+    'error amounts',
+    { errorBars: [{ axis: 'y', side: 'both', kind: 'cust', plusRef: LIVE, endCap: true }] },
+  ],
+])('a chart is redrawn once when its %s alone change', async (_, live) => {
+  const stored = chart(CHART, 'Data!$D$1:$D$3', [1, 2, 3])
+  Object.assign(stored.chart.series[0]!, live)
+  const f = await open(stored)
+  await f.change(() => f.sheet().getRange('A1').setValue(10))
+  expect(f.redrawn).toHaveBeenCalledTimes(1)
+  expect(f.state.editJournal.chartEdits.size).toBe(0)
 })
 
 it('a chart over other cells is left alone', async () => {

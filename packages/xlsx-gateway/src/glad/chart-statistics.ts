@@ -146,8 +146,7 @@ export function seriesStatistics(
   edit: StatisticsEdit & { chartType?: string | undefined },
   index: string,
 ): SeriesStatistics {
-  if (dropsStatistics(edit))
-    return { trendlines: undefined, errorBars: undefined }
+  if (dropsStatistics(edit)) return { trendlines: undefined, errorBars: undefined }
   const [lines, bars] = [edit.trendlines?.[index], edit.errorBars?.[index]]
   return {
     ...(lines === undefined ? {} : { trendlines: trendlinesOf(lines) }),
