@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { LaidSystem } from '../src/layout'
 import { ALL_KEPT, SystemDrawing } from '../src/near-systems'
-import type { DrawnBar, SystemSpec } from '../src/notation-types'
+import type { DrawnBar, SystemSpec, SystemSteps } from '../src/notation-types'
 
 const report = new Map<Element, (near: boolean) => void>()
 beforeEach(() => {
@@ -22,12 +22,14 @@ beforeEach(() => {
 afterEach(() => {
   report.clear()
   vi.useRealTimers()
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
 
 const laid = (count: number, version = '') =>
   Array.from({ length: count }, (_, i): LaidSystem => {
     const spec = {
+      version,
       staffTops: [100, 250],
       staves: [
         { track: 'melody', clef: 'treble', tieIn: false },
@@ -39,15 +41,24 @@ const laid = (count: number, version = '') =>
     return { key: `${i}${version}`, spec, bars: [] }
   })
 
-function setup(count: number) {
+/** `steps`: of 10 ms each but the last, which a system's drawing takes */
+function setup(count: number, steps = 1) {
+  let now = 0
+  vi.spyOn(performance, 'now').mockImplementation(() => now)
   const targets = Array.from({ length: count }, () => document.createElement('div'))
   let places: (DrawnBar[] | undefined)[] = []
   const drawing = new SystemDrawing(
     (i) => targets[i],
     (next) => (places = next),
   )
-  const draw = vi.fn((target: HTMLElement, spec: SystemSpec): DrawnBar[] => {
-    target.replaceChildren(document.createElement('svg'))
+  const draw = vi.fn(function* (target: HTMLElement, spec: SystemSpec): SystemSteps {
+    const svg = document.createElement('svg')
+    target.replaceChildren(svg)
+    for (let step = 1; step < steps; step++) {
+      now += 10
+      yield
+    }
+    svg.textContent = (spec as { version?: string }).version ?? ''
     return [{ ...spec.bars[0], drawn: true } as unknown as DrawnBar]
   })
   const show = (from: number, to: number) =>
@@ -57,7 +68,7 @@ function setup(count: number) {
     for (let i = 0; i < n; i++) vi.advanceTimersToNextFrame()
   }
   drawing.watch(count)
-  return { drawing, draw, show, shown, frames, places: () => places }
+  return { targets, drawing, draw, show, shown, frames, places: () => places }
 }
 
 it('a long score draws the systems near the view only, and places the bars of all', () => {
@@ -113,10 +124,53 @@ it('a shorter score keeps every system drawn', () => {
   expect(shown()).toHaveLength(ALL_KEPT)
 })
 
+it('a system of many staves is drawn over several frames and shown when it is whole', () => {
+  // 100 ms of work
+  const { drawing, draw, shown, frames, places } = setup(2, 11)
+  drawing.start(laid(2), draw)
+  frames(3)
+  expect(draw).toHaveBeenCalledTimes(1)
+  expect(shown()).toEqual([])
+  expect(places()[0]).toBeUndefined()
+  frames(2)
+  expect(shown()).toEqual([0])
+  expect(places()[0]).toHaveLength(1)
+  frames(5)
+  expect(shown()).toEqual([0, 1])
+})
+
+it('a system the view only passes is not drawn to its end', () => {
+  const count = ALL_KEPT + 20
+  const { drawing, draw, show, shown, frames } = setup(count, 11)
+  drawing.start(laid(count), draw)
+  for (let i = 40; i > 0; i--) {
+    show(i, i + 1)
+    frames(1)
+    expect(shown()).toEqual([])
+  }
+  frames(10)
+  expect(shown()).toEqual([1])
+})
+
+it('edits faster than a system is drawn still show, one after the other', () => {
+  const { targets, drawing, draw, frames } = setup(1, 11)
+  const seen = new Set<string | null>()
+  for (let edit = 1; edit <= 9; edit++) {
+    const stop = drawing.start(laid(1, `edit ${edit}`), draw)
+    frames(2)
+    seen.add(targets[0]!.textContent)
+    if (edit < 9) stop()
+  }
+  expect(seen.size).toBeGreaterThan(3)
+  frames(10)
+  expect(targets[0]!.textContent).toBe('edit 9')
+})
+
 it('a system that cannot be drawn does not stop the others', () => {
   const { drawing, draw, shown, frames } = setup(3)
   vi.spyOn(console, 'warn').mockImplementation(() => {})
-  draw.mockImplementationOnce(() => {
+  draw.mockImplementationOnce(function* () {
+    yield
     throw new Error('no glyph')
   })
   drawing.start(laid(3), draw)

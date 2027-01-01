@@ -381,8 +381,8 @@
   $effect(() => {
     const list = systems
     if (ready && notation && player.front) {
-      const { drawSystem } = notation
-      return untrack(() => drawing.start(list, drawSystem))
+      const { systemSteps } = notation
+      return untrack(() => drawing.start(list, systemSteps))
     }
   })
   $effect(() => {

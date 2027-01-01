@@ -17,6 +17,7 @@ import {
   voicesIn,
   voiceTicks,
   eventPitches,
+  type Bar,
   type InstrumentPreset,
   type MusicDoc,
   VOICE_NUMBERS,
@@ -177,15 +178,10 @@ function tabIssues(doc: MusicDoc, track: Track): Issue[] {
   )
 }
 
-export function checkScore(doc: MusicDoc): Issue[] {
-  const issues: Issue[] = []
-  const tracks = new Map(doc.tracks.map((t) => [t.id, t]))
-  const range = (
-    value: number,
-    r: { min: number; max: number },
-    message: string,
-    extra: Partial<Issue> = {},
-  ) => {
+/** Adds the issue of a value out of its range to `issues`. */
+const rangeCheck =
+  (issues: Issue[]) =>
+  (value: number, r: { min: number; max: number }, message: string, extra: Partial<Issue> = {}) => {
     // a value out of range plays clamped; one that is not a number cannot play
     // (format-ops.md, File format)
     const finite = Number.isFinite(value)
@@ -202,6 +198,126 @@ export function checkScore(doc: MusicDoc): Issue[] {
         ...extra,
       })
   }
+
+/** The sounding range a track's notes are judged by, and whose it is: the part's or the preset's. */
+function trackRange(track: Track) {
+  const preset = playedTrack(track).instrument.preset
+  const part = partRange(track, preset)
+  const [low, high] = part ?? STANDARD_RANGES[preset] ?? PRESETS[preset].range
+  const written = track.instrument.preset
+  return part ? { low, high, of: track.name } : { low, high, of: written, preset: written }
+}
+
+/** What a bar says by itself: its own issues, and the events that open or close marks in others. */
+interface BarCheck {
+  issues: Issue[]
+  marks: { track: string; start: number; event: NoteEvent; note: number; voice: VoiceNo }[]
+}
+
+function checkBar(
+  bar: Bar,
+  at: { section: string; bar: number },
+  length: number,
+  ranges: Map<string, ReturnType<typeof trackRange>>,
+): BarCheck {
+  const issues: Issue[] = []
+  const range = rangeCheck(issues)
+  const marked: BarCheck['marks'] = []
+  if (bar.key && !parseKey(bar.key))
+    issues.push({
+      severity: 'error',
+      code: 'unknown-key',
+      message: `unknown key "${bar.key}"`,
+      value: bar.key,
+      ...at,
+    })
+  if (bar.tempo !== undefined) range(bar.tempo, BPM_RANGE, 'tempo', { ...at, scope: 'tempo' })
+  if (bar.ramp) range(bar.ramp.bpm, BPM_RANGE, 'tempo', { ...at, scope: 'tempo' })
+  for (const chord of bar.chords ?? [])
+    if (!isChordSymbol(chord.symbol))
+      issues.push({
+        severity: 'error',
+        code: 'unknown-chord',
+        message: `unknown chord symbol "${chord.symbol}"`,
+        value: chord.symbol,
+        beat: chord.beat,
+        ...at,
+      })
+  for (const [trackId, events] of Object.entries(bar.notes)) {
+    const marks: BarCheck['marks'] = []
+    for (const voice of voicesIn(events)) {
+      const own = voiceEvents(events, voice)
+      const where = { track: trackId, ...at, ...(voice !== 1 ? { voice } : {}) }
+      const total = voiceTicks(own)
+      if (total !== length)
+        issues.push({
+          severity: 'error',
+          code: total < length ? 'bar-underfull' : 'bar-overfull',
+          message: `${voice !== 1 ? `voice ${voice} of ` : ''}the bar holds ${total / TICKS_PER_QUARTER} of ${length / TICKS_PER_QUARTER} quarter beats`,
+          value: sixteenths(total),
+          max: sixteenths(length),
+          ...where,
+        })
+      own.forEach((e, n) => {
+        if (!e.grace) return
+        const sounding = (e: NoteEvent | undefined) => !!e && e.pitch !== null
+        // after-graces end the note before them (score-model.md, Grace notes)
+        if (
+          !sounding(own.slice(n + 1).find((next) => !next.grace)) &&
+          !sounding(
+            own
+              .slice(0, n)
+              .reverse()
+              .find((before) => !before.grace),
+          )
+        )
+          issues.push({
+            severity: 'warning',
+            code: 'grace-dangling',
+            message: 'a grace note with no note after it in its voice and bar is not played',
+            note: n + 1,
+            ...where,
+          })
+      })
+      for (const { start, event, index } of timeVoice(own))
+        if (event.slur || event.dyn || event.hairpin)
+          marks.push({ track: trackId, start, event, note: index + 1, voice })
+      const range = ranges.get(trackId)
+      if (!range) continue
+      const { low, high, of, ...preset } = range
+      own.forEach((e, n) => {
+        const out = eventPitches(e).find((p) => p < low || p > high)
+        if (out !== undefined)
+          issues.push({
+            severity: 'warning',
+            code: 'out-of-range',
+            message: `pitch ${out} is outside ${of}'s range ${low}-${high}`,
+            value: out,
+            min: low,
+            max: high,
+            ...preset,
+            note: n + 1,
+            ...where,
+          })
+      })
+    }
+    marked.push(...marks.sort((x, y) => x.start - y.start))
+  }
+  return { issues, marks: marked }
+}
+
+/** Each bar's own check, for the next check of a score that has the same bar. */
+export type KeptChecks = WeakMap<Bar, BarCheck & { at: string; ranges: string }>
+
+/**
+ * `kept`: given by a caller that never writes into a score, such as the editor, whose edits
+ * share the bars they leave alone (format-ops.md, Op catalog).
+ */
+export function checkScore(doc: MusicDoc, kept: KeptChecks = new WeakMap()): Issue[] {
+  const issues: Issue[] = []
+  const range = rangeCheck(issues)
+  const ranges = new Map(doc.tracks.map((t) => [t.id, trackRange(t)]))
+  const rangesText = JSON.stringify([...ranges])
   if (!doc.form.length)
     issues.push({ severity: 'error', code: 'empty-form', message: 'the form plays no section' })
   if (!parseKey(doc.global.key))
@@ -226,116 +342,41 @@ export function checkScore(doc: MusicDoc): Issue[] {
       scoreBar++
       const at = { section: section.id, bar: b + 1 }
       const length = contexts[b]!.ticks
-      if (bar.key && !parseKey(bar.key))
-        issues.push({
-          severity: 'error',
-          code: 'unknown-key',
-          message: `unknown key "${bar.key}"`,
-          value: bar.key,
-          ...at,
-        })
-      if (bar.tempo !== undefined) range(bar.tempo, BPM_RANGE, 'tempo', { ...at, scope: 'tempo' })
-      if (bar.ramp) range(bar.ramp.bpm, BPM_RANGE, 'tempo', { ...at, scope: 'tempo' })
-      for (const chord of bar.chords ?? [])
-        if (!isChordSymbol(chord.symbol))
-          issues.push({
-            severity: 'error',
-            code: 'unknown-chord',
-            message: `unknown chord symbol "${chord.symbol}"`,
-            value: chord.symbol,
-            beat: chord.beat,
+      const place = `${section.id}|${b}|${length}`
+      let own = kept.get(bar)
+      if (own?.at !== place || own.ranges !== rangesText) {
+        own = { at: place, ranges: rangesText, ...checkBar(bar, at, length, ranges) }
+        kept.set(bar, own)
+      }
+      issues.push(...own.issues)
+      for (const { track, event, note, voice, start } of own.marks) {
+        for (const k of event.slur?.end ?? [])
+          if (!slurs.delete(`${track}:${k}`)) looseEnds.push({ track, n: k, bar: scoreBar, start })
+        for (const k of event.slur?.start ?? []) {
+          const issue: Issue = {
+            severity: 'warning',
+            code: 'slur-open',
+            message: `slur ${k} has no end`,
+            track,
+            note,
+            value: k,
             ...at,
-          })
-      for (const [trackId, events] of Object.entries(bar.notes)) {
-        const track = tracks.get(trackId)
-        const marks: { start: number; event: NoteEvent; note: number; voice: VoiceNo }[] = []
-        for (const voice of voicesIn(events)) {
-          const own = voiceEvents(events, voice)
-          const where = { track: trackId, ...at, ...(voice !== 1 ? { voice } : {}) }
-          const total = voiceTicks(own)
-          if (total !== length)
-            issues.push({
-              severity: 'error',
-              code: total < length ? 'bar-underfull' : 'bar-overfull',
-              message: `${voice !== 1 ? `voice ${voice} of ` : ''}the bar holds ${total / TICKS_PER_QUARTER} of ${length / TICKS_PER_QUARTER} quarter beats`,
-              value: sixteenths(total),
-              max: sixteenths(length),
-              ...where,
-            })
-          own.forEach((e, n) => {
-            if (!e.grace) return
-            const sounding = (e: NoteEvent | undefined) => !!e && e.pitch !== null
-            // after-graces end the note before them (score-model.md, Grace notes)
-            if (
-              !sounding(own.slice(n + 1).find((next) => !next.grace)) &&
-              !sounding(
-                own
-                  .slice(0, n)
-                  .reverse()
-                  .find((before) => !before.grace),
-              )
-            )
-              issues.push({
-                severity: 'warning',
-                code: 'grace-dangling',
-                message: 'a grace note with no note after it in its voice and bar is not played',
-                note: n + 1,
-                ...where,
-              })
-          })
-          for (const timed of timeVoice(own))
-            marks.push({ start: timed.start, event: timed.event, note: timed.index + 1, voice })
-          if (!track) continue
-          const preset = playedTrack(track).instrument.preset
-          const written = partRange(track, preset)
-          const [low, high] = written ?? STANDARD_RANGES[preset] ?? PRESETS[preset].range
-          own.forEach((e, n) => {
-            const out = eventPitches(e).find((p) => p < low || p > high)
-            if (out !== undefined)
-              issues.push({
-                severity: 'warning',
-                code: 'out-of-range',
-                message: `pitch ${out} is outside ${written ? track.name : track.instrument.preset}'s range ${low}-${high}`,
-                value: out,
-                min: low,
-                max: high,
-                ...(written ? {} : { preset: track.instrument.preset }),
-                note: n + 1,
-                ...where,
-              })
-          })
-        }
-        marks.sort((x, y) => x.start - y.start)
-        for (const { event, note, voice, start } of marks) {
-          for (const k of event.slur?.end ?? [])
-            if (!slurs.delete(`${trackId}:${k}`))
-              looseEnds.push({ track: trackId, n: k, bar: scoreBar, start })
-          for (const k of event.slur?.start ?? []) {
-            const issue: Issue = {
-              severity: 'warning',
-              code: 'slur-open',
-              message: `slur ${k} has no end`,
-              track: trackId,
-              note,
-              value: k,
-              ...at,
-              ...(voice !== 1 ? { voice } : {}),
-            }
-            slurs.set(`${trackId}:${k}`, issue)
-            slurAt.set(issue, { bar: scoreBar, start })
+            ...(voice !== 1 ? { voice } : {}),
           }
-          if (event.dyn || event.hairpin) hairpins.delete(trackId)
-          if (event.hairpin === 'cresc' || event.hairpin === 'dim')
-            hairpins.set(trackId, {
-              severity: 'warning',
-              code: 'hairpin-open',
-              message: `the ${event.hairpin === 'cresc' ? 'crescendo' : 'diminuendo'} has no end (a "end" hairpin or a dynamic)`,
-              track: trackId,
-              note,
-              ...at,
-              ...(voice !== 1 ? { voice } : {}),
-            })
+          slurs.set(`${track}:${k}`, issue)
+          slurAt.set(issue, { bar: scoreBar, start })
         }
+        if (event.dyn || event.hairpin) hairpins.delete(track)
+        if (event.hairpin === 'cresc' || event.hairpin === 'dim')
+          hairpins.set(track, {
+            severity: 'warning',
+            code: 'hairpin-open',
+            message: `the ${event.hairpin === 'cresc' ? 'crescendo' : 'diminuendo'} has no end (a "end" hairpin or a dynamic)`,
+            track,
+            note,
+            ...at,
+            ...(voice !== 1 ? { voice } : {}),
+          })
       }
     })
   }

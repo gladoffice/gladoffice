@@ -32,6 +32,14 @@ it('nearView reports entering and leaving', () => {
   expect(made[0].options?.rootMargin).toBe('400px')
 })
 
+it('nearView reports a node that came and went while the page was busy as gone', () => {
+  fakeObserver()
+  const changes: boolean[] = []
+  nearView((near) => changes.push(near))(document.createElement('div'))
+  made[0].callback([...entry(true), ...entry(false)], {} as never)
+  expect(changes).toEqual([false])
+})
+
 it('only the rows in view are drawn', () => {
   // 1000 rows of 28 px, a 280 px view scrolled to row 100, 5 rows around
   expect(visibleWindow(2800, 280, 28, 1000, 5)).toEqual({ start: 95, end: 115 })

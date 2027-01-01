@@ -4,9 +4,16 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { applyMusicOps, newScore, parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
+import {
+  applyMusicOps,
+  checkScore,
+  newScore,
+  parseMusicFile,
+  type MusicDoc,
+} from '@gladoffice/music-core'
 import { layoutScore } from '../src/full-score'
 import { drawSystem } from '../src/notation'
+import { scoreIssues } from '../src/score-read'
 
 beforeAll(() => {
   HTMLCanvasElement.prototype.getContext = (() => ({
@@ -116,6 +123,7 @@ describe('an edited score is laid out as a score never laid out before', () => {
           fresh.map((s) => JSON.stringify(s.spec)),
         )
         expect(edited.map((s) => s.key)).toEqual(fresh.map((s) => s.key))
+        expect(scoreIssues(doc)).toEqual(checkScore(structuredClone(doc)))
         if (edits % 10 === 0) {
           const i = Math.floor(random() * edited.length)
           expect(drawing(edited[i]!.spec)).toBe(drawing(fresh[i]!.spec))

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { arrangeTime, checkScore, type MusicDoc } from '@gladoffice/music-core'
+import { arrangeTime, checkScore, type KeptChecks, type MusicDoc } from '@gladoffice/music-core'
 
 /**
  * What several parts of the editor ask of one score after every edit, worked out once. Only the
@@ -14,5 +14,6 @@ function once<T>(read: (doc: MusicDoc) => T): (doc: MusicDoc) => T {
   }
 }
 
-export const scoreIssues = once(checkScore)
+const barChecks: KeptChecks = new WeakMap()
+export const scoreIssues = once((doc) => checkScore(doc, barChecks))
 export const arrangedTime = once(arrangeTime)

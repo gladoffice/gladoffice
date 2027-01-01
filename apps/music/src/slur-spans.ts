@@ -86,7 +86,7 @@ export function pairSlurs(
   return pairs
 }
 
-/** The pieces of the paired slurs that fall in the bars `first` to `last`, bars counted from `first`. */
+/** The pieces in the bars `first` to `last` of the slurs over them, bars counted from `first`. */
 export function systemSlurs(
   pairs: { from: SlurEnd; to: SlurEnd }[],
   first: number,
@@ -94,11 +94,9 @@ export function systemSlurs(
 ): SlurSpan[] {
   const inside = (at: SlurEnd) =>
     at.bar >= first && at.bar <= last ? { ...at, bar: at.bar - first } : undefined
-  return pairs
-    .filter(({ from, to }) => from.bar <= last && to.bar >= first)
-    .map(({ from, to }) => {
-      const a = inside(from),
-        b = inside(to)
-      return a || b ? { ...(a ? { from: a } : {}), ...(b ? { to: b } : {}) } : { staff: from.staff }
-    })
+  return pairs.map(({ from, to }) => {
+    const a = inside(from),
+      b = inside(to)
+    return a || b ? { ...(a ? { from: a } : {}), ...(b ? { to: b } : {}) } : { staff: from.staff }
+  })
 }

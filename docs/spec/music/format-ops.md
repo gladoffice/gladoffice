@@ -1253,6 +1253,9 @@ Renamed and removed instruments), a kept instrument sound this version cannot pl
 track's tablature reaches (`tab-unplayable`, warning), a form that is empty, a grace note with no note after it
 (`grace-dangling`, warning), a hairpin with no end (`hairpin-open`, warning) and a
 slur with no end (`slur-open`, warning).
+`checkScore(doc, kept)` keeps what each bar says by itself in `kept`, for the next check of a score
+that shares the bar: for the editor, which never writes into a score (Op catalog). Without it, every
+bar is read.
 
 ## Arranger
 
