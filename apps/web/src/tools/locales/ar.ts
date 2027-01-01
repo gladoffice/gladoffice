@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  title: 'أدوات',
+  failed: 'تعذّر فتح الأداة: {error}',
+  copy: 'نسخ',
+  copied: 'تم النسخ',
+  notCopied: 'لم يسمح المتصفح بالنسخ.',
+  files: 'الملفات',
+  everyday: 'أدوات يومية',
+  'short_merge-pdf': 'دمج ملفات PDF',
+  'short_compress-pictures': 'ضغط الصور',
+  'short_remove-background': 'إزالة الخلفية',
+  'short_picture-text': 'نص من صورة',
+  'short_recording-text': 'نص من تسجيل',
+  tool_calculator: 'آلة حاسبة',
+  tool_qr: 'رمز QR',
+  tool_zones: 'المناطق الزمنية',
+  tool_timer: 'المؤقت',
+  tool_dates: 'التواريخ',
+  tool_units: 'الوحدات',
+  tool_text: 'النص',
+  about_calculator: 'عمليات حسابية ونسب مئوية وقروض',
+  about_qr: 'إنشاء رمز أو قراءته',
+  about_zones: 'اللحظة نفسها في عدة مدن',
+  about_timer: 'عدّ تنازلي وساعة إيقاف',
+  about_dates: 'تقويم وعطلات وحساب الأيام بين تاريخين',
+  about_units: 'الطول والوزن ودرجة الحرارة وغيرها',
+  about_text: 'عدّ وفرز وتنظيف ومقارنة',
+} satisfies Record<keyof typeof en, string>

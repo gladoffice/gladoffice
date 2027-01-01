@@ -187,5 +187,6 @@
   "word-extractor": "in use when the gate started (2026-12-11)",
   "wrangler": "deploys the sites to Cloudflare; only in tools/deploy, locked with its own bun.lock (docs/spec/architecture.md)",
   "yaml": "in use when the gate started (2026-12-11)",
-  "zod": "in use when the gate started (2026-12-11)"
+  "zod": "in use when the gate started (2026-12-11)",
+  "zxing-wasm": "reads QR codes from pictures and the camera on the Tools page (packages/tools-core); measured against three JavaScript readers, docs/spec/tools.md"
 }

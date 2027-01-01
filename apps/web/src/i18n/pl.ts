@@ -391,6 +391,9 @@ export default {
   label_content: 'Treść witryny',
   description_content:
     'Pisz artykuły, zmieniaj obrazy, importuj pliki Word i publikuj w swojej witrynie',
+  label_tools: 'Narzędzia',
+  description_tools:
+    'Konwersja zbiorcza, kalkulator, kody QR, kalendarz, narzędzia do pomiaru czasu itp.',
   label_movie: 'Wideo',
   action_movie: 'Nowe wideo',
   description_movie: 'Animowane wideo i motion graphics z osią czasu i dźwiękiem',

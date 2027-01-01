@@ -388,6 +388,8 @@ export default {
   untitled_web: 'Trang web chưa đặt tên',
   label_content: 'Nội dung trang web',
   description_content: 'Viết bài, đổi hình ảnh, nhập tệp Word và xuất bản lên trang web của bạn',
+  label_tools: 'Công cụ',
+  description_tools: 'Chuyển đổi hàng loạt, máy tính, mã QR, lịch, công cụ thời gian, v.v.',
   label_movie: 'Video',
   action_movie: 'Video mới',
   description_movie: 'Video hoạt hình và đồ họa chuyển động, với dòng thời gian và âm thanh',

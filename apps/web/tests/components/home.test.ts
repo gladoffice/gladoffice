@@ -320,7 +320,7 @@ it('Home create cards and template counts are links to their routes', async () =
         '3d',
       ].map((type) => `#/new/${type}`),
       '#/viewers',
-      '#/convert',
+      '#/tools',
     ].map((href) => ['A', href]),
   )
   // the card's actions are its siblings, never inside the link
@@ -1113,7 +1113,7 @@ it('Home shows SVG Vector, Audio and one Other viewers/editors card after Image'
   )
   // Image and SVG before Code & Text (owner, 2026-11-14)
   expect(ids.slice(-8)).toEqual([
-    ...['image', 'svg', 'code', 'music', 'audio', 'scene3d', 'viewers', 'convert'],
+    ...['image', 'svg', 'code', 'music', 'audio', 'scene3d', 'viewers', 'tools'],
   ])
   // the Subtitle editor is on the Other viewers/editors page (decision 2026-12-31)
   expect(ids).not.toContain('subtitles')
@@ -1225,29 +1225,29 @@ it('the Other viewers/editors card is a link to the viewers page and has no form
   expect(createTab).not.toHaveBeenCalled()
 })
 
-it('Home ends with Other viewers/editors and Batch convert, both page cards from the registry', () => {
+it('Home ends with Other viewers/editors and Tools, both page cards from the registry', () => {
   const target = showHome()
   const cards = [...target.querySelectorAll<HTMLAnchorElement>('.create-card')]
-  expect(cards.slice(-2).map((card) => card.dataset.kind)).toEqual(['viewers', 'convert'])
-  const card = target.querySelector<HTMLAnchorElement>('.create-card.convert')!
-  expect(card.getAttribute('href')).toBe('#/convert')
-  expect(card.querySelector('.card-title')?.textContent).toBe('Batch convert')
+  expect(cards.slice(-2).map((card) => card.dataset.kind)).toEqual(['viewers', 'tools'])
+  const card = target.querySelector<HTMLAnchorElement>('.create-card.tools')!
+  expect(card.getAttribute('href')).toBe('#/tools')
+  expect(card.querySelector('.card-title')?.textContent).toBe('Tools')
   expect(card.parentElement!.textContent).toContain(
-    'Convert many files at once: documents, sheets, images, sound and more',
+    'Batch convert, calculator, QR codes, calendar, time tools, etc.',
   )
-  expect(card.querySelector('.file-icon svg.convert')).not.toBeNull()
+  expect(card.querySelector('.file-icon svg.tools')).not.toBeNull()
   const slot = card.closest('.create-slot') as HTMLElement
   // no format bubbles, no template count; Hide and Move like the other cards
   expect(slot.querySelector('.card-formats, .card-templates')).toBeNull()
-  expect(within(slot).getByRole('button', { name: 'Hide Batch convert' })).toBeTruthy()
+  expect(within(slot).getByRole('button', { name: 'Hide Tools' })).toBeTruthy()
   expect(slot.querySelector('.card-move-left')).not.toBeNull()
   // a plain click opens the page in Home's place; a modified one is the browser's
   const ctrl = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })
   card.dispatchEvent(ctrl)
   expect(ctrl.defaultPrevented).toBe(false)
   fireEvent.click(card)
-  expect(ui.page).toBe('convert')
-  expect(location.hash).toBe('#/convert')
+  expect(ui.page).toBe('tools')
+  expect(location.hash).toBe('#/tools')
   expect(createTab).not.toHaveBeenCalled()
 })
 
@@ -1287,7 +1287,7 @@ it('Home shows a website that another browser tab connected', () => {
 
 it('a Home layout saved before Audio, SVG, 3D and Video gets them in place and Other viewers/editors last', () => {
   const before = homeCards.filter(
-    (id) => !['movie', 'svg', 'audio', 'scene3d', 'viewers', 'convert'].includes(id),
+    (id) => !['movie', 'svg', 'audio', 'scene3d', 'viewers', 'tools'].includes(id),
   )
   const moved = [before[1]!, before[0]!, ...before.slice(2)]
   localStorage.setItem(
@@ -1311,7 +1311,7 @@ it('a Home layout saved before Audio, SVG, 3D and Video gets them in place and O
       'audio',
       'scene3d',
       'viewers',
-      'convert',
+      'tools',
     ],
   })
 })
@@ -1538,13 +1538,13 @@ it('Home cards reorder adjacent visible cards and restore hidden cards to their 
     flushSync()
   }
   expect(within(target).queryByRole('button', { name: 'Move Document left' })).toBeNull()
-  expect(within(target).queryByRole('button', { name: 'Move Batch convert right' })).toBeNull()
+  expect(within(target).queryByRole('button', { name: 'Move Tools right' })).toBeNull()
   expect(within(target).getAllByRole('button', { name: /^Move .* left$/ })).toHaveLength(14)
   expect(within(target).getAllByRole('button', { name: /^Move .* right$/ })).toHaveLength(14)
   click('Move Code & Text left')
   expect(order()).toEqual([
     ...['docs', 'sheets', 'slides', 'design', 'web', 'movie', 'pdf', 'image', 'code', 'svg'],
-    ...['music', 'audio', 'scene3d', 'viewers', 'convert'],
+    ...['music', 'audio', 'scene3d', 'viewers', 'tools'],
   ])
   click('Hide Code & Text')
   click('Move Music & Scores left')
@@ -1552,7 +1552,7 @@ it('Home cards reorder adjacent visible cards and restore hidden cards to their 
   click('Restore')
   expect(order()).toEqual([
     ...['docs', 'sheets', 'slides', 'design', 'web', 'movie', 'pdf', 'image', 'code', 'music'],
-    ...['svg', 'audio', 'scene3d', 'viewers', 'convert'],
+    ...['svg', 'audio', 'scene3d', 'viewers', 'tools'],
   ])
   click('Hide Document')
   expect(within(target).queryByRole('button', { name: 'Move Spreadsheet left' })).toBeNull()
@@ -1562,13 +1562,13 @@ it('Home cards reorder adjacent visible cards and restore hidden cards to their 
   target = showHome()
   expect(order()).toEqual([
     ...['sheets', 'slides', 'design', 'web', 'movie', 'pdf', 'image', 'code', 'music'],
-    ...['svg', 'audio', 'scene3d', 'viewers', 'convert'],
+    ...['svg', 'audio', 'scene3d', 'viewers', 'tools'],
   ])
   click('Hidden (1)')
   click('Restore')
   expect(order()).toEqual([
     ...['docs', 'sheets', 'slides', 'design', 'web', 'movie', 'pdf', 'image', 'code', 'music'],
-    ...['svg', 'audio', 'scene3d', 'viewers', 'convert'],
+    ...['svg', 'audio', 'scene3d', 'viewers', 'tools'],
   ])
 })
 

@@ -379,6 +379,8 @@ export default {
   untitled_web: 'אתר ללא שם',
   label_content: 'תוכן האתר',
   description_content: 'כתיבת מאמרים, החלפת תמונות, ייבוא קובצי Word ופרסום באתר שלך',
+  label_tools: 'כלים',
+  description_tools: 'המרה בכמות, מחשבון, קודי QR, לוח שנה, כלי זמן ועוד',
   label_movie: 'וידאו',
   action_movie: 'וידאו חדש',
   description_movie: 'סרטוני וידאו מונפשים ומושן גרפיקס עם ציר זמן וצליל',

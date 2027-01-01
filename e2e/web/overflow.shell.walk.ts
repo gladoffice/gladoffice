@@ -16,6 +16,7 @@ const pages: { id: string; open: (page: Page) => Promise<unknown>; scope?: strin
   { id: 'home', open: route('') },
   { id: 'viewers-page', open: route('#/viewers') },
   { id: 'convert-page', open: route('#/convert') },
+  { id: 'tools-page', open: route('#/tools') },
   { id: 'templates', open: route('#/templates') },
   { id: 'music-library', open: route('#/music-lib') },
   { id: 'image-library', open: route('#/image-lib') },
