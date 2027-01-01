@@ -303,20 +303,21 @@ from the hints there are, later ones over earlier ones:
 What 3 and 4 name is **fixed**: one value all through, up to its edge, however narrow or close to
 another. Only the rest is smoothed, over about 6 % of the long side, finer and finer with the
 fixed values put back each time: a subject is never bent, the background beside it stretches
-instead. In a see-through photo the nearness fades to 0 towards the outline over 4 % of the long
-side, so the outline stands still and no place shows twice. Nothing is invented behind a subject.
-At the photo's own left and right edge the strip that comes into view (at most 3 %) is mirrored; a
-crop shows the photo's real pixels there. Water, clouds, fog and sparkles move with their place. It
-is not a depth map: a wall or a house the hints do not name moves with the ground it stands before,
-and the near/far brush is the remedy.
+instead. Nothing is invented behind a subject, nor beyond the photo: towards its left and right
+edge, and a see-through photo's outline, all nearness fades to 0 over 4 % of the long side, so they
+stand still and no place shows twice. A crop inside the photo moves up to its own edge. Water,
+clouds, fog and sparkles move with their place. It is not a depth map: a wall or a house the hints
+do not name moves with the ground it stands before, and the near/far brush is the remedy.
 
 Acceptance (`packages/living-photo/tests/depth.test.ts`): `the ground rises in nearness from the
 horizon to the bottom edge`, `the sky is farthest`, `a subject is as near as the ground it stands
 on, in one piece`, `painted near in one place, a whole U-shaped railing is near`, `two subjects side
 by side do not bend each other`, `a stroke of Far is far all through, however narrow`, `nearness
-falls off outside a subject, smoothly`, `at the outline of a see-through photo nothing moves, and no
+falls off outside a subject, smoothly`, `at the left and right edge nothing moves, so nothing is
+missing there`, `at the outline of a see-through photo nothing moves, and no
 place shows twice`, `without hints only the ground counts`; (`brush.test.ts`) `near and far are
-hints of their own: they leave the masks, replace each other, and erase clears them`; (`clean.test.ts`) `depth is kept and clamped; no preset has it`;
+hints of their own: they leave the masks, replace each other, and erase clears them`; (`clean.test.ts`) `depth is
+kept and clamped; no preset has it`;
 (`LivingPanel.test.ts`) `Depth has its strength and the near/far brush; a stroke is one undo step`,
 `the near/far brush goes down when Depth is switched off, its row shut or the panel closed`.
 

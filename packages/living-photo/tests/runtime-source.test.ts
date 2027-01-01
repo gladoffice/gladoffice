@@ -22,6 +22,7 @@ const GLOBALS = new Set([
   'Error',
   'Float32Array',
   'Float64Array',
+  'Int32Array',
   'Uint8Array',
   'Uint8ClampedArray',
   'Infinity',

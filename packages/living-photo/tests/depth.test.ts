@@ -117,6 +117,13 @@ describe('nearField', () => {
     }
   })
 
+  it('at the left and right edge nothing moves, so nothing is missing there', () => {
+    const at = field({ near: [0, 0, 200, 100] })
+    for (const x of [0, 199]) expect(at(x, 50)).toBe(0)
+    expect(at(100, 50)).toBe(1)
+    expect(at(100, 0)).toBe(1)
+  })
+
   it('at the outline of a see-through photo nothing moves, and no place shows twice', () => {
     // a cutout from x = 51 of 512 (100 of 1,000), all painted near, at full strength
     const at = field({ solid: [51, 0, 512, 288], near: [0, 0, 512, 288] }, 512, 288)

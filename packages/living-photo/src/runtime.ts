@@ -169,7 +169,7 @@ uniform sampler2D uBig;uniform sampler2D uMask;uniform vec2 uRes;uniform vec2 uS
 uniform vec3 uCl;uniform vec3 uFl;uniform vec2 uFv;uniform float uGlow;uniform float uCrest;
 uniform float uFog;uniform vec3 uFogC;uniform sampler2D uNear;
 vec2 sway(vec2 s){if(uSw==0.)return s;vec2 a=s;for(int i=0;i<3;i++)a.x=s.x-uSw*texture2D(uNear,a).r;
-a.x=1.-abs(1.-abs(a.x));return a;}
+return a;}
 vec3 weights(vec2 s){vec3 m=texture2D(uMask,s).rgb;float alt=pow(clamp((uHz-s.y)/max(uHz,1e-3),0.,1.),0.8);
 return vec3(uHas.x>0.5?sm(${f(K.edge[0]!)},${f(K.edge[1]!)},m.r):sm(uHz+${f(K.horizon[0]!)},uHz+${f(K.horizon[1]!)},s.y),
 uHas.y>0.5?sm(${f(K.edge[0]!)},${f(K.edge[1]!)},m.g)*(${f(K.skyFloor)}+${f(1 - K.skyFloor)}*alt):alt,

@@ -68,16 +68,10 @@ export function nearField(
     ),
   )
   for (let r = q; r >= 1; r >>= 1) field = pin(box(field, r))
-  // nothing moves at a see-through photo's outline
-  if (cut) {
-    const inside = box(
-      box(
-        where((i) => cut[i * 4 + 3]! < 250),
-        q,
-      ).map((v) => (v > 1e-4 ? 0 : 1)),
-      q,
-    )
-    field = field.map((v, i) => v * inside[i]!)
-  }
-  return Uint8Array.from(field, (v) => 255 * v + 0.5)
+  // nothing moves where the photo ends, at its sides or a see-through one's outline: there is
+  // nothing beyond to show. The second mean reaches one pixel less
+  const end = where((i) => i % w === 0 || i % w === w - 1 || (!!cut && cut[i * 4 + 3]! < 250))
+  const inner = box(end, q).map((v) => (v > 1e-4 ? 0 : 1))
+  const inside = box(inner, q - 1)
+  return Uint8Array.from(field, (v, i) => 255 * v * inside[i]! + 0.5)
 }
