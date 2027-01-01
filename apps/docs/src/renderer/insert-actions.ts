@@ -359,7 +359,8 @@ export function supportsInsert(editor: Editor, feature: InsertFeature): boolean 
   if (feature === 'crossRef') return !!marks.refField
   if (feature === 'field') return !!marks.instrField
   if (feature === 'bookmark') return !!nodes.docParagraph?.spec.attrs?.bookmarks
-  // drawn in the body alone, and a frame in a table cell is plain text
-  const { $from } = editor.state.selection
-  return $from.depth === 1 && editor.extensionManager.extensions.some((e) => e.name === 'dropCap')
+  const cursor = editor.state.selection.$from
+  for (let depth = cursor.depth; depth > 0; depth--)
+    if ('dropCap' in cursor.node(depth).attrs) return true
+  return false
 }

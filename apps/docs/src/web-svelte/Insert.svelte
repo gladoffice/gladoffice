@@ -7,7 +7,7 @@
   import type { HfAction, HfEditingInfo } from '../renderer/header-footer-ui'
   import type { Editor } from '@tiptap/core'
   import { closeHistory } from '@tiptap/pm/history'
-  import { lineUnitTwips, type HeaderFooter, type SectionSettings } from '@gladoffice/docx-engine'
+  import type { HeaderFooter } from '@gladoffice/docx-engine'
   import type { Lang } from '@gladoffice/i18n'
   import { translate, type TFunc, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import { hfHasPageField } from '@gladoffice/docs-core/editor/hf-dom'
@@ -22,8 +22,7 @@
     getActiveSubEditor,
     subscribeSubEditorState,
   } from '@gladoffice/docs-core/editor/active-editor'
-  import { executeOps } from '@gladoffice/docs-core/ai/ops'
-  import { loadMoreOps } from '@gladoffice/docs-core/ai/more-op-catalog'
+  import { runUiOps } from '@gladoffice/docs-core/ai/ui-ops'
   import { WORDART_PRESETS, wordArtStrokePx } from '@gladoffice/ui/wordart-presets'
   import { isComposing } from '@gladoffice/ui/composing'
   import { SHAPE_GALLERY_GROUPS } from '@gladoffice/ui/shape-library'
@@ -70,8 +69,6 @@
     setDropdown: (updater: (previous: string | null) => string | null) => void
     header: HeaderFooter | null
     footer: HeaderFooter | null
-    /** the section of the cursor */
-    section?: SectionSettings | null
     onPageNumFormat: () => void
     onInsertField: (instruction: string) => void
     canComment: boolean
@@ -275,17 +272,6 @@
   }
   function documentCommand(run: (editor: Editor) => void) {
     command(() => run(props.editor))
-  }
-  async function setDropCap(editor: Editor, type: string | null) {
-    await loadMoreOps()
-    if (editor.isDestroyed) return
-    editor.view.dispatch(closeHistory(editor.state.tr))
-    const dropCap = type && { type }
-    executeOps(editor, [{ op: 'setParagraphFormat', target: { scope: 'selection' }, dropCap }], {
-      source: 'ui',
-      lineUnitTwips: () => lineUnitTwips(props.section?.docGrid),
-    })
-    editor.commands.focus()
   }
   function supports(label: StringKey) {
     void revision
@@ -691,7 +677,23 @@
                 aria-label={t(label)}
                 disabled={!writable}
                 data-tip={t(description)}
-                onclick={() => command((editor) => void setDropCap(editor, value))}
+                onclick={() =>
+                  command((editor) => {
+                    editor.view.dispatch(closeHistory(editor.state.tr))
+                    runUiOps(
+                      editor,
+                      [
+                        {
+                          op: 'setParagraphAttrs',
+                          target: { scope: 'selection' },
+                          attrs: {
+                            dropCap: value ? JSON.stringify({ type: value, lines: 3 }) : null,
+                          },
+                        },
+                      ],
+                      { focus: true },
+                    )
+                  })}
                 ><span class="dropcap-preview" aria-hidden="true">{value ? 'A' : '—'}</span><span
                   >{t(label)}</span
                 ></button

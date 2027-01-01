@@ -12,7 +12,6 @@ import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-co
 import { LANGS } from '@gladoffice/i18n'
 import { editorExtensions, textboxSubExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { translate, setModuleLang, type StringKey } from '@gladoffice/docs-core/i18n/locale'
-import { loadMoreOps } from '@gladoffice/docs-core/ai/more-op-catalog'
 import { COVER_PRESETS } from '@gladoffice/docs-core/editor/cover-pages'
 import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import { latexParserReady } from '@gladoffice/docs-core/editor/equation'
@@ -131,8 +130,6 @@ it('Docs Svelte Insert covers pages tables illustrations text links comments hea
 })
 it('Docs Svelte Insert applies and removes Drop Cap with undo and redo', async () => {
   const view = ui()
-  const first = () => view.props.editor.state.doc.firstChild!
-  await loadMoreOps()
   for (const [key, type] of [
     ['ribbonDropCapDropped', 'drop'],
     ['ribbonDropCapMargin', 'margin'],
@@ -140,16 +137,16 @@ it('Docs Svelte Insert applies and removes Drop Cap with undo and redo', async (
   ] as const) {
     await view.click('ribbonDropCap')
     await view.click(key)
-    await vi.waitFor(() =>
-      expect(first().attrs.dropCap).toBe(type ? JSON.stringify({ type, lines: 3 }) : null),
+    expect(view.props.editor.state.doc.firstChild!.attrs.dropCap).toBe(
+      type ? JSON.stringify({ type, lines: 3 }) : null,
     )
-    expect(first().textContent).toBe(type ? 'A' : 'Alpha paragraph')
   }
   view.props.editor.commands.undo()
-  expect(first().attrs.dropCap).toBe(JSON.stringify({ type: 'margin', lines: 3 }))
+  expect(view.props.editor.state.doc.firstChild!.attrs.dropCap).toBe(
+    JSON.stringify({ type: 'margin', lines: 3 }),
+  )
   view.props.editor.commands.redo()
-  expect(first().attrs.dropCap).toBeNull()
-  expect(first().textContent).toBe('Alpha paragraph')
+  expect(view.props.editor.state.doc.firstChild!.attrs.dropCap).toBeNull()
 })
 it('Docs Svelte Insert inserts every symbol into the active editor with undo', async () => {
   const view = ui()

@@ -16,7 +16,6 @@ import { FIND_REPLACE_RUN } from './find-replace-op'
 import { FIELD_OP_RUNS, FIELD_OP_SIGNATURES } from './field-ops'
 
 export { parseCharLine } from '../editor/char-line'
-export { setDropCap } from '../editor/drop-cap'
 export * as PICTURE_PLACE from '../editor/picture-place'
 export { accessibilityReport } from './accessibility-tool'
 
