@@ -254,14 +254,12 @@ describe('audio ops', () => {
     expect(empty.tracks).toHaveLength(1)
     expect(empty.tracks[0]!.name).toBe('Pop')
     expect(empty.tracks[0]!.clips[0]).toMatchObject({ at: RATE / 2 })
-    // the op module holds no list of sounds (the Audio editor's first open stays without it):
-    // the catalogue lists the ids only when its caller passes them
+    // the op module holds no list of sounds (the Audio editor's first open stays without it),
+    // and no schema lists the ids (sound-effects.md, Agents)
     const source = readFileSync(new URL('../src/ops.ts', import.meta.url), 'utf8')
     expect(source).not.toMatch(/^import (?!type)[^\n]*music-core\/sfx/m)
-    const field = (body: ReturnType<typeof audioOpCatalogBody>) =>
-      body.ops.find((e) => e.op === 'insertSound')!.schema!.properties!.sound!
-    expect(field(audioOpCatalogBody()).enum).toBeUndefined()
-    expect(field(audioOpCatalogBody(['pop', 'thud'])).enum).toEqual(['pop', 'thud'])
+    const insertSound = audioOpCatalogBody().ops.find((e) => e.op === 'insertSound')!
+    expect(insertSound.schema!.properties!.sound!.enum).toBeUndefined()
     const named = new AudioDoc(RATE, 1, [])
     await applyAudioOps(named, [{ op: 'insertSound', sound: 'pop', name: 'Plopp' }])
     expect(named.tracks[0]!.name).toBe('Plopp')

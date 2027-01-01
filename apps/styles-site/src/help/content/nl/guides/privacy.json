@@ -12,7 +12,7 @@
           "text": "Eigen bestanden: de apps van gladoffice.com en lettertypen, sjablonen, afbeeldingen uit de bibliotheek en muziek van de eigen sites van GladOffice onder gladoffice.com. Elk bestand wordt opgehaald wanneer je het voor het eerst gebruikt."
         },
         {
-          "text": "De documentconverter, de gegevens voor tekstherkenning, de modellen voor het verwijderen van achtergronden en objecten, en de stemmen voor spraaksynthese komen van de eigen site van GladOffice wanneer je ze voor het eerst gebruikt. Dat gebeurt niet als de volledige webapp of de desktopapp ze al bevat."
+          "text": "De documentconverter, de gegevens voor tekstherkenning, de modellen voor het verwijderen van achtergronden en objecten, vergroten, ruisonderdrukking en spraakherkenning, en de stemmen voor spraaksynthese komen van de eigen site van GladOffice wanneer je ze voor het eerst gebruikt. Dat gebeurt niet als de volledige webapp of de desktopapp ze al bevat. Waar ze op werken, blijft op je apparaat."
         },
         {
           "text": "Verzoeken aan je AI-aanbieder, alleen zoals beschreven in [AI instellen](guides/ai)."
@@ -34,6 +34,18 @@
         },
         {
           "text": "Gebruik je een lokale agent of de gekopieerde prompt, dan communiceert je agent of AI-hulpmiddel met de eigen aanbieder volgens diens voorwaarden. GladOffice ziet dat verkeer niet."
+        },
+        {
+          "text": "Als een andere website het bestand in GladOffice heeft geopend, nadat je akkoord ging op een pagina die de site noemt, stuurt Opslaan het bewerkte bestand terug naar die site. Het gaat tussen twee pagina’s van je browser, en er zit geen server van GladOffice tussen."
+        },
+        {
+          "text": "De **Telefoonbediening** van een diavoorstelling, in de desktopapp, stuurt de dia’s en je notities via je eigen netwerk naar de telefoon, zonder versleuteling, totdat je het paneel sluit of de voorstelling beëindigt. Gebruik dit alleen op een netwerk dat je vertrouwt."
+        },
+        {
+          "text": "Als je een website publiceert, worden de bestanden ervan en je toegangstoken naar Cloudflare of GitHub gestuurd wanneer je op **Publiceren** drukt, zoals [Een website publiceren](guides/publish-website) beschrijft."
+        },
+        {
+          "text": "De camera, de microfoon en het scherm worden alleen gelezen terwijl je opneemt of dicteert, nadat je browser of systeem het je heeft gevraagd. Een opname gaat in je document en nergens anders heen. Van wat je dicteert, komen alleen de woorden erin; het geluid wordt niet bewaard."
         }
       ]
     },

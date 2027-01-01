@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { hasBackground } from '../model/background'
 import { drawnPath } from '../engine/path-edit'
-import { clipShapeOf, MASK_REGION, maskLayerOf } from '../model/clip'
+import { clipShapeOf, maskLayerOf, maskRegion } from '../model/clip'
 import { idsIn, renameMarkupIds } from './render-ids'
 import { shapeMarkupAttributes } from './shape-file'
 import { blendStyle, filterMarkup, filterRegion, hasEffects } from '../model/effects'
@@ -510,7 +510,7 @@ export function serializeClipDefinitions(context: SvgSerializationContext): stri
 /**
  * The `<mask>` of every masked group (docs/spec/svg-effects.md, Opacity masks), its mask
  * layer written in full by `render`. Content units stay userSpaceOnUse, the group's own
- * coordinates; the region is `MASK_REGION`.
+ * coordinates; the region is `maskRegion`.
  */
 export function serializeMaskDefinitions(
   context: SvgSerializationContext,
@@ -524,7 +524,7 @@ export function serializeMaskDefinitions(
       const attributes = serializeAttributes({
         id,
         'mask-type': node.mask === 'alpha' ? 'alpha' : undefined,
-        ...MASK_REGION,
+        ...maskRegion(context.project, layer),
       })
       return `<mask${attributes}>${render(layer.id)}</mask>`
     })

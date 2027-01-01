@@ -5,6 +5,7 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterEach, describe, expect, it } from 'vitest'
 import { calculateNow, setManualCalculation } from '../src/renderer/calc-options'
+import { ruleMutations } from '../src/renderer/line-moves'
 import { applyChangePlan } from '../src/renderer/op-executor'
 import { trickyBook } from './helpers/formula-book'
 import type { Edit } from './helpers/formula-oracle'
@@ -548,7 +549,7 @@ describe('table references', () => {
     await b.settle()
     expect(value(b, 'Ledger', 'J10')).toBe(1009)
     // at its end
-    applyAiTableRowAdd(b.runtime, b.state(), { sheetId, tableName: 'Made' } as never)
+    applyAiTableRowAdd(b.runtime, b.state(), { sheetId, tableName: 'Made' } as never, ruleMutations)
     await put(b, 'Ledger', 'B6', 50)
     await b.settle()
     expect(value(b, 'Ledger', 'J11')).toBe(1059)

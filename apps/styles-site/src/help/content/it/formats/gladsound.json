@@ -1,0 +1,48 @@
+{
+  "title": "File GLADSOUND: un effetto sonoro come ricetta | GladOffice",
+  "description": "Un .gladsound descrive un effetto sonoro come livelli di toni e rumore, non come registrazione. Scopri cosa contiene, modificalo nel browser e salvalo in WAV o MP3.",
+  "h1": "GLADSOUND",
+  "name": "Suono di GladOffice",
+  "lead": "GLADSOUND descrive come si produce un clic, un fruscio o un campanello. È un breve file di testo da cui GladOffice riproduce il suono.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.gladsound`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`application/vnd.gladoffice.sound+json`"
+    },
+    {
+      "label": "Creato da",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Testo JSON, un elenco di livelli"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cosa contiene",
+      "paragraphs": [
+        "Ogni livello nomina una ricetta, come un tono, un rumore, un pizzicato, un campanello o un impatto, con la sua altezza, il suo livello e la rapidità con cui si smorza. Un livello può iniziare dopo o ripetersi, ogni volta più piano. Il file può indicare titolo, autori e licenza.",
+        "Non contiene registrazioni, script né indirizzi, quindi aprirlo non esegue né carica nulla."
+      ]
+    },
+    {
+      "h2": "Modificarlo e usarlo",
+      "paragraphs": [
+        "L’app Audio mostra i livelli nel pannello **Livelli sonori**, dove cambi un valore e ascolti il risultato. Quando aggiungi un’altra clip, un’etichetta o una dissolvenza, il file non può più contenerla, e Salva con nome offre un progetto o un file audio.",
+        "In una presentazione, **Da un file .gladsound…**, alla fine del menu dei suoni, assegna quel suono a una diapositiva o a un’animazione."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Apre il suono con i suoi livelli, lo salva come `.gladsound` e lo scrive in WAV, FLAC, MP3, M4A o Ogg Opus."
+    }
+  ],
+  "related": ["formats/gladaudio", "formats/wav", "formats/gladmusic"]
+}

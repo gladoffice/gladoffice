@@ -24,11 +24,16 @@ const LETTERS: Record<string, ShowMove> = {
 /** with Ctrl or ⌘ */
 const TOOLS: Record<string, ShowTool> = { a: 'arrow', p: 'pen', i: 'highlighter', l: 'laser' }
 
+/** Enter or Space on a focused button is the button's, not the show's */
+export const pressesButton = (e: KeyboardEvent): boolean =>
+  (e.key === 'Enter' || e.key === ' ') && !!(e.target as Element | null)?.closest?.('button')
+
 /**
  * PowerPoint's keys that move through a show, also in presenter view; null for others.
  */
 export function showMove(e: KeyboardEvent): ShowMove | null {
   const { key } = e
+  if (pressesButton(e)) return null
   if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(key)) return 'next'
   if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(key)) return 'previous'
   const letter = !(e.ctrlKey || e.metaKey || e.altKey) && LETTERS[letterKey(e)]
@@ -51,6 +56,20 @@ export class ShowTools {
   use(tool: ShowTool) {
     this.tool = this.tool === tool ? 'arrow' : tool
     if (this.tool !== 'laser') this.laser = null
+  }
+  /** the tool in hand before the phone pointed, while it does */
+  #before: ShowTool | null = null
+  /** the phone's laser, and with null the tool in hand again */
+  point(at: { page: string; x: number; y: number } | null) {
+    if (at) {
+      this.#before ??= this.tool
+      this.tool = 'laser'
+    } else if (this.#before === null) return
+    else {
+      if (this.tool === 'laser') this.tool = this.#before
+      this.#before = null
+    }
+    this.laser = at
   }
   erase(page: string) {
     const { [page]: _gone, ...rest } = this.ink

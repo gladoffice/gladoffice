@@ -276,6 +276,30 @@ describe('buildStandaloneHtml', () => {
     expect(out).toMatch(/^<!DOCTYPE html>/)
   })
 
+  it('says a chart once, by its alternative text, and keeps a decorative picture silent', () => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg"><text>12</text></svg>'
+    const root = mount(
+      `<div data-alt="Sales rise">${svg}${svg}</div><div data-decorative="1">${svg}</div>` +
+        `<div>${svg}</div><p><img src="data:image/png;base64,AAAA" alt=""></p>`,
+    )
+    const page = new DOMParser().parseFromString(
+      buildStandaloneHtml(root, { title: 'T' }),
+      'text/html',
+    )
+    expect(
+      [...page.querySelectorAll('svg')].map((each) =>
+        ['role', 'aria-label', 'aria-hidden'].map((name) => each.getAttribute(name)),
+      ),
+    ).toEqual([
+      ['img', 'Sales rise', null],
+      [null, null, 'true'],
+      [null, null, 'true'],
+      [null, null, null],
+    ])
+    expect(page.querySelector('img')!.getAttribute('alt')).toBe('')
+    root.remove()
+  })
+
   it('Docs HTML export opens an outside link in a new tab and keeps bookmarks in the page', () => {
     const root = mount(
       '<p><a href="https://x.test/a?b=1&amp;c=2" class="doc-link">web</a> ' +

@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-left-right",
       "title": "Převádějte data a titulky",
-      "text": "Soubor › Uložit jako… převádí JSON, YAML, TOML a XML mezi sebou (XML jen na JSON či YAML), zapisuje CSV z JSON nebo YAML, čte CSV a TSV do JSON, YAML či XML a převádí titulky SRT na WebVTT a zpět. Soubor, který nelze zpracovat, se nezapíše a stavový řádek uvede důvod. Viz [CSV na JSON](convert/csv-to-json) a [XML na YAML](convert/xml-to-yaml)."
+      "text": "Soubor › Uložit jako… převádí JSON, YAML, TOML a XML mezi sebou (XML jen na JSON či YAML), zapisuje CSV z JSON nebo YAML, čte CSV a TSV do JSON, YAML či XML a převádí titulky SRT na WebVTT a zpět. Soubory titulků se nejprve otevřou v [Editoru titulků](apps/subtitles), který zapisuje více formátů. Soubor, který nelze zpracovat, se nezapíše a stavový řádek uvede důvod. Viz [CSV na JSON](convert/csv-to-json) a [XML na YAML](convert/xml-to-yaml)."
     },
     {
       "glyph": "languages",
@@ -79,6 +79,11 @@
       "glyph": "sparkles",
       "title": "AI čte a upravuje soubor",
       "text": "Po přidání klíče vlastního poskytovatele AI může asistent číst a upravovat otevřený soubor. Totéž umí agent připojený přes MCP nebo příkazový řádek. Jejich úpravy lze vrátit jako běžné změny."
+    },
+    {
+      "glyph": "folder-tree",
+      "title": "Otevření složky jako projektu",
+      "text": "Tlačítko **Projekt** na panelu nástrojů zobrazí složku v počítači jako strom souborů. Otevírejte její textové soubory na kartách, upravujte je, přidávejte, přejmenovávejte nebo odstraňujte soubory a ukládejte je zpět do složky. Vyžaduje to Chrome, Edge nebo počítačovou aplikaci; `.git` a `node_modules` zůstávají skryté."
     }
   ],
   "sections": [

@@ -37,6 +37,12 @@
     },
     {
       "text": "Tytuł, autorzy i język we właściwościach dokumentu PDF."
+    },
+    {
+      "text": "Spis treści jako zagnieżdżone zakładki w panelu bocznym PDF."
+    },
+    {
+      "text": "Linki między rozdziałami, do stron internetowych i adresów e-mail, które można klikać."
     }
   ],
   "changes": [
@@ -48,9 +54,6 @@
     },
     {
       "text": "Każda strona jest zapisana jako obraz (około 192 dpi, JPEG) z tekstem na wierzchu, więc PDF jest większy niż EPUB."
-    },
-    {
-      "text": "Spis treści nie staje się zakładkami PDF, a linków w PDF nie można klikać."
     }
   ],
   "faq": [

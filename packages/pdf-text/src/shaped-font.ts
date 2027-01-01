@@ -113,10 +113,17 @@ export async function embedShapedFont(
   // subsequently draw encoded glyphs directly; encodeText never re-embeds this font.
   await font.embed()
   const dict = pdf.context.lookup(font.ref, PDFDict)
-  const register = (value: string) => pdf.context.register(pdf.context.flateStream(value))
-  dict.set(PDFName.of('Encoding'), register(codes.encoding()))
-  dict.set(PDFName.of('ToUnicode'), register(codes.toUnicode()))
   const cid = dict.lookup(PDFName.of('DescendantFonts'), PDFArray).lookup(0, PDFDict)
+  const register = (value: string, entries = {}) =>
+    pdf.context.register(pdf.context.flateStream(value, entries))
+  // an embedded CMap repeats in its dictionary what its text says (ISO 32000-1, 9.7.5.3)
+  const named = {
+    Type: 'CMap',
+    CMapName: 'GladOfficeGlyphs',
+    CIDSystemInfo: cid.get(PDFName.of('CIDSystemInfo'))!,
+  }
+  dict.set(PDFName.of('Encoding'), register(codes.encoding(), named))
+  dict.set(PDFName.of('ToUnicode'), register(codes.toUnicode()))
   const ids = [...new Set(codes.entries.map((e) => e.id))].sort((a, b) => a - b)
   cid.set(
     PDFName.of('W'),

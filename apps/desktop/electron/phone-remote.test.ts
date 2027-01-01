@@ -21,11 +21,16 @@ const words: PhoneWords = {
   back: 'Back',
   black: 'Black screen',
   notes: 'Speaker notes',
+  slides: 'Slides',
+  slide: 'Slide {n} of {count}',
+  point: 'Touch to point',
   lost: 'Lost',
   ended: 'Ended',
   taken: 'Taken',
 }
+const slides = [1.5, 1.5, 0.5].map((ratio, i) => ({ ratio, hidden: i === 1 }))
 const first: PhoneState = {
+  index: 0,
   slide: 'Slide 1 of 3',
   notes: 'Say hello',
   elapsed: '0:00',
@@ -36,14 +41,15 @@ const first: PhoneState = {
 let remote: PhoneRemote | undefined
 afterEach(() => void remote?.stop())
 
-async function start(patience?: number) {
+async function start(patience?: number, port = 0) {
   const events: PhoneEvent[] = []
   remote = new PhoneRemote({
     send: (event) => events.push(event),
     addresses: () => [{ name: 'lo', address: '127.0.0.1' }],
     patience,
+    port,
   })
-  const { url } = await remote.start(words, first)
+  const { url } = await remote.start(words, slides, first)
   return { url: new URL(url), events }
 }
 
@@ -114,10 +120,10 @@ it('the phone opens the page, joins, reads the slide and its commands reach the 
   expect(url.pathname).toMatch(/^\/[0-9a-z]{26}$/)
   const page = await ask(url)
   expect(page.headers['content-type']).toBe('text/html; charset=utf-8')
-  expect(await read(page)).toContain('<main id="notes"')
+  expect(await read(page)).toContain('<div id="notes"')
 
   const joined = await post(url, 'join')
-  expect(JSON.parse(await read(joined))).toEqual(words)
+  expect(JSON.parse(await read(joined))).toEqual({ words, slides })
   const set = joined.headers['set-cookie']![0]!
   expect(set).toMatch(/^remote=[\w-]{43}; Path=\/[0-9a-z]{26}; HttpOnly; SameSite=Strict$/)
   const cookie = set.split(';')[0]!
@@ -127,6 +133,62 @@ it('the phone opens the page, joins, reads the slide and its commands reach the 
   for (const command of ['next', 'back', 'black'])
     expect((await post(url, command, cookie)).statusCode).toBe(204)
   expect(events).toEqual(['on', 'next', 'back', 'black'])
+})
+
+it('the phone goes to a slide and points at one', async () => {
+  const { url, events } = await start()
+  const cookie = await join(url)
+  events.length = 0
+  for (const path of ['go/2', 'point/0/1000', 'point/523/7', 'point'])
+    expect((await post(url, path, cookie)).statusCode, path).toBe(204)
+  expect(events).toEqual([{ go: 2 }, { point: [0, 1000] }, { point: [523, 7] }, { point: null }])
+  events.length = 0
+  const odd = ['go', 'go/3', 'go/-1', 'go/1/1', 'go/1.5', 'go/00001', 'point/1', 'point/1/1001']
+  for (const path of [...odd, 'point/1/2/3', 'point/a/b', 'next/1', 'join/1'])
+    expect((await post(url, path, cookie)).statusCode, path).toBe(404)
+  expect((await post(url, 'go/1')).statusCode, 'not the phone').toBe(409)
+  expect(events).toEqual([])
+})
+
+it('a picture is drawn once, when the phone asks for it, and only for the phone', async () => {
+  const { url, events } = await start()
+  const Cookie = await join(url)
+  const picture = (slide: number, cookie = Cookie) =>
+    ask(url, { path: `picture/${slide}`, headers: { Cookie: cookie } })
+  expect((await picture(0, '')).statusCode).toBe(409)
+  expect((await picture(3)).statusCode).toBe(404)
+  expect(events).toEqual([])
+
+  const both = [picture(1), picture(1)]
+  await vi.waitFor(() => expect(events).toEqual([{ picture: 1 }]))
+  await vi.waitFor(() => {
+    remote!.picture(1, Buffer.from('drawn'))
+    return Promise.all(both)
+  })
+  for (const res of [...both, picture(1)]) {
+    expect((await res).headers['content-type']).toBe('image/jpeg')
+    expect(await read(await res)).toBe('drawn')
+  }
+  expect(events).toHaveLength(1)
+  // one that could not be drawn is not asked for again
+  remote!.picture(2, new Uint8Array())
+  expect((await picture(2)).statusCode).toBe(404)
+  expect(events).toHaveLength(1)
+})
+
+it('it asks for its own port first, and takes another when that one is in use', async () => {
+  const { url: free } = await start()
+  const port = Number(free.port)
+  remote!.stop()
+  const { url } = await start(undefined, port)
+  expect(Number(url.port)).toBe(port)
+  // the port of the show before is free at once for a new code
+  expect(Number(new URL((await remote!.start(words, slides, first)).url).port)).toBe(port)
+  const mine = remote!
+  const { url: other } = await start(undefined, port)
+  expect(Number(other.port)).not.toBe(port)
+  expect(await status(other)).toBe(200)
+  mine.stop()
 })
 
 it('only what changed is sent, and a phone that comes back gets the whole state', async () => {
@@ -237,7 +299,7 @@ it('one phone: another browser is refused until a new code, and the token alone 
   }
   expect(events).toEqual([])
 
-  const again = new URL((await remote!.start(words, first)).url)
+  const again = new URL((await remote!.start(words, slides, first)).url)
   expect(again.pathname).not.toBe(url.pathname)
   expect((await post(again, 'next', cookie)).statusCode, 'the old key').toBe(409)
   expect(await join(again)).not.toBe(cookie)
@@ -317,14 +379,14 @@ it("stopping ends the page's stream, closes the port and forgets the token", asy
 
 it('a stop while it starts leaves no server', async () => {
   const { url } = await start()
-  const starting = remote!.start(words, first)
+  const starting = remote!.start(words, slides, first)
   remote!.stop()
   await expect(starting).rejects.toThrow('cancelled')
   await expect(ask(url)).rejects.toThrow('ECONNREFUSED')
   // a second start while the first is on its way: only the second listens
   const [one, two] = await Promise.allSettled([
-    remote!.start(words, first),
-    remote!.start(words, first),
+    remote!.start(words, slides, first),
+    remote!.start(words, slides, first),
   ])
   expect(one.status).toBe('rejected')
   expect(await status(new URL((two as PromiseFulfilledResult<{ url: string }>).value.url))).toBe(
@@ -354,8 +416,8 @@ it('only addresses a phone can reach are offered, home networks first', async ()
   expect(found[0]).toEqual({ name: 'Wi-Fi', address: '192.168.1.20' })
 
   const nowhere = new PhoneRemote({ send: () => {}, addresses: () => [] })
-  await expect(nowhere.start(words, first)).rejects.toThrow('no-network')
+  await expect(nowhere.start(words, slides, first)).rejects.toThrow('no-network')
   // an address this computer no longer has: the first one
   const { url } = await start()
-  expect((await remote!.start(words, first, '10.9.9.9')).address).toBe(url.hostname)
+  expect((await remote!.start(words, slides, first, '10.9.9.9')).address).toBe(url.hostname)
 })

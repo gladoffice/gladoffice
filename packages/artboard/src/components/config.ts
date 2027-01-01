@@ -2,7 +2,7 @@
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 // Modified by GladOffice.
 import { createContext } from 'svelte'
-import type { AgentImage, LibraryId, LibraryOpenOptions } from '@gladoffice/platform'
+import type { AgentImage, LibraryId, LibraryOpenOptions, Platform } from '@gladoffice/platform'
 import type { ArtboardDocument, DocKind } from '../types'
 import type { EditorStorage, TemplateLibrary } from '../host/catalog-types'
 import type { SemanticAsk } from '../export/semantic'
@@ -68,6 +68,8 @@ export interface EditorConfig {
    * the user closed the dialog
    */
   saveExport: (blob: Blob, name: string) => Promise<boolean>
+  /** the host's question dialog, for the fonts an export replaces (font-embedding.md, 10) */
+  confirm?: Platform['dialogs']['confirm']
   /** an export or a recording runs, in words, until the function given back: closing the tab would stop it */
   onBusy?: (message: string) => () => void
   /**

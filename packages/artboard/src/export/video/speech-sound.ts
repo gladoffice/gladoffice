@@ -84,6 +84,8 @@ function atSpeechRate(s: PlannedSound): PlannedSound {
     offset: s.offset * by,
     fadeIn: s.fadeIn * by,
     fadeOut: s.fadeOut * by,
+    before: (s.before ?? 0) * by,
+    after: (s.after ?? 0) * by,
     ...(s.duration !== undefined ? { duration: s.duration * by } : {}),
     ...(s.duck ? { duck: s.duck.map(([t, gain]) => [t * by, gain] as [number, number]) } : {}),
   }
@@ -109,7 +111,7 @@ export async function speechSound(
   let refused: SpeechTooLong | undefined
   /** ms of each file: one played at two speeds is decoded for each */
   const decoded = new Map<string, number>()
-  const { renderSfx } = await import('@gladoffice/music-core/sfx')
+  const { sfxSamples } = await import('@gladoffice/music-core/sfx')
   const { sources } = await readSources(sounds, {
     rate: SPEECH_RATE,
     async decode(src) {
@@ -129,7 +131,7 @@ export async function speechSound(
     },
     // the cues stand where the video plays the words
     soundStart: probeSoundStart,
-    sfx: (id, rate) => renderSfx(id, rate),
+    sfx: sfxSamples,
     synth: async (s, rate) =>
       (await import('@gladoffice/audio-core/sound-clip')).renderSynthClip(s, rate),
   })

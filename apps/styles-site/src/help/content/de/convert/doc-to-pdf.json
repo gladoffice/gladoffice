@@ -44,7 +44,7 @@
       "text": "LibreOffice liest zuerst die DOC-Datei. Alte Felder, Zeichnungsobjekte oder ungewöhnliche Layouts können daher etwas anders aussehen als in Word."
     },
     {
-      "text": "Auf Ihrem Gerät fehlende Schriften werden durch ähnliche ersetzt; die App nennt sie nach dem Export."
+      "text": "Auf Ihrem Gerät fehlende Schriften werden durch ähnliche ersetzt; die App nennt sie, bevor sie das PDF schreibt."
     },
     {
       "text": "Jede Seite enthält unter dem Text ein Bild mit 192 dpi. Das PDF kann deshalb größer sein als eines aus Word."

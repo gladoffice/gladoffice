@@ -26,7 +26,14 @@ test('the offline list pins every served file of the sites and the models with s
     write('dist-font/bangers/bangers-400.zip', 'zip')
     write('dist-tmpl/svg/library/star.svg', '<svg/>')
     const model = { url: 'models/0123456789abcdef/colorize.onnx', size: 9, sha256: 'f'.repeat(64) }
-    write('dist/cutout/abc/downloads.json', JSON.stringify({ 'colorize.onnx': [model] }))
+    write(
+      'dist/cutout/abc/downloads.json',
+      JSON.stringify({
+        'colorize.onnx': [model],
+        // downloaded only when asked for: not part of Download for offline use
+        'larger/big.onnx': [{ ...model, url: 'models/fedcba9876543210/larger/big.onnx' }],
+      }),
+    )
     const list = offlineList({
       dist: join(root, 'dist'),
       sites: {

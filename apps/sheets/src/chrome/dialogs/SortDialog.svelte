@@ -20,8 +20,9 @@
     const rules = levels
       .filter((level) => level.colIndex !== NONE)
       .map((level) => `${level.colIndex}${level.order}`)
-    if (rules.length > 0) chrome.run(`sort-custom:${hasHeader ? 1 : 0}:${rules.join(',')}`)
+    // before the command: it may open the offer to load the workbook
     chrome.closeDialog()
+    if (rules.length > 0) chrome.run(`sort-custom:${hasHeader ? 1 : 0}:${rules.join(',')}`)
   }
 </script>
 

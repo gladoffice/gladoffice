@@ -37,6 +37,7 @@ export default {
   'home.shading': 'absatzhintergrund, schattierung, absatzfarbe',
   'home.borders': 'absatzrahmen, umrandung, rahmenlinien',
   'home.styles-pane': 'formatvorlagen, formatvorlagenbereich, überschriftenformate',
+  'home.dictate': 'spracheingabe, sprache zu text, mikrofon',
   'home.find': 'suchen, text finden, textsuche',
   'home.replace': 'suchen und ersetzen, text austauschen, alle ersetzen',
   'home.select-all': 'alles auswählen, alles markieren',

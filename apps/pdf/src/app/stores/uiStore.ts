@@ -43,6 +43,7 @@ export type DialogKind =
   | 'ocr'
   | 'extractText'
   | 'extractImages'
+  | 'translate'
   | 'print';
 
 export interface DialogRequest {

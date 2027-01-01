@@ -40,9 +40,22 @@ export default {
   mute: 'كتم',
   solo: 'منفرد',
   ducking: 'الخفض التلقائي',
-  trackCurves: 'Volume and pan over time',
+  trackCurves: 'مستوى الصوت وتوزيعه عبر الزمن',
   editScore: 'التحرير في محرر الموسيقى',
-  pan: 'Pan',
+  soundLayers: 'طبقات الصوت',
+  layerStart: 'البداية',
+  layerLevel: 'المستوى (dB)',
+  layerPitch: 'طبقة الصوت (Hz)',
+  layerEndPitch: 'طبقة النهاية (Hz)',
+  addLayer: 'إضافة طبقة',
+  removeLayer: 'إزالة الطبقة',
+  recipeTone: 'نغمة',
+  recipeNoise: 'ضوضاء',
+  recipePluck: 'نقرة وتر',
+  recipeBell: 'جرس',
+  recipeImpact: 'ارتطام',
+  recipeTick: 'تكّة',
+  pan: 'التوزيع الستيريو',
   duckAmount: 'المقدار (dB)',
   duckAttack: 'زمن الهجوم',
   duckRelease: 'زمن التحرير',
@@ -158,7 +171,7 @@ export default {
     '{count, plural, zero {عدد النطاقات الموسومة المُصدَّرة: #} one {عدد النطاقات الموسومة المُصدَّرة: #} two {عدد النطاقات الموسومة المُصدَّرة: #} few {صُدِّرت # نطاقات موسومة.} many {صُدِّر # نطاقًا موسومًا.} other {عدد النطاقات الموسومة المُصدَّرة: #}}',
   labelsNotKept:
     'الوسوم بحالتها الحالية ليست في هذا الملف. للاحتفاظ بها، احفظه بصيغة WAV أو FLAC أو كمشروع .gladaudio.',
-  // English until translated (docs/spec/audio.md, Project file)
+  // docs/spec/audio.md, Project file
   projectUnusedSources:
     '{count, plural, zero {عدد الأصوات التي لا يشغّلها أي مقطع: #. لن تُحفظ في المرة القادمة.} one {في المشروع صوت لا يشغّله أي مقطع (العدد: #). سيُستبعد عند الحفظ التالي.} two {في المشروع صوتان لا يشغّلهما أي مقطع (العدد: #). سيُستبعدان عند الحفظ التالي.} few {في المشروع # أصوات لا يشغّلها أي مقطع. ستُستبعد عند الحفظ التالي.} many {عدد الأصوات التي لا يشغّلها أي مقطع في المشروع: #. لن تُدرج عند الحفظ التالي.} other {عدد الأصوات التي لا يشغّلها أي مقطع في المشروع: #. ستُستبعد عند الحفظ التالي.}}',
   projectUnknownEntries:

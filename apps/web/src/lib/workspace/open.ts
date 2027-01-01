@@ -11,7 +11,6 @@ import {
 } from '@gladoffice/platform'
 import { Tab, activate, restoredTab, workspace } from './state.svelte'
 import {
-  type ViewerKind,
   editorChoiceFor,
   editors,
   fileKind,
@@ -308,11 +307,11 @@ export async function openFiles(
 }
 
 /**
- * A viewer chosen on the Other viewers page or by its new link (docs/spec/viewers.md,
- * Shell): the picker asks for that viewer's formats and the files open in it. Cancelling
+ * A viewer or editor chosen on the Other viewers/editors page, or a viewer by its new link
+ * (docs/spec/viewers.md, Shell): the picker asks for that kind's formats and the files open in it. Cancelling
  * leaves everything as it was.
  */
-export async function openFilesIn(kind: ViewerKind): Promise<void> {
+export async function openFilesIn(kind: EditorKind): Promise<void> {
   if (opening) return
   opening = true
   try {

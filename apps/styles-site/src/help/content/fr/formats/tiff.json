@@ -55,7 +55,7 @@
     {
       "h2": "Ce que l’application Image fait avec TIFF",
       "paragraphs": [
-        "L’application Image lit TIFF avec son propre lecteur, chargé depuis le site de GladOffice à la première ouverture : TIFF s’ouvre donc dans tout navigateur, compressé ou non. Un fichier multipage s’ouvre sur sa plus grande page ; les autres ne s’ouvrent pas. L’éditeur travaille à 8 bits par canal.",
+        "L’application Image lit le TIFF avec son propre lecteur, chargé depuis le site de GladOffice à la première ouverture d’un tel fichier\u00a0: le TIFF s’ouvre donc dans tout navigateur, compressé ou non. Un fichier à plusieurs pages s’ouvre sur sa plus grande page\u00a0; les autres ne sont pas ouvertes. À l’écran et pour la peinture, elle utilise 8 bits par canal.",
         "L’enregistrement en TIFF produit une image RGBA avec transparence, sans compression sauf si vous choisissez LZW ou Deflate sous **Compression** dans Enregistrer sous. Sans compression, chaque pixel est conservé, mais le fichier est lourd : une image de 4000 × 3000 px occupe environ 48 Mo. LZW et Deflate sont également sans perte et produisent des fichiers bien plus petits."
       ]
     }
@@ -90,7 +90,7 @@
     },
     {
       "q": "L’application Image garde-t-elle les TIFF 16 bits ou CMJN ?",
-      "a": "Non. Elle travaille en RVB à 8 bits par canal : un TIFF de 16 bits ou CMJN est donc converti à l’ouverture et enregistré en RVB 8 bits."
+      "a": "Un TIFF 16 bits est enregistré en 16 bits quand vos seules modifications sont des calques de réglage Luminosité/Contraste, Niveaux, Courbes, Inverser les couleurs ou Température et teinte. Toute autre modification donne du 8 bits. Un TIFF CMJN est converti en RVB à l’ouverture."
     },
     {
       "q": "Puis-je ouvrir les TIFF directement depuis mon ordinateur ?",

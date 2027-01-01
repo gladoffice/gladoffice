@@ -14,6 +14,7 @@ const voices: TtsVoice[] = [
   { id: 'af_maple', lang: 'en', gender: 'female' },
   { id: 'bf_vale', lang: 'en', gender: 'female' },
   { id: 'am_michael', lang: 'en', gender: 'male' },
+  { id: 'robot', gender: 'male' },
 ]
 
 describe('voiceLabel', () => {
@@ -25,6 +26,7 @@ describe('voiceLabel', () => {
       'Maple (woman)',
       'Vale (woman, British)',
       'Michael (man)',
+      'Robot voice',
     ])
   })
 })

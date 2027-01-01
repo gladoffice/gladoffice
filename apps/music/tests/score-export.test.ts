@@ -22,6 +22,17 @@ vi.mock('../src/notation', async (original) => ({
   loadNotationFont: async () => (await import('vexflow/core')).VexFlow.setFonts('Bravura'),
 }))
 
+/** the text of each run the PDF shaped */
+const shaped: string[] = []
+vi.mock('@gladoffice/pdf-text', async (original) => {
+  const real = await original<typeof import('@gladoffice/pdf-text')>()
+  const embedShapedFont: typeof real.embedShapedFont = (pdf, font, bytes, words) => {
+    shaped.push(...words.map((word) => word.text))
+    return real.embedShapedFont(pdf, font, bytes, words)
+  }
+  return { ...real, embedShapedFont }
+})
+
 // Every export draws each system twice with VexFlow into jsdom: about 30 s of main-thread
 // time for the first test under the whole apps/music run, which gives a worker about half a
 // core at load 20-30 (59-69 s measured against the suite's 60 s, 2026-12-20; 25 s alone).
@@ -219,6 +230,20 @@ it('music score export reports the share of systems drawn and stops when cancell
   expect(heard).toHaveLength(1)
 })
 
+it("the PDF shows the tablature's numbers", async () => {
+  const score = doc()
+  score.sections = [{ ...score.sections[0]!, bars: score.sections[0]!.bars.slice(0, 1) }]
+  score.form = [score.sections[0]!.id]
+  score.tracks = score.tracks.filter((t) => t.id === 'melody')
+  score.sections[0]!.bars[0]!.notes = {
+    melody: [{ pitch: 76, dur: { base: 1 }, strings: [2] }],
+  }
+  const text = async () => pdfToText(await exportScore(score, 'pdf', options()))
+  expect(await text()).not.toMatch(/\b17\b/)
+  score.tracks[0]!.tab = { strings: [64, 59, 55, 50, 45, 40] }
+  expect(await text()).toMatch(/\b17\b/)
+})
+
 it('music score exports lay the score out as written, with or without accompaniment', () => {
   const score = doc()
   const written = score.sections.reduce((n, section) => n + section.bars.length, 0)
@@ -375,6 +400,28 @@ it('music score PDF keeps Arabic titles and words with ff, fi and fl whole', asy
   for (const text of ['أغنية', 'بلا', 'عنوان']) expect(pdf).toContain(text)
 })
 
+it('music score PDF reads Arabic-Indic digits inside a syllable back in their order', async () => {
+  const pdf = await pdfToText(
+    await exportScore(sung(['سلام١٢٣']), 'pdf', options(undefined, false)),
+  )
+  expect(pdf).toContain('١٢٣')
+  expect(pdf).toContain('سلام')
+})
+
+it('music score PDF reads a verse of both directions back in score order', async () => {
+  const words = ['one', 'שלום', 'two', 'עולם', 'three']
+  // the CLI's way: Times for the words it can draw, the others shaped
+  const pdf = await pdfToText(
+    await exportScore(sung(words), 'pdf', {
+      ...options(undefined, false),
+      standardText: true,
+    }),
+  )
+  const at = words.map((word) => pdf.indexOf(word))
+  expect(at).not.toContain(-1)
+  expect(at).toEqual([...at].sort((a, b) => a - b))
+})
+
 it('music score PDF names the characters no font can draw instead of dropping them silently', async () => {
   let missing = ''
   // Syriac: no GladOffice face; U+0591: in Heebo's range, not in its font
@@ -383,6 +430,45 @@ it('music score PDF names the characters no font can draw instead of dropping th
     missing: (chars) => (missing = chars),
   })
   expect([...missing].sort()).toEqual([...'ܫܠܡ\u{591}'].sort())
+})
+
+it.each([false, true])(
+  'music score PDF names a mark or a space the face lacks after a Latin letter (standard faces: %s)',
+  async (standardText) => {
+    let missing = ''
+    // U+0591 and U+205F are in a slice's range, not in its font; U+2009 and U+3000 are drawn
+    await exportScore(sung(['Aא\u{591}', 'A\u{205F}B', 'A\u{2009}B', 'A\u{3000}B']), 'pdf', {
+      ...options(undefined, false),
+      standardText,
+      missing: (chars) => (missing = chars),
+    })
+    expect([...missing].map((c) => c.codePointAt(0)!.toString(16)).sort()).toEqual(['205f', '591'])
+  },
+)
+
+it('music score PDF takes a tab or a line break in a title as a space', async () => {
+  let missing = ''
+  const score = sung([])
+  score.meta.title = 'First\tline\nSecond line'
+  const pdf = await pdfToText(
+    await exportScore(score, 'pdf', {
+      ...options(undefined, false),
+      missing: (chars) => (missing = chars),
+    }),
+  )
+  expect(missing).toBe('')
+  expect(pdf).toContain('First line Second line')
+})
+
+it('music score PDF shapes Arabic letters around a joiner in one run', async () => {
+  shaped.length = 0
+  let missing = ''
+  await exportScore(sung(['س\u{200D}ن', '\u{200D}هم', 'می\u{200C}خواهم']), 'pdf', {
+    ...options(undefined, false),
+    missing: (chars) => (missing = chars),
+  })
+  expect(missing).toBe('')
+  for (const text of ['س\u{200D}ن', '\u{200D}هم', 'می\u{200C}خواهم']) expect(shaped).toContain(text)
 })
 
 it('music score image draws music glyphs as paths on white paper', async () => {

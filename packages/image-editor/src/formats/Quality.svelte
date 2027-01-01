@@ -36,8 +36,8 @@
     frames?: number
     /** the layers carry a GIF's own frame delays: Use original timing shows */
     timed?: boolean
-    /** the size in bytes of the file with these options */
-    measure: (options: SaveOptions) => Promise<number>
+    /** the size in bytes of the file with these options, or none to show */
+    measure: (options: SaveOptions) => Promise<number | undefined>
     /** the options chosen, or null (Cancel) */
     done: (options: SaveOptions | null) => void
   } = $props()
@@ -73,7 +73,7 @@
     }
   })
 
-  let bytes = $state<number | null>(null)
+  let bytes = $state<number | null | undefined>(null)
   let asked = 0
   // the size follows the options (… until the new one is known); an older answer that comes
   // late is dropped
@@ -227,7 +227,11 @@
       </div>
     {/if}
     <span class="pe-quality-size" data-pe-quality-size aria-live="polite"
-      >{bytes === null ? '…' : ctx.t('fileSize', { size: size(bytes) })}</span
+      >{bytes === null
+        ? '…'
+        : bytes === undefined
+          ? ''
+          : ctx.t('fileSize', { size: size(bytes) })}</span
     >
   </div>
   <div class="gladoffice-dialog-actions">

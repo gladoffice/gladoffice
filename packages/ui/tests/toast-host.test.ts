@@ -194,6 +194,54 @@ it('a toast over a modal dialog sits inside it, so its button works, and outlive
   expect(toast()).toBeNull()
 })
 
+it('an error toast that moves out of a closed dialog is not announced again, and the next one is', async () => {
+  const frames: FrameRequestCallback[] = []
+  vi.stubGlobal('requestAnimationFrame', (run: FrameRequestCallback) => frames.push(run))
+  const paint = () => {
+    for (let run = frames.shift(); run; run = frames.shift()) run(0)
+    flushSync()
+  }
+  open()
+  const dialog = document.body.appendChild(document.createElement('dialog'))
+  dialog.showModal()
+  showToast('Export failed', 'error')
+  flushSync()
+  const first = toast()!
+  // the dialog goes before the toast was painted: nobody heard it yet
+  dialog.close()
+  await vi.waitFor(() => expect(first.parentElement).toBe(document.body))
+  expect(first.getAttribute('role')).toBe('alert')
+  paint()
+  dialog.showModal()
+  await vi.waitFor(() => expect(first.parentElement).toBe(dialog))
+  expect(first.hasAttribute('role')).toBe(false)
+  expect(first.textContent).toContain('Export failed')
+
+  showToast('Export failed again', 'error')
+  flushSync()
+  expect(document.querySelectorAll('.app-toast')).toHaveLength(1)
+  expect(toast()).not.toBe(first)
+  expect(toast()!.getAttribute('role')).toBe('alert')
+  expect(toast()!.parentElement).toBe(dialog)
+})
+
+it('an error toast that moves while it fades out is not announced again', async () => {
+  vi.stubGlobal('requestAnimationFrame', (run: FrameRequestCallback) => (run(0), 0))
+  open()
+  const dialog = document.body.appendChild(document.createElement('dialog'))
+  dialog.showModal()
+  showToast('Export failed', 'error')
+  flushSync()
+  vi.advanceTimersByTime(4000)
+  flushSync()
+  expect(toast()!.classList).not.toContain('show')
+  dialog.close()
+  // the observer's turn only: `waitFor` would run the clock to the end of the fade
+  await Promise.resolve()
+  expect(toast()!.parentElement).toBe(document.body)
+  expect(toast()!.hasAttribute('role')).toBe(false)
+})
+
 it('a toast waits while the keyboard focus is on it, then gives the focus back', () => {
   open()
   const before = document.body.appendChild(document.createElement('input'))

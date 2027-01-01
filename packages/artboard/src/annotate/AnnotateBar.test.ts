@@ -9,7 +9,7 @@ import { flushSync, tick } from 'svelte'
 import { afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { mountEditor, type ArtboardEditorContext } from '../mount'
 import { editor } from '../store/editorStore.svelte'
-import { annotate } from './state.svelte'
+import { annotate } from '@gladoffice/annotate/state'
 import { annotationImages } from './draw'
 import { preview } from '../components/responsive/preview.svelte'
 import { createDocument, createShape } from '../utils/factory'
@@ -343,7 +343,10 @@ it('the annotate bar sits beside the canvas, not over the page, and its pins scr
   flushSync()
   // the pin notes scroll inside the bar instead of growing it
   expect($('[data-annotate-pins]')!.classList.contains('annotate-pins')).toBe(true)
-  const source = readFileSync(join(import.meta.dirname, 'AnnotateBar.svelte'), 'utf8')
+  const source = readFileSync(
+    join(import.meta.dirname, '../../../annotate/src/AnnotateBar.svelte'),
+    'utf8',
+  )
   const rule = source.slice(source.indexOf('  .annotate-pins {'))
   expect(rule.slice(0, rule.indexOf('}'))).toContain('overflow-y: auto')
   handle.dispose()

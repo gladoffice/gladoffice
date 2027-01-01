@@ -42,11 +42,16 @@ function ops(dir: string, list: unknown[], name = 'setup.json'): string {
   return name
 }
 
-function png(dir: string, name: string, width: number, height: number): void {
+const halves = (x: number, _y: number, width: number) =>
+  x < width / 2 ? [220, 60, 40] : [40, 90, 200]
+/** a light blue sky over rough brown land */
+const landscape = (x: number, y: number) =>
+  y < 80 ? [110 + y, 160 + y / 2, 235] : [70, 75, 35].map((v) => v + ((x * 7919 + y * 104729) % 50))
+
+function png(dir: string, name: string, width: number, height: number, paint = halves): void {
   const p = new PNG({ width, height })
   for (let y = 0; y < height; y++)
-    for (let x = 0; x < width; x++)
-      p.data.set(x < width / 2 ? [220, 60, 40, 255] : [40, 90, 200, 255], (y * width + x) * 4)
+    for (let x = 0; x < width; x++) p.data.set([...paint(x, y, width), 255], (y * width + x) * 4)
   writeFileSync(join(dir, name), PNG.sync.write(p))
 }
 
@@ -566,6 +571,7 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
   async image(dir, cli) {
     png(dir, 'photo.png', 1280, 960)
     png(dir, 'logo.png', 64, 64)
+    png(dir, 'landscape.png', 160, 120, landscape)
     // three layers over the picture, for distributeLayers
     const shape = { op: 'shapeLayer', shape: 'rectangle', y: 10, width: 80, height: 80 }
     const layers = ops(
@@ -577,7 +583,11 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
       command: 'image',
       file: 'photo.png',
       // newImage makes a file that does not exist yet
-      opFiles: { newImage: 'new.png', distributeLayers: 'layers.psd' },
+      opFiles: {
+        newImage: 'new.png',
+        distributeLayers: 'layers.psd',
+        replaceSky: 'landscape.png',
+      },
     }
   },
 
@@ -608,8 +618,21 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
     context.assign(root, context.obj({ Type: 'StructTreeRoot', K: [one, two] }))
     figures.catalog.set(PDFName.of('StructTreeRoot'), root)
     writeFileSync(join(dir, 'figures.pdf'), await figures.save())
-    // the pictures the signature and background examples name
+    // a heading and a line with a bold end, as pdf_texts_write's example has them
+    const texts = await PDFDocument.create()
+    const [plain, bold] = [
+      await texts.embedFont('Helvetica'),
+      await texts.embedFont('Helvetica-Bold'),
+    ]
+    const sheet = texts.addPage([612, 792])
+    sheet.drawText('Annual report', { x: 72, y: 700, size: 20, font: plain })
+    sheet.drawText('See ', { x: 72, y: 600, size: 12, font: plain })
+    const x = 72 + plain.widthOfTextAtSize('See ', 12)
+    sheet.drawText('the table', { x, y: 600, size: 12, font: bold })
+    writeFileSync(join(dir, 'texts.pdf'), await texts.save())
+    // the pictures the signature, watermark and background examples name
     png(dir, 'signature.png', 200, 60)
+    png(dir, 'logo.png', 64, 64)
     png(dir, 'paper.png', 64, 64)
     // a note, a rectangle and a watermark for the examples that change or remove them
     await ok(
@@ -672,6 +695,7 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
       opFiles: {
         pdf_redactions_apply: 'marked.pdf',
         pdf_accessibility_set: 'figures.pdf',
+        pdf_texts_write: 'texts.pdf',
         pdf_extract: 'attached.pdf',
         pdf_attachment_remove: 'attached.pdf',
         ...annotated,

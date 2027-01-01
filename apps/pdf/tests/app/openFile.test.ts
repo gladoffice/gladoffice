@@ -15,7 +15,7 @@ const fileOfSize = (size: number): OpenedFile => ({
   bytes: { length: size } as Uint8Array,
 });
 
-const openBytes = vi.fn<(file: OpenedFile, password?: string) => Promise<void>>();
+const openBytes = vi.fn<(file: OpenedFile, password?: string) => Promise<boolean>>();
 const saveAs = vi.fn<Platform['saveAs']>();
 
 beforeAll(() => initI18n());
@@ -35,7 +35,7 @@ afterEach(() => {
 
 describe('opening large files', () => {
   it('warns before opening a file of 200 MB or more', async () => {
-    openBytes.mockResolvedValue();
+    openBytes.mockResolvedValue(true);
     const actions = fileActions();
     await actions.openFile(fileOfSize(LARGE_FILE_BYTES - 1));
     expect(toasts).toHaveLength(0);
@@ -45,7 +45,7 @@ describe('opening large files', () => {
   });
 
   it('warns from 100 MB on a phone or tablet', async () => {
-    openBytes.mockResolvedValue();
+    openBytes.mockResolvedValue(true);
     const touch = '(pointer: coarse) and (hover: none)';
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === touch }));
     const actions = fileActions();

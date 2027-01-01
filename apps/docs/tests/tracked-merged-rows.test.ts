@@ -3,11 +3,13 @@
 // (docs-word-fidelity.md, 10, Recording).
 import {
   acceptAllRevisions,
-  acceptCurrentRevision,
   collectRevisions,
   rejectAllRevisions,
-  rejectCurrentRevision,
 } from '@gladoffice/docs-core/editor/revisions'
+import {
+  acceptCurrentRevision,
+  rejectCurrentRevision,
+} from '@gladoffice/docs-core/editor/settle-current'
 import { executeOps } from '@gladoffice/docs-core/ai/ops'
 import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'

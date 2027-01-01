@@ -3,7 +3,7 @@
 # UI sweep
 
 A rerunnable click-through of every editor and viewer that writes a report, not a gate. It
-runs on demand and nightly (never on push; [`ci.md`](ci.md)). Its findings are leads for a
+runs by hand and in the full release suite (never on push; [`ci.md`](ci.md)). Its findings are leads for a
 person to triage; the ones that can be asserted become tests in
 `e2e/web/ui-consistency.spec.ts`.
 

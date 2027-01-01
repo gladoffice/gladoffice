@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
-<!-- While a workbook streams in, a filter would count only the loaded part, so the
-     user gets an explicit offer to load the whole workbook first. -->
+<!-- Of a large workbook the grid has a part: a command that needs all of it, such as a filter or
+     a sort, offers to load the rest first (offerFullLoad). -->
 <script lang="ts">
   import { getChrome } from '../context'
   import Dialog from './Dialog.svelte'

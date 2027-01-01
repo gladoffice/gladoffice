@@ -59,7 +59,8 @@ export function sheetsAppTools(): string[] {
 
 /**
  * The Image assistant's tool names, read from its surface's `pictureTools` (the module needs
- * the editor's Svelte strings): each `name: '…'`, and the shared picture_search and guide.
+ * the editor's Svelte strings): each `name: '…'`, the shared picture_search and guide, and the
+ * tools of a `…_TOOL` constant, which it adds for some providers.
  */
 export function imageAppTools(): string[] {
   const source = readFileSync(join(__dirname, '../../image-editor/src/agent/surface.ts'), 'utf8')
@@ -68,6 +69,8 @@ export function imageAppTools(): string[] {
   const names = [...list.matchAll(/^ {8}name: '([a-z_]+)'/gm)].map((m) => m[1]!)
   if (list.includes('pictureSearchTool(')) names.push(pictureSearchTool('').tool.name)
   if (list.includes('guideTool(')) names.push(GUIDE_TOOL)
+  const added = [...source.matchAll(/^const [A-Z_]+_TOOL\b[^{]*\{\n {2}name: '([a-z_]+)'/gm)]
+  names.push(...added.map((m) => m[1]!))
   if (!names.includes('image_apply')) throw new Error('the Image tool list moved')
   return names
 }

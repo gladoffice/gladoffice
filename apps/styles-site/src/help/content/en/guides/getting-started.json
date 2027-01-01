@@ -9,11 +9,12 @@
       "h2": "Start or open a document",
       "list": [
         {
-          "text": "Each card on Home starts a new document in its app. An address such as `gladoffice.com/new/doc` does the same from a bookmark or a link: `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text` and `music` work the same way.",
+          "text": "Each card on Home starts a new document in its app. An address such as `gladoffice.com/new/doc` does the same from a bookmark or a link: `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text`, `music`, `image`, `svg`, `audio` and `subtitles` work the same way.",
           "src": [
             "docs/spec/shell.md › New links",
             "apps/web/src/new-links.ts",
-            "e2e/web/new-links.spec.ts"
+            "e2e/web/new-links.spec.ts",
+            "apps/web/src/home-cards.ts newTypes"
           ]
         },
         {
@@ -39,19 +40,35 @@
           ]
         },
         {
-          "text": "**Batch convert**, the last card on Home, converts many files at once, to one format for all or to a format per type.",
+          "text": "**Batch convert**, the last card on Home, converts many files at once, to one format for all or to a format per type. **Use a recipe** runs your own list of steps on them instead: recognize text, compress, watermark or clean PDFs; resize, watermark, compress or clean pictures; or replace text, compress pictures and remove personal data in Word, Excel and PowerPoint files, and watermark Word files. One recipe takes one of these kinds of file.",
           "src": [
             "docs/spec/shell.md › Batch convert page",
             "docs/spec/conversions.md › 10",
-            "apps/web/src/i18n/en.ts label_convert, convertOneForAll, convertPerType"
+            "apps/web/src/i18n/en.ts label_convert, convertOneForAll, convertPerType",
+            "docs/spec/conversions.md › 10.9 Recipes"
           ]
         },
         {
-          "text": "**Other viewers** on Home lists the ten viewers and **Hex**, which shows any file as bytes, whatever its type (**Open a file as hex**).",
+          "text": "A recipe's watermark is a text or your logo. On PDFs and pictures it stands in one of nine places or repeats all over, with the size, angle and opacity you set. In a Word file it replaces the watermark that was there. Excel and PowerPoint files cannot get one.",
           "src": [
-            "docs/spec/viewers.md › Shell (Other viewers page)",
-            "apps/web/src/i18n/en.ts label_viewers, label_hex, viewersOpenAsHex",
-            "apps/web/tests/workspace-viewers.test.ts choosing Hex asks for any file and opens it as hex whatever its type"
+            "docs/spec/conversions.md › 10.9 Recipes",
+            "apps/web/src/convert/recipe-strings.ts step pdf-watermark, step word-watermark"
+          ]
+        },
+        {
+          "text": "For Word, Excel and PowerPoint files, a recipe's **Find and replace text** leaves formulas, numbers, fields and link addresses alone, and a note says in how many places the old text still stands. **Compress pictures in the file** changes a JPEG or PNG only when that makes it smaller. **Remove properties and personal data** takes out the properties, the authors' names and the pictures' metadata. Any change ends a digital signature, which a note tells you, and a file that needs a password to open is refused.",
+          "src": [
+            "docs/spec/conversions.md › 10.9 Recipes",
+            "apps/web/src/convert/recipe-strings.ts step office-replace, step office-compress, step office-clean, office left, office signature"
+          ]
+        },
+        {
+          "text": "**Other viewers/editors** on Home has the **Subtitle editor**, the ten viewers and the **Hex editor**, which shows any file as bytes, whatever its type, and lets you type over them (**Open a file as hex**).",
+          "src": [
+            "docs/spec/viewers.md › Shell (Other viewers/editors page)",
+            "apps/web/src/i18n/en.ts label_viewers, label_subtitles, label_hex, viewersOpenAsHex",
+            "apps/web/tests/workspace-viewers.test.ts choosing Hex asks for any file and opens it as hex whatever its type",
+            "docs/spec/conversions.md › Unknown files"
           ]
         },
         {
@@ -70,6 +87,10 @@
             "packages/templates/src/picture-library.test.ts browse without a query lists the subject groups in rail order, most used first, typical then newest on ties",
             "apps/svg/src/library-order.test.ts the SVG browse order is the category rail, then most used, rigged characters, newest batch and id"
           ]
+        },
+        {
+          "text": "Another website can hand a file to GladOffice. A page at `gladoffice.com/open` then names the site and the file, and nothing opens until you press **Open**. Save sends the edited file back to that site; keep that first tab open until you have finished. Save As keeps the file on your device instead.",
+          "src": ["docs/spec/open-api.md › 1. What the user sees"]
         }
       ]
     },
@@ -152,13 +173,14 @@
           ]
         },
         {
-          "text": "**Settings**, the gear in the top bar, holds choices that apply at once: **Your name**, the one name put on your PDF annotations and your Design and Presentation comments; **Motion** (follow the system, full, reduced or none); whether Home shows its heading and the card descriptions; and, in a browser, whether a middle click opens links in a new browser tab.",
+          "text": "**Settings**, the gear in the top bar, holds choices that apply at once: **Name on comments**, the one name put on your PDF annotations and your Design and Presentation comments; **Region**, which decides how dates and numbers are written and whether new pages are A4 or Letter; **Motion** (follow the system, full, reduced or none); whether Home shows its heading and the card descriptions; and, in a browser, whether a middle click opens links in a new browser tab.",
           "src": [
             "docs/spec/shell.md › Settings",
             "apps/web/src/settings/locales/en.ts",
             "apps/web/tests/components/settings-dialog.test.ts the Settings dialog lists Links and Home and applies each change at once",
             "docs/spec/shell.md › Settings (You, Motion)",
-            "apps/web/src/settings/locales/en.ts settingsName settingsMotion"
+            "apps/web/src/settings/locales/en.ts settingsName settingsMotion",
+            "apps/web/src/settings/locales/en.ts settingsCommentName, settingsRegion"
           ]
         },
         {

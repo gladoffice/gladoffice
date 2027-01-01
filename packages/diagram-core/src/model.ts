@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The SmartArt outline (docs/spec/smartart.md, Model).
+import { firstStrongDir } from '@gladoffice/platform/text-direction'
 
 /** mind maps and flowcharts: nodes joined by links (docs/spec/diagrams.md) */
 export const GRAPH_LAYOUTS = ['mind-map', 'flowchart-down', 'flowchart-right'] as const
@@ -80,12 +81,20 @@ export interface DiagramNode {
   /** the text on the link that reaches it from the node before it */
   label?: string
   links?: NodeLink[]
+  /** what is below it is not drawn (docs/spec/diagrams.md, Collapsing a branch) */
+  collapsed?: true
 }
 
 export interface Diagram {
   layout: DiagramLayout
   nodes: DiagramNode[]
+  /** the way it runs whatever its text says (a file's, a right-to-left table's); absent: as its
+   * text does */
+  rtl?: boolean
 }
+
+export const isRightToLeft = ({ rtl, nodes }: Diagram): boolean =>
+  rtl ?? firstStrongDir(nodes.map((n) => n.text).join('\n')) === 'rtl'
 
 /** the index after `i`'s subtree */
 export function subtreeEnd(nodes: readonly DiagramNode[], i: number): number {
@@ -122,6 +131,36 @@ export function tidyLinks(nodes: DiagramNode[]): void {
     const { links: _had, ...rest } = n
     nodes[i] = links.length ? { ...rest, links } : rest
   })
+}
+
+/** a drawn link; `of`: the hidden node it goes to */
+export type ShownLink = NodeLink & { of?: string }
+
+/** the nodes that are drawn, a link to a hidden one going to the node that hides it, and how many
+ * nodes each collapsed one hides */
+export function shownNodes(all: readonly DiagramNode[]) {
+  const nodes: DiagramNode[] = []
+  const hides = new Map<string, number>()
+  const standsIn = new Map<string, string>()
+  for (let i = 0; i < all.length;) {
+    const node = all[i]!
+    nodes.push(node)
+    const end = node.collapsed ? subtreeEnd(all, i) : i + 1
+    if (end > i + 1) hides.set(node.id, end - i - 1)
+    while (++i < end) standsIn.set(all[i]!.id, node.id)
+  }
+  nodes.forEach((n, i) => {
+    if (!n.links?.some((l) => standsIn.has(l.to))) return
+    const reached = new Set([n.id])
+    const links = n.links.flatMap((l): ShownLink[] => {
+      const to = standsIn.get(l.to) ?? l.to
+      if (reached.has(to)) return []
+      reached.add(to)
+      return [{ ...l, to, of: l.to }]
+    })
+    nodes[i] = { ...n, links }
+  })
+  return { nodes, hides }
 }
 
 /** a fresh id: `n` and one more than the largest number among the ids */
@@ -198,6 +237,7 @@ export function normalizeDiagram(value: unknown): Diagram {
     if (r.kind && NODE_KINDS.includes(r.kind) && (r.kind as NodeKind) !== 'step') node.kind = r.kind
     if (typeof r.label === 'string' && r.label) node.label = r.label
     if (Array.isArray(r.links)) node.links = r.links
+    if (r.collapsed === true) node.collapsed = true
     if (node.id) seen.add(node.id)
     nodes.push(node)
   }
@@ -208,5 +248,5 @@ export function normalizeDiagram(value: unknown): Diagram {
     }
   if (!nodes.length) nodes.push({ id: 'n1', text: '', level: 0 })
   tidyLinks(nodes)
-  return { layout, nodes }
+  return { layout, nodes, ...(typeof v.rtl === 'boolean' ? { rtl: v.rtl } : {}) }
 }

@@ -18,6 +18,7 @@ import {
   homeCardRegistry,
   kindBuild,
   kindRegistry,
+  type HomeCardEntry,
   type PageKindOf,
 } from '../../apps/web/src/shell-registry'
 
@@ -36,6 +37,12 @@ const pageKinds: Kind[] = (Object.keys(kindRegistry) as Kind[]).filter(
 export const editableKinds = homeCardRegistry
   .filter(({ kind }, i, all) => !isViewer(kind) && all.findIndex((c) => c.kind === kind) === i)
   .map(({ kind, newTypes }) => ({ kind, type: newTypes[0]![0] }))
+/** starts a new document as a person does: from its Home card, or on the page that has it */
+export async function newFromHome(page: Page, card: Pick<HomeCardEntry, 'id' | 'page'>) {
+  await page.goto('./')
+  await page.locator(`.create-card.${card.page ?? card.id}`).click()
+  if (card.page) await page.locator(`.viewer-choice.${card.id} a`).click()
+}
 export const repoRoot = resolve(__dirname, '../..')
 /** a jar on a plain background, 512 × 512, in git (CC0; ASSET-MODIFICATIONS.md, E2E photo fixture) */
 export const JAR_PHOTO = resolve(repoRoot, 'e2e/fixtures/photo/jar.webp')
@@ -241,7 +248,10 @@ export async function withoutHostCsp(page: Page, baseURL: string): Promise<void>
       origin: new URL(baseURL).origin,
     })
   await page.context().route('**/*', async (route) => {
-    if (route.request().resourceType() !== 'document') return route.continue()
+    // WebKit routes a book's blob: page too, which no server answers and no host policy is on
+    const request = route.request()
+    if (request.resourceType() !== 'document' || request.url().startsWith('blob:'))
+      return route.continue()
     const response = await route.fetch()
     const headers = response.headers()
     delete headers['content-security-policy']

@@ -26,7 +26,7 @@ type MarkWriter = (type: string, mark?: { attrs?: JSONContent['attrs'] }, mode?:
  * Markdown into JSON needs none, so it also runs in a worker. Footnotes are read for Word only:
  * elsewhere they stay the text they are.
  */
-async function modules(footnotes: boolean) {
+export async function modules(footnotes: boolean) {
   const [core, starter, code, table, list, image, math, markdown, { Lexer, Marked, Tokenizer }] =
     await Promise.all([
       import('@tiptap/core'),

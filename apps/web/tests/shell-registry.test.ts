@@ -71,7 +71,14 @@ it('every document kind is one registry entry read by the routes, Home and the b
   expect(listHomeCategories(false, false, false).map(({ id }) => id)).toEqual(
     homeCardRegistry.filter((card) => !('feature' in card)).map(({ id }) => id),
   )
-  expect(listHomeCards(true, true, true)).toEqual([...ids, 'viewers', 'convert'])
+  // an entry with a `page` is on that page, not a card (docs/spec/viewers.md, Shell)
+  const onPage = homeCardRegistry.flatMap((card) => ('page' in card ? [[card.id, card.page]] : []))
+  expect(onPage).toEqual([['subtitles', 'viewers']])
+  expect(listHomeCards(true, true, true)).toEqual([
+    ...ids.filter((id) => id !== 'subtitles'),
+    'viewers',
+    'convert',
+  ])
   const words = en as Record<string, string>
   for (const card of homeCardRegistry) {
     expect(kinds).toContain(card.kind)
@@ -84,7 +91,11 @@ it('every document kind is one registry entry read by the routes, Home and the b
       })
     if ('feature' in card)
       expect(newRoute(`new/${card.newTypes[0]![0]}`, false, false, false)).toEqual({})
-    for (const key of [`label_${card.id}`, `action_${card.id}`, `description_${card.id}`])
+    for (const key of [
+      `label_${card.id}`,
+      `action_${card.id}`,
+      ...('page' in card ? [] : [`description_${card.id}`]),
+    ])
       expect(words[key], key).toBeTruthy()
     expect(fileTile(card.id)).not.toContain('undefined')
   }
@@ -99,7 +110,7 @@ it('every document kind is one registry entry read by the routes, Home and the b
 })
 
 it('the page cards are registry entries', async () => {
-  // docs/spec/shell.md, Batch convert page: Other viewers, then Batch convert
+  // docs/spec/shell.md, Batch convert page: Other viewers/editors, then Batch convert
   expect(homePageCards.map(({ id, route, icon }) => [id, route, icon])).toEqual([
     ['viewers', '#/viewers', 'eye'],
     ['convert', '#/convert', 'convert'],
@@ -172,6 +183,10 @@ it("editor-preload.json lists the website parts for design and not for slides, a
         '/repo/packages/artboard/src/export/picture-metadata.ts',
       ),
     ).toBe(true)
+  // an AI on this computer translates offline: the finished copy of a deck must open
+  expect(matches(kindBuild.slides.onUseAfterOpen, '/repo/packages/artboard/src/pptx/copy.ts')).toBe(
+    true,
+  )
   // the first page-turning wheel finds its pager cached in both
   for (const kind of ['design', 'slides'] as const)
     expect(matches(kindBuild[kind].onUseAfterOpen, '/repo/packages/ui/src/wheel-zoom.ts')).toBe(
@@ -229,7 +244,11 @@ it("editor-preload.json keeps a PSD's and a TIFF's readers, the picture encoders
   // the DjVu worker's decoder, which it loads with the first DjVu file
   expect(matches(kindBuild.paged.workerPartsOnUse, '/repo/packages/djvu/src/index.ts')).toBe(true)
   // what the PDFium worker loads with its first operation and the assistant's first redaction
-  for (const id of ['app/document/operations', 'engine/pdfdoc/page-tools-redaction'])
+  for (const id of [
+    'app/document/operations',
+    'engine/pdfdoc/page-tools-redaction',
+    'engine/pdfium/decorate',
+  ])
     expect(matches(kindBuild.pdf.workerPartsOnUse, `/repo/apps/pdf/src/${id}.ts`), id).toBe(true)
   // Save As' options card, which asks a JPEG's, a WebP's or an AVIF's quality first
   for (const id of ['layers/psd', 'formats/save-options', 'formats/ask-options'])

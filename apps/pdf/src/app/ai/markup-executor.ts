@@ -9,10 +9,9 @@ import {
   captureVisualSignatureTarget,
   placeCapturedVisualSignature,
 } from '@/app/forms/signature-placement';
-import { runDocumentOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
+import { runEdit, type DocumentOpGuard } from '@/app/document/runDocumentOp';
 import { annotationStore } from '@/app/stores/annotationStore';
 import { documentStore } from '@/app/stores/documentStore';
-import { addLink } from '@/engine/pdfium/links';
 import {
   PDF_ANNOTATION_OPS,
   markupNote,
@@ -36,9 +35,10 @@ export function runAnnotationEdit(edit: AnnotationEdit, guard: DocumentOpGuard):
     case 'reply':
       return annotationActions.reply(edit.pageIndex, edit.index, edit.contents, guard);
     case 'link':
-      return runDocumentOp(
+      return runEdit(
         `link: ${onPages([edit.pageIndex])}`,
-        (pdf) => void addLink(pdf, edit.pageIndex, edit.rect, edit.target),
+        'addLink',
+        [edit.pageIndex, edit.rect, edit.target],
         guard,
       );
     case 'signatureField': {
@@ -55,7 +55,7 @@ export const PDF_MARKUP_OPS: readonly PdfOpDefinition[] = [
   {
     tool: opTool(
       'pdf_markup_selection',
-      'Highlight, underline, strike out or squiggly-underline exactly the text the user selected for this run. Page text is unchanged.',
+      'Mark up the text the user selected. Highlight, underline, strike out or squiggly-underline exactly what is selected for this run. Page text is unchanged.',
       { type: markupType, color: schema.color, note: markupNote },
       ['color', 'note'],
     ),

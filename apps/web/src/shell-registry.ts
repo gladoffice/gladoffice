@@ -39,6 +39,7 @@ import {
   pagedOnUse,
   pagedWorkerParts,
   imageLikely,
+  laterSounds,
   imageOnUse,
   imageWorkerParts,
   lazySelect,
@@ -51,6 +52,7 @@ import {
   codeSaveOnUse,
   svgLikely,
   svgOnUse,
+  talkOnUse,
   videoLikely,
   videoOnUse,
   websiteOnUse,
@@ -90,7 +92,7 @@ export interface KindEntry {
   feature?: Exclude<FeatureSwitch, 'video'>
   /**
    * a viewer's new-link types (`#/new/<type>`, docs/spec/viewers.md, The viewer frame);
-   * every viewer is on the Other viewers page, with or without them
+   * every viewer is on the Other viewers/editors page, with or without them
    */
   newTypes?: string[]
 }
@@ -334,9 +336,10 @@ export const kindRegistry = {
   },
   // sound files (docs/spec/audio.md, Formats): a new one saves as WAV; AAC is decoded by
   // the browser but not written back, Opus is (the Ogg Opus type); .gladaudio is the
-  // editor's own project, a file or a folder (docs/format/gladaudio.md)
+  // editor's own project, a file or a folder (docs/format/gladaudio.md), .gladsound a
+  // synthesized sound (docs/format/gladsound.md)
   audio: {
-    extensions: ['mp3', 'wav', 'm4a', 'flac', 'ogg', 'aac', 'opus', 'gladaudio'],
+    extensions: ['mp3', 'wav', 'm4a', 'flac', 'ogg', 'aac', 'opus', 'gladaudio', 'gladsound'],
     typical: 3,
     saves: 'wav',
     openOnly: ['aac'],
@@ -354,6 +357,7 @@ export const kindRegistry = {
       'audio/ogg',
       'audio/opus',
       'application/vnd.gladoffice.audio+zip',
+      'application/vnd.gladoffice.sound+json',
     ],
   },
   // subtitle files (docs/spec/subtitles.md); Code & Text opens .srt and .vtt too
@@ -363,7 +367,7 @@ export const kindRegistry = {
     aliases: ['dfxp'],
     mimeTypes: ['application/x-subrip', 'text/vtt', 'text/x-ssa', 'application/ttml+xml'],
   },
-  // the viewers (docs/spec/viewers.md, Kinds), never on a Home card, in the Other viewers
+  // the viewers (docs/spec/viewers.md, Kinds), never on a Home card, in the Other viewers/editors
   // page's order (the page lists every `viewer: true` kind)
   ebook: {
     extensions: ['epub', 'mobi', 'azw3', 'azw', 'fb2', 'fbz', 'cbz'],
@@ -467,7 +471,7 @@ export const kindRegistry = {
     feature: '3d',
   },
   // what nothing else opens (apps/web/src/unknown-file.ts); no extensions of its own: last on
-  // the Other viewers page, where it opens any file picked, and no new link (no newTypes:
+  // the Other viewers/editors page, where it opens any file picked, and no new link (no newTypes:
   // a blank hex file cannot be made; docs/spec/conversions.md, Unknown files)
   hex: { extensions: [], typical: 0, viewer: true, editsFile: true, mimeTypes: [] },
 } satisfies Record<EditorKind, KindEntry>
@@ -491,6 +495,7 @@ export {
   homePageCards,
   type HomeCardEntry,
   type HomePageId,
+  type ShellPageId,
   type NewFormat,
 } from './home-cards.ts'
 
@@ -525,9 +530,9 @@ export const kindBuild = {
     mount: 'island',
     firstOpenMs: 5690,
     likelyAfterOpen: artboardLikely,
-    onUseAfterOpen: artboardOnUse,
+    onUseAfterOpen: [...artboardOnUse, talkOnUse],
     workersOnUse: artboardWorkers,
-    workerPartsOnUse: artboardWorkerParts,
+    workerPartsOnUse: [...artboardWorkerParts, laterSounds],
   },
   pdf: {
     source: '/apps/pdf/src/web/index.ts',
@@ -566,8 +571,8 @@ export const kindBuild = {
     workerPartsOnUse: [
       {
         module:
-          /\/apps\/pdf\/src\/(?:app\/document\/operations|engine\/pdfdoc\/(?:page-tools-redaction|clean-copy))\.ts$/,
-        why: 'the operations the PDFium worker does, redactions and the clean copy among them, so a first offline one finds them',
+          /\/apps\/pdf\/src\/(?:app\/document\/operations|engine\/(?:pdfdoc\/(?:page-tools-redaction|clean-copy)|pdfium\/decorate))\.ts$/,
+        why: 'the operations the PDFium worker does, redactions, the clean copy and watermarks among them, so a first offline one finds them',
       },
     ],
   },
@@ -651,6 +656,10 @@ export const kindBuild = {
         module:
           /\/packages\/music-core\/src\/(?:flac|synth\/stems)\.ts$|\/packages\/audio-core\/src\/encoders\/(?:encode|mp3)\.ts$/,
         why: 'the FLAC and MP3 encoders the audio-export Worker loads with the first export of its format, and the renderer of one track alone the render Worker loads with the first Export › Stems (music/interchange.md), so a first offline export finds them',
+      },
+      {
+        module: /\/packages\/music-core\/src\/sing\/singing\.ts$/,
+        why: "the robot singer, which the render Worker loads with the first score that has one (music/singer.md), so it sings offline but for the words' dictionaries",
       },
     ],
     workersOnUse: [

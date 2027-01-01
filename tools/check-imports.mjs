@@ -103,6 +103,7 @@ export const ALLOWED = [
   // test helpers and fixtures of another workspace stay relative: they are no package API
   { target: 'packages/audio-core/tests/', reason: TEST_HELPER },
   { target: 'packages/cloud-storage/tests/', reason: TEST_HELPER },
+  { target: 'packages/site-content/tests/', reason: TEST_HELPER },
   { target: 'packages/cutout/tests/', reason: TEST_HELPER },
   { target: 'packages/fonts/tests/', reason: TEST_HELPER },
   { target: 'packages/platform/tests/', reason: TEST_HELPER },
@@ -146,7 +147,6 @@ export const ARTBOARD_LAYERS = {
     'src/components/uiState.svelte.ts',
     'src/components/overlays.svelte.ts',
     'src/components/host.svelte.ts',
-    'src/annotate/state.svelte.ts',
     'src/components/responsive/preview.svelte.ts',
     'src/components/video/state.svelte.ts',
   ],
@@ -169,6 +169,7 @@ export const ARTBOARD_LAYERS = {
     'src/media/linkedMusic.ts',
     'src/media/svgAssets.ts',
     'src/model3d/linked.ts',
+    'src/sound/menu.svelte.ts',
     'src/video/ops.ts',
   ],
   lower: [
@@ -179,6 +180,7 @@ export const ARTBOARD_LAYERS = {
     './PageRenderer.svelte',
     './video-encoder',
     './export-fonts',
+    './site/post-names',
     // the Keyboard shortcuts list for Help's keyboard pages (editors.md, Keyboard shortcuts button)
     './shortcut-list',
     // the Design editor's strings for another editor (svg-editor.md, Basic shapes)
@@ -213,6 +215,7 @@ export const ARTBOARD_LAYERS = {
     './layout/*',
     './media/*',
     './model3d/*',
+    './photos/*',
     './restyle/*',
     './search/*',
     './sound/*',

@@ -11,12 +11,13 @@ import {
   type DrawingAlt,
   type StyleInfo,
 } from '@gladoffice/docx-engine'
-import { contrastRatio } from '@gladoffice/platform/contrast'
+import { FILE_NAME_ALT, isFileName, namesColumns } from '@gladoffice/platform/accessibility'
+import { contrastNeeded, contrastRatio } from '@gladoffice/platform/contrast'
 import { fakeHeadings } from './accessibility/fake-heading'
 import { blockNumber } from './ai/block-numbers'
-import { isTrackedDeleted, liveText } from './ai/doc-utils'
+import { isTrackedDeleted } from './ai/doc-utils'
 import type { Op } from './ai/ops'
-import { headingLevelOf } from './editor/headings'
+import { exportedText, headingLevelOf, visibleText } from './editor/headings'
 import { highlightCss } from './editor/marks'
 import { runPicturesIn } from './editor/run-picture'
 import { hexColor } from './editor/text-color'
@@ -81,9 +82,6 @@ function isWordless({ attrs }: PmNode): boolean {
   return !!boxes?.length && boxes.every((b) => b.paras.every((p) => p.runs.every((r) => !r.text)))
 }
 
-/** 3:1 is enough from 18 pt, or 14 pt bold (half-points); 4.5:1 below */
-const contrastNeeded = (size: number, bold: boolean) =>
-  size >= 36 || (bold && size >= 28) ? 3 : 4.5
 const VAGUE_LINK =
   /^(?:click |press |tap )?(?:here|this|this link|this page|link|more|read more|learn more|details)$/i
 const ADDRESS = /^(?:https?:\/\/|www\.)\S+$/i
@@ -94,25 +92,27 @@ export function checkAccessibility(input: AccessibilityInput): AccessibilityFind
   const fakes = new Map(fakeHeadings(doc, styles, docDefaults).map((f) => [f.index, f]))
   let lastLevel = 0
   let firstHeading = ''
+  let title = ''
   doc.forEach((node, pos, block) => {
     if (isTrackedDeleted(node)) return
-    const text = liveText(node).trim()
+    const text = visibleText(node, false).trim()
+    if (/^title$/i.test(styles.get(String(node.attrs.styleId))?.name ?? '')) title ||= text
     const target = { blockIndexes: [block] }
     const whole = { block, from: pos, to: pos + node.nodeSize, text }
     const inside = { ...whole, from: pos + 1, to: pos + 1 + node.content.size }
 
     if (node.type.name === 'docProtected') {
-      const alt = isWordless(node) && altOfNode(node)
-      if (alt && !alt.text.trim() && !alt.decorative)
-        out.push({ rule: 'missing_alt_text', message: NO_ALT, ...whole, text: beside(doc, block) })
+      const message = isWordless(node) && altProblem(node)
+      if (message)
+        out.push({ rule: 'missing_alt_text', message, ...whole, text: beside(doc, block) })
       return
     }
     runPicturesIn(node, pos).forEach((run, picture) => {
-      const alt = altOfNode(run.node)
-      if (alt && !alt.text.trim() && !alt.decorative)
+      const message = altProblem(run.node)
+      if (message)
         out.push({
           rule: 'missing_alt_text',
-          message: NO_ALT,
+          message,
           block,
           picture,
           from: run.pos,
@@ -136,7 +136,11 @@ export function checkAccessibility(input: AccessibilityInput): AccessibilityFind
           rule: 'heading_skip',
           message: `heading level jumps from ${lastLevel} to ${level}`,
           ...inside,
-          fix: { op: 'setHeadingLevel', target, level: lastLevel + 1 },
+          fix: {
+            op: 'setHeadingLevel',
+            target: { blockIndexes: besideHeading(doc, styles, block, level) },
+            level: lastLevel + 1,
+          },
         })
       lastLevel = level
       if (level === 1) firstHeading ||= text
@@ -151,18 +155,18 @@ export function checkAccessibility(input: AccessibilityInput): AccessibilityFind
       })
 
     const first = node.type.name === 'docTable' ? node.firstChild : null
-    if (first && node.childCount > 1 && !first.attrs.repeatHeader && namesColumns(first))
+    if (first && !first.attrs.repeatHeader && hasHeader(node))
       out.push({
         rule: 'table_header',
         message:
           'the table marks no header row, so a screen reader cannot name the columns; the suggested op repeats its first row as header',
         ...whole,
-        text: first.textBetween(0, first.content.size, ' ').trim(),
+        text: exportedText(first).replace(/\n/g, ' ').trim(),
         fix: { op: 'setTableLayout', target, repeatHeaderRows: 1 },
       })
     checkText(node, pos, block, input, out)
   })
-  if (!doc.textContent.trim()) return out
+  if (!exportedText(doc).trim()) return out
 
   const base = [...styles.values()].find((s) => s.type === 'paragraph' && s.isDefault)
   if (!input.languages?.length && !docDefaults?.lang && !base?.display?.lang)
@@ -174,27 +178,59 @@ export function checkAccessibility(input: AccessibilityInput): AccessibilityFind
         fix: { op: 'setDocumentInfo', language: [input.textLanguage] },
       }),
     })
+  title ||= firstHeading
   if (!input.title?.trim())
     out.push({
       rule: 'no_title',
       message: 'the document has no title in its Info; a reader hears the file name instead',
-      text: firstHeading,
-      ...(firstHeading && { fix: { op: 'setDocumentInfo', title: firstHeading } }),
+      text: title,
+      ...(title && { fix: { op: 'setDocumentInfo', title } }),
     })
   return out
 }
 
-/**
- * Whether a table's first row reads as its header: a short text over every column but the first,
- * which may be empty, and no picture. Tables that only lay out pictures and text have none to mark.
- */
-function namesColumns(row: PmNode): boolean {
-  const texts: string[] = []
+/** What is wrong with a drawing's alternative text. */
+function altProblem(node: PmNode): string | undefined {
+  const alt = altOfNode(node)
+  if (!alt || alt.decorative) return undefined
+  return !alt.text.trim() ? NO_ALT : isFileName(alt.text) ? FILE_NAME_ALT : undefined
+}
+
+/** A heading and those beside it under the same one: moved alone, it would take the others in. */
+function besideHeading(
+  doc: PmNode,
+  styles: ReadonlyMap<string, StyleInfo>,
+  block: number,
+  level: number,
+): number[] {
+  const out: number[] = []
+  for (let i = block; i < doc.childCount; i++) {
+    const node = doc.child(i)
+    const own = !isTrackedDeleted(node) && headingLevelOf(node.type.name, node.attrs, styles)
+    if (own && own < level) break
+    if (own === level) out.push(i)
+  }
+  return out
+}
+
+/** Whether a table has a header row to mark; one that lays out pictures has none. */
+function hasHeader(table: PmNode): boolean {
   let pictured = false
-  row.descendants((node) => void (pictured ||= !!altOfNode(node)))
+  table.firstChild!.descendants((node) => void (pictured ||= !!altOfNode(node)))
   if (pictured) return false
-  row.forEach((cell) => void texts.push(cell.textBetween(0, cell.content.size, ' ').trim()))
-  return texts.length > 1 && texts.every((text, i) => text.length <= 60 && (text || !i))
+  return namesColumns(
+    table.children.map((row) =>
+      row.children.map((cell) => {
+        let strong = true
+        cell.descendants((node) => void (strong &&= !node.isText || !!markOf(node, 'bold')))
+        const { bold, fill, styleFill } = cell.attrs
+        return {
+          text: exportedText(cell).trim(),
+          strong: strong || !!(bold || fill || styleFill),
+        }
+      }),
+    ),
+  )
 }
 
 /**
@@ -208,11 +244,12 @@ export function checkEditor(
   const { styles, docDefaults } = storage.listNumbering
   const { doc } = state
   const found = checkAccessibility({ ...rest, doc, styles: styles ?? new Map(), docDefaults })
-  return found.map((f) =>
-    f.fix && f.block !== undefined
-      ? { ...f, fix: { ...f.fix, target: { blockIndexes: [blockNumber(doc, f.block)] } } }
-      : f,
-  )
+  return found.map((f) => {
+    if (!f.fix || f.block === undefined) return f
+    const { blockIndexes } = f.fix.target as { blockIndexes: number[] }
+    const target = { blockIndexes: blockIndexes.map((index) => blockNumber(doc, index)) }
+    return { ...f, fix: { ...f.fix, target } }
+  })
 }
 
 /** Selects a finding's place and shows it; its positions must be of the document as it is now. */
@@ -236,7 +273,7 @@ const NO_ALT =
 /** the text next to a block, which tells the reader of the list which picture is meant */
 function beside(doc: PmNode, block: number): string {
   for (const i of [block + 1, block - 1]) {
-    const text = i >= 0 && i < doc.childCount ? doc.child(i).textContent.trim() : ''
+    const text = i >= 0 && i < doc.childCount ? visibleText(doc.child(i), false).trim() : ''
     if (text) return text
   }
   return ''
@@ -310,7 +347,7 @@ function checkText(
         hexColor(look.shadingDisplay ?? look.shading) ??
         hexColor(char?.shading) ??
         ground
-      const size = Number(
+      const halfPoints = Number(
         look.sizeHalfPoints ??
           char?.sizeHalfPoints ??
           style?.display?.sizeHalfPoints ??
@@ -321,16 +358,17 @@ function checkText(
         !look.boldOff &&
         (!!markOf(run, 'bold') || !!char?.bold || !!style?.display?.bold || !!around.bold)
       const ratio = contrastRatio(channels(ink), channels(fill))
-      if (ratio >= contrastNeeded(size, bold)) return
+      const needed = contrastNeeded(halfPoints / 2, bold)
+      if (ratio >= needed) return
       const seen = pairs.get(ink + fill)
       if (seen) {
         seen.to = to
-        seen.text = node.textBetween(seen.from! - pos - 1, to - pos - 1, ' ').trim()
+        seen.text = visibleText(node.cut(seen.from! - pos - 1, to - pos - 1), false).trim()
         return
       }
       pairs.set(ink + fill, {
         rule: 'low_contrast',
-        message: `the text has a contrast of ${ratio.toFixed(1)}:1 (#${ink} on #${fill}); it takes ${contrastNeeded(size, bold)}:1 to be read easily`,
+        message: `the text has a contrast of ${ratio.toFixed(1)}:1 (#${ink} on #${fill}); it takes ${needed}:1 to be read easily`,
         block,
         from,
         to,

@@ -298,6 +298,7 @@ export function App({
         chrome.openDialog({ kind: 'pivot-field-picker', filter, picker }),
       setMessage,
       setPendingEdits,
+      refreshLazyVisuals,
     }
   }
 
@@ -329,6 +330,7 @@ export function App({
       setMessage,
       setPendingEdits,
       openAdvancedFilter: (columns) => chrome.openDialog({ kind: 'advanced-filter', columns }),
+      openDialog: (dialog) => chrome.openDialog(dialog),
     }
   }
 

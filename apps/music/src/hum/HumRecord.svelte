@@ -12,6 +12,8 @@
     type HumNote,
   } from '@gladoffice/music-core/hum'
   import { canOpenMicrophone, deniedMicrophone } from '@gladoffice/platform/microphone'
+  import { SoundOutputError } from '@gladoffice/platform/sound-output'
+  import { soundOutputText } from '@gladoffice/ui/sound-output'
   import { closeInEditor, fitOverlay, holdFocus, showPopover } from '../overlay'
   import { lateText } from '../late/strings.svelte'
   import type { MusicController } from '../controller.svelte'
@@ -151,7 +153,9 @@
         ? l('humDenied')
         : name === 'NotFoundError' || name === 'OverconstrainedError'
           ? l('humNoMicrophone')
-          : failed(error)
+          : error instanceof SoundOutputError
+            ? await soundOutputText(error, lang)
+            : failed(error)
       return void (phase = { kind: 'error', message })
     }
     phase = { kind: 'recording' }

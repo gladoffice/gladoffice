@@ -3,12 +3,14 @@
 // Splits and joins while tracking): real docxIndex values, saved, reopened and settled.
 import {
   acceptAllRevisions,
-  acceptCurrentRevision,
   applyRevisionsBy,
   collectRevisions,
   rejectAllRevisions,
-  rejectCurrentRevision,
 } from '@gladoffice/docs-core/editor/revisions'
+import {
+  acceptCurrentRevision,
+  rejectCurrentRevision,
+} from '@gladoffice/docs-core/editor/settle-current'
 import { bookmarkRanges } from '@gladoffice/docs-core/editor/bookmarks'
 import { clearFormatting } from '@gladoffice/docs-core/editor/caret-marks'
 import { keepsChanges } from '@gladoffice/docs-core/editor/unsettled-changes'
@@ -43,7 +45,7 @@ const lines = (editor: Editor) => {
 
 /** `edit` recorded in `body`, saved and reopened; all accepted, then all rejected, both live
  * and in the reopened file */
-async function outcomes(body: string, edit: (editor: Editor) => void) {
+async function outcomes(body: Parameters<typeof editAndSave>[0], edit: (editor: Editor) => void) {
   const recorded = (editor: Editor) => {
     track(editor)
     edit(editor)
@@ -921,6 +923,37 @@ describe('Backspace behind struck text', () => {
     expect(accepted.lines).toEqual(['Hi 👍🏽'])
     expect(rejected.lines).toEqual([`Hi 👍🏽${family}x`])
   })
+})
+
+it.each<[side: string, kind: string, missing?: string]>([
+  ['after', 'inline'],
+  ['before', 'inline'],
+  ['after', 'anchor'],
+  ['after', 'inline', 'missing'],
+])('text typed in a caption %s its %s picture is a change', async (side, kind, missing) => {
+  const at =
+    kind === 'anchor'
+      ? '<wp:positionH relativeFrom="column"><wp:posOffset>0</wp:posOffset></wp:positionH><wp:positionV relativeFrom="paragraph"><wp:posOffset>0</wp:posOffset></wp:positionV>'
+      : ''
+  const picture =
+    `<w:r><w:drawing><wp:${kind}>${at}<wp:extent cx="914400" cy="914400"/>` +
+    (at && '<wp:wrapTopAndBottom/>') +
+    '<wp:docPr id="3" name="Picture 3"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="3" name="Picture 3"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId10"/></pic:blipFill></pic:pic></a:graphicData></a:graphic>' +
+    `</wp:${kind}></w:drawing></w:r>`
+  const number = `<w:fldSimple w:instr=" SEQ Figure "><w:r><w:t>1</w:t></w:r></w:fldSimple>`
+  const text = run('Figure ') + number + run(' Costs')
+  const caption = side === 'after' ? picture + text : text + picture
+  const { xml, accepted, rejected } = await outcomes(
+    { bodyXml: `<w:p>${caption}</w:p>${p('Tail')}`, withImage: !missing },
+    (editor) => {
+      caret(editor, ' Costs')
+      editor.commands.insertContent(' in May')
+    },
+  )
+  expect(xml).toMatch(/<w:ins [^>]*w:author="Me"[^>]*><w:r>.*? in May<\/w:t><\/w:r><\/w:ins>/)
+  for (const kept of [picture, number]) expect(xml).toContain(kept)
+  expect(accepted.lines).toEqual(['Figure 1 Costs in May', 'Tail'])
+  expect(rejected.lines).toEqual(['Figure 1 Costs', 'Tail'])
 })
 
 it.each([

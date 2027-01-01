@@ -83,16 +83,15 @@ export async function encodeDocsAs(
   let text: string
   if (target === 'md') text = notesMarkdown(exported.markdown, notes!)
   else {
-    const [{ markdownToHtml, renderMathInHtml }, { stripPicturesIn }] = await Promise.all([
-      import('@gladoffice/markdown-docx'),
-      import('@gladoffice/ooxml-repair/picture'),
-    ])
-    text = notesInHtml(
-      await renderMathInHtml(
-        stripPicturesIn(await markdownToHtml(exported.document!, input.title)),
-      ),
-      notes!,
-    )
+    const [{ markdownToHtml, renderMathInHtml }, { stripPicturesIn }, { documentLanguage }] =
+      await Promise.all([
+        import('@gladoffice/markdown-docx'),
+        import('@gladoffice/ooxml-repair/picture'),
+        import('@gladoffice/templates/detect-lang'),
+      ])
+    const languageOf = (words: string) => documentLanguage(words, '').lang
+    const page = await markdownToHtml(exported.document!, input.title, languageOf)
+    text = notesInHtml(await renderMathInHtml(stripPicturesIn(page)), notes!)
   }
   return { bytes: new TextEncoder().encode(text), diagnostics }
 }

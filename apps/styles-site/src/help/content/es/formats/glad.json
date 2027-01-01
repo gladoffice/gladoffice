@@ -35,7 +35,7 @@
       "h2": "Qué es un archivo GLAD",
       "paragraphs": [
         "El archivo `.glad` es el formato sin pérdidas de las aplicaciones de GladOffice que usan un lienzo. Conserva todo lo que admite el editor: cada página, elemento, estilo de texto, animación, transición, nota del presentador y ajuste. PowerPoint, PNG y HTML son formatos de exportación; el archivo que sigues editando es el `.glad`.",
-        "El campo `kind` indica qué tipo de documento es y dónde se abre: `deck` se abre en [Presentación](apps/slides); `design`, `site` y `app` se abren en [Diseño](apps/design), donde los sitios web y las pantallas de aplicación corresponden a [Sitio web y aplicación](apps/site)."
+        "El campo `kind` indica qué tipo de documento es y dónde se abre: `deck` se abre en [Presentación](apps/slides); `design`, en [Diseño](apps/design); `site` y `app`, en [Sitio web y aplicación](apps/site); y `video`, en [Vídeo](apps/movie)."
       ]
     },
     {

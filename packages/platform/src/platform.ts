@@ -393,18 +393,19 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     return readInput(file, id, read.bytes)
   }
 
-  /** the other ids whose stored handle is this same file or folder */
-  async function sameEntryIds(
+  /** `id` alone has this file or folder now: every other id that had it asks where on its next save */
+  async function takeEntry(
     handle: BrowserFileHandle | DirectoryHandleLike,
     id: string,
-  ): Promise<string[]> {
-    if (!handle.isSameEntry) return []
-    const known = await documentHandles(storage)
-    const same: string[] = []
-    for (const entry of known)
-      if (entry.id !== id && (await handle.isSameEntry(entry.handle).catch(() => false)))
-        same.push(entry.id)
-    return same
+  ): Promise<StorageMutation[]> {
+    const taken: StorageMutation[] = []
+    if (!handle.isSameEntry) return taken
+    for (const { id: other, handle: had } of await documentHandles(storage))
+      if (other !== id && (await handle.isSameEntry(had).catch(() => false))) {
+        handles.set(other, null)
+        taken.push({ store: 'handles', key: other, delete: true })
+      }
+    return taken
   }
 
   async function importHandles(
@@ -600,9 +601,9 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       own = !!handle
       if (!handle && picker) handle = await pick()
     }
-    if (saveOptions.agent && handle && 'newer' in handle)
+    if (saveOptions.agent && handle && ('newer' in handle || 'site' in handle))
       throw new PlatformError(
-        'This file is in the user’s cloud storage: ask the user to save it.',
+        'Saving sends this file to the user’s cloud storage or a website: ask the user to save it.',
         'permission-denied',
         'Save file',
         { params: { cloud: 'agent' } },
@@ -669,13 +670,8 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         key: file.id,
         value: { id: file.id, handle } satisfies StoredHandle,
       })
-      // a picked file known under another id (open in another tab): this id writes it now, and
-      // that one asks where on its next save, so one file has one live id (shell.md, Saving)
-      if (picked)
-        for (const other of await sameEntryIds(handle, file.id)) {
-          handles.set(other, null)
-          mutations.push({ store: 'handles', key: other, delete: true })
-        }
+      // a picked file may be open in another tab: one file has one live id (shell.md, Saving)
+      if (picked) mutations.push(...(await takeEntry(handle, file.id)))
     } else if (saveOptions.saveAs) mutations.push({ store: 'handles', key: file.id, delete: true })
     try {
       await storage.write(mutations).catch(async (error: unknown) => {
@@ -833,6 +829,8 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       try {
         if (!stored) mutations.push(...(await renameAway(storage, id, name)))
         mutations.push({ store: 'handles', key: id, value: { id, handle: moved } })
+        // a tab may still name this path, though its file had gone
+        mutations.push(...(await takeEntry(moved, id)))
         await storage.write(mutations)
         handles.set(id, moved)
         return 'renamed'

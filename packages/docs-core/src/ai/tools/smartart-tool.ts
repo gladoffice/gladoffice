@@ -8,6 +8,7 @@ import {
   diagramFromText,
   DIAGRAM_LAYOUTS,
   DiagramOpError,
+  notUnderstood,
   sampleDiagram,
   type Diagram,
   type DiagramLayout,
@@ -20,6 +21,12 @@ import { blockNumber } from '../block-numbers'
 import { blockRangePositions } from '../protocol'
 import type { ToolExecution } from '../tools'
 import { fail } from './tool-helpers'
+
+/** what a Mermaid outline says that the diagram does not have, for the result's text */
+const leftOut = (outline: unknown) => {
+  const left = typeof outline === 'string' ? notUnderstood(outline) : []
+  return left.length ? `\nLeft out of the Mermaid text: ${left.join('; ')}` : ''
+}
 
 /** `cursorIndex`: the block an insert without afterBlockIndex goes after */
 export function runSmartArtTool(
@@ -60,11 +67,12 @@ export function runSmartArtTool(
                 items.map((i) => Math.max(0, Math.floor(Number(i?.level) || 0))),
               )
             : sampleDiagram(layout, 'Text'),
+        editor,
       )
       const { to } = blockRangePositions(editor, after, after)
       editor.chain().insertContentAt(to, { type: 'docProtected', attrs }).run()
       return {
-        output: `Inserted a ${layout} SmartArt diagram at block ${blockNumber(editor.state.doc, after + 1)}: ${smartArtOutline(attrs.genDiagram)}`,
+        output: `Inserted a ${attrs.genDiagram.layout} SmartArt diagram at block ${blockNumber(editor.state.doc, after + 1)}: ${smartArtOutline(attrs.genDiagram)}${leftOut(outline)}`,
         mutated: true,
         summary: t('aiSumSmartArt'),
       }
@@ -84,7 +92,7 @@ export function runSmartArtTool(
       const ops: unknown[] = Array.isArray(call.input.ops) ? call.input.ops : []
       for (const op of ops) {
         try {
-          attrs = editSmartArtAttrs(attrs, checkDiagramOp(op))!
+          attrs = editSmartArtAttrs(attrs, checkDiagramOp(op), editor)!
         } catch (e) {
           if (!(e instanceof DiagramOpError)) throw e
           return fail(t('aiSumSmartArt'), `${JSON.stringify(op)}: ${e.message}`)
@@ -93,7 +101,12 @@ export function runSmartArtTool(
       const { from } = blockRangePositions(editor, idx, idx)
       editor.view.dispatch(editor.state.tr.setNodeMarkup(from, undefined, attrs))
       return {
-        output: `Updated SmartArt block ${blockNumber(editor.state.doc, idx)}: ${smartArtOutline(diagramOfAttrs(attrs)!)}`,
+        output: `Updated SmartArt block ${blockNumber(editor.state.doc, idx)}: ${smartArtOutline(diagramOfAttrs(attrs)!)}${ops
+          .map((op) => {
+            const { op: name, text } = (op ?? {}) as { op?: unknown; text?: unknown }
+            return name === 'setOutline' ? leftOut(text) : ''
+          })
+          .join('')}`,
         mutated: true,
         summary: t('aiSumSmartArt'),
       }

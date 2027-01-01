@@ -95,13 +95,19 @@ function sideOf(side: BaseAstNode | undefined) {
 
 /** `SUMIF2`: a function that reads a whole range as its third argument. */
 const READS_RANGE =
-  /^(?:(?:AND|AREAS|AVEDEV|AVERAGE|AVERAGEA|COLUMNS|CONCAT|CORREL|COUNT|COUNTA|COUNTBLANK|COVAR|COVARIANCE.P|COVARIANCE.S|DEVSQ|FILTER|GCD|GEOMEAN|HARMEAN|INTERCEPT|KURT|LCM|MAX|MAXA|MEDIAN|MIN|MINA|MODE|MODE.SNGL|OR|PEARSON|PRODUCT|ROWS|RSQ|SKEW|SKEW.P|SLOPE|SORT|SORTBY|STDEV|STDEV.P|STDEV.S|STDEVA|STDEVP|STDEVPA|STEYX|SUM|SUMPRODUCT|SUMSQ|SUMX2MY2|SUMX2PY2|SUMXMY2|TEXTJOIN|UNIQUE|VAR|VAR.P|VAR.S|VARA|VARP|VARPA|XOR)\d+|(?:COUNTIF|INDEX|INDEX.END|IRR|LARGE|N|PERCENTILE|PERCENTILE.EXC|PERCENTILE.INC|PERCENTRANK|QUARTILE|QUARTILE.EXC|QUARTILE.INC|SMALL|T|TRIMMEAN)0|(?:HLOOKUP|MATCH|RANK|RANK.AVG|RANK.EQ|VLOOKUP|XMATCH)1|(?:NPV|SUBTOTAL)[1-9]\d*|(?:NETWORKDAYS|WORKDAY)2|XIRR[01]|(?:AGGREGATE|LOOKUP|XLOOKUP|XNPV)[12]|(?:DAVERAGE|DCOUNT|DCOUNTA|DGET|DMAX|DMIN|DSUM)[02]|(?:AVERAGEIFS|MAXIFS|MINIFS|SUMIFS)(?:0|\d*[13579])|(?:AVERAGEIF|COUNTIFS|SUMIF)\d*[02468])$/
+  /^(?:(?:AND|AREAS|AVEDEV|AVERAGE|AVERAGEA|COLUMNS|CONCAT|CORREL|COUNT|CROSS.REF|COUNTA|COUNTBLANK|COVAR|COVARIANCE.P|COVARIANCE.S|DEVSQ|FILTER|GCD|GEOMEAN|HARMEAN|INTERCEPT|KURT|LCM|MAX|MAXA|MEDIAN|MIN|MINA|MODE|MODE.SNGL|OR|PEARSON|PRODUCT|ROWS|RSQ|SKEW|SKEW.P|SLOPE|SORTBY|STDEV|STDEV.P|STDEV.S|STDEVA|STDEVP|STDEVPA|STEYX|SUM|SUMPRODUCT|SUMSQ|SUMX2MY2|SUMX2PY2|SUMXMY2|TEXTJOIN|VAR|VAR.P|VAR.S|VARA|VARP|VARPA|XOR)\d+|(?:COUNTIF|INDEX|INDEX.END|IRR|LARGE|N|PERCENTILE|PERCENTILE.EXC|PERCENTILE.INC|PERCENTRANK|QUARTILE|QUARTILE.EXC|QUARTILE.INC|SMALL|SORT|T|TRIMMEAN|UNIQUE)0|(?:HLOOKUP|MATCH|RANK|RANK.AVG|RANK.EQ|VLOOKUP|XMATCH)1|(?:NPV|SUBTOTAL)[1-9]\d*|(?:NETWORKDAYS|WORKDAY)2|XIRR[01]|(?:AGGREGATE|LOOKUP|XLOOKUP|XNPV)[12]|(?:DAVERAGE|DCOUNT|DCOUNTA|DGET|DMAX|DMIN|DSUM)[02]|(?:AVERAGEIFS|MAXIFS|MINIFS|SUMIFS)(?:0|\d*[13579])|(?:AVERAGEIF|COUNTIFS|SUMIF)\d*[02468])$/
 
 /** `LEFT0`: what takes a range cell by cell in this argument in Excel as in our engine, in SUMPRODUCT
  *  too, and what only outside of it. A formula with anything else on the way is held. */
 const BY_CELL =
   /^(?:(?:R_\d+|[-+*/^&=<>%]+|ABS|CEILING|CHAR|CODE|CONCATENATE|COS|DATE|DATEVALUE|DAY|EXACT|EXP|FIND|FLOOR|HOUR|INT|ISBLANK|ISERROR|ISNUMBER|ISTEXT|LEFT|LEN|LN|LOG|LOG10|LOWER|MID|MINUTE|MOD|MONTH|NOT|POWER|PROPER|REPLACE|RIGHT|ROUND|ROUNDDOWN|ROUNDUP|SEARCH|SIGN|SIN|SQRT|SUBSTITUTE|TEXT|TIME|TRIM|TRUNC|UPPER|VALUE|WEEKDAY|YEAR)\d+|(?:COUNTIF|SUMIF)1|COUNTIFS\d*[13579]|SUMIFS\d*[02468]|MATCH0)$/
 const BY_CELL_IN_A_CELL = /^(?:(?:CHOOSE|IF|IFERROR|IFNA)\d+|AVERAGEIF1|HLOOKUP0|RANK0|VLOOKUP0)$/
+
+/** What gives an array, and where in an array formula such a function takes one whole. */
+const MAKES_ARRAY =
+  /^(?:CHOOSECOLS|CHOOSEROWS|DROP|EXPAND|FILTER|FREQUENCY|HSTACK|LINEST|MMULT|SEQUENCE|SORT|SORTBY|TAKE|TEXTSPLIT|TOCOL|TOROW|TRANSPOSE|UNIQUE|VSTACK|WRAPCOLS|WRAPROWS)$/i
+const TAKES_ARRAY =
+  /^(?:(?:CHOOSECOLS|CHOOSEROWS|DROP|EXPAND|TAKE|TOCOL|TOROW|TRANSPOSE|WRAPCOLS|WRAPROWS)0|(?:HSTACK|VSTACK)\d+|(?:FREQUENCY|LINEST|MMULT)[01])$/
 
 const isUnion = ({ nodeType }: BaseAstNode) => (nodeType as number) === NODE.union
 const isCell = (node: BaseAstNode) =>
@@ -126,7 +132,7 @@ function isCutToOneCell(range: BaseAstNode, array: boolean): boolean {
     )
       return false
     const isOfLambda = (reader.nodeType as number) === NODE.root && !!reader.getParent()
-    if (isOfLambda || READS_RANGE.test(argument))
+    if (isOfLambda || READS_RANGE.test(argument) || (array && TAKES_ARRAY.test(argument)))
       return array || /^(?:AGGREGATE|LOOKUP|SUMPRODUCT)$/.test(name)
         ? !passed.every((of) => BY_CELL.test(of))
         : !isConstant && passed.length > 0
@@ -141,7 +147,10 @@ function isUnknown(node: BaseAstNode, all: BaseAstNode[], array: boolean): boole
   const [kind, token] = [node.nodeType as number, node.getToken()]
   const isRange = isUnion(node) || (kind === NODE.parameter && all.some(isUnion))
   const isSide = isUnion(node.getParent() ?? node) && !isUnion(node)
-  const isMany = isRange || (!isSide && /^(?:INDEX$|OFFSET$|\{)/i.test(token))
+  const isMany =
+    isRange ||
+    (!isSide && /^(?:CROSS\.REF$|INDEX$|OFFSET$|\{)/i.test(token)) ||
+    (array && kind === NODE.function && MAKES_ARRAY.test(token))
   if (isMany && isCutToOneCell(node, array)) return true
   if (kind === NODE.function && /^TEXT$/i.test(token)) {
     const format = node.getChildren()[1]?.getToken()
@@ -195,7 +204,17 @@ const lacksFormula = (array: boolean, isFixed = false) =>
   )
 export const engineLacksFormula = lacksFormula(false)
 const lacksArray = lacksFormula(true)
-const lacksFixedArray = lacksFormula(true, true)
+const lacksArrayFunction = lacksFormula(true, true)
+/** With several columns of x Univer's LINEST may differ from Excel's. By the text: formulas that
+ *  differ in their cells only have one answer above. */
+const fitsSeveral = (formula: string): boolean =>
+  (formula.match(/\bLINEST\(/gi) ?? []).length >
+  [
+    ...formula.matchAll(
+      /\bLINEST\([^(),]+(?:,(?:[^(),!]*!)?\$?([A-Z]+)\$?(\d+):\$?([A-Z]+)\$?(\d+))?[,)]/gi,
+    ),
+  ].filter(([, from, first, to, last]) => from === to || first === last).length
+const lacksFixedArray = (formula: string) => lacksArrayFunction(formula) || fitsSeveral(formula)
 
 /// A formula is held to the file's value only where the engine lacks it and the file has one; with
 /// nothing to keep, the engine's attempt beats a blank cell. A dynamic array keeps its

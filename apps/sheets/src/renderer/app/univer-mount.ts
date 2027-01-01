@@ -25,6 +25,7 @@ import {
   UniverSheetsCorePreset,
   SheetInterceptorService,
   INTERCEPTOR_POINT,
+  ISheetClipboardService,
 } from '@univerjs/preset-sheets-core'
 import UniverPresetSheetsCoreEnUS from '../univer-core-en'
 import { UniverSheetsDataValidationPreset } from '@univerjs/preset-sheets-data-validation'
@@ -58,6 +59,7 @@ import { installPastePrivacy } from '../paste-privacy'
 import { installRemoteImageGuard } from '../remote-image'
 import { installFilteredCopyHook } from '../filtered-copy'
 import { installFormulaSafeFormatPaste, installStyleReplay } from '../style-replay-undo'
+import { formulaPaste } from '../shared-formula-journal'
 import { keepFileCriteria } from '../filter-panel'
 import { installFilterRangeOutlineSuppression } from '../filter-range-outline'
 import { installFormulaBarAutosize } from '../formula-bar-autosize'
@@ -385,6 +387,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   const filteredCopyDisposable = installFilteredCopyHook(runtime)
   const formatPasteDisposable = installFormulaSafeFormatPaste(runtime)
   installStyleReplay(runtime)
+  runtime.univer.__getInjector().get(ISheetClipboardService).addClipboardHook(formulaPaste(runtime))
   // Excel-compatible TSV plain text (TRUE/FALSE, quoted newlines).
   const cellClipboardDisposable = installCellClipboard(runtime, lazyWorkbookRef, setMessage)
   // Pasted HTML: remote pictures become links, style imports go (paste-privacy.ts).

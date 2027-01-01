@@ -3,11 +3,11 @@
 import type { zh } from './zh'
 
 export const ms = {
-  appChartVideo: 'Chart video',
-  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
+  appChartVideo: 'Video carta',
+  appChartVideoNeedsTable: 'Pilih jadual yang mempunyai tajuk dan nombor dahulu.',
   appRemoveBackground: 'Alih keluar latar belakang',
-  appPlaceInCell: 'Place in Cell',
-  appPlaceOverCells: 'Place over Cells',
+  appPlaceInCell: 'Letak dalam sel',
+  appPlaceOverCells: 'Letak di atas sel',
   appEditPicture: 'Sunting imej',
   appDelimitedSaveTitle: 'Simpan sebagai {format}?',
   appDelimitedSaveBody:
@@ -301,24 +301,24 @@ export const ms = {
   appPivotSheetNoStructural:
     'Jadual Pangsi pada helaian ini tidak akan bergerak bersama selnya — baris dan lajur tidak boleh disisipkan atau dipadam di sini, dan sel tidak boleh dicantumkan. Buat perubahan pada helaian tanpa Jadual Pangsi, contohnya dalam salinan data.',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'Helaian ini ialah sumber data bagi jadual pangsi. Baris pengepala, satu baris data dan satu lajur data mesti dikekalkan. Sel atau subjumlah tidak boleh disisipkan. Sisipkan atau padam baris dan lajur penuh, atau gunakan salinan pada helaian lain.',
   appPivotFieldGoesAsk:
-    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
-  appPivotFieldGoes: 'Delete column',
+    '{pivot} menggunakan {fields}. Selepas lajur dipadam, jadual pangsi mengekalkan nilainya, tetapi tidak boleh disegar semula sehingga anda menyuntingnya untuk membuang medan tersebut.',
+  appPivotFieldGoes: 'Padam lajur',
   appSaveErrPivotSourceShift:
     'Jadual Pangsi membaca datanya daripada helaian yang baris atau lajurnya telah disisipkan atau dipadam — ini tidak boleh disimpan. Buat asal perubahan tersebut, kemudian simpan.',
   appSaveSerializeFailed:
     'Buku kerja tidak dapat disimpan; suntingan anda kekal dalam dokumen yang dibuka',
   appIconSetUnsupported: 'Gabungan ikon ini tidak boleh disimpan ke xlsx — pilih set ikon lain.',
   appNeedFullLoadSort:
-    'Mengisih, menapis, mengalihkan julat dan memisahkan teks memerlukan mod muat penuh — buku kerja ini terlalu besar dan distrim sebahagian.',
-  appFullLoadFilterTitle: 'Penapisan memerlukan muatan penuh',
+    'Buku kerja ini besar dan mengandungi formula. Selnya tidak boleh diisih, dialihkan, dipisahkan atau dibuang sebagai pendua.',
+  appFullLoadFilterTitle: 'Perintah ini memerlukan seluruh buku kerja',
   appFullLoadFilterBody:
-    'Buku kerja ini besar dan hanya dimuatkan sebahagian secara penstriman. Penapisan (termasuk kiraan nilai) memerlukan data lengkap. Muatkan seluruh buku kerja sekarang?',
+    'Buku kerja ini besar dan hanya sebahagian dimuatkan. Perintah ini memerlukan semua data supaya hasilnya betul. Muatkan seluruh buku kerja sekarang, kemudian pilih perintah itu sekali lagi?',
   appFullLoadStart: 'Muat semua',
-  appFullLoadRunning: 'Memuatkan seluruh buku kerja — penapisan tersedia selepas selesai…',
+  appFullLoadRunning: 'Memuatkan seluruh buku kerja…',
   appFullLoadTooLarge:
-    'Buku kerja ini terlalu besar untuk dimuatkan sepenuhnya ke ingatan; penapisan tidak tersedia untuk fail ini.',
+    'Buku kerja ini terlalu besar untuk dimuatkan sepenuhnya ke ingatan, jadi perintah ini tidak tersedia untuk fail ini.',
   appDialogCancel: 'Batal',
   appPivotSheetNoMove: 'Helaian ini mengandungi Jadual Pangsi — pengalihan julat belum disokong.',
   appMergeOverTable:
@@ -377,6 +377,8 @@ export const ms = {
   appPictureTooLarge: 'Imej melebihi 20MB tidak disokong.',
   appPictureBadType: 'Hanya imej PNG, JPEG atau GIF disokong.',
   appPictureInserted: 'Imej disisipkan — ditulis ke dalam fail semasa disimpan (⌘S).',
+  appSheetTooLargeForLines:
+    'Helaian ini terlalu besar untuk disimpan selepas baris, lajur atau sel disisipkan, dipadamkan, dialihkan, diisih atau digabungkan. Suntingan sel boleh disimpan. Buat perubahan ini dalam Excel atau dalam fail yang lebih kecil.',
   appTableNeedsRows: 'Jadual memerlukan baris pengepala serta sekurang-kurangnya satu baris data.',
   appTableTotalsRow: 'Baris jumlah dalam jadual tidak boleh dipadam atau dipindahkan.',
   appTableMoveAcrossSheets:
@@ -526,6 +528,8 @@ export const ms = {
     'Menyimpan sebagai .xls atau .ods memerlukan penukar dokumen, yang tidak tersedia di sini.',
   appOpened: '{name} dibuka — suntingan sel disimpan semula dengan ⌘S.',
   appOpenFailed: 'Tidak dapat membuka buku kerja.',
+  appOpenedUnsavable:
+    'GladOffice tidak dapat menyimpan sel yang diubah dalam buku kerja ini kerana failnya rosak atau dibina dengan cara luar biasa. Bukanya dalam Excel, simpan sebagai salinan baharu, dan bekerja pada salinan itu.',
   appCsvCut:
     'Hanya sebahagian fail ini dibuka: satu helaian boleh memuatkan maksimum 1,048,576 baris dan 16,384 lajur.',
   appGladsheetInvalid: 'Hamparan GladOffice ini tidak dapat dibaca: {details}',
@@ -1161,13 +1165,13 @@ export const ms = {
   appGroupProofing: 'Pembacaan Pruf',
   appWorkbookStatsLabel: 'Statistik Buku Kerja',
   appSheetsCellsFormulas: 'Helaian, sel, formula',
-  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibility: 'Semak Kebolehcapaian',
   appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+    'Cari perkara yang menghalang pembaca yang mendengar buku kerja atau kurang dapat melihatnya',
   appTranslate: 'Terjemah',
   appGroupLanguage: 'Bahasa',
   appTranslateTitle: 'Terjemah pilihan dengan AI',
-  appTranslateDocument: 'Translate document…',
+  appTranslateDocument: 'Terjemah dokumen…',
   appNewCommentDetail: 'Tambah atau edit',
   appDeleteLabel: 'Padam',
   appNoteAtSelection: 'Nota pada pilihan',

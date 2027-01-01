@@ -9,6 +9,7 @@ import { installSheetRangeReferences } from './formula-3d-reference'
 import { installFormulaExcelFixes } from './formula-excel-fixes'
 import { installExtraFunctions } from './formula-extra-functions'
 import { installDateFunctions } from './formula-functions'
+import { installFileSpills } from './file-spills'
 import { installFixedArrays } from './fixed-arrays'
 import { installFormulaGuard } from './formula-guard'
 import { installFormulaLexerFix } from './formula-lexer-fix'
@@ -20,7 +21,8 @@ import { installRateFallback } from './rate-function'
 import { installHeldRelease } from './held-release'
 import { t } from './i18n/locale'
 import { installPastGrid } from './past-grid'
-import { pivotDefinitionsOf } from './sheet-pivots'
+import { pivotCaption, pivotDefinitionsOf } from './sheet-pivots'
+import { installSpillReads } from './spill-reads'
 import { installTableReferences } from './table-references'
 import { loadEntireWorkbook } from './univer-sync/preload'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
@@ -48,6 +50,7 @@ export function installFormulaEngine(
     installExtraFunctions(runtime, {
       path,
       pivots: (sheetId) => pivotDefinitionsOf(stateRef.current, sheetId),
+      caption: (value, format) => pivotCaption(stateRef.current)(value, format),
       manual: () => isManualCalculation(runtime),
     }),
     // MINIFS/MAXIFS over zero matching cells return 0, not blank.
@@ -56,12 +59,14 @@ export function installFormulaEngine(
     // index cache when the criteria was number-coerced ("2026-06").
     installCriteriaCompareCacheFix(),
     installBulkReferenceRemoval(runtime),
+    installSpillReads(runtime),
     // Escaped quotes ("") no longer shift lexer indices and silently
     // rewrite committed formulas.
     installFormulaLexerFix(runtime),
   ]
   installTableReferences(runtime, stateRef)
   installHeldRelease(runtime, stateRef)
+  installFileSpills(runtime, stateRef)
   installCircularFormulas(runtime, stateRef)
   installFixedArrays(runtime, stateRef)
   installFormulaResults(runtime, stateRef)

@@ -31,8 +31,8 @@ const HOW_TO: Record<string, string[]> = {
   ],
   path: [
     'How to: d is SVG path data in the path’s own coordinates, every command.',
-    'reversePath, simplifyPath, breakPath and joinPath keep curves and carry pathD keys along. Each M starts a subpath; a closing point on the start is not an anchor. offsetPath refuses a path with pathD keys.',
-    'boolean flattens curves within 0.1 px and writes one path with the first shape’s style, at its place in the layer order; the shapes it used are removed. Text, images, lines and groups are refused.',
+    'reversePath, simplifyPath, breakPath and joinPath keep curves and pathD keys. Each M starts a subpath; a closing point on the start is not an anchor. offsetPath refuses a path with pathD keys.',
+    'boolean flattens curves within 0.1 px into one path with the first shape’s style and place; the shapes it used are removed. Not for text, images, lines or groups.',
   ],
   animate: [
     'How to: the timeline runs from 0 to duration (ms). setKeys writes a key per time (replacing a key at the same time); easing as in setEasing. Properties: x, y (position), rotation, scaleX, scaleY, opacity, fillColor, strokeColor (solid paints only), strokeWidth, dashOffset (line drawing: dash the stroke first) and pathD (morph: the same commands as the path’s d).',

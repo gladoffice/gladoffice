@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-left-right",
       "title": "Konversi data dan subtitel",
-      "text": "File › Simpan Sebagai… mengonversi JSON, YAML, TOML, dan XML satu sama lain (XML hanya ke JSON atau YAML), menulis CSV dari JSON atau YAML, membaca CSV dan TSV ke JSON, YAML, atau XML, serta mengubah subtitel SRT ke WebVTT dan sebaliknya. Berkas yang gagal diurai tidak ditulis; baris status menjelaskan alasannya. Lihat [CSV ke JSON](convert/csv-to-json) dan [XML ke YAML](convert/xml-to-yaml)."
+      "text": "File › Simpan Sebagai… mengonversi JSON, YAML, TOML, dan XML satu sama lain (XML hanya ke JSON atau YAML), menulis CSV dari JSON atau YAML, membaca CSV dan TSV menjadi JSON, YAML, atau XML, serta mengubah subtitel SRT menjadi WebVTT dan sebaliknya. Berkas subtitel lebih dulu terbuka di [Editor subtitel](apps/subtitles), yang menulis lebih banyak format. Berkas yang gagal diurai tidak ditulis, dan baris status menyebutkan alasannya. Lihat [CSV ke JSON](convert/csv-to-json) dan [XML ke YAML](convert/xml-to-yaml)."
     },
     {
       "glyph": "languages",
@@ -79,6 +79,11 @@
       "glyph": "sparkles",
       "title": "AI membaca dan mengedit berkas",
       "text": "Setelah kunci penyedia AI Anda ditambahkan, asisten dapat membaca dan mengedit berkas yang terbuka. Agen yang Anda hubungkan melalui MCP atau baris perintah juga dapat melakukannya. Editan ini dapat diurungkan seperti editan biasa."
+    },
+    {
+      "glyph": "folder-tree",
+      "title": "Buka folder sebagai proyek",
+      "text": "Tombol **Proyek** di bilah alat menampilkan folder di komputer Anda sebagai pohon berkas. Buka berkas teksnya di tab, edit, tambah, ubah nama, atau hapus berkas, lalu simpan kembali ke folder. Fitur ini memerlukan Chrome, Edge, atau aplikasi desktop; `.git` dan `node_modules` tetap tersembunyi."
     }
   ],
   "sections": [

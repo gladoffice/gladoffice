@@ -80,9 +80,9 @@ export const zh = {
   aiSumSetPageSetup: '更新页面设置',
   aiSumInsertSectionBreak: '插入分节符',
   aiSumApplyCommands: '执行格式命令',
-  aiSumCheckAccessibility: 'Check accessibility',
+  aiSumCheckAccessibility: '检查辅助功能',
   aiSumFindText: '搜索文档',
-  // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
+  // docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF
   aiSumPictureSearch: '已在图片库中搜索“{query}”',
   aiSumSvgAssetSearch: '已在SVG素材库中搜索“{query}”',
   aiSumReadGuide: '阅读编辑指南',

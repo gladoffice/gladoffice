@@ -118,6 +118,6 @@ export default {
   projectErrorNotText: '“{name}” ไม่ใช่ไฟล์ข้อความ จึงแก้ไขที่นี่ไม่ได้',
   projectErrorMissing: '“{name}” ไม่อยู่ในโฟลเดอร์แล้ว',
   projectErrorOther: 'ทำรายการไม่สำเร็จ: {error}',
-  // English until translated (the shell's errorChangedOnDisk)
+  // the shell's errorChangedOnDisk
   projectChangedOnDisk: '“{name}” ถูกโปรแกรมอื่นเปลี่ยนแปลงบนดิสก์หลังจากเปิดที่นี่',
 } satisfies CodeStrings

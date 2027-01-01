@@ -28,7 +28,8 @@ it('Check accessibility lists the findings, a press selects the place, and each 
   doc.kind = 'deck'
   const table = { ...createTable({ rows: 2, cols: 2, y: 600 }), id: 'table', firstRow: false }
   delete table.look
-  table.rows[0]!.cells[1]!.text = 'Year'
+  table.rows[0]!.cells[1]!.text = 'Output'
+  table.rows[1]!.cells[1]!.text = '412'
   doc.pages[0]!.elements = [
     createImage({ id: 'photo', src: 'data:image/png;base64,AA==', name: 'Lake' }),
     table,

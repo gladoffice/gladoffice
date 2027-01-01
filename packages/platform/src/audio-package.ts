@@ -11,7 +11,7 @@ import { inflateWithin, zipDirectory, type ZipDirectoryEntry } from './unzip-cap
  * The project version this build writes: audio-core's GLADAUDIO_SCHEMA and GLADAUDIO_MINOR
  * (whose table imports nothing, for the site build), kept equal by a test
  */
-export const GLADAUDIO_VERSION: readonly [schema: number, minor: number] = [1, 3]
+export const GLADAUDIO_VERSION: readonly [schema: number, minor: number] = [1, 4]
 
 export const AUDIO_PACKAGE_LIMITS = {
   entries: 20_000,
@@ -59,7 +59,7 @@ export const AUDIO_MEDIA_PATH = /^media\/[0-9a-f]{16}\.[a-z0-9]{1,10}$/
  * (audio-core's MEDIA_FILE, kept equal by a test)
  */
 export const AUDIO_SOURCE_PATH =
-  /^media\/[0-9a-f]{16}\.(?:wav|flac|mp3|m4a|aac|ogg|opus|weba|gladmusic)$/
+  /^media\/[0-9a-f]{16}\.(?:wav|flac|mp3|m4a|aac|ogg|opus|weba|gladmusic|gladsound)$/
 
 /**
  * The sounds a `project.json` names (its sources' `file`) that a reader reads, read leniently:

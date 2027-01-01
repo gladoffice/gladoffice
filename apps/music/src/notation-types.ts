@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The score drawing's specs and drawn positions (notation.ts): bars, staves, systems, events.
 import type { KeyInfo, TimeSig, VoiceNo } from '@gladoffice/music-core'
-import type { Clef, OttavaLine, StaffEvent } from './staff-events'
+import type { Clef, LyricRow, OttavaLine, StaffEvent } from './staff-events'
 import type { BarMarks, RampSpan } from './layout'
 import type { SlurSpan } from './slur-spans'
 
@@ -49,6 +49,8 @@ export interface StaffSpec {
   ottavaIn?: OttavaLine
   /** voices whose trill line runs on into the system over a tie */
   trillIn?: VoiceNo[]
+  /** the strings of its tablature, drawn under it at `SystemSpec.tabs` */
+  tab?: number
   /** the staff's own id when it is not the track's (the kit, a grand staff's lower half) */
   staff?: string
   /** false: no name at the system's start (a grand staff's lower half) */
@@ -67,6 +69,8 @@ export interface SystemSpec {
    */
   staffTops?: number[]
   height?: number
+  /** from each staff's top line down to its tablature's */
+  tabs?: (number | undefined)[]
   bars: BarSpec[]
   key: KeyInfo
   timeSig: [number, number]
@@ -75,6 +79,13 @@ export interface SystemSpec {
   slurs?: SlurSpan[]
 }
 
+/** A fret number: its left end and width, its string's y, its place in the ascending pitches. */
+export interface DrawnFret {
+  x: number
+  w: number
+  y: number
+  pitch: number
+}
 export interface DrawnEvent {
   note: number
   voice: VoiceNo
@@ -89,6 +100,7 @@ export interface DrawnEvent {
   rest: boolean
   /** y of each notehead (a rest's glyph), in the order of the event's ascending pitches */
   heads: number[]
+  frets?: DrawnFret[]
   /** the stem's x and its ends, when the note has one: a click there takes the whole chord */
   stem?: { x: number; top: number; bottom: number }
 }
@@ -101,11 +113,15 @@ export interface DrawnStaff {
   /** y of the top and bottom staff lines */
   top: number
   bottom: number
+  /** y of the tablature's top and bottom lines */
+  tab?: { top: number; bottom: number }
   events: DrawnEvent[]
-  /** where `drawLyrics` puts this staff's words: verse lines from `base`, the verses drawn */
-  lyrics?: { base: number; line: number; size: number; verses: number[] }
+  /** where `drawLyrics` puts this staff's words: its lines (`rows`) from `base` down */
+  lyrics?: { base: number; line: number; size: number; rows: LyricRow[] }
 }
 export interface DrawnBar {
+  /** not drawn yet: its place from the layout, and no notes (near-systems.ts) */
+  sketch?: true
   section: string
   bar: number
   x: number

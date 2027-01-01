@@ -7,6 +7,7 @@
 import { clickBeats, clickSamples, type TimeSig } from '@gladoffice/music-core'
 import { writableTimeSig } from '@gladoffice/music-core/hum'
 import { openMicrophone, releaseMicrophone } from '@gladoffice/platform/microphone'
+import { openSound } from '@gladoffice/platform/sound-output'
 
 interface HumSetting {
   /** quarter notes per minute */
@@ -81,7 +82,7 @@ export async function startHumTake(setting: HumSetting): Promise<HumTake> {
   let context: AudioContext | undefined
   try {
     context = new AudioContext()
-    await context.resume()
+    await openSound(context)
     return capture(stream, context, setting)
   } catch (error) {
     releaseMicrophone(stream)

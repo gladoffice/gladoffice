@@ -94,6 +94,7 @@ export default {
   'ribbon.review.pencil': 'Bút',
   'ribbon.review.eraser': 'Tẩy',
   'ribbon.review.stamp': 'Con dấu',
+  'ribbon.review.translateDocument': 'Dịch tài liệu…',
   'ribbon.review.comments': 'Mọi chú thích',
   'ribbon.review.stamps.approved': 'Đã phê duyệt',
   'ribbon.review.stamps.notApproved': 'Chưa phê duyệt',
@@ -126,7 +127,7 @@ export default {
   'ribbon.protect.redactText': 'Đánh dấu văn bản',
   'ribbon.protect.redactArea': 'Đánh dấu vùng',
   'ribbon.protect.applyRedactions': 'Áp dụng',
-  'ribbon.protect.hiddenData': 'Remove hidden data',
+  'ribbon.protect.hiddenData': 'Xóa dữ liệu ẩn',
   'ribbon.protect.removeMetadata': 'Xóa siêu dữ liệu',
   'ribbon.layout.insert': 'Chèn',
   'ribbon.layout.delete': 'Xóa',
@@ -351,20 +352,21 @@ export default {
   'dialogs.properties.encrypted': 'Đã mã hóa',
   'dialogs.properties.notEncrypted': 'Chưa mã hóa',
   'dialogs.properties.signatures': 'Chữ ký số',
-  'dialogs.properties.accessibility': 'Accessibility',
+  'dialogs.properties.accessibility': 'Trợ năng',
   'dialogs.properties.nothingMissing':
-    'Title, language, tags, text, figures and form fields: nothing missing',
-  'dialogs.properties.noTitle': 'No title',
-  'dialogs.properties.noLanguage': 'No language',
-  'dialogs.properties.notTagged': 'No tags for screen readers',
-  'dialogs.properties.noTooltips': 'Form fields without a tooltip: {count} (pages: {pages})',
-  'dialogs.properties.noTabOrder': 'No Tab order set (pages: {pages})',
+    'Đủ tiêu đề, ngôn ngữ, thẻ, văn bản, hình minh họa và trường biểu mẫu',
+  'dialogs.properties.noTitle': 'Thiếu tiêu đề',
+  'dialogs.properties.noLanguage': 'Thiếu ngôn ngữ',
+  'dialogs.properties.notTagged': 'Thiếu thẻ cho trình đọc màn hình',
+  'dialogs.properties.noTooltips':
+    'Trường biểu mẫu thiếu chú giải công cụ: {count} (trang: {pages})',
+  'dialogs.properties.noTabOrder': 'Chưa đặt thứ tự Tab (trang: {pages})',
   'dialogs.properties.noText':
-    'Pages that are pictures without text: {pages}. {command} makes them readable.',
-  'dialogs.properties.noAlt': 'Figures without alternative text: {count} (pages: {pages})',
-  'dialogs.properties.setTabOrder': 'Set Tab order',
-  'dialogs.properties.figureAlt': 'Alternative text of the figure on page {page}',
-  'dialogs.properties.decorative': 'Decorative',
+    'Trang ở dạng ảnh, không có văn bản: {pages}. Dùng {command} để trình đọc màn hình có thể đọc các trang này.',
+  'dialogs.properties.noAlt': 'Hình minh họa thiếu văn bản thay thế: {count} (trang: {pages})',
+  'dialogs.properties.setTabOrder': 'Đặt thứ tự Tab',
+  'dialogs.properties.figureAlt': 'Văn bản thay thế cho hình minh họa ở trang {page}',
+  'dialogs.properties.decorative': 'Trang trí',
   'dialogs.protect.title': 'Bảo vệ bằng mật khẩu',
   'dialogs.protect.body': 'Mã hóa tài liệu bằng AES-256.',
   'dialogs.protect.userPassword': 'Mật khẩu để mở',
@@ -408,23 +410,22 @@ export default {
   'dialogs.applyRedactions.elsewhere': 'Văn bản đã che giấu vẫn còn trong: {places}',
   'dialogs.applyRedactions.unsearched': 'Chưa được tìm kiếm: {places}',
   'dialogs.hiddenData.found':
-    'The PDF is written anew with only what its pages show, its links and its bookmarks. This is removed:',
+    'PDF sẽ được ghi lại và chỉ giữ nội dung hiển thị trên trang, liên kết và dấu trang. Dữ liệu sẽ bị xóa:',
   'dialogs.hiddenData.none':
-    'No hidden data was found. Remove still writes the file anew, without what earlier saves may have left in it.',
+    'Không tìm thấy dữ liệu ẩn. Nút Xóa vẫn ghi lại tệp để loại bỏ dữ liệu có thể còn sót từ các lần lưu trước.',
   'dialogs.hiddenData.stays':
-    'What the pages draw stays, also text that does not show, such as recognized text, and cropped parts of pictures.',
-  'dialogs.hiddenData.forms': 'Form fields (their values stay on the pages)',
-  'dialogs.hiddenData.scripts': 'Scripts and actions',
-  'dialogs.hiddenData.tags': 'Tags for screen readers',
-  'dialogs.hiddenData.other': 'Other data',
+    'Nội dung dùng để hiển thị các trang được giữ lại, kể cả văn bản không hiển thị như văn bản đã nhận dạng và phần hình ảnh bị cắt khuất.',
+  'dialogs.hiddenData.forms': 'Trường biểu mẫu (giá trị vẫn hiển thị trên trang)',
+  'dialogs.hiddenData.scripts': 'Tập lệnh và hành động',
+  'dialogs.hiddenData.tags': 'Thẻ cho trình đọc màn hình',
+  'dialogs.hiddenData.other': 'Dữ liệu khác',
   'dialogs.hiddenData.signed':
-    'This PDF is digitally signed, and its signatures would no longer be valid. Use a copy without signatures.',
+    'PDF này có chữ ký số. Việc ghi lại tệp sẽ làm mất hiệu lực của chữ ký. Hãy dùng bản sao không có chữ ký.',
   'dialogs.hiddenData.redactions':
-    'Apply the redactions first: the text under the marks would stay in the file.',
+    'Hãy áp dụng che giấu nội dung trước vì văn bản dưới các vùng đánh dấu sẽ vẫn còn trong tệp.',
   'dialogs.hiddenData.refused':
-    'This PDF cannot be written anew safely: it has hidden layers, an XFA form or something that cannot be read. Nothing was changed.',
-  'dialogs.hiddenData.changed':
-    'The document changed in the meantime. Open Remove hidden data again.',
+    'Không thể ghi lại PDF này một cách an toàn vì có lớp ẩn, biểu mẫu XFA hoặc nội dung không đọc được. Tệp chưa bị thay đổi.',
+  'dialogs.hiddenData.changed': 'Tài liệu vừa thay đổi. Hãy mở lại Xóa dữ liệu ẩn.',
   'dialogs.removeMetadata.signed':
     'Tệp PDF này đã được ký số. Việc xóa siêu dữ liệu sẽ ghi lại toàn bộ tệp, khiến các chữ ký không còn hợp lệ.',
   'dialogs.createId.title': 'ID số mới',
@@ -544,7 +545,7 @@ export default {
   'edit.case.menu': 'Đổi kiểu chữ hoa/thường',
   'edit.case.sentence': 'Viết hoa chữ đầu câu',
   'edit.image.insert': 'Hình ảnh',
-  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  // docs/spec/pdf-image-tools.md, Insert image
   'edit.image.upload': 'Tải ảnh lên…',
   'edit.image.imageLibrary': 'Thư viện ảnh…',
   'edit.image.svgLibrary': 'Thư viện tài nguyên SVG…',
@@ -701,7 +702,7 @@ export default {
   'forms.xfa.saveMessage':
     'Việc lưu PDF này có thể làm mất dữ liệu biểu mẫu XFA. Hãy giữ một bản sao của tệp gốc trước khi tiếp tục.',
   'forms.xfa.continueSave': 'Vẫn lưu',
-  'protect.hiddenDataRemoved': 'Hidden data removed.',
+  'protect.hiddenDataRemoved': 'Đã xóa dữ liệu ẩn.',
   'protect.metadataRemoved': 'Đã xóa siêu dữ liệu tài liệu.',
   'protect.alreadyEncrypted': 'Tài liệu đã được bảo vệ. Hãy gỡ bảo mật trước để thay đổi.',
   'protect.signHint':
@@ -1029,7 +1030,8 @@ export default {
   'aiSteps.annotationRemove': 'Đã xóa một chú thích',
   'aiSteps.signature': 'Đã đặt chữ ký',
   'aiSteps.bookmarksSet': 'Đã thay thế các dấu trang',
-  'aiSteps.accessibilitySet': 'Changed the accessibility of the document',
+  'aiSteps.accessibilitySet': 'Đã thay đổi thiết lập trợ năng của tài liệu',
+  'aiSteps.textsWrite': 'Đã ghi văn bản đã dịch',
   'aiSteps.compress': 'Đã nén PDF',
   'aiSteps.ocr': 'Đã nhận dạng văn bản',
   'aiSteps.render': 'Đã hiển thị {pages}',

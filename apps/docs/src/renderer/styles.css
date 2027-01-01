@@ -2204,9 +2204,7 @@ th.cell-rev-del {
    variable from App.tsx's .doc-page injection; mixed docs set it per block via
    the layout decoration channel (doc-charspace-block). Both selectors also
    reach preview/export clones (.pv-content carries the doc-page class). */
-.doc-page {
-  letter-spacing: var(--doc-char-space, normal);
-}
+.doc-page,
 .doc-page .doc-charspace-block {
   letter-spacing: var(--doc-char-space, normal);
 }
@@ -2247,10 +2245,12 @@ th.cell-rev-del {
   display: none !important;
 }
 
-/* a page end inside a paragraph that stands in a column (PageGapSpec.after) */
+/* a page or column end inside a paragraph that stands in a column (PageGapSpec.after); its mark
+   goes with its last lines */
 .editor-scroll .doc-page:not(.measuring-natural) .page-gap {
   top: calc(-1 * var(--gap-raise, 0px));
 }
+.editor-scroll .show-marks .doc-page:not(.measuring-natural) .page-gap-cut-para::after,
 .editor-scroll .doc-page:not(.measuring-natural) .page-gap-tail {
   position: relative;
   left: var(--tail-dx);
@@ -2425,7 +2425,7 @@ th.cell-rev-del {
   font-size: 3em;
 }
 
-[data-drop-cap*='"type":"margin"']::first-letter {
+[data-drop-cap*='"type":"margin"']:not(.drop-cap-frame)::first-letter {
   margin-left: -0.6em;
 }
 
@@ -5902,8 +5902,7 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
 }
 
 /* A leading column break moves the text without adding a blank line. */
-.doc-page > * > br.doc-col-br:first-child,
-.doc-page > * > .ProseMirror-separator:first-child + br.doc-col-br {
+.doc-page br.doc-col-br-first:not(:is(td, th, .doc-textbox) *) {
   display: none;
 }
 
@@ -5924,8 +5923,9 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
 
 /* the same break inside a run-mark span (a w:br run carrying rPr): the sibling
    combinator cannot reach the phantom, so the break's own line goes instead
-   and the phantom supplies the single line */
-.doc-page span:last-of-type > br.doc-col-br:last-child {
+   and the phantom supplies the single line; Word ignores the break in a table */
+.doc-page :is(td, th) br.doc-col-br,
+.doc-page span > br.doc-col-br-last {
   display: none;
 }
 
@@ -9610,14 +9610,14 @@ tr > .page-gap-cut {
     color var(--transition-fast);
 }
 
-.table-properties-segment input:checked + span {
+.table-properties-segment input[type='radio']:checked + span {
   border-color: var(--border);
   background: var(--surface);
   box-shadow: var(--docs-shadow-chip);
   color: var(--text);
 }
 
-.table-properties-segment input:focus-visible + span {
+.table-properties-segment input[type='radio']:focus-visible + span {
   /* the shared focus ring, drawn on the visible segment */
   outline: 2px solid var(--accent);
   outline-offset: 2px;

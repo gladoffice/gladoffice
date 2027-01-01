@@ -91,9 +91,9 @@ bring each back once.
 
 ## The worker
 
-One worker for the page, ended after two minutes without a request, as the picture tools' is
-(`packages/heavy-files/src/worker-client.ts`, shared with speech to text). It keeps the engine of the last route (about 350 MB of memory for one
-model). Texts go one at a time, so a Cancel waits for one text. Sentences are split by
+One worker for the page, ended after two and a half minutes without a request
+(`packages/heavy-files/src/worker-client.ts`, shared with speech to text). It keeps the engine of
+the last route (about 350 MB of memory for one model). Texts go one at a time, so a Cancel waits for one text. Sentences are split by
 `Intl.Segmenter`, but not after an abbreviation such as `Dr.`. Speed: 80 to 250 words a second,
 measured on a busy machine.
 
@@ -122,8 +122,8 @@ better itself (`texts`, `writeTexts`).
 - `an address, a field or a code alone stays as it is`
 - `a sentence whose address, field or code was spoiled is kept and listed`
 
-`packages/heavy-files/tests/worker-client.test.ts`: `the worker ends after two minutes with no request,
-and the next request starts another`.
+`packages/heavy-files/tests/worker-client.test.ts`: `the worker ends after two and a half
+minutes with no request, and the next request starts another`.
 
 `packages/ai-web/tests/translate-document-dialog.test.ts`:
 
@@ -135,8 +135,8 @@ and the next request starts another`.
 - `says why the device cannot translate`
 - `a failed download is said, and Translate tries again`
 
-Editors: Translate document… is there without a provider (Docs, Sheets, Slides and Design), but not in
-a build without the pack. CLI:
+Editors: Translate document… is there without a provider (Docs, Sheets, Slides, Design and PDF), but not in
+a build without the pack. PDF: `the device translates a PDF, from the language of its first pages`. CLI:
 `translate writes a copy in the other language`.
 
 ## Size budget
@@ -145,5 +145,5 @@ a build without the pack. CLI:
 
 ## Not covered
 
-The app's other languages; terms on the device; between the two Chinese scripts; PDF; a better model for the desktop app
+The app's other languages; terms on the device; between the two Chinese scripts; PDF in the CLI; a better model for the desktop app
 ([../research/beta-plans/desktop-translation.md](../research/beta-plans/desktop-translation.md)).

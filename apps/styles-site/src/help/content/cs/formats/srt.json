@@ -31,16 +31,16 @@
       ]
     },
     {
-      "h2": "Co dělá Kód a text s SRT",
+      "h2": "Co dělá Editor titulků s SRT",
       "list": [
         {
-          "text": "Otevírá soubor jako prostý text, takže můžete opravit překlep, změnit čas nebo rozdělit řádek. Najít a nahradit s regulárními výrazy pomáhá upravit mnoho titulků najednou."
+          "text": "Zobrazí titulky v tabulce, kde můžete opravit text, rozdělit a sloučit řádky a posunout, roztáhnout nebo synchronizovat časy vedle propojeného videa."
         },
         {
-          "text": "Čte soubory v UTF-8, UTF-16 i starších kódováních jako GBK, Big5 či Windows-1252, běžných u starších titulků, a ve výchozím nastavení je ukládá jako UTF-8."
+          "text": "Čte soubory v UTF-8, UTF-16 i starších kódováních jako GBK, Big5 či Windows-1252, běžných u starších titulků, a upravený soubor uloží v kódování, které měl."
         },
         {
-          "text": "Soubor › Uložit jako… › Titulky WebVTT (.vtt) soubor převede. Časy dostanou před milisekundy `.`, čísla titulků se odstraní a `<i>`, `<b>` a `<u>` se zachovají; jiné značky jako `<font>` se odstraní."
+          "text": "Soubor › Uložit jako… › Titulky WebVTT (.vtt) soubor převede a ve stejném seznamu jsou i ASS, SBV, TTML a LRC. Časy dostanou před milisekundy `.`, čísla titulků se odstraní a `<i>`, `<b>` a `<u>` se zachovají; jiné značky jako `<font>` se odstraní."
         }
       ]
     },
@@ -54,7 +54,7 @@
       "h2": "Omezení",
       "list": [
         {
-          "text": "Není tu časová osa ani náhled videa: časy upravujete jako text."
+          "text": "Barvy a polohy ve značkách jako `<font>` nebo `{\\an8}` v souboru zůstanou, ale na obraze se nezobrazují."
         },
         {
           "text": "Přehrávač [aplikace Video](apps/video) nenačítá soubory titulků uložené vedle videa."
@@ -64,8 +64,12 @@
   ],
   "apps": [
     {
+      "app": "subtitles",
+      "text": "Upravuje, časuje a kontroluje titulky vedle jejich videa a ukládá je v sedmi formátech titulků."
+    },
+    {
       "app": "text",
-      "text": "Otevírá a ukládá ho jako text a převádí na WebVTT přes Soubor › Uložit jako…."
+      "text": "Zobrazí soubor jako prostý text přes Soubor › Otevřít v editoru, když se chcete podívat na samotné titulky v surové podobě."
     }
   ],
   "compare": {
@@ -92,12 +96,12 @@
   "faq": [
     {
       "q": "Proč moje titulky zobrazují podivné znaky?",
-      "a": "Soubor byl nejspíš uložen ve starším regionálním kódování. Klikněte na kódování ve stavovém řádku, vyberte Znovu otevřít s kódováním a zvolte správné, pak uložte; soubor se zapíše jako UTF-8."
+      "a": "Soubor byl nejspíš uložen ve starším regionálním kódování. Než cokoli upravíte, klikněte na kódování ve stavovém řádku a vyberte správné."
     },
     {
       "q": "Mohu posunout všechny časy titulků najednou?",
-      "a": "Ne, není tu příkaz pro posun či změnu měřítka časování. Časy můžete měnit jednotlivě nebo přes Najít a nahradit."
+      "a": "Ano. V Editoru titulků posune příkaz Časování › **Posunout časy…** všechny titulky, nebo vybraný a všechny po něm. **Změnit rychlost…** je roztáhne pro jinou snímkovou frekvenci."
     }
   ],
-  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
+  "related": ["formats/vtt", "formats/ass", "formats/mp4", "formats/txt"]
 }

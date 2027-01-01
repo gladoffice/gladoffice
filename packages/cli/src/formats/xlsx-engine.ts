@@ -72,7 +72,12 @@ export class XlsxEngineClient {
   private readonly mediaIds = new Map<string, Map<string, string>>()
   private readonly recalcSessions = new Map<
     string,
-    { id: string; date1904: boolean; named: RecalcInput['edits'] }
+    {
+      id: string
+      date1904: boolean
+      named: RecalcInput['edits']
+      expand: ReturnType<typeof namedFormulas>
+    }
   >()
 
   private async instance(): Promise<XlsxEngine> {
@@ -195,29 +200,27 @@ export class XlsxEngineClient {
         opened.definedNames ?? [],
       )
       for (const sheet of opened.sheets) {
-        if (!expand && !sheet.tables?.length) continue
         const { cells } = engine.read_formula_cells(opened.sessionId, sheet.id) as {
           cells: { row: number; column: number; formula: string }[]
         }
         for (const cell of cells) {
           const formula = nameOwnTable(cell, sheet.tables ?? []) ?? cell.formula
-          const input = expand ? expand(formula, sheet.name) : formula
+          const input = expand(formula, sheet.name)
           if (input && input !== cell.formula)
             named.push({ sheet: sheet.name, row: cell.row, column: cell.column, input })
         }
       }
-      session = { id: opened.sessionId, date1904: opened.date1904 === true, named }
+      session = { id: opened.sessionId, date1904: opened.date1904 === true, named, expand }
       this.recalcSessions.set(input.path, session)
     }
-    const { date1904 } = session
+    const { date1904, expand } = session
+    const edits = input.edits.map((edit) =>
+      edit.input.startsWith('=') ? { ...edit, input: expand(edit.input, edit.sheet) } : edit,
+    )
     // TEXT as the editor computes it (IronCalc's own formatter misses Excel's elapsed time,
     // currency and grouping codes); the engine is shared, so per call, with this file's dates
     set_text_format((value: number | string, code: string) => textFunction(value, code, date1904))
-    return engine.recalc_cells(
-      session.id,
-      [...session.named, ...input.edits],
-      input.reads,
-    ) as unknown
+    return engine.recalc_cells(session.id, [...session.named, ...edits], input.reads) as unknown
   }
 
   stop(): void {

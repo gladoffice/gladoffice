@@ -1,0 +1,71 @@
+{
+  "title": "LRC file: synced song lyrics and how to edit them | GladOffice",
+  "description": "An .lrc file holds the lyrics of a song with the time of each line. See what is inside, correct lines and times in your browser and convert LRC to SRT or VTT.",
+  "h1": "LRC",
+  "name": "LRC synced lyrics",
+  "lead": "An LRC file is a text file with the lyrics of a song and the moment each line is sung. Music players show the lines as the song plays.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.lrc`",
+      "src": ["apps/web/src/shell-registry.ts kindRegistry subtitles"]
+    },
+    {
+      "label": "Kind of file",
+      "value": "Plain text, a time in brackets before each line",
+      "src": ["general: LRC lyrics file format"]
+    },
+    {
+      "label": "Time step",
+      "value": "A hundredth of a second",
+      "src": ["docs/spec/subtitles.md › 4. What a format cannot hold (precision)"]
+    },
+    {
+      "label": "Standard",
+      "value": "None; players follow the same convention",
+      "src": ["general: LRC lyrics file format"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What is inside",
+      "paragraphs": [
+        "A line reads `[01:23.45]Words of the song`. Several times before one line repeat it, as for a chorus. Tags such as `[ti:]`, `[ar:]` and `[al:]` name the title, the artist and the album, and `[offset:]` moves all times together.",
+        "LRC has a start for each line and no end: a line stays until the next one begins, or until a time without words."
+      ],
+      "src": [
+        "general: LRC lyrics file format",
+        "docs/spec/subtitles.md › 2. Nothing is lost on Save (LRC)"
+      ]
+    },
+    {
+      "h2": "What the Subtitle editor does with LRC",
+      "list": [
+        {
+          "text": "Shows each line as a cue with a start and an end. The last line gets five seconds until you set its end.",
+          "src": ["docs/spec/subtitles.md › 2. Nothing is lost on Save (LRC)"]
+        },
+        {
+          "text": "Keeps a line with several times as one line in the file as long as you edit none of its cues.",
+          "src": ["docs/spec/subtitles.md › 2. Nothing is lost on Save (LRC)"]
+        },
+        {
+          "text": "Links the song, so you can set the start of each line with the `[` key while it plays.",
+          "src": ["docs/spec/subtitles.md › 9. The editor (Media)"]
+        },
+        {
+          "text": "Warns when something you added does not fit into LRC, such as a line break inside a cue or two overlapping lines.",
+          "src": ["docs/spec/subtitles.md › 4. What a format cannot hold"]
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "subtitles",
+      "text": "Edits the lines and their times, and saves them as LRC or as subtitles for a video.",
+      "src": ["docs/spec/subtitles.md › 9. The editor"]
+    }
+  ],
+  "related": ["formats/srt", "formats/ass", "formats/mp3"]
+}

@@ -7,7 +7,9 @@
  */
 import { arrange, secondsAt, secondsFor, type Arrangement } from '../arrange'
 import type { MusicDoc, Track } from '../model'
-import { playedScore, trackVoice } from '../played-track'
+import { playedScore, sings, trackVoice } from '../played-track'
+import { singing } from '../sing/on-use'
+import type { PhraseNote } from '../sing/phrases'
 import type { VoiceData } from './voice-data'
 import { renderVoiceData, voiceDataSamples } from './voice-render'
 import { applyMaster, compressorFor } from './master'
@@ -46,6 +48,8 @@ export interface SegmentSpec {
     /** schema 3 */
     pizz?: true
     recover?: number
+    /** a singing track: the phrase this event is */
+    phrase?: PhraseNote[]
   }[]
   params: Record<string, number>
   /** what plays: the kept voice or the preset's (played-track.ts, `trackVoice`) */
@@ -79,6 +83,62 @@ export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number
     const { track, voice, params, key: voiceKey, drum, legato, pizzicato } = trackVoice(own)
     const volume = playedCurve(arrangement, track.id, 'volume', sr)
     const pan = playedCurve(arrangement, track.id, 'pan', sr)
+    /** One segment: `placed` from the piece's sample `start`, in the section of `bar`. */
+    const add = (placed: SegmentSpec['events'], start: number, bar: number, firstNote = start) => {
+      let length = Math.max(
+        ...placed.map((e) => e.offset + voiceDataSamples(voice, params, e.hold, !!e.pizz, sr)),
+      )
+      const cut = segmentCut(cuts.get(track.id), start, length, fadeSamples(sr), firstNote)
+      if (cut) length = cut[1]
+      const part = (points: CurvePoint[]) => curvePart(points, start, start + length)
+      const level = volume.length ? part(volume) : undefined
+      const sides = pan.length
+        ? ([0, 1] as const).map((side) => ({ side, points: part(pan) }))
+        : [undefined]
+      for (const side of sides)
+        specs.push({
+          key: JSON.stringify([voiceKey, params, sr, doc.seed, placed, cut, level, side]),
+          track,
+          section: arrangement.bars[bar]!.section.id,
+          start,
+          length,
+          events: placed,
+          params,
+          voice,
+          voiceKey,
+          drum,
+          ...(cut ? { cut } : {}),
+          ...(level ? { volume: level } : {}),
+          ...(side ? { pan: side } : {}),
+        })
+    }
+    if (sings(track)) {
+      // phrases that start together share a segment: a track has one segment a start
+      const byStart = new Map<
+        number,
+        { bar: number; firstNote: number; placed: SegmentSpec['events'] }
+      >()
+      for (const { start, first, bar, notes } of singing().sungPhrases(
+        doc,
+        arrangement,
+        track,
+        events,
+      )) {
+        const at = Math.round(start * sr)
+        const event = {
+          offset: 0,
+          hold: notes.at(-1)!.end,
+          pitches: [notes[0]!.midi],
+          vel: 1,
+          phrase: notes,
+        }
+        const together = byStart.get(at)
+        if (together) together.placed.push(event)
+        else byStart.set(at, { bar, firstNote: Math.round(first * sr), placed: [event] })
+      }
+      for (const [start, { bar, firstNote, placed }] of byStart) add(placed, start, bar, firstNote)
+      continue
+    }
     const byBar = new Map<number, number[]>()
     events.forEach((event, i) => {
       const list = byBar.get(event.bar)
@@ -87,7 +147,7 @@ export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number
     })
     for (const [bar, list] of byBar) {
       const barStart = arrangement.bars[bar]!.start
-      const placed = list.map((i) => {
+      const placed = list.map((i): SegmentSpec['events'][number] => {
         const e = events[i]!
         const previous = legato ? events[i - 1] : undefined
         // legato instruments glide from the previous note when it reaches this one (in beats,
@@ -113,33 +173,7 @@ export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number
           vel: e.vel,
         }
       })
-      let length = Math.max(
-        ...placed.map((e) => e.offset + voiceDataSamples(voice, params, e.hold, !!e.pizz, sr)),
-      )
-      const start = Math.round(secondsAt(arrangement, barStart) * sr)
-      const cut = segmentCut(cuts.get(track.id), start, length, fadeSamples(sr))
-      if (cut) length = cut[1]
-      const part = (points: CurvePoint[]) => curvePart(points, start, start + length)
-      const level = volume.length ? part(volume) : undefined
-      const sides = pan.length
-        ? ([0, 1] as const).map((side) => ({ side, points: part(pan) }))
-        : [undefined]
-      for (const side of sides)
-        specs.push({
-          key: JSON.stringify([voiceKey, params, sr, doc.seed, placed, cut, level, side]),
-          track,
-          section: arrangement.bars[bar]!.section.id,
-          start,
-          length,
-          events: placed,
-          params,
-          voice,
-          voiceKey,
-          drum,
-          ...(cut ? { cut } : {}),
-          ...(level ? { volume: level } : {}),
-          ...(side ? { pan: side } : {}),
-        })
+      add(placed, Math.round(secondsAt(arrangement, barStart) * sr), bar)
     }
   }
   return specs
@@ -174,7 +208,7 @@ function voiceFor(
   // the seed comes from the preset's name, so a kept voice sounds exactly as its preset
   const content = `${preset}:${event.pitches.join(',')}:${event.hold}:${event.vel}${spec.drum ? `:${event.offset}` : ''}`
   const voiceKey = spec.voiceKey === preset ? '' : `|voice:${spec.voiceKey}`
-  const key = `${content}|${JSON.stringify(spec.params)}|${seed}|${sr}${event.previousMidi === undefined ? '' : `|from:${event.previousMidi}`}${event.pizz ? '|pizz' : ''}${event.recover === undefined ? '' : `|recover:${event.recover}`}${voiceKey}`
+  const key = `${content}|${JSON.stringify(spec.params)}|${seed}|${sr}${event.previousMidi === undefined ? '' : `|from:${event.previousMidi}`}${event.pizz ? '|pizz' : ''}${event.recover === undefined ? '' : `|recover:${event.recover}`}${event.phrase ? `|sings:${JSON.stringify(event.phrase)}` : ''}${voiceKey}`
   const cached = voices.get(key)
   if (cached) return cached
   const rendered = Float32Array.from(
@@ -186,7 +220,11 @@ function voiceFor(
       event.vel,
       sr,
       mulberry32(hash32(content, seed)),
-      { previousMidi: event.previousMidi, ...(event.pizz ? { pizz: true } : {}) },
+      {
+        previousMidi: event.previousMidi,
+        ...(event.pizz ? { pizz: true } : {}),
+        ...(event.phrase ? { phrase: event.phrase } : {}),
+      },
     ),
   )
   if (event.recover !== undefined) {
@@ -265,7 +303,8 @@ export function aloneMix(out: Float32Array) {
     }
     const gain = Math.hypot(gains.dryL, gains.dryR)
     const end = Math.min(samples.length, out.length - start)
-    for (let i = 0; i < end; i++) {
+    // a segment may start before the window `out` holds
+    for (let i = Math.max(0, -start); i < end; i++) {
       const x = samples[i]!
       const l = side ? first![i]! : 0
       out[start + i]! += (side ? Math.sign(l || x) * Math.hypot(l, x) : x) * gain

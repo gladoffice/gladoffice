@@ -2,10 +2,12 @@
 // Our own layout engine for the ten SmartArt layouts (docs/spec/smartart.md, Layouts), and the
 // one place that says which engine draws a mind map or a flowchart (docs/spec/diagrams.md).
 import { flowchart } from './flowchart'
-import { fitGraph, type Graph } from './graph'
+import { fitGraph, flipped, type Graph } from './graph'
 import { mindMap } from './mind-map'
 import {
   childIndexes,
+  isRightToLeft,
+  shownNodes,
   subtreeEnd,
   type Diagram,
   type DiagramNode,
@@ -29,10 +31,12 @@ export interface DiagramShape extends Rect {
   /** an index into the theme's accents */
   accent: number
   opacity: number
+  /** degrees: a right-to-left diagram's arrow shapes are turned round */
+  rotation?: number
 }
 
 export interface DiagramText extends Rect {
-  align: 'center' | 'left'
+  align: 'center' | 'left' | 'right'
   fontSize: number
   /** dark text (on a half-transparent fill), else light text on the accent */
   dark: boolean
@@ -531,13 +535,42 @@ const LAYOUTS: Record<OfficeLayout, LayoutFn> = {
 }
 
 /** a mind map or a flowchart laid out in a `width` × `height` box at 0, 0 */
-export function layoutGraph({ layout, nodes }: Diagram, width: number, height: number): Graph {
+export function layoutGraph(diagram: Diagram, width: number, height: number): Graph {
   const [w, h] = [Math.max(1, width), Math.max(1, height)]
+  const { nodes, hides } = shownNodes(diagram.nodes)
   return fitGraph(
-    layout === 'mind-map' ? mindMap(nodes) : flowchart(nodes, layout === 'flowchart-right', w, h),
+    diagram.layout === 'mind-map'
+      ? mindMap(nodes, hides)
+      : flowchart(nodes, diagram.layout === 'flowchart-right', w, h, hides),
     w,
     h,
+    isRightToLeft(diagram),
   )
+}
+
+/** the mirror image of a layout in a box `width` wide */
+function mirrored({ nodes, connectors }: DiagramLayoutResult, width: number): DiagramLayoutResult {
+  return {
+    nodes: nodes.map(({ shape, text, picture, ...n }) => ({
+      ...n,
+      ...(shape
+        ? {
+            shape: {
+              ...flipped(shape, width),
+              // turned, not flipped, as PowerPoint does: they are the same above and below
+              ...(/^(chevron|pentagon-arrow)$/.test(shape.geometry) ? { rotation: 180 } : {}),
+            },
+          }
+        : {}),
+      text: { ...flipped(text, width), align: text.align === 'left' ? 'right' : text.align },
+      ...(picture ? { picture: flipped(picture, width) } : {}),
+    })),
+    connectors: connectors.map((c) =>
+      c.kind === 'arrow'
+        ? { ...flipped(c, width), rotation: (540 - c.rotation) % 360 }
+        : { ...c, x1: width - c.x1, x2: width - c.x2 },
+    ),
+  }
 }
 
 /** a diagram in one of Office's layouts laid out in a `width` × `height` box at 0, 0 */
@@ -547,14 +580,12 @@ export function layoutDiagram(
   height: number,
 ): DiagramLayoutResult {
   const o = new Out(diagram.nodes)
-  LAYOUTS[diagram.layout as OfficeLayout](
-    o,
-    childIndexes(diagram.nodes, -1),
-    Math.max(1, width),
-    Math.max(1, height),
-  )
+  const w = Math.max(1, width)
+  const h = Math.max(1, height)
+  LAYOUTS[diagram.layout as OfficeLayout](o, childIndexes(diagram.nodes, -1), w, h)
   // org chart places children before their parent; every layout reports outline order
   const order = new Map(diagram.nodes.map((n, i) => [n.id, i]))
   o.nodes.sort((a, b) => order.get(a.nodeId)! - order.get(b.nodeId)!)
-  return { nodes: o.nodes, connectors: o.connectors }
+  const out = { nodes: o.nodes, connectors: o.connectors }
+  return isRightToLeft(diagram) ? mirrored(out, w) : out
 }

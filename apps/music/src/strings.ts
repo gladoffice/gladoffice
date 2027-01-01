@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import { format, type Params } from '@gladoffice/i18n'
 import { lazyStrings } from '@gladoffice/i18n/lazy-strings'
+import type { TabTuning } from '@gladoffice/music-core'
+import { SoundOutputError } from '@gladoffice/platform/sound-output'
+import { soundOutputText } from '@gladoffice/ui/sound-output'
 
 // English defines the key set; translations live in ./i18n/<lang>.ts and load on demand.
 export const en = {
@@ -543,6 +546,8 @@ export const en = {
   preset_sub808: '808 sub bass',
   preset_fmBass: 'FM bass',
   preset_choir: 'Choir',
+  preset_singer: 'Robot singer',
+  preset_singerHigh: 'Robot singer, high',
   preset_clap: 'Clap',
   preset_shaker: 'Shaker',
   preset_tambourine: 'Tambourine',
@@ -678,6 +683,19 @@ export const en = {
   keepSounds: 'Keep the instrument sounds in the file',
   issueVoiceSampled:
     'This file uses sampled instruments, which this version cannot play yet; the track plays as {fallback}.',
+  // decision 2026-12-31 (docs/spec/music/editor.md, Tablature)
+  tablature: 'Tablature',
+  tab_guitar: 'Guitar',
+  tab_guitarDropD: 'Guitar, drop D',
+  tab_guitarDadgad: 'Guitar, DADGAD',
+  tab_bass: 'Bass',
+  tab_bass5: 'Bass, 5 strings',
+  tab_ukulele: 'Ukulele',
+  tab_mandolin: 'Mandolin',
+  capo: 'Capo (fret)',
+  tabString: 'String',
+  tabStringFret: '{string}, fret {fret}',
+  issueTab: 'No free string of the tablature can play {note}.',
   issueVoiceUnplayable:
     'The sound kept for this track needs a newer GladOffice; the track plays as {fallback}.',
   // review r8 (docs/spec/music/interchange.md, Song metadata)
@@ -696,6 +714,12 @@ type PendingKey =
   | 'issueVoiceSampled'
   | 'issueVoiceUnplayable'
   | 'sampledFile'
+  | 'tablature'
+  | `tab_${TabTuning}`
+  | 'capo'
+  | 'tabString'
+  | 'tabStringFret'
+  | 'issueTab'
   | 'infoDropped'
   | 'lyricsVersions'
   | 'lyricsNewVersion'
@@ -708,6 +732,8 @@ export type MusicStrings = Record<Exclude<MusicKey, PendingKey>, string> &
 export interface MusicMessage {
   key: MusicKey
   params?: Params
+  /** the words themselves, from a dictionary that is not Music's, in place of the key's */
+  text?: string
   /** a failure's thrown error: the status line offers Copy error details for it */
   error?: unknown
   /** a long action's share done (0 to 1): the status line adds it as a percentage */
@@ -723,6 +749,28 @@ export const { stringsFor: loadStrings } = lazyStrings<MusicStrings>(
 export function translate(strings: MusicStrings, key: MusicKey, params?: Params): string {
   return format(strings[key] ?? en[key], params)
 }
+
+/**
+ * Says in the status line why Play or Record failed, unless the player was asked for something
+ * else while the words loaded.
+ */
+export async function playFailed(
+  error: unknown,
+  lang: string,
+  player: { readonly plays: number },
+  say: (message: MusicMessage) => void,
+): Promise<void> {
+  const { plays } = player
+  const text = error instanceof SoundOutputError ? await soundOutputText(error, lang) : undefined
+  if (plays === player.plays) say({ ...renderFailed(error), ...(text ? { text } : {}) })
+}
+
+/** What it says when a render fails. */
+export const renderFailed = (error: unknown): MusicMessage => ({
+  key: 'renderFailed',
+  params: { reason: error instanceof Error ? error.message : String(error) },
+  error,
+})
 
 /**
  * A reason without its closing full stop, for a message that adds its own: the Latin stop

@@ -3,7 +3,7 @@
   "description": "Tukar sari kata SubRip .srt kepada WebVTT .vtt untuk pemain video HTML5. Percuma dalam pelayar, tanpa muat naik. Masa, condong dan pemisah baris kekal.",
   "h1": "Tukar SRT kepada VTT",
   "lead": "Tukar sari kata SubRip kepada WebVTT, format sari kata yang dimainkan oleh pelayar dengan unsur HTML `<track>`. Masa dan teks kekal sama.",
-  "app": "text",
+  "app": "subtitles",
   "why": {
     "h2": "Mengapa tukar SRT kepada VTT",
     "text": "SRT ialah fail sari kata paling lazim, tetapi pelayar tidak memainkannya dalam halaman web. Unsur HTML `<track>` membaca WebVTT, jadi video di laman web memerlukan sari kata `.vtt`."
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Buka fail SRT anda",
-      "text": "Tekan **Buka Kod & Teks** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.srt`, atau lepaskannya pada tetingkap."
+      "text": "Tekan **Buka Editor sari kata** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.srt`, atau lepaskannya pada tetingkap."
     },
     {
       "title": "Simpan sebagai VTT",
-      "text": "Pilih Fail › Simpan Sebagai…, kemudian **Sari Kata WebVTT (.vtt)** dalam senarai Simpan sebagai jenis."
+      "text": "Pilih Fail › Simpan Sebagai…, kemudian **Sari Kata WebVTT (.vtt)**. Jika format baharu tidak dapat menampung sesuatu, aplikasi menamakannya terlebih dahulu."
     },
     {
       "title": "Pilih tempat simpanan",
@@ -63,7 +63,7 @@
     {
       "h2": "Fail SRT lama dengan pengekodan lain",
       "paragraphs": [
-        "Banyak fail SRT disimpan dengan pengekodan lama seperti Windows-1252, GB18030 atau Big5. Aplikasi Kod & Teks mengesan pengekodan ketika membuka fail dan bar status memaparkannya. Jika huruf kelihatan salah, gunakan pemilih pengekodan pada bar status untuk membuka semula fail dengan pengekodan betul sebelum menukar. VTT sentiasa UTF-8, seperti yang dijangka oleh pelayar."
+        "Banyak fail SRT disimpan dalam pengekodan lama seperti Windows-1252, GB18030 atau Big5. Editor sari kata memaparkan pengekodan yang digunakannya pada baris status. Jika hurufnya kelihatan salah, pilih pengekodan yang betul di situ sebelum anda menyunting atau menukar. Fail VTT sentiasa UTF-8, seperti yang dijangka oleh pelayar."
       ]
     }
   ],
@@ -74,7 +74,7 @@
     },
     {
       "q": "Bagaimana jika SRT saya mempunyai segmen rosak?",
-      "a": "Blok tanpa baris masa yang sah, atau dengan masa tamat yang tidak selepas masa mula, dilangkau. Segmen sari kata lain ditukar."
+      "a": "Sari kata yang masanya tidak dapat dibaca ditinggalkan, dan aplikasi memberitahu anda sebelum menyimpan. Sari kata yang tamat sebelum bermula ditandakan dalam jadual; betulkannya sebelum anda menukar, kerana ia ditulis seadanya."
     }
   ],
   "related": [
@@ -83,6 +83,6 @@
     "formats/vtt",
     "formats/mp4",
     "apps/video",
-    "apps/text"
+    "apps/subtitles"
   ]
 }

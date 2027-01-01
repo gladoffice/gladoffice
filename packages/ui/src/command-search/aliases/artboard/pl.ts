@@ -50,6 +50,7 @@ export default {
   'toolbar.image.Filters':
     'korekcja obrazu, jasność, kontrast, nasycenie, rozmycie, sepia, skala szarości, czarno-biały',
   'toolbar.image.Crop to shape': 'przytnij do kształtu, zdjęcie w kole, okrągły kadr, maska obrazu',
+  'toolbar.image.Smart Upscale': 'popraw jakość, super rozdzielczość, wyostrz, powiększ zdjęcie',
   'toolbar.image.Remove background': 'usuń tło, wytnij tło, przezroczyste tło, wyodrębnij obiekt',
   'toolbar.image.Radius': 'zaokrąglij rogi, zaokrąglone narożniki, promień narożnika',
   'panel.status.Pages': 'miniatury stron, pasek stron, pokaż strony, ukryj strony',
@@ -124,4 +125,5 @@ export default {
     'ruch kamery, przelot kamery, model 3D, platformówka, droga w perspektywie, scena za slajdami, ciągła scena',
   'export.astro':
     'Astro, eksport do Astro, witryna statyczna, projekt strony internetowej, dla programistów',
+  'export.hugo': 'Hugo, statyczna witryna, projekt strony, dla programistów',
 }

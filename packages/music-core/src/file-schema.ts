@@ -17,6 +17,7 @@ import {
   MAX_LYRIC_VERSIONS,
 } from './lyric-versions'
 import { PRESET_NAMES, TRACK_CLEFS } from './model'
+import { MAX_CAPO, MAX_STRINGS, MIN_STRINGS } from './tab'
 import { MAX_TRANSPOSE } from './written-key'
 import { MAX_REFERENCE_OFFSET_MS, MAX_REFERENCE_VOLUME, REFERENCE_HASH } from './reference'
 import { CATALOG_NAME } from '@gladoffice/platform/catalog-name'
@@ -111,6 +112,18 @@ export function gladmusicSchema(id_?: string): Record<string, unknown> {
         maximum: MAX_TRANSPOSE,
         not: { const: 0 },
       },
+      tab: object(
+        {
+          strings: {
+            type: 'array',
+            items: { type: 'integer', minimum: 0, maximum: 127 },
+            minItems: MIN_STRINGS,
+            maxItems: MAX_STRINGS,
+          },
+          capo: { type: 'integer', minimum: 1, maximum: MAX_CAPO },
+        },
+        ['strings'],
+      ),
       part: { type: 'string', minLength: 1, maxLength: 64 },
       extensions,
     },

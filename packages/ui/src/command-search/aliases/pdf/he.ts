@@ -137,6 +137,7 @@ export default {
   'ribbon.protect.password': 'הצפנת PDF, נעילת PDF, הוספת סיסמה ל־PDF',
   'ribbon.protect.removeSecurity': 'פענוח PDF, הסרת סיסמה, ביטול נעילת PDF',
   'ribbon.protect.removeMetadata': 'מחיקת מטא נתונים, ניקוי מאפייני קובץ, הסרת פרטים אישיים',
+  'ribbon.protect.hiddenData': 'בדיקת מסמך, ניקוי קובץ, פרטיות, עותק נקי',
   'ribbon.protect.certify': 'אישור PDF בתעודה, חתימה דיגיטלית, חתימה עם תעודה',
   'ribbon.protect.validate': 'אימות חתימה דיגיטלית, בדיקת תוקף חתימה',
   'ribbon.signatures.trustStore': 'תעודות מהימנות, תעודות שורש, מאגר תעודות',

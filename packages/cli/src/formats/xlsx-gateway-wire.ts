@@ -25,6 +25,8 @@ import {
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { ChartVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { cfScaleRule } from '@gladoffice/sheets-core/cf-scale-rules'
+import type { PivotLayoutSpec, PivotScalar } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
+import { layoutPivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import { displayText } from '@gladoffice/sheets-core/display-text'
 import { customFiltersMatch, type CustomFilters } from '@gladoffice/sheets-core/filter-conditions'
 import { criterionTest, type SheetFilter } from '@gladoffice/sheets-core/sheet-filters'
@@ -563,3 +565,28 @@ export function carryAnnotations(
   if (cleared.length || pending.length)
     edits.set(dest, [...(edits.get(dest) ?? []), ...cleared, ...pending])
 }
+
+/** The layout of a new PivotTable; `rows` are the values of its `source`. */
+export const sourcePivot = (
+  sheet: WorksheetState | undefined,
+  source: RangeBounds,
+  rows: readonly (readonly PivotScalar[])[],
+  op: PivotLayoutSpec,
+  date1904: boolean,
+) =>
+  layoutPivot(
+    rows,
+    rows.map((row, r) =>
+      row.map((_, c) => {
+        const address = `${columnLabel(source.startColumn + c)}${source.startRow + r + 1}`
+        return sheet?.styles?.[address]?.numberFormat
+      }),
+    ),
+    op,
+    date1904,
+    {
+      subtotal: 'Subtotal',
+      grandTotal: 'Grand Total',
+      caption: (value, format) => displayText(value, format, date1904),
+    },
+  )

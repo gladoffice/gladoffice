@@ -201,7 +201,7 @@ hover and keyboard focus and stops for reduced motion`.
   `convert`; only the address differs. Test: `conversion pages live under /help/conversions
 and nothing links to /convert`.
 - **App slugs** are the app's new-link slugs: `doc`, `sheet`, `slides`, `pdf`, `design`,
-  `site`, `movie`, `text`, `music`, `image`, `svg`, `audio`; viewers by kind id: `ebook`,
+  `site`, `movie`, `text`, `music`, `image`, `svg`, `audio`, `subtitles`; viewers by kind id: `ebook`,
   `archive`, `font`, `email`, `calendar`, `notebook`, `video`, `model`, `paged`, `cad`. The
   map to `EditorKind` is one table in `src/help/lib/apps.ts` (`doc` → `docs`, `sheet` →
   `sheets`, `text` → `code`, `site` → `design` on a website canvas,
@@ -480,7 +480,7 @@ take the daily palette.
   why; numbered steps; kept and changes side by side; free sections; questions (when there are any); related conversions; links to both format pages and
   the app page (generated);
   end call.
-- **Index pages.** `/apps`: the editors (twelve with 3D off), then the ten viewers, each tile with its name
+- **Index pages.** `/apps`: the editors (thirteen with 3D off), then the ten viewers, each tile with its name
   and one line (the page's `description` shortened by the template to the `lead`'s first
   sentence). `/formats`: formats by category, each an icon and its name, and above the
   lists a filter (owner, 2026-11-16): one search field ("Find a format", `type="search"`, with
@@ -586,7 +586,8 @@ writes is drawn with a dashed border and a title, the hint says what that means
   highlights the formats it converts to with a 2 px ring, draws an arrow from it to each of
   them in another box (an SVG under the boxes; a target in the same box has its ring and no
   arrow), dims the rest, and turns each highlighted format into a link to that conversion's
-  page. A dimmed chip stays opaque (its text, icon and border fade, never the chip), and each
+  page. A dimmed chip stays opaque (its icon and border fade, never the chip; its text turns to the
+  muted colour, still 4.5:1, as it can still be chosen), and each
   box heading has the page's background, so an arrow never shows through a chip or crosses a
   label. At 760 px and narrower the map draws no arrows; the boxes sit two to a row (a box of
   more than four formats takes the whole row), and the chosen format's conversions are listed
@@ -688,7 +689,8 @@ repeats an app, format or conversion page and links to them instead.
   local agents, the copied prompt, the built-in models), What GladOffice sends and keeps
   (`privacy`: every request and when it happens, what stays on the device, how to remove
   it; the privacy page `/privacy` stays the policy), Word, Excel and PowerPoint files
-  (`office-files`: fonts that are missing, embedding fonts, macros, older formats), Keyboard
+  (`office-files`: fonts that are missing, embedding fonts, macros, older formats), Publish a website
+  (`publish-website`: to the user's own Cloudflare account, or through their GitHub repository), Keyboard
   shortcuts (`shortcuts`), Troubleshooting (`troubleshooting`), and Desktop app and browser
   extension (`desktop`). The desktop guide waited in `content-held/` until the first desktop release,
   1.0.0-alpha.0.dev.7 (owner decision, 2026-12-01);
@@ -811,9 +813,13 @@ extensions left to right and points the conversion arrow at the target` (2026-11
 ## Search engines
 
 - **Head.** `<title>`, description, canonical, Open Graph (`og:type` `website`, site name,
-  title, description, url, locale and the alternates of the translated languages), a Twitter
-  `summary` card. `og:image` is the main site's share picture (`OG_IMAGE`) until the site
-  draws its own (coming).
+  title, description, url and locale), a Twitter `summary_large_image` card, which takes its
+  title, description and picture from the Open Graph ones. The other languages are named by the
+  `hreflang` links only: `og:locale:alternate` was 1.2 KB of every page (Page weight). The
+  description is cut to the sentences a results page shows, and a title that names GladOffice
+  has no brand after it (`the built Help passes the head audit`; architecture.md, Site metadata ›
+  Head audit). `og:image` is the main site's share picture (`OG_IMAGE`) until the site draws its
+  own (coming).
 - **JSON-LD**, one `@graph` per page, `<` escaped: `BreadcrumbList` on every page. App:
   `SoftwareApplication` (`applicationCategory`, `operatingSystem` "Web browser", `offers`
   price 0, `isAccessibleForFree`, `featureList` from the features' titles) and `FAQPage`.
@@ -886,7 +892,11 @@ budget` checks the built site when it is there. The 100 KB line holds for the En
   (`<!--[-->`, `<!---->`: the Help pages never hydrate the chrome). That took it to 394
   MB; then (owner decision, 2026-11-17) the icon sheet that every page carried inline (68 MB
   over the site) became the one cached icon file (Icons), and the sitemaps lost their
-  per-language alternate links (13 MB; Search engines). The chrome itself is
+  per-language alternate links (13 MB; Search engines). On 2026-12-31 the site had 7,141 pages
+  and 409 MB; the inline head scripts (the theme, today's style) are now minified, in the
+  style site and the docs too (`scriptCode`, `apps/web/config/inline-script.ts`; the static
+  pages keep theirs as written, because their policy names the hashes), GitHub's mark is one
+  path like the wordmark, and the head's repeated tags are gone (Search engines). The chrome itself is
   shared with the style site and changes there. Test: `the logo wordmark is drawn once and
 the page script is one cached file`.
 - **Headers.** Its own Worker serves only the Help pages, so `_headers` has one
@@ -920,7 +930,7 @@ the page script is one cached file`.
 
 ## Page list
 
-Apps: the 22 slugs above. The apps merged from Beta on 2026-11-14 (the SVG editor, the
+Apps: the 23 slugs above (`subtitles` since 2026-12-31). The apps merged from Beta on 2026-11-14 (the SVG editor, the
 Video editor, the DjVu & XPS and the CAD drawing viewers) have English pages written from
 their specs (`svg`, `movie`, `paged`, `cad`), waiting for the owner's review before they are
 translated; the 3D editor (off in Alpha) has none. No app carries a "Preview" label (owner
@@ -931,7 +941,8 @@ Formats (one page each): `docx doc docm dotx odt rtf gladdoc` · `xlsx xls xlsm 
 `svg glad` · `mp3 wav m4a flac ogg aac opus` · `musicxml mxl mid abc gladmusic` ·
 `mp4 webm mov m4v` · `epub mobi azw3 fb2 cbz` · `zip 7z tar gz` · `ttf otf woff woff2` ·
 `eml msg` · `ics vcf` · `ipynb` · `glb gltf obj stl` ·
-`md txt html css js ts json xml yaml toml py sql srt vtt tex ini log sh`.
+`md txt html css js ts json xml yaml toml py sql srt vtt tex ini log sh` · and since 2026-12-31
+`ass lrc` · `mscz` · `gladimage gladaudio gladsound`.
 
 Owner decision, 2026-11-25: the candidate pages TGA (`formats/tga`), camera RAW (one page,
 `formats/dng`, for DNG and the makers' RAW extensions the Image app opens; a page id is an
@@ -1009,6 +1020,8 @@ End to end (`e2e/styles-site/help.spec.ts`, against `dist-help` on a port from
 - `a conversion page shows steps, kept and changes`
 - `the conversion map highlights a format's targets as links and clears with Escape`
 - `without script the conversion map is hidden and the lists remain`
+- `the conversion map has its room before its script runs` (nothing below it moves)
+- `on a phone the intro shows only once the page above it is here` (it would be pushed down)
 - `a format page draws its conversions as an interactive map`
 - `an app page's conversions map links pages and opens the app for the rest`
 - `the conversion list is collapsed but in the HTML`

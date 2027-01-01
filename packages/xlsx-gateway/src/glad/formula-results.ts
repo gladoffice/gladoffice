@@ -46,6 +46,7 @@ export const SAVE_OPERATIONS = {
   'insert-cells': 'value',
   'delete-cells': 'value',
   'sort-rows': 'value',
+  grow: 'value',
   'merge-cells': 'value',
   'unmerge-cells': 'value',
   'set-rows-hidden': 'value',

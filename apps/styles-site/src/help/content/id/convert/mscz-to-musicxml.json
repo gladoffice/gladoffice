@@ -1,0 +1,54 @@
+{
+  "title": "Ubah MSCZ ke MusicXML gratis, tanpa MuseScore | GladOffice",
+  "description": "Ubah partitur .mscz MuseScore menjadi MusicXML yang bisa dibuka Sibelius, Finale, dan Dorico. Gratis, di browser, tanpa unggah. Lihat apa yang dipertahankan.",
+  "h1": "Ubah MSCZ ke MusicXML",
+  "lead": "Ubah partitur MuseScore menjadi MusicXML, format yang dibaca program notasi lain, tanpa memasang MuseScore.",
+  "app": "music",
+  "why": {
+    "h2": "Mengapa mengubah MSCZ ke MusicXML",
+    "text": "Hanya MuseScore dan beberapa program lain yang membuka berkas `.mscz`. MusicXML adalah cara lazim untuk memberikan partitur kepada orang yang memakai program notasi lain."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas MuseScore",
+      "text": "Tekan **Buka Musik & partitur** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.mscz`. **Laporan konversi** mencantumkan apa yang tidak bisa diambil alih aplikasi."
+    },
+    {
+      "title": "Periksa partiturnya",
+      "text": "Putar, dan perbaiki not jika perlu."
+    },
+    {
+      "title": "Ekspor MusicXML",
+      "text": "Pilih File › Ekspor › MusicXML…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Not, tanda istirahat, suara, tuplet, garis ikat, not hias, kunci not, nada dasar, dan tanda birama."
+    },
+    {
+      "text": "Slur, dinamika, hairpin, ornamen, garis pedal dan oktaf, tanda tempo, dan simbol akor."
+    },
+    {
+      "text": "Lirik, pengulangan, akhiran dan lompatan, judul, serta para penulis."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tata letak halaman, pemisah baris, dan teks dalam bingkai tidak dibawa; program yang membuka MusicXML yang menata partiturnya."
+    },
+    {
+      "text": "Garis glissando dan garis ikat “let ring” tidak disertakan."
+    },
+    {
+      "text": "Not dan tanda yang disembunyikan di halaman tidak disertakan, kecuali tempo atau dinamika yang tersembunyi."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Berkas saya dari MuseScore 2. Mengapa tidak bisa dibuka?",
+      "a": "GladOffice membaca berkas MuseScore 3 dan yang lebih baru. Buka berkas lama di MuseScore yang lebih baru, lalu simpan lagi."
+    }
+  ],
+  "related": ["convert/mscz-to-pdf", "formats/mscz", "formats/musicxml", "apps/music"]
+}

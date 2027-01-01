@@ -94,11 +94,12 @@ export function makeGapEl(m: GapMetrics, kind: GapKind, cols?: number): HTMLElem
 /** Page gap anchor: el = top-level page-leading block (inserted before it); pos = document position at a mid-paragraph/mid-table break */
 export type PageGapSpec = {
   metrics: GapMetrics
-  /** Previous page's bottom footnote area (a ready-made positioned/sized element) and its content signature (change triggers rebuild) */
-  notes?: HTMLElement
+  /** Previous page's bottom footnote areas (makes the positioned/sized elements, more than one in columns of vertical text) and their content signature (change triggers rebuild).
+   *  Made only when the gap is drawn: a pass makes no elements for the pages that stay as they are */
+  notes?: () => HTMLElement[]
   notesKey?: string
-  /** Previous page's footer / next page's header (ready-made positioned .page-gap-hf elements) and their content signature */
-  hfEls?: HTMLElement[]
+  /** Previous page's footer / next page's header (make the positioned .page-gap-hf elements) and their content signature */
+  hfEls?: Array<() => HTMLElement>
   hfKey?: string
   /** w:tblHeader repetition: cloned header rows rendered right after a table gap
    *  (the slicing engine already reserved their height on the new page) */
@@ -224,10 +225,25 @@ export function setPageGaps(
       if (gap.tail) {
         const { pos: from, dx, dy } = gap.tail
         const next = gaps[ordinal + 1]
-        const to = next && 'after' in next && next.after === gap.after ? next.tail!.pos : pos - 1
+        const isLast = !(next && 'after' in next && next.after === gap.after)
+        const to = isLast ? pos - 1 : next.tail!.pos
         const style = `--tail-dx:${dx.toFixed(1)}px;--tail-dy:${dy.toFixed(1)}px`
+        if (isLast)
+          decos.push(
+            Decoration.node(
+              range.from,
+              range.to,
+              { class: 'page-gap-cut-para', style },
+              { key: `end ${style}` },
+            ),
+          )
         decos.push(
-          Decoration.inline(from, to, { class: 'page-gap-tail', style }, { key: style, dy }),
+          Decoration.inline(
+            from,
+            to,
+            { class: 'page-gap-tail', style },
+            { key: style, dx, dy, inclusiveEnd: isLast },
+          ),
         )
       }
       if (gap.bandOnly) continue
@@ -267,8 +283,8 @@ export function setPageGaps(
             band.style.inset = `0 0 ${headerHeight}px`
             el.append(band, repeatHeaderStrip.el)
           }
-          if (notes) band.appendChild(notes)
-          if (hfEls && kind !== 'cut') band.append(...hfEls)
+          if (notes) band.append(...notes())
+          if (hfEls && kind !== 'cut') band.append(...hfEls.map((make) => make()))
           return el
         },
         {

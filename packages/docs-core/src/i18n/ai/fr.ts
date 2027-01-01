@@ -82,9 +82,9 @@ export const fr = {
   aiSumSetPageSetup: 'Mise en page mise à jour',
   aiSumInsertSectionBreak: 'Saut de section inséré',
   aiSumApplyCommands: 'Appliquer des commandes de mise en forme',
-  aiSumCheckAccessibility: 'Check accessibility',
+  aiSumCheckAccessibility: 'Vérifier l’accessibilité',
   aiSumFindText: 'Recherche effectuée dans le document',
-  // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
+  // docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF
   aiSumPictureSearch: 'Recherche de « {query} » effectuée dans la bibliothèque d’images',
   aiSumSvgAssetSearch: 'Recherche de « {query} » effectuée dans la bibliothèque de ressources SVG',
   aiSumReadGuide: 'Guide de modification consulté',
@@ -98,7 +98,7 @@ export const fr = {
   aiSumSetDesign: 'Création mise à jour',
   aiCmdNone: "Aucun paragraphe correspondant ; le document n'a pas été modifié.",
   aiCmdNoneSkipped:
-    "Aucun paragraphe modifiable ; le document n'a pas été modifié ({count} éléments protégés ignorés — les tableaux et les images ne peuvent pas être modifiés par des commandes de style).",
+    "Aucun paragraphe modifiable ; le document n'a pas été modifié (éléments protégés ignorés : {count} — les tableaux et les images ne peuvent pas être modifiés par des commandes de style).",
   aiCmdNoneUnchanged:
     "{count} paragraphe(s) correspondant(s) sont restés inchangés ; le document n'a pas été modifié.",
   aiCmdTextStyle: 'Style de texte mis à jour sur {count} paragraphe(s)',

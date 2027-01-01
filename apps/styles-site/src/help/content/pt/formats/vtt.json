@@ -35,10 +35,10 @@
       ]
     },
     {
-      "h2": "O que Código e texto faz com WebVTT",
+      "h2": "O que o Editor de legendas faz com WebVTT",
       "list": [
         {
-          "text": "Abre como texto simples para corrigir texto e tempos, com Localizar e substituir e expressões regulares."
+          "text": "Mostra as legendas em uma tabela para corrigir palavras e tempos ao lado do vídeo vinculado. Identificadores, configurações de legenda, notas e estilos continuam no arquivo quando você salva."
         },
         {
           "text": "Arquivo › Salvar Como… › Legendas SubRip (.srt) converte. Blocos são numerados, tempos recebem `,` antes dos milissegundos e sempre mostram horas, e `&amp;`, `&lt;`, `&gt;` e `&nbsp;` viram caracteres."
@@ -57,8 +57,12 @@
   ],
   "apps": [
     {
+      "app": "subtitles",
+      "text": "Edita as legendas e seus tempos e as salva como WebVTT, SRT ou outro formato de legenda."
+    },
+    {
       "app": "text",
-      "text": "Abre e salva como texto e converte em SRT por Arquivo › Salvar Como…."
+      "text": "Abre o arquivo como texto simples por Arquivo › Abrir com, para editar à mão o cabeçalho, as notas e os estilos."
     }
   ],
   "compare": {

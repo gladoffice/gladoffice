@@ -9,7 +9,7 @@
       "h2": "Cipta atau buka dokumen",
       "list": [
         {
-          "text": "Setiap kad di Laman Utama mencipta dokumen baharu dalam aplikasinya. Membuka alamat seperti `gladoffice.com/new/doc` daripada penanda buku atau pautan memberi hasil yang sama. `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text` dan `music` berfungsi dengan cara yang sama."
+          "text": "Setiap kad di Laman Utama memulakan dokumen baharu dalam aplikasinya. Alamat seperti `gladoffice.com/new/doc` melakukan perkara yang sama daripada penanda buku atau pautan: `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text`, `music`, `image`, `svg`, `audio` dan `subtitles` berfungsi dengan cara yang sama."
         },
         {
           "text": "Nama format juga boleh digunakan dalam alamat. `/new/docx`, `/new/xlsx` dan `/new/pptx` mencipta dokumen, dan aplikasi mencadangkan format berkenaan apabila anda menyimpannya buat kali pertama. `/new/md` mencipta fail Markdown dalam Kod dan Teks."
@@ -21,16 +21,25 @@
           "text": "Ctrl+K (⌘K) membuka **Perintah** untuk mencipta dokumen baharu bagi setiap jenis, Tukar kelompok, membuka atau menyimpan fail, beralih tab, menukar tema dan bahasa. Dalam Dokumen dan Hamparan, Ctrl+K menyisipkan pautan. Dalam Reka Bentuk, pintasan itu membuka perintah Reka Bentuk sendiri."
         },
         {
-          "text": "**Tukar kelompok**, kad terakhir di Laman Utama, menukar banyak fail serentak. Anda boleh memilih satu format untuk semua fail atau format yang berbeza mengikut jenis fail."
+          "text": "**Tukar kelompok**, kad terakhir di Laman Utama, menukar banyak fail sekali gus, kepada satu format untuk semua atau kepada format mengikut jenis. **Guna resipi** pula menjalankan senarai langkah anda sendiri pada fail-fail itu: mengecam teks, memampatkan, menambah tera air atau membersihkan PDF; mengubah saiz, menambah tera air, memampatkan atau membersihkan gambar; atau mengganti teks, memampatkan gambar dan membuang data peribadi dalam fail Word, Excel dan PowerPoint, serta menambah tera air pada fail Word. Satu resipi menerima satu daripada jenis fail ini."
         },
         {
-          "text": "**Pemapar lain** di Laman Utama menyenaraikan sepuluh pemapar dan **Perenambelasan**, yang memaparkan mana-mana fail sebagai bait tanpa mengira jenisnya (**Buka fail sebagai perenambelasan**)."
+          "text": "Tera air resipi ialah teks atau logo anda. Pada PDF dan gambar, ia diletakkan di salah satu daripada sembilan tempat atau berulang di seluruh halaman, dengan saiz, sudut dan kelegapan yang anda tetapkan. Dalam fail Word, ia menggantikan tera air yang ada. Fail Excel dan PowerPoint tidak boleh mendapat tera air."
+        },
+        {
+          "text": "Untuk fail Word, Excel dan PowerPoint, **Cari dan ganti teks** dalam resipi tidak mengusik formula, nombor, medan dan alamat pautan, dan nota menyatakan di berapa tempat teks lama masih ada. **Mampatkan gambar dalam fail** mengubah JPEG atau PNG hanya jika ia menjadi lebih kecil. **Alih keluar sifat dan data peribadi** membuang sifat, nama pengarang dan metadata gambar. Sebarang perubahan menamatkan tandatangan digital, dan nota memberitahu anda, manakala fail yang memerlukan kata laluan untuk dibuka ditolak."
+        },
+        {
+          "text": "**Pemapar/editor lain** di Laman Utama menyenaraikan **Editor sari kata**, sepuluh pemapar dan **Editor hex**, yang memaparkan mana-mana fail sebagai bait, tanpa mengira jenisnya, dan membolehkan anda menaip menggantikannya (**Buka fail sebagai hex**)."
         },
         {
           "text": "Pustaka templat mendahulukan templat yang mungkin diperlukan kebanyakan orang. Templat untuk sesuatu acara naik kedudukan apabila tarikhnya semakin hampir: enam minggu lebih awal untuk sambutan terbesar seperti Krismas, Tahun Baharu Cina, Black Friday atau Deepavali; dua minggu untuk kebanyakan hari lain; dan satu minggu untuk hari antarabangsa atau hari kesedaran. Templat untuk sambutan yang hanya diadakan di kawasan tertentu tidak naik setinggi itu di tempat lain, mengikut bahasa pelayar anda. Susunan ditentukan dalam pelayar anda tanpa menghantar apa-apa."
         },
         {
           "text": "Jika tiada kata carian, pustaka imej, pustaka aset SVG dan pustaka kesan bunyi menyenaraikan semua item mengikut kategori. Dalam setiap kategori, item yang digunakan oleh paling banyak templat dipaparkan dahulu, diikuti item terbaharu. Apabila anda mencari, hasil yang paling sepadan dipaparkan dahulu."
+        },
+        {
+          "text": "Laman web lain boleh menyerahkan fail kepada GladOffice. Halaman di `gladoffice.com/open` kemudian menamakan laman dan fail itu, dan tiada apa-apa dibuka sehingga anda menekan **Buka**. Simpan menghantar fail yang disunting kembali ke laman tersebut; biarkan tab pertama itu terbuka sehingga anda selesai. Simpan Sebagai pula menyimpan fail pada peranti anda."
         }
       ]
     },
@@ -75,7 +84,7 @@
           "text": "Setiap kad dan bahagian di Laman Utama boleh disembunyikan atau dialihkan. Item yang disembunyikan berada dalam menu **Tersembunyi**. Tetapan › **Pulihkan susun atur lalai Laman Utama** mengembalikan susun atur seperti pada lawatan pertama."
         },
         {
-          "text": "**Tetapan**, iaitu butang gear dalam bar atas, mengandungi pilihan yang terus berkuat kuasa: **Nama anda**, satu nama yang dipaparkan pada anotasi PDF dan komen dalam Reka Bentuk dan Persembahan; **Gerakan** (ikut sistem, penuh, dikurangkan atau tiada); sama ada tajuk Laman Utama dan perihalan kad dipaparkan; serta, dalam pelayar, sama ada klik tengah membuka pautan dalam tab pelayar baharu."
+          "text": "**Tetapan**, iaitu gear dalam bar atas, mengandungi pilihan yang berkuat kuasa serta-merta: **Nama yang dipaparkan pada komen**, satu nama yang diletakkan pada anotasi PDF serta komen Reka bentuk dan Persembahan anda; **Rantau**, yang menentukan cara tarikh dan nombor ditulis serta sama ada halaman baharu ialah A4 atau Letter; **Gerakan** (ikut sistem, penuh, dikurangkan atau tiada); sama ada Laman Utama memaparkan tajuknya dan perihalan kad; serta, dalam pelayar, sama ada klik tengah membuka pautan dalam tab pelayar baharu."
         },
         {
           "text": "Tetapan › **Sandarkan** mempunyai **Eksport tetapan** untuk menyimpan pilihan, susun atur Laman Utama, tema, bahasa dan keutamaan setiap editor dalam satu fail, serta **Import tetapan…** untuk memulihkannya di sini atau pada peranti lain. Kunci penyedia AI tidak pernah dieksport. Dalam pelayar, fail eksport juga boleh menyertakan dokumen yang disimpan dalam pelayar itu."

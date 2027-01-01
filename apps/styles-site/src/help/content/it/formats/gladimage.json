@@ -1,0 +1,79 @@
+{
+  "title": "File GLADIMAGE: l’immagine a livelli di GladOffice | GladOffice",
+  "description": "Un .gladimage è un’immagine a livelli dell’app Immagine di GladOffice, tracciabile con git. Scopri cosa contiene, aprilo e salvalo in PSD, PNG o JPEG.",
+  "h1": "GLADIMAGE",
+  "name": "Immagine a livelli di GladOffice",
+  "lead": "GLADIMAGE conserva un’immagine con tutto ciò che l’app Immagine di GladOffice può modificare: livelli, gruppi, maschere, regolazioni, testo, forme e stili.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.gladimage`, un file ZIP o una cartella con gli stessi file"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`application/vnd.gladoffice.image+zip`"
+    },
+    {
+      "label": "Creato da",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Un elenco JSON dei livelli e un PNG per ogni livello e maschera"
+    },
+    {
+      "label": "Immagine più grande",
+      "value": "8192 pixel per lato e 50 megapixel"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cosa contiene",
+      "list": [
+        {
+          "text": "`image.json` con le dimensioni e i livelli dall’alto in basso: nome, opacità, metodo di fusione, maschera, blocco, testo, forma, stile e valori di regolazione."
+        },
+        {
+          "text": "La cartella `media` con i pixel di ogni livello in PNG, anche quelli fuori dall’area di lavoro. Un livello invariato conserva il suo file."
+        },
+        {
+          "text": "Il profilo colore e il titolo e gli autori dell’immagine. I dati della fotocamera di una foto aperta non vengono conservati."
+        }
+      ]
+    },
+    {
+      "h2": "Gestire l’immagine con git",
+      "paragraphs": [
+        "Salva con nome offre **Cartella immagine GladOffice con livelli (.gladimage)** dove il browser può scrivere cartelle: Chrome, Edge e l’app desktop. Un salvataggio scrive allora solo i livelli cambiati, e un confronto in git indica il livello modificato."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Apre e salva file e cartelle `.gladimage` e scrive l’immagine in PSD, PNG, JPEG e altri formati."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Livelli", "Si apre in", "Ideale per"],
+    "rows": [
+      {
+        "label": "GLADIMAGE",
+        "cells": [
+          "Tutto ciò che ha l’app Immagine",
+          "GladOffice",
+          "Un’immagine su cui continui a lavorare o da tenere in git"
+        ]
+      },
+      {
+        "label": "PSD",
+        "cells": ["Sì", "Photoshop e molti editor di immagini", "Passare i livelli a qualcun altro"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Nessuno", "Ovunque", "L’immagine finita"]
+      }
+    ]
+  },
+  "related": ["formats/psd", "formats/png", "formats/glad"]
+}

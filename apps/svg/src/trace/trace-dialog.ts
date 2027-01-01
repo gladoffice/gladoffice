@@ -12,6 +12,9 @@ import type { Editor } from '../store/editor.svelte'
 import { insertTrace, type InsertOptions } from './insert'
 import TraceDialog from './TraceDialog.svelte'
 
+// the assistant's trace takes it from here: a chunk of its own would be one request more
+export { keepText } from './keep-text'
+
 /**
  * the picture's bytes: its data or blob URL (decoded, not fetched: the app's
  * Content-Security-Policy refuses a data: fetch), else drawn from the image the canvas shows.

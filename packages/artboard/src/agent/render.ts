@@ -20,14 +20,14 @@ import type { ArtboardDocument } from '../types'
 import { pageHeight } from '../utils/pages'
 
 export const ARTBOARD_RENDER = renderTool(
-  'Picture of pages (slides) of the open design as the user and its exports see them. A tall web page is drawn whole; raise scale to read it.',
+  'Picture of pages (slides) as the user and the exports see them. A tall web page is drawn whole; raise scale to read it.',
   {
     pages: {
       type: 'array',
       items: { type: 'integer', minimum: 0 },
       minItems: 1,
       maxItems: 4,
-      description: '0-based page indexes (default: the current page)',
+      description: '0-based (default: the current page)',
     },
     ...RULERS_SCHEMA,
   },

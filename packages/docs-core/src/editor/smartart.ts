@@ -11,6 +11,8 @@ import {
   DiagramOpError,
   pictureBytes,
   diagramDrawing,
+  isGraphLayout,
+  themePalette,
   type Diagram,
   type DiagramAction,
   type DiagramOp,
@@ -19,15 +21,24 @@ import type { DiagramDisplay } from '@gladoffice/docx-engine'
 import { diagramOfAttrs, SMARTART_BOX } from './smartart-attrs'
 import { selectedSmartArt, smartArtPickKey } from './smartart-pick'
 
+/** a document theme's colours, for a mind map or a flowchart */
+type Colors = Parameters<typeof themePalette>[0]
+const colorsOf = (editor: Editor): Colors => editor.storage.smartArtPick?.themeColors
+
 /** a diagram's display, drawn by our layout */
-const diagramDisplayOf = (diagram: Diagram, w: number, h: number): DiagramDisplay => ({
+const diagramDisplayOf = (
+  diagram: Diagram,
+  w: number,
+  h: number,
+  colors: Colors,
+): DiagramDisplay => ({
   widthPx: w,
   heightPx: h,
-  shapes: diagramDrawing(diagram, w, h),
+  shapes: diagramDrawing(diagram, w, h, themePalette(colors)),
   diagram,
 })
 
-/** the outline as the agent reads it: layout, then each node's id, level, kind, text and links */
+/** the outline as the agent reads it: layout, then each node's id, level, kind, text, links and state */
 export const smartArtOutline = (diagram: Diagram): string =>
   `${diagram.layout}; ` +
   diagram.nodes
@@ -35,6 +46,7 @@ export const smartArtOutline = (diagram: Diagram): string =>
       const about = [
         n.level && `level ${n.level}`,
         n.kind,
+        n.collapsed && 'collapsed',
         n.label && `label "${n.label}"`,
         ...(n.links ?? []).map((l) => `links to ${l.to}${l.label ? ` "${l.label}"` : ''}`),
       ].filter(Boolean)
@@ -43,19 +55,19 @@ export const smartArtOutline = (diagram: Diagram): string =>
     .join('; ')
 
 /** the attributes that show and save `diagram` in its box */
-const drawnAttrs = (diagram: Diagram, w = SMARTART_BOX.w, h = SMARTART_BOX.h) => ({
+const drawnAttrs = (diagram: Diagram, colors: Colors, w = SMARTART_BOX.w, h = SMARTART_BOX.h) => ({
   previewText: smartArtOutline(diagram),
   genDiagram: diagram,
-  diagramDisplay: diagramDisplayOf(diagram, w, h),
+  diagramDisplay: diagramDisplayOf(diagram, w, h, colors),
 })
 
-/** a new block's attributes */
-export function newSmartArtAttrs(diagram: Diagram) {
+/** a new block's attributes, for the document in `editor` */
+export function newSmartArtAttrs(diagram: Diagram, editor?: Editor) {
   return {
     docxIndex: null,
     blockType: 'passthrough',
     label: 'SmartArt',
-    ...drawnAttrs(diagram),
+    ...drawnAttrs(diagram, editor && colorsOf(editor)),
   }
 }
 
@@ -68,6 +80,7 @@ export function newSmartArtAttrs(diagram: Diagram) {
 export function editSmartArtAttrs(
   attrs: Record<string, unknown>,
   op: DiagramOp,
+  editor?: Editor,
 ): Record<string, unknown> | null {
   const diagram = diagramOfAttrs(attrs)
   if (!diagram) return null
@@ -75,7 +88,8 @@ export function editSmartArtAttrs(
     throw new DiagramOpError('a node picture is a PNG, JPEG or GIF data:image URL')
   const display = attrs.diagramDisplay as DiagramDisplay | null
   const next = applyDiagramOp(diagram, op).diagram
-  const ours = drawnAttrs(next, display?.widthPx || undefined, display?.heightPx || undefined)
+  const [w, h] = [display?.widthPx || undefined, display?.heightPx || undefined]
+  const ours = drawnAttrs(next, editor && colorsOf(editor), w, h)
   return {
     ...attrs,
     ...ours,
@@ -89,13 +103,33 @@ export function smartArtActionAttrs(
   attrs: Record<string, unknown>,
   action: DiagramAction,
   nodeId?: string,
+  editor?: Editor,
 ): Record<string, unknown> | null {
   const diagram = diagramOfAttrs(attrs)
   const id = nodeId ?? diagram?.nodes.at(-1)?.id
   if (!diagram || !id || !canApplyAction(diagram, id, action)) return null
   const picture = typeof action === 'object' && 'picture' in action ? action.picture : null
   if (picture !== null && !pictureBytes(picture)) return null
-  return editSmartArtAttrs(attrs, actionOp(action, id))
+  return editSmartArtAttrs(attrs, actionOp(action, id), editor)
+}
+
+/** draws the diagrams that the save will draw in the theme's colours again; no undo step, as the
+ * theme change is none. `opened`: also those the file has, which the save then draws too */
+export function redrawSmartArt(editor: Editor, opened: boolean): void {
+  if (editor.isDestroyed) return
+  const { tr } = editor.state
+  tr.doc.forEach((node, pos) => {
+    const diagram = opened ? diagramOfAttrs(node.attrs) : (node.attrs.genDiagram as Diagram | null)
+    const was = node.attrs.diagramDisplay as DiagramDisplay | null
+    if (!diagram || !was || !isGraphLayout(diagram.layout)) return
+    const now = {
+      ...was,
+      ...diagramDisplayOf(diagram, was.widthPx, was.heightPx, colorsOf(editor)),
+    }
+    if (JSON.stringify(now.shapes) !== JSON.stringify(was.shapes))
+      tr.setNodeMarkup(pos, undefined, { ...node.attrs, genDiagram: diagram, diagramDisplay: now })
+  })
+  if (tr.docChanged) editor.view.dispatch(tr.setMeta('addToHistory', false))
 }
 
 /**
@@ -106,7 +140,7 @@ export function smartArtActionAttrs(
 export function smartArtCommand(editor: Editor, action: DiagramAction): boolean {
   const hit = selectedSmartArt(editor.state)
   if (!hit) return false
-  const attrs = smartArtActionAttrs(hit.attrs, action, hit.nodeId)
+  const attrs = smartArtActionAttrs(hit.attrs, action, hit.nodeId, editor)
   if (!attrs) return false
   const before = new Set(hit.diagram.nodes.map((n) => n.id))
   const after = diagramOfAttrs(attrs)!.nodes

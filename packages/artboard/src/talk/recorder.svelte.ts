@@ -4,7 +4,8 @@
 import { VOICE_TYPES, voiceMeter } from '../components/video/audio/record'
 import type { ShowStroke } from '../components/show/tools.svelte'
 import type { TalkCameraLook, TalkRecording, TalkSlide, TalkStroke } from '../types-show'
-import { CAMERA_BITS, CAMERA_MAX_BYTES } from './camera'
+import { keyFramesEvery } from '../media/screenRecording'
+import { CAMERA_BITS, CAMERA_KEYS, CAMERA_MAX_BYTES } from './camera'
 import { Takes } from './takes'
 
 export interface TalkOptions {
@@ -59,6 +60,7 @@ export class TalkRecorder {
         {
           types: ['video/webm;codecs=vp9', 'video/webm', 'video/mp4'],
           videoBitsPerSecond: CAMERA_BITS,
+          ...keyFramesEvery(CAMERA_KEYS),
         },
         clock,
         () => (this.cameraLost = true),

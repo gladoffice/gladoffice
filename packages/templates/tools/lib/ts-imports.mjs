@@ -22,4 +22,21 @@ Module.registerHooks({
       throw error
     }
   },
+  // a class that declares its fields in its constructor (the sound kits) has more than types to
+  // strip, which Node refuses by itself
+  load(url, context, next) {
+    const loaded = next(url, context)
+    if (loaded.format !== 'module-typescript') return loaded
+    const source = String(loaded.source)
+    try {
+      Module.stripTypeScriptTypes(source)
+      return loaded
+    } catch {
+      return {
+        ...loaded,
+        format: 'module',
+        source: Module.stripTypeScriptTypes(source, { mode: 'transform' }),
+      }
+    }
+  },
 })

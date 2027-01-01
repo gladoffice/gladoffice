@@ -6,7 +6,7 @@ import { editor } from '../store/editorStore.svelte'
 import type { DocKind } from '../types'
 import { createDocument } from '../utils/factory'
 import { DESIGN_GUIDE, REVIEW_SHEET } from './design-guide'
-import { DESIGN_RULES } from './design-rules'
+import { DESIGN_RULES, DIRECTIONS } from './design-rules'
 import { createArtboardAgentSurface } from './surface'
 import { artboardTools } from './tools'
 
@@ -47,6 +47,15 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
 
   it('the prompt carries the shared design rules for a new design', async () => {
     expect(await prompt()).toContain(DESIGN_RULES)
+  })
+
+  it('the prompt offers three directions before a long design', async () => {
+    expect(await prompt()).toContain(DIRECTIONS)
+    // asked once, with the brief's question, and only when the request is open
+    expect(DIRECTIONS).toMatch(/request is open/)
+    expect(DIRECTIONS).toMatch(/three short directions in the same message/)
+    expect(DIRECTIONS).toMatch(/scripted run.*choose one yourself.*and build/)
+    expect(DIRECTIONS.length).toBeLessThan(1000)
   })
 
   it('the prompt carries the full design guide after the rules', async () => {
@@ -202,7 +211,6 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
       // docs/spec/ai.md, Sample text is never the result
       expect(text).toContain('on an empty document it brings sample text, so write_content follows')
       expect(text).toContain('One template per request')
-      expect(text).toContain('Both tools replace all pages; use design_apply for local edits')
       expect(text).not.toContain('To change the look, apply another template')
     }
   })

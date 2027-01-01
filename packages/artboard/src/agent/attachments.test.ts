@@ -102,6 +102,19 @@ describe("the user's attached files in design_apply", () => {
     expect(reads[0]).toMatchObject({ runId: 'r', attachmentId: 'id-logo' })
   })
 
+  it('another picture in place of a generated one drops the mark of the AI', async () => {
+    const doc = design()
+    doc.pages[0]!.elements[0]!.extensions = {
+      'com.example.planner': 1,
+      'com.gladoffice.generated': { by: 'OpenAI', model: 'm-1' },
+    }
+    const apply = await open(doc)
+    const set = { src: ref('id-logo') }
+    const done = await apply([{ op: 'updateElement', id: 'photo', set }])
+    expect(done.isError, done.output).toBeFalsy()
+    expect(element('photo').extensions).toEqual({ 'com.example.planner': 1 })
+  })
+
   it('an edit that lands once Slide Master view is open is refused', async () => {
     const apply = await open(design('deck'))
     vi.stubGlobal('createImageBitmap', async () => {

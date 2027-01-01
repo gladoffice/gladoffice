@@ -44,6 +44,7 @@ vi.mock('../../sound/player', () => ({
   warmSounds: () => {},
 }))
 
+const openNew = vi.fn()
 let now = 0
 beforeAll(stubBrowser)
 beforeEach(async () => {
@@ -62,7 +63,8 @@ beforeEach(async () => {
     },
   })
   now = 0
-  await openEditor([], { kind: 'deck', width: 1920 })
+  openNew.mockClear()
+  await openEditor([], { kind: 'deck', width: 1920, context: { openNew } })
   const fade: ElementAnimation = {
     effect: 'fade',
     trigger: 'click',
@@ -269,12 +271,26 @@ it("the camera's picture is shown while recording and kept", async () => {
 
   // how it is shown, each an undo step
   const look = await find('[data-talk-look]')
+  const pick = (list: string, name: string) => {
+    look.querySelector<HTMLElement>(list)!.click()
+    flushSync()
+    const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
+      (o) => o.textContent!.trim() === name,
+    )!
+    option.click()
+    flushSync()
+  }
   look.querySelector<HTMLElement>('[role="switch"]')!.click()
-  ;[...look.querySelectorAll('button')].find((b) => b.textContent!.trim() === 'Round')!.click()
+  pick('[data-talk-corner]', 'Custom')
+  expect(editor.doc.recording!.camera!.place).toHaveLength(2)
+  expect(look.querySelectorAll('input[type="range"]')).toHaveLength(2)
+  pick('[data-talk-corner]', 'Bottom right')
+  pick('[data-talk-shape]', 'Heart')
   expect(editor.doc.recording!.camera).toMatchObject({
-    shape: 'round',
+    shape: 'heart',
     hidden: [editor.page.id],
   })
+  expect(editor.doc.recording!.camera).not.toHaveProperty('place')
   editor.undo()
   expect(editor.doc.recording!.camera).not.toHaveProperty('shape')
   flushSync()
@@ -358,6 +374,19 @@ it('Play shows the talk over the window and comes back', async () => {
     flushSync()
     expect([ui.presenting, ui.playDoc]).toEqual([false, null])
   })
+})
+
+it('Open as a video is busy until the clips are cut, and not stopped by one that cannot be', async () => {
+  await start()
+  key('Escape', 4000)
+  await recorded()
+  const open = await find<HTMLButtonElement>('[data-talk-open]')
+  open.click()
+  flushSync()
+  expect([open.disabled, open.ariaBusy ?? open.getAttribute('aria-busy')]).toEqual([true, 'true'])
+  await vi.waitFor(() => expect(openNew).toHaveBeenCalledOnce(), LOADED)
+  flushSync()
+  expect(ui.dialog).toBeNull()
 })
 
 it('presenter view records the same', () => {

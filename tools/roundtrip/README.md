@@ -42,7 +42,7 @@ with `bun run --filter @gladoffice/xlsx-wasm build`, under `../tmp/heavy.sh`).
 are the editors' own (`workers/{docs,sheets,slides}-random.ts`): typing, splitting, joining and
 moving paragraphs, formats, lists, table rows and cells, a quarter with tracked changes on, in
 Word; rows, columns, cells and sheet names in Excel; elements, text and slides in PowerPoint,
-where a second round of edits is saved onto the first save. The saved file is opened again and
+where the deck is edited and saved a second time, as in the editor. The saved file is opened again and
 compared with the document as edited: every edit is there and what was not edited is as
 before. A workbook's edit is saved, taken back
 and saved again, so the second file must equal the one opened. Values the

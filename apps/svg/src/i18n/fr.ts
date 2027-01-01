@@ -352,7 +352,7 @@ export default {
   'export.saved': 'Enregistré sous {name}.',
   'export.saveFailed': 'Impossible d’enregistrer le fichier.',
   'export.tooManyFrames':
-    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
+    'L’animation contient trop d’images pour les enregistrer une à une. Raccourcissez-la ou réduisez sa fréquence d’images.',
   'export.untitledSvg': 'SVG sans titre',
   'export.animationNeeded': 'Ajoutez une animation pour exporter une vidéo ou un GIF.',
   'export.preparing': 'Préparation…',
@@ -589,15 +589,15 @@ export default {
   'io.svg.scriptPreserved':
     'Un élément <script> à la racine a été conservé dans l’en-tête du document ; il n’est pas exécuté dans l’éditeur.',
   'io.svg.scriptSaved': 'Le script propre au fichier est enregistré avec lui.',
-  'io.dragonbones.imported': 'DragonBones skeleton imported.',
+  'io.dragonbones.imported': 'Squelette DragonBones importé.',
   'io.dragonbones.pictures':
-    'Pictures that were not found were left out: choose a .zip with the skeleton, its texture file and its pictures.',
+    'Les images introuvables ont été ignorées : choisissez un fichier .zip contenant le squelette, son fichier de texture et ses images.',
   'io.dragonbones.scale':
-    'Bone scales across a bone, scales passed on to other bones and skewing were left out.',
+    'Les mises à l’échelle transversales des os, leur propagation aux autres os et les cisaillements ont été ignorés.',
   'io.dragonbones.other':
-    'Meshes, nested skeletons, colour changes, drawing order changes and deformations were left out.',
+    'Les maillages, les squelettes imbriqués, les changements de couleur ou d’ordre de dessin et les déformations ont été ignorés.',
   'io.dragonbones.animations':
-    'The animation “{name}” was imported; {count} other animation(s) were left out.',
+    'L’animation « {name} » a été importée ; autres animations ignorées : {count}.',
   'io.lottie.imported': 'Animation Lottie importée.',
   'io.lottie.previewOriginal': 'Aperçu de l’animation originale',
 
@@ -695,10 +695,10 @@ export default {
   'bones.treeLabel': 'Arborescence des os',
   'bones.empty':
     'Aucun os pour le moment. En mode Design, choisissez l’outil Os (B) et faites glisser d’une articulation vers une extrémité.',
-  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRig': 'Squelette par nom de calque',
   'bones.autoRigHint':
-    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
-  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
+    'Crée les os et la cinématique inverse d’un personnage dont les calques se nomment head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l, avec les mêmes noms en -r pour le côté droit',
+  'bones.autoRigMissing': 'Calques manquants pour le squelette : {names}',
   'bones.kind': 'Os',
   'bones.section': 'Os',
   'bones.name': 'Nom de l’os',
@@ -726,9 +726,9 @@ export default {
   'timeline.property.ikBend': 'Flexion IK',
   'bones.attachField': 'Os',
   'bones.none': 'Aucun',
-  'bones.bendWith': 'Bends with',
+  'bones.bendWith': 'Se courbe avec',
   'bones.bendWithHint':
-    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
+    'Le tracé se courbe aussi avec ces os : chaque point suit les os les plus proches. Choisissez un os pour l’ajouter ou le retirer (mode Création)',
   'bones.attachTo': 'Attacher à l’os',
   'bones.detach': 'Détacher de l’os',
   'bones.attachedTo': 'Attaché à {name}',
@@ -846,7 +846,6 @@ export default {
   'io.lottie.markersIgnored':
     'Les marqueurs d’extrémité de ligne ont été omis : le sous-ensemble Lottie utilisé ne les prend pas en charge.',
   'shortcuts.regions': 'Basculer entre la barre supérieure et l’éditeur',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'mode.code': 'Mode Code',
   'menu.view.codeMode': 'Mode Code',
   'code.region': 'Code',
@@ -898,18 +897,19 @@ export default {
     'Le fichier est trop volumineux pour lire les dégradés, les modes de fusion et les masques progressifs. Le dessin est affiché sans ces effets.',
   'io.vector.picture': 'Une image illisible a été omise.',
   'io.vector.rotated': 'La page est pivotée dans le fichier, mais a été importée sans rotation.',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'io.vector.text': 'Du texte qui n’a pas pu être importé a été omis.',
   'io.vector.simplified':
     'Certains effets n’ont pas pu être importés fidèlement ; ils sont affichés de façon simplifiée.',
-  'export.area': 'Area',
-  'export.area.drawing': 'Whole drawing',
-  'export.area.selection': 'Selection',
-  'export.area.selectionHint': 'Only the selected layers, cropped to what they draw.',
-  'export.area.artboards': 'All artboards',
-  'export.area.artboardsHint': 'One file for each artboard, named after it, in a ZIP ({count}).',
-  'export.area.empty': 'The selected layers draw nothing.',
-  'artboards.make': 'Make artboards',
-  'artboards.artboard': 'Artboard',
-  'artboards.hint': 'A part of the drawing that exports as a file of its own.',
+  'export.area': 'Zone',
+  'export.area.drawing': 'Tout le dessin',
+  'export.area.selection': 'Sélection',
+  'export.area.selectionHint':
+    'Seuls les calques sélectionnés sont exportés, avec un recadrage aux limites de leur contenu.',
+  'export.area.artboards': 'Tous les plans de travail',
+  'export.area.artboardsHint':
+    'Un fichier par plan de travail, portant son nom, dans une archive ZIP ({count}).',
+  'export.area.empty': 'Les calques sélectionnés ne contiennent rien à exporter.',
+  'artboards.make': 'Créer des plans de travail',
+  'artboards.artboard': 'Plan de travail',
+  'artboards.hint': 'Une partie du dessin qui s’exporte dans son propre fichier.',
 } satisfies Record<EnglishKey, string>

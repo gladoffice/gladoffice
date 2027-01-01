@@ -47,8 +47,10 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
 - On the canvas the page gap stands after a vertical paragraph that runs over a page end, never
   inside it, and is drawn higher, at the page end. The paragraph's lines from there on are drawn on
   the next page, beginning at its first line's place, and take the caret and typed text there. The
-  gap takes no space of its own from the measured flow: the spaces of its two neighbours count
-  once, as without it. The same holds for a paragraph in a column (docs-columns.md).
+  first line begins at its first character in the text, also where a later run on it has a taller
+  font box, such as a space in another font (test: a line starts at its first text). The gap takes
+  no space of its own from the measured flow: the spaces of its two neighbours count once, as
+  without it. The same holds for a paragraph in a column (docs-columns.md).
   A page cut inside a vertical table also leaves a gap after it, so the following line starts on
   the page where the table ends.
 
@@ -61,8 +63,8 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
 - The up and down arrow keys move the caret along the line, the left and right ones to the next
   line. One press reaches the first line of the next page at the same distance down the line
   when a vertical paragraph crosses a page, including inside a run of Hebrew or Arabic.
-  The search measures each glyph at most once. In Safari the up and down keys go to the next line, as
-  the browser has it.
+  The search measures each glyph at most once. macOS turns the keys into commands of horizontal
+  text ("move down") before Chrome, Edge and Safari see them, so on a Mac the editor moves the caret itself.
 
 ## Footnotes
 
@@ -77,6 +79,9 @@ source is the comparison with Word's own pages in jade-core's pull request
 What GladOffice does, alike on the canvas, on the sheets and in the PDF (the counting is that of
 text across, docs-page-pieces.md):
 
+- In a section with columns each band has the notes of its own marks at its own end, with a separator of its own, and
+  they take room from that band alone. The rest of a long note goes on in the next band, then on
+  the next page. There they stand at the band's end under `beneathText` too.
 - A note is measured as it is drawn: vertical, with lines as long as the body's. Its thickness is the
   room it takes from the body, with the separator's.
 - The notes of a page stand at the end of its text area: at the left edge, for `btLr` at the right
@@ -104,9 +109,6 @@ text across, docs-page-pieces.md):
   The stop goes to the next line with the character before it.
 - Continuous section changes involving vertical columns start a new page.
 - Unequal vertical columns use equal band heights.
-- In a document with footnotes or endnotes, vertical text with columns is set in one column: the notes
-  stand along the whole page, while the flow takes their room from one band alone, so they lay on the
-  text of the other (2026-12-27). The file keeps its columns.
 
 ## Acceptance
 
@@ -126,6 +128,7 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 - `ArrowLeft crosses a vertical page cut in one press at the same height`
 - `Shift+ArrowLeft lands at the same height inside a reversed run`
 - `ArrowLeft across a vertical page cut never lands inside an emoji`
+- `on a Mac the arrows in vertical text go along the line and to the next line`
 - `consecutive page gaps after a vertical paragraph leave the same page breaks as print`
 - `the line after a long vertical table starts on its last page on the canvas`
 - `a canvas gap inside a vertical table shows its page’s note once`
@@ -140,6 +143,8 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 - `orphan control reads only the first two lines before placing an overlong paragraph`
 - `the space below a paragraph whose note goes on does not open the next page`
 - `no pass resumes on the page that shows the rest of a note`
+- `the notes of each band stand at its own end, on the last canvas page too`
+- `a band that goes on inside a table repeats its header beside the rows`
 - `the notes stand at the end of the text area, as high as the lines are long`
 - `the last paragraph keeps its room without the room of its notes`
 - `a paragraph is not shown on the page after its last line, though its note needs room`
@@ -155,6 +160,7 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 `vertical-notes-random.test.ts`:
 
 - `random vertical text and its footnotes stand once, each page within its room` covers 3,000 layouts of paragraphs, tables with short and overlong rows and whole boxes, with short and long notes, page breaks and kept blocks.
+- `random vertical text in columns: each band has its notes at its own end, within its room`
 - `a footnote longer than a page starts beside its mark in a row without common line edges`
 - `a long vertical row leaves room for a footnote on its last line`
 - `vertical cells with different line heights keep each footnote on its mark's page`
@@ -176,7 +182,7 @@ lines from the left, a picture and a text box over the text, a table, paragraphs
 after horizontal text and after a picture, many such paragraphs (shortened sheets), a paragraph with words of its own beside a text box,
 footnotes (also on landscape pages, beside lines from the left, on the document's last page, half a page long,
 longer than two pages with and without text after them, and long enough to leave the next paragraph no
-room beside their end), two columns after one without a page break, and two columns with notes.
+room beside their end), two columns after one without a page break, and two columns with notes, also with one longer than a page.
 With footnotes, their words stand on the sheets once and in order, and the canvas has each page's notes
 at the same place. A stop that hangs stands behind its own line's end, so it never lies on the notes
 beside the text or on their separator (stops that hang, and footnotes; from the right and from the left).
@@ -187,7 +193,8 @@ there can still be squashed or clipped. Save for the known gaps, the canvas show
 same page and at the same place as the sheets, also after typing on a paragraph's second page.
 `Docs prints every word once where sections of every two directions meet at` `footnotes` and `footnotes that go
 on on the next page`: horizontal, `tbRl` and `btLr` sections, each after each, with a noted paragraph at every border.
-`Docs arrow keys in vertical text go along the line and to the next line, not to the next page`.
+`Docs arrow keys in vertical text go along the line and to the next line, not to the next page`,
+also `… on a Mac`.
 `late-fonts.spec.ts`: `Docs Print of vertical text right after opening shows every word once, though a
 font is on its way`.
 `Docs canvas and print count the same vertical pages after a late font moves the breaks`:

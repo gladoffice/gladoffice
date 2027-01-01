@@ -298,6 +298,8 @@ export const PDF_CONVERT_WARNING_CODES = [
 /** the warning codes `pdf apply` gives from the PDF editor's headless ops (apps/pdf/src/headless/apply.ts) */
 export const PDF_APPLY_WARNING_CODES = [
   'form_scripts_not_run',
+  'text_kept',
+  'text_overflow',
   'no_form_fields',
   'redacted_fields_and_notes',
   'redacted_page_became_picture',

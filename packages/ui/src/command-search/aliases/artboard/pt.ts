@@ -56,6 +56,7 @@ export default {
     'filtros de imagem, ajustes de imagem, brilho, contraste, saturação, desfoque, sépia, tons de cinza, preto e branco',
   'toolbar.image.Crop to shape':
     'recortar na forma, recorte circular, foto redonda, máscara de imagem',
+  'toolbar.image.Smart Upscale': 'melhorar qualidade, super-resolução, nitidez, aumentar imagem',
   'toolbar.image.Remove background':
     'remover fundo, apagar fundo, recortar assunto, fundo transparente',
   'toolbar.image.Radius': 'arredondar cantos, cantos arredondados, raio do canto',
@@ -132,4 +133,5 @@ export default {
   'panel.status.fly-through':
     'movimento de câmera, sobrevoo, modelo 3D, cena contínua, jogo de plataforma, estrada em perspectiva, cenário atrás dos slides',
   'export.astro': 'Astro, site estático, projeto de site, desenvolvimento web',
+  'export.hugo': 'Hugo, site estático, projeto de site, desenvolvimento web',
 }

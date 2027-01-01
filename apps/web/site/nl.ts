@@ -19,7 +19,7 @@ export default {
   // About
   aboutTitle: 'Over {brand}',
   aboutDescription:
-    'Privacygerichte opensource-kantoorapp voor web en desktop: documenten, spreadsheets, presentaties, PDF, ontwerp, video, afbeeldingen en muziek. Geen account of tracking',
+    'Wat deze app is en doet, welke versie online staat, waar de broncode en licenties te vinden zijn en hoe je contact met ons opneemt.',
   aboutIntro: '{brand} is een gratis opensourcekantoorpakket voor je browser en desktop.',
   aboutApps:
     'Het biedt editors voor documenten, spreadsheets, presentaties, PDF, ontwerpen, mock-ups van websites en apps, video, afbeeldingen, vectortekeningen, muziek, audio, code en tekst.',
@@ -112,8 +112,7 @@ export default {
     'Real-ESRGAN (voor het vergroten van afbeeldingen; de makers hebben het model getraind met de beeldverzamelingen DF2K en OST. DIV2K, onderdeel van DF2K, is ‘uitsluitend beschikbaar gesteld voor academisch onderzoek’);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba en pypinyin (offline tekst-naar-spraak; de trainingsdata van de Chinese stemmen van Kokoro is in licentie verkregen van LongMaoData).',
-  builtOnSpeechToText:
-    'Whisper, Silero VAD en OpenCC (offline spraak-naar-tekst; OpenAI heeft Whisper getraind op 680.000 uur audio en transcripties die van internet zijn verzameld en die niet zijn gepubliceerd);',
+  builtOnSpeechToText: 'Whisper, Silero VAD en OpenCC (offline spraak-naar-tekst);',
   enginesText:
     'Hun licenties en naamsvermeldingen staan in {notices}; verdere dankbetuigingen staan in {notice}.',
   mtxText:
@@ -168,13 +167,20 @@ export default {
     'Geen externe bronnen. Sjablonen en andere bestanden worden op ons eigen domein gehost; we gebruiken geen hotlinks naar inhoud van andere sites en sluiten die inhoud niet in.',
   documentsHeading: 'Je documenten',
   documentsText:
-    'De documenten die je opent, maakt en bewerkt, verlaten je apparaat nooit. De lijst met recente bestanden en de herstelkopieën die niet-opgeslagen werk beschermen, worden bewaard in de opslagruimte van je browser (IndexedDB). De offlinecache bevat alleen de app en wat die downloadt van onze eigen sites: sjablonen, afbeeldingen, muziek en lettertypen, en na gebruik ook de converter, gegevens voor tekstherkenning, AI-modellen en stemmen. Je documenten staan nooit in de offlinecache.',
+    'De documenten die je opent, maakt en bewerkt, verlaten je apparaat nooit. Naast wat naar een AI-aanbieder gaat (zie hieronder), zijn er drie uitzonderingen, en die start je allemaal zelf. Als een andere website een bestand naar GladOffice stuurt en je ermee instemt het te openen, wordt het bewerkte bestand bij het opslaan teruggestuurd naar die website. De Telefoonbediening van de desktop-app stuurt de dia’s en je sprekersnotities zonder versleuteling via het lokale netwerk naar de telefoon. Als je een website publiceert, gaan de bestanden ervan naar de dienst die je hebt gekozen (zie hieronder).De lijst met recente bestanden en de herstelkopieën die niet-opgeslagen werk beschermen, worden bewaard in de opslagruimte van je browser (IndexedDB). De offlinecache bevat alleen de app en de bestanden die de app van onze eigen sites downloadt (sjablonen, afbeeldingen, muziek en lettertypen, en na gebruik ook de converter, gegevens voor tekstherkenning, AI-modellen en stemmen), nooit je documenten.',
   aiHeading: 'AI',
   aiText:
-    'AI staat standaard uit. Pas nadat je je eigen AI-aanbieder hebt ingesteld en op Verzenden drukt, gaat inhoud rechtstreeks van je browser naar die aanbieder, volgens diens privacybeleid. Er zit geen server van ons tussen en je sleutels blijven op je apparaat. Voor tekstherkenning, achtergronden verwijderen, objecten verwijderen met AI en tekst naar spraak heb je geen aanbieder nodig. Deze functies draaien op je apparaat met modellen en gegevens die bij het eerste gebruik van onze eigen site worden gedownload. Alles wat ze verwerken, blijft op je apparaat.',
+    'AI staat standaard uit. Nadat je je eigen AI-aanbieder hebt ingesteld, gaat inhoud rechtstreeks van je browser naar die aanbieder, en alleen als je op ‘Verzenden’ drukt of een AI-opdracht start, zoals ‘Document vertalen’, ‘Spelling controleren’ of ‘Afbeelding genereren’. ‘Verbinding testen’ en ‘Deze instellingen gebruiken’ sturen een korte test. Er zit geen server van ons tussen en je sleutels blijven op je apparaat. Voor tekstherkenning, spraakherkenning, achtergronden verwijderen, objecten verwijderen met AI, Slim vergroten en verbeteren, Slimme ruisonderdrukking en tekst naar spraak heb je geen aanbieder nodig: deze functies draaien op je apparaat, met modellen en gegevens die bij het eerste gebruik van onze eigen site worden gedownload, en alles wat ze verwerken, blijft op je apparaat.',
   externalHeading: 'Externe inhoud in documenten',
   externalText:
     'Afbeeldingen waarnaar een document verwijst en die op andere sites staan, worden niet geladen. GladOffice toont in plaats daarvan een tijdelijke aanduiding of een link. Als je een document opent, wordt dus nooit verbinding gemaakt met een andere site. Ingesloten inhoud die je zelf toevoegt in Design, Website & App en Slides, zoals een video of kaart, wordt pas van de bronsite geladen nadat je op Voorbeeld drukt. Een geëxporteerde site laadt die inhoud zoals gebruikelijk. Als je een document met een tijdstempel ondertekent, gaat alleen een vingerafdruk van de handtekening naar de tijdstempelserver die je opgeeft.',
+  publishHeading: 'Een website publiceren',
+  publishText:
+    'Als je op ‘Publiceren’ drukt, stuurt GladOffice de bestanden van de website en je toegangstoken of aanmelding rechtstreeks van je apparaat naar de dienst die je hebt gekozen, Cloudflare of GitHub, en naar niemand anders. Als je op ‘Aanmelden’ drukt, of de artikelen van een gepubliceerde website opent of opslaat, communiceert GladOffice eveneens rechtstreeks met die dienst. Verder wordt er niets verzonden voordat je op ‘Publiceren’ drukt. Iedereen kan de gepubliceerde site openen, en iedereen kan de bestanden van een openbare repository zien.',
+  publishToken:
+    'Het token of de aanmelding maakt nooit deel uit van een document of een back-up van je instellingen. In de desktopapp wordt het bewaard in de sleutelhanger van je systeem of, als die er niet is, alleen tot je de app sluit; de opdrachtregel bewaart zijn aanmelding in een bestand dat alleen jij kunt lezen. In de webapp, die alleen op GitHub publiceert, blijft het token in het geheugen tot je de pagina sluit of opnieuw laadt of, als je ervoor kiest het te onthouden, onversleuteld in deze browser tot je de sitegegevens wist. Met ‘Token vergeten’ of ‘Afmelden’ verwijder je het op elk moment.',
+  publishKept:
+    'Het document onthoudt waar de website staat: bij Cloudflare het account, de naam en het adres, bij GitHub de repository, de branch en de map. In de repository staan ook de interne id van het document en een lijst met de bestanden van de website.',
   logsHeading: 'Serverlogboeken',
   logsText:
     'De site bestaat uit statische pagina’s die bij Cloudflare worden gehost; we beheren geen eigen server en houden geen toegangslogboeken bij. Om pagina’s te leveren en aanvallen te blokkeren, verwerkt Cloudflare technische gegevens van elk bezoek (zoals het IP-adres en browsergegevens, en zo nodig een beveiligingscookie) volgens {cloudflarePolicy}, buiten onze controle. We hebben elke optionele statistiekfunctie van Cloudflare uitgeschakeld (zoals Web Analytics en inzichten in browserprestaties), en onze pagina’s bevatten geen enkel analysescript; het dashboard toont alleen de ingebouwde totaalcijfers van het platform, nooit individuele bezoekers.',
@@ -192,7 +198,7 @@ export default {
     'Het gebruik van informatie door GladOffice Bridge voldoet aan het beleid voor gebruikersgegevens van de Chrome Web Store, met inbegrip van de vereisten voor beperkt gebruik (Limited Use).',
   desktopHeading: 'Desktopapps, mobiele apps en opdrachtregel',
   desktopText:
-    'De desktopapp, de mobiele apps en het opdrachtregelprogramma verzamelen geen gegevens. In de apps werkt AI zoals hierboven beschreven, behalve dat verzoeken vanuit de app in plaats van een browser worden verstuurd. Sleutels die je wilt laten onthouden, worden bewaard in de beveiligde opslag van het systeem. De desktopapp controleert ongeveer eens per dag op GitHub, waar de versies worden gepubliceerd, of er een nieuwe versie is. Daarbij stuurt de app geen ander identificatiegegeven dan het versienummer. In Updates en opslag kun je ervoor kiezen eerst een melding te krijgen of helemaal niet op updates te controleren. Het opdrachtregelprogramma doet uit zichzelf geen netwerkverzoeken.',
+    'De desktopapp, de mobiele apps en het opdrachtregelprogramma verzamelen geen gegevens. In de apps werkt AI zoals hierboven beschreven, behalve dat verzoeken vanuit de app in plaats van een browser worden verstuurd. Sleutels die je wilt laten onthouden, worden bewaard in de beveiligde opslag van het systeem. De desktopapp controleert ongeveer eens per dag op GitHub, waar de versies worden gepubliceerd, of er een nieuwe versie is. Daarbij stuurt de app geen ander identificatiegegeven dan het versienummer. In Updates en opslag kun je ervoor kiezen eerst een melding te krijgen of helemaal niet op updates te controleren. Het opdrachtregelprogramma downloadt alleen afbeeldingen waarvan je het programma het adres geeft, en sjablonen, muziek, afbeeldingen en bestanden voor tekstherkenning van onze eigen sites wanneer een opdracht die nodig heeft; de opdracht verify-site leest ook de site die je noemt en de lijst met releases op GitHub. De opdrachten publish en content maken, wanneer je ze uitvoert, met je toegangstoken verbinding met Cloudflare of GitHub om een website te publiceren of de artikelen ervan te lezen en op te slaan.',
   changesHeading: 'Wijzigingen',
   changesText: 'Wanneer deze pagina verandert, werken we de datum onderaan bij.',
   questionsHeading: 'Suggesties en vragen',

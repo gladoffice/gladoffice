@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { placesLeft } from '@gladoffice/docs-core/editor/unsettled-changes'
+import { handleRevision } from '../src/renderer/settle-command'
 import { presetPrompt } from './docs-preset-prompt'
 import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount, type ComponentProps } from 'svelte'
@@ -159,10 +159,10 @@ it('Docs Svelte Review dispatches comment commands and revision menus', async ()
     ['ribbonDeleteComment', 'ribbonDeleteComment', 'onDeleteComment'],
     ['ribbonDeleteComment', 'ribbonDeleteResolvedComments', 'onDeleteAllComments', true],
     ['ribbonDeleteComment', 'ribbonDeleteAllComments', 'onDeleteAllComments', false],
-    ['ribbonAccept', 'ribbonAcceptOne', 'onAcceptRevision', false, placesLeft],
-    ['ribbonAccept', 'ribbonAcceptAll', 'onAcceptRevision', true, placesLeft],
-    ['ribbonReject', 'ribbonRejectOne', 'onRejectRevision', false, placesLeft],
-    ['ribbonReject', 'ribbonRejectAll', 'onRejectRevision', true, placesLeft],
+    ['ribbonAccept', 'ribbonAcceptOne', 'onAcceptRevision', false, handleRevision],
+    ['ribbonAccept', 'ribbonAcceptAll', 'onAcceptRevision', true, handleRevision],
+    ['ribbonReject', 'ribbonRejectOne', 'onRejectRevision', false, handleRevision],
+    ['ribbonReject', 'ribbonRejectAll', 'onRejectRevision', true, handleRevision],
     ['ribbonRevDisplay', 'ribbonRevDisplaySimple', 'onRevisionDisplay', 'simple'],
     ['ribbonRevDisplay', 'ribbonRevDisplayAll', 'onRevisionDisplay', 'all'],
     ['ribbonRevDisplay', 'ribbonRevDisplayNone', 'onRevisionDisplay', 'none'],
@@ -189,7 +189,7 @@ it('Docs Svelte Review names the places beside the text that hold changes, and A
   )
   expect(ui.button('ribbonAcceptOne', true).disabled).toBe(true)
   await ui.click('ribbonAcceptAll', true)
-  expect(ui.props.onAcceptRevision).toHaveBeenCalledWith(true, placesLeft)
+  expect(ui.props.onAcceptRevision).toHaveBeenCalledWith(true, handleRevision)
 })
 
 it('Docs Svelte Review rechecks read-only protection and forced tracking in open menus', async () => {

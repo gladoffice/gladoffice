@@ -3,7 +3,9 @@
 // plays the music is `amount` dB down, ramping down over `attack` ms before the voice starts
 // and back up over `release` ms after it ends. One envelope for the export's mix and the
 // preview; and the range of the film's loudness target. Pure.
+import type { ArtboardDocument } from '../types'
 import type { AudioClip } from '../types-video'
+import { forEachElement } from '../utils/pages'
 // the ranges and the reader's fit live with the document model (every design's file reader)
 export {
   DUCK_AMOUNT,
@@ -13,10 +15,31 @@ export {
   LOUDNESS_MAX,
   fitDuck,
 } from './model'
-import { duckOf } from './model'
+import { clipSettings, duckOf, elementWindow, sceneLength } from './model'
 
 /** an envelope: [ms on the video's clock, gain factor] points, linear between, 1 outside */
 export type DuckPoints = [number, number][]
+
+type Ducking = Pick<AudioClip, 'track' | 'start' | 'duration' | 'volume'>
+
+/** the voices inside the scenes (docs/spec/video.md, 15) as `duckEnvelope` takes them */
+export function sceneVoices({ pages }: Pick<ArtboardDocument, 'pages'>): Ducking[] {
+  const voices: Ducking[] = []
+  let from = 0
+  for (const page of pages) {
+    if (page.hidden) continue
+    const scene = sceneLength(page)
+    forEachElement(page, (el) => {
+      if (el.type !== 'media' || !el.clip?.voice || el.hidden) return
+      const { start, end } = elementWindow(el, scene)
+      const volume = clipSettings(el).muted ? 0 : (el.volume ?? 1)
+      const duration = Math.min(end, scene) - start
+      voices.push({ track: 'voice', start: from + start, duration, volume })
+    })
+    from += scene
+  }
+  return voices
+}
 
 /**
  * The music clip's duck envelope under `clips`' voice clips (those with a volume above 0):
@@ -26,7 +49,7 @@ export type DuckPoints = [number, number][]
  */
 export function duckEnvelope(
   clip: Pick<AudioClip, 'track' | 'duck'>,
-  clips: readonly Pick<AudioClip, 'track' | 'start' | 'duration' | 'volume'>[],
+  clips: readonly Ducking[],
 ): DuckPoints {
   const duck = clip.track === 'music' ? duckOf(clip.duck) : undefined
   if (!duck) return []

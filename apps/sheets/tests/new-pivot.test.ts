@@ -3,7 +3,7 @@
 // Refresh on one made since the file was opened, before and after a save.
 import { parsePivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
-import { ICommandService } from '@univerjs/core'
+import { CellValueType, ICommandService } from '@univerjs/core'
 import { SortRangeCommand } from '@univerjs/sheets-sort'
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { readSheetFeatures } from '../src/renderer/ai/workbook-readers'
@@ -63,6 +63,7 @@ beforeEach(async () => {
     openFieldPicker: (_kind, picker) => void pickers.push(picker),
     setMessage: (message) => void messages.push(message),
     setPendingEdits: () => {},
+    refreshLazyVisuals: () => {},
   }
   f.worksheet.getRange('A1:C5').setValues([
     ['Region', 'Rep', 'Sales'],
@@ -122,7 +123,12 @@ it('a date with a custom number format has a member in the new pivot cache', asy
     },
   ])
   const { parts } = await f.saved()
-  expect(parts['xl/pivotCache/pivotCacheDefinition2.xml']).toContain('2024-01-01')
+  expect(parts['xl/pivotCache/pivotCacheDefinition2.xml']).toMatch(
+    /<cacheField name="Day" numFmtId="[1-9]\d*"><sharedItems[^>]*><d v="2024-01-01T00:00:00"\/>/,
+  )
+  // the cell has the date itself
+  expect(f.worksheet.getRange('M2').getRawValues()).toEqual([[45292]])
+  expect(f.worksheet.getRange('M2').getNumberFormats()).toEqual([['yyyy-mm-dd']])
   expect(parts['xl/pivotCache/pivotCacheRecords2.xml']).toContain('<r><x v="0"/><n v="7"/></r>')
 })
 
@@ -260,8 +266,7 @@ it('a PivotTable reads its source sheet by any name, not the sheet that took the
   expect(readSheetFeatures(f.refs, 'data')).toContain(' source=Sales 2026!A1:C5 ')
 })
 
-it('members that differ only in case are one, on screen, after Refresh and in the records', async () => {
-  f.worksheet.getRange('A3').setValue('EAST')
+const secondPivot = async () => {
   await f.runOps([
     {
       op: 'add_pivot',
@@ -273,6 +278,102 @@ it('members that differ only in case are one, on screen, after Refresh and in th
     },
   ])
   await settle()
+  f.select('J2')
+}
+
+describe('a number and a text code that looks like it', () => {
+  const code = { v: '007', t: CellValueType.STRING }
+  const raw = (a1: string) => f.worksheet.getRange(a1).getRawValues()
+  /** the members of the saved cache, a number as a number, and the member of each record */
+  const cache = async () => {
+    const { parts } = await f.saved()
+    const [items] = /<sharedItems[^]*?<\/sharedItems>/.exec(
+      parts['xl/pivotCache/pivotCacheDefinition2.xml']!,
+    )!
+    const records = parts['xl/pivotCache/pivotCacheRecords2.xml']!
+    return [
+      [...items.matchAll(/<([sn]) v="([^"]*)"/g)].map(([, kind, v]) => (kind === 'n' ? +v! : v)),
+      [...records.matchAll(/<r><x v="(\d)"/g)].map(([, at]) => at).join(''),
+    ]
+  }
+
+  it('Refresh parts a new text 007 from 7, whatever format 7 has since', async () => {
+    f.worksheet.getRange('A2:A3').setValues([[7], [7]])
+    await secondPivot()
+    f.worksheet.getRange('A2').setNumberFormat('000')
+    f.worksheet.getRange('A3').setValue(code)
+    for (const _again of [1, 2]) {
+      expect(handleRefreshPivot(ctx)).toBeNull()
+      expect(raw('J2:K5')).toEqual([
+        [7, 1],
+        ['West', 12],
+        ['007', 2],
+        [expect.any(String), 15],
+      ])
+    }
+    expect(await cache()).toEqual([[7, 'West', '007'], '0211'])
+    messages.length = 0
+    const { id, members } = await slicer()
+    handleSlicerToggle(ctx, id, members[0]!.member)
+    expect(raw('K2:K4').flat()).toEqual([12, 2, 14])
+  })
+
+  it.each([
+    ['0.00', 'General', '7.00'],
+    ['000', 'General', '007'],
+    ['General', '000', '7'],
+  ])('equal numbers shown as %s and %s are one member', async (first, second, label) => {
+    f.worksheet.getRange('A2:A3').setValues([[7], [7]])
+    f.worksheet.getRange('A2').setNumberFormat(first)
+    f.worksheet.getRange('A3').setNumberFormat(second)
+    await secondPivot()
+    expect((await slicer()).members.map((member) => member.label)).toEqual([label, 'West'])
+    f.worksheet.getRange('A3').setNumberFormat('0.0')
+    expect(handleRefreshPivot(ctx)).toBeNull()
+    expect(raw('J2:K4').slice(0, 2)).toEqual([
+      [7, 3],
+      ['West', 12],
+    ])
+    expect(await cache()).toEqual([[7, 'West'], '0011'])
+  })
+
+  it('two numbers that are shown alike are two members', async () => {
+    f.worksheet
+      .getRange('A2:A3')
+      .setValues([[7.04], [7]])
+      .setNumberFormat('0.0')
+    await secondPivot()
+    for (const _again of [1, 2]) {
+      expect(raw('J2:K4').slice(0, 2)).toEqual([
+        [7, 2],
+        [7.04, 1],
+      ])
+      expect(handleRefreshPivot(ctx)).toBeNull()
+    }
+    expect(await cache()).toEqual([[7, 7.04, 'West'], '1022'])
+  })
+
+  it('a slicer that hides 7 still does when one of its cells becomes the text 007', async () => {
+    f.worksheet
+      .getRange('A2:A3')
+      .setValues([[7], [7]])
+      .setNumberFormat('000')
+    await secondPivot()
+    const { id, members } = await slicer()
+    handleSlicerToggle(ctx, id, members[0]!.member)
+    f.worksheet.getRange('A3').setValue(code)
+    expect(handleRefreshPivot(ctx)).toBeNull()
+    expect(raw('J2:K4')).toEqual([
+      ['West', 12],
+      ['007', 2],
+      [expect.any(String), 14],
+    ])
+  })
+})
+
+it('members that differ only in case are one, on screen, after Refresh and in the records', async () => {
+  f.worksheet.getRange('A3').setValue('EAST')
+  await secondPivot()
   const shown = [
     ['East', 3],
     ['West', 12],

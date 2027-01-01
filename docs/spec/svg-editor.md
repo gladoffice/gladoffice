@@ -281,6 +281,17 @@ exports carry the Dublin Core block and the optimized one follows Remove metadat
 itself, directly or through its descendants (review 2026-12-05)`
   (`io/project-file.test.ts`), `a saved model whose group contains itself is refused, and
 opening it ends (review 2026-12-05)` (`io/svg-file.test.ts`).
+- **Recovery copy off the page** (2027-01-01): the recovery copy has the bytes a Save writes, made
+  in a worker of its own (`io/svg-copy.ts`, `io/svg-copy-worker.ts`; quality.md, Saves and opens
+  off the page), as writing 30,000 paths takes half a second and more. The drawing is the one of the
+  moment the copy is asked for: an edit makes a new project and leaves that one as it is. The page
+  sends it without its layers, then 1,000 layers a task, so no task grows with their number. A Save
+  stops the copy (`stopRecoveryCopy`), as does closing the tab. A hidden page writes the copy itself
+  at once, as it may be gone the next moment; so does a page whose worker fails. Save writes on the
+  page. Acceptance (`mount-recovery.test.ts`): `a recovery copy is made in a worker, in parts, with
+the bytes of a Save`, `an edit made during a recovery copy is not in it, and is in the next`, `a Save
+stops the recovery copy being made`, `a hidden page, and one whose worker fails, makes the recovery
+copy itself`.
 - **Git-friendly layout** (owner decision, 2026-11-24): the same project always saves to
   the same bytes, laid out for git's line diffs and merges (`io/svg-file.ts`,
   `io/svg-pretty.ts`, `@gladoffice/platform/json-lines`):
@@ -344,8 +355,10 @@ CSS px when there is no viewBox` (test depth, 2026-11-19).
   Code mode and SVG exports write the same; frames for PNG and video, and of an
   animated drawing in a Design video (`artwork.test.ts`), have the artboard's px. Acceptance: `io/svg-save-keeps.test.ts`, `a Save keeps the root's own size`.
 - **No namespace:** an SVG whose root has none, as inline SVG copied out of a web page, opens with its
-  shapes and is saved with the namespace. Acceptance (`io/svg-file.test.ts`): `a drawing copied out
-of a web page, without its namespace, opens with its shapes`.
+  shapes and is saved with the namespace; one whose `xlink:` links have no declaration, as HTML needs
+  none either, opens too, also in Code mode. Acceptance (`io/svg-file.test.ts`): `a drawing copied out
+of a web page, without its namespace, opens with its shapes`, `a drawing copied out of a web page
+with xlink links it does not declare opens`.
 - **Import safety** (2026-11-23 audit of opened files; owner decisions 2026-11-23 and
   2026-11-24). Everything an opened, pasted or library SVG brings that reaches the canvas
   (markup the editor keeps as it is, `<defs>`, kept attributes, the metadata model's
@@ -465,7 +478,13 @@ says so, not that a script went`, `io/svg-save-keeps.test.ts`).
     build (MIT, inlined into that page only, loaded only there; NOTICE.md), expressions
     included: that page's policy alone allows `'unsafe-eval'`, with `connect-src 'none'`
     and pictures only `data:` and `blob:`. The dialog is the shared
-    `@gladoffice/ui/content-preview` (`openContentPreview`), drawn at the end of the page. Acceptance: `apps/svg/src/io/svg-import-safety.test.ts`
+    `@gladoffice/ui/content-preview` (`openContentPreview`), drawn at the end of the page. Its
+    keyboard stops are the close button and the frame: the focus starts on the button, Tab goes
+    into the drawing's own controls and from the last one back to the button, Shift+Tab the
+    other way (`Tab goes from the close button into the preview and on to the button again, both
+ways`, `packages/ui/tests/content-preview-dialog.test.ts`; E2E `the keyboard reaches a
+control of the drawing in Run script preview and leaves it`). A key pressed in the frame,
+    Escape too, belongs to the drawing. Acceptance: `apps/svg/src/io/svg-import-safety.test.ts`
     (`an imported SVG keeps no frame`, `drops every element that loads or runs, in any
 namespace`, `drops SMIL that rewrites a link, an event handler or a style, or writes a
 remote value`, `a stylesheet keeps @keyframes and its rules but loads nothing`, and every
@@ -795,8 +814,11 @@ type`, degrees) and `data-gladoffice-cx`, `data-gladoffice-cy`, `data-gladoffice
     `Z` starting one at the closed one's start, SVG 2 §9.3.4, by a splitter of the exporter's
     own for gallery shapes only, the shared path parser unchanged) as one `sh` per contour under its fill (`fl` or
     `gf`) with `r: 2` when `fill-rule` is even-odd, so players keep the hole; paths, keyed or
-    not, export as before, and Lottie import is unchanged (a ring read back from Lottie is
-    separate filled paths; TODO.md).
+    not, export as before. Lottie import joins those contours again (2026-12-31): still `sh`
+    items of match name `gladoffice:path` without an `smId` that directly follow one with it
+    are one path, even-odd when the list's `fl` or `gf` has `r: 2`. A list with any modifier
+    (`tm`, `rd`, `mm`, `rp`), an inherited one or a group, and every Lottie of another program,
+    imports as before. The ring comes back as a path, not as a gallery shape.
   - Acceptance: `hooks/shape-tool.test.ts`: `the flyout lists the gallery groups and
 shapes, and picking a shape chooses the shape tool`, `the flyout's shape and group names are
 the Design editor's translations`, `a drag draws the shape at the
@@ -832,7 +854,8 @@ shape had`; `agent/boolean.test.ts`: `a boolean result keeps the bottom layer's 
 as Convert to Path does`, `a boolean result drops the bottom layer's clip, mask and filter`, `a boolean result paints
 as the bottom layer's model fill and stroke`, `a boolean is refused when the bottom layer's
 paint is kept from the file`, `the kept-paint refusal comes before the outlines are read`, `a boolean result drops the bottom
-layer's kept animations`; `io/lottie-export.test.ts`: `a gallery ring keeps its hole: each subpath,
+layer's kept animations`; `io/lottie-export.test.ts`: `a gallery ring exported to Lottie comes back as one path with its
+hole`, `a gallery ring keeps its hole: each subpath,
 filled even-odd`, `a nonzero square frame path round-trips as before`, `an imported frame whose hole starts after Z keeps
 its hole`, `a plain path drawn after Z exports every vertex as before`; `agent/shape-ops.test.ts`: `addShape adds a parametric shape`,
     `update changes a shape's size and adjustments`, `a shape size beyond MAX_SHAPE_SIZE is
@@ -949,7 +972,9 @@ another drawing with their pattern`.
 - **Context menu:** a right-click on a layer row or on a shape on the canvas opens the same
   menu (Duplicate, Delete, Group, Ungroup, Make artboards, the four stacking commands, the bone entries); a
   shape is selected first unless it is already part of the selection. The menu stays inside
-  the window.
+  the window. An entry pressed gives the focus back to the canvas, so Ctrl/Cmd+Z right after it
+  (or after Trace image's dialog, which it opened) undoes it. Acceptance (`mount.test.ts`):
+  `after an entry of the right-click menu the keys are still the drawing’s`.
 - **Align** with two or more layers aligns them to each other; with one layer it aligns it
   to the artboard. Distribute horizontally and vertically show beside Align with two or
   more layers and act from three; with two they are disabled.
@@ -1105,6 +1130,11 @@ opening`).
 - **Menus:** Edit and View close on Escape (focus back on the menu's button, the
   selection kept); while one is open, pointing at another opens that one.
 - **Layers:** renaming a layer (double-click) selects the old name, so typing replaces it.
+  The panel makes only the rows in view and a few around them, as the artboard's does
+  (`visibleWindow`, `@gladoffice/ui/in-view`), besides the row with the focus, the one on
+  each side of it (`besideFocus`, so that Tab goes on to the next layer) and the one being
+  dragged: the 30,000 rows of a large drawing held the page for 20 s (`a long layer list makes
+only the rows in view, and keeps the one with the focus or the drag`).
 - **Text:** a double-click on a text layer with the Select tool edits it in place: an input
   over the text on the canvas, its words selected. The text is found under the pointer
   through the selection's handles, which cover a small text once the first click selects it. Enter or a click elsewhere keeps the
@@ -1142,7 +1172,9 @@ opening`).
   `textLength` included): its line is the run's height (the font's ascent and descent
   around the baseline as the drawing sets it, a `dominant-baseline` or `baseline-shift`
   included), so CSS puts the baseline where the drawing has it, and its left edge and
-  width are the run's, measured again whenever the drawing changes (a keystroke, a style); a text
+  width are the run's, measured again whenever the drawing changes (a keystroke, a style).
+  Where the letters' places span the set length, the run is theirs: Chromium's `getBBox` gives
+  a short stretched text too wide at a small zoom (80 as 177 at 10 %), its drawing does not. A text
   with a set length (`textLength`) has the box's letters scaled across to the run, by their
   laid-out width to the fraction of a pixel (a whole-pixel width, scaled with them, moves the
   last letter by pixels). Known limit (Windows Chromium, CI 2026-12-21): the box's letters of
@@ -1152,7 +1184,9 @@ opening`).
   letter boundaries, where the caret and the selection go, stay within 2 CSS px, and what
   the screen shows is the canvas's drawing, within 1 px. The test allows that edge 6 px there.
   This reading comes from the CI runner's screenshots; it is not yet confirmed on a real
-  Windows machine (TODO.md).
+  Windows machine (TODO.md). Firefox on macOS gives a text's box 2 px more before its first
+  letter and after its last (CI, 2026-12-31); the run is measured without them (`a browser that
+gives the run more room at both ends has the box on the letters`).
   The box follows its layer as drawn while it is open: animated, it is placed again on each
   frame while playing or seeking. The edited layer's
   selection handles are hidden while its box is open, so they cover no letter; a press
@@ -1424,7 +1458,9 @@ just before the release still snaps the rotation`;
   Loop; Copy not for PNG, PDF, video, GIF and frames). The file name starts as the tab's name ("Untitled SVG" for a new drawing);
   the animated SVG adds "-animated", so it never replaces the static one, and it writes two
   keys at one time, a jump, 0.1 ms apart (CSS merges two keyframes at one percentage;
-  `two keys at one time stay a jump in the animated SVG`). A frame export
+  `two keys at one time stay a jump in the animated SVG`): the key whose value the canvas shows
+  at that time keeps it, the first of them, or at the track's end the last (`at the time of a jump
+the animated SVG shows the value the canvas shows`). A frame export
   says "Preparing…" until its first frame. The preview frame is sandboxed with no script:
   nothing of the editor runs in it.
 - **Export of a part** (Beta, 2026-12-31; `io/export-part.ts`, `io/drawn-bounds.ts`): on the
@@ -1821,6 +1857,40 @@ its colours with Gradients on`).
 - **Picture:** a placed SVG picture is drawn to pixels first (through an `<img>`, which runs
   none of its scripts), at its box's size on screen, the long edge at most High quality's;
   a raster picture goes to the worker as it is.
+- **Keep text as text** (off; 2027-01-01): the lines of the picture that text in one of our fonts
+  can stand for, looking as they did, become text layers in that font, at the measured size,
+  place, turn and colour, above the colour groups; their ink is taken out of the picture first
+  and the rest is traced. All other letters are traced as before.
+  - It is the Image editor's Recognize text core (image-editor.md, Recognize text; fonts.md,
+    Identify a font) with `liftText` over it (`apps/svg/src/trace/lift.ts`: the image editor does
+    not use it), for the dialog, the op and the command line. The ground is repaired by
+    Content-aware fill's patch search (never by the AI model), or stays transparent where the
+    picture is.
+  - **The proof** (`takeOut` in `trace/take-out.ts`, in a worker in the app): each line's text is drawn
+    over the repaired ground, in its font, colour, size and place, and compared with the picture's
+    own pixels, alpha included. The difference is taken where it is largest, in a stretch of half
+    the line's height, as a share of the ink there; over 0.25 the line stays shapes. The best
+    upright font is drawn in each of its weights within 300 of the one found, and the nearest counts.
+  - Measured on 52 lines (2027-01-01). Right ones: eight of our fonts at 22 and 48 px in a JPEG at
+    quality 60 give 0.131 to 0.213; clean, turned by 4°, over a gradient, white on dark and
+    see-through ones at 32 to 60 px 0.023 to 0.150. Wrong ones: "Garden Panty" read for "Party"
+    0.276, a second word in another dark colour 0.311 and in a far colour 0.806, half-transparent
+    letters 0.607, one letter misread 0.639 to 1.013, a number drawn backwards in Hebrew 0.826,
+    letters set apart 0.832, a full stop not read 0.974, ten fonts we do not serve 0.364 to 0.974.
+    A right line that is lost: 14 px letters (0.288, in the wrong font).
+  - So a line in two colours, half-transparent letters, italics (the editor's text has none) and
+    fonts that are not ours stay shapes. A line read less surely than the op's `replace` asks is not
+    tried, and at most 30 lines are, the tallest.
+  - The recognizer, its language file and the fonts load when it is first chosen, from our own
+    origin. The language is the one last chosen in an OCR dialog, else the interface's, with
+    English. The status line shows the share done; turning it off, or Cancel, stops the reading.
+    The text is read once, at High quality's size; other settings then re-trace only.
+  - With no such line, or when the reading fails (no connection, no language data), the choice goes
+    off again and a note says why; the op and the command line trace on without the text
+    and say why in the warning `no_text_kept`.
+  - In Black & white a text is black or white, with a strict palette it takes the one of its
+    colours the tracer would give it. The preview draws the text as its outlines, since an image
+    loads no fonts.
 - **Trace** stays off while a re-trace is pending or after one failed, so it never inserts a
   result of older settings.
 - **Result:** one group "Traced image" over the picture as its box draws it (SVG's
@@ -1945,6 +2015,21 @@ figures as they were.
 - `a trace lies over its picture as the image box draws it: one scale, centred`
 - `a placed SVG picture is drawn to pixels at its box size before it is traced`
 - `Trace never inserts a result of older settings: it waits for the re-trace, and a failed one blocks it`
+- `Keep text as text reads the text once, traces the picture without it and hands the text on`
+- `Keep text as text goes off again and says why when there is no text to keep or it cannot be read`
+- `Keep text as text turned off while the text is read stops the reading`
+- `a line kept as text is a text layer above the colours, at its size, place, turn and colour`
+- `kept text is scaled to the size the picture was traced at and previewed as its outline`,
+  `kept text takes only the colours the trace may use`, `text that cannot be read leaves the trace
+to go on, and a stop ends it` (`packages/trace-wasm/tests/texts.test.ts`)
+- `a line is lifted out with its font, weight, size, place and colour, its ground repaired`,
+  `a line stays in the picture when its text would not look as it did`, `text on a transparent
+ground leaves it transparent, and half-transparent letters stay`, `slanted letters and those read
+unsurely stay in the picture`, `a picture read turned gives its text turned`, `the work on the
+pixels is done in a worker, and a stop ends it`, `a picture without text gives nothing and loads no
+font` (`apps/svg/src/trace/lift.test.ts`)
+- `Keep text as text turns a line into a text layer, as one undo step` (E2E): only our own origin
+  is asked, and nothing of the recognizer before the choice
 - `a strict palette keeps its first 254 colours` (the dialog; the engine: `a strict palette keeps its first 254 colours, so no colour becomes a hole`; the op schema refuses more)
 - `a full heap or a trap fails the trace, and the next trace starts a fresh tracer`
 - `a stopped run stops its trace: the tracer gets the run signal and ends its worker`
@@ -2227,8 +2312,8 @@ gets the note `io.vector.simplified`.
   in SVG Vector (`.ai` is an open-only format of the SVG kind: the Home card lists it,
   nothing saves it). Its first page becomes the tab's drawing, the others open in tabs of
   their own as above; the tab is named and saves as a new `.svg`, never over the `.ai`.
-  Save and export (also `exportAs`, for Batch convert and the CLI) wait for the import and
-  fail with its message when it fails, unless the user drew something since. Closing the tab
+  Save and export (the dialog's Download and Copy, and `exportAs`, for Batch convert and the CLI)
+  wait for the import and fail when it fails, unless the user drew something since. Closing the tab
   stops the import. What the user draws in the tab while it runs stays: every
   page then opens in a tab of its own. A PDF
   still opens in the PDF editor; File › Import Illustrator or PDF… reads one as art.
@@ -2246,7 +2331,8 @@ gets the note `io.vector.simplified`.
   (`io/vector-file.test.ts`), `an .ai opens as a new drawing that saves as .svg, never over
 the .ai`, `Save and export wait for the import, and fail when it fails`,
   `a drawing made after a failed import saves again and exports after its first save`
-  (`mount-ai.test.ts`), `routes Logo.ai to svg` (`apps/web/tests/file-kind.test.ts`);
+  (`mount-ai.test.ts`), `a drawing still being imported, or whose import failed, is not saved or
+copied blank` (`ExportDialog.test.ts`), `routes Logo.ai to svg` (`apps/web/tests/file-kind.test.ts`);
   assistant: `replaces the drawing with the page asked for, keeping its name; later ops edit
 it`, `a file it cannot read, a missing page or no reader is a message, and nothing
 changes` (`agent/vector-op.test.ts`), `importVector replaces the drawing with a page of an
@@ -2455,7 +2541,9 @@ Apply does`, `replaceMarkup rejects markup that does not parse`).
     runs in the app's dialog only), `draw`, `perfectShapes`, `gradients`, `quality` (the
     long edge the picture is opened at), `palette {colors, strict?}` and `decimals`
     (2026-12-07, parity audit S4; `traceImage passes the dialog's settings over the preset,
-its palette as channels`). `svg_trace`'s input is the op's fields. The answer is
+its palette as channels`). `keepText: true` is Keep text as text, in `language` (a Tesseract
+    code; by default the dialog's, on the command line English); a trace that kept no text has the
+    warning `no_text_kept`, which says why. `svg_trace`'s input is the op's fields. The answer is
     `svg_apply`'s, the new group in `created`.
   - `svg_asset_search {query, limit?, style?, category?}` and `svg_asset_insert {asset}` are the design
     agent's tools (SVG assets below): the same search (names and tags in the reader's
@@ -2526,6 +2614,11 @@ and svg read shows it`, `svg setDocumentInfo refuses an Office-only field`,
   `svg_apply traceImage inserts one group per colour above the image and hides it`,
   `traceImage refuses a layer that is not an image before the batch and a picture it cannot read`,
   `svg apply traceImage traces an embedded picture into one group per colour`,
+  `keepText reaches the tracer with its language, and a trace that kept no text says so`,
+  `svg_trace keepText reads in the interface's language unless one is named`,
+  `svg apply traceImage keepText turns a line into text in its font and traces the rest`,
+  `traceImage keepText traces on without the language data and says why`,
+  `a trace without keepText is of the whole picture, scaled down once`,
   `svg_asset_search finds the same assets as the design agent`,
   `svg_asset_insert inserts an asset as one group, undone with the run`,
   `svg apply runs an asset's motions and swatches, an anchor and a Lottie import headless`,
@@ -3271,7 +3364,8 @@ size`, `a new centred or end-anchored text is shifted by its share of the box, c
 aside`, `over a drawn text the box spans the drawn run, whatever its anchor, direction or
 textLength`, `a new text's baseline is where CSS puts it: half the leading plus the
 ascent`, `a drawn text's box is measured from its drawn run and its resolved font`,
-  `repeated spaces typed in the box keep the caret on the drawn letters`, `a text set to a length
+  `repeated spaces typed in the box keep the caret on the drawn letters`, `line breaks in the
+file's text, which the box leaves out, take no caret place`, `a text set to a length
 by spacing puts the caret between the drawn letters`, `a squeezed text's caret reaches the end
 of its drawn run`, `right-to-left letters, and a browser without the letters' places, keep the
 input's caret`; (`CanvasStage.test.ts`) `the caret and the selection are drawn at the letters of

@@ -124,6 +124,17 @@ export function nativeCaps(): Promise<NativeCaps | null> {
   return (probe ??= host ? host.caps().catch(() => null) : askApp())
 }
 
+/** The desktop app's computer: memory (GB) a program can still take, now; null where nothing says. */
+export async function freeMemoryGb(): Promise<number | null> {
+  const app = electron()
+  if (!app) return null
+  try {
+    return (await onPort(app, 'native_memory', null)) as number
+  } catch {
+    return null // an app too old to have the command
+  }
+}
+
 /** A native command with its bytes and metadata: to the host when one is set, else on the compute port. */
 export async function invokeNative(
   command: string,

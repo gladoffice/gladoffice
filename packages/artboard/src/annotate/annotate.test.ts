@@ -8,11 +8,9 @@ import { serializeDoc } from '../export/gladoffice-file'
 import { editor } from '../store/editorStore.svelte'
 import type { ArtboardDocument, CanvasElement } from '../types'
 import { createDocument, createImage, createShape, createText } from '../utils/factory'
-import { drawMarks, type MarkContext } from './draw'
+import { drawMarks, type MarkContext } from '@gladoffice/annotate/draw'
+import { annotationPayload, annotationText, fittedAnnotation } from './test-payload'
 import {
-  annotationPayload,
-  annotationText,
-  fittedAnnotation,
   MARK_COLORS,
   MAX_ANNOTATION_TEXT,
   MAX_COMMENT,
@@ -20,9 +18,9 @@ import {
   MAX_NOTE,
   MAX_PINS,
   type AnnotationSet,
-} from './payload'
-import { AnnotateState } from './state.svelte'
-import { ANNOTATIONS_READ } from './tool'
+} from '@gladoffice/annotate/payload'
+import { AnnotateState } from '@gladoffice/annotate/state'
+import { ANNOTATIONS_READ } from '@gladoffice/annotate/tool'
 
 const named = <T extends CanvasElement>(el: T, id: string, extra: Partial<T> = {}): T =>
   Object.assign(el, { id }, extra)
@@ -160,7 +158,9 @@ describe('annotation payload', () => {
     const payload = annotationPayload(
       doc,
       0,
-      set({ marks: [{ kind: 'rect', color: 'red', box: { x: 100, y: 100, width: 200, height: 100 } }] }),
+      set({
+        marks: [{ kind: 'rect', color: 'red', box: { x: 100, y: 100, width: 200, height: 100 } }],
+      }),
     )
     expect(payload.marks[0]!.elements.map((e) => e.id)).toEqual([
       'layer5',
@@ -198,13 +198,19 @@ describe('annotation payload', () => {
       })),
       comment: 'c'.repeat(MAX_COMMENT),
     })
-    expect(annotationText(annotationPayload(doc, 0, full)).length).toBeGreaterThan(MAX_ANNOTATION_TEXT)
+    expect(annotationText(annotationPayload(doc, 0, full)).length).toBeGreaterThan(
+      MAX_ANNOTATION_TEXT,
+    )
     const fitted = fittedAnnotation(doc, 0, full)!
     expect(fitted.text.length).toBeLessThanOrEqual(MAX_ANNOTATION_TEXT)
     // the elements stay named by id
     expect(fitted.payload.marks[0]!.elements[0]!.id).toMatch(/^text-element-/)
     // a small set keeps its excerpts
-    const small = fittedAnnotation(doc, 0, set({ pins: [{ x: 300, y: 300, color: 'red', note: '' }] }))!
+    const small = fittedAnnotation(
+      doc,
+      0,
+      set({ pins: [{ x: 300, y: 300, color: 'red', note: '' }] }),
+    )!
     expect(small.payload.pins[0]!.elements[0]!.text).toBe('w'.repeat(120))
   })
 

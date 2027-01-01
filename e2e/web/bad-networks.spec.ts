@@ -266,8 +266,8 @@ test.describe('the connection lost after a document has opened', () => {
       await expect.poll(answer).toBe('lost')
       net.up()
       const { bytes } = await saveDownload(page, testInfo, 'kept')
-      // a new text file is empty
-      if (kind !== 'code') expect(bytes.length).toBeGreaterThan(0)
+      // a new text file is empty, and so is an .srt without cues
+      if (kind !== 'code' && kind !== 'subtitles') expect(bytes.length).toBeGreaterThan(0)
       await expect.poll(kept, { timeout: 60_000 }).toEqual([kind])
     })
 
@@ -299,11 +299,14 @@ test.describe('a .pptx before the code after the opening is there', () => {
   const importWorker = (url: URL) => assetFile(url) && url.pathname.includes('/pptxImport.worker-')
   const saveWorker = (url: URL) =>
     assetFile(url) && url.pathname.includes('/pptxSave.worker-modules-')
+  // without what the save itself asks for (the repair of the written file): held for good, that
+  // save would wait for good
+  const savesWith = new Set(listed('save', 'slides'))
   const pagePptx = new Set(
     likelyFiles('slides').filter(
       (file) =>
         file.endsWith('.js') &&
-        !file.includes('/pptxSave.worker') &&
+        !savesWith.has(file) &&
         readFileSync(join(dist, file), 'utf8').includes('ppt/presentation.xml'),
     ),
   )
@@ -323,7 +326,7 @@ test.describe('a .pptx before the code after the opening is there', () => {
     await frame.getByRole('button', { name: 'Uploads', exact: true }).first().click()
     const uploads = frame.locator('[aria-label="Uploads"]')
     await uploads
-      .locator('input[type="file"]')
+      .locator('[data-uploads-input]')
       .setInputFiles(resolve(repoRoot, 'apps/web/public/icon-192.png'))
     await uploads.locator('[role="button"][draggable="true"]').first().click()
     await expect(pictures).toHaveCount(before + 1)

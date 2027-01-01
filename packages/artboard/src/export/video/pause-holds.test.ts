@@ -4,9 +4,12 @@
 import { describe, expect, it } from 'vitest'
 import type { ArtboardDocument, CanvasElement, ElementAnimation, Page } from '../../types'
 import { createMedia } from '../../media/media'
+import { deckScenes } from '../../talk/scenes'
 import { createDocument, createPage, createShape, createText } from '../../utils/factory'
+import { compositionSounds } from '../hyperframes/sounds'
+import { framesIn, mixWindow } from './audio-mix'
 import { planAudio } from './audio-plan'
-import { pageFrames, planVideo, videoAt } from './plan'
+import { pageFrames, planPart, planVideo, videoAt } from './plan'
 
 const at = (ms: number, extra: Partial<ElementAnimation> = {}): ElementAnimation => ({
   effect: 'fade',
@@ -161,10 +164,117 @@ describe('a video of a slide with pause points', () => {
     // 1.5 s at each
     expect(of('music')).toEqual([[0, 6000, 0, 0, 0]])
     expect(of('clip')).toEqual([
-      [0, 1000, 0, 100, 0],
-      [2500, 1000, 1000, 0, 0],
-      [5000, 1000, 2000, 0, 200],
+      [0, 1000, 0, 100, 200],
+      [2500, 1000, 1000, 100, 200],
+      [5000, 1000, 2000, 100, 200],
     ])
     expect(sounds.find((s) => s.role === 'effect')!.start).toBe(2500)
+  })
+
+  it("a clip's fade longer than the time to a pause point goes on after it", () => {
+    const page = slide([
+      {
+        ...createMedia({ kind: 'audio', src: 'data:a', mimeType: 'audio/mpeg' }),
+        id: 'clip',
+        clip: { fadeIn: 1500, fadeOut: 1500 },
+      },
+      createShape({ animation: at(1000) }),
+    ])
+    const doc = deck([page])
+    /** the level at `ms` of the video, of a source `length` ms long at full level */
+    const heard = (length: number, plan = planned(doc), of = doc) => {
+      const total = framesIn(plan.duration)
+      const source = new Float32Array(framesIn(length)).fill(0.6)
+      const [l] = mixWindow(planAudio(of, plan), new Map([['data:a', [source]]]), 0, total, total)
+      return (ms: number) => l[framesIn(ms)]! / 0.6
+    }
+    // played 0 to 1000, 1000 to 2000 and 2000 to 3000 of the clip, 1.5 s still between them;
+    // the deck made a video document holds it with a Pause and a Play
+    const scenes = deckScenes(doc)!
+    const filmed = planVideo(scenes, { perPage: 0 })
+    for (const level of [heard(3000), heard(3000, filmed, scenes)])
+      for (const [ms, gain] of [
+        [500, 1 / 3],
+        [999, 2 / 3],
+        [1500, 0],
+        [2500, 2 / 3],
+        [3000, 1],
+        [3499, 2 / 3],
+        [5000, 2 / 3],
+        [5500, 1 / 3],
+      ] as const)
+        expect(level(ms), `${ms} ms`).toBeCloseTo(gain, 2)
+    // HyperFrames and Remotion hold it that way too, and know which part has which fade
+    expect(
+      compositionSounds(scenes, filmed).map((s) => [s.before ?? 0, s.duration, s.after ?? 0]),
+    ).toEqual([
+      [0, 1000, 2000],
+      [1000, 1000, 1000],
+      [2000, 1000, 0],
+    ])
+    // a source that ends in the second part fades to its own end
+    expect(heard(1800)(3000)).toBeCloseTo(0.2, 2)
+    // a video that starts within the fade goes on in it
+    const whole = planVideo(doc, { perPage: 0 })
+    expect(heard(3000, planPart(whole, { from: 750, to: 3000 }))(0)).toBeCloseTo(0.5, 2)
+    // cut into a video for each segment, each goes on where the one before ended
+    const parts = [0, 1000, 2000].map((from) =>
+      heard(3000, planPart(whole, { from, to: from + 1000 })),
+    )
+    for (const [k, levels] of [
+      [0, 1 / 3, 2 / 3],
+      [2 / 3, 1, 2 / 3],
+      [2 / 3, 1 / 3, 0],
+    ].entries())
+      for (const [n, ms] of [0, 500, 999].entries())
+        expect(parts[k]!(ms), `part ${k}, ${ms} ms`).toBeCloseTo(levels[n]!, 2)
+  })
+
+  it('a clip that a Stop took back to its start fades in again', () => {
+    const command = (ms: number, effect: 'play' | 'stop') => at(ms, { effect, duration: 0 })
+    const page = slide([
+      {
+        ...createMedia({ kind: 'audio', src: 'data:a', mimeType: 'audio/mpeg' }),
+        clip: { fadeIn: 1500 },
+        animation: command(0, 'play'),
+        animations: [command(1000, 'stop'), command(2000, 'play')],
+      },
+    ])
+    const doc = deck([page])
+    const sounds = planAudio(doc, planVideo(doc, { perPage: 0 }))
+    expect(sounds.map((s) => [s.start, s.before ?? 0])).toEqual([
+      [0, 0],
+      [2000, 0],
+    ])
+  })
+})
+
+describe('a part of a slide as a video of its own', () => {
+  it('its clock runs already as it starts, and its last picture is the one before the pause point', () => {
+    const page = slide([say(3), say(3, { animation: at(1200) } as Partial<CanvasElement>)])
+    const plan = planPart(planVideo(deck([page]), { perPage: 0 }), { from: 1000, to: 2000 })
+    expect(plan.duration).toBe(1000)
+    const frames = pageFrames(plan, 0, 10)
+    expect(frames).toHaveLength(10)
+    expect(frames[0]).toBe(1000)
+    expect(frames.at(-1)).toBeCloseTo(2000, 1)
+    expect(frames.at(-1)).toBeLessThan(2000)
+  })
+
+  it('a sound goes on where the part before left it, and one that is over is not heard again', () => {
+    const clip = {
+      ...createMedia({ kind: 'audio', src: 'data:audio/mpeg;base64,AA', mimeType: 'audio/mpeg' }),
+      animation: { ...at(500), effect: 'play', duration: 0 },
+    } as CanvasElement
+    const whole = planVideo(deck([slide([clip])]), { perPage: 0 })
+    const doc = deck([slide([clip])])
+    expect(planAudio(doc, planPart(whole, { from: 0, to: 1000 }))).toMatchObject([
+      { start: 500, duration: 500, offset: 0 },
+    ])
+    expect(planAudio(doc, planPart(whole, { from: 1000, to: 2000 }))).toMatchObject([
+      { start: 0, duration: 1000, offset: 500 },
+    ])
+    const first = { ...clip, time: { start: 0, end: 900 } } as CanvasElement
+    expect(planAudio(deck([slide([first])]), planPart(whole, { from: 1000, to: 2000 }))).toEqual([])
   })
 })

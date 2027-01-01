@@ -201,7 +201,7 @@ function fakeImportWorker() {
       this.importer = /import-worker/.test(String(url))
       if (this.importer) urls.push(String(url))
     }
-    postMessage(data: { name: string; bytes: Uint8Array }) {
+    postMessage(data: { name: string; bytes: Uint8Array; own?: boolean }) {
       if (!this.importer) return
       void import('../src/import-worker').then(async ({ convert }) => {
         const answer = await convert(data)
@@ -245,6 +245,91 @@ it('a notation file opened through the Worker names the XML part limit', async (
       '“Big.mxl” could not be opened as a music score: one of its parts is larger than 64 MB',
     )
   } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+it('a long .gladmusic file is checked in the Worker, a short one on the page', async () => {
+  const worker = fakeImportWorker()
+  try {
+    const own = (bytes: Uint8Array): OfficeFile => ({ ...file('Own.gladmusic'), bytes })
+    const song = score()
+    const short = await editor(own(serialize(song)))
+    expect(worker.urls).toEqual([])
+    expect((await short.handle.save()).name).toBe('Own.gladmusic')
+
+    song.extensions = { test: { note: 'long '.repeat(25_000) } }
+    const text = new TextDecoder().decode(serialize(song))
+    const long = await editor(own(new TextEncoder().encode(text)))
+    expect(worker.urls).toHaveLength(1)
+    const saved = await long.handle.save()
+    expect(saved.name).toBe('Own.gladmusic')
+    expect(parseMusicFile(saved.bytes)).toEqual(parseMusicFile(text))
+
+    // a refusal says the same as on the page: another file's JSON, and where a field is wrong
+    const other = new TextEncoder().encode(JSON.stringify({ hello: 'x'.repeat(120_000) }))
+    const refusal = await editor(own(other)).catch((error: Error) => error)
+    expect(refusal).toBeInstanceOf(Error)
+    vi.stubGlobal('Worker', undefined)
+    const onPage = await editor(own(other)).catch((error: Error) => error)
+    expect((refusal as Error).message).toBe((onPage as Error).message)
+    expect((refusal as Error).message).not.toMatch(/format:/)
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+it('the recovery copy of a long score is read back in the Worker, a short one on the page', async () => {
+  const worker = fakeImportWorker()
+  const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false)
+  /** an import, as its first recovery copy is written and not the file it came from */
+  const imported = async (long: boolean, spoil?: (doc: ReturnType<typeof score>) => void) => {
+    const doc = score()
+    if (long) doc.extensions = { test: { note: 'long '.repeat(25_000) } }
+    spoil?.(doc)
+    converters.importMidi.mockReturnValue({ doc, report: [], mix: [] })
+    const { handle } = await editor(file('Piece.mid'))
+    worker.urls.length = 0
+    return handle
+  }
+  try {
+    const short = await imported(false)
+    await short.save({ background: true })
+    expect(worker.urls).toEqual([])
+
+    const long = await imported(true)
+    const copy = await long.save({ background: true })
+    expect(worker.urls).toHaveLength(1)
+    expect(copy.bytes).toEqual((await long.save()).bytes)
+    // once for each state of the score
+    await long.save({ background: true })
+    expect(worker.urls).toHaveLength(1)
+
+    // a hidden page may be gone the next moment
+    const behind = await imported(true)
+    hidden.mockReturnValue(true)
+    await behind.save({ background: true })
+    expect(worker.urls).toEqual([])
+    hidden.mockReturnValue(false)
+
+    const spoilt = await imported(true, (doc) => {
+      doc.sections[0]!.bars[0]!.tempoAt = [{ at: 9999, bpm: 90 }]
+    })
+    await expect(spoilt.save({ background: true })).rejects.toThrow(en.scoreNotSaved)
+    expect(worker.urls).toHaveLength(1)
+
+    const alone = await imported(true)
+    vi.stubGlobal(
+      'Worker',
+      class {
+        constructor() {
+          throw new Error('no such file')
+        }
+      },
+    )
+    expect((await alone.save({ background: true })).bytes).toEqual(copy.bytes)
+  } finally {
+    hidden.mockRestore()
     vi.unstubAllGlobals()
   }
 })
@@ -534,6 +619,22 @@ it('replaces the score when the host cannot open a new tab and displays export r
   expect(app.context.platform.dialogs.alert).toHaveBeenCalledWith(
     expect.stringContaining('velocity'),
     'Conversion report',
+  )
+})
+
+it('a score PDF whose fonts lack characters names them in the conversion report', async () => {
+  const app = await editor()
+  const alert = app.context.platform.dialogs.alert
+  await app.handle.exportAs!('pdf')
+  expect(alert).not.toHaveBeenCalled()
+  scoreExport.exportScore.mockImplementationOnce(async (...args: unknown[]) => {
+    ;(args[2] as { missing(chars: string): void }).missing('ܫܠ')
+    return new Uint8Array([1])
+  })
+  // the file goes out all the same
+  expect([...(await app.handle.exportAs!('pdf')).bytes]).toEqual([1])
+  await settle(() =>
+    expect(alert).toHaveBeenCalledExactlyOnceWith('Dropped: ܫ ܠ', 'Conversion report'),
   )
 })
 

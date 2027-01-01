@@ -344,7 +344,7 @@ export default {
   'export.saved': '{name} के रूप में सहेजा गया।',
   'export.saveFailed': 'फ़ाइल सहेजी नहीं जा सकी।',
   'export.tooManyFrames':
-    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
+    'इस ऐनिमेशन में इतने फ़्रेम हैं कि उन्हें एक-एक करके सहेजा नहीं जा सकता. ऐनिमेशन छोटा करें या उसकी फ़्रेम दर घटाएँ.',
   'export.untitledSvg': 'शीर्षकहीन SVG',
   'export.animationNeeded': 'वीडियो या GIF निर्यात करने के लिए ऐनिमेशन जोड़ें।',
   'export.preparing': 'तैयार किया जा रहा है…',
@@ -574,15 +574,15 @@ export default {
   'io.svg.scriptPreserved':
     'रूट-स्तर का <script> एलिमेंट दस्तावेज़ के हेडर में रखा गया; वह एडिटर में नहीं चलाया जाता।',
   'io.svg.scriptSaved': 'फ़ाइल की अपनी स्क्रिप्ट उसके साथ सहेजी जाती है।',
-  'io.dragonbones.imported': 'DragonBones skeleton imported.',
+  'io.dragonbones.imported': 'DragonBones स्केलेटन आयात किया गया.',
   'io.dragonbones.pictures':
-    'Pictures that were not found were left out: choose a .zip with the skeleton, its texture file and its pictures.',
+    'जो इमेज नहीं मिलीं, उन्हें छोड़ दिया गया. ऐसी .zip चुनें जिसमें स्केलेटन, उसकी टेक्सचर फ़ाइल और इमेज हों.',
   'io.dragonbones.scale':
-    'Bone scales across a bone, scales passed on to other bones and skewing were left out.',
+    'बोन की चौड़ाई की दिशा में स्केलिंग, दूसरी बोन तक जाने वाली स्केलिंग और तिरछापन शामिल नहीं किए गए.',
   'io.dragonbones.other':
-    'Meshes, nested skeletons, colour changes, drawing order changes and deformations were left out.',
+    'मेश, नेस्टेड स्केलेटन, रंग और ड्रॉइंग क्रम में बदलाव तथा आकार में विकृतियाँ शामिल नहीं की गईं.',
   'io.dragonbones.animations':
-    'The animation “{name}” was imported; {count} other animation(s) were left out.',
+    'ऐनिमेशन “{name}” आयात किया गया. बाकी ऐनिमेशन आयात नहीं किए गए (संख्या: {count}).',
   'io.lottie.imported': 'Lottie ऐनिमेशन आयात किया गया।',
   'io.lottie.previewOriginal': 'मूल ऐनिमेशन का पूर्वावलोकन',
 
@@ -676,10 +676,10 @@ export default {
   'bones.treeLabel': 'बोन ट्री',
   'bones.empty':
     'अभी कोई बोन नहीं। डिज़ाइन मोड में बोन टूल (B) चुनें और जोड़ से सिरे तक ड्रैग करें।',
-  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRig': 'लेयर के नामों से रिग बनाएँ',
   'bones.autoRigHint':
-    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
-  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
+    'उस व्यक्ति की हड्डियाँ और IK बनाता है जिसकी लेयर के नाम head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l हैं और जिनके दाएँ हिस्सों के लिए उन्हीं नामों में -l की जगह -r है',
+  'bones.autoRigMissing': 'इस रिग के लिए ये लेयर मौजूद नहीं हैं: {names}',
   'bones.kind': 'बोन',
   'bones.section': 'बोन',
   'bones.name': 'बोन का नाम',
@@ -707,9 +707,9 @@ export default {
   'timeline.property.ikBend': 'IK बेंड',
   'bones.attachField': 'बोन',
   'bones.none': 'कोई नहीं',
-  'bones.bendWith': 'Bends with',
+  'bones.bendWith': 'इनके साथ मुड़े',
   'bones.bendWithHint':
-    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
+    'पाथ इन बोन के साथ भी मुड़ता है. हर बिंदु अपने सबसे पास की बोन के साथ चलता है. किसी बोन को जोड़ने या हटाने के लिए उसे चुनें (डिज़ाइन मोड)',
   'bones.attachTo': 'बोन से जोड़ें',
   'bones.detach': 'बोन से अलग करें',
   'bones.attachedTo': '{name} से जुड़ा',
@@ -827,7 +827,6 @@ export default {
   'io.lottie.markersIgnored':
     'Lottie में निर्यात करने की यह सुविधा रेखाओं के सिरों पर चिह्नों का समर्थन नहीं करती, इसलिए वे शामिल नहीं किए गए।',
   'shortcuts.regions': 'ऊपरी बार और एडिटर के बीच जाएँ',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'mode.code': 'कोड मोड',
   'menu.view.codeMode': 'कोड मोड',
   'code.region': 'कोड',
@@ -877,18 +876,17 @@ export default {
     'फ़ाइल इतनी बड़ी है कि उसके ग्रेडिएंट, ब्लेंड मोड और सॉफ़्ट मास्क पढ़े नहीं जा सकते। सामग्री इन प्रभावों के बिना दिखाई गई है।',
   'io.vector.picture': 'एक इमेज पढ़ी नहीं जा सकी, इसलिए उसे छोड़ दिया गया।',
   'io.vector.rotated': 'फ़ाइल में पृष्ठ घूमा हुआ है। उसे बिना घुमाए आयात किया गया।',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'io.vector.text': 'कुछ टेक्स्ट आयात नहीं किया जा सका, इसलिए उसे छोड़ दिया गया।',
   'io.vector.simplified':
     'कुछ प्रभाव हूबहू आयात नहीं किए जा सके; उन्हें सरल रूप में दिखाया गया है।',
-  'export.area': 'Area',
-  'export.area.drawing': 'Whole drawing',
-  'export.area.selection': 'Selection',
-  'export.area.selectionHint': 'Only the selected layers, cropped to what they draw.',
-  'export.area.artboards': 'All artboards',
-  'export.area.artboardsHint': 'One file for each artboard, named after it, in a ZIP ({count}).',
-  'export.area.empty': 'The selected layers draw nothing.',
-  'artboards.make': 'Make artboards',
-  'artboards.artboard': 'Artboard',
-  'artboards.hint': 'A part of the drawing that exports as a file of its own.',
+  'export.area': 'क्षेत्र',
+  'export.area.drawing': 'पूरी ड्रॉइंग',
+  'export.area.selection': 'चयन',
+  'export.area.selectionHint': 'सिर्फ़ चुनी गई लेयर, उनकी ड्रॉइंग की सीमा तक क्रॉप करके.',
+  'export.area.artboards': 'सभी आर्टबोर्ड',
+  'export.area.artboardsHint': 'ZIP में हर आर्टबोर्ड के नाम से एक फ़ाइल ({count}).',
+  'export.area.empty': 'चुनी गई लेयर में कोई ड्रॉइंग नहीं है.',
+  'artboards.make': 'आर्टबोर्ड बनाएँ',
+  'artboards.artboard': 'आर्टबोर्ड',
+  'artboards.hint': 'ड्रॉइंग का ऐसा हिस्सा जो अलग फ़ाइल के रूप में निर्यात होता है.',
 } satisfies Record<EnglishKey, string>

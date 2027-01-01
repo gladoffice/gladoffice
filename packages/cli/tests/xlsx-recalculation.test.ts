@@ -3,6 +3,7 @@ import { chmodSync, readFileSync, realpathSync, statSync, writeFileSync } from '
 import { join } from 'node:path'
 import JSZip from 'jszip'
 import { expect, it } from 'vitest'
+import { computeFormulaCells } from '../src/formats/xlsx-formulas'
 import { run, tempDir } from './helpers'
 import { startFakeApp } from './live-helpers'
 import { book, cells, part, withoutStoredResults } from './xlsx-helpers'
@@ -255,6 +256,28 @@ it('a written formula that fills more cells is saved as a dynamic array', async 
   expect(xml).toContain('<c r="C1" cm="1"><f t="array" ref="C1">A1:A2*2</f>')
   expect(xml).toContain('<f>SUM(A1:A2)*2</f>')
   expect(xml).not.toContain('r="E1" cm=')
+})
+
+it('sheet apply names the arrays that another write of the batch blocks, and no others', async () => {
+  const file = await book(tempDir(), [
+    [1, 2],
+    [2, 3],
+    [3, 4],
+    [4, 5],
+  ])
+  const { warnings } = await apply(file, [
+    ...['D1', 'D2', 'D3', 'D4'].map((address) => set(address, '=B1:B4*2')),
+    set('F1', '=A1:A3+1'),
+    set('F4', 'below it'),
+    set('G1', '=IF(A1:A3>0,A1:A3,0)'),
+    set('G2', 'perhaps in its way'),
+    set('H1', '=A1:A3+1'),
+    set('H2', 'gone again'),
+    { op: 'clearRange', sheet: 'table', range: 'H2:H2' },
+  ])
+  const warning = messages(warnings, 'formula_error')
+  expect(warning).toContain('#SPILL! in 3 formula(s) (table!D1, table!D2, table!D3)')
+  expect(warning).not.toMatch(/table![FGH]/)
 })
 
 it('a manual-calculation workbook gets the manual_calculation note', async () => {
@@ -600,7 +623,7 @@ async function engineGapBook(): Promise<string> {
             [
               '=SUM(Jan:Feb!A2)',
               '=SUM(OFFSET(A5,0,0,-2,1))',
-              '=AGGREGATE(14,0,A4:A5*1,1)',
+              '=AGGREGATE(9,0,A4:A5*1)',
               '=A1*2',
               '=E4+1',
             ],
@@ -625,7 +648,7 @@ it("an unrelated apply never turns Excel's stored result into an engine value", 
   const grid = await cells(file, SUMMARY)
   expect(grid.get('A1')).toEqual({ formula: 'SUM(Jan:Feb!A2)', value: null })
   expect(grid.get('B1')).toEqual({ formula: 'SUM(OFFSET(A5,0,0,-2,1))', value: null })
-  expect(grid.get('C1')).toEqual({ formula: '_xlfn.AGGREGATE(14,0,A4:A5*1,1)', value: null })
+  expect(grid.get('C1')).toEqual({ formula: '_xlfn.AGGREGATE(9,0,A4:A5*1)', value: null })
   expect(grid.get('D1')).toEqual({ formula: 'A1*2', value: null })
   expect(grid.get('E1')).toEqual({ formula: 'E4+1', value: null })
   expect(detail.warnings ?? []).toEqual([])
@@ -713,8 +736,8 @@ it('sheet check warns, not errs, on an error only the local engine computes', as
 it('sheet check does not take a result that hides what the engine cannot compute', async () => {
   const file = await book(tempDir(), [[1], [2]])
   const formulas = {
-    C1: '=IFERROR(AGGREGATE(14,0,A1:A2*1,1),0)',
-    C2: '=1/IFERROR(AGGREGATE(14,0,A1:A2*1,1),0)',
+    C1: '=IFERROR(AGGREGATE(9,0,A1:A2*1),0)',
+    C2: '=1/IFERROR(AGGREGATE(9,0,A1:A2*1),0)',
     C3: '=1/COUNT(FOOBARFN(A1))',
     C4: '=1/IFERROR(SUM(table:table!A9),0)',
     C5: '=IFERROR(1/A9,0)',
@@ -742,7 +765,7 @@ it('sheet check does not take the result of a formula that reads one the engine 
   const file = await book(tempDir(), [
     [
       1,
-      '=IFERROR(AGGREGATE(14,0,A1:A2*1,1),0)',
+      '=IFERROR(AGGREGATE(9,0,A1:A2*1),0)',
       '=1/B1',
       '=IF(B1=5,1,2)',
       '=1/A9',
@@ -868,7 +891,7 @@ it('a formula that hides an engine gap, or reads one that does, gets no value', 
   const rows = [
     [
       1,
-      '=IFERROR(AGGREGATE(14,0,A1:A1*1,1),"none")',
+      '=IFERROR(AGGREGATE(9,0,A1:A1*1),"none")',
       '=B1&"!"',
       '=IF(COUNTA(B:C)>0,1,2)',
       '=IFERROR(LEN("_x0041_"),0)',
@@ -1006,6 +1029,92 @@ it('an edit computes named table totals and leaves no old result of other names'
   expect(read.json().detail.rows).toEqual([[70, '#NAME?']])
 })
 
+it('an edit computes names that calculate with constants, fixed cells and totals', async () => {
+  const file = await book(tempDir(), [
+    [
+      'Amount',
+      '=A2*VatRate',
+      '=Gross+1',
+      '=ROUND(Share,2)',
+      '=VatText&"!"',
+      '=IFERROR(Doubled,0)',
+      '=IFERROR(LET(x,2,x*VatRate),0)',
+    ],
+    [10],
+    [30],
+  ])
+  await apply(file, [
+    { op: 'addDefinedName', name: 'VatRate', ref: '0.2' },
+    { op: 'addDefinedName', name: 'Gross', ref: 'SUM(table!$A$2:$A$3)*1.2' },
+    { op: 'addDefinedName', name: 'Share', ref: 'table!$A$2/SUM(table!$A:$A)' },
+    { op: 'addDefinedName', name: 'VatText', ref: '"VAT"' },
+    { op: 'addDefinedName', name: 'Doubled', ref: 'table!$A$2:$A$3*2' },
+  ])
+  await apply(file, [{ op: 'setCell', address: 'A2', value: 20 }])
+  const saved = await cells(file, 'xl/worksheets/sheet1.xml')
+  expect(saved.get('B1')?.formula).toBe('A2*VatRate')
+  const read = await run(['sheet', 'read', file, '--range', 'B1:G1', '--json'])
+  expect(read.json().detail.rows).toEqual([[4, 61, 0.4, 'VAT!', '#NAME?', 0.4]])
+  // F1's name holds a range outside a total: no result, not the 0 of its IFERROR
+  const asked = new Map([['table', [1, 2, 3, 4, 5, 6].map((column) => ({ row: 0, column }))]])
+  const found = (await computeFormulaCells(file, asked)).get('table')!
+  const counts = [1, 2, 3, 4, 5, 6].map((column) => !!found.get(`0|${column}`))
+  expect(counts).toEqual([true, true, true, true, false, true])
+})
+
+it('the cells two references share and the areas of a union are computed', async () => {
+  const file = await book(tempDir(), [
+    [1, 2, '=SUM(A1:B3 A2:B2)', '=SUM(First Second)', '=IFERROR(A1 B2,"none")'],
+    [3, 4, '=AREAS((A1:B2,B3))', '=SUM(A1:A3 (A2,A3))'],
+    [5, 6],
+  ])
+  await apply(file, [
+    { op: 'addDefinedName', name: 'First', ref: 'table!$A$1:$A$3' },
+    { op: 'addDefinedName', name: 'Second', ref: 'table!$2:$2' },
+  ])
+  const path = 'xl/worksheets/sheet1.xml'
+  await apply(file, [
+    { op: 'setCell', address: 'A2', value: 30 },
+    { op: 'setCell', address: 'C3', value: '=A1:B3 B:B 3:3' },
+  ])
+  const saved = await cells(file, path)
+  expect(saved.get('C1')?.formula).toBe('SUM(A1:B3 A2:B2)')
+  expect(saved.get('C3')?.formula).toBe('A1:B3 B:B 3:3')
+  // a union crossed by a reference is left to Excel
+  expect(saved.get('D2')).toEqual({ formula: 'SUM(A1:A3 (A2,A3))', value: null })
+  const read = await run(['sheet', 'read', file, '--range', 'C1:E3', '--json'])
+  expect(read.json().detail.rows).toMatchObject([
+    [34, 30, 'none'],
+    [2, null, null],
+    [6, null, null],
+  ])
+  await apply(file, [{ op: 'convertToValues', range: 'C2' }])
+  expect((await cells(file, path)).get('C2')).toMatchObject({ value: 2 })
+})
+
+it('convertToValues takes the results of functions that need arguments', async () => {
+  const typed: [formula: string, value: string][] = [
+    ['=AREAS(A1:B2)', '1'],
+    ['=IF(A1=1,XMATCH(2,A1:A2),0)', '2'],
+    ['=REPLACE("abcd",2,1,"x")', 'axcd'],
+    ['=PROPER("ab c")', 'Ab C'],
+    ['=PERMUT(4,2)', '12'],
+    ['=NUMBERVALUE("1,5",",",".")', '1.5'],
+    ['=SERIESSUM(2,0,1,A1:A2)', '5'],
+  ]
+  const file = await book(
+    tempDir(),
+    typed.map(([formula], row) => [row + 1, null, formula]),
+  )
+  await apply(file, [{ op: 'convertToValues', range: 'C1:C7' }])
+  const read = await run(['sheet', 'read', file, '--range', 'C1:C7', '--json'])
+  expect(read.json().detail.rows.map(([value]: unknown[]) => String(value))).toEqual(
+    typed.map(([, value]) => value),
+  )
+  const saved = await cells(file, 'xl/worksheets/sheet1.xml')
+  expect(typed.filter((_, at) => saved.get(`C${at + 1}`)?.formula)).toEqual([])
+})
+
 it('sheet read names held 3D cells and keeps stored results', async () => {
   const file = await book(tempDir(), [
     [1, '=COUNT(table:Last!A1)', '=SUM(table:Last!A1)', '=STDEV(A1:A2)'],
@@ -1063,7 +1172,7 @@ it('a new workbook leaves what the engine cannot compute without a value', async
   const input = join(dir, 'input.json')
   const file = join(dir, 'gap.xlsx')
   const rows = [
-    [3, '=IFERROR(AGGREGATE(14,0,A1:A2*1,1),0)'],
+    [3, '=IFERROR(AGGREGATE(9,0,A1:A2*1),0)'],
     [5, '=B1+1'],
     [null, '=SUM(A1:A2)'],
     // the literal text _x0041_, which the file writes as _x005F_x0041_

@@ -99,6 +99,10 @@ describe('handouts chunk slides by sheet', () => {
     expect(handoutGrid(3, 'portrait')).toEqual({ cols: 1, rows: 3 })
     expect(handoutGrid(2, 'landscape')).toEqual({ cols: 2, rows: 1 })
     expect(handoutGrid(9, 'portrait')).toEqual({ cols: 3, rows: 3 })
+    // portrait slides stand side by side on either sheet
+    expect(handoutGrid(2, 'portrait', true)).toEqual({ cols: 2, rows: 1 })
+    expect(handoutGrid(6, 'portrait', true)).toEqual({ cols: 3, rows: 2 })
+    expect(handoutGrid(3, 'portrait', true)).toEqual({ cols: 1, rows: 3 })
   })
 })
 

@@ -1,0 +1,47 @@
+{
+  "title": "Plik GLADAUDIO: format projektu dźwiękowego GladOffice | GladOffice",
+  "description": "Plik .gladaudio to projekt dźwiękowy ze ścieżkami, klipami, etykietami i oryginalnymi nagraniami. Otwórz go w przeglądarce i zapisz miks jako WAV lub MP3.",
+  "h1": "GLADAUDIO",
+  "name": "Projekt audio GladOffice",
+  "lead": "GLADAUDIO przechowuje projekt dźwiękowy, aby można było nad nim dalej pracować: ścieżki, klipy, etykiety i wszystkie dźwięki, które klipy odtwarzają.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.gladaudio`, plik ZIP lub folder z tymi samymi plikami"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`application/vnd.gladoffice.audio+zip`"
+    },
+    {
+      "label": "Twórca",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Jeden plik JSON z projektem i folder `media` z dźwiękami"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co jest w środku",
+      "paragraphs": [
+        "Klip to fragment dźwięku: który plik, od którego miejsca, jak długi i gdzie leży na osi czasu. Cięcie, przesuwanie oraz narastanie i zanikanie dźwięku zmieniają te liczby, więc nagranie nigdy nie jest kodowane ponownie i pozostaje plikiem, który zaimportowano.",
+        "Projekt może też zawierać utwory `.gladmusic` i syntezowane dźwięki `.gladsound`, renderowane przy otwarciu, oraz krzywe głośności i panoramy ścieżki."
+      ]
+    },
+    {
+      "h2": "Co warto wiedzieć przed udostępnieniem",
+      "paragraphs": [
+        "Projekt zawiera każdy ze swoich dźwięków w całości, także wycięte fragmenty. Aby przekazać tylko to, co słychać, zapisz miks jako WAV, FLAC, MP3, M4A lub Ogg Opus."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Otwiera i zapisuje projekt jako plik lub folder oraz zapisuje miks w popularnych formatach dźwięku."
+    }
+  ],
+  "related": ["formats/wav", "formats/flac", "formats/gladmusic", "formats/gladsound"]
+}

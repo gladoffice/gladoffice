@@ -12,6 +12,7 @@ import {
   parseMusicFile,
 } from '@gladoffice/music-core'
 import { modelOf } from '@gladoffice/platform/author-model'
+import { SoundOutputError } from '@gladoffice/platform/sound-output'
 import MusicLibrary from '../src/MusicLibrary.svelte'
 import type { LibraryCatalog } from '../src/catalog'
 import { LibraryFiles } from '../src/files'
@@ -619,6 +620,16 @@ describe('library view', () => {
     const chip = () => choices().find((b) => b.textContent!.startsWith('Pachelbel '))
     await waitFor(() => expect(chip()?.textContent).toBe('Pachelbel 2'))
     expect(chip()!.getAttribute('aria-pressed')).toBe('true')
+  })
+
+  it('a preview without a sound output says what to connect', async () => {
+    const { player, container } = await mount()
+    player.error = new SoundOutputError()
+    await waitFor(() =>
+      expect(container.ownerDocument.querySelector('.ml-message')?.textContent).toMatch(
+        /^The browser could not open a sound output/,
+      ),
+    )
   })
 
   it('▶ previews a row and another row switches the preview', async () => {

@@ -40,9 +40,22 @@ export default {
   mute: 'Silenciar',
   solo: 'Solo',
   ducking: 'Ducking',
-  trackCurves: 'Volume and pan over time',
+  trackCurves: 'Volume e pan ao longo do tempo',
   editScore: 'Editar no editor de música',
-  pan: 'Pan',
+  soundLayers: 'Camadas de som',
+  layerStart: 'Início',
+  layerLevel: 'Nível (dB)',
+  layerPitch: 'Altura (Hz)',
+  layerEndPitch: 'Altura final (Hz)',
+  addLayer: 'Adicionar camada',
+  removeLayer: 'Remover camada',
+  recipeTone: 'Tom',
+  recipeNoise: 'Ruído',
+  recipePluck: 'Corda dedilhada',
+  recipeBell: 'Sino',
+  recipeImpact: 'Impacto',
+  recipeTick: 'Clique',
+  pan: 'Panorama',
   duckAmount: 'Quantidade (dB)',
   duckAttack: 'Ataque',
   duckRelease: 'Liberação',
@@ -159,7 +172,7 @@ export default {
     '{count, plural, one {# trecho rotulado exportado} many {# trechos rotulados exportados} other {# trechos rotulados exportados}}.',
   labelsNotKept:
     'Os rótulos como estão agora não estão neste arquivo. Para mantê-los, salve-o como WAV, FLAC ou projeto .gladaudio.',
-  // English until translated (docs/spec/audio.md, Project file)
+  // docs/spec/audio.md, Project file
   projectUnusedSources:
     '{count, plural, one {# som do projeto não é usado por nenhum clipe e será omitido ao salvar novamente.} many {# de sons do projeto não são usados por nenhum clipe e serão omitidos ao salvar novamente.} other {# sons do projeto não são usados por nenhum clipe e serão omitidos ao salvar novamente.}}',
   projectUnknownEntries:

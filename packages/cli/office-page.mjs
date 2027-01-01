@@ -45,13 +45,13 @@ const UNIVER_RENDER = /[\\/]@univerjs[\\/]engine-render[\\/]lib[\\/]es$/
  */
 const PDFJS = /^pdfjs-dist\//
 /**
- * What Docs and Sheets import only when a person picks Edit picture or Remove background, or
- * an agent searches the picture and SVG libraries: the image editor with its workers, brushes
- * and papers, the cut-out dialog and the two searches. The page has no person and no agent.
+ * What Docs and Sheets import only when a person picks Edit picture, Remove background or
+ * Dictate, or an agent searches the picture and SVG libraries: the image editor with its workers, brushes
+ * and papers, the cut-out dialog, speech to text and the two searches. The page has no person and no agent.
  * Pictures in a document are read and drawn by docx-engine and the editors, never by these.
  */
 const PERSON_OR_AGENT =
-  /^(@gladoffice\/(image-editor(\/picture-search-tool)?|svg\/asset-tools)|\.\/RemoveBackgroundDialog\.svelte)$/
+  /^(@gladoffice\/(image-editor(\/picture-search-tool)?|svg\/asset-tools)|\.\/RemoveBackgroundDialog\.svelte|\.\/dictation-run)$/
 /**
  * Docs' agent tool executors, which Docs loads with an agent's first tool call
  * (apps/docs/src/renderer/ai/agent-surface.ts): no agent runs on this page. Left in, their
@@ -100,8 +100,8 @@ const SHEETS_ENGINE_WORKER = /[\\/]sheets[\\/]src[\\/]web[\\/]engine\.worker\.ts
 
 /**
  * The build-time feature switches (docs/spec/architecture.md, Feature switches), as the CLI
- * and the app define them: 3D, the Beta formats and Living Photo off unless set to on, SVG and Video on
- * unless set to off.
+ * and the app define them: 3D and the Beta formats off unless set to on, SVG, Video and
+ * Living Photo on unless set to off.
  */
 export const FEATURE_DEFINES = {
   __GLADOFFICE_FEATURE_3D__: JSON.stringify(
@@ -117,7 +117,7 @@ export const FEATURE_DEFINES = {
     process.env.GLADOFFICE_FEATURE_BETA_FORMATS === 'on' ? 'on' : 'off',
   ),
   __GLADOFFICE_FEATURE_LIVING__: JSON.stringify(
-    process.env.GLADOFFICE_FEATURE_LIVING === 'on' ? 'on' : 'off',
+    process.env.GLADOFFICE_FEATURE_LIVING === 'off' ? 'off' : 'on',
   ),
 }
 

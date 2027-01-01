@@ -363,4 +363,11 @@ export const onUse = {
   autoEnhance: 'Auto Enhance',
   blurBackground: 'Blur Background',
   removeScratches: 'Remove Scratches & Dust',
+  smoothSkin: 'Smooth Skin',
+  replaceSky: 'Replace Sky',
+  skyNotFound: 'No sky was found in this picture.',
+  skyClear: 'Clear',
+  skyClouds: 'Clouds',
+  skyGolden: 'Golden',
+  skySunset: 'Sunset',
 }

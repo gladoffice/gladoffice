@@ -8,6 +8,7 @@
   import { drawingFromMarkup, serializeSvgFile } from '../../io/svg-file'
   import { getEditor } from '../../store/editor.svelte'
   import { ReplaceProjectCommand } from '../../utils/file-operations'
+  import { focusCanvas } from '../../utils/focus-canvas'
   import '../../i18n/en-late'
 
   const editor = getEditor()
@@ -62,9 +63,6 @@
     showDrawing()
   }
 
-  const toCanvas = () =>
-    pane?.closest('.gladoffice-svg')?.querySelector<HTMLElement>('.canvas-viewport')?.focus()
-
   // the field's own history undoes the typing; the drawing's must not run as well
   function keepUndo(event: KeyboardEvent): void {
     if ((event.ctrlKey || event.metaKey) && !event.altKey && /^[yz]$/.test(letterKey(event)))
@@ -103,7 +101,7 @@
         label={t('code.region')}
         onEdit={(text) => (draft = text)}
         onSubmit={apply}
-        onEscape={toCanvas}
+        onEscape={() => focusCanvas(pane)}
       />
     {:catch}
       <p class="code-pane-error" role="alert">{t('code.loadFailed')}</p>

@@ -34,6 +34,9 @@
     },
     {
       "text": "Le titre, les auteurs et la langue dans les propriétés du PDF."
+    },
+    {
+      "text": "La table des matières sous forme de signets PDF, et des liens cliquables."
     }
   ],
   "changes": [
@@ -42,9 +45,6 @@
     },
     {
       "text": "Chaque page est également stockée sous forme d’image d’environ 192 dpi, ce qui alourdit le fichier."
-    },
-    {
-      "text": "La table des matières ne devient pas des signets PDF et les liens ne sont pas cliquables."
     }
   ],
   "faq": [

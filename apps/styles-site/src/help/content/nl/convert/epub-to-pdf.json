@@ -37,6 +37,12 @@
     },
     {
       "text": "Titel, auteurs en taal in de documenteigenschappen van de PDF."
+    },
+    {
+      "text": "De inhoudsopgave, als geneste bladwijzers in het zijpaneel van de PDF."
+    },
+    {
+      "text": "Links tussen hoofdstukken, naar webpagina's en naar e-mailadressen, die aanklikbaar zijn."
     }
   ],
   "changes": [
@@ -48,9 +54,6 @@
     },
     {
       "text": "Elke pagina wordt als afbeelding opgeslagen (ongeveer 192 dpi, JPEG) met tekst erbovenop. Daardoor is de PDF groter dan de EPUB."
-    },
-    {
-      "text": "De inhoudsopgave wordt geen PDF-bladwijzers en links zijn in de PDF niet aanklikbaar."
     }
   ],
   "faq": [

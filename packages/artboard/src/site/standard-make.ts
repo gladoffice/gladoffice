@@ -27,7 +27,7 @@ export async function makeStandard(doc: ArtboardDocument, kinds: StandardKind[])
 /** New article: an ordinary post page with the article layout, dated today */
 export async function makeArticle(doc: ArtboardDocument, id: string): Promise<Page> {
   const strings = await stringsFor(doc)
-  const post: PagePost = { date: today() }
+  const post: PagePost = { date: today(), slug: '' }
   return {
     ...articlePage(doc, { id, name: strings.Article, strings, variant: 'post', post }),
     post,

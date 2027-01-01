@@ -309,13 +309,15 @@ details:not([open]) > .menu-pop {
     transform: scale(0.8);
   }
 }
-/* Keep the native disclosure's contents painted throughout the popup's exit. */
-:is(.language-menu, .info-menu)::details-content {
+/* Keep the native disclosure's contents painted throughout the popup's exit. Only the exit: in
+   an opening disclosure the transition keeps the links from taking the focus (Chromium,
+   Firefox) or takes it from them as it ends (WebKit). */
+:is(.language-menu, .info-menu):not([open])::details-content {
   transition: content-visibility 0.2s allow-discrete;
 }
 @media (prefers-reduced-motion: reduce) {
   .menu-pop,
-  :is(.language-menu, .info-menu)::details-content {
+  :is(.language-menu, .info-menu):not([open])::details-content {
     transition: none;
   }
 }
@@ -829,10 +831,10 @@ summary.bar-menu-button::-webkit-details-marker {
 :root[data-window-frame='mac'] .shell-bar {
   padding-left: 80px;
 }
-/* The installed web app with the window controls overlay on: the bar lays out inside the
-   title bar area (env(), or the area the page read from the overlay), leaving the
-   browser's own buttons their corner; its empty parts drag the window, as the desktop
-   app's do. */
+/* The installed web app with the window controls overlay on, and the desktop app on Windows:
+   the bar lays out inside the title bar area (env(), or the area the page read from the
+   overlay), leaving the browser's or the system's buttons their corner; its empty parts drag
+   the window. */
 :root:is([data-title-bar-overlay], [data-window-frame]) .shell-bar {
   -webkit-app-region: drag;
   app-region: drag;
@@ -843,6 +845,10 @@ summary.bar-menu-button::-webkit-details-marker {
     16px + 100vw - env(titlebar-area-x, var(--title-bar-x, 0px)) -
       env(titlebar-area-width, var(--title-bar-width, 100vw))
   );
+}
+/* the system's buttons lie over a dialog too, whose close button is in the same corner */
+:root[data-title-bar-overlay] dialog:modal {
+  top: var(--title-bar-height);
 }
 :root:is([data-title-bar-overlay], [data-window-frame])
   .shell-bar

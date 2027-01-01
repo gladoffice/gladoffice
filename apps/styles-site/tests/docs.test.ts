@@ -15,7 +15,15 @@ import {
 } from '../src/docs/lib/data'
 import { docsPathOf, specPathOf } from '../src/docs/lib/links'
 import { codeBlocks, markdownUnits, renderMarkdown } from '../src/docs/lib/markdown'
-import { docsPages, linkFor, renderPage, samples } from '../src/docs/lib/model'
+import {
+  docsPages,
+  linkFor,
+  pageDescription,
+  pageHeadTitle,
+  renderPage,
+  samples,
+} from '../src/docs/lib/model'
+import { auditFolders } from '../../../tools/site-head-audit.mjs'
 import {
   isDelivered,
   pageFile,
@@ -34,6 +42,7 @@ const built = existsSync(join(OUT, 'docs.html'))
 /** the real sources, with a small stand-in for what the command line prints */
 const data: DocsData = {
   chrome: { theme: '', script: '', bars: {} },
+  og: { width: 1200, height: 630, alt: 'GladOffice' },
   readme: read('docs/format/README.md'),
   changelog: read('docs/format/CHANGELOG.md'),
   developers: Object.fromEntries(
@@ -86,7 +95,7 @@ const data: DocsData = {
   ],
   guide: {
     agents: read('apps/web/public/agents.md'),
-    design: '# Design\n\nA brief for a design.\n',
+    design: '# Design\n\n### 1. Settle the piece\n\nA brief for a design.\n',
     check: 'design_check: the verdict.\noverflow: text past its box.',
   },
 }
@@ -101,6 +110,7 @@ describe('developer docs', () => {
       'file-formats/gladdoc',
       'file-formats/gladsheet',
       'file-formats/gladmusic',
+      'file-formats/gladsound',
       'versioning',
       'samples',
       'changelog',
@@ -112,6 +122,7 @@ describe('developer docs', () => {
       'ai-guide/design',
       'ai-guide/check',
       'extension-bridge',
+      'open-in-gladoffice',
       'exported-sites',
       'npm-packages',
       'architecture',
@@ -184,7 +195,7 @@ describe('developer docs', () => {
       linkFor('docs/format/glad.md', 'en'),
     ).html
     expect(html).toContain(
-      '<a href="https://example.org/" target="_blank" rel="noopener noreferrer">x</a>',
+      '<a href="https://example.org/" target="_blank" rel="noopener noreferrer" aria-describedby="site-external-link-hint">x</a>',
     )
     expect(html).not.toMatch(/<b>|<script>/)
   })
@@ -246,6 +257,17 @@ describe('developer docs', () => {
     }
   })
 
+  it('no page skips a heading level after its title', () => {
+    for (const page of pages) {
+      const { html } = renderPage(page, data, { lang: 'en', s: en, translate: (u) => u }, pages)
+      let level = 1
+      for (const [tag, next] of html.matchAll(/<h([1-6])[^>]*>/g)) {
+        expect(Number(next), `${page.id} ${tag}`).toBeLessThanOrEqual(level + 1)
+        level = Number(next)
+      }
+    }
+  })
+
   it('identifiers and code are never translation units; prose is, block by block', () => {
     const units = markdownUnits(
       '# Title\n\nSome `code` prose.\n\n```json\n{"op":"x"}\n```\n\n- a\n- b\n',
@@ -302,6 +324,32 @@ describe('developer docs', () => {
     expect(unitId('a')).not.toBe(unitId('a '))
   })
 
+  it('a page is described by its line, its first paragraph or what its operations do', () => {
+    const head = (id: string) => {
+      const page = pages.find((p) => p.id === id)!
+      const ctx = { lang: 'en', s: en, translate: translator(page, 'en', {}) }
+      return [pageHeadTitle(page, ctx), pageDescription(page, data, ctx)]
+    }
+    expect(head('contributing')).toEqual([
+      'Contributing',
+      'How to report a problem, build GladOffice and test a change.',
+    ])
+    expect(head('file-formats/gladsound')[1]).toMatch(
+      /^A \.gladsound file says how a sound effect is made: [^`]*$/,
+    )
+    const [title, description] = head('ai-operations/text')
+    expect(title).toMatch(new RegExp(` · ${en.ops}$`))
+    expect(description).toContain(`${title}: `)
+    const all = pages.filter((p) => p.id).map((p) => head(p.id)[1])
+    expect(new Set(all).size).toBe(all.length)
+  })
+
+  it.skipIf(!built)('the built docs pass the head audit', () => {
+    const { pages, errors } = auditFolders({ docs: OUT })
+    expect(pages.length).toBeGreaterThan(0)
+    expect(errors).toEqual([])
+  })
+
   it('a language that is not delivered has no page, no sitemap and no hreflang', () => {
     if (!built) return
     const folders = readdirSync(OUT).filter((n) => /^[a-z]{2}(?:-[A-Z]{2})?$/.test(n))
@@ -341,7 +389,7 @@ describe('developer docs', () => {
 
   it('every format has a minimal sample from its page, and the fixtures are there', () => {
     const list = samples(data)
-    for (const id of ['glad', 'gladdoc', 'gladsheet', 'gladmusic'])
+    for (const id of ['glad', 'gladdoc', 'gladsheet', 'gladmusic', 'gladsound'])
       expect(list.find((s) => s.file === `hello.${id}`)?.entries?.length, id).toBeGreaterThan(0)
     expect(list.find((s) => s.file === 'hello.gladdoc')!.entries!.map((e) => e.path)).toEqual([
       'document.json',

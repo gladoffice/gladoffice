@@ -240,7 +240,11 @@ export const convertCommand: CommandDef = {
       description:
         '.glad→html: the website folder as a zip (default for a site or app) or one file (the rest)',
     },
-    { name: 'exact', description: '.glad→html: pages with auto layout export fixed' },
+    {
+      name: 'exact',
+      description:
+        '.glad→html: pages with auto layout export fixed; .glad→pptx: slides whose timeline clicks cannot carry become video clips',
+    },
     {
       name: 'pages',
       value: 'range',
@@ -289,9 +293,9 @@ export const convertCommand: CommandDef = {
       name: 'width',
       value: 'px',
       description:
-        'svg: output width (or --height, or --scale); video→gif: 16-720, default 480, never scaled up',
+        'svg: output width (or --height, or --scale); video→gif: 16-720, default 480, never scaled up; docx, md→glad, video: 1080 with --height 1920, slides for a phone (default 1920 × 1080)',
     },
-    { name: 'height', value: 'px', description: 'svg: output height' },
+    { name: 'height', value: 'px', description: 'svg: output height; docx, md→glad, video: width' },
     { name: 'background', value: '#rrggbb|none', description: 'svg: the background' },
     { name: 'max-bytes', value: 'n', description: 'svg→png/webp: at most n bytes' },
     { name: 'animated', description: 'svg→webp: the animation as an animated WebP, not one frame' },

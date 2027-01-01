@@ -1,0 +1,42 @@
+{
+  "title": "Ubah MSCZ ke partitur PDF gratis, tanpa unggah | GladOffice",
+  "description": "Cetak partitur .mscz MuseScore atau simpan sebagai PDF tanpa MuseScore. Gratis, di browser, tanpa unggah. Halaman A4 atau Letter, not tajam, bernomor halaman.",
+  "h1": "Ubah MSCZ ke PDF",
+  "lead": "Ubah partitur MuseScore menjadi halaman yang bisa dicetak atau dibaca di tablet, di komputer tanpa MuseScore.",
+  "app": "music",
+  "why": {
+    "h2": "Mengapa mengubah MSCZ ke PDF",
+    "text": "Pemusik yang hanya ingin bermain dari partitur tidak memerlukan program notasi: PDF bisa dibuka di mana saja dan tercetak seperti tampilannya."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas MuseScore",
+      "text": "Tekan **Buka Musik & partitur** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.mscz`. **Laporan konversi** mencantumkan apa yang tidak bisa diambil alih aplikasi."
+    },
+    {
+      "title": "Periksa judul",
+      "text": "Periksa judul dan komposer di **Pengaturan lagu**. Di File › Ekspor, centang atau hapus centang **Ekspor partitur menyertakan iringan**."
+    },
+    {
+      "title": "Ekspor PDF",
+      "text": "Pilih File › Ekspor › Partitur PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Not, tanda, simbol akor, dan lirik, digambar sebagai garis dan huruf yang tetap tajam saat diperbesar."
+    },
+    {
+      "text": "Judul dan komposer di bagian atas halaman pertama."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Partitur ditata ulang, sehingga sistem dan halaman terputus di tempat yang berbeda dari di MuseScore."
+    },
+    {
+      "text": "Gambar, teks dalam bingkai, dan font yang dipilih di MuseScore tidak dibawa."
+    }
+  ],
+  "related": ["convert/mscz-to-musicxml", "convert/mid-to-pdf", "formats/mscz", "apps/music"]
+}

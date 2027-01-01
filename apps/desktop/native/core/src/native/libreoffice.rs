@@ -93,9 +93,15 @@ fn probe(path: &Path) -> Option<Installed> {
 
 /// Whether the app uses an installed LibreOffice on this system: only where a conversion is
 /// proven to work and to reach no other machine (docs/spec/native-compute.md, LibreOffice).
-/// On Windows LibreOffice converts nothing with our profile; on macOS nothing was run.
+/// On macOS nothing was run.
 fn used_on(system: &str) -> bool {
-    system == "linux"
+    ["linux", "windows"].contains(&system)
+}
+
+/// Whether this version may be used there: on Windows none older than the oldest one tried.
+fn proven(system: &str, version: &str) -> bool {
+    let parts: Option<Vec<u32>> = version.split('.').map(|part| part.parse().ok()).collect();
+    system != "windows" || parts.is_some_and(|parts| parts >= vec![26, 2, 5, 2])
 }
 
 /// The installed LibreOffice, looked for once per run of the app; none on a system where it is
@@ -108,6 +114,7 @@ pub fn installed() -> Option<&'static Installed> {
                 .then(find)
                 .flatten()
                 .and_then(|path| probe(&path))
+                .filter(|found| proven(std::env::consts::OS, &found.version))
         })
         .as_ref()
 }
@@ -204,17 +211,88 @@ fn own_files(base: &Path) -> String {
 }
 
 /// What leads LibreOffice to a file it opens itself, past the content broker: a field of an RTF
-/// (INCLUDEPICTURE, whose letters may be written as escapes, so any field) and a linked sound or
-/// film (ODF's `plugin` element, PowerPoint's `videoFile` and `audioFile`).
-const OPENED_DIRECTLY: &[&str] = &["fldinst", ":plugin", "<plugin", "videoFile", "audioFile"];
+/// (INCLUDEPICTURE, whose letters may be written as escapes, so any field), a linked sound or
+/// film (ODF's `plugin` element, PowerPoint's `videoFile` and `audioFile`) and an SVG's linked
+/// picture (before 26.2.7.2 and 26.8.2.1; also an SVG in base64 or an RTF's hex digits). The last
+/// two hide such names from this look: an entity of the document's own, and a document encrypted
+/// with Excel's default password, which LibreOffice opens without asking.
+const OPENED_DIRECTLY: &[&str] = &[
+    "fldinst", ":plugin", "<plugin", "videoFile", "audioFile", "<image", "svg:image", "feImage",
+    "PHN2Zy", "PD94bWw", "3c737667", "3C737667", "3c3f786d", "3C3F786D", "<!ENTITY",
+    "EncryptedPackage",
+];
+
+/// What leads Windows's OLE to a file, which LibreOffice hands a linked object to: any OLE object
+/// of an RTF, an ODF or an Office XML document (`holds_an_ole_object` for a binary one).
+const OPENED_BY_OLE: &[&str] = &[
+    "\\obj", "object-ole", "OLEObject", "oleObj", "oleLink", "ddeLink",
+];
+
+/// Whether an ODF object is anything but a part of its own document (`./Object 1`): LibreOffice
+/// makes an OLE link of one it cannot open.
+fn links_an_object(text: &str) -> bool {
+    text.split("object").skip(1).any(|rest| {
+        let tag = rest.split('<').next().unwrap_or(rest);
+        rest.starts_with(char::is_whitespace)
+            && tag.split("href").skip(1).any(|value| !value.starts_with("=\"./"))
+    })
+}
+
+/// Whether a binary document holds an OLE object: a storage below its root with a class or with
+/// OLE's own stream, which the root of any document may have, or a PowerPoint object's record
+/// (ExOleObjAtom, as its storage is compressed). One inside another document is an object itself.
+fn holds_an_ole_object(bytes: &[u8], letters: &str, inside: bool) -> bool {
+    if !bytes.starts_with(b"\xD0\xCF\x11\xE0") {
+        return false;
+    }
+    let Ok(mut file) = cfb::CompoundFile::open(std::io::Cursor::new(bytes)) else {
+        return true;
+    };
+    // counted in the bytes, so that an entry this reader leaves out is seen too
+    let own = usize::from(!inside && file.exists("/\u{1}Ole"));
+    let mut slides = Vec::new();
+    if let Ok(mut stream) = file.open_stream("/PowerPoint Document") {
+        if stream.read_to_end(&mut slides).is_err() {
+            return true;
+        }
+    }
+    letters.matches("\u{1}Ole").count() > own
+        || file.walk().any(|entry| entry.is_storage() && !entry.is_root() && !entry.clsid().is_nil())
+        || slides.windows(2).any(|pair| pair == [0xC3, 0x0F])
+}
+
+/// Whether an XML part says it is written in letters this look does not read, such as UTF-7.
+fn in_another_encoding(text: &str) -> bool {
+    let head: String = text.chars().take(200).collect::<String>().to_ascii_lowercase();
+    let declared = head.split("?>").next().unwrap_or("").split("encoding").nth(1);
+    head.trim_start_matches('\u{feff}').starts_with("<?xml")
+        && declared.is_some_and(|value| {
+            let name = value.trim_start_matches([' ', '=', '"', '\'']);
+            !["utf-8", "utf-16", "us-ascii", "iso-8859-1", "windows-1252"]
+                .iter()
+                .any(|known| name.starts_with(known))
+        })
+}
+
+/// How many documents inside one another are looked into.
+const DEPTH: u8 = 3;
 
 /// Whether the document may name such a file. Its content decides, as it does for LibreOffice,
 /// not its extension; a zip that cannot be read in full, or whose headers disagree, may.
-fn may_open_files_itself(bytes: &[u8], depth: u8) -> bool {
+fn may_open_files_itself(bytes: &[u8], ole: bool, depth: u8) -> bool {
+    let inside = depth < DEPTH;
     // UTF-16 without its zero bytes reads as its letters
     let letters: Vec<u8> = bytes.iter().copied().filter(|b| *b != 0).collect();
     let text = String::from_utf8_lossy(&letters);
-    if OPENED_DIRECTLY.iter().any(|name| text.contains(name)) {
+    if OPENED_DIRECTLY.iter().any(|name| text.contains(name))
+        || in_another_encoding(&text)
+        || ole
+            && (OPENED_BY_OLE.iter().any(|name| text.contains(name))
+                || links_an_object(&text)
+                || holds_an_ole_object(bytes, &text, inside))
+        // a gzipped picture, which may be an SVG
+        || bytes.starts_with(&[0x1f, 0x8b])
+    {
         return true;
     }
     drop(text);
@@ -238,7 +316,7 @@ fn may_open_files_itself(bytes: &[u8], depth: u8) -> bool {
                 .is_ok_and(|size| size as u64 <= MAX_PART)
         });
         // an encrypted, damaged or huge part, or documents packed in documents without end
-        !read.unwrap_or(false) || depth == 0 || may_open_files_itself(&part, depth - 1)
+        !read.unwrap_or(false) || depth == 0 || may_open_files_itself(&part, ole, depth - 1)
     })
 }
 /// The zip with the directory's times in its local headers: some programs write two, which says
@@ -314,6 +392,10 @@ fn private_dir(path: &Path) -> std::io::Result<()> {
 /// `/tmp` another user could have made it first, with a profile that runs macros.
 fn private_base(path: &Path) -> Result<(), String> {
     private_dir(path).map_err(|e| format!("The conversion folder could not be made: {e}"))?;
+    #[cfg(windows)]
+    if !on_a_drive(path) {
+        return Err("The conversion folder is not on a drive of this computer.".into());
+    }
     #[cfg(unix)]
     {
         use std::os::unix::fs::{MetadataExt, PermissionsExt};
@@ -329,6 +411,23 @@ fn private_base(path: &Path) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+/// A resolved Windows path without its `\\?\` prefix; a share's keeps it and is refused
+/// (`on_a_drive`).
+#[cfg(any(windows, test))]
+fn plain_path(path: &Path) -> PathBuf {
+    let text = path.to_string_lossy();
+    match text.strip_prefix(r"\\?\") {
+        Some(plain) if on_a_drive(Path::new(plain)) => PathBuf::from(plain),
+        _ => path.to_path_buf(),
+    }
+}
+
+/// Whether a Windows path starts at a drive, so that what it allows is never a share.
+#[cfg(any(windows, test))]
+fn on_a_drive(path: &Path) -> bool {
+    matches!(path.to_string_lossy().as_bytes(), [letter, b':', b'\\', ..] if letter.is_ascii_alphabetic())
 }
 
 /// Removes a folder when the job ends, however it ends.
@@ -364,6 +463,12 @@ impl Pool {
         #[cfg(unix)]
         let base = match (base.parent().map(Path::canonicalize), base.file_name()) {
             (Some(Ok(parent)), Some(name)) => parent.join(name),
+            _ => base,
+        };
+        // and Windows's may be a short 8.3 one (`RUNNER~1`), which LibreOffice writes in full
+        #[cfg(windows)]
+        let base = match (base.parent().map(Path::canonicalize), base.file_name()) {
+            (Some(Ok(parent)), Some(name)) => plain_path(&parent.join(name)),
             _ => base,
         };
         Pool {
@@ -403,7 +508,7 @@ impl Pool {
         timeout: Duration,
     ) -> Result<Vec<u8>, String> {
         let to = target(meta)?;
-        if may_open_files_itself(bytes, 3) {
+        if may_open_files_itself(bytes, cfg!(windows), DEPTH) {
             return Err("This document may name files LibreOffice would open.".into());
         }
         private_base(&self.base)?;
@@ -428,6 +533,13 @@ impl Pool {
         let mut command = Command::new(soffice);
         command
             .arg(format!("-env:UserInstallation={}", file_url(&profile)))
+            // LibreOffice quits at its start when it may write to its own folder of extensions
+            // for all users (an administrator's Windows, an unpacked copy) but the content broker
+            // does not let it: that folder is one of the profile's
+            .arg(format!(
+                "-env:UNO_SHARED_PACKAGES_CACHE={}",
+                file_url(&profile.join("shared"))
+            ))
             .args([
                 "--headless",
                 "--invisible",

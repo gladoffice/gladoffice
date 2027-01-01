@@ -158,7 +158,7 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
     description:
       'Search the whole workbook (or one sheet) for cells whose value or formula matches a query; returns Sheet!Address with the cell content. ' +
       'Plain text matches as a case-insensitive substring; regex=true treats the query as a case-insensitive JavaScript regex; ' +
-      'errors_only=true finds formula error cells (#REF!, #DIV/0!, #VALUE!, #NAME?, #N/A, #NUM!, #NULL!) and query may then be omitted. ' +
+      'errors_only=true finds formula error cells (#REF!, #N/A and the like); query may then be omitted. ' +
       'For formula cells the matched value is the last calculated value. Prefer this over paging read_range when locating data or auditing errors.',
     inputSchema: {
       type: 'object',

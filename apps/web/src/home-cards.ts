@@ -19,7 +19,8 @@ export type NewFormat = 'pptx' | 'xlsx' | 'docx' | 'md'
  * editor opens, for a card on a particular blank. `newTypes` are its new links' types
  * (`#/new/<type>`), the first being the card's own link, each with the format it starts
  * in. Its label, action and description are `label_<id>`, `action_<id>` and
- * `description_<id>`; its tile `fileTile(<id>)`.
+ * `description_<id>`; its tile `fileTile(<id>)`. An entry with a `page` has no card and no
+ * description: it is on that page card's page (docs/spec/viewers.md, Shell).
  */
 export interface HomeCardEntry {
   /** `movie` is Video, the design editor on a video: `video` is the Video viewer's kind */
@@ -33,6 +34,7 @@ export interface HomeCardEntry {
   readonly opens?: readonly string[]
   readonly newTypes: readonly (readonly [string, NewFormat?])[]
   readonly feature?: FeatureSwitch
+  readonly page?: 'viewers'
 }
 
 /** Home's create cards, in the spec's order. */
@@ -175,7 +177,13 @@ export const homeCardRegistry = [
   { id: 'audio', kind: 'audio', exports: [], newTypes: [['audio'], ['wav'], ['recording']] },
   // every subtitle format it opens it also saves; what one cannot hold is named first
   // (docs/spec/subtitles.md, 9)
-  { id: 'subtitles', kind: 'subtitles', exports: [], newTypes: [['subtitles'], ['captions']] },
+  {
+    id: 'subtitles',
+    kind: 'subtitles',
+    exports: [],
+    newTypes: [['subtitles'], ['captions']],
+    page: 'viewers',
+  },
   {
     id: 'scene3d',
     kind: 'scene3d',
@@ -205,3 +213,5 @@ export const homePageCards = [
 }[]
 /** a page card's id, which is also its route's name */
 export type HomePageId = (typeof homePageCards)[number]['id']
+/** a page in Home's place; the content of websites has no card (docs/spec/site-content.md, 1) */
+export type ShellPageId = HomePageId | 'content'

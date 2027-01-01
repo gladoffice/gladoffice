@@ -27,6 +27,8 @@ const insertLibraryItem = (
 import { timeline } from '../video/state.svelte'
 import AddClipMenu from '../video/audio/AddClipMenu.svelte'
 import BackgroundPanel from '../toolbar/BackgroundPanel.svelte'
+import SoundPicker from './SoundPicker.svelte'
+import { pick } from '../../../tests/select'
 import ElementsPanel from './ElementsPanel.svelte'
 import UploadsPanel from './UploadsPanel.svelte'
 
@@ -91,6 +93,22 @@ it('the Elements panel lists the image and SVG vector asset libraries', async ()
   expect(command(bare.container, 'panel.elements.Image library')).toBeNull()
   expect(bare.container.querySelector('.section-label')!.textContent?.trim()).not.toBe('Libraries')
   bare.unmount()
+})
+
+it("a sound chosen in the library becomes the effect's", async () => {
+  const onChange = vi.fn()
+  const picker = render(SoundPicker, { value: undefined, onChange })
+  flushSync()
+  pick(picker.container.querySelector<HTMLButtonElement>('[data-sound]')!, 'library')
+  expect(openLibrary).toHaveBeenLastCalledWith('sounds', { insert: true, into: 'effect' })
+  expect(onChange).not.toHaveBeenCalled()
+  const item = { library: 'sounds', sound: 'gong', name: 'Gong', into: 'effect' } as const
+  expect(await insertLibraryItem(item)).toBe(true)
+  expect(onChange).toHaveBeenCalledExactlyOnceWith('gong')
+  // the row is gone: refused, so the shell opens the sound apart
+  picker.unmount()
+  expect(await insertLibraryItem(item)).toBe(false)
+  expect(onChange).toHaveBeenCalledOnce()
 })
 
 it('the sound effects library is where audio is added', async () => {

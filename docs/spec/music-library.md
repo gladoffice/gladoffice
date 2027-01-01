@@ -2,8 +2,8 @@
 
 # Music library
 
-A searchable, playable library of ready-made `.gladmusic` pieces: 1,270 originals
-and 232 classical imports (2026-11-20), 233 with Happy Birthday to You (2026-12-03). A reader finds a piece by words or tags, listens to it in the
+A searchable, playable library of ready-made `.gladmusic` pieces: 1,385 originals in 127
+styles, 201 video scores and 2,171 classical pieces, 3,757 in all (2026-12-31). A reader finds a piece by words or tags, listens to it in the
 browser and opens a copy in the music editor ([music.md](music.md)). The pieces were
 composed by models; each names its author as templates do. Classical pieces restored
 from public-domain sources name their composer (Classical pieces, below).
@@ -38,7 +38,7 @@ and `@gladoffice/i18n`.
 `GLADOFFICE_MUSIC_LIBRARY`, or `music-library/` beside the checkout):
 `out/<job>/<id>.gladmusic`, `<id>.meta.json` and `<id>.report.json`, `out/<job>/MODEL`
 ("`<model> <effort>`") and the style definitions `styles.json`, `styles-2.json`,
-`styles-3.json` and `styles-4.json`. It rewrites the generated files in `library/`, preserving `LICENSE-CONTENT`, so a second run with the same input
+`styles-3.json`, `styles-4.json` and `styles-5.json`. It rewrites the generated files in `library/`, preserving `LICENSE-CONTENT`, so a second run with the same input
 gives the same bytes, and prints what it took, dropped and renamed.
 
 1. **Gate.** A piece is taken only when its report says `ok`, has no warnings and
@@ -104,6 +104,24 @@ celesta echoes, a flute middle section, ukulele, harp and pizzicato bass, F majo
 70.4 s, balanced to the library level before the import. Its name and description come with
 the next translation batch.
 
+**98 pieces in 31 styles by Claude Opus 5.6 (2026-12-31).** New pieces by Claude Opus 5.6 at
+medium effort (jobs `more2-<style>`), 91 of them in 30 styles the library lacked and seven more
+for Children's (`kids-04` to `kids-10`), which had three. The new styles:
+
+- Background: Calm classroom, Logo ident, Lullaby, News bed, Podcast intro;
+- Genres: Birthday party, Contemporary R&B, Disco, Drum and bass, Electro swing, Graduation
+  march, Indie rock, Punk pop, Quiz show, Ramadan evening, Remembrance, Ska, Soft rock, Spooky
+  Halloween, Sports anthem, Surf rock, Techno, Trance, Trap beat, Wedding (the ceremonies and
+  occasions stand here beside Holiday);
+- World: Boogie-woogie and Ragtime (North America), Medieval and Renaissance, Orchestral waltz
+  and Sea shanty (Europe).
+
+The idents last 3 to 6 seconds and the podcast openings 10 to 12, all others 48 to 109; 47 pieces
+loop. All passed the gate of `--add`, and none is a near-duplicate of any library piece or of
+another new one, compared across all styles. The new styles are
+defined in `styles-5.json`. Style labels and search words are translated in every language,
+names and descriptions in fr, zh, es, ja and ko.
+
 **M1 (owner approval, 2026-11-19).** The 1,100 pieces of the first three generator authors
 ("GPT 6 Astra high", "GPT 6 Astra xhigh", "GPT 6.1 Sol xhigh") were composed again by GPT-6.2
 Astra at max effort (author "GPT 6.2 Astra max", 86 styles, jobs `m1-B01-max` to `m1-B11-max`)
@@ -143,7 +161,10 @@ deviations). `readOutsideScore` reads both: the bars are written in the current 
 versions, and say no language: a sung piece's `classical/<id>.json` names it in `lyrics`,
 the languages of its verses (`["de"]`: every verse is German; `["haw", "en"]`: verse 1 is
 Hawaiian, the default, and verse 2 English, each a version of its own). So the full
-`classical.ts` run reads every source and writes the files it wrote before.
+`classical.ts` run reads every source and writes the files it wrote before. Where a source in
+the current layout names no language (`und`), a re-import keeps the one the library's piece
+names; the version's id stays `und` (`lyricLanguages`, 2027-01-01). Where the library's piece has
+several versions, verse n of the source becomes the nth, as with `lyrics`.
 
 The first three Opus 5.5 pieces (owner decision, 2026-11-25) are **new** pieces beside the
 library's, ids `<style>-o1` as Fable's are `<style>-f1`: `corporate-o1` "Front Step
@@ -1553,7 +1574,10 @@ other-classical and the groups human and ai`.
   starts. ▶ becomes ■ on the playing row; another row's ▶ switches to it; closing the view
   stops it. When the Worker cannot load (offline before its code came) or dies, the piece
   stops with "“{name}” could not play", a whole render is refused, and the next request
-  starts a new Worker.
+  starts a new Worker. When no sound output opens within 5 s (music/editor.md, Transport), the
+  preview stops and the view says to connect speakers or headphones (`a preview without a sound
+output stops after 5 s and says so`, `a preview without a sound output says what to connect`);
+  Home's Music strip says it too (shell.md, Home › Music).
 - **Whole renders** (background music, editors.md):
   `PreviewPlayer.render(doc, onProgress?, seconds?, onChunk?)` renders a piece whole (or
   its first `seconds`) in the same Worker, in time order (`MusicRenderer.progressive` from the start, equal to the full render sample
@@ -1736,7 +1760,8 @@ in the view and agents through the search, in every context where it works.
   carries that scene. A game style is named after its scene, so its pieces carry the
   style's tags (`STYLE_TAGS`: `game-battle` → `game-battle`, `game-adventure` →
   `game-overworld` and `fantasy`, `game-jingles` → `game-stinger`, `chiptune` → `pixel`,
-  `chinese-festive` → `lunar-new-year`, `corporate` → `business`, and the next game styles
+  `chinese-festive` → `lunar-new-year`, `corporate` → `business`, an occasion's style → the occasion
+  (`wedding` → `wedding`), and the next game styles
   already listed); `writeIndex` writes them into `search.json` (Served files) and the search
   and the filters add them for a style not yet written. The loop flag stays its own filter (Loops), shown beside the
   Games filter.
@@ -1869,6 +1894,12 @@ versions); the library serves no other lyrics file and its catalogue lists no la
   translated; Aloha ʻOe `haw` (the default) and `en` (its English words); the Schubert and
   Schumann Lieder `de`; Zadok the Priest and Dido's Lament `en`. Words in more languages are
   added to the song's own file, as a version (from the translators, AGENTS.md).
+- **Songs printed in two languages** (2027-01-01). 90 imported songs had their second language
+  as verse 2 of the first. Each language is now a version, the one printed first the default: 80
+  German and English, the other ten French and German (2), French and Italian (2), French and
+  English, French and Swedish, German and Danish, German and French, Norwegian and German,
+  English and German. A song whose text itself changes language (a Latin refrain) stays one
+  version.
 - **Opening.** `LibraryFiles.piece(id, lang)` gives the piece with its version in `lang`
   (`lyricVersionFor`: that language, else its language alone, Traditional Chinese for `zh-TW`
   and never Simplified for it) as the default; otherwise, and for previews (no `lang`), the
@@ -2073,6 +2104,8 @@ Classical pieces (`packages/music-library/tests/classical.test.ts`):
 - `the Canon parses, names its sources and licences, and has no unexplained deviation`
 - `a classical piece with an unexplained deviation or a non-free source is refused`
 - `classical pieces are in the catalogue with their composer as author`
+- `a classical piece added again keeps the language the library gave its words`
+- `a classical piece added again keeps its two languages as two lyric versions`
 - `a classical piece added again keeps the tags and uses its labels gave it`
 - `a classical description is the listener's, with the source note kept beside it`
 - `import measures length through the tempo map and names the main tempo`

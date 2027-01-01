@@ -63,9 +63,9 @@ if (!translateShipped)
     "The translate pack is missing (bun run assets:fetch); building without Translate document's This device.",
   )
 
-/** every file under packages/<name>/files/ but notes and licences (they go to the notices) */
-function packageFiles(name: string): Record<string, string> {
-  const root = resolve(repoRoot, 'packages', name, 'files')
+/** every file under packages/<name>/<folder>/ but notes and licences (they go to the notices) */
+function packageFiles(name: string, folder = 'files'): Record<string, string> {
+  const root = resolve(repoRoot, 'packages', name, folder)
   const out: Record<string, string> = {}
   const walk = (dir: string) => {
     if (!existsSync(dir)) return
@@ -95,7 +95,20 @@ const gzippedModels = (name: 'stt' | 'translate') =>
   )
 
 /**
- * Colorize's, Smart Denoise's (APP_DOWNLOADS), speech to text's and the offline translation's models, each at `models/<its SHA-256>/`, which
+ * The desktop app's larger models (docs/spec/desktop.md, Larger AI models), the `larger` pack:
+ * every build lists those it has, and the app offers only what its build lists
+ */
+const largerModels = () =>
+  Object.fromEntries(
+    Object.entries(packageFiles('cutout', 'larger')).map(([name, path]) => [
+      `larger/${name}`,
+      path,
+    ]),
+  )
+
+/**
+ * Colorize's, Smart Denoise's (APP_DOWNLOADS), speech to text's and the offline translation's
+ * models, each at `models/<its SHA-256>/`, which
  * every deploy serves while the model is unchanged and the desktop and mobile apps, which do not
  * carry them, download from our site (docs/spec/desktop.md, What the app carries); their pieces'
  * sizes and SHA-256 are in the models' folder (`downloads.json`)
@@ -105,6 +118,7 @@ export const modelDownloads = modelFiles(() => ({
   ...(denoiseShipped ? { [DENOISE_MODEL_FILE]: denoiseModel } : {}),
   ...gzippedModels('stt'),
   ...gzippedModels('translate'),
+  ...largerModels(),
 }))
 
 export const cutoutFiles = heavyFolder(

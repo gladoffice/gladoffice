@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // The flowchart: runs of steps in a column, a decision's branches side by side
 // (docs/spec/diagrams.md, Layouts). "Along" is the way the flow runs, "across" the other.
-import { childIndexes, type DiagramNode } from './model'
+import { childIndexes, type DiagramNode, type ShownLink } from './model'
 import {
   BOTTOM,
   boxFor,
+  hiddenLabel,
+  LABEL_FONT,
   largestEm,
   LEFT,
   RIGHT,
@@ -12,6 +14,7 @@ import {
   TOP,
   type Graph,
   type GraphBox,
+  type GraphLabel,
   type Point,
   type Side,
 } from './graph'
@@ -22,7 +25,6 @@ import { textSize } from './text-size'
 const STEP = 2.2
 const APART = 1.6
 const PASS = 1.2
-const LABEL_FONT = 0.85
 /** px: a flow whose text comes out smaller is turned into columns, if that helps this much */
 const READABLE = 14
 const WORTH = 1.3
@@ -47,12 +49,12 @@ interface Run {
 
 const SQUARE = { width: 6, height: 2.4 }
 
-export function flowchart(
-  nodes: readonly DiagramNode[],
-  right: boolean,
-  width: number,
-  height: number,
-): Graph {
+/** the links the outline's order draws */
+export const flowsOf = (nodes: readonly DiagramNode[]): readonly Flow[] =>
+  runsOf(nodes, false).flows
+
+/** the nodes in one column, and the links their order draws */
+function runsOf(nodes: readonly DiagramNode[], right: boolean) {
   const boxes = nodes.map((node) => {
     const decision = node.kind === 'decision'
     const round = node.kind === 'start' || node.kind === 'end'
@@ -68,7 +70,6 @@ export function flowchart(
       decision ? { width: 7, height: 4 } : SQUARE,
     )
   })
-  const at = new Map(nodes.map((n, i) => [n.id, i]))
   const long = (i: number) => (right ? boxes[i]!.width : boxes[i]!.height)
   const broad = (i: number) => (right ? boxes[i]!.height : boxes[i]!.width)
   const labelSize = (text: string) => {
@@ -147,7 +148,20 @@ export function flowchart(
 
   const top = childIndexes(nodes, -1)
   const whole = place(top, 0, [], false)
-  const turns = columns(top)
+  return { boxes, long, broad, labelSize, along, across, flows, top, whole }
+}
+
+export function flowchart(
+  nodes: readonly DiagramNode[],
+  right: boolean,
+  width: number,
+  height: number,
+  hides: ReadonlyMap<string, number>,
+): Graph {
+  const runs = runsOf(nodes, right)
+  const { boxes, long, broad, labelSize, along, across, flows, whole } = runs
+  const at = new Map(nodes.map((n, i) => [n.id, i]))
+  const turns = columns(runs.top)
 
   /** where the top run turns into a new column, and how each part moves */
   function columns(items: readonly number[]): Set<number> {
@@ -212,7 +226,12 @@ export function flowchart(
     const [a, c] = [along[i]!, across[i]! - broad(i) / 2]
     ;[b.x, b.y] = right ? [a, c] : [c, a]
   })
-  return drawLinks(nodes, boxes, flows, turns, at, right, labelSize)
+  // before the links: their labels keep off them
+  const counts = boxes.flatMap((b) => {
+    const count = hides.get(b.node.id)
+    return count ? [hiddenLabel(b, count, 'over')] : []
+  })
+  return drawLinks(nodes, boxes, flows, turns, at, right, labelSize, counts)
 }
 
 function drawLinks(
@@ -223,10 +242,12 @@ function drawLinks(
   at: ReadonlyMap<string, number>,
   right: boolean,
   labelSize: (text: string) => { width: number; height: number },
+  labels: GraphLabel[],
 ): Graph {
-  const graph: Graph = { boxes, links: [], labels: [] }
+  const graph: Graph = { boxes, links: [], labels }
   const drawn: (Drawn & { label?: { id: string; text: string }; order: number[] })[] = []
   const add = (
+    id: string,
     from: number,
     to: number,
     r: { points: Point[]; fromSide: Side; toSide: Side; vertical: boolean },
@@ -243,6 +264,7 @@ function drawLinks(
     const ids = { from: nodes[from]!.id, to: nodes[to]!.id, fromSide: r.fromSide, toSide: r.toSide }
     drawn.push({ ...ids, points, ...(label ? { label } : {}), order })
     graph.links.push({
+      id: graph.links.some((l) => l.id === id) ? '' : id,
       ...ids,
       kind: straight ? 'straight' : 'elbow',
       points,
@@ -264,8 +286,10 @@ function drawLinks(
     const k = vertical ? 1 : 0
     const [start, end] = [sideOf(boxes[f.from]!, fromSide), sideOf(boxes[f.to]!, toSide)]
     const lane = turned ? end[k] - 1.5 : f.branch ? start[k] + STEP / 2 : end[k] - STEP / 2
+    const [from, to] = [nodes[f.from]!.id, nodes[f.to]!.id]
     const label = f.labelled ? nodes[f.to]!.label : undefined
     add(
+      f.labelled ? `line:${to}` : `line:${from}>${to}`,
       f.from,
       f.to,
       {
@@ -276,7 +300,7 @@ function drawLinks(
         toSide,
         vertical,
       },
-      label ? { id: `label:${nodes[f.to]!.id}`, text: label } : undefined,
+      label ? { id: `label:${to}`, text: label } : undefined,
       [2, 0, 1],
     )
   }
@@ -284,8 +308,9 @@ function drawLinks(
     for (const l of node.links ?? []) {
       const to = at.get(l.to)
       if (to === undefined || to === i) continue
-      const text = l.label ? { id: `link:${node.id}>${l.to}`, text: l.label } : undefined
-      add(i, to, route(boxes[i]!, boxes[to]!, boxes, drawn), text, [0, 1, 2])
+      const ends = `${node.id}>${(l as ShownLink).of ?? l.to}`
+      const text = l.label ? { id: `link:${ends}`, text: l.label } : undefined
+      add(`line:${ends}`, i, to, route(boxes[i]!, boxes[to]!, boxes, drawn), text, [0, 1, 2])
     }
   const lines = drawn.flatMap((d) => segmentsOf(d.points))
   for (const d of drawn) {

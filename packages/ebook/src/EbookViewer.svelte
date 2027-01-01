@@ -263,6 +263,8 @@
     })
     element.addEventListener('load', (event) => {
       const { doc, index } = (event as CustomEvent).detail as { doc: Document; index: number }
+      // a press would tell another site of it, whatever the reader does with the link
+      for (const link of doc.querySelectorAll('[ping]')) link.removeAttribute('ping')
       doc.addEventListener('keydown', onKey)
       const read = () => readSelection(doc, index)
       doc.addEventListener('pointerup', read)

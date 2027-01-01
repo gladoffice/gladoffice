@@ -53,6 +53,7 @@ export default {
     'bildfilter, farbkorrektur, helligkeit, kontrast, sättigung, weichzeichnen, sepia, grauwerte, schwarzweiß',
   'toolbar.image.Crop to shape':
     'auf form zuschneiden, bild rund zuschneiden, kreisförmiges bild, bildmaske',
+  'toolbar.image.Smart Upscale': 'hochskalieren, bildqualität verbessern, superauflösung, schärfen',
   'toolbar.image.Remove background':
     'freistellen, hintergrund entfernen, hintergrund löschen, transparenter hintergrund',
   'toolbar.image.Radius': 'ecken abrunden, eckenradius, runde ecken',
@@ -127,4 +128,5 @@ export default {
   'panel.status.fly-through':
     'Kamerafahrt, Durchflug, 3D-Modell, Jump ’n’ Run, Straße in Perspektive, Szene hinter den Folien',
   'export.astro': 'Astro, statische website, webprojekt, quellcode',
+  'export.hugo': 'Hugo, statische website, webprojekt, quellcode',
 }

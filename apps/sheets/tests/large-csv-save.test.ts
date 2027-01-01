@@ -4,6 +4,8 @@
 // near the screen.
 import { afterEach, expect, it, vi } from 'vitest'
 import { t } from '../src/renderer/i18n/locale'
+import { recordBulkConstantFill } from '../src/renderer/edit-journal'
+import { installFormulaViewInterceptor } from '../src/renderer/formula-view'
 import type { LazyWorkbookState } from '../src/renderer/univer-state'
 import { preloadEntireWorkbook } from '../src/renderer/univer-sync'
 import { textRequest } from '../src/web/text-save'
@@ -106,10 +108,72 @@ it('an edited file too large to load in full is saved from its own lines', async
   await run('univer.command.undo')
   await settle()
   expect(await save()).toMatchObject({ content: moved.join('\n') })
-  sheet.getRange('F1').setValue({ f: '=A1' })
-  await settle()
+  // a formula of cells the grid has, and then one that needs the whole column
+  sheet.getRange('F5').setValue({ f: '=A1+A2' })
+  sheet.getRange('G5').setValue({ f: '=F5*2' })
+  const summed = [...moved]
+  summed[4] = `${moved[4]},3,6`
+  // no wait: the save has the result by itself
+  expect(await save()).toMatchObject({ content: summed.join('\n') })
+  sheet.getRange('H1').setValue({ f: '=SUM(A:A)' })
+  expect(await save()).toBe(t('appCsvExportTooLarge'))
+  sheet.getRange('H1').clearContent()
+  // one that fills other cells, of which the edits say nothing
+  sheet.getRange('H1').setValue({ f: '=A1:A3*2' })
   expect(await save()).toBe(t('appCsvExportTooLarge'))
   expect(fullLoad).not.toHaveBeenCalled()
+}, 120_000)
+
+it('an area filled in a file too large to load in full is saved whole', async () => {
+  const lines = Array.from({ length: 60_000 }, (_, at) => `${at + 1},$1.50,"x",y,z`)
+  const text = lines.join('\n')
+  const { runtime, state } = await liveWorkbook(new TextEncoder().encode(text), 'rows.csv')
+  const sheet = runtime.univerAPI.getActiveWorkbook()!.getActiveSheet()
+  const sheetId = sheet.getSheetId()
+  const fill = (startRow: number, startColumn: number, endColumn: number, value: never) =>
+    recordBulkConstantFill(state().editJournal, {
+      ...{ sheetId, startRow, endRow: 59_999, startColumn, endColumn, value },
+    })
+  fill(1, 1, 1, 2 as never)
+  fill(2, 2, 3, 'a, b' as never)
+  fill(3, 3, 3, null as never)
+  sheet.getRange('C4').setValue('over')
+  const save = () =>
+    textRequest(
+      { univerRef: { current: runtime }, lazyWorkbookRef: { current: state() }, setMessage },
+      'csv',
+      text,
+      vi.fn(),
+    )
+  const filled = lines.map((line, at) => {
+    const third = at === 3 ? '"over"' : at > 1 ? '"a, b"' : '"x"'
+    const fourth = at > 2 ? '' : at === 2 ? '"a, b"' : 'y'
+    return at === 0 ? line : `${at + 1},$2.00,${third},${fourth},z`
+  })
+  expect(await save()).toMatchObject({ content: filled.join('\n') })
+}, 120_000)
+
+it('a file too large to load in full is saved with results, also in formula view', async () => {
+  const lines = Array.from({ length: 60_000 }, (_, at) => `${at + 1},x,,,y`)
+  const text = lines.join('\n')
+  const { runtime, state } = await liveWorkbook(new TextEncoder().encode(text), 'rows.csv')
+  const lazyWorkbookRef = { current: state() }
+  const view = installFormulaViewInterceptor(runtime, lazyWorkbookRef)
+  const sheet = runtime.univerAPI.getActiveWorkbook()!.getActiveSheet()
+  const context = { univerRef: { current: runtime }, lazyWorkbookRef, setMessage }
+  const save = () => textRequest(context, 'csv', text, vi.fn())
+  sheet.getRange('C1').setValue({ f: '=IF(A1=1,"ok","private")' })
+  // what two whole lines share is among the rows the grid has
+  sheet.getRange('C2').setValue({ f: '=A:A 2:2' })
+  sheet.getRange('C3').setValue({ f: '=SUM($A$1:$A$60000 A2:B3)' })
+  sheet.getRange('C4').setValue({ f: '=IFERROR(A:A B:B,"none")' })
+  lines.splice(0, 4, '1,x,ok,,y', '2,x,2,,y', '3,x,5,,y', '4,x,none,,y')
+  state().showFormulaSheets.add(sheet.getSheetId())
+  expect(await save()).toMatchObject({ content: lines.join('\n') })
+  expect(state().showFormulaSheets.has(sheet.getSheetId())).toBe(true)
+  sheet.getRange('C5').setValue({ f: '=SUM(A:A 2:59000)' })
+  expect(await save()).toBe(t('appCsvExportTooLarge'))
+  view.dispose()
 }, 120_000)
 
 it('a file too large to load in full says so, and loads nothing', async () => {

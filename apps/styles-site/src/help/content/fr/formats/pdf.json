@@ -58,7 +58,10 @@
           "text": "**Chiffrement.** Un PDF protégé demande son mot de passe à l’ouverture et le garde à l’enregistrement. Protéger › Mot de passe ajoute un chiffrement AES-256 avec permissions, et Supprimer la sécurité le retire."
         },
         {
-          "text": "**Métadonnées.** Titre, auteur et autres propriétés du document. Protéger › Supprimer les métadonnées les efface avant le partage."
+          "text": "**Métadonnées.** Titre, auteur et autres propriétés du document. Protéger › Supprimer les métadonnées les efface avant le partage, et Protéger › Supprimer les données masquées liste les commentaires, les pièces jointes, les données de formulaire et les scripts puis réécrit le fichier sans eux."
+        },
+        {
+          "text": "**Balises pour les lecteurs d’écran.** Un PDF balisé indique ce qui est un titre, une liste ou un tableau, et dans quel ordre lire. L’application PDF montre ce qui manque dans les Propriétés du document, où vous pouvez écrire le texte de remplacement des images et définir l’ordre de tabulation. Elle n’ajoute pas de balises à un fichier qui n’en a pas."
         }
       ]
     },

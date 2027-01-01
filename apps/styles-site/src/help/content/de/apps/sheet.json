@@ -32,7 +32,7 @@
     {
       "glyph": "table",
       "title": "Tabellen und PivotTables",
-      "text": "Formatieren Sie einen Bereich als Excel-Tabelle, erstellen Sie eine PivotTable oder ein PivotChart aus der Auswahl und filtern Sie sie mit Datenschnitten und Zeitachsen."
+      "text": "Formatieren Sie einen Bereich als Excel-Tabelle, erstellen Sie eine PivotTable oder ein PivotChart aus der Auswahl und filtern Sie sie mit Datenschnitten und Zeitachsen. „Aktualisieren“ übernimmt neue Zeilen und Elemente und zeichnet die PivotCharts neu; bevor Sie eine Spalte löschen, die eine PivotTable verwendet, fragt die App nach."
     },
     {
       "glyph": "paintbrush",
@@ -72,17 +72,27 @@
     {
       "glyph": "image-minus",
       "title": "Bilder und Hintergrundentfernung",
-      "text": "Fügen Sie Bilder, Symbole, Kontrollkästchen, Textfelder, Links, Formeln und Sonderzeichen ein. Klicken Sie ein Bild rechts an und wählen Sie **Hintergrund entfernen**: **Mit einem Klick entfernen** erkennt das Motiv mit U²-Net, einem KI-Modell auf Ihrem Gerät, oder **Nach Farbe** entfernt eine ausgewählte Farbe. Dafür werden einmalig etwa 5 oder 7 MB von der GladOffice-Website geladen; danach funktioniert es offline. **Bild bearbeiten** öffnet das Bild in der [Bild-App](apps/image)."
+      "text": "Fügen Sie Bilder, Symbole, Kontrollkästchen, Textfelder, Links, Formeln und Sonderzeichen ein. **In Zelle platzieren** setzt ein Bild in die Zelle selbst, **Über Zellen platzieren** legt es auf das Blatt. Klicken Sie ein Bild rechts an und wählen Sie **Hintergrund entfernen**: **Mit einem Klick entfernen** erkennt das Motiv mit U²-Net, einem KI-Modell auf Ihrem Gerät, oder **Nach Farbe** entfernt eine ausgewählte Farbe. Dafür werden einmalig etwa 5 oder 7 MB von der GladOffice-Website geladen; danach funktioniert es offline. **Bild bearbeiten** öffnet das Bild in der [Bild-App](apps/image)."
     },
     {
       "glyph": "sparkles",
       "title": "KI-Assistent",
-      "text": "Nachdem Sie den Schlüssel Ihres KI-Anbieters hinzugefügt haben, öffnet die KI-Schaltfläche in der oberen Leiste den Assistenten mit „KI-Prüfung“ und „KI-Analyse“. „Übersetzen“ finden Sie unter „Überprüfen“. Der Assistent oder ein Agent, den Sie über MCP oder die Befehlszeile verbinden, kann auch den Abstand der Teilstriche auf einer Diagrammachse festlegen, eine Datenreihe auf eine Sekundärachse verschieben oder eine lineare Trendlinie hinzufügen."
+      "text": "Nachdem Sie den Schlüssel Ihres KI-Anbieters hinzugefügt haben, öffnet die KI-Schaltfläche in der oberen Leiste den Assistenten mit „KI-Prüfung“ und „KI-Analyse“. „Übersetzen“ finden Sie unter „Überprüfen“, für die Auswahl oder mit **Dokument übersetzen…** für die ganze Arbeitsmappe. Texte, mit denen eine Formel, ein Filter oder eine Dropdown-Liste vergleicht, bleiben, wie sie sind, und werden genannt. Der Assistent oder ein Agent, den Sie über MCP oder die Befehlszeile verbinden, kann auch den Abstand der Teilstriche auf einer Diagrammachse festlegen, eine Datenreihe auf eine Sekundärachse verschieben oder eine lineare Trendlinie hinzufügen."
     },
     {
       "glyph": "image-off",
       "title": "Bilder von anderen Websites",
       "text": "Eine `IMAGE()`-Formel mit Verweis auf eine andere Website zeigt einen Platzhalter. Eine Arbeitsmappe veranlasst die App niemals, etwas von einer anderen Website zu laden."
+    },
+    {
+      "glyph": "clapperboard",
+      "title": "Aus einer Tabelle ein Diagrammvideo machen",
+      "text": "Wählen Sie eine Tabelle samt Überschriften aus und dann Einfügen › Diagramme › **Diagrammvideo**: ein Balkenrennen, wachsende Säulen, eine gezeichnete Linie oder ein Ring. Legen Sie Stil, Titel, Länge und Quer- oder Hochformat fest, und der Film öffnet sich in der [Video-App](apps/movie), wo Sie ihn bearbeiten können. Er bleibt nicht mit der Arbeitsmappe verknüpft: Ändern sich die Zahlen, zeichnet **Früheres Diagrammvideo aktualisieren…** ihn neu und behält, was Sie ergänzt haben."
+    },
+    {
+      "glyph": "eye",
+      "title": "Barrierefreiheit prüfen",
+      "text": "Überprüfen › **Barrierefreiheit prüfen** findet Bilder und Diagramme ohne Alternativtext, noch Sheet1 heißende Blätter, Tabellen ohne Kopfzeile und verbundene Zellen in einer Kopfzeile. Den Alternativtext können Sie im selben Bereich schreiben."
     }
   ],
   "sections": [
@@ -98,13 +108,19 @@
       "h2": "Grenzen",
       "list": [
         {
-          "text": "Eine `.xlsb`-Datei öffnet sich als neue `.xlsx`-Kopie nur mit Werten, Formeln und Datumsformaten. Andere Formatierungen werden nicht übernommen."
+          "text": "Eine `.xlsb`-Datei öffnet sich als neue `.xlsx`-Kopie mit ihren Werten, Formeln, Zahlenformaten, Namen und ausgeblendeten Blättern. Schriften, Füllungen, Rahmen und Diagramme werden nicht übernommen."
         },
         {
-          "text": "Kann der Dokumentkonverter nicht ausgeführt werden, öffnet sich eine `.xls`- oder `.ods`-Datei als neue `.xlsx`-Kopie mit ihren Werten und Datumsformaten. Bei `.ods` bleiben Formeln erhalten. Bei `.xls` werden die meisten Formeln als Werte übernommen."
+          "text": "Kann der Dokumentkonverter nicht ausgeführt werden, öffnet sich eine `.xls`- oder `.ods`-Datei als neue `.xlsx`-Kopie mit ihren Werten, Datumsformaten, Namen und ausgeblendeten Blättern. Bei `.ods` bleiben Formeln erhalten. Bei `.xls` werden die meisten Formeln als Werte übernommen."
         },
         {
           "text": "Drucken und PDF exportieren verarbeiten bis zu 50,000 Zellen auf einmal. Legen Sie für größere Blätter einen Druckbereich fest."
+        },
+        {
+          "text": "Eine Textdatei mit mehr als 250.000 Zellen speichert Ihre eingegebenen Werte sowie eingefügte oder gelöschte Zeilen und Spalten. Nach einer Formel, einem ausgefüllten Bereich oder verschobenen Zellen speichern Sie sie als `.xlsx`."
+        },
+        {
+          "text": "Das Einfügen, Löschen oder Sortieren von Zeilen lässt sich in einem Blatt, dessen Daten entpackt größer als 64 MiB sind, nicht speichern. Die App sagt das und lässt die Datei, wie sie war."
         }
       ]
     }

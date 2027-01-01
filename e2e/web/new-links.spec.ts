@@ -84,7 +84,9 @@ test('an unknown /new type opens Home', async ({ page }) => {
   await expect(page.locator('.tab')).toHaveCount(0)
 })
 
-test("a viewer's new link without a click opens the Other viewers page", async ({ page }) => {
+test("a viewer's new link without a click opens the Other viewers/editors page", async ({
+  page,
+}) => {
   // a link typed or opened from elsewhere carries no click or key, so no file picker may open
   // (viewers.md, The viewer frame); Playwright's own input can leave the page activated, so
   // the page is told it is not

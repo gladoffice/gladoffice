@@ -3,11 +3,11 @@
 import type { zh } from './zh'
 
 export const id = {
-  appChartVideo: 'Chart video',
-  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
+  appChartVideo: 'Video bagan',
+  appChartVideoNeedsTable: 'Pilih dulu tabel yang berisi judul kolom dan angka.',
   appRemoveBackground: 'Hapus latar belakang',
-  appPlaceInCell: 'Place in Cell',
-  appPlaceOverCells: 'Place over Cells',
+  appPlaceInCell: 'Letakkan di sel',
+  appPlaceOverCells: 'Letakkan di atas sel',
   appEditPicture: 'Edit gambar',
   appDelimitedSaveTitle: 'Simpan sebagai {format}?',
   appDelimitedSaveBody:
@@ -301,24 +301,24 @@ export const id = {
   appPivotSheetNoStructural:
     'PivotTable di lembar ini tidak akan ikut berpindah bersama selnya — baris dan kolom tidak dapat disisipkan atau dihapus di sini, dan sel tidak dapat digabungkan. Lakukan perubahan di lembar tanpa PivotTable, misalnya pada salinan data.',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'Lembar ini adalah sumber data PivotTable. Baris judul serta minimal satu baris dan satu kolom data harus tetap ada. Sel atau subtotal tidak dapat disisipkan. Sisipkan atau hapus baris dan kolom secara utuh, atau edit salinan di lembar lain.',
   appPivotFieldGoesAsk:
-    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
-  appPivotFieldGoes: 'Delete column',
+    '{pivot} menggunakan {fields}. Setelah kolom dihapus, nilai PivotTable tetap ada. Untuk memuat ulang datanya, edit PivotTable agar tidak lagi menggunakan bidang tersebut.',
+  appPivotFieldGoes: 'Hapus kolom',
   appSaveErrPivotSourceShift:
     'PivotTable membaca datanya dari lembar yang baris atau kolomnya telah disisipkan atau dihapus — hal ini tidak dapat disimpan. Urungkan perubahan tersebut, lalu simpan.',
   appSaveSerializeFailed:
     'Buku kerja tidak dapat disimpan; perubahan Anda tetap ada di dokumen yang terbuka',
   appIconSetUnsupported: 'Kombinasi ikon ini tidak dapat disimpan ke xlsx — pilih set ikon lain.',
   appNeedFullLoadSort:
-    'Mengurutkan, memfilter, memindahkan rentang, dan memisahkan teks ke kolom memerlukan mode muat penuh — buku kerja ini terlalu besar dan dimuat sebagian secara streaming.',
-  appFullLoadFilterTitle: 'Filter memerlukan pemuatan penuh',
+    'Buku kerja ini besar dan berisi rumus. Selnya tidak dapat diurutkan, dipindahkan, dipisahkan, atau dihapus sebagai duplikat.',
+  appFullLoadFilterTitle: 'Perintah ini memerlukan seluruh buku kerja',
   appFullLoadFilterBody:
-    'Buku kerja ini besar dan baru dimuat sebagian secara streaming. Filter (termasuk hitungan nilai) memerlukan data lengkap agar benar. Muat seluruh buku kerja sekarang?',
+    'Buku kerja ini besar dan baru sebagian yang dimuat. Perintah ini memerlukan semua data agar hasilnya benar. Muat seluruh buku kerja sekarang, lalu pilih perintah itu lagi?',
   appFullLoadStart: 'Muat semua',
-  appFullLoadRunning: 'Memuat seluruh buku kerja — filter tersedia setelah selesai…',
+  appFullLoadRunning: 'Memuat seluruh buku kerja…',
   appFullLoadTooLarge:
-    'Buku kerja ini terlalu besar untuk dimuat sepenuhnya ke memori; filter tidak tersedia untuk file ini.',
+    'Buku kerja ini terlalu besar untuk dimuat sepenuhnya ke memori, sehingga perintah ini tidak tersedia untuk file ini.',
   appDialogCancel: 'Batal',
   appPivotSheetNoMove: 'Lembar ini berisi PivotTable — memindahkan rentang belum didukung.',
   appMergeOverTable:
@@ -377,6 +377,8 @@ export const id = {
   appPictureTooLarge: 'Gambar lebih dari 20MB tidak didukung.',
   appPictureBadType: 'Hanya gambar PNG, JPEG, atau GIF yang didukung.',
   appPictureInserted: 'Gambar disisipkan — ditulis ke file saat disimpan (⌘S).',
+  appSheetTooLargeForLines:
+    'Lembar ini terlalu besar untuk disimpan setelah baris, kolom, atau sel disisipkan, dihapus, dipindahkan, diurutkan, atau digabungkan. Editan sel dapat disimpan. Lakukan perubahan ini di Excel atau dalam file yang lebih kecil.',
   appTableNeedsRows: 'Tabel memerlukan satu baris header plus setidaknya satu baris data.',
   appTableTotalsRow: 'Baris total tabel tidak dapat dihapus atau dipindahkan.',
   appTableMoveAcrossSheets:
@@ -528,6 +530,8 @@ export const id = {
     'Menyimpan sebagai .xls atau .ods memerlukan konverter dokumen, yang tidak tersedia di sini.',
   appOpened: '{name} dibuka — pengeditan sel disimpan kembali dengan ⌘S.',
   appOpenFailed: 'Tidak dapat membuka buku kerja.',
+  appOpenedUnsavable:
+    'GladOffice tidak dapat menyimpan sel yang diubah dalam buku kerja ini karena filenya rusak atau disusun secara tidak lazim. Buka di Excel, simpan sebagai salinan baru, lalu kerjakan salinan tersebut.',
   appCsvCut:
     'Hanya sebagian file ini yang dibuka: satu sheet dapat memuat maksimal 1.048.576 baris dan 16.384 kolom.',
   appGladsheetInvalid: 'Spreadsheet GladOffice ini tidak dapat dibaca: {details}',
@@ -1163,13 +1167,13 @@ export const id = {
   appGroupProofing: 'Pemeriksaan',
   appWorkbookStatsLabel: 'Statistik Buku Kerja',
   appSheetsCellsFormulas: 'Lembar, sel, rumus',
-  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibility: 'Periksa Aksesibilitas',
   appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+    'Temukan hal yang menghambat pembaca yang mendengarkan buku kerja atau kurang dapat melihatnya',
   appTranslate: 'Terjemahkan',
   appGroupLanguage: 'Bahasa',
   appTranslateTitle: 'Terjemahkan pilihan dengan AI',
-  appTranslateDocument: 'Translate document…',
+  appTranslateDocument: 'Terjemahkan dokumen…',
   appNewCommentDetail: 'Tambah atau edit',
   appDeleteLabel: 'Hapus',
   appNoteAtSelection: 'Catatan pada pilihan',

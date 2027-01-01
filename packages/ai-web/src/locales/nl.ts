@@ -6,7 +6,7 @@ export default {
   notReady:
     'De instellingen zijn opgeslagen, maar de AI-assistent blijft uit totdat de verbindingstest slaagt.',
   byokNote:
-    'GladOffice heeft geen eigen AI-server, account of tegoed. Alleen als je op ‘Deze instellingen gebruiken’, ‘Verbinding testen’ of ‘Verzenden’ klikt, wordt contact opgenomen met de gekozen provider, die kosten in rekening kan brengen.',
+    'GladOffice heeft geen eigen AI-server, account of tegoed. Alleen via ‘Deze instellingen gebruiken’, ‘Verbinding testen’, ‘Verzenden’ en de AI-opdrachten die je start wordt contact opgenomen met de gekozen provider, die kosten in rekening kan brengen.',
   provider: 'Provider',
   customProvider: 'Aangepast, OpenAI-compatibel',
   customBaseUrl: 'Basis-URL van aangepaste API',
@@ -26,9 +26,9 @@ export default {
   storageUnavailable:
     'Browseropslag is niet beschikbaar. Sleutels kunnen nog in het geheugen worden gebruikt waar dat is toegestaan.',
   savedRemembered:
-    'Opgeslagen in deze browser. Er wordt niets verzonden totdat je op Verzenden of Verbinding testen drukt.',
+    'Opgeslagen in deze browser. Er wordt niets verzonden totdat je op Verzenden of Verbinding testen drukt of een AI-opdracht start.',
   savedSession:
-    'Klaar. De sleutel blijft bewaard totdat deze pagina sluit of opnieuw laadt. Er wordt niets verzonden totdat je op Verzenden of Verbinding testen drukt.',
+    'Klaar. De sleutel blijft bewaard totdat deze pagina sluit of opnieuw laadt. Er wordt niets verzonden totdat je op Verzenden of Verbinding testen drukt of een AI-opdracht start.',
   sessionNotStored:
     'Klaar voor deze sessie. De nieuwe sleutel is niet opgeslagen, maar een eerder opgeslagen sleutel kan in de browseropslag achterblijven en na opnieuw laden terugkomen. Wis de gegevens van deze site in de browserinstellingen om hem te verwijderen.',
   saveFailed: 'Instellingen konden niet worden opgeslagen.',
@@ -78,7 +78,7 @@ export default {
   storageUnavailableDesktop:
     'De sleutelhanger van het systeem is niet beschikbaar. Sleutels kunnen nog in het geheugen worden gebruikt.',
   savedRememberedDesktop:
-    'Opgeslagen in de sleutelhanger van het systeem. Er wordt niets verzonden totdat je op Verzenden of Verbinding testen drukt.',
+    'Opgeslagen in de sleutelhanger van het systeem. Er wordt niets verzonden totdat je op Verzenden of Verbinding testen drukt of een AI-opdracht start.',
   sessionNotStoredDesktop:
     'Klaar voor deze sessie. De nieuwe sleutel is niet opgeslagen, maar een eerder opgeslagen sleutel kan in de sleutelhanger van het systeem achterblijven en na een herstart terugkomen. Verwijder het GladOffice-item in je sleutelhanger-app om hem te wissen.',
   forgetPartialDesktop:
@@ -96,7 +96,7 @@ export default {
   storageUnavailableMobile:
     'De beveiligde opslag van dit apparaat is niet beschikbaar. Sleutels kunnen nog in het geheugen worden gebruikt.',
   savedRememberedMobile:
-    'Opgeslagen in de beveiligde opslag van dit apparaat. Er wordt niets verzonden totdat je op Verzenden of Verbinding testen drukt.',
+    'Opgeslagen in de beveiligde opslag van dit apparaat. Er wordt niets verzonden totdat je op Verzenden of Verbinding testen drukt of een AI-opdracht start.',
   sessionNotStoredMobile:
     'Klaar voor deze sessie. De nieuwe sleutel is niet opgeslagen, maar een eerder opgeslagen sleutel kan op dit apparaat achterblijven en na een herstart terugkomen. Wis de opslag van GladOffice in de instellingen van je apparaat om hem te verwijderen.',
   forgetPartialMobile:
@@ -225,4 +225,6 @@ export default {
   unlockWrong: 'De wachtwoordzin is onjuist.',
   unlockButton: 'Ontgrendelen',
   unlockCancel: 'Annuleren',
+  problem_quota:
+    'Het account bij deze aanbieder heeft geen saldo of quotum meer. Controleer je abonnement en saldo bij de aanbieder.',
 } satisfies AiPanelStrings

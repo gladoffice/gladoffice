@@ -95,6 +95,7 @@ it('a PivotTable at the package root is refreshed and saved', async () => {
     openFieldPicker: () => {},
     setMessage: () => {},
     setPendingEdits: () => {},
+    refreshLazyVisuals: () => {},
   } as unknown as PivotActionContext
   expect(handleRefreshPivot(ctx)).toBeNull()
   const { parts } = await f.saved()

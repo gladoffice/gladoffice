@@ -40,9 +40,22 @@ export default {
   mute: 'Muet',
   solo: 'Solo',
   ducking: 'Ducking',
-  trackCurves: 'Volume and pan over time',
+  trackCurves: 'Volume et panoramique dans le temps',
   editScore: 'Modifier dans l’éditeur de musique',
-  pan: 'Pan',
+  soundLayers: 'Couches sonores',
+  layerStart: 'Début',
+  layerLevel: 'Niveau (dB)',
+  layerPitch: 'Hauteur (Hz)',
+  layerEndPitch: 'Hauteur finale (Hz)',
+  addLayer: 'Ajouter une couche',
+  removeLayer: 'Supprimer la couche',
+  recipeTone: 'Tonalité',
+  recipeNoise: 'Bruit',
+  recipePluck: 'Corde pincée',
+  recipeBell: 'Cloche',
+  recipeImpact: 'Impact',
+  recipeTick: 'Tic',
+  pan: 'Panoramique',
   duckAmount: 'Intensité (dB)',
   duckAttack: 'Attaque',
   duckRelease: 'Relâchement',
@@ -160,7 +173,7 @@ export default {
     '{count, plural, one {# plage marquée exportée.} many {# plages marquées exportées.} other {# plages marquées exportées.}}',
   labelsNotKept:
     'Les marqueurs dans leur état actuel ne sont pas dans ce fichier. Pour les conserver, enregistrez-le au format WAV, FLAC ou comme projet .gladaudio.',
-  // English until translated (docs/spec/audio.md, Project file)
+  // docs/spec/audio.md, Project file
   projectUnusedSources:
     '{count, plural, one {# son du projet n’est utilisé par aucun clip et sera omis au prochain enregistrement.} many {# sons du projet ne sont utilisés par aucun clip et seront omis au prochain enregistrement.} other {# sons du projet ne sont utilisés par aucun clip et seront omis au prochain enregistrement.}}',
   projectUnknownEntries:

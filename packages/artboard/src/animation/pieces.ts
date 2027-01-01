@@ -37,6 +37,8 @@ export interface SegmentPlan {
   m?: number
   /** each segment rises inside a clip of its own line box (text-rise) */
   c?: true
+  /** the segments stay inline and hold: only their look changes, and the text is laid out again */
+  i?: true
   /** transform origin of each segment */
   o?: string
   /** explicit keyframes per segment (strips) instead of `kf` */
@@ -191,6 +193,38 @@ export function artboardPieces(
     return out
   }
 
+  /**
+   * The browser orders a line's boxes as signs without a direction, so in text with a word
+   * that reads right to left each word stands between two marks of its own direction, a
+   * number between those of the word before it. `dir`: how the word's box reads, for its
+   * punctuation; `of`: the first word of a number in pieces (10:30), which stay together.
+   */
+  function wordTurns(segs: { s: string; w: number }[], texts: Text[]) {
+    const words: { s: string; mark: string; dir: string; of: number; num?: boolean }[] = []
+    // the letters: Arabic-Indic digits stand as numbers do
+    const RTL = /(?=\p{L})[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/u
+    let gap = '\n'
+    for (const { s, w } of segs) {
+      if (w < 0) gap += s
+      else if (words[w]) words[w]!.s += s
+      else words.push({ s: gap + s, mark: '', dir: '', of: w })
+      if (w >= 0) gap = ''
+    }
+    const base = (t: Text) => getComputedStyle(t.parentElement as HTMLElement).direction
+    if (!words.some((w) => RTL.test(w.s)) && !texts.some((t) => base(t) === 'rtl')) return []
+    words.forEach((w, i) => {
+      const before = /\n/.test(w.s) ? undefined : words[i - 1]
+      w.mark = RTL.test(w.s) ? '\u200f' : /\p{L}/u.test(w.s) ? '\u200e' : ''
+      if (before && w.mark && before.mark === w.mark && !before.num)
+        before.dir = w.mark === '\u200f' ? 'rtl' : 'ltr'
+      if (w.mark || !/\p{N}/u.test(w.s)) return
+      w.mark = (before && before.mark) || ''
+      w.num = true
+      if (before && before.num && !/^\s/.test(w.s)) w.of = before.of
+    })
+    return words
+  }
+
   /** wrap the text in segment spans; the spans of each animated segment, in order */
   function wrap(el: HTMLElement, by: string, clip: boolean, undos: (() => void)[]) {
     const texts = textNodes(el)
@@ -205,6 +239,7 @@ export function artboardPieces(
     })
     const segs = segment(joined, by)
     const units: HTMLElement[][] = []
+    const turns = wordTurns(segs, texts)
     let at = 0
     let i = 0
     const ranges = segs.map((s) => {
@@ -215,7 +250,7 @@ export function artboardPieces(
     texts.forEach((t, k) => {
       const base = starts[k]!
       const end = base + t.data.length
-      const made: Node[] = []
+      const made: ChildNode[] = []
       let word: HTMLElement | null = null
       let wordOf = -2
       for (const r of ranges) {
@@ -237,40 +272,75 @@ export function artboardPieces(
           outer.style.clipPath = 'inset(-0.3em -0.5em 0 -0.5em)'
           outer.appendChild(span)
         }
-        if (by === 'grapheme') {
-          if (!word || wordOf !== r.w) {
+        const turn = turns[r.w]
+        const own = turn && (turn.mark || turn.num)
+        if (by === 'grapheme' || own) {
+          const of = turn ? turn.of : r.w
+          if (!word || wordOf !== of) {
+            // a line breaks between words, never inside one or between one and its marks
             word = document.createElement('span')
             word.style.whiteSpace = 'nowrap'
             made.push(word)
-            wordOf = r.w
+            wordOf = of
+            if (own) {
+              const box = document.createElement('span')
+              if (turn.num) box.style.cssText = 'unicode-bidi:isolate;direction:ltr'
+              word.append(turn.mark, box, turn.mark)
+              word = box
+            }
+          }
+          if (own && by !== 'grapheme') {
+            outer.style.whiteSpace = 'pre-wrap'
+            outer.style.direction = turn.dir
           }
           word.appendChild(outer)
         } else made.push(outer)
         ;(units[r.i] = units[r.i] || []).push(span)
       }
-      const parent = t.parentNode
-      if (!parent || !made.length) return
-      for (const n of made) parent.insertBefore(n, t)
-      parent.removeChild(t)
-      undos.push(() => {
-        const first = made[0] as Node
-        if (first.parentNode) first.parentNode.insertBefore(t, first)
-        for (const n of made) if (n.parentNode) n.parentNode.removeChild(n)
-      })
+      swap(t, made, undos)
     })
     return units.filter(Boolean)
   }
 
+  /** puts `made` in a text's place, until it is undone */
+  function swap(t: Text, made: ChildNode[], undos: (() => void)[]) {
+    t.replaceWith(...made)
+    undos.push(() => {
+      made[0]!.before(t)
+      for (const n of made) n.remove()
+    })
+  }
+
+  /** each letter in an inline span, the space after it with it (an underline runs on) */
+  function inline(el: HTMLElement, undos: (() => void)[]) {
+    const units: Element[][] = []
+    for (const t of textNodes(el)) {
+      // the space between the page's own boxes is no text
+      if (t.parentNode === el && !/\S/.test(t.data)) continue
+      const made: HTMLElement[] = []
+      for (const g of segment(t.data, 'grapheme')) {
+        let span = made[made.length - 1]
+        if (g.w >= 0 || !span) {
+          made.push((span = document.createElement('span')))
+          // a space that begins a run goes with the letter before it
+          if (g.w >= 0) units.push([span])
+          else units[units.length - 1]?.push(span)
+        }
+        span.textContent += g.s
+      }
+      swap(t, made, undos)
+    }
+    return units
+  }
+
   /** the element's parts: a group's children, else an inline SVG's drawn children */
   function parts(el: HTMLElement): Element[] {
-    const kids = Array.prototype.filter.call(
-      el.querySelectorAll('[data-el-id]'),
-      (n: Element) => n.parentElement?.closest('[data-el-id]') === el,
-    ) as Element[]
+    const kids = [...el.querySelectorAll('[data-el-id]')].filter(
+      (n) => n.parentElement?.closest('[data-el-id]') === el,
+    )
     if (kids.length) return kids
     let root: Element | null = el.querySelector('svg')
-    const drawn = (r: Element) =>
-      Array.prototype.filter.call(r.children, (c: Element) => DRAWN.test(c.localName)) as Element[]
+    const drawn = (r: Element) => [...r.children].filter((c) => DRAWN.test(c.localName))
     while (root && drawn(root).length === 1 && drawn(root)[0]!.localName === 'g')
       root = drawn(root)[0]!
     return root ? drawn(root) : []
@@ -284,9 +354,11 @@ export function artboardPieces(
   }
 
   function mount(el: HTMLElement, s: PieceStep, local: number): Animation[] {
-    restore(el)
+    // letters that only change their look go inside what is there
+    const nested = s.seg && s.seg.i
+    if (!nested) restore(el)
     const out: Animation[] = []
-    const undos: (() => void)[] = []
+    const undos = undo.get(el) || []
     undo.set(el, undos)
     const D = Math.max(1, s.duration)
     const play = (
@@ -362,9 +434,9 @@ export function artboardPieces(
       // a backdrop filter: the element's own, else its first part that has one
       if (p === 'backdropFilter' && (!read(node) || read(node) === 'none'))
         node =
-          (Array.prototype.slice.call(el.querySelectorAll('*'), 0, 40) as HTMLElement[]).filter(
-            (n) => read(n) && read(n) !== 'none',
-          )[0] || null
+          [...el.querySelectorAll<HTMLElement>('*')]
+            .slice(0, 40)
+            .find((n) => read(n) && read(n) !== 'none') || null
       const own = read(node)
       if (node && p === 'letterSpacing') {
         const v = own === 'normal' || !own ? '0px' : own
@@ -470,7 +542,9 @@ export function artboardPieces(
       let units: Element[][] =
         by === 'parts'
           ? parts(el).map((p) => [p])
-          : wrap(el, by === 'line' ? 'word' : by, !!seg.c, undos)
+          : nested
+            ? inline(el, undos)
+            : wrap(el, by === 'line' ? 'word' : by, !!seg.c, undos)
       if (by === 'line' && units.length) {
         // the words of each line rise together: lines found once, before anything moves
         const lines: Element[][] = []
@@ -695,11 +769,11 @@ export function piecesNeeded(steps: readonly PieceStep[]): {
   masks: string[]
   gl: boolean
   lens: boolean
-  /** a living picture (the HTML export carries no live runtime in phase 1: its still shows) */
+  /** a living picture (docs/spec/living-photo.md, 5) */
   lp: boolean
 } {
   return {
-    pieces: steps.some((s) => s.seg || s.mask || s.ov || s.sty || s.gl || s.lens),
+    pieces: steps.some((s) => s.seg || s.mask || s.ov || s.sty || s.gl || s.lens || s.lp),
     mask: steps.some((s) => s.mask),
     masks: [...new Set(steps.flatMap((s) => (s.mask ? [s.mask.p] : [])))],
     gl: steps.some((s) => s.gl),

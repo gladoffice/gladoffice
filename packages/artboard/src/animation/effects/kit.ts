@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Shared helpers of the batch 1 effects (docs/spec/motion.md, 9.9): parameters, segment
 // keyframes, clip polygons and seeded characters. Not an effect itself.
-import { cssEasing, easing } from '../easing'
+import { cssEasing, easing, STEPPED_FPS } from '../easing'
 import { frameAt, withEnds, type MotionKeyframe } from '../frame'
 import { mulberry32 } from '../random'
 import type { EffectContext, PptxMapping } from '../registry'
+import type { SegmentPlan } from '../pieces'
 import { animatedSegments } from '../segment'
 
 /** a numeric parameter, else its default */
@@ -30,21 +31,46 @@ export const lossy = (effect: string, direction?: Side): PptxMapping =>
   direction ? { effect, direction, lossy: true } : { effect, lossy: true }
 
 /**
- * Keyframes of a segment with the CSS easing that plays them: a spring or another easing
- * CSS has no curve for is sampled (30 frames, linear between).
+ * A text effect's segments: the keyframes of each with the CSS easing that plays them (the
+ * step's own, else `base`), `st` ms apart, each running at least `m` of the step. A spring
+ * or another easing CSS has no curve for is sampled (30 frames, linear between).
  */
-export function segmentKeyframes(
+export function easedSegments(
+  ctx: EffectContext,
   kf: MotionKeyframe[],
-  spec: string,
-): { kf: MotionKeyframe[]; e: string } {
+  base: string,
+  { n, st, m }: { n?: number; st: number; m: number },
+): Pick<SegmentPlan, 'kf' | 'e' | 'st' | 'd' | 'm'> {
   const ends = withEnds(kf)
+  const spec = ctx.easing ?? base
+  if (spec === 'on-twos' || spec === 'on-threes') {
+    // a segment holds each frame of the stop-motion rate over the effect's own easing, so its
+    // run is whole frames and is known here; lines are counted at play time: two, or as many
+    // as the text's own breaks give
+    const D = Math.max(1, ctx.duration)
+    const lines = Math.max(2, (ctx.text ?? '').split('\n').length)
+    const frame = 1000 / STEPPED_FPS[spec]
+    const run = Math.max(D * m, D - st * ((n ?? lines) - 1))
+    const held = Math.max(1, Math.floor(run / frame + 1e-9))
+    const ease = easing(base)
+    return {
+      kf: Array.from({ length: held + 1 }, (_, i) => ({
+        o: i / held,
+        ...frameAt(ends, i / held, ease),
+      })),
+      e: 'steps(1,end)',
+      d: held * frame,
+      st,
+    }
+  }
   const css = cssEasing(spec)
-  if (css) return { kf: ends, e: css }
+  if (css) return { kf: ends, e: css, st, m }
   const ease = easing(spec)
-  const n = 30
   return {
-    kf: Array.from({ length: n + 1 }, (_, i) => ({ o: i / n, ...frameAt(ends, i / n, ease) })),
+    kf: Array.from({ length: 31 }, (_, i) => ({ o: i / 30, ...frameAt(ends, i / 30, ease) })),
     e: 'linear',
+    st,
+    m,
   }
 }
 

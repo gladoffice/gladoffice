@@ -5,8 +5,8 @@
  * seconds on a track. Only the schemas live here (their notes are `./op-notes`), so the editor's first open
  * carries no synthesizer; `./sound-place` (loaded with a batch that uses one of these ops)
  * places them, and the recipes load from `@gladoffice/music-core` on use. The hosts that
- * load later (the CLI, the agent surface) pass the recipes' parameters and the built-ins'
- * lengths, peaks and bands for the guide (`soundNote`).
+ * load later (the CLI, the agent surface) pass the recipes' parameters for the guide
+ * (`soundNote`).
  */
 import type { JsonSchema } from '@gladoffice/platform/op-catalog'
 import { LIMITS } from './project-fields'
@@ -33,6 +33,17 @@ const SEED: JsonSchema = {
   minimum: 0,
 }
 
+/** a sound made of layers in place of a name; `./gladsound` checks it, the hosts' guide describes it */
+export const DOCUMENT: JsonSchema = {
+  type: 'object',
+  description: 'a .gladsound document, {"layers":[…]} (guide audio sound)',
+}
+/** the ops that take a `document`, and the field it stands in for: exactly one is given */
+export const OR_DOCUMENT: Partial<Record<string, string>> = {
+  insertSound: 'sound',
+  replaceSound: 'file',
+}
+
 const PLACE: Record<string, JsonSchema> = {
   track: text('track id from audio_read (default: the selected track, else the first)'),
   at: num('where, seconds (default: the cursor)', 0),
@@ -49,11 +60,11 @@ export const SOUND_OPS = {
     group: 'sound',
     fields: {
       sound: { type: 'string', description: "the sound effect's id" },
+      document: DOCUMENT,
       ...PLACE,
       gainDb: num('dB relative to the sound (default 0)', -60, 12),
       mode: oneOf(['insert', 'overlay'], 'default insert'),
     },
-    required: ['sound'],
   },
   insertSynth: {
     group: 'sound',
@@ -74,10 +85,6 @@ export const isSoundOp = (name: string): name is SoundOpName => name in SOUND_OP
 
 /** what the CLI and the agent surface know of the sounds, for the guide */
 export interface SoundGuide {
-  /** each built-in's length and peak (s) and band (Hz) */
-  meta?: Readonly<
-    Record<string, { seconds: number; peak: number; band: readonly [number, number] }>
-  >
   /** one line per recipe: its parameters and defaults */
   recipes?: readonly string[]
   /** the sound ops' full notes (./ops-sound-guide) */
@@ -86,7 +93,7 @@ export interface SoundGuide {
   params?: Readonly<Record<string, JsonSchema>>
 }
 
-/** an op's note with what the host passed: the recipes, or the built-ins' metadata */
+/** an op's note with what the host passed */
 export function soundNote(
   op: string,
   note: string | undefined,
@@ -95,11 +102,5 @@ export function soundNote(
   note = guide?.notes?.[op] ?? note
   if (op === 'insertSynth' && guide?.recipes?.length)
     return `${note} Recipes: ${guide.recipes.join('; ')}.`
-  if (op === 'insertSound' && guide?.meta) {
-    const list = Object.entries(guide.meta).map(
-      ([id, m]) => `${id} ${m.seconds}/${m.peak} s, ${m.band[0]}–${m.band[1]} Hz`,
-    )
-    return `${note} The sounds (length/peak, band): ${list.join('; ')}.`
-  }
   return note
 }

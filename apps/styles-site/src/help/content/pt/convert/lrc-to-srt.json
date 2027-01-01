@@ -1,0 +1,45 @@
+{
+  "title": "Converter letras LRC em legendas SRT grátis | GladOffice",
+  "description": "Transforme letras sincronizadas .lrc em legendas .srt para um clipe ou karaokê. Grátis, no navegador e sem envio. Veja como o fim de cada linha é definido.",
+  "h1": "Converter LRC em SRT",
+  "lead": "Transforme a letra sincronizada de uma música em legendas, para que um player ou editor de vídeo possa exibi-la.",
+  "app": "subtitles",
+  "why": {
+    "h2": "Por que converter LRC em SRT",
+    "text": "O LRC foi feito para players de música. Players e editores de vídeo leem legendas, a maioria em SRT."
+  },
+  "steps": [
+    {
+      "title": "Abra a letra",
+      "text": "Pressione **Abrir Editor de legendas** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.lrc`."
+    },
+    {
+      "title": "Confira os finais",
+      "text": "O LRC não tem tempos de fim, então uma linha dura até a próxima começar. Encurte as linhas antes de um trecho instrumental e defina o fim da última, que recebe cinco segundos."
+    },
+    {
+      "title": "Salve como SRT",
+      "text": "Escolha Arquivo › Salvar Como… e depois **Legendas SubRip (.srt)**."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas as linhas no seu tempo. O `[offset:]` do arquivo é levado em conta."
+    },
+    {
+      "text": "Uma linha com vários tempos, como um refrão, vira uma legenda para cada tempo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Cada linha ganha um tempo de fim."
+    },
+    {
+      "text": "As tags de título, artista e álbum ficam de fora."
+    },
+    {
+      "text": "Os tempos de palavras individuais, presentes em alguns arquivos LRC, ficam de fora."
+    }
+  ],
+  "related": ["convert/srt-to-vtt", "formats/lrc", "formats/srt", "apps/subtitles", "apps/movie"]
+}

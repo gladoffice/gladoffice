@@ -147,7 +147,9 @@ removes the panel, and a prompt or the editor's own progress, which lift the loa
 not timed (`an opening that never ends gets the failure panel, and one that ends after all removes
 it`, `apps/web/tests/workspace-opening-progress.test.ts`). Docs, Sheets,
 PDF, Design and Slides run in same-origin `editor.html` iframes, Code & Text and Music in
-the shell page, so a parse on any of their page threads freezes the whole window.
+the shell page, so a parse on any of their page threads freezes the whole window. Music checks a
+long .gladmusic file (from 100 KB) in its import Worker for that reason (`a long .gladmusic file is
+checked in the Worker, a short one on the page`, `apps/music/tests/import-export.test.ts`).
 
 A Word file whose list part (`word/numbering.xml`) ends in the middle opens with its text and the
 lists that are whole, and a notice; a save writes that part whole again and keeps the rest
@@ -218,7 +220,7 @@ read as two is refused by the gate, or both read the same parts
 | md, html (Docs)                         | `importMarkdownFile` / `importHtml` (Tiptap, marked) on the Docs page thread                                                                                                                               | raw HTML in Markdown refused; HTML parsed detached (no scripts, no requests); no size cap, no timeout                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | md, txt, code (Code & Text)             | `decodeText`, CodeMirror, `marked` + DOMPurify preview on the shell page                                                                                                                                   | non-text refused; the preview is a sandboxed frame with a CSP; 256 MiB                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | .glad                                   | `readGlad` + `parseGladOfficeFile` (`packages/artboard`) on the Design/Slides page thread                                                                                                                  | `unzipCapped` (20,000 entries, 1 GiB an entry, 2 GiB in all; the stored `mimetype` first); hand-written schema check, unknown fields dropped; groups nest at most 64 deep                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| .gladmusic, MusicXML, .mxl, MIDI, ABC   | `@gladoffice/music-core` on the shell page; MusicXML, .mxl, MIDI and ABC in a short-lived Worker                                                                                                           | zod schema and reference checks; MusicXML refuses DTDs and entities, nests at most 100 tags; .mxl through zip-gate; MIDI at most 64 tracks, 4,096 bars and 200,000 notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| .gladmusic, MusicXML, .mxl, MIDI, ABC   | `@gladoffice/music-core` on the shell page; the others and .gladmusic from 100 KB in a short-lived Worker                                                                                                  | zod schema and reference checks; MusicXML refuses DTDs and entities, nests at most 100 tags; .mxl through zip-gate; MIDI at most 64 tracks, 4,096 bars and 200,000 notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
 The CLI and MCP server read the shared ZIP directory through a file descriptor and apply
 the format's limits, path checks and compression-ratio limits (`packages/cli/src/limits.ts`)
@@ -259,7 +261,9 @@ called a function that was gone, and every PDF case passed as refused.
 **Fuzz campaign.** `node tools/fuzz-campaign.mjs` damages ordinary fixtures a little (one to
 three changes a file: an attribute, an element, a number, a PDF object, a package's part, now
 and then raw bytes), so that most of them still open, and works until its minutes are up.
-What opens is saved and opened again, and must hold the same. Kinds: docx, xlsx, pptx, pdf,
+What opens is saved and opened again, and must hold the same: a glad file and a score all of
+it, a PDF its pages and the text of the first three, an SVG its kinds of objects. An EPUB and a
+CSV are only opened. Kinds: docx, xlsx, pptx, pdf,
 glad, svg, music, midi, musicxml, epub, archive and csv. Case n of a seed is always the same
 file (acceptance `case n of … is the same file every time`). A fault is a crash, a hang over
 the limit, memory over the limit, an exception outside the open call, an entry of an archive
@@ -2005,7 +2009,7 @@ chooser inside keeps the dialog open`, `packages/ui/tests/modal.test.ts`). A pre
   of Export and Print) is a modal `<dialog>` of its own, so it opens above; a toast is a
   manual popover, so it shows over a modal (the shared toast, shell.md › One editor toast).
   The artboard's `Modal.svelte` and
-  `OverlayHost.svelte`, the PDF editor's dialog frame (`Modal.svelte`, through the `modal`
+  `ChoiceDialog.svelte`, the PDF editor's dialog frame (`Modal.svelte`, through the `modal`
   action since 2026-11-20, like its XFA warning and CJK region dialogs: Tab wraps, the
   Escape keydown closes, the `[data-autofocus]` control takes the first focus, else the
   first control after the close button), the Docs dialog shell
@@ -2175,7 +2179,7 @@ where the browser has it`, `yieldToMain falls back to a new task without schedul
   (`packages/platform/tests/yield-to-main.test.ts`). Long computing of our own is a generator
   that yields between small steps: `inSlices` (`@gladoffice/platform/slices`) runs it on a page
   in 12 ms slices, each a task of its own, and `atOnce` where nothing waits (the CLI, a
-  worker). Users: the first template search, the SVG import, 7z, zip and WOFF2 in the viewers, the WAV reader,
+  worker). Users: the first template search, the SVG import, 7z, zip, WOFF2 and calendars in the viewers, the WAV reader,
   the audio mix and the first waveform, the password hash of encrypted Word files, the pages of
   an HTML export, a sheet's CSV, TSV and JSON (spreadsheet.md). The last step of a design's
   export is one long call, so it runs in the `.glad` worker, or on the page where there is none: the zip of an HTML, Astro or SVG export
@@ -2653,7 +2657,12 @@ list stays manual ([`docs/RELEASE.md`](../RELEASE.md) › Release checks still d
   accessibility, best practices and SEO, each the median of three runs:
   `node tools/lighthouse-pages.mjs <preview url> --runs 3 --out <dir>` prints the table and
   the audits that hold a category under 95, and exits 1 when a median is under 95
-  (`tools/tests/lighthouse-pages.test.mjs`). With `--perf-report-only`, which the full and
+  (`tools/tests/lighthouse-pages.test.mjs`). Every run sees the same local day (`MEASURED_DAY`), as
+  Home's template strip changes daily: a hard one, whose first card has a picture over its
+  whole page, larger than the subtitle and so the largest paint. When the catalogue moves
+  another template there, choose another such day (`on the day Lighthouse measures, the first
+card of the Home strip has a picture over its whole page`,
+  `packages/templates/src/shelf-core.test.ts`). With `--perf-report-only`, which the full and
   sites suites pass during Alpha, performance is printed in the table but never fails;
   accessibility, best practices and SEO still must reach 95 (`during Alpha
 --perf-report-only prints performance but only the other three fail`). Beta removes the

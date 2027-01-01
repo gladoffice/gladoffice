@@ -4,7 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
 import { readWav } from '@gladoffice/audio-core'
-import { SFX, SFX_CATEGORIES, type SfxCategory } from '@gladoffice/music-core/sfx-ids'
+import { SFX, SFX_CATEGORIES, type SfxCategory } from '@gladoffice/music-core/sfx-list'
 import { en } from '../src/sound-library/locales/en'
 import SoundBrowser from '../src/sound-library/SoundBrowser.svelte'
 import { soundFile } from '../src/sound-library/sound-file'
@@ -20,13 +20,30 @@ setup()
 
 let view: ReturnType<typeof mount> | undefined
 let host: HTMLElement
+/** the grid's end comes near the viewport: it asks for more cards */
+let nearEnd: (() => void) | undefined
 beforeEach(() => {
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(callback: IntersectionObserverCallback) {
+        nearEnd = () =>
+          callback([{ isIntersecting: true } as IntersectionObserverEntry], this as never)
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {
+        nearEnd = undefined
+      }
+    },
+  )
   host = document.body.appendChild(document.createElement('div'))
 })
 afterEach(() => {
   if (view) unmount(view)
   view = undefined
   host.remove()
+  vi.unstubAllGlobals()
 })
 
 type Props = {
@@ -37,6 +54,14 @@ type Props = {
   onView?: (view: { category?: string; query: string }) => void
   onpick: (sound: { id: string; name: string }) => void
   busy?: string | null
+}
+
+/** scrolls to the end of the grid: every card is there */
+function allCards() {
+  while (nearEnd) {
+    nearEnd()
+    flushSync()
+  }
 }
 
 /** the view, once the sounds' names have arrived */
@@ -69,16 +94,21 @@ const tagged = (tag: string) =>
 describe('the sound effects library', () => {
   it('the sound library rail lists the categories with their counts', async () => {
     await browser()
-    // every sound, then each category in the rail's order (Ambience last)
+    // every sound, then each category in the rail's order (Ambience last), as English writes numbers
+    const number = (n: number) => n.toLocaleString('en')
     expect(rail().map(entry)).toEqual([
-      `All ${SFX.length}`,
-      ...SFX_CATEGORIES.map((c) => `${en[`category_${c}`]} ${idsOf(c).length}`),
+      `All ${number(SFX.length)}`,
+      ...SFX_CATEGORIES.filter((c) => idsOf(c).length).map(
+        (c) => `${en[`category_${c}`]} ${number(idsOf(c).length)}`,
+      ),
     ])
-    expect(rail().map(entry).at(-1)).toBe('Ambience 5')
+    expect(rail().map(entry).at(-1)).toMatch(/^Ambience /)
     expect($('h1')!.textContent).toBe('Sound library')
-    expect($('[data-sound-library-status]')!.textContent!.trim()).toBe(`${SFX.length} sounds`)
-    // every card: its name and its length, sorted by name
-    expect(shown()).toHaveLength(SFX.length)
+    expect($('[data-sound-library-status]')!.textContent!.trim()).toBe(
+      `${number(SFX.length)} sounds`,
+    )
+    // a card: its name and its length
+    allCards()
     expect($('[data-sound="arrow"]')!.textContent).toContain('Arrow')
     expect($('[data-sound="arrow"] [data-sound-name]')!.title).toBe('Arrow')
     expect($('[data-sound="arrow"]')!.textContent).toContain('0.6')
@@ -89,9 +119,25 @@ describe('the sound effects library', () => {
     flushSync()
     const money = tagged('money')
     expect(money).toEqual(expect.arrayContaining(['cash-register', 'coin']))
+    allCards()
     expect(shown().sort()).toEqual(money)
     expect(rail().map(entry)).toContain(`All ${money.length}`)
-    expect(rail().map(entry)).toContain('Interface 1')
+    const ofInterface = money.filter((id) => idsOf('interface').includes(id as never)).length
+    expect(rail().map(entry)).toContain(`Interface ${ofInterface}`)
+  })
+
+  it('the sound library shows its cards a page at a time', async () => {
+    const state = await browser()
+    expect(shown()).toHaveLength(60)
+    allCards()
+    expect(shown()).toHaveLength(SFX.length)
+    // other words start again with a first page
+    state.query = 'coin'
+    flushSync()
+    expect(shown()).toContain('coin')
+    state.query = ''
+    flushSync()
+    expect(shown()).toHaveLength(60)
   })
 
   it('choosing a category keeps its sounds', async () => {
@@ -103,6 +149,7 @@ describe('the sound effects library', () => {
     expect(rail()[3]!.getAttribute('href')).toBe('#/sound-lib?category=nature')
     rail()[3]!.click()
     flushSync()
+    allCards()
     expect(shown().sort()).toEqual(idsOf('nature'))
     expect(shown()).toContain('breeze')
     expect($('h1')!.textContent).toBe('Nature')
@@ -116,17 +163,20 @@ describe('the sound effects library', () => {
     state.category = 'people'
     state.query = ''
     flushSync()
+    allCards()
     expect(shown().sort()).toEqual(idsOf('people'))
     expect(shown()).toContain('applause')
     // an unknown category is All
     state.category = 'nonsense'
     flushSync()
+    allCards()
     expect(shown()).toHaveLength(SFX.length)
   })
 
   it('a card plays its sound and Enter chooses it', async () => {
     const onpick = vi.fn()
     const state = await browser({ onpick })
+    allCards()
     const play = () => $('[data-sound="coin"] [data-sound-play]')!
     expect(play().getAttribute('aria-label')).toBe('Play Coin')
     play().click()
@@ -161,6 +211,43 @@ describe('the sound effects library', () => {
     unmount(view!)
     view = undefined
     expect(sources[2]!.stopped).toBe(true)
+  })
+
+  it('a sound preview without a sound output stops after 5 s and says so, until the next one', async () => {
+    const Base = globalThis.AudioContext
+    vi.stubGlobal(
+      'AudioContext',
+      class extends Base {
+        // Firefox without an output device
+        override resume = () => new Promise<void>(() => {})
+      },
+    )
+    await browser({ query: 'coin' })
+    const play = () => $('[data-sound="coin"] [data-sound-play]')!
+    const alert = () => $('[role="alert"]')
+    vi.useFakeTimers()
+    try {
+      play().click()
+      await vi.waitFor(() => expect(sources.filter((s) => s.started)).toHaveLength(1))
+      await vi.advanceTimersByTimeAsync(5000)
+      await vi.waitFor(() => {
+        flushSync()
+        expect(alert()?.textContent).toContain('The browser could not open a sound output.')
+      })
+      expect(sources[0]!.stopped).toBe(true)
+      expect(play().getAttribute('aria-pressed')).toBe('false')
+      play().click()
+      flushSync()
+      expect(alert()).toBeNull()
+      // stopped by the user meanwhile, it says nothing
+      await vi.waitFor(() => expect(sources.filter((s) => s.started)).toHaveLength(2))
+      play().click()
+      await vi.advanceTimersByTimeAsync(5000)
+      flushSync()
+      expect(alert()).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('a sound becomes a WAV file at 48 kHz named after it', async () => {

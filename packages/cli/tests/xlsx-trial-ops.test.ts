@@ -241,6 +241,43 @@ describe('sheet apply: the trial ops', () => {
     expect(formats.B15?.numberFormat).toBeUndefined()
   })
 
+  it('addPivot has dates, codes and logical values as Excel does', async () => {
+    const out = await budget()
+    const sheet = 'Cost centres'
+    const setup = await apply(out, [
+      {
+        op: 'setRange',
+        sheet,
+        range: 'A1:C4',
+        values: [
+          ['Day', 'Done', 'Hours'],
+          [46023, true, 1],
+          [46024, false, 2],
+          [46023, true, 4],
+        ],
+      },
+      { op: 'formatRange', sheet, range: 'A2:A4', format: { numberFormat: 'yyyy-mm-dd' } },
+      {
+        op: 'addPivot',
+        sourceRange: `'${sheet}'!A1:C4`,
+        targetSheet: 'Summary',
+        targetCell: 'A1',
+        rowFields: ['Day', 'Done'],
+        values: [{ field: 'Hours', agg: 'sum' }],
+      },
+    ])
+    expect(setup.code, setup.stdout).toBe(0)
+    const cache = await part(out, 'xl/pivotCache/pivotCacheDefinition1.xml')
+    expect(cache).toContain('<d v="2026-01-01T00:00:00"/><d v="2026-01-02T00:00:00"/>')
+    expect(cache).toContain('<b v="0"/><b v="1"/>')
+    const records = await part(out, 'xl/pivotCache/pivotCacheRecords1.xml')
+    expect(
+      [...records.matchAll(/<r><x v="(\d)"\/><x v="(\d)"/g)].map((m) => m[1]! + m[2]!),
+    ).toEqual(['01', '10', '01'])
+    const read = await run(['sheet', 'read', out, '--sheet', 'Summary', '--formats', '--json'])
+    expect(read.json().detail.formats.A2).toMatchObject({ numberFormat: 'yyyy-mm-dd' })
+  })
+
   it('addPivot refuses a Show values as mode the file could not hold, in words', async () => {
     const out = await budget()
     const values = [

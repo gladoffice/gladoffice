@@ -44,8 +44,14 @@ import {
   SetRangeValuesMutation,
   discreteRangeToRange,
   type IDiscreteRange,
+  rangeToDiscreteRange,
 } from '@univerjs/sheets'
-import { ISheetClipboardService, PREDEFINED_HOOK_NAME_PASTE } from '@univerjs/sheets-ui'
+import {
+  COPY_TYPE,
+  ISheetClipboardService,
+  PREDEFINED_HOOK_NAME_COPY,
+  PREDEFINED_HOOK_NAME_PASTE,
+} from '@univerjs/sheets-ui'
 import {
   AddDataValidationMutation,
   RemoveDataValidationMutation,
@@ -94,20 +100,13 @@ import { inverseOf } from './edit-journal-moves'
 import { KeepFilteredRows, keepFilteredRows } from './filter-moves'
 import { movedFormat, splitFormatId } from './format-rules'
 import { sheetFilterOn } from './univer-sync/grid-filters'
-import { installFormulaMoves } from './formula-moves'
+import { follows, installFormulaMoves } from './formula-moves'
 import { gridMoveOf, type GridMove } from './grid-moves'
 import { t, type StringKey } from './i18n/locale'
 import { movedRule, type RuleStep } from './moved-file-state'
 import { tablesOn } from './table-references'
 import { restripe, restripeMutation, restripeRows } from './table-stripes'
 import { nameFilter, type LazyWorkbookState, type UniverRuntime } from './univer-state'
-
-// Univer spreads formula mutation parameters when it merges a paste.
-const follower = Symbol()
-const follows = (params: object) => Object.assign(params, { [follower]: true })
-/** A silent one is the note plugin's second pass over notes that have moved. */
-export const onlyFollows = (params: unknown): boolean =>
-  follower in (params as object) || (params as { silent?: boolean }).silent === true
 
 type Mutations = { redos: IMutationInfo[]; undos: IMutationInfo[] }
 
@@ -381,12 +380,18 @@ export function refuseTablePaste(
 ): void {
   const injector = runtime.univer.__getInjector()
   type Place = { subUnitId: string }
+  type Source = Place & {
+    unitId: string
+    copyId: string
+    copyType: string
+    range: IDiscreteRange & { bounds: IRange }
+  }
   const clipboard = injector.get(ISheetClipboardService) as ISheetClipboardService & {
     _pasteUSM(
       data: unknown,
       target: Place & { pastedRange: IDiscreteRange },
       type: string,
-      source?: Place & { range: IDiscreteRange & { bounds: IRange }; copyType: string },
+      source?: Source,
     ): boolean
   }
   // The cached rows omit filtered rows, even at the ends of the cut.
@@ -394,16 +399,30 @@ export function refuseTablePaste(
   clipboard.generateCopyContent = (book, sheet, range, options) => {
     const content = generate(book, sheet, range, options)
     if (options?.copyType === 'CUT') Object.assign(content!.discreteRange, { bounds: range })
+    // Copy Formula Only runs no other hook
+    const all = options?.copyHookType !== PREDEFINED_HOOK_NAME_COPY.SPECIAL_COPY_FORMULA_ONLY
+    collected = all ? content?.copyId : undefined
     return content
+  }
+  // The rule hooks hold the rules of the newest copy only, and an older one can be pasted.
+  let collected: string | undefined
+  const ids = [SHEET_CONDITIONAL_FORMATTING_PLUGIN, DATA_VALIDATION_PLUGIN_NAME]
+  const ruleHooks = () => clipboard.getClipboardHooks().filter(({ id }) => ids.includes(id))
+  const collectRules = ({ copyId, unitId, subUnitId, range }: Source) => {
+    if (copyId === collected) return
+    collected = copyId
+    const area = discreteRangeToRange(range)
+    const shown = injector.invoke((get) => rangeToDiscreteRange(area, get, unitId, subUnitId))
+    // rules are collected by shown row: after a filter they would land on other cells, so none
+    const sheet = shown?.rows.join() === range.rows.join() ? subUnitId : 'none'
+    for (const hook of ruleHooks()) hook.onBeforeCopy?.(unitId, sheet, area, COPY_TYPE.COPY)
   }
   // The plugins register after render. Cuts already run the move interceptor.
   let wrapped = false
   const paste = clipboard._pasteUSM
   clipboard._pasteUSM = function (data, target, type, source) {
     if (!wrapped && source && type === PREDEFINED_HOOK_NAME_PASTE.DEFAULT_PASTE) {
-      const ids = [SHEET_CONDITIONAL_FORMATTING_PLUGIN, DATA_VALIDATION_PLUGIN_NAME]
-      for (const hook of clipboard.getClipboardHooks()) {
-        if (!ids.includes(hook.id)) continue
+      for (const hook of ruleHooks()) {
         const original = hook.onPasteCells!
         hook.onPasteCells = (...args) => {
           if (args[3].copyType === 'CUT') return { redos: [], undos: [] }
@@ -457,6 +476,7 @@ export function refuseTablePaste(
         target.subUnitId,
         discreteRangeToRange(target.pastedRange),
       )
+    if (source?.copyType === 'COPY') collectRules(source)
     const ok = paste.call(this, data, target, type, source)
     if (ok && grow) grow()
     return ok
@@ -547,7 +567,7 @@ export function installLineMoves(
   const own = interceptors.onCommandExecute.bind(interceptors)
   /** the command the plugins are asked about */
   let current: (GridMove & { session: ReturnType<typeof sessionColumns> }) | undefined
-  installFormulaMoves(runtime, () => current, follows)
+  installFormulaMoves(runtime, () => current)
   let grow: (() => void) | undefined
   const after = injector.get(ICommandService).onCommandExecuted(({ id }) => {
     if (id === SetRangeValuesCommand.id) grow?.()

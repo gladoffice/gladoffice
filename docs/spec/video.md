@@ -366,6 +366,22 @@ library has its own kinds first, then the presentations` (`components/library/sc
     (`agent/surface-templates.test.ts`), `a presentation template makes a video of its slides, new
 or applied` (`packages/cli/tests/design-video.test.ts`), `a presentation template becomes the
 scenes of a video` (`e2e/web/editor-template-library.spec.ts`).
+- **Videos as presentations** (2026-12-31). A video document becomes a deck by `videoDeck`
+  (`video/video-deck.ts`; Batch convert's "Presentation Design (.glad)", CLI `convert --to deck`,
+  MCP `convert`; conversions.md 14): a new file, `<name>-deck.glad`; the video is not touched.
+  Each scene is a slide with a timeline (editors/design-animation.md, Animated presentations) of the
+  scene's length and one segment. Element times, effects, transitions, clips, a fly-through, hidden
+  scenes and notes stay as they are, since such a slide plays as a scene does. The slide waits at
+  its end for a click, so `advanceAfter` goes. No pause point is placed: the person places them
+  (decision 2026-12-31); one a slide of the video already had stays.
+  - Audio tracks, captions and the film look (`film`) have no place in a deck: they are left out and
+    named, in the CLI as the warning `video_parts_dropped`. A clip on a scene keeps its own sound.
+  - Budget: 120 source lines, no new op or option, nothing in the MCP tool list.
+  - Acceptance (`video/video-deck.test.ts`): `each scene is a slide on a clock of its length, with no
+pause point`, `times, effects, transitions, notes and hidden scenes stay`, `what a deck has no place
+for is left out and named`; `a video becomes a presentation, and says what it leaves out`
+    (`apps/web/tests/convert-runner.test.ts`); `a video reaches a presentation`
+    (`packages/platform/tests/conversions.test.ts`); the matrix row `glad→deck`.
 - **Templates with sound and captions** (2026-11-12). A video template may carry
   `audio` (`AudioClip[]`, section 3) and `captions` (`Captions`, section 10) at the top
   level, as a document does; the file format and its checks are in
@@ -749,8 +765,8 @@ video, with a short fade out`, `music that ended with the video follows it when 
 video gets longer or shorter`, `other clips keep their times when the video's length
 changes`; (`components/video/Timeline.test.ts`) `the tracks after the last scene are
 dimmed`.
-  - Sound effects: a popover of the built-in sounds by the Animate panel's names, sorted in
-    the UI language, a ▶ per row (`previewSound`); a click adds the sound's clip as long as
+  - Sound effects: a popover of the common built-in sounds and the document's own
+    (sound-effects.md, Menus), sorted in the UI language, then Sound library…, a ▶ per row (`previewSound`); a click adds the sound's clip as long as
     the sound; a loop sound (sound-effects.md, SFX1) is a looped clip, so lengthening it
     repeats it. Upload audio adds the file as it is (any lane, as the file's audio type).
   - Voice: Record asks for the microphone (only then), counts 3, 2, 1, then records with
@@ -842,7 +858,7 @@ pointer`.
     `meter`; a template's music gets them the same way). A clip with a `piece` and no `bpm`
     (files made before) is looked up in the catalogue when the timeline opens; the
     catalogue is loaded only then, and only for such a clip. An uploaded or recorded clip
-    has no tempo. The grid follows the earliest-starting Music clip with a tempo: beat 0 is
+    has no tempo, unless Photos and music to video heard one ([photo-film.md](photo-film.md)). The grid follows the earliest-starting Music clip with a tempo: beat 0 is
     where its piece starts (`start − offset − pieceStart`), so a trimmed piece keeps its
     beats: a beat `b` ms into the piece plays at `start + (b − offset − pieceStart)`.
     `AudioClip.pieceStart` (ms, absent 0) is where the clip's `src` begins in the piece:
@@ -1050,7 +1066,7 @@ keeps that time, also when played faster`, same file); then mixed (`export/video
   no `duck` on a music clip now ducks, because absent never recorded a choice (the format is
   not final before Alpha, so no migration marks old files). Ducking takes a music clip's
   level down by `amount` dB while a voice clip plays: the voice clips' spans (every clip of the Voice
-  lane with a volume above 0) are merged where the gap between two is shorter than
+  lane and every scene's recorded voice, section 15, with a volume above 0) are merged where the gap between two is shorter than
   `attack + release`; over each merged span the music's gain ramps down linearly from
   `attack` ms before the voice starts (the mix knows what comes: the music is down when
   the first word is), holds, and ramps back up over `release` ms after the voice ends. One
@@ -1421,10 +1437,20 @@ export is described (no licence text needed for a format).
       CSS `url()`. An embed is drawn as its placeholder card (the editor's, without its
       address), a link keeps its text and loses its address, and any other address that
       is not a file of the zip is removed.
-      Not yet checked by rendering: a video inside an element's clip (the fidelity samples
-      hold none; section 5, Fidelity). Their `hyperframes lint` is not run here (no
+      Their `hyperframes lint` is not run here (no
       third-party tool in the repository or CI) but by hand before a release (decision 2026-12-31;
-      [RELEASE.md](../RELEASE.md), Release checks still done by hand); not run yet. Acceptance (`export/hyperframes/write.test.ts`): `the page has the viewport
+      [RELEASE.md](../RELEASE.md), Release checks still done by hand).
+      First run, 2026-12-31, HyperFrames 0.9.39, on the five fidelity samples and a video inside
+      an element's time: no error and no warning in five of the six. The one with a moving 3D
+      model has one error, `requestanimationframe_in_composition`, for `js/model-viewer.js`: its
+      loop only redraws, and each frame takes its time from the composition's clock
+      (`clockSeconds`, `model3d/site/viewer.ts`), so nothing is to be mended.
+      Rendered once with the same version: a 3 s WebM clip in an element from 1 to 3 s of a 4 s
+      scene. It shows, plays, sounds and ends as in our MP4 (120 frames each, the clip in
+      frames 31 to 90 of both), at most one frame later. SSIM is 0.994 without the clip on the
+      page and 0.942 to 0.945 with it, under the 0.985 of section 5, Fidelity: the clip is a test
+      pattern, in its place to the pixel, and the two differ at its hard colour edges (a mean of
+      19 to 23 of 255 there, 1.5 to 2.9 elsewhere). Acceptance (`export/hyperframes/write.test.ts`): `the page has the viewport
 of the document's size and no zoom`, `the root carries the composition contract`, `every
 timed clip has an id, a start, a duration and the clip class`, `a caption cue is an inline
 composition on the captions track`, `a video inside an element's clip is timed inside an
@@ -1800,7 +1826,7 @@ batch adds`, `packages/cli/tests/design-video-media.test.ts`);
     surface's rule for exports). The CLI and MCP write a frame at `--time` (`render`, PNG), a
     HyperFrames composition (`convert --to hyperframes`, or its older alias `--to zip`) and the MP4 itself (`convert --to mp4`,
     below).
-  - An op with an unknown sound id or piece id is rejected with the list; times outside
+  - An op with an unknown sound id or piece id is rejected with the nearest one; times outside
     the scene or the limits of section 1 are rejected with the allowed range.
 - **Create.** `design_create` and the editor's AI take kind `video` (a size preset of
   section 1, or a video template, whose sound, captions and rendered library music come
@@ -1963,7 +1989,7 @@ camera or transition variety`).
     and `DISSECTION.md` A 8-9), section 3 in the same four lines:
   - **the rule** (owner's words): library music or a built-in sound only where it fits really
     well; otherwise the AI composes the score on the anchor table with the music tools and
-    builds the effects from the 101 built-in sounds (there is no synthesiser op);
+    builds the effects from the built-in sounds (there is no synthesiser op);
   - **a score of its own in seven steps**: the pulse is the greatest common divisor of the
     anchor times; the gaps between hits become bars of eighths (5/8 as 2+3, 6/8 as 3+3, short
     gaps a second group), so cuts land on downbeats; an off-grid lock-up gets a ritardando bar
@@ -2255,6 +2281,9 @@ element with its time, trim and motions, and the transitions`). `convert clip.gl
     `transitionAnimation` paused; the caption and the film look move with the incoming
     scene there) (`packages/cli/tests/design-video-media.test.ts`: `render --transitions
 draws a frame inside a transition`); clicks of a page that is not a video's are not played.
+    Several moments of one call share the film's plan and timelines, compiled once
+    (2026-12-31; `packages/cli/tests/design-page-plan.test.ts`: `a film's timelines are
+compiled once for all the moments drawn of it`).
   - **MP4 from the CLI and MCP** (video gaps, 2026-11-18; an outside agent rebuilt a video
     through the MCP and had no way to deliver the film). `convert clip.glad --to mp4` (the MCP
     `convert` with `to: "mp4"`) runs the app's own export (`exportVideo`,
@@ -2396,7 +2425,7 @@ density, cuts, type, photos, footage and a demo`, `names only ops the video cata
 `the pointer pictures are the SVG assets' drawings`, `guide design video-motion returns the
 video motion guide`, `serves the guides as plain text tools and as resources`, `the video ops change the document through undoable operations`,
 `design read shows scene lengths, element times, motions with absolute starts and audio
-clips without bytes`, `write_design writes a video's scenes and design_check accepts its kind`, `an op with an unknown sound id is rejected with the list`, `a time
+clips without bytes`, `write_design writes a video's scenes and design_check accepts its kind`, `an op with an unknown sound id is rejected with the nearest one`, `a time
 outside the scene is rejected with the allowed range`, `the video ops and guide load only
 for a video document`, `the agent's export asks before it starts`, `design_create makes a
 video document from a size preset`, `the CLI writes a HyperFrames composition and a frame
@@ -2636,7 +2665,7 @@ plays by itself while it is shown, and can be trimmed, slowed, sped up and muted
 Play command is needed (other kinds keep theirs, editors.md, Video and audio).
 
 - **Model.** `MediaElement` gains `clip?: { offset?: number; rate?: number; muted?: true;
-fadeIn?: number; fadeOut?: number; still?: true }`: ms into the source where playing starts (absent
+fadeIn?: number; fadeOut?: number; still?: true; voice?: true }`: ms into the source where playing starts (absent
   0), the playback rate (0.25 to 4, absent 1), no sound, and sound fades in ms. With the
   element's `time` (section 1) this gives the part played: from `offset`, for the
   element's shown time times `rate`; past the source's end a clip with `loop` starts
@@ -3087,8 +3116,10 @@ needs a company licence otherwise; the generated README says so first.
   position (px or %), scale and rotation gets those as `interpolate(frame, [frames…],
 [values…], clamp)` on the scene's `useCurrentFrame()` (points on a straight line between
   their neighbours dropped), written as the same `opacity`, `translate`, `scale` and
-  `rotate` properties the keyframes write. Anything else (clip paths, filters, turns in
-  perspective, squash, text by segments, pieces, parts, count ups) shows the element
+  `rotate` properties the keyframes write. Text played letter by letter (2026-12-31) whose letters
+  move only those, their own width and height, size, weight, underline or colour is written with a
+  `<span>` a letter, each with its own style (`export/remotion/letters.ts`). Anything else (clip paths,
+  filters, turns in perspective, squash, text by words or lines, pieces, parts, count ups) shows the element
   statically for its window, as the markup draws it, and is listed as left out. A scene's
   transition is drawn as below.
 - **Transitions.** Without any transition the scenes chain as `<Sequence from
@@ -3181,8 +3212,8 @@ files`, `the composition lasts the sum of the scene frames and the scenes chain 
 sequences`, `a fade and a move become interpolate ranges on the scene's frame`, `an
 element's time becomes a sequence`, `audio clips become Html5Audio with trim, volume and
 fades`, `a video clip keeps its offset, rate and mute`, `captions show for their cue
-windows`, `what does not map is left out and listed`, `media and fonts are copied into
-public`, `the generated TSX parses`, `scenes without transitions chain as plain sequences`;
+windows`, `what does not map is left out and listed`, `text played letter by letter has a span
+and a style for each letter`, `media and fonts are copied into public`, `the generated TSX parses`, `scenes without transitions chain as plain sequences`;
 decks: `a deck exports a Remotion project: each slide a sequence for its timing`,
 `transitions become TransitionSeries presentations, or play on the slide over none()`, `a
 transition nothing draws cuts in over none() and is listed`, `click builds play as automatic
@@ -3442,3 +3473,185 @@ is a layer of its own with its clock`; (`agent/video-lightfield.test.ts`) `addLi
 a light field filling the scene`, `keyLightField refuses an unknown path and clamps values`;
 (`e2e/web/video-lightfield.spec.ts`) `a light field plays in a video and the exported MP4's
 frames change`.
+
+## 15. Screen recording and zooms
+
+Decision 2026-12-31. In a video, Elements › Video and audio › Screen recording records the
+screen as a scene, with the person's voice and camera when they ask for them, and zooms in where
+things happen. In the other kinds the button records at once and inserts a video, as before
+(editors/design-objects.md, Screen Recording). Size budget of the first version: 850 source
+lines with the desktop part, tests not counted; all of it loads on use.
+
+- **The dialog** ("Record the screen"): Microphone, Camera (its picture and the choice of camera
+  are those of Record a talk, `CameraPicture.svelte`) and "Zoom in where things happen", which is
+  on; Cancel and Record. The microphone and the camera are off until they are chosen. It says that
+  a recording goes on in the next scene after 10 minutes (a scene's limit) and stays on this
+  device.
+- **Record.** The browser asks first what to share, as its question needs the press; then the
+  microphone is opened. If that is refused the sharing ends and the dialog says why. The bar with
+  the time and Stop recording is the one the other kinds have; the browser's own Stop sharing ends
+  it too, and it ends by itself after 30 minutes (the longest video) or when screen, voice and
+  camera together reach 380 MB, which a toast says: the video in one HTML file is one string, and
+  a string holds 2^29 characters. That is 11 minutes of a screen in motion all the time; one
+  mostly at rest takes far less. Both limits are counted by the recorder's own pieces, one a
+  second: the page is in the background then, where timers hardly run.
+- **What lands**, in one undo step: the scene the recording was started on when it is empty and
+  not hidden, else a new scene after it, as long as the recording, with
+  - the recording as a video element, as large as the scene takes it, centred;
+  - the camera's picture over it, muted, in the corner and shape a recorded talk begins with
+    (`talk/camera.ts`);
+  - the voice as an audio element of the scene (`clip.voice: true`), its player beside the picture. It
+    is no clip on the Voice lane, whose clips have their times on the whole video's clock: there
+    the words of a deleted or hidden scene would be exported with what is left, and would stay
+    where they are when scenes move (decision 2027-01-01). Music ducks under it as under the Voice
+    lane (4, Ducking), and captions made from the voice hear it. Files from before keep their
+    clip on the lane. The mark comes from a recording only; agents put a voice of their own on
+    the Voice lane, as before.
+
+  All three are ordinary clips. A recording the video cannot take (it cannot be read, or it is
+  longer than what is left of the video's 30 minutes) is offered as files, the voice and the
+  camera too. Nothing of it is imported when there is no room, as an imported clip stays in memory
+  for the visit.
+
+- **Longer than a scene** (`video/split-recording.ts`). After every 10 minutes the recording goes
+  on in a scene of its own, right after the one before, with a cut between them; a rest under
+  500 ms takes what it needs from the scene before. When the recording has stopped it is cut into
+  a file for each scene, the camera and the voice too, so a deleted scene's picture is gone from
+  the document. The packets are copied, nothing is encoded again, and no frame is missing or in
+  two scenes.
+  - A picture is whole only from a key frame on, so a scene ends at the last one before its 10
+    minutes. The recorder is asked for one every 5 seconds (Chrome; others give them as they do).
+    A screen that has not changed since a key frame shows that one again, and the cut is at the
+    mark. A recording without a key frame to cut at is offered as files.
+  - A file may begin a moment before its scene, and the clip's own trim (`offset`) leaves that
+    out: the sound 200 ms or a packet more, which a decoder needs to come to its level, and the
+    camera, whose key frames are its own, up to a second (longer where the browser gives fewer key
+    frames). The file begins with a packet, and the trim is measured from it: players leave out a
+    silence before the first one.
+  - WebM, MP4 and, for the voice, Ogg are cut, each into its own kind. Pictures may come in the order
+    they are decoded instead of shown.
+  - The CLI gives its browser each long file once, in pieces: a duplicated scene holds its
+    recording again, and a string of Node's holds 512 MB.
+  - It all lands in the one undo step.
+
+- **Zooms** follow as an undo step of their own, so that undoing them keeps the recording: they
+  are looked for once the recording is safe in the document, and a long one takes a while. Each is
+  a Custom motion step on the recording's element (`params.zoomPath`), which the timeline's
+  keyframe lane and the Animate panel move, change and delete as any other. A toast says that they
+  came, or that there was nothing to zoom in on. A recording that was trimmed, split or deleted
+  meanwhile gets none; of a longer one, only the scene where that was done. Where a longer
+  recording is cut the camera does not jump: a place over the cut goes on in the next scene, and a
+  way in or out that would cross the cut is done before or after it.
+- **Where things happen.** What can be known depends on where GladOffice runs:
+  - A browser tells a page nothing of the pointer outside it. So the recording itself is watched:
+    two frames a second, 320 × 180, each compared with the one before. A change of a few pixels
+    (a caret, a clock) is nothing; one of more than a fifth of the picture (a page turned, a
+    window opened), or spread over more than one place can hold (scrolling text), is a change of
+    view; else its place is where most of it is. This runs in a worker.
+  - The desktop app reads the pointer (Electron's `screen`) ten times a second while a whole
+    screen is recorded, and uses that; when the pointer never moved (typing), the recording is
+    watched. It knows no window's place, and no pointer over other
+    programs on Wayland or behind macOS's own picker: there the recording is watched as in a
+    browser. The pointer's clicks are not known; nothing is installed to hear them.
+  - From these marks (`video/action-zooms.ts`): marks that stay within 45 % of the picture's width
+    and height, less than 2.5 s apart, for a second or more are one place. The camera is on it from
+    its first mark to 1.5 s after its last, or until the view changes. It zooms to 2×, less
+    where the place is wide.
+- **The camera's way** (`video/zoom-path.ts`): 0.8 s in, 0.8 s out, and straight from one place to
+  the next when there is no time for both. The scaled element always covers its own box, so a
+  place at the edge is shown at the edge. At most 31 places a step (a step holds 64 keyframes).
+- **Agents, CLI and MCP.** The video op `zoomPath {id, stops: [{at, until, x, y, scale?}]}` writes
+  the same steps on any element: the times are ms on the scene's clock (`at`: the camera is there),
+  `x` and `y` the place in % of the element, `scale` 1.1 to 6 (default 2). Called again it replaces
+  what it wrote. Without `stops`, for a video clip, the places are found as below; when there are
+  none the clip stays as it was and the record warns. The assistant watches the clip in the app's
+  worker, the CLI and MCP on their page in a local Chrome, Chromium or Edge (without one the op is
+  refused and says so). An agent cannot record a screen.
+- **A clip recorded elsewhere** (`video/clip-zooms.ts`). A video clip's menu on the timeline has
+  "Zoom in where things happen". The clip's file (MP4, MOV, WebM) is watched as above, behind the
+  editor, with percent and Cancel in the notice a transcription has (one such job at a time). The
+  zooms land as one undo step in place of the clip's earlier zooms; its other effects stay.
+  - The places are put on the scene's clock by the clip's trim, speed and start as they are when
+    the watching ends, and only what the clip shows counts (of a loop, its first run). They are
+    put in the clip's box by its fit and crop.
+  - **A film gets none**, and the person is told that nothing to zoom in on was found. A screen
+    stands still between the things done on it; a film never does, if only for the camera's noise.
+    So when more than 0.5 % of the picture differs at all (by more than one level of 255) in more
+    than half of the compared frames, the file is a film. This holds for recordings made here too.
+    A screen with a film playing in it, or with the speaker's camera picture in its corner, counts
+    as one: too few zooms rather than too many.
+  - A pointer that only rests changes nothing in the picture, so it gives no place; what it opens
+    or points out does.
+
+  Measured 2027-01-01 in headless Chrome, in the worker, on a machine under load; all files made
+  up with ffmpeg at 1920 × 1080, or films rendered by GladOffice:
+
+  | File                                                                              | Zooms                          | Picture that differs, median | Time         |
+  | --------------------------------------------------------------------------------- | ------------------------------ | ---------------------------- | ------------ |
+  | An editor, 30 s: typing, then a menu with the choice going down it, a clock       | 2, on the typing and the menu  | 0.0 %                        | 4.6 s        |
+  | A form, 36 s: three fields far apart, then another page                           | 3, one for each field          | 0.0 %                        | 3.7 s        |
+  | A spreadsheet, 32 s: cells, a dialog with typing, a pointer that crosses          | 2, on the cells and the dialog | 0.0 %                        | 2.5 s        |
+  | Reading, 30 s: a page that scrolls                                                | none                           | 0.0 %                        | 3.4 s        |
+  | The form with a camera picture in the corner, 36 s                                | none                           | 1.6 %                        | 3.8 s        |
+  | A screen with a film in a window, 24 s                                            | none                           | 11.8 %                       | 3.2 s        |
+  | A camera going over a landscape, 24 s                                             | none                           | 58 %                         | 2.2 s        |
+  | A head before a still wall, 24 s, moving, talking, and nearly still at 700 kbit/s | none                           | 19 %, 12 %, 1.8 %            | 2.1 s        |
+  | 14 films made with GladOffice, 25 to 65 s                                         | none                           | not noted                    | 2.2 to 6.1 s |
+
+  Without the film rule the heads would have got 2 to 5 zooms and most of the 14 films 1 to 8. The
+  page never stood still for more than 32 ms. Cancel stops the worker at once. Not measured: real
+  recordings and camera films, and clips of many minutes.
+
+- **Not in this step:** the pointer drawn larger or smoothed, clicks shown, a part of the screen, a
+  countdown.
+
+Acceptance: (`video/zoom-path.test.ts`) `the camera is on each place at its time and back at rest
+after it`, `the zoomed element covers its own box, also for a place at the edge`, `it goes straight
+from place to place when there is no time to zoom out`, `a zoom at the scene's end stays until
+the cut`, `the camera does not jump where a longer recording is cut, wherever the cut falls`,
+`more places than a step holds go on in the next one`;
+(`video/action-zooms.test.ts`) `typing in one place is one zoom, from its first change to a moment
+after the last`, `a pointer that only passes gives no zoom`, `one change by itself gives no zoom`, `a change of view ends the zoom`,
+`two places far apart are two stops the camera has time to reach`, `a caret and a clock are nothing,
+a turned page is a change of view`, `a page of thin text that scrolls is a change of view`, `a screen
+with typing and a caret stands still, a film moves all over`, `the place of a change is where most of
+it is`;
+(`video/clip-zooms.test.ts`) `the zooms of a trimmed, faster clip come when its picture is shown`,
+`what the clip does not show gives no zoom, and its zooms stay as they were`, `a second time replaces
+the zooms and keeps the other effects`, `a place is where the picture lies in its box: with bars,
+filled or cropped`;
+(`components/video/clip-zooms-job.test.ts`) `the zooms of a clip land as one undo step, and a sound
+has no such command`, `a film gets no zooms and the person is told`, `Cancel stops the watching, and a
+second time joins the first`;
+(`packages/cli/tests/design-video.test.ts`) `zoomPath without stops finds the typing in a screen
+recording, and nothing in a film`;
+(`media/screenRecording.test.ts`) `a recording ends by itself at its limit`;
+(`video/screen-scene.test.ts`) `a recording fills an empty scene, with the camera over it and the
+voice in it`, `the voice of a scene goes, moves, is hidden and is cut with it`, `music ducks under
+the voice of a scene, in the export and in the preview`, `a scene that holds something stays, and the recording is the next one`,
+`an empty scene that is hidden stays so, and the recording is the next one`,
+`a recording longer than a scene goes on in the next one, the camera and the voice too`, `at the
+cut no frame is missing or shown twice, and the sound goes on`,
+`a deleted scene is not in the exported page`, `what is left of the 30 minutes counts the empty
+scene it fills`;
+(`video/split-recording.test.ts`) `every scene has its own pictures, none missing or in two files,
+from a key frame on`, `a screen that never changed is cut at the mark and shows its picture in both
+scenes`, `a rest too short for a scene takes some of the one before`, `the sound has a moment before
+the cut to come to its level, which the clip trims`, `the camera and the voice are cut where the
+screen is`, `the voice goes on at the cut wherever its packets begin`, `no picture is lost where the
+file has them in the order they are decoded`, `a voice recorded as Ogg is cut into Ogg files`,
+`a recording without a key frame to cut at is refused`;
+(`packages/cli/tests/design-shared-clip.test.ts`) `the browser's page gets a clip that several
+scenes play once, in pieces`;
+(`components/dialogs/record-screen.test.ts`) `a recording of 25 minutes is three scenes, taken back
+by one undo after its zooms`, `screen, voice and camera together stop at 380 MB, with a message, and
+land`, `a recording past the 30 minutes of the video is offered as a file`,
+`a scene filled while the recording is read leaves no room for it`, `Record asks for the screen first, then the
+microphone, and only for what was chosen`, `a microphone refused ends the sharing and says so`,
+`the recording lands in one undo step and its zooms in another`, `a recording the video cannot take
+is offered as files`, `on the desktop the zooms follow the pointer`, `typing with a still pointer is found in the picture`, `a voice that cannot be read leaves the recording`, `closing the editor lets every device go`;
+(`agent/video-zoom.test.ts`) `zoomPath zooms in on each place and replaces what it wrote before`,
+`zoomPath without stops takes them from what the host saw in the clip`,
+`zoomPath refuses places that overlap or leave the scene`; E2E (`e2e/web/record-screen.spec.ts`, a
+drawn canvas for the screen): `a recorded screen is a scene that zooms in on what changed`.
+Desktop: desktop-electron.md, Sharing the screen.

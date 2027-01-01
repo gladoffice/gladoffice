@@ -44,7 +44,7 @@
       "text": "Il DOC viene prima letto da LibreOffice, quindi vecchi campi, oggetti di disegno o impaginazioni insolite possono apparire leggermente diversi da Word."
     },
     {
-      "text": "I font assenti dal dispositivo vengono resi con un font simile e l'app li elenca dopo l'esportazione."
+      "text": "I font assenti dal dispositivo vengono resi con un font simile e l’app li elenca prima di scrivere il PDF."
     },
     {
       "text": "Ogni pagina contiene un'immagine a 192 dpi sotto il testo, quindi il PDF può essere più grande di uno creato da Word."

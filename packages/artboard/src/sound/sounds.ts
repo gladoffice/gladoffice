@@ -4,15 +4,13 @@
  * Model): validating them, naming them, a key per sound for the players, and the sounds a
  * document uses. No DOM and no signal code: what plays them is `./player`.
  */
-import { SFX, isSfxId, sfxInfo, type SfxId } from '@gladoffice/music-core/sfx-ids'
+import { isSfxId, type SfxId } from '@gladoffice/music-core/sfx-ids'
 import { fnv1a } from '../animation/random'
 import { effectsOf } from '../animation/effects'
 import type { ArtboardDocument, CanvasElement, EffectSound, ImportedSound } from '../types'
 import type { Step } from '../animation/timeline'
-
-export { SFX, isSfxId, sfxInfo }
-
-export { SOUND_LABELS } from './labels'
+import { forEachElement } from '../utils/pages'
+import { loopSoundOf } from './loop-sound'
 
 /** an imported sound's bytes: a base64 data URL of audio */
 const SOUND_SRC = /^data:audio\/[a-z0-9.+-]+(;[a-z0-9=-]+)*;base64,[a-z0-9+/=]*$/i
@@ -67,6 +65,28 @@ export function documentSounds(doc: Pick<ArtboardDocument, 'pages'>): Map<string
   const out = new Map<string, EffectSound>()
   for (const p of doc.pages) pageSounds(p, out)
   return out
+}
+
+/** the built-in sounds the document names; an imported sound's bytes are never read */
+export function builtInSounds(doc: Pick<ArtboardDocument, 'pages' | 'audio'>): SfxId[] {
+  const used = new Set<unknown>(doc.audio?.map((clip) => clip.src))
+  for (const page of doc.pages) {
+    used.add(page.transitionSound)
+    // every effect's, whatever starts it: PowerPoint files take them all
+    forEachElement(page, (el) => effectsOf(el).forEach((effect) => used.add(effect.sound)))
+  }
+  return [...used].filter(isSfxId)
+}
+
+/** the document's built-in sounds with their recipes loaded: an export awaits it, then renders */
+export async function readySounds(doc: Pick<ArtboardDocument, 'pages' | 'audio'>): Promise<void> {
+  const ids = builtInSounds(doc)
+  for (const page of doc.pages)
+    forEachElement(page, (el) => {
+      const loop = loopSoundOf(el)
+      if (loop) ids.push(loop)
+    })
+  if (ids.length) await (await import('@gladoffice/music-core/sfx')).loadSfx(ids)
 }
 
 /**

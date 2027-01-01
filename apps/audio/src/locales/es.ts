@@ -40,9 +40,22 @@ export default {
   mute: 'Silenciar',
   solo: 'Solo',
   ducking: 'Ducking',
-  trackCurves: 'Volume and pan over time',
+  trackCurves: 'Volumen y panorámica en el tiempo',
   editScore: 'Editar en el editor de música',
-  pan: 'Pan',
+  soundLayers: 'Capas de sonido',
+  layerStart: 'Inicio',
+  layerLevel: 'Nivel (dB)',
+  layerPitch: 'Tono (Hz)',
+  layerEndPitch: 'Tono final (Hz)',
+  addLayer: 'Añadir capa',
+  removeLayer: 'Quitar capa',
+  recipeTone: 'Tono',
+  recipeNoise: 'Ruido',
+  recipePluck: 'Cuerda pulsada',
+  recipeBell: 'Campana',
+  recipeImpact: 'Impacto',
+  recipeTick: 'Tic',
+  pan: 'Panorámica',
   duckAmount: 'Cantidad (dB)',
   duckAttack: 'Ataque',
   duckRelease: 'Recuperación',
@@ -160,7 +173,7 @@ export default {
     '{count, plural, one {Se exportó # intervalo etiquetado} many {Se exportaron # intervalos etiquetados} other {Se exportaron # intervalos etiquetados}}.',
   labelsNotKept:
     'Las etiquetas tal como están ahora no están en este archivo. Para conservarlas, guárdalo como WAV, FLAC o proyecto .gladaudio.',
-  // English until translated (docs/spec/audio.md, Project file)
+  // docs/spec/audio.md, Project file
   projectUnusedSources:
     '{count, plural, one {El proyecto contiene # sonido que ningún clip utiliza. Se omitirá la próxima vez que guardes.} many {El proyecto contiene # sonidos que ningún clip utiliza. Se omitirán la próxima vez que guardes.} other {El proyecto contiene # sonidos que ningún clip utiliza. Se omitirán la próxima vez que guardes.}}',
   projectUnknownEntries:

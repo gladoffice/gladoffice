@@ -31,16 +31,16 @@
       ]
     },
     {
-      "h2": "Cosa fa Codice e testo con SRT",
+      "h2": "Cosa fa l’Editor di sottotitoli con SRT",
       "list": [
         {
-          "text": "Apre il file come testo semplice, così puoi correggere refusi, cambiare tempi o dividere righe. Trova e sostituisci con espressioni regolari aiuta con molte voci insieme."
+          "text": "Mostra i sottotitoli in una tabella per correggere il testo, dividere e unire righe e spostare, dilatare o sincronizzare i tempi accanto al video collegato."
         },
         {
-          "text": "Legge UTF-8, UTF-16 e vecchie codifiche come GBK, Big5 o Windows-1252, comuni nei vecchi sottotitoli, e salva in UTF-8 per impostazione predefinita."
+          "text": "Legge file in UTF-8, UTF-16 e vecchie codifiche come GBK, Big5 o Windows-1252, comuni nei vecchi sottotitoli, e salva un file modificato nella codifica che aveva."
         },
         {
-          "text": "File › Salva con nome… › Sottotitoli WebVTT (.vtt) converte il file. I tempi ricevono un `.` prima dei millisecondi, i numeri vengono eliminati e `<i>`, `<b>` e `<u>` mantenuti; altri tag come `<font>` vengono rimossi."
+          "text": "File › Salva con nome… › Sottotitoli WebVTT (.vtt) converte il file, e nello stesso elenco ci sono ASS, SBV, TTML e LRC. I tempi ricevono un `.` prima dei millisecondi, i numeri vengono eliminati e `<i>`, `<b>` e `<u>` mantenuti; altri tag come `<font>` vengono rimossi."
         }
       ]
     },
@@ -54,7 +54,7 @@
       "h2": "Limiti",
       "list": [
         {
-          "text": "Non ci sono timeline o anteprima video: modifichi i tempi come testo."
+          "text": "Colori e posizioni nei tag come `<font>` o `{\\an8}` restano nel file ma non si vedono sull’immagine."
         },
         {
           "text": "Il lettore dell’[app Video](apps/video) non carica i file di sottotitoli accanto al video."
@@ -64,8 +64,12 @@
   ],
   "apps": [
     {
+      "app": "subtitles",
+      "text": "Modifica, sincronizza e controlla i sottotitoli accanto al video e li salva in sette formati di sottotitoli."
+    },
+    {
       "app": "text",
-      "text": "Lo apre e salva come testo e lo converte in WebVTT tramite File › Salva con nome…."
+      "text": "Mostra il file come testo semplice con File › Apri con, per dare un’occhiata ai sottotitoli grezzi."
     }
   ],
   "compare": {
@@ -92,12 +96,12 @@
   "faq": [
     {
       "q": "Perché i sottotitoli mostrano caratteri strani?",
-      "a": "Il file è probabilmente in una vecchia codifica regionale. Fai clic sulla codifica nella barra di stato, scegli Riapri con codifica e seleziona quella giusta, poi salva: il file viene scritto in UTF-8."
+      "a": "Il file è probabilmente in una vecchia codifica regionale. Prima di modificare qualsiasi cosa, fai clic sulla codifica nella riga di stato e scegli quella giusta."
     },
     {
       "q": "Posso spostare tutti i tempi dei sottotitoli insieme?",
-      "a": "No, non c'è un comando per spostare o dilatare i tempi. Puoi cambiarli uno per uno o con Trova e sostituisci."
+      "a": "Sì. Nell’Editor di sottotitoli, Temporizzazione › **Sposta i tempi…** sposta tutti i sottotitoli, oppure quello selezionato e tutti i successivi. **Cambia velocità…** li dilata per un’altra frequenza dei fotogrammi."
     }
   ],
-  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
+  "related": ["formats/vtt", "formats/ass", "formats/mp4", "formats/txt"]
 }

@@ -49,6 +49,7 @@ export default {
   'toolbar.image.Filters':
     '画像フィルター, 色調補正, 明るさ, コントラスト, 彩度, ぼかし, セピア, 白黒',
   'toolbar.image.Crop to shape': '図形で切り抜き, 丸く切り抜く, 画像をマスク, 円形トリミング',
+  'toolbar.image.Smart Upscale': '高画質化, 超解像, 鮮明化, 画像を大きくする',
   'toolbar.image.Remove background': '背景を削除, 背景除去, 背景透過, 被写体を切り抜く, 背景を消す',
   'toolbar.image.Radius': '角を丸める, 角丸, 角の半径',
   'panel.status.Pages': 'ページ一覧, サムネイル, ページの表示, フィルムストリップ',
@@ -121,4 +122,5 @@ export default {
   'panel.status.fly-through':
     'フライスルー, カメラ移動, 3Dモデル, 横スクロールアクション, 奥に続く道路, スライドの背景',
   'export.astro': 'Astro, 静的サイト, ウェブサイトのソース, サイトプロジェクト',
+  'export.hugo': 'Hugo, 静的サイト, ウェブサイトのソース, サイトプロジェクト',
 }

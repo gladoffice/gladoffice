@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: Apache-2.0
+# Dutch (docs/spec/music/singer.md, Spelling rules).
+# vowels of several letters
+aai = A ~IH
+ooi = O ~IH
+oei = UW ~IH
+eeuw = E ~UH
+eeu(?=-w) = E ~UH
+ieuw(?=_e) = IY V
+ieu(?=-w) = IY
+ieuw = IY ~UH
+uw = UE ~UH
+(?<=(?:[ao]|ee)u-)w =
+(?<=(?:^|[^V'-])u-)w = W
+(?<=[V][^V']*l)(?<!^ge_?l)ij(?=_k) = AX
+ij|ei = EH ~IH
+ui = OE ~UE
+auw?|ouw? = AA ~UH
+aa = A
+ee = E
+(?<=(?:ie|ee|i)_)ë = AX
+ie = IY
+oe = UW
+oo = O
+eu = OE
+uu = UE
+# the weak e of short words, of ge-, be-, ver-, er- (not in geven, beter, verder)
+(?<=^[dmjzwgt])e$ = AX
+(?<=^(?:(?:aan|on|in|af|op|uit|toe|mee|voor|over)_)?g)e(?=_(?![lnr]_?[^V'-])[^V]+(?!e[nrl]?$)[V]) = AX
+(?<=^b)e(?=_(?:[^V'-]_?|s_?[chlptnr-]+|[kgptbdfvzw]_?[lrnw])(?!e[nrl]?$|ig)[V]) = AX
+(?<=^v)e(?=_r[^V]*(?!e[nr]?$)[V])|^e(?=_r_[aiou]) = AX
+# and of every e after another vowel in an ending, before r, or before one consonant and e or i
+(?<=[V][^V']*)e(?=(?:n|r|l|r_?s|n_?s|l_?s|r_?d|s_?t)?e?$) = AX
+(?<=[V][^V']*)(?<!^(?:[gb]e|ver|er|her|ont|op|aan|uit|om|af|in|mee|toe|weg|door|voor|over|el)_?[^V'-]*)e(?=(?:[tms]|[ln]_?d)e?$|r_[^V'-]|_[^V'-]_?(?:e|i)|n_?lijk) = AX
+# -ig, -isch
+(?<=[V][^V']*)i(?=_g(?:$|_?[ei]|_?h)) = AX
+i(?=_sche?$) = IY
+# one vowel letter is long before one consonant and a vowel, and at a word's end
+(?<=^pr)o(?=_[^V'-]_?[lr]) = O
+a(?=_[^V'-]_?[V]|$) = A
+e(?=_[^V'-]_?[V]|$) = E
+i(?=_[^V'-]_?[V]|$) = IY
+o(?=_[^V'-]_?[V]|$) = O
+u(?=_[^V'-]_?[V]|$) = UE
+a = AA
+e|ë = EH
+i = IH
+o = AO
+u = OE
+y = IY
+# consonants
+s_ch(?=e?$) = S
+s_ch = S KH
+c_h = KH
+(?<=^(?:aa|o|i))n(?=_ge) = N
+n_g = NG
+g = KH
+n(?=_k) = NG
+sj(?=_es?$) = S Y
+sj = SH
+j = Y
+ti(?=_e$) = T S IY
+(?<=^on)t_h = T HH
+(?<=^o)p_h = P HH
+th|dt = T
+ph = F
+h$ =
+c_c(?=[ei]) = K S
+c(?=[eiy]) = S
+b(?=_[ptksf]|$) = P
+d(?=_[ptksf]|$) = T
+w = V
+qu = K V

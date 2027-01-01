@@ -14,7 +14,7 @@ import {
 } from '@gladoffice/gladformat/metadata'
 import type { ImageInfo } from '../agent/info'
 import { isPaperId, type PaperId } from '../brush/ids'
-import { lossesOf, profileLoss, type Loss } from './losses'
+import { isRgbProfile, lossesOf, profileLoss, type Loss } from './losses'
 
 /** the PNG keywords and their text, in the order written */
 function keywordsOf(info: ImageInfo): [string, string][] {
@@ -308,6 +308,32 @@ const MAX_PROFILE = 4 * 1024 * 1024
 export function pngProfile(png: Uint8Array): Uint8Array | undefined {
   const data = chunksOf(png).find((c) => c.type === 'iCCP')?.data
   return data && inflated(data.subarray(data.indexOf(0) + 2), { bytes: MAX_PROFILE }, MAX_PROFILE)
+}
+
+/** sRGB's gamma and its white, red, green and blue points as gAMA and cHRM hold them (× 100,000) */
+const SRGB_GAMA = 45455
+const SRGB_CHRM = [31270, 32900, 64000, 33000, 30000, 60000, 15000, 6000]
+
+/** whether a browser shows the PNG's samples as they are stored: they are sRGB, or say nothing */
+export function showsAsStored(png: Uint8Array): boolean {
+  const chunks = new Map(chunksOf(png).map((c) => [c.type, c.data]))
+  // it goes before a profile: HDR and wide-gamut pictures
+  if (chunks.has('cICP')) return false
+  if (chunks.has('iCCP')) {
+    const profile = pngProfile(png)
+    return !!profile && isRgbProfile(profile) && !profileLoss(profile).length
+  }
+  if (chunks.has('sRGB')) return true
+  const near = (type: string, values: number[]) => {
+    const data = chunks.get(type)
+    if (!data) return true
+    const view = new DataView(data.buffer, data.byteOffset, data.byteLength)
+    return (
+      data.length === values.length * 4 &&
+      values.every((v, i) => Math.abs(view.getUint32(i * 4) - v) < 500)
+    )
+  }
+  return near('gAMA', [SRGB_GAMA]) && near('cHRM', SRGB_CHRM)
 }
 
 /** what saving over a PNG the browser decoded drops */

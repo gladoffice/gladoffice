@@ -72,7 +72,11 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         choices: ['folder', 'single'],
         description: 'html',
       },
-      { key: 'exact', kind: 'boolean', description: '.glad→html: auto layout fixed' },
+      {
+        key: 'exact',
+        kind: 'boolean',
+        description: '→html: fixed layout; →pptx: clips',
+      },
       { key: 'pages', description: '.glad/.pptx: range 1-3,5; .ai/.pdf→svg: one page' },
       { key: 'transparent', kind: 'boolean', description: '.glad/.pptx→png' },
       { key: 'marks', kind: 'boolean', description: '.glad→pdf: bleed, crop, fold marks' },
@@ -88,8 +92,12 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       { key: 'ids', description: 'svg: layers a,b' },
       { key: 'artboards', kind: 'boolean', description: 'svg: all, zipped' },
       { key: 'time', kind: 'number', description: 'svg: ms drawn' },
-      { key: 'width', kind: 'number', description: 'svg: px; video→gif: 16-720 (480)' },
-      { key: 'height', kind: 'number', description: 'svg: px' },
+      {
+        key: 'width',
+        kind: 'number',
+        description: 'svg: px; video→gif: 16-720 (480); docx/md→glad: 1080',
+      },
+      { key: 'height', kind: 'number', description: 'svg: px; docx/md→glad: 1920' },
       { key: 'background', description: 'svg: #rrggbb|none' },
       { key: 'max_bytes', option: 'max-bytes', kind: 'number', description: 'svg png/webp' },
       { key: 'animated', kind: 'boolean', description: 'svg→webp' },
@@ -140,7 +148,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'create_docx',
     command: 'create',
     description:
-      'Create a new Word document from Markdown (GFM; headings, lists, tables, images by relative path, $formulas$, footnotes [^1]) or from a restricted-HTML fragment (tags per guide docs). Give exactly one of markdown, html or from. To edit an existing .docx: docs_apply.',
+      'Create a Word document from Markdown (GFM; headings, lists, tables, images by relative path, $formulas$, footnotes [^1]) or from a restricted-HTML fragment (tags per guide docs). Give exactly one of markdown, html or from. An existing .docx: docs_apply.',
     fixed: ['--type', 'docx'],
     options: [
       {
@@ -172,7 +180,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'create_xlsx',
     command: 'create',
     description:
-      'Create a new workbook from data: a 2-D array of cell values, { "sheets": [{ "name", "rows" }] } for several sheets, or a .csv/.json file. Strings starting with "=" are formulas; a date is the cell { "date": "2026-01-15" }. Give exactly one of data or from. Formatting, charts, more sheets: sheet_apply.',
+      'Create a workbook from data: a 2-D array of cell values, { "sheets": [{ "name", "rows" }] } for several sheets, or a .csv/.json file. Strings starting with "=" are formulas; a date is the cell { "date": "2026-01-15" }. Give exactly one of data or from. Formatting, charts, more sheets: sheet_apply.',
     fixed: ['--type', 'xlsx'],
     options: [
       {
@@ -196,7 +204,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'create',
     images: true,
     description:
-      'Create a .pptx in one call from ops on a blank one-slide deck, or from a deck spec (pages of px-positioned text, shapes, images, charts, tables on a 1280x720 canvas; guide slides spec). For a short deck (up to about 5 slides) or concrete content without a design brief; then slides_audit (or audit=true here). Longer or design-sensitive decks: deck_start / deck_page / deck_build. Give exactly one of ops or spec.',
+      'Create a .pptx from ops on a blank one-slide deck, or from a deck spec (pages of px-positioned text, shapes, images, charts, tables on a 1280x720 canvas; guide slides spec). For a short deck (up to about 5 slides) or concrete content without a design brief; then slides_audit (or audit=true here). Longer or design-sensitive decks: deck_start. Give exactly one of ops or spec.',
     fixed: ['--type', 'pptx'],
     options: [
       {
@@ -302,7 +310,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'merge',
     command: 'merge',
     description:
-      'Fill {{key}} placeholders in a .docx, .pptx or .xlsx template from a JSON object, or mail-merge an array of records (one docx, a section each, or split), and write out. Nested objects flatten to dotted keys; a docx table row naming an array field ({{items.name}}) repeats per entry; a whole xlsx cell keeps the value type. The result lists used_keys, unused_keys and unresolved_placeholders (location, cause: no_key, split_placeholder, unreachable_nested); on_missing "error" makes one an error.',
+      'Fill {{key}} placeholders in a .docx, .pptx or .xlsx template from a JSON object, or mail-merge an array of records (one docx, a section each, or split). Nested objects flatten to dotted keys; a docx table row naming an array field ({{items.name}}) repeats per entry; a whole xlsx cell keeps the value type. The result lists used_keys, unused_keys and unresolved_placeholders with place and cause; on_missing "error" makes one an error.',
     positionals: [{ key: 'file', description: 'path of the template (.docx, .pptx or .xlsx)' }],
     options: [
       {
@@ -329,7 +337,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'inspect',
     readOnly: true,
     description:
-      'Hidden data and personal information in a .docx, .xlsx or .pptx (also macro and template variants), by category with count and items: properties, personal-info, comments, revisions, hidden-text, hidden-sheets, hidden-rows-columns, hidden-slides, notes, custom-xml, picture-metadata, external-links, macros. Run before a file is shared; clean removes what the user picks. A PDF: all that clean would drop.',
+      'Hidden data and personal information in a .docx, .xlsx or .pptx (also macro and template variants), by category with count and items: properties, personal-info, comments, revisions, hidden-text, hidden-sheets, hidden-rows-columns, hidden-slides, notes, custom-xml, picture-metadata, external-links, macros. Run before sharing; clean removes what the user picks. A PDF: all that clean would drop.',
     positionals: [{ key: 'file', description: 'path of the document' }],
     options: ['password'],
   },
@@ -356,7 +364,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Text layer of a PDF page by page (1-based page, width_pt/height_pt, text cut at 4000 characters with truncated: true) plus page count, encryption and title/author/producer. Pages 1-20 by default, the result says how to get the rest: page or range narrows, full reads all. fields: the form fields of the pages read, for pdf_apply; empty_reason: why a page has no text (form, scan, blank).',
+      'Text layer of a PDF page by page (1-based page, width_pt/height_pt, text cut at 4000 characters with truncated: true) plus page count, encryption and title/author/producer. Pages 1-20 by default: page or range narrows, full reads all. fields: the form fields of the pages read, for pdf_apply; empty_reason: why a page has no text (form, scan, blank).',
     positionals: [{ key: 'file', description: 'path of the .pdf' }],
     options: [
       { key: 'page', min: 1 },
@@ -370,6 +378,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
           'also: sizes,notes,links,images,bookmarks,attachments,decorations,security (signatures),accessibility or all',
       },
       { key: 'find', description: 'text to locate on the pages read' },
+      'texts',
     ],
   },
   {
@@ -377,7 +386,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'pdf',
     verb: 'apply',
     description:
-      'Edit a PDF with a batch of the PDF editor\'s ops, listed in guide("pdf"): read guide("pdf", <group>) for their fields first. Groups: forms (fill, reset, flatten; pdf_read lists the fields), pages (rotate, delete, insert, duplicate, reorder, resize, N-up), page-files (merge another PDF, extract, split, crop), markup (highlights, shapes, text boxes, stamps, notes, links), signature (a signature picture), decoration (watermarks, headers and footers, page numbers, Bates, backgrounds), document (Info, bookmarks, compress), redaction.',
+      'Edit a PDF with a batch of ops, listed in guide("pdf"): read guide("pdf", <group>) for their fields first. Groups: forms (fill, reset, flatten; pdf_read lists the fields), pages (rotate, delete, insert, duplicate, reorder, resize, N-up), page-files (merge another PDF, extract, split, crop), markup (highlights, shapes, text boxes, stamps, notes, links), signature (a picture), decoration (watermarks, headers and footers, page numbers, Bates, backgrounds), document (Info, bookmarks, compress), redaction.',
     positionals: [{ key: 'file', description: 'path of the .pdf' }],
     options: [
       {
@@ -402,7 +411,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Cells of one worksheet of an .xlsx (or .gladsheet) as raw values (0.25, date serials) with formulas by A1 address, plus sheet features (panes, filter, charts, tables). Defaults to the active sheet, up to 500x100 cells (the result says when truncated). stats: counts and the sheet list; formats: styling, column widths, row heights; where: only cells of one kind.',
+      'Cells of one worksheet of an .xlsx (or .gladsheet) as raw values (0.25, date serials) with formulas by A1 address, plus sheet features (panes, filter, charts, tables). Defaults to the active sheet, up to 500x100 cells (the result says when truncated). stats: counts and the sheet list; formats: styling, column widths, row heights.',
     positionals: [{ key: 'file', description: 'path of the .xlsx' }],
     options: [
       'sheet',

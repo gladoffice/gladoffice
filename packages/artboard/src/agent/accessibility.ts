@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // What keeps readers who hear a presentation, or see little of it, from it
 // (docs/spec/document-accessibility.md, Part D).
-import { paragraphsText, textParagraphs } from '../text/runs'
+import { FILE_NAME_ALT, isFileName, namesColumns } from '@gladoffice/platform/accessibility'
+import { allRuns, paragraphsText, textParagraphs } from '../text/runs'
 import type { ArtboardDocument, CanvasElement, Page, TableElement } from '../types'
 import { cellBoxes, cellText } from '../utils/table'
-import { flatten } from './critic-base'
+import { fillColor, flatten } from './critic-base'
 import type { CriticIssue, FixOp } from './critic-types'
 
 export const DECK_RULES = [
@@ -58,21 +59,29 @@ const titleOf = (page: Page) => {
   return title
 }
 
-/** Whether alternative text is missing: `alt` '' says that the element is decorative. */
-function needsAlt(el: CanvasElement): boolean {
-  if (el.type === 'image')
-    return !!el.src && el.alt === undefined && !el.equation && el.generated?.kind !== 'qr'
-  return (el.type === 'chart' || (el.type === 'group' && !!el.diagram)) && el.alt === undefined
+/** What is wrong with the alternative text: `alt` '' says that the element is decorative. */
+function altProblem(el: CanvasElement): string | undefined {
+  const told =
+    el.type === 'image'
+      ? !!el.src && !el.equation && el.generated?.kind !== 'qr'
+      : el.type === 'chart' || (el.type === 'group' && !!el.diagram)
+  if (!told) return undefined
+  const { alt } = el as { alt?: string }
+  if (alt === undefined)
+    return `the ${el.type === 'group' ? 'diagram' : el.type} has no alternative text and is not marked as decorative`
+  return isFileName(alt) ? FILE_NAME_ALT : undefined
 }
 
-/** Whether a table's first row names its columns, as in Docs: a short text over all but the first. */
+/** Whether a table's first row names its columns and is not marked as header, as in Docs. */
 function hasUnmarkedHeader(t: TableElement): boolean {
-  if (t.firstRow || t.look?.header || t.rows.length < 2 || t.columns.length < 2) return false
-  const first = cellBoxes(t).filter((box) => box.row === 0)
-  return first.every((box) => {
-    const text = wordsOf(cellText(t, box))
-    return box.col === 0 || (!!text && text.length <= 60)
-  })
+  if (t.firstRow || t.look?.header) return false
+  const rows = t.rows.map((): { text: string; strong: boolean }[] => [])
+  for (const box of cellBoxes(t)) {
+    const el = cellText(t, box)
+    const bold = allRuns(el).every((run) => (run.fontWeight ?? el.fontWeight) >= 600)
+    rows[box.row]!.push({ text: wordsOf(el), strong: bold || !!fillColor(box.fill)?.a })
+  }
+  return namesColumns(rows)
 }
 
 /** what stands on every slide has no place among its texts */
@@ -126,12 +135,8 @@ export function checkDeck(
     own(page, (el) => {
       const whole = el.type === 'group' && (el.alt !== undefined || !!el.diagram)
       if (el.type === 'text' ? wordsOf(el) : el.type !== 'group' || whole) empty = false
-      if (needsAlt(el))
-        add(
-          'missing_alt_text',
-          `the ${el.type === 'group' ? 'diagram' : el.type} has no alternative text and is not marked as decorative`,
-          { ids: [el.id], text: el.name ?? '' },
-        )
+      const problem = altProblem(el)
+      if (problem) add('missing_alt_text', problem, { ids: [el.id], text: el.name ?? '' })
       if (el.type === 'table' && hasUnmarkedHeader(el))
         add('table_header', 'the first row names the columns and is not marked as header row', {
           ids: [el.id],

@@ -24,6 +24,25 @@ describe('SmartArt data part (docs/spec/smartart.md, SmartArt in opened files)',
     expect(read(dataModelXml(deep, 1, 'rId1'))).toBeNull()
   })
 
+  it('a right-to-left diagram says so on its root presentation point, as PowerPoint writes it', () => {
+    const d = createDiagram('basic-list', ['أول', 'ثان'])
+    const xml = dataModelXml(d, 1, 'rId1')
+    expect(xml).toMatch(
+      /<dgm:pt modelId="([^"]+)" type="pres"><dgm:prSet presAssocID="([^"]+)" presName="diagram" presStyleCnt="0"><dgm:presLayoutVars><dgm:dir val="rev"\/><dgm:resizeHandles val="exact"\/><\/dgm:presLayoutVars><\/dgm:prSet><dgm:spPr\/><\/dgm:pt>.*<dgm:cxn modelId="[^"]+" type="presOf" srcId="\2" destId="\1" srcOrd="0" destOrd="0" presId="urn:microsoft.com\/office\/officeart\/2005\/8\/layout\/default"\/>/,
+    )
+    expect(xml).toContain('<a:pPr rtl="1"/>')
+    expect(read(xml)).toEqual(d)
+    expect(dataModelXml(createDiagram('basic-list', ['One']), 1, 'rId1')).not.toContain('"pres"')
+    // against its text, both ways: what the file says stays
+    for (const said of [
+      { ...d, rtl: false },
+      { ...createDiagram('basic-list', ['One']), rtl: true },
+    ])
+      expect(read(dataModelXml(said, 1, 'rId1'))).toEqual(said)
+    const map = { ...diagramFromText('mind-map', 'Root\n  A'), rtl: true }
+    expect(diagramFromData(dataModelXml(map, 2, 'rId9'), 'hierarchy2')).toEqual(map)
+  })
+
   it('a flowchart comes back from its Word data part', () => {
     const d = diagramFromText(
       'flowchart-down',
@@ -37,6 +56,7 @@ describe('SmartArt data part (docs/spec/smartart.md, SmartArt in opened files)',
       diagramFromData(xml.replace(/<a:ext uri="https:[\s\S]*?<\/a:ext>/, ''), 'process2'),
     ).toBe(null)
     const map = diagramFromText('mind-map', 'Root\n  A\n  B')
+    map.nodes[0]!.collapsed = true
     expect(diagramFromData(dataModelXml(map, 2, 'rId9'), 'hierarchy2')).toEqual(map)
   })
 })

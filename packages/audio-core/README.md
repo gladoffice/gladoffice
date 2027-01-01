@@ -10,9 +10,13 @@ is `apps/audio`; decoding compressed formats is the browser's job there.
 
 ## Public API
 
+The entries that matter; `package.json` lists them all.
+
 - `.`: `AudioDoc`, `renderClips`, the effects, `mix`, `peaks`, `resample`, `readWav`,
   `writeWav`, `isWav`, `sniffCodec` and the other sniffers.
 - `./ops`: `AUDIO_OP_NAMES`, `audioOpCatalogBody`, `parseAudioOp`, `applyAudioOps`, `applyAudioOpsSync`.
+- `./score-source`: a `.gladmusic` as a clip's sound (docs/spec/audio.md, Score tracks), with
+  `./score-bytes` (is it a score or a `.gladsound`) and `./recorded` (does a track play as recorded).
 - `./score-sound`: `scoreMeter` and `measureScore`, the sound of a rendered score in figures
   (for `music_check`).
 - `./inspect`: `describeAudio` (for `audio_read`) and `checkAudio` (for `audio_check`).
@@ -20,6 +24,8 @@ is `apps/audio`; decoding compressed formats is the browser's job there.
 - `./hum-audio`: a hummed take for `transcribeAudio` as mono samples, WAV and FLAC only
   (`readHumAudio`, `isLosslessAudio`, `MAX_HUM_BYTES`), shared by the CLI and the Music
   editor's AI panel (docs/spec/music/hum.md).
+- `./gladsound` (a `.gladsound` as a clip's sound), `./curve-op` (volume and pan curves), `./project`
+  (`.gladaudio`): loaded on use.
 - `./noise` (noise reduction), `./stretch` (tempo and pitch): loaded on use.
 - `./fft`: an in-place radix-2 complex FFT (also used by `tools/av-sync.mjs`).
 - `src/ops-effects.ts`: the catalogue's Beta effects (schemas and notes), each loading its

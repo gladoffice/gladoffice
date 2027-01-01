@@ -3,7 +3,7 @@
 // loaded on the first press) adds a clip at the playhead through `addAudioClip`, one undo
 // step; a library piece's clip takes the piece's tempo from the catalogue first (the beat
 // grid, video.md 3). A Voice recording plays the video muted from the playhead while it records.
-import type { SfxId } from '@gladoffice/music-core/sfx-ids'
+import type { SfxInfo } from '@gladoffice/music-core/sfx-list'
 import { t } from '../../i18n'
 import { editor } from '../../store/editorStore.svelte'
 import type { AudioClip } from '../../types'
@@ -16,7 +16,7 @@ import { errorToast, toast } from '../overlays.svelte'
 import { timeline } from './state.svelte'
 
 /** a library piece's clip with the piece's tempo (the clip itself when it has one or none is known) */
-async function withTempo(clip: AudioClip): Promise<AudioClip> {
+export async function withTempo(clip: AudioClip): Promise<AudioClip> {
   if (!clip.piece || clip.bpm !== undefined) return clip
   const tempo = (await loadPieceTempos([clip.piece])).get(clip.piece)
   return tempo ? { ...clip, ...tempo } : clip
@@ -30,8 +30,8 @@ function add(clip: AudioClip): void {
  * A built-in sound on the Sound effects lane at the playhead, as Add a sound effect adds it
  * (an insert-mode sound effects library's choice, docs/spec/libraries.md, 5).
  */
-export function addSoundEffect(id: SfxId): boolean {
-  const made = clipFromSound(editor.doc, id, Math.round(timeline.playhead))
+export function addSoundEffect(sound: SfxInfo): boolean {
+  const made = clipFromSound(editor.doc, sound, Math.round(timeline.playhead))
   if (made.ok) add(made.clip)
   else toast(t(CLIP_REFUSALS[made.reason]))
   return made.ok

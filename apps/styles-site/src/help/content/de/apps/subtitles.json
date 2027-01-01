@@ -1,0 +1,101 @@
+{
+  "title": "Kostenloser Untertitel-Editor für SRT, VTT, ASS und mehr | GladOffice",
+  "description": "Untertitel im Browser bearbeiten, takten, prüfen und konvertieren. SRT, WebVTT, ASS, SBV, TTML und LRC öffnen, Video verknüpfen, Timing korrigieren. Ohne Upload und Konto.",
+  "h1": "Untertitel neben ihrem Video bearbeiten und takten",
+  "lead": "Korrigieren Sie den Text, verschieben oder strecken Sie die Zeiten, finden Sie zu schnelle oder überlappende Untertitel und speichern Sie die Datei in einem anderen Untertitelformat.",
+  "fan": ["vtt", "ass", "srt", "lrc"],
+  "glance": [
+    {
+      "label": "Neue Datei",
+      "text": "`Untitled.srt`, leer"
+    },
+    {
+      "label": "Wellenform",
+      "text": "Für ein verknüpftes Video oder einen Ton von bis zu 6 Stunden; längere werden ohne sie abgespielt"
+    },
+    {
+      "label": "Lesegeschwindigkeit",
+      "text": "Ein Untertitel wird ab mehr als 20 Zeichen pro Sekunde markiert, in Chinesisch, Japanisch und Koreanisch ab mehr als 11"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "table",
+      "title": "Alle Untertitel in einer Tabelle",
+      "text": "Jede Zeile zeigt Anfang, Ende, Text, Zeichen pro Sekunde und etwaige Probleme. Bearbeiten Sie den ausgewählten Untertitel unter der Tabelle; fügen Sie Untertitel hinzu, teilen, verbinden oder löschen Sie sie und sortieren Sie sie nach Zeit. Beim Teilen wird an der Cursorposition im Text getrennt."
+    },
+    {
+      "glyph": "timer",
+      "title": "Zeiten verschieben, strecken und synchronisieren",
+      "text": "Das Menü **Timing** bietet **Zeiten verschieben…**, **Geschwindigkeit ändern…** für Untertitel, die für eine andere Bildrate erstellt wurden, und **An zwei Untertiteln synchronisieren…**: Sie geben an, wann zwei Untertitel beginnen müssen, und die übrigen folgen. Wenden Sie es auf alle Untertitel an, auf die ausgewählten oder auf den ausgewählten und alle folgenden."
+    },
+    {
+      "glyph": "play",
+      "title": "Nach dem Video takten",
+      "text": "Timing › **Video oder Ton verknüpfen…** spielt Ihre Datei neben den Untertiteln ab, mit dem aktuellen Untertitel im Bild und einer Wellenform, auf der Sie seine Enden ziehen. Die Tasten `[` und `]` setzen Anfang und Ende des Untertitels an die Abspielposition. Die Verknüpfung gilt, bis Sie den Tab schließen, und die Untertiteldatei nennt das Video nicht."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Probleme finden",
+      "text": "Markiert werden Untertitel, die sich überlappen, keinen Text haben, in der falschen Reihenfolge stehen, nur ein kurzes Aufblitzen zwischen sich lassen, zu schnell sind oder eine zu lange Zeile haben. **Nächstes Problem** springt von einem zum nächsten."
+    },
+    {
+      "glyph": "replace",
+      "title": "Suchen und ersetzen",
+      "text": "Ersetzen Sie ein Wort in allen Untertiteln, mit Groß-/Kleinschreibung und regulären Ausdrücken. Tags für Kursivschrift, Farben und Positionen bleiben unangetastet."
+    },
+    {
+      "glyph": "arrow-left-right",
+      "title": "Zwischen Untertitelformaten konvertieren",
+      "text": "Datei › Speichern unter… schreibt SRT, WebVTT, ASS, SSA, SBV, TTML oder LRC. Bevor Sie den Speicherort wählen, nennt die App, was das neue Format nicht speichern kann, etwa Stile, Positionen oder Sprechernamen."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "KI-Assistent",
+      "text": "Ist Ihr eigener KI-Anbieter verbunden, kann der Assistent den Text korrigieren, Untertitel neu takten und die Probleme durchgehen. Jede seiner Änderungen ist ein Rückgängig-Schritt, und bevor er mehr als die Hälfte der Untertitel löscht, fragt er Sie."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Untertiteldateien öffnen",
+      "paragraphs": [
+        "Auch Dateien, die leicht gegen die Regeln verstoßen, lassen sich öffnen: SRT ohne Nummern oder Leerzeilen, Punkte statt Kommas, verkürzte Zeiten. Eine Zeile, deren Zeit nicht lesbar ist, bleibt in der Datei, und die App sagt, wie viele es sind.",
+        "Alte Untertitel liegen oft nicht in UTF-8 vor. Die Statuszeile zeigt dann die Codierung, und Sie können eine andere wählen, solange Sie nichts bearbeitet haben. Kyrillische, griechische, türkische, arabische, hebräische, thailändische und mitteleuropäische Codierungen werden nicht erkannt; wählen Sie diese also selbst, wenn die Buchstaben falsch aussehen."
+      ]
+    },
+    {
+      "h2": "Speichern und exportieren",
+      "paragraphs": [
+        "Beim Speichern ändern sich nur die Untertitel, die Sie bearbeitet haben. Stile, Notizen, Cue-Einstellungen und eingebettete Schriften bleiben in der Datei, wie sie waren, in deren eigener Codierung, und eine unbearbeitete Datei wird Byte für Byte zurückgeschrieben.",
+        "Würde beim Speichern etwas verloren gehen, sagt die App, was, und fährt über „Speichern unter“ fort, damit die geöffnete Datei nicht unversehens ersetzt wird. Eine Datei in einem anderen Format wird in UTF-8 geschrieben."
+      ]
+    },
+    {
+      "h2": "Mit anderen Apps",
+      "paragraphs": [
+        "Um Untertitel in das Bild eines Videos einzubrennen, sodass jeder Player sie zeigt, speichern Sie die Datei zuerst als SRT oder WebVTT. Öffnen Sie dann den [Videoeditor](apps/movie), importieren Sie die Datei in seiner Untertitelspur und exportieren Sie das Video. Mit **Sprache transkribieren…** schreibt er dort Untertitel aus dem Gesprochenen, die Sie exportieren und hier korrigieren können. Um eine Untertiteldatei als reinen Text zu sehen, wählen Sie Datei › Öffnen mit und [Code & Text](apps/text)."
+      ]
+    },
+    {
+      "h2": "Grenzen",
+      "list": [
+        {
+          "text": "Die App schreibt keine Untertitel aus Sprache und hat keinen eigenen Übersetzungsbefehl."
+        },
+        {
+          "text": "Stile und Positionen von ASS-Dateien bleiben erhalten und werden als Codes im Text angezeigt; das Bild neben den Untertiteln zeigt nur die Wörter."
+        },
+        {
+          "text": "Beim Ändern der Geschwindigkeit wird das Timing innerhalb einer Zeile, etwa Karaoke in ASS, nicht mitgestreckt."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Meine Untertitel kommen zwei Sekunden zu spät. Wie behebe ich das?",
+      "a": "Wählen Sie Timing › **Zeiten verschieben…**, geben Sie -2 Sekunden ein und wenden Sie es auf alle Untertitel an. Laufen sie im Verlauf des Films immer weiter auseinander, verwenden Sie **An zwei Untertiteln synchronisieren…** mit einem Untertitel nahe am Anfang und einem nahe am Ende."
+    }
+  ],
+  "related": ["apps/movie", "apps/text", "apps/video"]
+}

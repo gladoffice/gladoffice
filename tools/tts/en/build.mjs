@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Builds the English G2P lexicon (docs/spec/tts.md, 4) from the pinned CMUdict into
 // packages/tts/files/en/: lexicon.txt (one "word code" line per word, sorted; the code is
-// one character per ARPAbet phone, see packages/tts/src/g2p/en/inflect.ts) and CMUdict's
+// one character per ARPAbet phone, see packages/music-core/src/sing/arpabet.ts) and CMUdict's
 // licence. Only the first pronunciation of each word is kept, and every word whose regular
 // inflection of a shorter entry (`derive`) already reads the same is dropped. Deterministic.
 //
@@ -14,7 +14,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
-import { derive, encodePhones, samePhones } from '../../../packages/tts/src/g2p/en/inflect.ts'
+import { derive, encodePhones, samePhones } from '../../../packages/music-core/src/sing/arpabet.ts'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 const COMMIT = '74790861f652b15e4ac49015a90074ad62a27690'

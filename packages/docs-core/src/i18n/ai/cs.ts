@@ -82,9 +82,9 @@ export const cs = {
   aiSumSetPageSetup: 'Nastavení stránky aktualizováno',
   aiSumInsertSectionBreak: 'Vložen konec oddílu',
   aiSumApplyCommands: 'Použít příkazy formátování',
-  aiSumCheckAccessibility: 'Check accessibility',
+  aiSumCheckAccessibility: 'Zkontrolovat přístupnost',
   aiSumFindText: 'Dokument prohledán',
-  // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
+  // docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF
   aiSumPictureSearch: 'V knihovně obrázků vyhledáno „{query}“',
   aiSumSvgAssetSearch: 'V knihovně grafiky SVG vyhledáno „{query}“',
   aiSumReadGuide: 'Průvodce úpravami přečten',

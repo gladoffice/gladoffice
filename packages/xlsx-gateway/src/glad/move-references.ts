@@ -8,6 +8,7 @@ import { parameterPrefixes } from '@gladoffice/ooxml-repair/formulas'
 import { offsetFormulaRefs } from '../domain/formula-shift'
 import { copySourceOffset } from './copy-range'
 import { columnIndex, columnLabel } from '../domain/cell-address'
+import { grownArea, type Growth } from './grow-references'
 import {
   formatSheetQualifier,
   renameSheetInFormula,
@@ -71,6 +72,9 @@ export type Move =
       readonly area: Area
       readonly rows: readonly number[]
     }
+  /** a table that got rows moves no cell; `pinned`: only references that are the same for every
+   *  cell of a rule */
+  | (Growth & { readonly sheet: string; readonly pinned?: boolean })
   | { readonly kind: 'rename'; readonly sheet: string; readonly newName: string }
   /** `sheets`: the worksheets in the order of their tabs before, for the ends of 3-D spans */
   | { readonly kind: 'remove-sheet'; readonly sheet: string; readonly sheets: readonly string[] }
@@ -204,6 +208,7 @@ const cellAt = (row: number, column: number): Area => ({
 
 /** What a reference to `area` on the move's sheet reads afterwards; null when it is deleted. */
 function areaAfter(area: Area, move: Move): Area | null {
+  if (move.kind === 'grow') return area
   if (move.kind === 'remove-sheet') return null
   if (move.kind === 'block') {
     if (!holds(move.from, area)) return area
@@ -228,7 +233,7 @@ const landing = (move: Extract<Move, { kind: 'block' }>): Area =>
   offsetArea(move.from, move.toRow - move.from.startRow, move.toColumn - move.from.startColumn)
 
 /** An address as its area and how it was written; ends in order (`B5:A1` covers `A1:B5`). */
-interface Address {
+export interface Address {
   readonly area: Area
   /** what the address leaves out: a whole column names no rows */
   readonly whole: MoveAxis | undefined
@@ -374,7 +379,8 @@ export function moveFormula(formula: string, home: string, move: Move, movedTo =
     if (!sameSheetName(qualifier?.first ?? home, move.sheet)) return undefined
     const token = second ? `${first.address}:${second.address}` : first.address
     let follows = false
-    const moved = editAddress(token, (area) => {
+    const moved = editAddress(token, (area, address) => {
+      if (move.kind === 'grow') return grownArea(area, address, move)
       follows = move.kind === 'block' && holds(move.from, area)
       return areaAfter(area, move)
     })
@@ -588,6 +594,10 @@ export function moveRule(rule: Rule, sheet: string, move: Move, carry = false): 
   // a sort leaves the rules where they are
   if (move.kind === 'sort' || move.kind === 'rename' || move.kind === 'rename-name')
     return [{ ...rule, formulas: moved(rule.formulas) }]
+  if (move.kind === 'grow') {
+    const grow = { ...move, pinned: true }
+    return [{ ...rule, formulas: rule.formulas.map((f) => moveFormula(f, sheet, grow)) }]
+  }
   const own = areasOf(rule.ranges)
   const old = carry && move.kind === 'block' ? taken(own, move.from) : cutForMove(own, sheet, move)
   if (carry && !old.length) return []
@@ -831,6 +841,7 @@ function tiles<K>(
 /** The place an internal link opens (`Data!A2`, `#Data!A2`, a name); kept as written when its
  *  cell is deleted, for a link is no formula. */
 export function moveLocation(location: string, home: string, move: Move): string {
+  if (move.kind === 'grow') return location
   if (/^[a-z][a-z0-9+.-]*:/i.test(location) && !location.includes('!')) return location
   const hash = location.startsWith('#') ? '#' : ''
   const split = splitSheetLocation(location.slice(hash.length))

@@ -9,7 +9,7 @@ import { isSfxId } from '@gladoffice/music-core/sfx-ids'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import type { AudioClip } from '../types'
 import { dataUrlBytes } from '@gladoffice/platform/base64'
-import { duckEnvelope, duckGain } from './duck'
+import { duckEnvelope, duckGain, type sceneVoices } from './duck'
 import { clipSource, validRate } from './model'
 import { clipStream, keptSamples, waitsForPiece, type MusicStream } from './music-stream'
 
@@ -45,8 +45,8 @@ export function clipSamples(clip: Pick<AudioClip, 'src' | 'synth'>): Promise<Cli
           return { channels: renderSynthClip(synth, SFX_RATE), rate: SFX_RATE }
         }
         if (isSfxId(src)) {
-          const { renderSfx } = await import('@gladoffice/music-core/sfx')
-          return { channels: [renderSfx(src, SFX_RATE)], rate: SFX_RATE }
+          const { sfxSamples } = await import('@gladoffice/music-core/sfx')
+          return { channels: [await sfxSamples(src, SFX_RATE)], rate: SFX_RATE }
         }
         const Offline = globalThis.OfflineAudioContext
         if (!Offline) return null
@@ -59,6 +59,8 @@ export function clipSamples(clip: Pick<AudioClip, 'src' | 'synth'>): Promise<Cli
         )
         return { channels, rate: buffer.sampleRate }
       } catch {
+        // its recipe did not load (offline): the next play tries again
+        if (isSfxId(src)) decoded.delete(key)
         return null
       }
     })()
@@ -137,8 +139,9 @@ export function clipGain(clip: AudioClip, t: number): number {
  * moved on by the time decoding takes), `join(clips, playhead)` schedules only the clips
  * this play has not (one that joined the document while it plays: a template's music
  * arriving), `stop()` silences it. One AudioContext, made on the first Play (a user gesture).
+ * `voices`: what music ducks under beside the clips; the scenes' own players play it.
  */
-export function previewAudio() {
+export function previewAudio(voices: () => ReturnType<typeof sceneVoices> = () => []) {
   let ctx: AudioContext | null = null
   let playing: { source: AudioBufferSourceNode; gains: GainNode[] }[] = []
   /** stops following the music streams of this play */
@@ -207,7 +210,7 @@ export function previewAudio() {
         continue
       }
       const key = clipSource(clip)
-      if (!sources.has(key)) sources.set(key, await clipSamples(clip))
+      if (!sources.get(key)) sources.set(key, await clipSamples(clip))
       // stopped or started again while decoding
       if (mine !== run) return
       // the playhead went on while the sources were decoded
@@ -263,7 +266,7 @@ export function previewAudio() {
     const [lo, hi] = window ? (window.map(ms) as [number, number]) : [0, Infinity]
     const rate = clipRate(clip)
     // a music clip's duck under the voice (docs/spec/video.md, 4, Ducking)
-    const duck = duckEnvelope(clip, all)
+    const duck = duckEnvelope(clip, [...all, ...voices()])
     let buffer: AudioBuffer | null = null
     for (const whole of clipParts([clip], from, length)) {
       // the stretch of it that `window` holds

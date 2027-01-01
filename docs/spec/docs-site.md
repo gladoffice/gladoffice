@@ -62,9 +62,10 @@ English first and translated by delivery, like Help.
 
 - **The language first**, English without a segment, as on the Help and style sites (owner
   decision, 2026-12-01). One function makes every address (`docsPathOf`,
-  `src/docs/lib/links.ts`). The format ids are `glad`, `gladdoc`, `gladsheet` and
-  `gladmusic`; the domains are the op catalogues' (`slides`, `docs`, `sheets`, `design`,
-  `text`, `music`, `svg`, `audio`, `image`, `pdf`).
+  `src/docs/lib/links.ts`). The format ids are `glad`, `gladdoc`, `gladsheet`,
+  `gladmusic` and `gladsound`; `.gladaudio` and `.gladimage` have no page here yet, and links to
+  their descriptions go to GitHub. The domains are the op catalogues' (`slides`, `docs`,
+  `sheets`, `design`, `text`, `music`, `svg`, `audio`, `subtitles`, `image`, `pdf`).
 - The site's own files are under `/docs/_assets/`; the sitemaps, `sitemap-docs-<lang>.xml`,
   sit at the root. The JSON Schemas are the app's (`/schema/<name>.json`, pinned
   `/schema/<name>-<major>.<minor>.json`; architecture.md, Site metadata), which the format
@@ -78,13 +79,14 @@ English first and translated by delivery, like Help.
    `docs/format/README.md` without its version sections. Each format page shows the version
    GladOffice reads and writes and links the JSON Schema, current and pinned. The version
    comes from the code's version modules (`glad-version.ts`, `gladdoc` and `gladsheet`
-   `fields.ts`, `music-core` `file-version.ts`), read as text (they have no imports).
+   `fields.ts`, `music-core` `file-version.ts` and `sfx/sound-fields.ts`), read as text (they have
+   no imports).
 2. **Versions and compatibility**: README.md's sections "Status: compatible from Alpha on" and
    "Versions and extensions" (how versions work, what an older app does with a newer file,
    what a writer writes), with a table of each format's current version and schemas.
 3. **Sample files**: each format's "A minimal file" section as a file (`hello.<id>`): the
    ZIP formats as a package with `mimetype` first and stored (the media type from README's
-   table), `.gladmusic` as its JSON; and the repository's fixtures
+   table), `.gladmusic` and `.gladsound` as their JSON; and the repository's fixtures
    `e2e/web/fixtures/glad/photo.glad` and `fixtures/music/morning-light.gladmusic` as they are. Served from
    `/docs/samples/<file>` with `Content-Disposition: attachment`. Each opens with no issue in
    `gladoffice <format> check`.
@@ -106,7 +108,7 @@ English first and translated by delivery, like Help.
    (`gladoffice guide design design`) and the design check (`gladoffice guide design check`), the parts that already
    ship to users. Nothing else of the template rules is published.
 9. **Pages for developers** (`DEVELOPER_SOURCES`, `src/docs/lib/data.ts`): `docs/developers/<id>.md`
-   (`extension-bridge`, `exported-sites`, `npm-packages`, `architecture`, `contributing`,
+   (`extension-bridge`, `open-in-gladoffice`, `exported-sites`, `npm-packages`, `architecture`, `contributing`,
    `assets`) and `SECURITY.md` (`security`), as written. A page's title is its level-1 heading and
    the line under it in lists is its first paragraph, one sentence. The licences and credits
    themselves stay at `/licenses`, which `assets` links.
@@ -155,6 +157,12 @@ translation goes to Dot, and nothing is translated here.
   has its routes and no pages: its paths answer `dist-docs/404.html` with status 404.
 - **Not found.** `dist-docs/404.html`: the docs' layout, a heading, one line and links to the
   docs' home and the app; `noindex`, no canonical, hreflang or JSON-LD.
+- **Head data.** Title, description, canonical, `hreflang`, Open Graph and Twitter tags with the
+  main site's share picture (`OG_IMAGE`), and a `TechArticle`. A page's description is its line
+  in lists, else its first paragraph, and an op catalogue's what its groups of operations do
+  (`pageDescription`, `src/docs/lib/model.ts`): sentences the docs already have, so a
+  translation covers them. An op catalogue is titled with its section too (`Spreadsheet · AI
+operations`), and a title that names GladOffice has no brand after it (2026-12-31).
 - **Headers.** One site-wide `/*` rule, built as the style site's (`site-headers.mjs`), with
   the docs' own content security policy (inline scripts by hash), `/docs/_assets/*` immutable
   and `/docs/samples/*` downloaded as attachments.
@@ -173,8 +181,11 @@ Unit (`apps/styles-site/tests/docs.test.ts`):
 - `every page comes from a source of the repository, at /docs/<id>`
 - `the newest changelog entry of each format is the version the code reads and writes`
 - `a link between the sources is a docs address; another file of the repository is on GitHub`
+- `no page skips a heading level after its title`
 - `identifiers and code are never translation units; prose is, block by block`
 - `a language is published only when delivered in full, and the untranslated list is complete`
+- `a page is described by its line, its first paragraph or what its operations do`
+- `the built docs pass the head audit`
 - `a language that is not delivered has no page, no sitemap and no hreflang`
 - `every format has a minimal sample from its page, and the fixtures are there`
 - `the command help and the contract types read as the docs show them`

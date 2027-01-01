@@ -46,25 +46,26 @@ export class PdfiumTextReader {
       // Annotation text is drawn by FPDF_ANNOT but lives outside the object
       // tree, so record the boxes to explain why it can't be edited.
       PdfiumAnnotationReader.populate(m, page);
-      // LineGrouper always runs (merges per-glyph/per-word source objects into
-      // one line).
-      LineGrouper.apply(page);
-      if (mode === 'auto') ParagraphGrouper.apply(page);
-      // Grouping is done.
-      // One walk feeds both: each was reading the same characters with its
+      // One walk feeds all: each was reading the same characters with its
       // own WASM round-trips, doubling the cost of every page read.
       const geometry = collectCharGeometry(m, page, textPagePtr);
+      const letters = byObject(
+        (geometry ?? []).map(({ cp, ptr, originX, right }) => ({
+          text: String.fromCodePoint(cp),
+          ptr,
+          x: originX,
+          right,
+        })),
+      );
+      // LineGrouper always runs (merges per-glyph/per-word source objects into
+      // one line).
+      LineGrouper.apply(page, letters);
+      if (mode === 'auto') ParagraphGrouper.apply(page);
+      // Grouping is done.
       if (geometry) {
+        assignRuns(page, geometry);
         inferRunCharSpacing(page, geometry);
         captureCharPositions(geometry);
-        const letters = byObject(
-          geometry.map(({ cp, ptr, originX, right }) => ({
-            text: String.fromCodePoint(cp),
-            ptr,
-            x: originX,
-            right,
-          })),
-        );
         for (const run of page.runs)
           if (Math.abs(run.matrix.b) < 1e-3) markSoftStarts(run, letters);
       }
@@ -86,7 +87,9 @@ export class PdfiumTextReader {
     if (!textPagePtr) return new Set();
     try {
       const geometry = collectCharGeometry(m, page, textPagePtr);
-      return geometry ? captureCharPositions(geometry) : new Set();
+      if (!geometry) return new Set();
+      assignRuns(page, geometry);
+      return captureCharPositions(geometry);
     } finally {
       m.FPDFText_ClosePage(textPagePtr);
     }
@@ -108,11 +111,17 @@ function indexRunsByObjectPtr(runs: TextRun[]): Map<number, TextRun> {
   return map;
 }
 
+function assignRuns(page: Page, geometry: CharGeometry[]): void {
+  const runs = indexRunsByObjectPtr(page.runs);
+  for (const letter of geometry) letter.run = runs.get(letter.ptr) ?? null;
+}
+
 // Infer each run's effective character spacing from on-page char geometry: for
 // consecutive text-page chars inside one run, `extra = nextOrigin.x - origin.x.
 interface CharGeometry {
   cp: number;
   ptr: number;
+  /** Null until `assignRuns`: the lines are made from these letters first. */
   run: TextRun | null;
   /** False when the engine could not give this character a box. */
   ok: boolean;
@@ -138,7 +147,6 @@ function collectCharGeometry(
   const charCount = m.FPDFText_CountChars(textPagePtr);
   if (charCount <= 1) return null;
 
-  const ptrToRun = indexRunsByObjectPtr(page.runs);
   const wasm = m.pdfium.wasmExports;
   const rectBuf = wasm.malloc(16); // FS_RECT: 4 floats {l, t, r, b}
   const xPtr = wasm.malloc(8);
@@ -148,7 +156,6 @@ function collectCharGeometry(
     for (let i = 0; i < charCount; i += 1) {
       const cp = m.FPDFText_GetUnicode(textPagePtr, i);
       const objPtr = m.FPDFText_GetTextObject(textPagePtr, i);
-      const run = objPtr ? (ptrToRun.get(objPtr) ?? null) : null;
       const boxed = probe.FPDFText_GetLooseCharBox(textPagePtr, i, rectBuf);
       const heap = (m.pdfium as unknown as { HEAPU8: Uint8Array }).HEAPU8;
       const f = new Float32Array(heap.buffer, rectBuf, 4);
@@ -159,7 +166,7 @@ function collectCharGeometry(
       out.push({
         cp,
         ptr: objPtr,
-        run,
+        run: null,
         ok: boxed,
         left: boxed ? f[0] : Number.NaN,
         right: boxed ? f[2] : Number.NaN,
@@ -372,6 +379,9 @@ function walkObjects(
       const run = readTextRun(m, doc, page, objPtr, indexId, transform, textPagePtr);
       if (run) {
         run.containerPtr = containerPtr;
+        // the numbers in a form are of its own content, not the page's
+        const id = containerPtr ? -1 : m.FPDFPageObj_GetMarkedContentID(objPtr);
+        if (id >= 0) run.tag = id;
         run.topLevelContainerPtr = topLevelContainerPtr;
         runs.push(run);
       }

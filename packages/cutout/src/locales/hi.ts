@@ -56,4 +56,13 @@ export default {
   colorizeHelp:
     'श्वेत-श्याम फ़ोटो में रंग भरता है। रंग अनुमान से भरे जाते हैं और तीव्रता घटाने पर हल्के दिखते हैं।',
   colorizeFailed: 'इस डिवाइस पर “रंग भरें” सुविधा काम नहीं करती।',
+  recognizeText: 'टेक्स्ट पहचानें',
+  speechToText: 'बोली से टेक्स्ट',
+  largerName: '{tool} के लिए बड़ा AI मॉडल ({size})',
+  largerOffer:
+    'बड़ा मॉडल बेहतर नतीजे देता है। इसे सिर्फ़ एक बार डाउनलोड करना होता है, आकार {size}।',
+  largerDownload: 'डाउनलोड करें',
+  largerLater: 'अभी नहीं',
+  largerRemove: 'हटाएँ',
+  largerFell: 'बड़ा मॉडल यहाँ नहीं चल सका, इसलिए काम मानक मॉडल ने किया।',
 } satisfies Record<keyof typeof en, string>

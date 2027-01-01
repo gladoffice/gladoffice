@@ -2,9 +2,17 @@
 /** The Archive viewer (docs/spec/viewers.md, Archive) on the shared viewer frame. */
 import { mount, unmount } from 'svelte'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
+import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import type { Viewer } from '@gladoffice/viewer-kit'
 import { ARCHIVE_FORMATS } from './formats'
-import { ArchiveError, readArchive, safePath, type Entry, type Reason } from './archive'
+import {
+  ArchiveError,
+  readArchive,
+  safePath,
+  type Archive,
+  type Entry,
+  type Reason,
+} from './archive'
 import ArchiveView from './ArchiveView.svelte'
 import { entryFile, extractTo, folderPicker, officeFile, saveAsZip, stem, zipOf } from './extract'
 import { stringsFor, text, uiLang, type Key } from './i18n'
@@ -28,9 +36,10 @@ export async function openArchive(file: OfficeFile, context: EditorContext): Pro
         ? error.message
         : String(error)
 
-  let archive
+  let archive: Archive
   try {
     archive = await readArchive(file.name, file.bytes)
+    await yieldToMain() // reading and showing a long list are each long enough
   } catch (error) {
     if (error instanceof ArchiveError) {
       const key = error.reason === 'tooLarge' ? 'tooLargeArchive' : REASONS[error.reason]
@@ -77,8 +86,7 @@ export async function openArchive(file: OfficeFile, context: EditorContext): Pro
   async function extract(entries: Entry[]) {
     // blocked or damaged entries are skipped and named; they never stop the rest. In archive
     // order: a 7z keeps only its last unpacked folder, so tree order would unpack them again
-    // (the view's entries are the state's proxies, so the order comes from the state too)
-    const order = new Map(props.archive.entries.map((entry, i) => [entry, i]))
+    const order = new Map(archive.entries.map((entry, i) => [entry, i]))
     const files = entries
       .filter((entry) => !entry.dir)
       .sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0))
@@ -110,23 +118,31 @@ export async function openArchive(file: OfficeFile, context: EditorContext): Pro
     }
   }
 
-  const props = $state({
+  const props = $state({ lang, strings, status: '' })
+  const viewProps = {
+    // not in the state: a proxy of each of 60,000 entries held the page for a second
     archive,
-    lang,
-    strings,
-    status: '',
+    get lang() {
+      return props.lang
+    },
+    get strings() {
+      return props.strings
+    },
+    get status() {
+      return props.status
+    },
     onOpen: (entry: Entry) => void open(entry),
     // an entry no editor opens offers only Extract (docs/spec/viewers.md, Shell)
     canOpen: (entry: Entry) =>
       !!context.openNew && (context.canOpen?.(safePath(entry.path).pop() ?? entry.path) ?? true),
     onExtract: (entries: Entry[]) => void extract(entries),
-  })
+  }
 
   let host: HTMLElement | undefined
   return {
     mount(target) {
       host = target
-      const view = mount(ArchiveView, { target, props })
+      const view = mount(ArchiveView, { target, props: viewProps })
       return () => {
         host = undefined
         void unmount(view)

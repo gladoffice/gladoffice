@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-left-right",
       "title": "データと字幕を変換",
-      "text": "ファイル › 名前を付けて保存…でJSON、YAML、TOML、XMLを相互変換（XMLからはJSONかYAMLのみ）し、JSONやYAMLからCSVを書き出し、CSVやTSVをJSON、YAML、XMLにし、SRTとWebVTT字幕を相互変換できます。解析できないファイルは書き出さず、ステータス行に理由を表示します。[CSVからJSON](convert/csv-to-json)と[XMLからYAML](convert/xml-to-yaml)を参照してください。"
+      "text": "ファイル › 名前を付けて保存…でJSON、YAML、TOML、XMLを相互変換（XMLからはJSONかYAMLのみ）し、JSONやYAMLからCSVを書き出し、CSVやTSVをJSON、YAML、XMLにし、SRTとWebVTT字幕を相互変換できます。字幕ファイルはまず[字幕エディター](apps/subtitles)で開き、こちらではより多くの形式で書き出せます。解析できないファイルは書き出さず、ステータス行に理由を表示します。[CSVからJSON](convert/csv-to-json)と[XMLからYAML](convert/xml-to-yaml)を参照してください。"
     },
     {
       "glyph": "languages",
@@ -79,6 +79,11 @@
       "glyph": "sparkles",
       "title": "AIがファイルを読み、編集",
       "text": "ご自身のAIプロバイダーのキーを追加すると、アシスタントが開いているファイルを読み取り、編集できます。MCPまたはコマンドライン経由で接続したエージェントも同様です。どちらの編集も通常の編集と同じように元に戻せます。"
+    },
+    {
+      "glyph": "folder-tree",
+      "title": "フォルダーをプロジェクトとして開く",
+      "text": "ツールバーの**プロジェクト**ボタンは、コンピューターのフォルダーをファイルツリーとして表示します。中のテキストファイルをタブで開いて編集し、ファイルの追加、名前の変更、削除、フォルダーへの保存ができます。Chrome、Edge、またはデスクトップアプリが必要です。`.git`と`node_modules`は表示されません。"
     }
   ],
   "sections": [

@@ -3,11 +3,11 @@
 import type { zh } from './zh'
 
 export const he = {
-  appChartVideo: 'Chart video',
-  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
+  appChartVideo: 'וידאו של תרשים',
+  appChartVideoNeedsTable: 'בחרו תחילה טבלה עם כותרות ומספרים.',
   appRemoveBackground: 'הסר רקע',
-  appPlaceInCell: 'Place in Cell',
-  appPlaceOverCells: 'Place over Cells',
+  appPlaceInCell: 'מקם בתא',
+  appPlaceOverCells: 'מקם מעל התאים',
   appEditPicture: 'עריכת תמונה',
   appDelimitedSaveTitle: 'לשמור בתבנית {format}?',
   appDelimitedSaveBody:
@@ -280,23 +280,23 @@ export const he = {
   appPivotSheetNoStructural:
     'טבלת ציר בגיליון זה לא תזוז יחד עם התאים שלה — לא ניתן להוסיף או למחוק כאן שורות ועמודות, וגם לא למזג תאים. בצעו את השינוי בגיליון ללא טבלת ציר, למשל בעותק של הנתונים.',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'טבלת ציר שואבת נתונים מגיליון זה. יש להשאיר את שורת הכותרות, שורת נתונים אחת ועמודת נתונים אחת לפחות. אי אפשר להוסיף תאים או סכומי ביניים. הוסיפו או מחקו שורות ועמודות שלמות, או עבדו על עותק בגיליון אחר.',
   appPivotFieldGoesAsk:
-    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
-  appPivotFieldGoes: 'Delete column',
+    'טבלת הציר {pivot} משתמשת בנתונים של {fields}. לאחר מחיקת העמודה, הערכים בטבלה יישמרו, אך יהיה אפשר לרענן אותה רק לאחר הסרת השדה מהטבלה.',
+  appPivotFieldGoes: 'מחק עמודה',
   appSaveErrPivotSourceShift:
     'טבלת ציר קוראת את הנתונים שלה מגיליון שנוספו או נמחקו בו שורות או עמודות — לא ניתן לשמור זאת. בטלו שינויים אלה ולאחר מכן שמרו.',
   appSaveSerializeFailed: 'לא ניתן לשמור את חוברת העבודה; השינויים שבוצעו נשארים במסמך הפתוח',
   appIconSetUnsupported: 'לא ניתן לשמור שילוב סמלים זה בקובץ xlsx — בחרו ערכת סמלים אחרת.',
   appNeedFullLoadSort:
-    'מיון, סינון, הזזת טווחים ופיצול טקסט דורשים מצב טעינה מלאה — חוברת עבודה זו גדולה מדי ונטענת בהזרמה חלקית.',
-  appFullLoadFilterTitle: 'סינון דורש טעינה מלאה',
+    'חוברת העבודה גדולה ומכילה נוסחאות. אי אפשר למיין, להזיז, לפצל את התאים שלה או להסיר אותם ככפילויות.',
+  appFullLoadFilterTitle: 'הפקודה הזו דורשת את כל חוברת העבודה',
   appFullLoadFilterBody:
-    'חוברת העבודה גדולה ונטענה רק חלקית בהזרמה. סינון (כולל ספירת ערכים) דורש את מלוא הנתונים. לטעון כעת את כל חוברת העבודה?',
+    'חוברת העבודה גדולה ורק חלק ממנה נטען. כדי שהפקודה תהיה נכונה נדרשים כל הנתונים. לטעון כעת את כל חוברת העבודה, ואז לבחור שוב את הפקודה?',
   appFullLoadStart: 'טען הכול',
-  appFullLoadRunning: 'טוען את כל חוברת העבודה — הסינון יהיה זמין בסיום…',
+  appFullLoadRunning: 'טוען את כל חוברת העבודה…',
   appFullLoadTooLarge:
-    'חוברת העבודה גדולה מכדי להיטען במלואה לזיכרון; הסינון אינו זמין עבור קובץ זה.',
+    'חוברת העבודה גדולה מכדי להיטען במלואה לזיכרון, ולכן הפקודה הזו אינה זמינה עבור קובץ זה.',
   appDialogCancel: 'ביטול',
   appPivotSheetNoMove: 'גיליון זה מכיל טבלת ציר — הזזת טווחים אינה נתמכת עדיין.',
   appMergeOverTable: 'הבחירה חופפת לטבלת Excel — מיזוג תאים בתוך טבלה עדיין אינו נתמך.',
@@ -348,8 +348,10 @@ export const he = {
   appShapeInserted: 'צורה הוספה — נכתבת לקובץ בעת השמירה (⌘S).',
   appPictureNeedsFile: 'פתח תחילה קובץ XLSX — תמונות שהוספו נכתבות לקובץ.',
   appPictureTooLarge: 'תמונות מעל 20MB אינן נתמכות.',
-  appPictureBadType: 'נתמכות רק תמונות PNG,‏ JPEG או GIF.',
+  appPictureBadType: 'נתמכות רק תמונות PNG, JPEG או GIF.',
   appPictureInserted: 'תמונה הוספה — נכתבת לקובץ בעת השמירה (⌘S).',
+  appSheetTooLargeForLines:
+    'הגיליון הזה גדול מדי לשמירה לאחר הוספה, מחיקה, העברה, מיון או מיזוג של שורות, עמודות או תאים. אפשר לשמור עריכות בתאים. יש לבצע את השינוי הזה ב-Excel או בקובץ קטן יותר.',
   appTableNeedsRows: 'טבלה דורשת שורת כותרות ולפחות שורת נתונים אחת.',
   appTableTotalsRow: 'לא ניתן למחוק או להזיז את שורת הסיכום של טבלה.',
   appTableMoveAcrossSheets:
@@ -486,6 +488,8 @@ export const he = {
   appSheetsConverterUnavailable: 'שמירה בפורמט .xls או .ods דורשת את ממיר המסמכים, שאינו זמין כאן.',
   appOpened: '{name} נפתח — עריכות תאים נשמרות חזרה עם ⌘S.',
   appOpenFailed: 'לא ניתן לפתוח את חוברת העבודה.',
+  appOpenedUnsavable:
+    'GladOffice לא יכול לשמור תאים ששונו בחוברת העבודה הזו, כי הקובץ שלה פגום או בנוי באופן חריג. יש לפתוח אותה ב-Excel, לשמור כעותק חדש ולעבוד בעותק.',
   appCsvCut: 'רק חלק מהקובץ נפתח: גיליון יכול להכיל לכל היותר 1,048,576 שורות ו-16,384 עמודות.',
   appGladsheetInvalid: 'לא ניתן לקרוא את הגיליון האלקטרוני הזה של GladOffice: {details}',
   appGladsheetNewer:
@@ -1101,13 +1105,12 @@ export const he = {
   appGroupProofing: 'הגהה',
   appWorkbookStatsLabel: 'סטטיסטיקת חוברת עבודה',
   appSheetsCellsFormulas: 'גיליונות, תאים, נוסחאות',
-  appCheckAccessibility: 'Check Accessibility',
-  appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+  appCheckAccessibility: 'בדוק נגישות',
+  appCheckAccessibilityDetail: 'איתור מה שמקשה על מי ששומעים את חוברת העבודה או רואים ממנה מעט',
   appTranslate: 'תרגם',
   appGroupLanguage: 'שפה',
   appTranslateTitle: 'תרגום הבחירה עם AI',
-  appTranslateDocument: 'Translate document…',
+  appTranslateDocument: 'תרגם מסמך…',
   appNewCommentDetail: 'הוסף או ערוך',
   appDeleteLabel: 'מחק',
   appNoteAtSelection: 'הערה במיקום הבחירה',

@@ -60,5 +60,11 @@ export default {
   'trace.decimals': 'Miejsca dziesiętne',
   'trace.nodeWarning': 'Próg ostrzeżenia (liczba węzłów)',
   'trace.keepOriginal': 'Pozostaw widoczny oryginał',
+  'trace.keepText': 'Zachowaj tekst jako tekst',
+  'trace.readingText': 'Odczytywanie tekstu… {percent}',
+  'trace.noText':
+    'Żaden tekst w tym obrazie nie pasuje dość dokładnie do czcionki GladOffice. Litery staną się kształtami.',
+  'trace.textFailed':
+    'Nie udało się odczytać tekstu. Sprawdź połączenie, a następnie ponownie wybierz opcję „Zachowaj tekst jako tekst”.',
   'trace.groupName': 'Zwektoryzowany obraz',
 } satisfies Record<TraceKey, string>

@@ -303,7 +303,7 @@ A file no editor or viewer claims is never just refused.
   name, in no other format. Not in it: inserting and deleting, typing in the ASCII column,
   search, and an edit by the AI or the CLI (a program changes bytes with its own tools).
   No Home card of its own and no New link (a blank hex file cannot be made). Since 2026-11-15 (owner decision) it is on the
-  Other viewers page like the other viewers, last, as **Hex** with "Open a file as hex" where
+  Other viewers/editors page like the other viewers, last, as **Hex editor** with "Open a file as hex" where
   the others list their extensions: choosing it asks for any file (no type filter) and opens
   each file picked in the hex viewer whatever its type, never routed elsewhere; Home's Other
   viewers card names it too (viewers.md, Shell). It is an `EditorKind` so tabs, recent files and
@@ -636,7 +636,9 @@ exports as an HTML page`.
   breaks) and `colspan`/`rowspan` (as merged cells) are read. A merge stops at the end of
   its row group (`a pasted row span ends with its row group`). Inline `white-space: pre-wrap`
   keeps tabs and line breaks, and consecutive `<br>` elements keep blank lines
-  (`pasted cells keep pre-wrapped text and consecutive breaks`). Elements copied on the canvas
+  (`pasted cells keep pre-wrapped text and consecutive breaks`). Of a longer table the first 500
+  rows come in, and a toast says so (`a table longer than 500 rows says that its first 500 came
+in`). Elements copied on the canvas
   mark the system clipboard (`application/x-gladoffice-elements`), so the editor's own
   copy wins over an older table there. `slides/paste-route.ts` decides synchronously;
   the parser `slides/paste-table.ts` loads on the paste that needs it.
@@ -736,8 +738,11 @@ exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
   count otherwise (numbering from 5, or i, ii, iii), the PAGE field gets that start and format when
   the same numbering holds on every page that has one, in one place, those are at least 80 % of the
   pages, and no other page number is in the header or footer (2026-12-30; test: `page numbers from another number,
-or i, ii, iii, become a PAGE field that counts as they do`). Otherwise, as when i, ii is followed by
-  1, 2, 3, the line is removed from Word's text; Excel keeps it in its cells (2026-12-22). In a tagged PDF such a line stays when the page's
+or i, ii, iii, become a PAGE field that counts as they do`). Numbers that start anew, as 1, 2, 3 after
+  i, ii, get a new section there with a start of its own (2026-12-31): each part has two numbered pages
+  or more and the same text around the number, and pages without a number before a part's first one
+  belong to it while its count allows. Otherwise the line is removed from Word's text; Excel keeps it
+  in its cells (2026-12-22). In a tagged PDF such a line stays when the page's
   structure tree holds it: Word and others tag what belongs to the text, such as a table's years
   2022, 2023, 2024, and mark a page number as an artifact (2026-12-30; test: `a tagged number
 that counts with the pages stays in the text`). Without tags the two look the same, and
@@ -764,18 +769,24 @@ that counts with the pages stays in the text`). Without tags the two look the sa
   bullet (one sign, or the letter o), or a number, letter or roman numeral with its closing sign; 1.1
   counts beside such labels only. Any other label that ends in `.`, `)`, `]` or `|` ("Third.") counts
   when the next line above or below, at the list's own pitch, has one too with its text close by, which
-  shows that a tab parts them.
+  shows that a tab parts them. In Hebrew and Arabic text the labels stand on the right and only the
+  first kind counts there.
   Each item is a paragraph of its own, in Word a list item where the label is one the converter
   numbers, else with its label as text; in Excel an item is one cell. Bare numbers with names (10 Ontario),
   numbers with values, bullets of different signs under one another (a legend), cells that the PDF tags
   as columns, and rows of more than two pieces stay a table. Measured as above: tables found in text
   that is none 925 → 204 (498 of the 721 gone are in nine test files of number formats), tables found that are tables
   627 → 619 (the eight are bulleted lists and check boxes inside a table's cells), in PDFs without
-  tags 232 → 163, all of them lists. Not done: labels on the right (Hebrew, Arabic) and
-  bulleted lists set side by side in columns.
+  tags 232 → 163, all of them lists; with labels on the right 204 → 202 and no other change. Not
+  done: bulleted lists set side by side in columns, and text in columns so narrow that no other
+  check knows it for prose. A rule for the latter (every column reads on from line to line) found 11
+  wrong tables and no right one, but the text came out worse: beside a picture the lines run across
+  both pieces, which the table keeps in order and two columns do not, and three columns under two
+  wider ones ran into each other.
   - `bullets with their texts are list items, not a table of two columns`
   - `the letter o is a bullet in a list only`
   - `labels that are no Word list yet stay one paragraph each`
+  - `labels on the right of Hebrew or Arabic text make a list`
   - `a label of any kind makes a list when the next line has one with its text close by`
   - `numbers, values and rows of more than two pieces stay a table`
   - `a legend of different signs stays a table`
@@ -999,7 +1010,7 @@ nobody keeps a second copy.
 - Dedicated converters: `picture-batch` (section 4's `convertPictures`: PNG, JPEG, WebP,
   AVIF, TIFF, BMP, ICO from every picture the Image editor opens and from SVG), and
   `outline-deck` (a document as a presentation, section 12, or as a website or a video), `deck-turn`
-  (a deck as a website or a video, section 14; the target's `file` is the extension of what it
+  (a deck as a website or a video, a video as a deck, section 14; the target's `file` is the extension of what it
   writes, `glad`), and
   `pictures-to-pdf` (the PDF editor's Images → PDF, `imagesToPdf` behind its add-files
   decoding, section 8: one PDF per picture).
@@ -1211,14 +1222,14 @@ given. The dialog and the headless entry call the same functions; nothing is for
 these formats is in the editor's `exportFormats()` list (its pure module), so the table lists
 it as `via: 'export'` and the AI's export and the workspace control reach it too.
 
-| Kind                      | Export ids (ext)                                                                                                                                                                                                  | Headless entry runs                                                                                                                                                                                                                                                                      | Options                                          |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Docs                      | `epub`                                                                                                                                                                                                            | File › Export › EPUB (`exportEpub`): a table of contents from the headings, the first heading as the title                                                                                                                                                                               | `epub`                                           |
-| Docs                      | `pdf`                                                                                                                                                                                                             | File › Export PDF (`exportPdf`): bookmarks from the headings (docs-pdf-export.md, Bookmarks)                                                                                                                                                                                             | `pdf`                                            |
-| Slides, Design (artboard) | `jpeg` (zip), `svg` (zip), `html`, `mp4`, `webm`, `gif`, `apng` (`.apng`), `webp`, `hyperframes` (zip), Video documents and decks also `remotion` (zip), websites and apps also `astro` (zip); Slides also `glad` | the Export dialog's JPG (every page, one zip), SVG (every page, one zip), HTML (its single file, or its folder as a zip where the dialog writes a folder), Video (MP4 or WebM), Animated GIF and its APNG and WebP, HyperFrames (HTML), Remotion project, Astro project and Project file | `images` (JPG), `video`, `gif` (GIF, APNG, WebP) |
-| PDF                       | `jpeg` (zip)                                                                                                                                                                                                      | Convert › To Images › JPEG: every page, one zip                                                                                                                                                                                                                                          | `images`                                         |
-| Code & Text               | `docx` (Markdown, HTML), `epub` (Markdown)                                                                                                                                                                        | Export to Word and Export to EPUB                                                                                                                                                                                                                                                        | `epub`                                           |
-| SVG Vector                | `lottie` (`.json`), `dotlottie` (`.lottie`), `mp4`, `webm`, `gif`, `apng` (`.apng`), `animated-webp` (`.webp`; `webp` is the picture batch's still frame)                                                         | the Export dialog's Lottie, dotLottie, Video, Animated GIF, Animated PNG (APNG) and Animated WebP                                                                                                                                                                                        | `video`, `gif` (GIF, APNG, WebP)                 |
+| Kind                      | Export ids (ext)                                                                                                                                                                                                             | Headless entry runs                                                                                                                                                                                                                                                                                    | Options                                          |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
+| Docs                      | `epub`                                                                                                                                                                                                                       | File › Export › EPUB (`exportEpub`): a table of contents from the headings, the first heading as the title                                                                                                                                                                                             | `epub`                                           |
+| Docs                      | `pdf`                                                                                                                                                                                                                        | File › Export PDF (`exportPdf`): bookmarks from the headings (docs-pdf-export.md, Bookmarks)                                                                                                                                                                                                           | `pdf`                                            |
+| Slides, Design (artboard) | `jpeg` (zip), `svg` (zip), `html`, `mp4`, `webm`, `gif`, `apng` (`.apng`), `webp`, `hyperframes` (zip), Video documents and decks also `remotion` (zip), websites and apps also `astro` and `hugo` (zip); Slides also `glad` | the Export dialog's JPG (every page, one zip), SVG (every page, one zip), HTML (its single file, or its folder as a zip where the dialog writes a folder), Video (MP4 or WebM), Animated GIF and its APNG and WebP, HyperFrames (HTML), Remotion project, Astro project, Hugo project and Project file | `images` (JPG), `video`, `gif` (GIF, APNG, WebP) |
+| PDF                       | `jpeg` (zip)                                                                                                                                                                                                                 | Convert › To Images › JPEG: every page, one zip                                                                                                                                                                                                                                                        | `images`                                         |
+| Code & Text               | `docx` (Markdown, HTML), `epub` (Markdown)                                                                                                                                                                                   | Export to Word and Export to EPUB                                                                                                                                                                                                                                                                      | `epub`                                           |
+| SVG Vector                | `lottie` (`.json`), `dotlottie` (`.lottie`), `mp4`, `webm`, `gif`, `apng` (`.apng`), `animated-webp` (`.webp`; `webp` is the picture batch's still frame)                                                                    | the Export dialog's Lottie, dotLottie, Video, Animated GIF, Animated PNG (APNG) and Animated WebP                                                                                                                                                                                                      | `video`, `gif` (GIF, APNG, WebP)                 |
 
 - A target names its option group as `options` in the table (`ConversionTarget.options`);
   the groups, their choices and their start values are one pure module,
@@ -1277,24 +1288,24 @@ heading, else the file name`). Table of contents off leaves the book's
   sound and captions take the dialog's defaults.
 - **Animated pictures and developer bundles of a design** (parity, 2026-11-18). The Export
   dialog's Animated GIF also writes APNG and animated WebP, and its developer formats are
-  HyperFrames (HTML), the Remotion project (a Video document's or a deck's) and the Astro project (a
+  HyperFrames (HTML), the Remotion project (a Video document's or a deck's) and the Astro and Hugo projects (a
   website's or app's only; editors/website-app.md, Export); the artboard's
   `exportFormats` lists them where the dialog shows them (`apng`, `webp`, `hyperframes` where
-  the document plays as video, `remotion` for a Video document or a deck, `astro` for a website or an
+  the document plays as video, `remotion` for a Video document or a deck, `astro` and `hugo` for a website or an
   app; a PowerPoint file in the batch is listed as a deck, so it reaches `remotion` too) and `exportAs` runs the
   dialog's own functions, loaded on use: `exportVideo` with `format: 'apng' | 'webp'` and the
   `gif` group's width and frame rate (as Animated GIF, never sound), `exportHyperFrames(doc, {
-uiLang })`, `exportRemotion(doc)` and `astroExport` (dialog-exports.ts), with the dialog's
+uiLang })`, `exportRemotion(doc)` and `projectExport` (dialog-exports.ts), with the dialog's
   file names (`<name>.apng` for an APNG, the table's `ext`, as SVG's; `<name>.webp`, `<name>-hyperframes.zip`,
-  `<name>-remotion.zip`, `<name>-astro.zip`) and its notices (fonts
+  `<name>-remotion.zip`, `<name>-astro.zip`, `<name>-hugo.zip`) and its notices (fonts
   not embedded, motion kept at its end state or left out) as the export's `notices`. In the
   table an APNG's `ext` is `apng` (`png` names the still page), an animated WebP `needs`
   `webp`, and a bundle's `ext` is its id, so the batch names it `<stem>-hyperframes.zip` and
-  `<stem>-remotion.zip` and `<stem>-astro.zip` as the dialog does, and the target carries `file: 'zip'` (the
+  `<stem>-remotion.zip` `<stem>-astro.zip` and `<stem>-hugo.zip` as the dialog does, and the target carries `file: 'zip'` (the
   extension really written), so the formats maps (10.8, the Help site) show a bundle as
   `.zip`, never `.hyperframes`; their menu labels are `saveFormat_apng`,
-  `saveFormat_<kind>_webp` (Animated WebP), `saveFormat_hyperframes`, `saveFormat_remotion`
-  and `saveFormat_astro`. Acceptance (`packages/artboard/src/mount-exports.test.ts`): `lists
+  `saveFormat_<kind>_webp` (Animated WebP), `saveFormat_hyperframes`, `saveFormat_remotion`,
+  `saveFormat_astro` and `saveFormat_hugo`. Acceptance (`packages/artboard/src/mount-exports.test.ts`): `lists
 the dialog exports per kind`, `the artboard exports APNG, animated WebP, HyperFrames and
 Remotion without its dialog`, `the artboard exports a website as an Astro project without its
 dialog`; (`apps/web/tests/convert-map-data.test.ts`): `the map shows
@@ -1479,21 +1490,25 @@ no scripts, expressions, branches or loops. `@gladoffice/platform/recipes` is th
 knows the steps, checks a recipe, writes it as a file or a link and says what a file becomes; the
 page, the CLI and MCP only call it.
 
-| Step              | Takes    | Options (start value)                                                                                                                                                                                                                       | What runs                                                                                                          |
-| ----------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `pdf-ocr`         | PDF      | `languages` (`["eng"]`, up to 3)                                                                                                                                                                                                            | `pdf_ocr`, pages without text only                                                                                 |
-| `pdf-compress`    | PDF      | `quality` high, medium (start) or low                                                                                                                                                                                                       | `pdf_compress`                                                                                                     |
-| `pdf-watermark`   | PDF      | `text`, `size` 4–144 pt (48), `angle` (45), `opacity` % (25), `color`                                                                                                                                                                       | `pdf_watermark_add`, centred on every page                                                                         |
-| `pdf-clean`       | PDF      | none                                                                                                                                                                                                                                        | `cleanPdf`                                                                                                         |
-| `image-resize`    | pictures | `mode` percent or fit; `percent` 1–400 (50); `width` × `height` px (1920 × 1080), fit never enlarges                                                                                                                                        | the `imageSize` op                                                                                                 |
-| `image-watermark` | pictures | `mark` text or logo; `text` and `color`, or `logo` (a PNG, JPEG or WebP as a data URL, at most 300 KB); `position` nine points or `tile`; `size` % (30: the mark's longer side of the picture's shorter one); `angle` (0); `opacity` % (50) | the `text`, `insertPicture`, `transform`, `setLayer` and `move` ops                                                |
-| `image-compress`  | pictures | `quality` 1–100 (80)                                                                                                                                                                                                                        | the quality JPEG, WebP or AVIF is written with                                                                     |
-| `image-clean`     | pictures | none                                                                                                                                                                                                                                        | written without the file's EXIF, XMP and comments; the pixels are not written anew when no other step changes them |
-| `export`          | any      | `to`, a target of the conversion table; the last step only                                                                                                                                                                                  | the picture's writer, else the file's own converter                                                                |
+| Step              | Takes                   | Options (start value)                                                                                                                                                                                                                       | What runs                                                                                                          |
+| ----------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `pdf-ocr`         | PDF                     | `languages` (`["eng"]`, up to 3)                                                                                                                                                                                                            | `pdf_ocr`, pages without text only                                                                                 |
+| `pdf-compress`    | PDF                     | `quality` high, medium (start) or low                                                                                                                                                                                                       | `pdf_compress`                                                                                                     |
+| `pdf-watermark`   | PDF                     | `mark`, `text`, `color`, `logo` and `position` as for pictures (start `center`; `tile` is 12 marks a page); `size` of a text 4–144 pt (48); `scale` of a logo, its width in % of the page's (30); `angle` (45); `opacity` % (25)            | `pdf_watermark_add` on every page, made smaller where it would leave the page                                      |
+| `pdf-clean`       | PDF                     | none                                                                                                                                                                                                                                        | `cleanPdf`                                                                                                         |
+| `image-resize`    | pictures                | `mode` percent or fit; `percent` 1–400 (50); `width` × `height` px (1920 × 1080), fit never enlarges                                                                                                                                        | the `imageSize` op                                                                                                 |
+| `image-watermark` | pictures                | `mark` text or logo; `text` and `color`, or `logo` (a PNG, JPEG or WebP as a data URL, at most 300 KB); `position` nine points or `tile`; `size` % (30: the mark's longer side of the picture's shorter one); `angle` (0); `opacity` % (50) | the `text`, `insertPicture`, `transform`, `setLayer` and `move` ops                                                |
+| `image-compress`  | pictures                | `quality` 1–100 (80)                                                                                                                                                                                                                        | the quality JPEG, WebP or AVIF is written with                                                                     |
+| `image-clean`     | pictures                | none                                                                                                                                                                                                                                        | written without the file's EXIF, XMP and comments; the pixels are not written anew when no other step changes them |
+| `office-clean`    | Word, Excel, PowerPoint | none                                                                                                                                                                                                                                        | `removeHiddenData` with its defaults: properties, authors' names, picture metadata                                 |
+| `office-replace`  | Word, Excel, PowerPoint | `find` (1–200 characters); `replace` (up to 200, may be empty); `case` match (start) or ignore                                                                                                                                              | `replaceOfficeText` (`packages/docs-core/src/office-replace.ts`)                                                   |
+| `office-compress` | Word, Excel, PowerPoint | `size`, the longest side in px (1920); `quality` 1–100 (80)                                                                                                                                                                                 | `image-resize` (fit) and `image-compress` on each JPEG and PNG in the file                                         |
+| `word-watermark`  | Word                    | `mark`, `text`, `color`, `logo` as for pictures; of a text `layout` diagonal (start) or horizontal and `opacity` % (50)                                                                                                                     | Word's own watermark, on every page                                                                                |
+| `export`          | any                     | `to`, a target of the conversion table; the last step only                                                                                                                                                                                  | the picture's writer, else the file's own converter                                                                |
 
 - **Angles** are degrees counter-clockwise, in both watermarks.
-- **One kind.** PDF steps and picture steps do not mix in a recipe: no file would fit both. A
-  recipe of `export` alone takes any file.
+- **One kind.** PDF, picture and Office steps do not mix in a recipe: no file would fit both. A
+  recipe of `export` alone takes any file; one with `word-watermark` takes Word files only.
 - **Checked whole.** Unknown steps, fields and values, a missing version, more than 20 steps, a
   name over 100 characters and a file over 1 MB are refused with what is wrong; a newer
   version says that a newer GladOffice made it. A left-out option has its start value. An option its
@@ -1504,6 +1519,7 @@ page, the CLI and MCP only call it.
   it). A picture is one open document (`packages/image-editor/src/batch/recipe.ts`), written once in its final format:
   its own, PNG where that is not written (HEIC, camera RAW), or the exported picture format. `export` to another kind of file
   gives the result to that file's converter; a picture goes there as a PNG, or a JPEG when the recipe has `image-compress`.
+- **A PDF watermark's logo is not compressed**: it sits in a form, whose pictures `pdf-compress` leaves.
 - **Files that do not fit** are named with their reason, as 10.3's skipped files: another kind,
   no such target, an animated picture (a step would keep one frame), `image-compress` where the written format has
   no quality.
@@ -1515,7 +1531,9 @@ page, the CLI and MCP only call it.
 - **The page.** "Use a recipe" is the third choice under Convert to. Its part loads when chosen: the saved recipes, the name, the steps (add, remove, Move up,
   Move down, their options), Save, Delete, Save as file, Open file, Copy link. Saved recipes are in this browser's
   storage (`gladoffice.convert.recipes`; the desktop app's own), and go with a settings
-  export. A storage that refuses says so.
+  export. A storage that refuses says so. Its words are a dictionary of their own
+  (`apps/web/src/convert/recipe-locales/`), fetched with it and switched live; a language has a file
+  once it is translated.
 - **Links** are `#/convert?recipe=<base64url>`: the recipe is in the fragment, which no
   browser sends to a server (a `recipe` in the address's search is not read). A logo is left
   out, which the page says; the reader chooses one. A recipe from a file or link only fills the
@@ -1525,8 +1543,30 @@ page, the CLI and MCP only call it.
 - **CLI and MCP.** `gladoffice convert <files> --recipe <file> --out <folder>` (MCP
   `recipe`); each output's format comes from the recipe, so `--to` is refused with it. Neither an input nor the recipe is ever written over. Without files,
   `--recipe <file>` checks the recipe and prints its steps.
-- **Left out**, as they need engine work: a logo, a position or tiles in the PDF watermark;
-  steps for Office files; steps after an export.
+- **Office files** (docx, xlsx, pptx, their templates, shows and macro-enabled types) keep their type.
+  Every step works on the package (`packages/docs-core/src/office-recipe.ts`), with no editor
+  open, so the parts it does not change stay as they are. The four steps are those people run on many
+  files at once and that the package allows without a layout: clean before sending, a changed name
+  or address, files too large to mail, DRAFT on every page; `export` was there already. Size
+  budget: 480 lines without tests.
+  - `office-replace` replaces what stands in one paragraph or cell, over its runs, with the format
+    of the first letter found: text, tables, text boxes, notes, comments, headers, chart titles,
+    diagrams, slide masters. It leaves what is computed or bound: formulas, numbers and dates,
+    chart data, fields other than a link's words and a table of contents, locked and data-bound
+    controls, deleted text, a table's column names (formulas name them), link addresses, sheet
+    names, properties, alternative text and an Excel comment that mentions somebody (the mention
+    names its place in the text), with its thread's copy for older Excel. The notes say how many places still show the text, and
+    when it was not found; then the bytes are the file's own. Excel recalculates on opening.
+  - `office-compress` takes a new picture only when it is smaller, and the new file likewise. It
+    knows PNG and JPEG by their first bytes. It leaves pictures under 50 KB, JPEGs that Exif turns
+    (Office shows them unturned), other formats, and pictures laid as tiles, whose pixels are their
+    size on the page.
+  - `word-watermark` replaces the file's own watermark. A logo is washed out and fits the margins, as
+    Word's. Excel and PowerPoint have no watermark.
+  - A digital signature ends with any change, and the notes say so. A file with a password is
+    refused on the page (convert it alone in the editor); the CLI takes `--password` and keeps it.
+- **Left out**: header and footer text (a document has up to three of each per section, and a
+  deck's stand in its masters: replacing them would lose the user's); steps after an export.
 
 Acceptance:
 
@@ -1534,14 +1574,21 @@ Acceptance:
   a damaged, oversized, newer or unknown recipe is refused with.
 - MCP (`packages/cli/tests/mcp.test.ts`): `the convert tool runs a recipe, and alone it says its steps`.
 - Unit (`apps/pdf/tests/engine/headless-recipe.test.ts`, `packages/image-editor/tests/batch-recipe.test.ts`):
-  each step in its core; the watermark is a layer at its place and a tile covers the picture in one.
+  each step in its core; the watermark is a layer at its place and a tile covers the picture in one;
+  `a PDF watermark takes a logo, stands at its place and tiles the page`.
 - Unit (`apps/web/tests/convert-recipe.test.ts`): `a recipe names the files it does not take, and
 runs the others`, `the export at the end converts what the steps made, not the user's file`,
   `Cancel keeps the finished files whole and nothing of the running one`; component
   (`apps/web/tests/components/convert-recipe-part.test.ts`): `steps are added, moved and removed,
 and an export stays last`, `a link's recipe is shown as from outside, and a damaged one is
 refused`.
-- CLI (`packages/cli/tests/convert-recipe.test.ts`): `two steps run on ten files`, `the watermark is
+- Unit (`packages/docs-core/tests/office-recipe.test.ts`): `a text is replaced over its runs and
+keeps the first one's format`, `what is computed or bound stays and is counted`, `a workbook's texts
+change, its column names and numbers do not`, `a text that is not there leaves the bytes`, `large
+pictures are made smaller, turned, tiled and small ones stay`, `a Word file gets a watermark in place
+of its own`, `a signature that goes is said`.
+- CLI (`packages/cli/tests/convert-recipe.test.ts`): `Office files are cleaned, replaced in and
+marked, and keep their type and password`, `two steps run on ten files`, `the watermark is
 a layer in .gladimage and burnt in for PNG`, `a scan is read, marked, cleaned and exported as
 text`, `a file that does not fit is skipped with its reason`, `a recipe without files prints its
 steps, and a wrong one says what is wrong`; the size budget (`mcp.test.ts`).
@@ -1727,8 +1774,13 @@ source comes as its Markdown: a Markdown file as it is, any other as Docs saves 
 - **CLI and MCP**: `convert plan.docx --to glad [--template <id|file.json>]` (`template`), from
   Markdown and Word (`.gladdoc` and Word's templates too). The result's detail is
   `design write`'s: `slides`, `added`, `unplaced`.
+- **Slides for a phone** (2026-12-31): `--width 1080 --height 1920` (MCP `width`, `height`), also
+  `--to video`, makes the plain slides portrait (template-semantics.md, Portrait decks). Without
+  them they are 1920 × 1080. Any other size is refused, and so are the two with `--template`,
+  which has a size of its own, or `--to site`. Batch convert has no choice for it.
 
-Acceptance: `packages/artboard/src/agent/outline-content.test.ts` (each rule above); `a
+Acceptance: `packages/artboard/src/agent/outline-content.test.ts` (each rule above);
+`packages/cli/tests/outline-size.test.ts` (Slides for a phone); `a
 document becomes a presentation through its Markdown` (`apps/web/tests/convert-runner.test.ts`);
 `a document reaches a presentation by its headings, plain text does not`
 (`packages/platform/tests/conversions.test.ts`); the matrix rows `md→glad`, `docx→glad`.
@@ -1740,10 +1792,11 @@ and MCP. One core, `tableDeck(rows, name)` (`packages/artboard/src/agent/table-d
 file's name on a title slide, then a chart a slide, titled with its columns' names. The first
 row names the columns; a workbook gives its active sheet (`--sheet` on the command line).
 
-- **Labels**: the first column when it holds years, dates or quarters, else the first column
-  that is not numbers; without one, the row numbers. A column counts as numbers when four of
+- **Labels**: the first column when it holds years, dates (also with the Chinese and Japanese signs for year, month and day) or quarters, else the first column
+  that is not numbers (a row key only when no other has a different text in every row); without one, the row numbers. A column counts as numbers when four of
   five filled cells are: with thousands and decimal marks of either kind, a currency sign, a
   percent sign or accounting brackets. Columns named as row keys (Id, No., #, Code…) are left out.
+  A currency sign goes after the column's name, "Price (€)", when all its values have it.
 - **Which columns share a chart**: neighbours in the same unit, filled in the same rows, whose largest values are at most
   5 times apart, up to four.
 - **The type**: rows in time are a line; one column of two to six shares that add up to 100 % (or
@@ -1788,6 +1841,9 @@ slide, never the slides under one another.
   slides or moved to the notes.
 
 **Video** (`video/deck-video.ts`): video.md, Presentations as videos.
+
+**The way back**, a video `.glad` as a presentation (`video/video-deck.ts`; "Presentation Design
+(.glad)", `--to deck`, `<name>-deck.glad`): video.md, Videos as presentations.
 
 Known limits: a slide whose parts overlap freely is read from top to bottom; music, recordings and the video's own
 sound are not carried to a website; an outline in a template (`--template`) is as good as the slides
@@ -1940,7 +1996,7 @@ routes (`audio-routes.ts`, `music-routes.ts`) run in Node with the dedicated com
 | `.glad`, `.pptx` → `html`                                                                             | the dialog's HTML export (`htmlExport`): a website or app as its **website folder in a zip** (the pages with their `<title>`, `lang` and viewport `<meta>`, `css/` with the `@media` rules of the pages' breakpoints and auto layout, `js/site.js` with the scripts that recompute calculated results and play forms and motion, `fonts/` with the fonts' licences; the app's export writes no description or Open Graph tags, and a page laid out at a fixed size scales by CSS container units, not `@media`), written as `<stem>-html.zip` when the output is the default `<stem>.html`; a deck, design or video as **one self-contained HTML file**                                                                                                                                                                                                                                                 | `--html-format folder\|single` (default as the dialog: website and app folder, the rest single); `--exact` (pages with auto layout export fixed)                                                                        |
 | `.glad`, `.pptx` → `hyperframes` (a `.glad`'s alias `zip`)                                            | the HyperFrames **video composition** (section video.md 5 and 6): `index.html` sized to the page with timed clips and `media/`, for HyperFrames' renderer. It is not a website: no `@media`, no scripts. Written as `<stem>-hyperframes.zip` when the output is the default                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |                                                                                                                                                                                                                         |
 | `.glad`, `.pptx` → `handouts`                                                                         | Slides' Handouts (Word) (`exportHandouts`, 7. Slides and Design): a row per slide, its number and picture beside its speaker notes; a deck only (a `.glad` of another kind refuses with `unsupported`). Written as `<stem>-handouts.docx` when the output is the default (2026-12-06, SL2)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |                                                                                                                                                                                                                         |
-| `.glad` → `astro`                                                                                     | the dialog's Astro project (`astroExport`, editors/website-app.md, Export) of a website or app (another kind refuses with `unsupported`), written as `<stem>-astro.zip` when the output is the default; fonts it cannot carry warn `fonts_not_embedded` (2026-12-06, AB13)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |                                                                                                                                                                                                                         |
+| `.glad` → `astro`, `hugo`                                                                             | the dialog's Astro or Hugo project (`projectExport`, editors/website-app.md, Export) of a website or app (another kind refuses with `unsupported`), written as `<stem>-astro.zip` or `<stem>-hugo.zip` when the output is the default; fonts it cannot carry warn `fonts_not_embedded` (2026-12-06, AB13)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |                                                                                                                                                                                                                         |
 | `.glad`, `.pptx`, `.pptm`, `.ppsx`, `.potx` → `remotion`                                              | the dialog's Remotion project (`exportRemotion`, video.md 13) of a video or a deck (another kind refuses with `unsupported`), written as `<stem>-remotion.zip` when the output is the default; what it leaves out is `detail.lossy`, fonts it cannot carry warn `fonts_not_embedded` (Beta, 2026-12-10)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |                                                                                                                                                                                                                         |
 | `.pptx` → `zip`                                                                                       | the slides as PNG pictures in one zip (`pagesZip`), as Slides' Export › ZIP (2026-12-06, SL1)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `--scale 1\|2\|3` (default 2)                                                                                                                                                                                           |
 | `.glad`, `.pptx` → `svg`                                                                              | the dialog's SVG export (`svgExport`): one page as the `.svg`; several as `<stem>-svg.zip` with one SVG per page (warns `svg_pages_zip` when `--out` named an `.svg`). Fonts the SVG cannot carry warn `fonts_not_embedded` (AB2, SL1)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |                                                                                                                                                                                                                         |
@@ -2033,7 +2089,7 @@ website`, `convert glad→html writes the website folder with @media, the comput
 script, its title and language`, `convert glad→html --html-format single writes one file`,
 `convert glad→hyperframes is the video composition and zip stays its alias`, `convert
 glad→handouts and pptx→handouts write Slides' handouts in Word`, `convert glad→astro writes a
-website as an Astro project`, `convert refuses handouts of a design and an Astro project of a
+website as an Astro project`, `convert glad→hugo writes a website as a Hugo project`, `convert refuses handouts of a design and an Astro project of a
 deck`, `the MCP convert tool exports a design to PDF and PNG`, `every design export without a
 browser names Chrome`; (`conversion-matrix.test.ts`) a row per route, which checks the file on its own
 terms: an SVG parses, a zip has a picture per slide, a WebM's EBML header, a GIF's, APNG's

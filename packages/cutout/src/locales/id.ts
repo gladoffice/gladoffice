@@ -56,4 +56,13 @@ export default {
   colorizeHelp:
     'Mewarnai foto hitam putih. Warna yang dipilih hanyalah perkiraan; kurangi intensitas agar warnanya lebih lembut.',
   colorizeFailed: 'Fitur Warnai tidak berfungsi di perangkat ini.',
+  recognizeText: 'Kenali teks',
+  speechToText: 'Ucapan ke teks',
+  largerName: 'Model AI lebih besar untuk {tool} ({size})',
+  largerOffer: 'Model yang lebih besar memberi hasil lebih baik. Cukup sekali mengunduh {size}.',
+  largerDownload: 'Unduh',
+  largerLater: 'Nanti saja',
+  largerRemove: 'Hapus',
+  largerFell:
+    'Model yang lebih besar tidak dapat dijalankan di sini, jadi model standar yang mengerjakannya.',
 } satisfies Record<keyof typeof en, string>

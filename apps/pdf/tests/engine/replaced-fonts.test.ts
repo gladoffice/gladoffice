@@ -15,10 +15,10 @@ it('the PDF editor names the families its new text could not embed, not the PDF�
 });
 
 it('the PDF editor’s picture export asks when new text fell back, and a failing check exports', async () => {
-  const ask = vi.fn(async (_fonts: string) => false);
+  const ask = vi.fn(async (_fonts: string, _families: string[]) => false);
   const pages = [{ runs: [{ fontId: 'base14:Nowhere Sans' }, { fontId: 'base14:Helvetica' }] }];
   expect(await confirmReplacedPdfFonts(pages, ask, 'similar')).toBe(false);
-  expect(ask).toHaveBeenCalledExactlyOnceWith('Nowhere Sans → similar');
+  expect(ask).toHaveBeenCalledExactlyOnceWith('Nowhere Sans → similar', ['Nowhere Sans']);
   ask.mockClear();
   expect(await confirmReplacedPdfFonts([{ runs: [{ fontId: 'pdf:1:Arial' }] }], ask, 's')).toBe(
     true,

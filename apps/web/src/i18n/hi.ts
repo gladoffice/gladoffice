@@ -71,10 +71,8 @@ export default {
   action_audio: 'नया ऑडियो',
   description_audio: 'आवाज़ रिकॉर्ड करें, काटें, साफ़ करें और मिलाएँ, इफ़ेक्ट और ट्रैक के साथ',
   untitled_audio: 'बिना शीर्षक का ऑडियो',
-  label_subtitles: 'उपशीर्षक',
+  label_subtitles: 'उपशीर्षक एडिटर',
   action_subtitles: 'नए उपशीर्षक',
-  description_subtitles:
-    'उपशीर्षकों को उनके वीडियो के साथ संपादित करें, उनका समय तय करें, जाँचें और कन्वर्ट करें',
   untitled_subtitles: 'बिना शीर्षक के उपशीर्षक',
   label_scene3d: '3D',
   action_scene3d: 'नया 3D दृश्य',
@@ -88,13 +86,13 @@ export default {
   label_notebook: 'नोटबुक',
   label_video: 'वीडियो',
   label_model: '3D मॉडल',
-  label_hex: 'Hex',
+  label_hex: 'हेक्स एडिटर',
   label_paged: 'DjVu और XPS',
   label_cad: 'CAD ड्रॉइंग',
   looksLike: '{name} एक {format} फ़ाइल जैसी लगती है; {app} में खोली गई',
-  label_viewers: 'अन्य व्यूअर',
+  label_viewers: 'अन्य व्यूअर/एडिटर',
   description_viewers:
-    'ई-बुक, आर्काइव, फ़ॉन्ट, ईमेल, कैलेंडर, नोटबुक, वीडियो, 3D मॉडल और कोई भी फ़ाइल हेक्स में',
+    'उपशीर्षक, ई-बुक, आर्काइव, फ़ॉन्ट, ईमेल, कैलेंडर, नोटबुक, वीडियो, 3D मॉडल और कोई भी फ़ाइल हेक्स में',
   backToHome: 'होम पर वापस जाएँ',
   viewersOpenAsHex: 'फ़ाइल को हेक्स में खोलें',
   label_convert: 'बैच रूपांतरण',
@@ -107,8 +105,9 @@ export default {
   convertTo: 'इसमें बदलें',
   convertOneForAll: 'सभी के लिए एक फ़ॉर्मैट',
   convertPerType: 'हर प्रकार के लिए एक फ़ॉर्मैट',
-  convertUseRecipe: 'Use a recipe',
+  convertUseRecipe: 'रेसिपी अपनाएँ',
   convertPictures: 'इमेज',
+  convertSubtitles: 'उपशीर्षक',
   convertQuality: 'गुणवत्ता',
   convertResize: 'आकार बदलें',
   convertResizeNone: 'कोई नहीं',
@@ -280,7 +279,7 @@ export default {
   downloadingEditor: '{name} एडिटर डाउनलोड हो रहा है…',
   editorFrameTitle: '{kind} एडिटर: {name}',
   editorOpensSlowly:
-    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
+    'फ़ाइल खुलने में 3 मिनट से ज़्यादा लग चुके हैं. फ़ाइल खराब हो सकती है या उसका आकार बहुत बड़ा हो सकता है. अगर फ़ाइल खुलती है, तो वह यहाँ दिखेगी.',
   editorLoadFailed:
     'एडिटर लोड नहीं हो सका। अपना कनेक्शन जाँचें और फिर कोशिश करें। ऑफ़लाइन खोलने से पहले एडिटर को एक बार ऑनलाइन लोड करना ज़रूरी है।',
   couldNotOpenTitle: '{name} नहीं खुल सका',
@@ -336,12 +335,13 @@ export default {
   convertReasonNotOffered: 'इस फ़ाइल के लिए {format} उपलब्ध नहीं है',
   convertReasonTooLong: 'रूपांतरण में बहुत ज़्यादा समय लगा',
   convertSvgAsPicture:
-    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
+    'PDF में ड्रॉइंग को इमेज के रूप में रखा गया है, क्योंकि उसका कोई प्रभाव, मास्क या फ़ॉन्ट वेक्टर में उसी तरह नहीं दिखेगा.',
   convertReasonNoVideo: 'यह ब्राउज़र वीडियो निर्यात नहीं कर सकता',
   storageUnavailable: 'ब्राउज़र स्टोरेज उपलब्ध नहीं है: {error}',
   errorDiskFull:
     'डिस्क भर गई है। जगह खाली करके फिर से कोशिश करें, या “इस रूप में सहेजें” से किसी खुले दस्तावेज़ को कहीं और सहेजें।',
-  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
+  errorFileTooLarge:
+    'फ़ाइल {limit} MB से बड़ी है, जो यहाँ खोली जा सकने वाली फ़ाइल का अधिकतम आकार है।',
   languageSaveFailed: 'यह ब्राउज़र भाषा का चुनाव सहेजने की अनुमति नहीं देता।',
   recoveryAvailable: '“{name}” की एक लोकल रिकवरी कॉपी उपलब्ध है।',
   recoveryAvailableMany: 'पिछले सत्र का बिना सहेजा काम: {n} दस्तावेज़।',
@@ -430,7 +430,7 @@ export default {
   fontNoticeSimilarFont: 'मिलता-जुलता फ़ॉन्ट',
   fontsReplacedAsk: 'ये फ़ॉन्ट यहाँ उपलब्ध नहीं हैं, इसलिए इन्हें बदला जाएगा: {fonts}',
   fontsReplacedContinue: 'जारी रखें',
-  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
+  missingFontsShown: 'फ़ॉन्ट यहाँ उपलब्ध नहीं हैं, इसलिए मिलते-जुलते फ़ॉन्ट दिखाए गए हैं: {fonts}',
   editorChoiceLabel: 'इस फ़ाइल का संपादक',
   openWithEditor: '{editor} के साथ खोलें',
   markdownAsSource: 'Markdown स्रोत संपादित किया जा रहा है।',
@@ -630,10 +630,10 @@ export default {
   appUpdatesMode_auto: 'अपने आप जाँचें और इंस्टॉल करें',
   appUpdatesMode_notify: 'जाँचें और मुझे बताएँ',
   appUpdatesMode_off: 'न जाँचें',
-  appUpdatesDebApt:
-    '.deb पैकेज से इंस्टॉल किया गया: नए वर्शन आपके सिस्टम का सॉफ़्टवेयर अपडेटर इंस्टॉल करता है।',
-  appUpdatesDebManual:
-    '.deb पैकेज से इंस्टॉल किया गया: GladOffice नए वर्शन के बारे में बताता है और उसका डाउनलोड लिंक देता है।',
+  appUpdatesPackageSystem:
+    '{package} पैकेज से इंस्टॉल किया गया: नए वर्शन आपके सिस्टम का सॉफ़्टवेयर अपडेटर इंस्टॉल करता है।',
+  appUpdatesPackageManual:
+    '{package} पैकेज से इंस्टॉल किया गया: GladOffice नए वर्शन के बारे में बताता है और उसका डाउनलोड लिंक देता है।',
   appUpdatesDmgManual:
     '.dmg से इंस्टॉल किया गया: GladOffice नए वर्शन के बारे में बताता है और उसका डाउनलोड लिंक देता है।',
   updateSettingTitle: 'GladOffice को कैसे अपडेट करें?',
@@ -652,7 +652,7 @@ export default {
     'कैश किए गए टेम्पलेट, फ़ॉन्ट, इमेज और संगीत साफ़ करें (लगभग {size})',
   appUninstall_nsis:
     'Windows: सेटिंग › ऐप्स › इंस्टॉल किए गए ऐप्स में जाएँ, फिर GladOffice › अनइंस्टॉल करें चुनें।',
-  appUninstall_deb: 'Linux (.deb): टर्मिनल में {command} चलाएँ।',
+  appUninstall_command: 'Linux ({package}): टर्मिनल में {command} चलाएँ।',
   appUninstall_appimage: 'Linux (AppImage): AppImage फ़ाइल हटा दें।',
   appUninstall_dmg: 'macOS: GladOffice बंद करें, फिर उसे ऐप्लिकेशन फ़ोल्डर से रद्दी में ले जाएँ।',
   guideTitle_chrome: 'कंप्यूटर पर Chrome',
@@ -706,14 +706,16 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'ABC नोटेशन (.abc)',
   saveFormat_glad: 'GladOffice डिज़ाइन (.glad)',
-  saveFormat_site: 'Website Design (.glad)',
-  saveFormat_video: 'Video Design (.glad)',
+  saveFormat_site: 'वेबसाइट डिज़ाइन (.glad)',
+  saveFormat_video: 'वीडियो डिज़ाइन (.glad)',
+  saveFormat_deck: 'प्रस्तुति डिज़ाइन (.glad)',
   saveFormat_gladdoc: 'GladOffice दस्तावेज़ (.gladdoc)',
   saveFormat_gladdoc_folder: 'GladOffice दस्तावेज़ फ़ोल्डर (.gladdoc)',
   saveFormat_gladsheet: 'GladOffice स्प्रेडशीट (.gladsheet)',
   saveFormat_gladsheet_folder: 'GladOffice स्प्रेडशीट फ़ोल्डर (.gladsheet)',
   saveFormat_glad_folder: 'GladOffice डिज़ाइन फ़ोल्डर (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
+  saveFormat_gladsound: 'GladOffice ध्वनि (.gladsound)',
   saveFormat_gladaudio: 'GladOffice ऑडियो प्रोजेक्ट (.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOffice ऑडियो प्रोजेक्ट फ़ोल्डर (.gladaudio)',
   saveFormat_gladimage: 'GladOffice लेयर वाली इमेज (.gladimage)',
@@ -742,6 +744,7 @@ export default {
   saveFormat_hyperframes: 'HyperFrames कंपोज़िशन (.zip)',
   saveFormat_remotion: 'Remotion प्रोजेक्ट (.zip)',
   saveFormat_astro: 'Astro प्रोजेक्ट (.zip)',
+  saveFormat_hugo: 'Hugo प्रोजेक्ट (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: '{document} से जुड़ा है',
   linkedPictureUpdated: 'इमेज उसके संपादन टैब से अपडेट हो गई',
@@ -802,7 +805,7 @@ export default {
   libraryPictures: 'इमेज लाइब्रेरी',
   librarySvgAssets: 'SVG एसेट लाइब्रेरी',
   librarySounds: 'ध्वनि लाइब्रेरी',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: 'कोई आइटम चुनने पर',
   libraryModeNew: 'नई फ़ाइल',
   libraryModeInsert: '{name} में डालें',
@@ -815,8 +818,8 @@ export default {
   versionHistory: 'वर्शन इतिहास',
   versionHistoryMenu: 'वर्शन इतिहास…',
   openFolderMenu: 'फ़ोल्डर खोलें…',
-  openFromCloudMenu: 'Open from Google Drive…',
-  saveToCloudMenu: 'Save to Google Drive…',
+  openFromCloudMenu: 'Google Drive से खोलें…',
+  saveToCloudMenu: 'Google Drive में सहेजें…',
   versionsNone:
     'अभी कोई वर्शन नहीं है। इस दस्तावेज़ को हर बार सहेजने पर इसका एक वर्शन इस डिवाइस पर रखा जाता है।',
   versionPreview: 'झलक देखें',
@@ -826,16 +829,17 @@ export default {
   versionsLoadFailed: 'वर्शन इतिहास लोड नहीं हो सका: {error}',
   versionKeepFailed: '“{name}” का एक वर्शन इतिहास में नहीं रखा जा सका: {error}',
   versionMissing: 'यह वर्शन अब इस डिवाइस पर मौजूद नहीं है।',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: 'फ़ोल्डर में इतिहास रखें…',
   gitFolderPickHolder: 'वह फ़ोल्डर चुनें जिसमें {name} है, या उसके ऊपर का कोई फ़ोल्डर चुनें।',
   gitFolderLarge:
     '“{name}” में एक बड़ी फ़ाइल ({size}) है। इतिहास हर बदलाव की पूरी कॉपी रखता है, इसलिए फ़ोल्डर का आकार हर बार उतना ही बढ़ जाता है।',
   gitIgnoresDocument:
     'Git “{path}” को अनदेखा करता है, इसलिए “{name}” के वर्शन फ़ोल्डर के इतिहास में नहीं, बल्कि इस डिवाइस पर रखे जाते हैं।',
-  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
+  gitFolderNowFolder:
+    '{name} अब एक फ़ोल्डर है. इसके इतिहास में फ़ोल्डर के अंदर हुए बदलाव दिखते हैं.',
   gitVersionKeptHere:
-    'This version of {name} is kept on this device, not in the folder’s history: {error}',
+    '{name} का यह वर्शन इस डिवाइस पर रखा गया है। फ़ोल्डर के इतिहास में सहेजने में त्रुटि: {error}',
   saveWithNoteMenu: 'नोट के साथ सहेजें…',
   saveWithNote: 'नोट के साथ सहेजें',
   saveNote: 'नोट',
@@ -877,7 +881,7 @@ export default {
   hiddenDataRemoved:
     'छिपा हुआ डेटा हटा दिया गया। दस्तावेज़ फिर से खोला गया है। अब केवल नए बदलाव पूर्ववत किए जा सकते हैं।',
   hiddenDataPivots:
-    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
+    'इन PivotTables में हटाई गई पंक्तियों और स्तंभों के मान अब भी हो सकते हैं: {names}. फ़ाइल साझा करने से पहले इन्हें जाँचें.',
   hiddenDataFailed: 'दस्तावेज़ की जाँच नहीं हो सकी: {error}',
   hiddenDataChanged:
     'छिपा हुआ डेटा हटाते समय दस्तावेज़ बदल गया, इसलिए कुछ भी नहीं हटाया गया। फिर कोशिश करें।',
@@ -918,7 +922,7 @@ export default {
   openElsewhereEditHere: 'यहाँ संपादित करें',
   openElsewhereSaveBlocked:
     '“{name}” दूसरी विंडो में खुली है, इसलिए इसे यहाँ सहेजा नहीं गया। पहले “यहाँ संपादित करें” चुनें।',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: '{name} के लिए GladOffice का नया वर्शन चाहिए',
   newerFile: 'यह फ़ाइल GladOffice के नए वर्शन में बनी है। इसे खोलने के लिए GladOffice अपडेट करें।',
   newerFileGet: 'GladOffice का सबसे नया वर्शन लें',

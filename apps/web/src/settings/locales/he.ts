@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-// English until translated (TR10d).
 import type { en } from './en'
 
 export default {
@@ -60,7 +59,6 @@ export default {
   settingsOfflineRemove: 'הסרת העותק הלא מקוון',
   settingsOfflineNoNetwork: 'עבודה לא מקוונת לחלוטין (ללא רשת)',
   settingsOfflineNoNetworkNote: 'לא מתבצעות הורדות, וגם לא בדיקות עדכונים.',
-  // English until translated (Dot, next package: the quick bar, 2026-12-15)
   settingsQuickBar: 'סרגל מהיר',
   settingsQuickBarNote: 'סרגל קטן להמרת קבצים ולפתיחתם מכל תוכנית.',
   settingsQuickBarOn: 'פתיחת הסרגל המהיר באמצעות קיצור מקלדת',

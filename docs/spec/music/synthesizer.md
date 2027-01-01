@@ -107,6 +107,7 @@ chords and held-note overlap, plus family-specific speed/breath limits
 | `brass.ts`      | `trumpet`, `brassSection`, `frenchHorn`                                                     | winds       |
 | `reeds.ts`      | `accordion`, `bandoneon` (keys), `bagpipe` (winds)                                          | keys, winds |
 | `synths.ts`     | `sawLead`, `supersaw`, `sub808`, `fmBass`, `choir`                                          | synth       |
+| `singer.ts`     | `singer`, `singerHigh`: sing the track's words, a phrase at a time ([singer.md](singer.md)) | synth       |
 | `kit.ts`        | `clap`, `shaker`, `tambourine`, `toms`, `crash`, `ride`, `cowbell`, `woodblock`, `triangle` | percussion  |
 | `hand-drums.ts` | `congas`, `bongos`, `djembe`, `cajon`, `tabla`                                              | percussion  |
 | `percussion.ts` | `taiko`, `timpani`, `gong`, `steelpan`                                                      | percussion  |
@@ -171,6 +172,8 @@ pitch read the pitch class (`midi % 12`), as each file documents.
 | `sub808`           | 24-60  | sine with pitch glide and saturation                                                                | `glide` 12, `glideTime` 0.035 s, `decay` 3.5 s, `drive` 0.35, `attack` 0.003 s, `release` 0.12 s, `level` 0.75                                             | GPT 6 Astra high                                                                                                         |
 | `fmBass`           | 24-60  | two-operator FM, index envelope                                                                     | `ratio` 2, `index` 2.2, `damping` 0.12 s, `decay` 2.2 s, `attack` 0.003 s, `release` 0.12 s, `level` 0.72                                                  | GPT 6 Astra high                                                                                                         |
 | `choir`            | 48-84  | glottal saws through “ah” formants                                                                  | `attack` 0.22 s, `release` 0.45 s, `detune` 6 cents, `vibratoDepth` 7 cents, `vibratoRate` 5.2 Hz, `breath` 0.025, `tone` 1                                | GPT 6 Astra high                                                                                                         |
+| `singer`           | 40-84  | formant singer of the track's words ([singer.md](singer.md))                                        | `tone` 1, `brightness` 0.5, `breath` 0.03, `glide` 0.05 s, `vibratoDepth` 14 cents, `vibratoRate` 5.5 Hz, `vibratoDelay` 0.3 s, `release` 0.08 s           | Claude Opus 5.6 medium                                                                                                   |
+| `singerHigh`       | 52-88  | the same with a woman's resonances and a softer pulse                                               | `tone` 1, `brightness` 0.45, `breath` 0.06, `glide` 0.05 s, `vibratoDepth` 22 cents, `vibratoRate` 5.8 Hz, `vibratoDelay` 0.35 s, `release` 0.08 s         | Claude Opus 5.6 medium                                                                                                   |
 | `clap`             | drum   | noise bursts and room tail                                                                          | `tone` 1250 Hz, `spread` 0.01 s, `decay` 0.24 s, `body` 0.4, `resonance` 0.8, `stroke` 3, `level` 1.2                                                      | GPT 6 Astra high                                                                                                         |
 | `shaker`           | drum   | swelling high noise                                                                                 | `tone` 6500 Hz, `attack` 0.025 s, `decay` 0.16 s, `resonance` 0.8, `level` 0.85                                                                            | GPT 6 Astra high                                                                                                         |
 | `tambourine`       | drum   | jingle resonances, rattle re-hits                                                                   | `tone` 4300 Hz, `spread` 0.014 s, `decay` 0.75 s, `resonance` 8, `stroke` 3, `noise` 0.3, `level` 1.2                                                      | GPT 6 Astra high                                                                                                         |
@@ -443,7 +446,7 @@ to F5 without a noise tick`).
   the spectral centroid of a 1024-sample frame at each quarter, Hz) with the committed
   baseline `tests/fixtures/sound-fingerprints.json`, within 0.02 s, 0.75 dB and 4 %; a
   window quieter than −70 dB is not compared. A difference fails with this rule's text.
-  Its rendering takes about 4 s (2026-11-25).
+  One test for the presets and one for each group of sounds, each a few seconds (2026-12-31).
 - The baseline is written by `bun packages/music-core/tools/sound-fingerprint.ts --update`,
   **only for a new id or version**: it adds the ids it lacks and refuses when a released id's
   sound changed or an id is gone. Editing the baseline by hand is an owner decision.
@@ -490,16 +493,36 @@ a sounding track has no stems`.
 
 ### Incremental rendering
 
-`MusicRenderer` (in `music-core`, used by the editor's Worker) keeps rendered segments
-per track × bar, keyed by their content (instrument, events relative to the bar, tempo,
-seed). An update renders only new segments, applies the difference to the dry mix and
-adds the reverb of the changed part of the send (the reverb is linear; the difference's
-response is cut 1.5 × the decay after it ends, below −90 dB), then runs the master over
-the changed span only. With the compressor on, the master continues the detector from
-its stored state before the span and goes on past the span's end until the detector's
-state equals the stored one (it then stays equal, so the rest of the output is
-unchanged), or to the end. A change of tempo, length or reverb rebuilds the mix from the
-cached segments; a change of a master setting runs the master over the whole piece.
+`MusicRenderer` (in `music-core`, used by the editor's Worker) renders a score in time order,
+window by window (`progressive`), and holds no buffer as long as the piece (2027-01-01: the
+fourth movement of Beethoven's Ninth, 24 minutes and 36 tracks, held 6.2 GB of sound in the
+tab; now about 390 MB, and up to 600 MB while it renders).
+
+- **Windows.** A window mixes the segments (track × bar) that sound in it, in the order of a
+  whole render; the reverb's network and the compressor's detector run on from the window
+  before. So from the piece's start any windows equal the whole render to the bit. From a later
+  place both start at rest 1.5 × the reverb's tail plus 1 s earlier (`settle`), which matches
+  the whole render to below −90 dBFS.
+- **Segments held.** Rendered segments are kept by their content (instrument, events relative to
+  the bar, tempo, seed), the least recently used dropped first. They and the finished sound,
+  which the page keeps, may take 320 MB together, the segments never less than 64 MB: a piece
+  of three minutes keeps nearly all of its segments, a very long one those around the last edits.
+  What sounds in one window is held until its end, even above that: windows are at most 8 s.
+- **An edit.** `changes` compares two scores' segments, places and gains and gives the spans that
+  sound different, each with `settle` after it; spans nearer than a warm-up are one. Only those
+  are rendered, through the same windows, and put into the finished sound. A change of tempo,
+  length, reverb or master changes the whole piece: it is rendered again from the segments held.
+- **Long pieces** (over ten minutes): the player keeps their sound in 16 bits (editor.md,
+  Progressive playback), a track that is not heard is not rendered, and a render that began at a
+  later place is completed by what is before it, not made again. Their sound, and an export of it
+  from the editor, is therefore within −90 dBFS of the whole render, not equal to the bit.
+  `music render` and the other CLI exports use `renderScore` and do not change.
+
+Tests (`packages/music-core/tests/progressive.test.ts`): `music progressive render chunks equal the
+full render to the bit`, `music render in windows equals the whole render for any windows, place
+and edit`, `music renderer finds the spans an edit changes, and renders only those`, `music renderer
+holds no more for a 24-minute piece than a budget`, `music renders of one renderer do not disturb
+each other`.
 
 ### Sound measurements
 
@@ -530,10 +553,11 @@ Nothing is rendered for them unless `sound` is asked for.
 - **Memory**: the CLI renders, meters and drops one track at a time (`renderScore`'s `hear`), so
   it holds what `music render` holds and one track more, however many tracks there are; the meters
   keep only the energy of each 100 ms.
-- **In the app** the render's Worker measures (`measureScore`), from the segments it holds for
-  playback: the page's thread stays free and nothing is rendered a second time. It waits for a render under way. Stop
+- **In the app** the render's Worker measures (`measureScore`), 8 s at a time, from the segments it
+  holds for playback: the page's thread stays free and only segments no longer held are rendered a
+  second time. It waits for a render under way. Stop
   ends the call at once, and the Worker finishes the figures for the next one; an edit ends the
-  measurement between two tracks, with an error that says so. An unchanged score's figures are
+  measurement between two such steps, with an error that says so. An unchanged score's figures are
   kept, by the player for the open score and by the CLI's process (an MCP session) for the
   last score measured.
 

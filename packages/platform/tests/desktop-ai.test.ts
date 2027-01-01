@@ -223,6 +223,31 @@ describe('desktop fetch', () => {
     expect(calls).toEqual([])
   })
 
+  it('sends the PUT and PATCH of an upload to Google Drive, a Blob and an empty PUT too', async () => {
+    fakeDesktop((command) => {
+      if (command === 'fetch_send')
+        return { status: 308, statusText: '', headers: [['range', 'bytes=0-6']] }
+      if (command === 'fetch_read') return bytes('')
+      throw new Error(command)
+    })
+    const url = 'https://www.googleapis.com/upload'
+    const answer = await desktopFetch(url, { method: 'PUT' })
+    expect([answer.status, answer.headers.get('range')]).toEqual([308, 'bytes=0-6'])
+    await desktopFetch(url, { method: 'PATCH', body: new Blob(['{}', 'x']) })
+    const sent = calls.filter(({ command }) => command === 'fetch_send')
+    expect(sent.map((call) => (described(call) as { method?: string }).method)).toEqual([
+      'PUT',
+      'PATCH',
+    ])
+    expect(sent.map(({ body }) => new TextDecoder().decode(body))).toEqual(['', '{}x'])
+    // the IPC copies a view's whole buffer: a piece of a file goes alone
+    await desktopFetch(url, { method: 'PUT', body: new Uint8Array([1, 2, 3, 4]).subarray(1, 3) })
+    const piece = calls.filter(({ command }) => command === 'fetch_send').at(-1)!.body!
+    expect([[...piece], piece.buffer.byteLength]).toEqual([[2, 3], 2])
+    await expect(desktopFetch(url, { method: 'PATCH' })).rejects.toThrow(TypeError)
+    await expect(desktopFetch(url, { method: 'DELETE' })).rejects.toThrow(TypeError)
+  })
+
   it('sends a GET without a body, as Test connection lists a custom endpoint’s models', async () => {
     fakeDesktop((command) => {
       if (command === 'fetch_send') return { status: 200, statusText: 'OK', headers: [] }
@@ -242,7 +267,7 @@ describe('desktop fetch', () => {
     ).rejects.toThrow(TypeError)
   })
 
-  it('answers an error status with its response and refuses anything but a GET or a POST with a body', async () => {
+  it('answers an error status with its response and refuses other methods and a POST without a body', async () => {
     fakeDesktop((command) => {
       if (command === 'fetch_send') return { status: 401, statusText: 'Unauthorized', headers: [] }
       if (command === 'fetch_read') return bytes('')
@@ -255,13 +280,13 @@ describe('desktop fetch', () => {
     expect(response.ok).toBe(false)
     expect(response.status).toBe(401)
     await expect(
-      desktopFetch('https://api.example.com/v1', { method: 'PUT', body: '{}' }),
+      desktopFetch('https://api.example.com/v1', { method: 'DELETE', body: '{}' }),
     ).rejects.toThrow(TypeError)
     await expect(desktopFetch('https://api.example.com/v1', { method: 'POST' })).rejects.toThrow(
       TypeError,
     )
     await expect(
-      desktopFetch('https://api.example.com/v1', { method: 'POST', body: new Blob(['x']) }),
+      desktopFetch('https://api.example.com/v1', { method: 'POST', body: new FormData() }),
     ).rejects.toThrow(TypeError)
     expect(calls.filter((call) => call.command === 'fetch_send')).toHaveLength(1)
   })

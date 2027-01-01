@@ -500,6 +500,13 @@ encode Worker`).
 draws no zero line under its hint`, `the transport row sits above the tracks with
 position / length and the selection's range`, `the transport row stays one line: the
 selection cuts short, the buttons and time never`, `with a selection Play stops at its end`.
+  When no sound output opens within 5 s (music/editor.md, Transport), Play pauses where it
+  began and the toolbar's line says to connect speakers or headphones, until the next Play; the
+  Sound effects menu's previews say it too, and never stop the document. Only the newest sound
+  asked for says it. Acceptance (`apps/audio/tests/sound-output.test.ts`): `Play without a sound
+output stops after 5 s and says so, until the next Play`, `a preview's missing output leaves a Play
+that came after it alone, and says nothing`, `a Play asks the sound output to open once, in the
+press when it mixes first`.
 - **Selection**: drag on a track to select a time range; click to place the cursor (while
   playing, playing goes on from there); Shift extends; Ctrl/⌘A selects all. Loop turned
   on or off while playing is heard at once.
@@ -600,15 +607,13 @@ take that does not decode is offered as a download`.
 - **Sound effects** (owner decisions, 2026-11-17): the **Sound effects** library button
   right after Quick access (shell.md, Editor families › Library button: a speaker icon, the
   label hidden at 760 px and narrower, the tooltip and name "Sound effects") opens a small popover (titled Sound effects, below the
-  button; Escape or a click outside closes it, the focus back on the button) with the 101
-  built-in synthesized sounds (sound-effects.md, Sounds). Import audio stays as it was: one
+  button; Escape or a click outside closes it, the focus back on the button) with the common
+  built-in sounds and **Sound library…** (sound-effects.md, Menus). Import audio stays as it was: one
   click opens the file chooser. Each sound is a row: a play
   button ("Play Applause") that previews it once through its own player (the transport
   and the playhead stay where they are), then the sound's name and its length ("0.6s",
-  the UI language's unit format). The names are the artboard dictionary's `|sound` keys
-  (`SOUND_LABELS`, `@gladoffice/artboard/sound/labels`), read from that dictionary
-  (`sound/label-names.ts`, which fetches only the UI language's artboard locale chunk),
-  never copied into the Audio dictionaries, sorted in the UI language. Choosing a sound
+  the UI language's unit format). The names are the sounds' own (`soundLabelsIn`,
+  sound-effects.md, Names), never copied into the Audio dictionaries, sorted in the UI language. Choosing a sound
   runs the `insertSound` op (AI, below): the sound is rendered at the document's sample
   rate and goes in as an ordinary clip at the playhead (the cursor when stopped) on the
   selected track, what follows moving later, as Paste does; with no track, a new track
@@ -616,7 +621,7 @@ take that does not decode is offered as a download`.
   sound like any other (cut, gain, fades…). The popover's code and the sound names load
   when it first opens; the synthesizer (`@gladoffice/music-core/sfx`) when a sound is
   first previewed or inserted. **From Home** (owner, 2026-11-17): Home's Audio card counts
-  these sounds ("101 sounds", the length of the same list) and links to
+  the built-in sounds (over 1,000: the number of ids) and links to
   (since 2026-11-18: the sound library at `#/sound-lib`, libraries.md 4; the popover
   links to it) `#/new/audio?sounds`, a new Audio tab whose Sound effects popover is already open (the
   shell's tab template `sounds`; shell.md, Library count buttons and New links); a sound
@@ -969,6 +974,11 @@ curves) shows a lane under the waveform, on the same time, with a select for vol
 lane of Music's piano roll (music/editor.md, Curves). Enter adds a point at the cursor. Tests:
 `packages/audio-core/tests/track-curves.test.ts`, `the curve button shows the lane` in
 `apps/audio/tests/editor-commands.test.ts` and `e2e/web/track-curves.spec.ts`.
+
+### Synthesized sounds (2026-12-31)
+
+A `.gladsound` is a clip's source in the same way as a score (next section), with a panel for its
+layers and a Save of its own: sound-effects.md, `.gladsound` documents.
 
 ### Score tracks (2026-12-30)
 

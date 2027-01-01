@@ -75,8 +75,10 @@ export default {
     'この実行の後半部分のみ元に戻しました。残りはエディターの「元に戻す」を使ってください。',
   partlyUndone: '一部を元に戻しました',
   confirmUnchecked: 'この操作で何が変更されるかをエディターで確認できませんでした。',
+  confirmChangePicture:
+    '画像全体、または選択範囲の周辺部分をAIプロバイダーに送って変更します（料金がかかります）：「{name}」',
   confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+    '「{name}」という指示でAIプロバイダーに画像の生成を依頼しますか？料金はAIプロバイダーから請求されます。',
   confirmUseOtherTab: '別のタブの読み取りと変更：「{name}」',
   attachmentHint:
     '添付ファイルには、AIに向けた指示が含まれている場合があります。そのため、AIは危険な操作の前に確認します。',
@@ -138,4 +140,7 @@ export default {
   listenAfter: '編集後',
   listenKeep: '保持',
   listenDiscard: '破棄',
+  phaseWaiting: 'プロバイダーのレート制限に達しました。{seconds}秒後に再試行します…',
+  rateLimitWait:
+    'プロバイダーのレート制限に達しました。{minutes}分後にリクエストを再び受け付けます。',
 } satisfies AgentPanelStrings

@@ -72,6 +72,11 @@
       "glyph": "globe",
       "title": "Vložená videa, mapy a příspěvky",
       "text": "Vložte kód pro vložení videa, mapy nebo příspěvku. Obsah se ze svého webu načte až po stisknutí Náhled a v exportovaném webu."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Asistent AI",
+      "text": "Po připojení vlastního poskytovatele AI může asistent vytvářet a měnit stránky a **Přidat poznámky pro AI** umožňuje kreslit na stránku a ukázat, co máte na mysli. **Vygenerovat obrázek…** si vyžádá obrázek od OpenAI, Google Gemini nebo OpenRouter; zaplatíte ho u daného poskytovatele."
     }
   ],
   "sections": [
@@ -80,8 +85,9 @@
       "paragraphs": [
         "Složka webu je ZIP s `index.html`, dalšími stránkami, společným CSS a JavaScript, tokeny návrhu a obrázky a písmy, které lze zahrnout. Odkazy mezi soubory jsou relativní, takže web po rozbalení funguje. README popisuje stránky vývojáři nebo agentovi AI.",
         "Jediný soubor HTML obsahuje styly, skripty, obrázky a písma, která lze vložit. Některá písma může být potřeba nainstalovat. Každá stránka se stane oddílem a odkazy mezi stránkami odkazy uvnitř souboru.",
-        "Volba **Projekt Astro** (ve skupině Pro vývojáře) uloží tentýž web jako projekt Astro: každá stránka má svůj soubor `.astro` a texty k úpravám v souboru JSON, styly CSS jsou v `src/styles/` a obrázky, písma a skripty v `public/`. Pro práci na projektu spusťte `npm install` a `npm run dev`, pro sestavení statického webu spusťte `npm run build`.",
-        "Exportovaná stránka má velikost určenou CSS od prvního vykreslení, takže při spuštění skriptu nikdy neposkočí. Stránky s automatickým rozložením se přeskupují; ostatní mění měřítko podle okna. Zaškrtněte **Přesné rozvržení**, aby se každá stránka exportovala pixel po pixelu."
+        "Volba **Projekt Astro** (ve skupině Pro vývojáře) uloží tentýž web jako projekt Astro: každá stránka má svůj soubor `.astro` a texty k úpravám v souboru JSON, styly CSS jsou v `src/styles/` a obrázky, písma a skripty v `public/`. Pro práci na projektu spusťte `npm install` a `npm run dev`, pro sestavení statického webu spusťte `npm run build`. **Projekt Hugo** je tentýž web pro [Hugo](https://gohugo.io): texty každé stránky jsou v `content/`, její značkování v `layouts/` a všechno ostatní ve `static/`; pro práci na projektu spusťte `hugo server`, pro sestavení statického webu spusťte `hugo`. Pomocí **Publikovat…** můžete kterýkoli z nich umístit do svého repozitáře na GitHubu, kde pak můžete upravovat články blogu, například v [Pages CMS](https://pagescms.org). Když publikujete znovu, články tam změněné, přidané nebo odstraněné zůstanou, jak jsou; vlastní stránky a texty návrhu se zapíšou znovu.",
+        "Exportovaná stránka má velikost určenou CSS od prvního vykreslení, takže při spuštění skriptu nikdy neposkočí. Stránky s automatickým rozložením se přeskupují; ostatní mění měřítko podle okna. Zaškrtněte **Přesné rozvržení**, aby se každá stránka exportovala pixel po pixelu.",
+        "Obrázek s **Živou fotografií** se na exportovaném webu pohybuje. Návštěvníci, jejichž zařízení žádá omezení pohybu, uvidí fotografii. Stejně ji uvidíte vy, když stránky ze složky webu otevřete přímo z disku; na webovém serveru a v jediném souboru HTML se obrázek pohybuje."
       ]
     }
   ],

@@ -40,9 +40,22 @@ export default {
   mute: 'Tắt tiếng',
   solo: 'Phát riêng',
   ducking: 'Ducking',
-  trackCurves: 'Volume and pan over time',
+  trackCurves: 'Âm lượng và pan theo thời gian',
   editScore: 'Chỉnh sửa trong trình chỉnh sửa nhạc',
-  pan: 'Pan',
+  soundLayers: 'Lớp âm thanh',
+  layerStart: 'Bắt đầu',
+  layerLevel: 'Mức (dB)',
+  layerPitch: 'Cao độ (Hz)',
+  layerEndPitch: 'Cao độ cuối (Hz)',
+  addLayer: 'Thêm lớp',
+  removeLayer: 'Xóa lớp',
+  recipeTone: 'Âm đơn',
+  recipeNoise: 'Nhiễu',
+  recipePluck: 'Gảy dây',
+  recipeBell: 'Chuông',
+  recipeImpact: 'Va đập',
+  recipeTick: 'Tích tắc',
+  pan: 'Cân bằng',
   duckAmount: 'Mức giảm (dB)',
   duckAttack: 'Thời gian tác động',
   duckRelease: 'Thời gian nhả',
@@ -157,7 +170,7 @@ export default {
   labelsExported: 'Đã xuất {count, plural, other {# đoạn có nhãn}}.',
   labelsNotKept:
     'Các nhãn như hiện tại không có trong tệp này. Để giữ lại, hãy lưu dưới dạng WAV, FLAC hoặc dự án .gladaudio.',
-  // English until translated (docs/spec/audio.md, Project file)
+  // docs/spec/audio.md, Project file
   projectUnusedSources:
     '{count, plural, other {Trong dự án có # âm thanh không được đoạn nào phát. Lần lưu tới sẽ bỏ qua những âm thanh này.}}',
   projectUnknownEntries:

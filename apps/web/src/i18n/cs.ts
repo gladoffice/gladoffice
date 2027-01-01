@@ -71,9 +71,8 @@ export default {
   action_audio: 'Nový zvuk',
   description_audio: 'Nahrávání, střih, čištění a mixování zvuku, s efekty a stopami',
   untitled_audio: 'Zvuk bez názvu',
-  label_subtitles: 'Titulky',
+  label_subtitles: 'Editor titulků',
   action_subtitles: 'Nové titulky',
-  description_subtitles: 'Upravujte, časujte, kontrolujte a převádějte titulky vedle jejich videa',
   untitled_subtitles: 'Titulky bez názvu',
   label_scene3d: '3D',
   action_scene3d: 'Nová 3D scéna',
@@ -87,13 +86,13 @@ export default {
   label_notebook: 'Notebook',
   label_video: 'Video',
   label_model: '3D model',
-  label_hex: 'Hex',
+  label_hex: 'Hex editor',
   label_paged: 'DjVu a XPS',
   label_cad: 'Výkres CAD',
   looksLike: '{name} vypadá jako soubor {format}; otevřeno v aplikaci {app}',
-  label_viewers: 'Další prohlížeče',
+  label_viewers: 'Další prohlížeče/editory',
   description_viewers:
-    'E-knihy, archivy, písma, e-maily, kalendáře, notebooky, videa, 3D modely a libovolný soubor jako hex',
+    'Titulky, e-knihy, archivy, písma, e-maily, kalendáře, notebooky, videa, 3D modely a libovolný soubor jako hex',
   backToHome: 'Zpět domů',
   viewersOpenAsHex: 'Otevřít soubor jako hex',
   label_convert: 'Hromadný převod',
@@ -106,8 +105,9 @@ export default {
   convertTo: 'Převést do',
   convertOneForAll: 'Jeden formát pro všechny',
   convertPerType: 'Formát podle typu',
-  convertUseRecipe: 'Use a recipe',
+  convertUseRecipe: 'Použít recept',
   convertPictures: 'Obrázky',
+  convertSubtitles: 'Titulky',
   convertQuality: 'Kvalita',
   convertResize: 'Změnit velikost',
   convertResizeNone: 'Žádná',
@@ -281,7 +281,7 @@ export default {
   downloadingEditor: 'Stahování editoru ({name})…',
   editorFrameTitle: 'Editor ({kind}): {name}',
   editorOpensSlowly:
-    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
+    'Soubor se otevírá déle než 3 minuty. Může být poškozený nebo velmi velký. Pokud se podaří otevřít, zobrazí se zde.',
   editorLoadFailed:
     'Editor se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu. Editor musí být jednou načten online, než ho lze otevřít offline.',
   couldNotOpenTitle: 'Nelze otevřít {name}',
@@ -339,12 +339,12 @@ export default {
   convertReasonNotOffered: 'Formát {format} není pro tento soubor k dispozici',
   convertReasonTooLong: 'Převod trval příliš dlouho',
   convertSvgAsPicture:
-    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
+    'Kresba je v PDF uložená jako rastrový obrázek, protože její efekt, maska nebo písmo by ve vektorové podobě vypadaly jinak.',
   convertReasonNoVideo: 'Tento prohlížeč nedokáže exportovat video',
   storageUnavailable: 'Úložiště prohlížeče není k dispozici: {error}',
   errorDiskFull:
     'Disk je plný. Uvolněte místo a zkuste to znovu, nebo uložte otevřený dokument jinam pomocí příkazu Uložit jako.',
-  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
+  errorFileTooLarge: 'Soubor přesahuje limit {limit} MB pro otevření v této aplikaci.',
   languageSaveFailed: 'Tento prohlížeč nedovoluje uložit volbu jazyka.',
   recoveryAvailable: 'K dispozici je místní kopie pro obnovení „{name}“.',
   recoveryAvailableMany: 'Neuložená práce z dřívější relace. Počet dokumentů: {n}.',
@@ -434,7 +434,7 @@ export default {
   fontNoticeSimilarFont: 'podobné písmo',
   fontsReplacedAsk: 'Tato písma zde nejsou dostupná a budou nahrazena: {fonts}',
   fontsReplacedContinue: 'Pokračovat',
-  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
+  missingFontsShown: 'Nedostupná písma se při zobrazení nahrazují podobnými: {fonts}',
   editorChoiceLabel: 'Editor pro tento soubor',
   openWithEditor: 'Otevřít v: {editor}',
   markdownAsSource: 'Úprava zdroje Markdownu.',
@@ -636,10 +636,10 @@ export default {
   appUpdatesMode_auto: 'Vyhledávat a instalovat automaticky',
   appUpdatesMode_notify: 'Vyhledávat a upozornit',
   appUpdatesMode_off: 'Nevyhledávat',
-  appUpdatesDebApt:
-    'Nainstalováno z balíčku .deb: nové verze instaluje správce aktualizací v systému.',
-  appUpdatesDebManual:
-    'Nainstalováno z balíčku .deb: GladOffice upozorní na novou verzi a odkáže na její stažení.',
+  appUpdatesPackageSystem:
+    'Nainstalováno z balíčku {package}: nové verze instaluje správce aktualizací v systému.',
+  appUpdatesPackageManual:
+    'Nainstalováno z balíčku {package}: GladOffice upozorní na novou verzi a odkáže na její stažení.',
   appUpdatesDmgManual:
     'Nainstalováno ze souboru .dmg: GladOffice upozorní na novou verzi a odkáže na její stažení.',
   updateSettingTitle: 'Jak se má GladOffice aktualizovat?',
@@ -659,7 +659,7 @@ export default {
     'Vymazat šablony, písma, obrázky a hudbu z mezipaměti (asi {size})',
   appUninstall_nsis:
     'Windows: Nastavení › Aplikace › Nainstalované aplikace, poté GladOffice › Odinstalovat.',
-  appUninstall_deb: 'Linux (.deb): spusťte {command} v terminálu.',
+  appUninstall_command: 'Linux ({package}): spusťte {command} v terminálu.',
   appUninstall_appimage: 'Linux (AppImage): odstraňte soubor AppImage.',
   appUninstall_dmg: 'macOS: ukončete GladOffice a pak ho přesuňte ze složky Aplikace do Koše.',
   guideTitle_chrome: 'Chrome na počítači',
@@ -713,14 +713,16 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'Notace ABC (.abc)',
   saveFormat_glad: 'Design GladOffice (.glad)',
-  saveFormat_site: 'Website Design (.glad)',
-  saveFormat_video: 'Video Design (.glad)',
+  saveFormat_site: 'Design webu (.glad)',
+  saveFormat_video: 'Design videa (.glad)',
+  saveFormat_deck: 'Design prezentace (.glad)',
   saveFormat_gladdoc: 'Dokument GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'Složka dokumentu GladOffice (.gladdoc)',
   saveFormat_gladsheet: 'Sešit GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Složka sešitu GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Složka designu GladOffice (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
+  saveFormat_gladsound: 'Zvuk GladOffice (.gladsound)',
   saveFormat_gladaudio: 'Zvukový projekt GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Složka zvukového projektu GladOffice (.gladaudio)',
   saveFormat_gladimage: 'Vrstvený obrázek GladOffice (.gladimage)',
@@ -746,6 +748,7 @@ export default {
   saveFormat_hyperframes: 'Kompozice HyperFrames (.zip)',
   saveFormat_remotion: 'Projekt Remotion (.zip)',
   saveFormat_astro: 'Projekt Astro (.zip)',
+  saveFormat_hugo: 'Projekt Hugo (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Propojeno s {document}',
   linkedPictureUpdated: 'Obrázek aktualizován z karty, na které se upravoval',
@@ -807,7 +810,7 @@ export default {
   libraryPictures: 'Knihovna obrázků',
   librarySvgAssets: 'Knihovna grafiky SVG',
   librarySounds: 'Knihovna zvuků',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: 'Při výběru položky',
   libraryModeNew: 'Nový soubor',
   libraryModeInsert: 'Vložit do {name}',
@@ -820,8 +823,8 @@ export default {
   versionHistory: 'Historie verzí',
   versionHistoryMenu: 'Historie verzí…',
   openFolderMenu: 'Otevřít složku…',
-  openFromCloudMenu: 'Open from Google Drive…',
-  saveToCloudMenu: 'Save to Google Drive…',
+  openFromCloudMenu: 'Otevřít z Google Drive…',
+  saveToCloudMenu: 'Uložit na Google Drive…',
   versionsNone:
     'Zatím žádné verze. Při každém uložení tohoto dokumentu se na tomto zařízení uchová jedna verze.',
   versionPreview: 'Náhled',
@@ -831,7 +834,7 @@ export default {
   versionsLoadFailed: 'Historii verzí se nepodařilo načíst: {error}',
   versionKeepFailed: 'Verzi dokumentu „{name}“ se nepodařilo uchovat v historii: {error}',
   versionMissing: 'Tato verze už na tomto zařízení není uložená.',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: 'Uchovávat historii ve složce…',
   gitFolderPickHolder:
     'Vyberte složku obsahující soubor {name} nebo některou z jejích nadřazených složek.',
@@ -839,9 +842,10 @@ export default {
     '„{name}“ obsahuje velký soubor ({size}). Historie uchovává úplnou kopii při každé změně, takže se složka pokaždé o tolik zvětší.',
   gitIgnoresDocument:
     'Git ignoruje „{path}“, takže verze dokumentu „{name}“ se uchovávají na tomto zařízení, ne v historii složky.',
-  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
+  gitFolderNowFolder:
+    'Z položky {name} se stala složka. Její historie teď zobrazuje změny uvnitř složky.',
   gitVersionKeptHere:
-    'This version of {name} is kept on this device, not in the folder’s history: {error}',
+    'Tato verze souboru {name} je uložená jen v tomto zařízení. Zápis do historie složky se nezdařil: {error}',
   saveWithNoteMenu: 'Uložit s poznámkou…',
   saveWithNote: 'Uložit s poznámkou',
   saveNote: 'Poznámka',
@@ -883,7 +887,7 @@ export default {
   hiddenDataRemoved:
     'Skrytá data byla odebrána. Dokument se znovu otevřel. Příkazem „Zpět“ teď můžete vrátit jen nové úpravy.',
   hiddenDataPivots:
-    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
+    'Tyto kontingenční tabulky mohou stále obsahovat hodnoty z odstraněných řádků a sloupců: {names}. Před sdílením souboru je zkontrolujte.',
   hiddenDataFailed: 'Dokument se nepodařilo zkontrolovat: {error}',
   hiddenDataChanged:
     'Během odebírání skrytých dat se dokument změnil, takže se nic neodebralo. Zkuste to znovu.',
@@ -924,7 +928,7 @@ export default {
   openElsewhereEditHere: 'Upravit zde',
   openElsewhereSaveBlocked:
     'Soubor „{name}“ je otevřený v jiném okně, proto zde nebyl uložen. Nejprve zvolte „Upravit zde“.',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: 'Soubor {name} vyžaduje novější verzi GladOffice',
   newerFile:
     'Tento soubor byl vytvořen v novější verzi GladOffice. Chcete-li jej otevřít, aktualizujte GladOffice.',

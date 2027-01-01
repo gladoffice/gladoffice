@@ -8,14 +8,12 @@ import type { PdfDocument } from '../pdfium/document';
 import { isEncrypted } from '../pdfium/security';
 import { countSignatures } from '../pdfium/signatures';
 import { concatBytes, deflate, fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
-import { parseOps } from '../text/pdfdoc/contentOps';
 import { RawPdf } from '../text/pdfdoc/raw';
 import { appendRevision, streamObject, type RevisionObject } from '../text/pdfdoc/revision';
 import {
   get,
   parseValue,
   resolveValue,
-  resourcesOf,
   set,
   valueText,
   type CanonicalPdf,
@@ -23,7 +21,7 @@ import {
   type Value,
 } from './compact';
 import { pageObject } from './page-labels';
-import { at, itemsOf, lacksTabOrder, nameOf, readFigures, widgetsOf } from './structure';
+import { at, itemsOf, lacksTabOrder, markedContents, readFigures, widgetsOf } from './structure';
 import { textValue } from './stringSecurity';
 
 export type TabOrder = 'structure' | 'rows';
@@ -58,15 +56,10 @@ export function fixProblem(doc: PdfDocument, { tabOrder, figures = [] }: Accessi
   return null;
 }
 
-/** The PDF with the fix, or null when it has nothing to mend. */
-export async function fixAccessibility(
-  doc: PdfDocument,
-  { tabOrder, pages, figures = [] }: AccessibilityFix,
-): Promise<Uint8Array | null> {
-  const raw = await RawPdf.parse(doc.save({ incremental: countSignatures(doc) > 0 }));
-  if (!raw) return cannot('Cannot parse the document structure');
+/** The objects of a file to change and append again, each read once. */
+export function valuesOf(raw: RawPdf): CanonicalPdf {
   const objects = new Map<number, { value: Value; gen: number }>();
-  const pdf: CanonicalPdf = {
+  return {
     trailer: parseValue(`<</Root ${raw.rootNum} ${raw.generationOf(raw.rootNum)} R>>`),
     numbers: [],
     object(num) {
@@ -78,6 +71,16 @@ export async function fixAccessibility(
       return object;
     },
   };
+}
+
+/** The PDF with the fix, or null when it has nothing to mend. */
+export async function fixAccessibility(
+  doc: PdfDocument,
+  { tabOrder, pages, figures = [] }: AccessibilityFix,
+): Promise<Uint8Array | null> {
+  const raw = await RawPdf.parse(doc.save({ incremental: countSignatures(doc) > 0 }));
+  if (!raw) return cannot('Cannot parse the document structure');
+  const pdf = valuesOf(raw);
   const changed = new Set<number>();
   const streams: RevisionObject[] = [];
   const pageOf = (num: number) => pdf.object(num).value;
@@ -168,15 +171,10 @@ function takeOut(pdf: CanonicalPdf, parent: Value | undefined, id: number, chang
 /** The page's content with the marked contents `ids` as artifacts. */
 function asArtifacts(pdf: CanonicalPdf, page: Value, content: Uint8Array, ids: Set<number>) {
   const source = toLatin1(content);
-  const properties = at(pdf, resolveValue(pdf, resourcesOf(pdf, page)), 'Properties');
   let out = '';
   let from = 0;
-  for (const { op, operands, start, end } of parseOps(source, true)) {
-    if (op !== 'BDC') continue;
-    const given = parseValue(operands.slice(1).join(' '));
-    const own = given.kind === 'dict' ? given : at(pdf, properties, nameOf(given));
-    const id = at(pdf, own, 'MCID');
-    if (id?.kind !== 'atom' || !ids.has(Number(id.raw))) continue;
+  for (const { id, start, end } of markedContents(pdf, page, source)) {
+    if (!ids.has(id)) continue;
     out += `${source.slice(from, start)}/Artifact BMC`;
     from = end;
   }

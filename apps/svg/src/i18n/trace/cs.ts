@@ -60,5 +60,11 @@ export default {
   'trace.decimals': 'Desetinná místa',
   'trace.nodeWarning': 'Varovat při překročení počtu uzlů',
   'trace.keepOriginal': 'Ponechat původní obrázek viditelný',
+  'trace.keepText': 'Zachovat text jako text',
+  'trace.readingText': 'Čtení textu… {percent}',
+  'trace.noText':
+    'Žádný zdejší text se dostatečně nepodobá žádnému písmu GladOffice. Z písmen budou tvary.',
+  'trace.textFailed':
+    'Text se nepodařilo přečíst. Zkontrolujte připojení a poté znovu zvolte „Zachovat text jako text“.',
   'trace.groupName': 'Vektorizovaný obrázek',
 } satisfies Record<TraceKey, string>

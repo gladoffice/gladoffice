@@ -44,7 +44,7 @@
           "text": "Le jeu de caractères est détecté dans le premier mégaoctet : marque d’ordre des octets, UTF-8 ou UTF-16, puis GB18030, Shift_JIS, Big5, EUC-KR ou Windows-1252."
         },
         {
-          "text": "Les nombres simples deviennent des nombres. Les zéros initiaux (`007`), un signe `+` et les entiers de plus de 15 chiffres restent du texte, pour préserver codes, téléphones et identifiants. Les dates restent du texte quand Paramètres › Région est sur États-Unis ; avec une autre Région, les dates et les nombres écrits à sa manière sont lus comme tels."
+          "text": "Les nombres simples deviennent des nombres. Les zéros initiaux (`007`), un signe `+` et les entiers de plus de 15 chiffres restent du texte, pour préserver codes, téléphones et identifiants. Les dates restent du texte quand Paramètres › Région est sur États-Unis\u00a0; avec une autre Région, les dates et les nombres écrits à sa manière sont lus comme tels."
         },
         {
           "text": "Jusqu’à 1,048,576 lignes et 16,384 colonnes s’ouvrent, comme dans Excel. Si le fichier est plus long, l’application ouvre les premières lignes et le signale."

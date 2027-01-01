@@ -8,8 +8,9 @@
  * `EXDATE`s and moved occurrences (`RECURRENCE-ID`). All-day dates are kept as UTC midnights.
  * DOM-free.
  */
+import { atOnce } from '@gladoffice/platform/slices'
 import { wallTime } from '@gladoffice/platform/wall-time'
-import { contentLines, param, unescapeText, type ContentLine } from './lines'
+import { lineSteps, param, unescapeText, type ContentLine } from './lines'
 import windowsZones from './windows-zones.json' with { type: 'json' }
 
 // a Map: a TZID such as `constructor` must not find an object's own properties
@@ -261,14 +262,23 @@ function parseRule(text: string, eventZone: Zone): Rule | undefined {
 }
 
 /** the events, and how many to-dos (`VTODO`) the file has beside them, which are only counted */
-export function parseIcs(text: string): { events: CalEvent[]; todos: number } {
-  const lines = contentLines(text)
+export const parseIcs = (text: string): Calendar => atOnce(icsSteps(text))
+
+interface Calendar {
+  events: CalEvent[]
+  todos: number
+}
+
+/** `parseIcs` in small steps (`inSlices`): a calendar of 50,000 events takes a second */
+export function* icsSteps(text: string): Generator<void, Calendar> {
+  const lines = yield* lineSteps(text)
   const todos = lines.filter((l) => l.name === 'BEGIN' && /^VTODO$/i.test(l.value.trim())).length
   // the file's own time zones, for names Intl does not know
   const own = new Map<string, Observance[]>()
   let tzid = ''
   let open: Partial<Observance> | null = null
   for (const line of lines) {
+    yield
     const part = /^(?:STANDARD|DAYLIGHT)$/i.test(line.value.trim())
     if (line.name === 'TZID') tzid = line.value.trim()
     else if (line.name === 'BEGIN' && part) open = {}
@@ -296,6 +306,7 @@ export function parseIcs(text: string): { events: CalEvent[]; todos: number } {
   let depth = 0
   let props: ContentLine[] | null = null
   for (const line of lines) {
+    yield
     if (line.name === 'BEGIN') {
       if (line.value.trim().toUpperCase() === 'VEVENT' && props === null) {
         props = []

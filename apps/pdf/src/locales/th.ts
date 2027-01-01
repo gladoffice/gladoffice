@@ -94,6 +94,7 @@ export default {
   'ribbon.review.pencil': 'ปากกา',
   'ribbon.review.eraser': 'ยางลบ',
   'ribbon.review.stamp': 'ตราประทับ',
+  'ribbon.review.translateDocument': 'แปลเอกสาร…',
   'ribbon.review.comments': 'ข้อคิดเห็นทั้งหมด',
   'ribbon.review.stamps.approved': 'อนุมัติแล้ว',
   'ribbon.review.stamps.notApproved': 'ไม่อนุมัติ',
@@ -126,7 +127,7 @@ export default {
   'ribbon.protect.redactText': 'ทำเครื่องหมายข้อความ',
   'ribbon.protect.redactArea': 'ทำเครื่องหมายพื้นที่',
   'ribbon.protect.applyRedactions': 'ใช้',
-  'ribbon.protect.hiddenData': 'Remove hidden data',
+  'ribbon.protect.hiddenData': 'ลบข้อมูลที่ซ่อนอยู่',
   'ribbon.protect.removeMetadata': 'ลบเมตาดาตา',
   'ribbon.layout.insert': 'แทรก',
   'ribbon.layout.delete': 'ลบ',
@@ -351,20 +352,21 @@ export default {
   'dialogs.properties.encrypted': 'เข้ารหัสแล้ว',
   'dialogs.properties.notEncrypted': 'ไม่ได้เข้ารหัส',
   'dialogs.properties.signatures': 'ลายเซ็นดิจิทัล',
-  'dialogs.properties.accessibility': 'Accessibility',
+  'dialogs.properties.accessibility': 'การช่วยสำหรับการเข้าถึง',
   'dialogs.properties.nothingMissing':
-    'Title, language, tags, text, figures and form fields: nothing missing',
-  'dialogs.properties.noTitle': 'No title',
-  'dialogs.properties.noLanguage': 'No language',
-  'dialogs.properties.notTagged': 'No tags for screen readers',
-  'dialogs.properties.noTooltips': 'Form fields without a tooltip: {count} (pages: {pages})',
-  'dialogs.properties.noTabOrder': 'No Tab order set (pages: {pages})',
+    'มีครบทั้งชื่อเรื่อง ภาษา แท็ก ข้อความ ภาพประกอบ และฟิลด์แบบฟอร์ม',
+  'dialogs.properties.noTitle': 'ไม่มีชื่อเรื่อง',
+  'dialogs.properties.noLanguage': 'ไม่ได้ระบุภาษา',
+  'dialogs.properties.notTagged': 'ไม่มีแท็กสำหรับโปรแกรมอ่านหน้าจอ',
+  'dialogs.properties.noTooltips':
+    'ฟิลด์แบบฟอร์มที่ไม่มีคำแนะนำเครื่องมือ: {count} (หน้า: {pages})',
+  'dialogs.properties.noTabOrder': 'ยังไม่ได้ตั้งลำดับการกด Tab (หน้า: {pages})',
   'dialogs.properties.noText':
-    'Pages that are pictures without text: {pages}. {command} makes them readable.',
-  'dialogs.properties.noAlt': 'Figures without alternative text: {count} (pages: {pages})',
-  'dialogs.properties.setTabOrder': 'Set Tab order',
-  'dialogs.properties.figureAlt': 'Alternative text of the figure on page {page}',
-  'dialogs.properties.decorative': 'Decorative',
+    'หน้าที่เป็นรูปภาพและไม่มีข้อความ: {pages}. ใช้ {command} เพื่อให้อ่านข้อความในหน้าเหล่านี้ได้.',
+  'dialogs.properties.noAlt': 'ภาพประกอบที่ไม่มีข้อความแสดงแทน: {count} (หน้า: {pages})',
+  'dialogs.properties.setTabOrder': 'ตั้งลำดับการกด Tab',
+  'dialogs.properties.figureAlt': 'ข้อความแสดงแทนของภาพประกอบในหน้า {page}',
+  'dialogs.properties.decorative': 'ใช้ตกแต่ง',
   'dialogs.protect.title': 'การป้องกันด้วยรหัสผ่าน',
   'dialogs.protect.body': 'เข้ารหัสเอกสารด้วย AES-256',
   'dialogs.protect.userPassword': 'รหัสผ่านสำหรับเปิด',
@@ -408,23 +410,23 @@ export default {
   'dialogs.applyRedactions.elsewhere': 'ข้อความที่ปกปิดยังคงอยู่ใน: {places}',
   'dialogs.applyRedactions.unsearched': 'ไม่ได้ค้นหาใน: {places}',
   'dialogs.hiddenData.found':
-    'The PDF is written anew with only what its pages show, its links and its bookmarks. This is removed:',
+    'ระบบจะเขียนไฟล์ PDF ใหม่โดยเก็บเฉพาะเนื้อหาบนหน้า ลิงก์ และบุ๊กมาร์ก รายการที่จะลบ:',
   'dialogs.hiddenData.none':
-    'No hidden data was found. Remove still writes the file anew, without what earlier saves may have left in it.',
+    'ไม่พบข้อมูลที่ซ่อนอยู่ หากเลือก “ลบ” ระบบจะยังเขียนไฟล์ใหม่โดยไม่รวมข้อมูลที่อาจตกค้างจากการบันทึกครั้งก่อน.',
   'dialogs.hiddenData.stays':
-    'What the pages draw stays, also text that does not show, such as recognized text, and cropped parts of pictures.',
-  'dialogs.hiddenData.forms': 'Form fields (their values stay on the pages)',
-  'dialogs.hiddenData.scripts': 'Scripts and actions',
-  'dialogs.hiddenData.tags': 'Tags for screen readers',
-  'dialogs.hiddenData.other': 'Other data',
+    'เนื้อหาที่ใช้แสดงหน้าจะยังอยู่ รวมถึงข้อความที่มองไม่เห็น เช่น ข้อความจากการรู้จำ และส่วนของรูปภาพที่ถูกครอบตัดออก.',
+  'dialogs.hiddenData.forms': 'ฟิลด์แบบฟอร์ม (ค่าของฟิลด์ยังอยู่บนหน้า)',
+  'dialogs.hiddenData.scripts': 'สคริปต์และการดำเนินการ',
+  'dialogs.hiddenData.tags': 'แท็กสำหรับโปรแกรมอ่านหน้าจอ',
+  'dialogs.hiddenData.other': 'ข้อมูลอื่น',
   'dialogs.hiddenData.signed':
-    'This PDF is digitally signed, and its signatures would no longer be valid. Use a copy without signatures.',
+    'PDF นี้มีลายเซ็นดิจิทัล และการลบข้อมูลจะทำให้ลายเซ็นใช้ไม่ได้ ให้ใช้สำเนาที่ไม่มีลายเซ็น.',
   'dialogs.hiddenData.redactions':
-    'Apply the redactions first: the text under the marks would stay in the file.',
+    'ใช้การปกปิดข้อมูลก่อน เพราะข้อความใต้เครื่องหมายจะยังอยู่ในไฟล์.',
   'dialogs.hiddenData.refused':
-    'This PDF cannot be written anew safely: it has hidden layers, an XFA form or something that cannot be read. Nothing was changed.',
+    'เขียน PDF นี้ใหม่อย่างปลอดภัยไม่ได้ เพราะมีเลเยอร์ที่ซ่อนอยู่ แบบฟอร์ม XFA หรือข้อมูลที่อ่านไม่ได้ ไม่มีการเปลี่ยนแปลงใด ๆ.',
   'dialogs.hiddenData.changed':
-    'The document changed in the meantime. Open Remove hidden data again.',
+    'เอกสารมีการเปลี่ยนแปลงระหว่างนี้ ให้เปิด “ลบข้อมูลที่ซ่อนอยู่” อีกครั้ง.',
   'dialogs.removeMetadata.signed':
     'PDF นี้มีลายเซ็นดิจิทัล การลบเมตาดาตาจะเขียนไฟล์ใหม่ทั้งไฟล์ ทำให้ลายเซ็นทั้งหมดใช้ไม่ได้อีกต่อไป',
   'dialogs.createId.title': 'ID ดิจิทัลใหม่',
@@ -541,7 +543,7 @@ export default {
   'edit.case.menu': 'เปลี่ยนตัวพิมพ์เล็ก/ใหญ่',
   'edit.case.sentence': 'ขึ้นต้นประโยคด้วยตัวพิมพ์ใหญ่',
   'edit.image.insert': 'รูปภาพ',
-  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  // docs/spec/pdf-image-tools.md, Insert image
   'edit.image.upload': 'อัปโหลดรูปภาพ…',
   'edit.image.imageLibrary': 'คลังรูปภาพ…',
   'edit.image.svgLibrary': 'คลังแอสเซ็ต SVG…',
@@ -697,7 +699,7 @@ export default {
   'forms.xfa.saveMessage':
     'การบันทึก PDF นี้อาจทำให้ข้อมูลแบบฟอร์ม XFA สูญหาย โปรดเก็บสำเนาไฟล์ต้นฉบับก่อนดำเนินการต่อ',
   'forms.xfa.continueSave': 'บันทึกต่อไป',
-  'protect.hiddenDataRemoved': 'Hidden data removed.',
+  'protect.hiddenDataRemoved': 'ลบข้อมูลที่ซ่อนอยู่แล้ว.',
   'protect.metadataRemoved': 'ลบเมตาดาตาของเอกสารแล้ว',
   'protect.alreadyEncrypted':
     'เอกสารได้รับการป้องกันอยู่แล้ว ลบการรักษาความปลอดภัยก่อนจึงจะเปลี่ยนแปลงได้',
@@ -1022,7 +1024,8 @@ export default {
   'aiSteps.annotationRemove': 'ลบคำอธิบายประกอบ',
   'aiSteps.signature': 'วางลายเซ็น',
   'aiSteps.bookmarksSet': 'แทนที่บุ๊กมาร์ก',
-  'aiSteps.accessibilitySet': 'Changed the accessibility of the document',
+  'aiSteps.accessibilitySet': 'แก้ไขการช่วยสำหรับการเข้าถึงของเอกสารแล้ว',
+  'aiSteps.textsWrite': 'เขียนข้อความที่แปลแล้ว',
   'aiSteps.compress': 'บีบอัด PDF',
   'aiSteps.ocr': 'จดจำข้อความ',
   'aiSteps.render': 'เรนเดอร์{pages}',

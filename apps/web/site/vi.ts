@@ -20,7 +20,7 @@ export default {
   // About
   aboutTitle: 'Giới thiệu về {brand}',
   aboutDescription:
-    'Bộ văn phòng nguồn mở ưu tiên riêng tư (web/máy tính): tài liệu, bảng tính, bản trình bày, PDF, thiết kế, video, hình ảnh, âm nhạc và bản nhạc… không cần đăng ký, không theo dõi',
+    'Ứng dụng này là gì và làm được gì, phiên bản nào đang trực tuyến, mã nguồn và giấy phép ở đâu, và cách liên hệ với chúng tôi.',
   aboutIntro:
     '{brand} là bộ ứng dụng văn phòng miễn phí, mã nguồn mở dành cho trình duyệt và máy tính.',
   aboutApps:
@@ -116,7 +116,7 @@ export default {
   builtOnSpeech:
     'Kokoro, CMUdict, jieba và pypinyin (chuyển văn bản thành giọng nói ngoại tuyến; dữ liệu huấn luyện cho các giọng tiếng Trung của Kokoro được cấp phép từ LongMaoData).',
   builtOnSpeechToText:
-    'Whisper, Silero VAD và OpenCC (chuyển giọng nói thành văn bản ngoại tuyến; OpenAI đã huấn luyện Whisper trên 680.000 giờ âm thanh và bản chép lời thu thập từ internet, dữ liệu mà họ chưa công bố);',
+    'Whisper, Silero VAD và OpenCC (chuyển giọng nói thành văn bản ngoại tuyến);',
   enginesText:
     'Giấy phép và thông tin ghi công của các thành phần này có trong {notices}; các lời cảm ơn bổ sung có trong {notice}.',
   mtxText:
@@ -172,13 +172,20 @@ export default {
     'Không có tài nguyên bên ngoài. Các mẫu và tệp khác được lưu trữ trên tên miền của chính chúng tôi; chúng tôi không dùng hotlink hay nhúng nội dung từ các trang web khác.',
   documentsHeading: 'Tài liệu của bạn',
   documentsText:
-    'Tài liệu bạn mở, tạo và chỉnh sửa không bao giờ rời khỏi thiết bị. Danh sách tệp gần đây và các bản sao khôi phục dùng để bảo vệ công việc chưa lưu nằm trong bộ nhớ của trình duyệt (IndexedDB). Bộ nhớ đệm ngoại tuyến chỉ chứa ứng dụng và các tệp ứng dụng tải xuống từ các trang của chúng tôi: mẫu, ảnh, nhạc, phông chữ, cùng bộ chuyển đổi, dữ liệu nhận dạng văn bản, mô hình AI và giọng nói sau khi bạn dùng đến chúng. Bộ nhớ đệm này không bao giờ chứa tài liệu của bạn.',
+    'Tài liệu bạn mở, tạo và chỉnh sửa không bao giờ rời khỏi thiết bị. Ngoài nội dung gửi tới nhà cung cấp AI (bên dưới), có ba ngoại lệ, và cả ba đều do bạn chủ động. Khi một trang web khác gửi tệp tới GladOffice và bạn đồng ý mở, thao tác lưu sẽ gửi tệp đã chỉnh sửa trở lại trang web đó. Tính năng Điều khiển từ xa bằng điện thoại của ứng dụng máy tính gửi các trang chiếu và ghi chú thuyết trình của bạn tới điện thoại qua mạng cục bộ, không mã hóa. Khi bạn xuất bản một trang web, các tệp của trang được gửi tới dịch vụ bạn đã chọn (bên dưới).Danh sách tệp gần đây và các bản sao khôi phục dùng để bảo vệ công việc chưa lưu nằm trong bộ nhớ của trình duyệt (IndexedDB). Bộ nhớ đệm ngoại tuyến chỉ chứa ứng dụng và các tệp ứng dụng tải xuống từ các trang của chúng tôi (mẫu, ảnh, nhạc, phông chữ, cùng bộ chuyển đổi, dữ liệu nhận dạng văn bản, mô hình AI và giọng nói sau khi bạn dùng đến chúng), không bao giờ chứa tài liệu của bạn.',
   aiHeading: 'AI',
   aiText:
-    'AI mặc định tắt. Chỉ khi bạn đã cấu hình nhà cung cấp AI của mình và bấm Gửi, nội dung mới đi thẳng từ trình duyệt tới nhà cung cấp đó và chịu sự điều chỉnh của chính sách quyền riêng tư của họ. Dữ liệu không qua máy chủ của chúng tôi, còn khóa luôn nằm trên thiết bị của bạn. Tính năng nhận dạng văn bản, xóa nền, xóa vật thể bằng AI và chuyển văn bản thành giọng nói không cần nhà cung cấp. Chúng chạy trên thiết bị của bạn; mô hình và dữ liệu cần thiết được tải từ trang của chúng tôi trong lần dùng đầu tiên. Nội dung được xử lý không rời khỏi thiết bị.',
+    'AI mặc định tắt. Sau khi bạn cấu hình nhà cung cấp AI của mình, nội dung chỉ được gửi thẳng từ trình duyệt tới nhà cung cấp đó khi bạn nhấn Gửi hoặc bắt đầu một lệnh AI, chẳng hạn Dịch tài liệu, Kiểm tra chính tả hoặc Tạo ảnh. Kiểm tra kết nối và Dùng các cài đặt này gửi một phép thử ngắn. Dữ liệu không qua máy chủ của chúng tôi, còn khóa luôn nằm trên thiết bị của bạn. Tính năng nhận dạng văn bản, nhận dạng giọng nói, xóa nền, xóa vật thể bằng AI, Phóng to và cải thiện ảnh thông minh, Khử nhiễu thông minh và chuyển văn bản thành giọng nói không cần nhà cung cấp: chúng chạy trên thiết bị của bạn, với mô hình và dữ liệu được tải từ trang của chúng tôi trong lần dùng đầu tiên, và nội dung được xử lý không rời khỏi thiết bị.',
   externalHeading: 'Nội dung bên ngoài trong tài liệu',
   externalText:
     'GladOffice không tải ảnh mà tài liệu liên kết từ các trang khác. Ứng dụng hiển thị một khung giữ chỗ hoặc liên kết, nên khi mở tài liệu, ứng dụng không kết nối tới trang nào khác. Nội dung bạn tự nhúng trong Design, Website & App và Slides, ví dụ video hoặc bản đồ, chỉ được tải từ trang nguồn khi bạn bấm Xem trước. Trang web đã xuất sẽ tải nội dung này như thường lệ. Khi bạn ký tài liệu có dấu thời gian, chỉ dấu vân tay của chữ ký được gửi đến máy chủ cấp dấu thời gian do bạn chỉ định.',
+  publishHeading: 'Xuất bản trang web',
+  publishText:
+    'Khi bạn nhấn Xuất bản, GladOffice gửi các tệp của trang web và token truy cập hoặc thông tin đăng nhập của bạn thẳng từ thiết bị của bạn tới dịch vụ bạn đã chọn, Cloudflare hoặc GitHub, và không gửi cho ai khác. Khi bạn nhấn Đăng nhập, hoặc mở hay lưu các bài viết của một trang web đã xuất bản, GladOffice cũng trao đổi trực tiếp với dịch vụ đó. Ngoài ra, không có gì được gửi đi trước khi bạn nhấn Xuất bản. Ai cũng mở được trang đã xuất bản, và mọi người đều xem được các tệp của một kho lưu trữ công khai.',
+  publishToken:
+    'Token hay thông tin đăng nhập không bao giờ nằm trong tài liệu hay bản sao lưu cài đặt. Trong ứng dụng máy tính, chúng được giữ trong chuỗi khóa của hệ thống hoặc, khi không có chuỗi khóa, chỉ đến khi bạn đóng ứng dụng; dòng lệnh lưu thông tin đăng nhập của nó trong một tệp chỉ bạn đọc được. Trong ứng dụng web, vốn chỉ xuất bản lên GitHub, token được giữ trong bộ nhớ đến khi bạn đóng hoặc tải lại trang hoặc, nếu bạn chọn ghi nhớ, được lưu không mã hóa trong trình duyệt này đến khi bạn xóa dữ liệu của trang. “Quên token” hoặc “Đăng xuất” xóa chúng bất cứ lúc nào.',
+  publishKept:
+    'Tài liệu ghi nhớ trang web nằm ở đâu: với Cloudflare là tài khoản, tên và địa chỉ, với GitHub là kho lưu trữ, nhánh và thư mục. Kho lưu trữ cũng chứa ID nội bộ của tài liệu và danh sách các tệp của trang web.',
   logsHeading: 'Nhật ký máy chủ',
   logsText:
     'Trang web gồm các trang tĩnh được lưu trữ trên Cloudflare; chúng tôi không vận hành máy chủ riêng nào và không lưu nhật ký truy cập. Để cung cấp các trang và ngăn chặn tấn công, Cloudflare xử lý thông tin kỹ thuật của mỗi lượt truy cập (như địa chỉ IP và thông tin trình duyệt, cùng cookie bảo mật khi cần) theo {cloudflarePolicy}, không nằm dưới sự kiểm soát của chúng tôi. Chúng tôi đã tắt mọi tính năng thống kê tùy chọn của Cloudflare (như Web Analytics và thông tin chuyên sâu về hiệu suất trình duyệt), và các trang của chúng tôi không chứa bất kỳ tập lệnh phân tích nào; bảng điều khiển chỉ hiển thị các số liệu tổng cộng tích hợp sẵn của nền tảng, không bao giờ hiển thị từng khách truy cập.',
@@ -196,7 +203,7 @@ export default {
     'Việc GladOffice Bridge sử dụng thông tin tuân thủ Chính sách về dữ liệu người dùng của Chrome Web Store, bao gồm cả các yêu cầu về việc sử dụng hạn chế (Limited Use).',
   desktopHeading: 'Ứng dụng máy tính, di động và dòng lệnh',
   desktopText:
-    'Ứng dụng máy tính, ứng dụng di động và công cụ dòng lệnh không thu thập dữ liệu. Trong các ứng dụng, AI hoạt động như mô tả ở trên, nhưng yêu cầu được gửi từ ứng dụng thay vì trình duyệt; các khóa bạn chọn ghi nhớ được giữ trong kho lưu trữ bảo mật của hệ thống. Khoảng một lần mỗi ngày, ứng dụng máy tính kiểm tra bản mới trên GitHub, nơi các bản phát hành được đăng, và không gửi thông tin nhận dạng nào ngoài số phiên bản. Trong Cập nhật và lưu trữ, bạn có thể chọn nhận thông báo trước hoặc không kiểm tra bản cập nhật. Bản thân công cụ dòng lệnh không gửi yêu cầu mạng.',
+    'Ứng dụng máy tính, ứng dụng di động và công cụ dòng lệnh không thu thập dữ liệu. Trong các ứng dụng, AI hoạt động như mô tả ở trên, nhưng yêu cầu được gửi từ ứng dụng thay vì trình duyệt; các khóa bạn chọn ghi nhớ được giữ trong kho lưu trữ bảo mật của hệ thống. Khoảng một lần mỗi ngày, ứng dụng máy tính kiểm tra bản mới trên GitHub, nơi các bản phát hành được đăng, và không gửi thông tin nhận dạng nào ngoài số phiên bản. Trong Cập nhật và lưu trữ, bạn có thể chọn nhận thông báo trước hoặc không kiểm tra bản cập nhật. Công cụ dòng lệnh chỉ tải xuống những ảnh mà bạn cung cấp địa chỉ, cùng các mẫu, nhạc, ảnh và tệp nhận dạng văn bản từ các trang của chính chúng tôi khi một lệnh cần đến; lệnh verify-site của công cụ còn đọc trang mà bạn chỉ định và danh sách bản phát hành trên GitHub. Các lệnh publish và content của công cụ kết nối tới Cloudflare hoặc GitHub bằng token truy cập của bạn khi bạn chạy chúng, để xuất bản trang web hoặc để đọc và lưu các bài viết của trang.',
   changesHeading: 'Thay đổi',
   changesText: 'Khi trang này thay đổi, chúng tôi cập nhật ngày ở cuối trang.',
   questionsHeading: 'Đề xuất và câu hỏi',

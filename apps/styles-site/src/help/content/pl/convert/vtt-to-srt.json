@@ -3,7 +3,7 @@
   "description": "Zamień napisy WebVTT .vtt na SubRip .srt do edytorów wideo, odtwarzaczy i TV. Za darmo, w przeglądarce, bez wysyłania. Co jest pomijane i dlaczego.",
   "h1": "Konwersja VTT na SRT",
   "lead": "Zamień napisy WebVTT, np. z internetowego wideo lub nagrania, w SRT odczytywany przez edytory wideo, odtwarzacze i telewizory. Napisy zachowują czasy i tekst.",
-  "app": "text",
+  "app": "subtitles",
   "why": {
     "h2": "Po co konwertować VTT na SRT",
     "text": "WebVTT to format napisów w internecie, ale wiele edytorów wideo, odtwarzaczy komputerowych, telewizorów i formularzy oczekuje plików SubRip `.srt`. SRT jest prostszy i odczytywany niemal wszędzie."
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Otwórz plik VTT",
-      "text": "Naciśnij **Otwórz Kod i tekst** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.vtt` lub upuść go w oknie."
+      "text": "Naciśnij **Otwórz Edytor napisów** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.vtt` lub upuść go w oknie."
     },
     {
       "title": "Zapisz jako SRT",
-      "text": "Wybierz Plik › Zapisz jako…, a następnie **Napisy SubRip (.srt)** na liście Zapisz jako typ."
+      "text": "Wybierz Plik › Zapisz jako…, a następnie **Napisy SubRip (.srt)**. Gdy nowy format nie może czegoś przechować, aplikacja najpierw to wymienia."
     },
     {
       "title": "Wybierz miejsce zapisu",
@@ -53,7 +53,7 @@
       "text": "Nagłówek `WEBVTT` oraz bloki `NOTE`, `STYLE` i `REGION` są usuwane."
     },
     {
-      "text": "Wiersze kończą się znakiem LF. Jeśli starszy odtwarzacz wymaga CRLF z systemu Windows, otwórz nowy plik i wybierz CRLF w ustawieniach końca wierszy na pasku stanu."
+      "text": "Wiersze kończą się znakiem LF. Jeśli starszy odtwarzacz wymaga CRLF z systemu Windows, otwórz nowy plik w aplikacji Kod i tekst i wybierz CRLF na pasku stanu."
     }
   ],
   "sections": [
@@ -70,6 +70,6 @@
     "formats/srt",
     "formats/webm",
     "apps/video",
-    "apps/text"
+    "apps/subtitles"
   ]
 }

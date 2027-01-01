@@ -12,7 +12,7 @@
           "text": "Eigene Dateien: Die Apps stammen von gladoffice.com. Schriftarten, Vorlagen, Bilder aus der Bibliothek und Musik kommen von den Websites, die GladOffice unter gladoffice.com betreibt. Jede Ressource wird bei der ersten Nutzung geladen."
         },
         {
-          "text": "Den Dokumentkonverter, die Daten zur Texterkennung, die Modelle zum Entfernen von Hintergründen und Objekten sowie die Stimmen für die Sprachausgabe lädt die App beim ersten Gebrauch direkt von der Website von GladOffice. Das entfällt, wenn die vollständige Web-App oder die Desktop-App sie bereits enthält."
+          "text": "Den Dokumentkonverter, die Daten zur Texterkennung, die Modelle zum Entfernen von Hintergründen und Objekten, zum Vergrößern, Entrauschen und zur Spracherkennung sowie die Stimmen für die Sprachausgabe lädt die App beim ersten Gebrauch direkt von der Website von GladOffice. Das entfällt, wenn die vollständige Web-App oder die Desktop-App sie bereits enthält. Womit sie arbeiten, bleibt auf Ihrem Gerät."
         },
         {
           "text": "Ihr KI-Anbieter wird nur so kontaktiert, wie unter [KI einrichten](guides/ai) beschrieben."
@@ -34,6 +34,18 @@
         },
         {
           "text": "Wenn Sie einen lokalen Agenten oder die kopierte Eingabeaufforderung nutzen, kommuniziert Ihr Agent oder KI-Werkzeug mit dem jeweiligen Anbieter zu dessen Bedingungen. GladOffice hat keinen Einblick in diesen Datenverkehr."
+        },
+        {
+          "text": "Hat eine andere Website die Datei in GladOffice geöffnet, nachdem Sie auf einer Seite zugestimmt haben, die die Website nennt, sendet „Speichern“ die bearbeitete Datei an diese Website zurück. Sie wandert zwischen zwei Seiten Ihres Browsers, und GladOffice hat keinen Server dazwischen."
+        },
+        {
+          "text": "Die **Handy-Fernbedienung** einer Bildschirmpräsentation in der Desktop-App sendet die Folien und Ihre Notizen über Ihr eigenes Netzwerk ohne Verschlüsselung an das Handy, bis Sie ihr Panel schließen oder die Präsentation beenden. Nutzen Sie sie nur in einem Netzwerk, dem Sie vertrauen."
+        },
+        {
+          "text": "Beim Veröffentlichen einer Website werden ihre Dateien und Ihr Zugriffstoken an Cloudflare oder GitHub gesendet, wenn Sie auf **Veröffentlichen** klicken, wie [Eine Website veröffentlichen](guides/publish-website) beschreibt."
+        },
+        {
+          "text": "Kamera, Mikrofon und Bildschirm werden nur gelesen, während Sie aufnehmen oder diktieren, nachdem Ihr Browser oder System Sie gefragt hat. Eine Aufnahme kommt in Ihr Dokument und nirgendwohin sonst. Vom Diktierten werden nur die Wörter eingefügt; der Ton wird nicht behalten."
         }
       ]
     },

@@ -14,7 +14,7 @@ import {
   translateTexts,
   type TranslatableText,
 } from '@gladoffice/i18n/translate-texts'
-import { aiGenerationNow } from '@gladoffice/platform/ai-mode'
+import { aiGenerationNow, copiesPrompt } from '@gladoffice/platform/ai-mode'
 import type { WorkbookTextEdits } from '@gladoffice/sheets-core/workbook-texts'
 import type { CapturedTexts } from '../web/workbook-texts'
 import { SET_RANGE_VALUES_COMMAND } from './app-constants'
@@ -49,7 +49,7 @@ export function textsLocked(state: LazyWorkbookState): boolean {
 }
 
 /** The texts at the top of the active sheet, for the language of the workbook. */
-export function firstWords({ workbook }: TranslateContext): string {
+function firstWords({ workbook }: TranslateContext): string {
   const sheet = workbook.getActiveSheet()
   return sheet
     .getRange(0, 0, Math.min(60, sheet.getMaxRows()), Math.min(20, sheet.getMaxColumns()))
@@ -59,6 +59,19 @@ export function firstWords({ workbook }: TranslateContext): string {
     .join(' ')
     .slice(0, 5000)
 }
+
+/** What the dialog needs of the open workbook. */
+export const translateHost = (
+  ctx: TranslateContext,
+  capture: () => Promise<CapturedTexts>,
+  lang: () => Lang,
+): TranslateHost => ({
+  pages: 'page',
+  replaceOff: textsLocked(ctx.state) ? 'locked' : undefined,
+  handOver: copiesPrompt() ? ctx.askAi : undefined,
+  sample: () => firstWords(ctx),
+  run: (choice, progress) => translateOpenWorkbook(ctx, capture, lang(), choice, progress),
+})
 
 export async function translateOpenWorkbook(
   ctx: TranslateContext,

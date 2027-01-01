@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The page's side of a model worker (speech to text, translation on the device): one worker for
-// the page, started on first use and ended after two minutes with no request, so its models' memory
-// goes with it.
+// the page, started on first use and ended when it has had no request for a while, so its models'
+// memory goes with it.
 
 /** what such a worker answers, by the request's id; `AbortError` as the message: cancelled */
 export type WorkerReply<Progress> =
@@ -13,15 +13,19 @@ interface Asking<Progress> {
   signal?: AbortSignal | undefined
   onProgress?: ((progress: Progress) => void) | undefined
   transfer?: Transferable[]
+  /** what the worker needs before this request */
+  prepare?: (worker: Worker) => void
 }
 
-const IDLE_MS = 120_000
+/** longer than a dictation waits for a voice (docs/spec/stt.md) */
+const IDLE_MS = 150_000
 
 const abortError = () => new DOMException('Cancelled', 'AbortError')
 
 export function workerClient<Progress, Reply extends WorkerReply<Progress>>(
   create: () => Worker,
   failure: string,
+  onStop?: () => void,
 ) {
   let worker: Worker | null = null
   /** a WebAssembly runtime that crashed stays broken: the next request starts a new worker */
@@ -35,6 +39,7 @@ export function workerClient<Progress, Reply extends WorkerReply<Progress>>(
     worker?.terminate()
     worker = null
     broken = false
+    onStop?.()
   }
   const start = (): Worker => {
     if (worker) return worker
@@ -51,7 +56,7 @@ export function workerClient<Progress, Reply extends WorkerReply<Progress>>(
   /** sends the request with its id; a Cancel sends `{ type: 'cancel', id }` */
   return (
     request: object,
-    { signal, onProgress, transfer = [] }: Asking<Progress> = {},
+    { signal, onProgress, transfer = [], prepare }: Asking<Progress> = {},
   ): Promise<Extract<Reply, { type: 'result' }>> => {
     if (signal?.aborted) return Promise.reject(abortError())
     const id = ++next
@@ -77,7 +82,9 @@ export function workerClient<Progress, Reply extends WorkerReply<Progress>>(
         if (reply.type === 'result') resolve(reply as Extract<Reply, { type: 'result' }>)
         else reject(reply.message === 'AbortError' ? abortError() : new Error(reply.message))
       })
-      start().postMessage({ ...request, id }, transfer)
+      const to = start()
+      prepare?.(to)
+      to.postMessage({ ...request, id }, transfer)
     })
   }
 }

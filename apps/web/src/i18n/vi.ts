@@ -71,9 +71,8 @@ export default {
   action_audio: 'Âm thanh mới',
   description_audio: 'Ghi âm, cắt, làm sạch và trộn âm thanh, với hiệu ứng và nhiều rãnh',
   untitled_audio: 'Âm thanh chưa đặt tên',
-  label_subtitles: 'Phụ đề',
+  label_subtitles: 'Trình chỉnh sửa phụ đề',
   action_subtitles: 'Phụ đề mới',
-  description_subtitles: 'Chỉnh sửa, căn thời gian, kiểm tra và chuyển đổi phụ đề bên cạnh video',
   untitled_subtitles: 'Phụ đề chưa đặt tên',
   label_scene3d: '3D',
   action_scene3d: 'Cảnh 3D mới',
@@ -87,13 +86,13 @@ export default {
   label_notebook: 'Notebook',
   label_video: 'Video',
   label_model: 'Mô hình 3D',
-  label_hex: 'Hex',
+  label_hex: 'Trình chỉnh sửa hex',
   label_paged: 'DjVu và XPS',
   label_cad: 'Bản vẽ CAD',
   looksLike: '{name} có vẻ là tệp {format}; đã mở bằng {app}',
-  label_viewers: 'Trình xem khác',
+  label_viewers: 'Trình xem/chỉnh sửa khác',
   description_viewers:
-    'Sách điện tử, tệp nén, phông chữ, email, lịch, notebook, video, mô hình 3D và mọi tệp dưới dạng hex',
+    'Phụ đề, sách điện tử, tệp nén, phông chữ, email, lịch, notebook, video, mô hình 3D và mọi tệp dưới dạng hex',
   backToHome: 'Quay lại Trang chủ',
   viewersOpenAsHex: 'Mở tệp dưới dạng hex',
   label_convert: 'Chuyển đổi hàng loạt',
@@ -107,8 +106,9 @@ export default {
   convertTo: 'Chuyển đổi sang',
   convertOneForAll: 'Một định dạng cho tất cả',
   convertPerType: 'Một định dạng cho mỗi loại',
-  convertUseRecipe: 'Use a recipe',
+  convertUseRecipe: 'Dùng công thức',
   convertPictures: 'Hình ảnh',
+  convertSubtitles: 'Phụ đề',
   convertQuality: 'Chất lượng',
   convertResize: 'Đổi kích thước',
   convertResizeNone: 'Không',
@@ -281,7 +281,7 @@ export default {
   downloadingEditor: 'Đang tải xuống trình chỉnh sửa {name}…',
   editorFrameTitle: 'Trình chỉnh sửa {kind}: {name}',
   editorOpensSlowly:
-    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
+    'Ứng dụng đã mất hơn 3 phút để mở tệp. Tệp có thể bị hỏng hoặc có dung lượng rất lớn. Nếu mở được, tệp sẽ xuất hiện ở đây.',
   editorLoadFailed:
     'Không tải được trình chỉnh sửa. Hãy kiểm tra kết nối và thử lại. Trình chỉnh sửa cần được tải trực tuyến một lần trước khi có thể mở ngoại tuyến.',
   couldNotOpenTitle: 'Không mở được {name}',
@@ -338,12 +338,12 @@ export default {
   convertReasonNotOffered: 'Tệp này không hỗ trợ {format}',
   convertReasonTooLong: 'Quá trình chuyển đổi mất quá nhiều thời gian',
   convertSvgAsPicture:
-    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
+    'PDF lưu bản vẽ dưới dạng ảnh vì có hiệu ứng, mặt nạ hoặc phông chữ sẽ hiển thị khác ở dạng vectơ.',
   convertReasonNoVideo: 'Trình duyệt này không thể xuất video',
   storageUnavailable: 'Không dùng được bộ nhớ trình duyệt: {error}',
   errorDiskFull:
     'Ổ đĩa đã đầy. Hãy giải phóng dung lượng rồi thử lại, hoặc dùng “Lưu dưới dạng” để lưu tài liệu đang mở vào nơi khác.',
-  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
+  errorFileTooLarge: 'Tệp vượt quá giới hạn {limit} MB mà ứng dụng có thể mở.',
   languageSaveFailed: 'Trình duyệt này không cho phép lưu lựa chọn ngôn ngữ.',
   recoveryAvailable: 'Có bản sao khôi phục cục bộ của “{name}”.',
   recoveryAvailableMany: 'Công việc chưa lưu từ phiên trước: {n} tài liệu.',
@@ -431,7 +431,8 @@ export default {
   fontNoticeSimilarFont: 'một phông chữ tương tự',
   fontsReplacedAsk: 'Các phông chữ này không có ở đây và sẽ được thay thế: {fonts}',
   fontsReplacedContinue: 'Tiếp tục',
-  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
+  missingFontsShown:
+    'Dùng phông chữ tương tự để thay cho phông chữ không có trên thiết bị này: {fonts}',
   editorChoiceLabel: 'Trình chỉnh sửa cho tệp này',
   openWithEditor: 'Mở bằng {editor}',
   markdownAsSource: 'Đang chỉnh sửa nguồn Markdown.',
@@ -631,10 +632,10 @@ export default {
   appUpdatesMode_auto: 'Tự động kiểm tra và cài đặt',
   appUpdatesMode_notify: 'Kiểm tra và thông báo cho tôi',
   appUpdatesMode_off: 'Không kiểm tra',
-  appUpdatesDebApt:
-    'Đã cài đặt từ gói .deb: trình cập nhật phần mềm của hệ thống sẽ cài đặt các phiên bản mới.',
-  appUpdatesDebManual:
-    'Đã cài đặt từ gói .deb: GladOffice sẽ báo cho bạn khi có phiên bản mới và cung cấp liên kết tải xuống.',
+  appUpdatesPackageSystem:
+    'Đã cài đặt từ gói {package}: trình cập nhật phần mềm của hệ thống sẽ cài đặt các phiên bản mới.',
+  appUpdatesPackageManual:
+    'Đã cài đặt từ gói {package}: GladOffice sẽ báo cho bạn khi có phiên bản mới và cung cấp liên kết tải xuống.',
   appUpdatesDmgManual:
     'Đã cài đặt từ tệp .dmg: GladOffice sẽ báo cho bạn khi có phiên bản mới và cung cấp liên kết tải xuống.',
   updateSettingTitle: 'Bạn muốn cập nhật GladOffice theo cách nào?',
@@ -654,7 +655,7 @@ export default {
     'Xóa mẫu, phông chữ, hình ảnh và nhạc đã lưu trong bộ nhớ đệm (khoảng {size})',
   appUninstall_nsis:
     'Windows: Cài đặt › Ứng dụng › Ứng dụng đã cài đặt, rồi chọn GladOffice › Gỡ cài đặt.',
-  appUninstall_deb: 'Linux (.deb): chạy {command} trong terminal.',
+  appUninstall_command: 'Linux ({package}): chạy {command} trong terminal.',
   appUninstall_appimage: 'Linux (AppImage): xóa tệp AppImage.',
   appUninstall_dmg:
     'macOS: thoát GladOffice, rồi chuyển ứng dụng từ thư mục Ứng dụng vào Thùng rác.',
@@ -708,14 +709,16 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'Ký hiệu ABC (.abc)',
   saveFormat_glad: 'Thiết kế GladOffice (.glad)',
-  saveFormat_site: 'Website Design (.glad)',
-  saveFormat_video: 'Video Design (.glad)',
+  saveFormat_site: 'Thiết kế trang web (.glad)',
+  saveFormat_video: 'Thiết kế video (.glad)',
+  saveFormat_deck: 'Thiết kế bản trình bày (.glad)',
   saveFormat_gladdoc: 'Tài liệu GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'Thư mục tài liệu GladOffice (.gladdoc)',
   saveFormat_gladsheet: 'Bảng tính GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Thư mục bảng tính GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Thư mục thiết kế GladOffice (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
+  saveFormat_gladsound: 'Âm thanh GladOffice (.gladsound)',
   saveFormat_gladaudio: 'Dự án âm thanh GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Thư mục dự án âm thanh GladOffice (.gladaudio)',
   saveFormat_gladimage: 'Ảnh có lớp của GladOffice (.gladimage)',
@@ -742,6 +745,7 @@ export default {
   saveFormat_hyperframes: 'Composition HyperFrames (.zip)',
   saveFormat_remotion: 'Dự án Remotion (.zip)',
   saveFormat_astro: 'Dự án Astro (.zip)',
+  saveFormat_hugo: 'Dự án Hugo (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Đã liên kết với {document}',
   linkedPictureUpdated: 'Hình ảnh đã được cập nhật từ thẻ chỉnh sửa',
@@ -802,7 +806,7 @@ export default {
   libraryPictures: 'Thư viện ảnh',
   librarySvgAssets: 'Thư viện tài nguyên SVG',
   librarySounds: 'Thư viện âm thanh',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: 'Khi bạn chọn một mục',
   libraryModeNew: 'Tệp mới',
   libraryModeInsert: 'Chèn vào {name}',
@@ -815,8 +819,8 @@ export default {
   versionHistory: 'Lịch sử phiên bản',
   versionHistoryMenu: 'Lịch sử phiên bản…',
   openFolderMenu: 'Mở thư mục…',
-  openFromCloudMenu: 'Open from Google Drive…',
-  saveToCloudMenu: 'Save to Google Drive…',
+  openFromCloudMenu: 'Mở từ Google Drive…',
+  saveToCloudMenu: 'Lưu vào Google Drive…',
   versionsNone:
     'Chưa có phiên bản nào. Mỗi lần lưu tài liệu này, một phiên bản sẽ được giữ lại trên thiết bị này.',
   versionPreview: 'Xem trước',
@@ -826,16 +830,17 @@ export default {
   versionsLoadFailed: 'Không tải được lịch sử phiên bản: {error}',
   versionKeepFailed: 'Không thể giữ lại phiên bản của “{name}” trong lịch sử: {error}',
   versionMissing: 'Phiên bản này không còn được lưu trên thiết bị này.',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: 'Lưu lịch sử vào thư mục…',
   gitFolderPickHolder: 'Chọn thư mục chứa {name} hoặc một thư mục cấp trên.',
   gitFolderLarge:
     '{name} có tệp lớn ({size}). Lịch sử lưu một bản sao đầy đủ mỗi khi có thay đổi, nên dung lượng thư mục tăng thêm một lượng như vậy mỗi lần.',
   gitIgnoresDocument:
     'Git bỏ qua “{path}”, nên các phiên bản của “{name}” được giữ lại trên thiết bị này, không phải trong lịch sử của thư mục.',
-  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
+  gitFolderNowFolder:
+    '{name} hiện là thư mục, nên lịch sử hiển thị các thay đổi bên trong thư mục đó.',
   gitVersionKeptHere:
-    'This version of {name} is kept on this device, not in the folder’s history: {error}',
+    'Phiên bản này của {name} được lưu trên thiết bị này vì không ghi được vào lịch sử thư mục: {error}',
   saveWithNoteMenu: 'Lưu kèm ghi chú…',
   saveWithNote: 'Lưu kèm ghi chú',
   saveNote: 'Ghi chú',
@@ -876,7 +881,7 @@ export default {
   hiddenDataRemoved:
     'Đã xóa dữ liệu ẩn và mở lại tài liệu. Bạn chỉ có thể hoàn tác các thay đổi từ thời điểm này trở đi.',
   hiddenDataPivots:
-    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
+    'Các PivotTable sau có thể vẫn chứa giá trị từ những hàng và cột đã xóa: {names}. Hãy kiểm tra trước khi chia sẻ tệp.',
   hiddenDataFailed: 'Không thể kiểm tra tài liệu: {error}',
   hiddenDataChanged:
     'Tài liệu đã thay đổi trong lúc xóa dữ liệu ẩn nên không có dữ liệu nào bị xóa. Hãy thử lại.',
@@ -917,7 +922,7 @@ export default {
   openElsewhereEditHere: 'Chỉnh sửa tại đây',
   openElsewhereSaveBlocked:
     'Tệp “{name}” đang mở trong cửa sổ khác nên chưa được lưu ở đây. Trước tiên, hãy chọn “Chỉnh sửa tại đây”.',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: 'Cần GladOffice mới hơn để mở {name}',
   newerFile:
     'Tệp này được tạo bằng phiên bản GladOffice mới hơn. Hãy cập nhật GladOffice để mở tệp.',

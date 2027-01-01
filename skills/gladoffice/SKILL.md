@@ -2,7 +2,7 @@
 name: gladoffice
 description: Create, convert, read and edit documents locally with the gladoffice command line (npx gladoffice). Build a new presentation (pptx) from a brief through a checked outline and per-page spec, a new spreadsheet (xlsx) from CSV or JSON data with formulas, a new Word document (docx) from Markdown or HTML, or a GladOffice design (.glad: posters, social posts, web and app screens, slides) from a template or a blank size, or a song (.gladmusic) rendered to WAV or MP3; convert between pdf, docx, xlsx, pptx, md, html and csv; read the structure and text of an existing file (including the user's own docx / xlsx / pptx / pdf as source material) and apply structured edits to it, plus line and diff edits to plain text files; or work in the document the user has open in the GladOffice app (gladoffice live). Use whenever the user asks for a slide deck, presentation, spreadsheet, workbook, report, Word document, design file or any real Office file, a format conversion, or a rewrite of part of an existing document. Everything runs on this machine.
 metadata:
-  version: 4.2.3
+  version: 4.5.0
   api: 2
 ---
 
@@ -11,7 +11,7 @@ metadata:
 
 # gladoffice — GladOffice documents from the terminal
 
-Run `gladoffice --version` first; if it is not found, use `npx -y gladoffice` in its place (Node 22+; install and `gladoffice setup`: [live.md](live.md)). Everything runs on this machine; the GladOffice app need not be running.
+Run `gladoffice --version` first; if it is not found, use `npx -y gladoffice` in its place (Node 22.12+; install and `gladoffice setup`: [live.md](live.md)). Everything runs on this machine; the GladOffice app need not be running.
 
 Always add `--json` when a program reads the output: one JSON object with `status` (`ok`, `partial`, `error`), `summary`, `output_path`, `warnings`, `detail`; an error has a stable `code` and a `suggestion`. Branch on `code`, never parse `message` ([errors.md](errors.md)).
 
@@ -58,13 +58,14 @@ Never guess op names or fields: the guide is generated from the validator `apply
 | Designs, decks, sites, apps, video: .glad                      | [design.md](design.md)       |
 | Music: .gladmusic, MusicXML, MIDI, ABC                         | [music.md](music.md)         |
 | PDF                                                            | [pdf.md](pdf.md)             |
-| Pictures: PNG, JPEG, WebP, PSD…                                | [image.md](image.md)         |
+| Pictures: PNG, JPEG, WebP, PSD, .gladimage…                    | [image.md](image.md)         |
 | SVG drawings and animations                                    | [svg.md](svg.md)             |
-| Sound and speech: .wav, .flac, .gladaudio, `tts`, `transcribe` | [audio.md](audio.md)         |
+| Sound, speech: .wav, .gladaudio, .gladsound, tts, `transcribe` | [audio.md](audio.md)         |
 | Subtitles: .srt, .vtt, .ass, .ttml, .lrc…                      | [subtitles.md](subtitles.md) |
 | Plain text, source and config files                            | [text.md](text.md)           |
 | E-books, email, notebooks, calendars, archives, fonts          | [viewers.md](viewers.md)     |
 | `guide`, convert, export, render, merge, inspect, clean        | [files.md](files.md)         |
+| Articles of a website on GitHub: `gladoffice content`          | [files.md](files.md)         |
 | The open app (`live`), the MCP server, `setup`, `skill`        | [live.md](live.md)           |
 | Results, error codes, warnings, API stability                  | [errors.md](errors.md)       |
 

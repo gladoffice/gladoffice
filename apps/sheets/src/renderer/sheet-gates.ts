@@ -3,6 +3,7 @@
 /** The gates the grid's own listeners and dialogs ask as well as the planner. Apart from
  *  plan-operations/gates.ts, which loads on use: this module is in the first open. */
 import type { RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { MAX_ENTRY_BYTES } from '@gladoffice/xlsx-wasm'
 import { Rectangle } from '@univerjs/core'
 import { MAX_PATCH_ENTRY_BYTES } from '../shared/desktop-api'
 import type { StringKey } from './i18n/locale'
@@ -56,10 +57,29 @@ export function sheetPartFailure(
   return null
 }
 
+/** The save writes a worksheet past the engine's part limit by its changed rows alone, so what moves its
+ *  cells or merges them is refused when asked for, not after the work is done (spreadsheet.md, Rows and
+ *  columns in a worksheet over 64 MiB). A text file is saved from the grid and has no such limit. */
+export function largeSheetFailure(state: LazyWorkbookState, sheetId: string): GateFailure | null {
+  const sheet = state.file.sheets.find(({ id }) => id === sheetId)
+  if ((sheet?.sourceXmlBytes ?? 0) <= MAX_ENTRY_BYTES) return null
+  if (/\.(csv|tsv|json)$/i.test(state.file.name)) return null
+  return {
+    reason:
+      `Sheet "${sheet!.name}" is too large to save after rows, columns or cells are inserted, deleted, ` +
+      'moved, sorted or merged. Cell values, formulas and formats can be written; put a rearranged copy ' +
+      'of the data on another sheet.',
+    messageKey: 'appSheetTooLargeForLines',
+  }
+}
+
 export function wholeGridFailure(op: string): GateFailure {
   return {
-    reason: `${op} needs the whole workbook loaded with live formulas — retry after loading completes; a workbook too large to load fully cannot do this.`,
-    messageKey: 'appNeedFullLoadSort',
+    reason:
+      `${op} needs the whole workbook loaded — retry after loading completes. Over 50,000 cells the user ` +
+      'starts that with "Load all", which Sort and Filter on the Data tab offer, and the file must hold ' +
+      'no formulas; over 250,000 cells it cannot be done.',
+    messageKey: 'appFullLoadFilterTitle',
   }
 }
 
@@ -169,6 +189,7 @@ export function structuralFailure(
       ? lines.map((line) => ({ ...line, count: -line.count }))
       : lines
   return (
+    largeSheetFailure(state, sheetId) ??
     pivotSheetFailure(state, sheetId, shifts) ??
     pivotSourceFailure(state, sheetId, id, lines) ??
     (deleting ? tableLinesFailure(state, sheetId, lines) : null)
@@ -180,6 +201,7 @@ export const subtotalFailure = (state: LazyWorkbookState, sheetId: string): Gate
   (state.editJournal.sheets.added.has(sheetId)
     ? null
     : sheetPartFailure(state, sheetId, 'subtotal')) ??
+  largeSheetFailure(state, sheetId) ??
   (isWholeInGrid(state, sheetId) ? null : wholeGridFailure('subtotal')) ??
   pivotSourceFailure(state, sheetId, 'subtotal') ??
   pivotSheetFailure(state, sheetId)

@@ -38,6 +38,12 @@ Output (2026-11-18):
 | `chars.txt`   | 20,924 first readings, U+4E00 to U+9FFF                                                  |   211,049 |    84,095 |
 | total         |                                                                                          | 2,957,297 | 1,178,864 |
 
+## Traditional characters (`traditional.mjs`)
+
+`node tools/tts/zh/traditional.mjs` writes `packages/tts/src/g2p/zh/traditional.json` (in git) from
+OpenCC's characters in `packages/stt/data/zh-script.json` (Apache-2.0) and `dict.txt`: run it again
+when either changes.
+
 ## Golden tests (`golden.py`, `cases.json`)
 
 Development only. misaki (Apache-2.0) and its dependencies run in a local venv, never in the
@@ -58,5 +64,5 @@ espeak fallback) and recorded per case, so the TypeScript test needs no English 
 
 A case in `cases.json` may differ from misaki on purpose, always with a `reason`: `as` gives the
 reading our number rules produce (the expectation is misaki's output for it), `fix` replaces
-tone digits in misaki's output (our yi rule). `--stock` compares the fixture with stock misaki
-(full jieba dictionary with HMM, `large_pinyin`).
+parts of misaki's output (our yi rule, our polyphone readings). `--stock` compares the fixture
+with stock misaki (full jieba dictionary with HMM, `large_pinyin`).

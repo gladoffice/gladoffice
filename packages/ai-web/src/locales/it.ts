@@ -6,7 +6,7 @@ export default {
   notReady:
     "Le impostazioni sono state salvate, ma l'assistente AI resta disattivato finché la prova di connessione non va a buon fine.",
   byokNote:
-    'GladOffice non ha server AI, account né crediti propri. Solo i pulsanti «Usa queste impostazioni», «Prova connessione» e «Invia» contattano il provider che hai scelto, che potrebbe addebitarti i costi di utilizzo.',
+    'GladOffice non ha server AI, account né crediti propri. Solo i pulsanti «Usa queste impostazioni», «Prova connessione» e «Invia» e i comandi AI che avvii contattano il fornitore che hai scelto, che potrebbe addebitarti i costi di utilizzo.',
   provider: 'Fornitore',
   customProvider: 'Personalizzato compatibile con OpenAI',
   customBaseUrl: 'URL di base dell’API personalizzata',
@@ -26,9 +26,9 @@ export default {
   storageUnavailable:
     'L’archiviazione del browser non è disponibile. Le chiavi possono comunque essere usate in memoria, dove consentito.',
   savedRemembered:
-    'Salvata in questo browser. Non viene inviato nulla finché non premi Invia o Prova connessione.',
+    'Salvata in questo browser. Non viene inviato nulla finché non premi Invia o Prova connessione, o non avvii un comando AI.',
   savedSession:
-    'Pronta. La chiave resta finché questa pagina non viene chiusa o ricaricata. Non viene inviato nulla finché non premi Invia o Prova connessione.',
+    'Pronta. La chiave resta finché questa pagina non viene chiusa o ricaricata. Non viene inviato nulla finché non premi Invia o Prova connessione, o non avvii un comando AI.',
   sessionNotStored:
     'Pronta per questa sessione. La nuova chiave non è stata salvata, ma una chiave salvata in precedenza potrebbe restare nell’archiviazione del browser e tornare dopo il ricaricamento. Cancella i dati di questo sito nelle impostazioni del browser per rimuoverla.',
   saveFailed: 'Impossibile salvare le impostazioni.',
@@ -80,7 +80,7 @@ export default {
   storageUnavailableDesktop:
     'Il portachiavi di sistema non è disponibile. Le chiavi possono comunque essere usate in memoria.',
   savedRememberedDesktop:
-    'Salvata nel portachiavi di sistema. Non viene inviato nulla finché non premi Invia o Prova connessione.',
+    'Salvata nel portachiavi di sistema. Non viene inviato nulla finché non premi Invia o Prova connessione, o non avvii un comando AI.',
   sessionNotStoredDesktop:
     'Pronta per questa sessione. La nuova chiave non è stata salvata, ma una chiave salvata in precedenza potrebbe restare nel portachiavi di sistema e tornare dopo il riavvio. Elimina la voce di GladOffice nell’app del portachiavi per rimuoverla.',
   forgetPartialDesktop:
@@ -98,7 +98,7 @@ export default {
   storageUnavailableMobile:
     'L’archivio sicuro di questo dispositivo non è disponibile. Le chiavi possono comunque essere usate in memoria.',
   savedRememberedMobile:
-    'Salvata nell’archivio sicuro di questo dispositivo. Non viene inviato nulla finché non premi Invia o Prova connessione.',
+    'Salvata nell’archivio sicuro di questo dispositivo. Non viene inviato nulla finché non premi Invia o Prova connessione, o non avvii un comando AI.',
   sessionNotStoredMobile:
     'Pronta per questa sessione. La nuova chiave non è stata salvata, ma una chiave salvata in precedenza potrebbe restare su questo dispositivo e tornare dopo il riavvio. Cancella l’archiviazione di GladOffice nelle impostazioni del dispositivo per rimuoverla.',
   forgetPartialMobile:
@@ -228,4 +228,6 @@ export default {
   unlockWrong: 'La frase segreta non è corretta.',
   unlockButton: 'Sblocca',
   unlockCancel: 'Annulla',
+  problem_quota:
+    'L’account presso questo fornitore non ha più credito né quota. Controlla il piano e il saldo presso il fornitore.',
 } satisfies AiPanelStrings

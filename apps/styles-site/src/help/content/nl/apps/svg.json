@@ -37,7 +37,7 @@
     {
       "glyph": "layers",
       "title": "Effecten, markeringen en maskers",
-      "text": "Onder **Effecten** geef je een vorm een overvloeimodus, vervaging of slagschaduw. Kies als **Beginmarkering** of **Eindmarkering** van een lijn of pad een pijl, driehoek, cirkel, vierkant of streep. Opvullingen kunnen een lineair of radiaal verloop hebben. Met Bewerken › Knipmasker maken toon je de ene vorm alleen binnen de andere."
+      "text": "Onder **Effecten** geef je een vorm een overvloeimodus, vervaging of slagschaduw. Kies als **Beginmarkering** of **Eindmarkering** van een lijn of pad een pijl, driehoek, cirkel, vierkant of streep. Opvullingen kunnen een lineair of radiaal verloop hebben, dat je met grepen op de vorm draait en uitrekt. Met Bewerken › Uitknipmasker maken toon je de ene vorm alleen binnen de andere, en **Dekkingsmasker maken** laat haar vervagen volgens het licht en donker van de vorm erboven."
     },
     {
       "glyph": "clock",
@@ -47,7 +47,7 @@
     {
       "glyph": "bone",
       "title": "Botten voor figuren",
-      "text": "Bouw een skelet met het gereedschap **Bot**, koppel delen van een figuur aan de botten en zet een arm of been in een pose door het IK-doel te slepen."
+      "text": "Bouw een skelet met het gereedschap **Bot**, koppel delen van een figuur aan de botten en zet een arm of been in een pose door het IK-doel te slepen. **Buigt mee met** laat één pad over meerdere botten buigen. Als de lagen head, chest, upper-arm-l enzovoort heten, bouwt **Rig op basis van laagnamen** het hele skelet. Een DragonBones-bestand haal je binnen via Bestand › Lottie importeren…."
     },
     {
       "glyph": "library",
@@ -88,6 +88,16 @@
       "glyph": "image-plus",
       "title": "Afbeeldingen plaatsen",
       "text": "Bestand › Afbeelding plaatsen…, een gesleepte of geplakte afbeelding voegt PNG, JPEG, WebP, GIF of SVG toe. De afbeelding wordt in de tekening bewaard, zodat het één bestand blijft."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Veel pictogrammen in één bestand",
+      "text": "Selecteer de pictogrammen en kies **Tekengebieden maken** in het laagmenu: elk krijgt een tekengebied met een eigen naam. Bij het exporteren biedt **Gebied** de hele tekening, de selectie of alle tekengebieden als ZIP met elk een eigen bestand."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Illustrator- en PDF-bestanden",
+      "text": "Bestand › **Illustrator- of PDF-bestand importeren…** zet een pagina om in paden, tekst, afbeeldingen en verlopen die je kunt bewerken, en een `.ai`-bestand opent rechtstreeks vanaf Start. Exporteren schrijft de tekening als één vector-PDF-pagina."
     }
   ],
   "sections": [
@@ -110,10 +120,10 @@
       "h2": "Beperkingen",
       "list": [
         {
-          "text": "Eén tekengebied per bestand; meerdere tekengebieden en alleen de selectie exporteren staan gepland."
+          "text": "Een selectie of een tekengebied wordt als stilstaande afbeelding geëxporteerd: SVG, PNG of PDF. Lottie, video en GIF tonen altijd de hele tekening."
         },
         {
-          "text": "Verlopen worden ingesteld met een hoekveld; verloopgrepen op het canvas staan gepland."
+          "text": "Een `.ai`-bestand opent alleen als Illustrator het met **PDF-compatibel bestand maken** heeft opgeslagen. Lagen die in Illustrator uit staan, mesh-verlopen en sommige effecten worden weggelaten, en een melding noemt ze."
         }
       ]
     }

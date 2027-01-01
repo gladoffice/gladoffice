@@ -40,8 +40,21 @@ export default {
   mute: 'Dempen',
   solo: 'Solo',
   ducking: 'Ducking',
-  trackCurves: 'Volume and pan over time',
+  trackCurves: 'Volume en pan in de tijd',
   editScore: 'Bewerken in de muziekeditor',
+  soundLayers: 'Geluidslagen',
+  layerStart: 'Begin',
+  layerLevel: 'Niveau (dB)',
+  layerPitch: 'Toonhoogte (Hz)',
+  layerEndPitch: 'Eindtoonhoogte (Hz)',
+  addLayer: 'Laag toevoegen',
+  removeLayer: 'Laag verwijderen',
+  recipeTone: 'Toon',
+  recipeNoise: 'Ruis',
+  recipePluck: 'Tokkel',
+  recipeBell: 'Bel',
+  recipeImpact: 'Klap',
+  recipeTick: 'Tik',
   pan: 'Pan',
   duckAmount: 'Hoeveelheid (dB)',
   duckAttack: 'Aanspreektijd',
@@ -160,7 +173,7 @@ export default {
     '{count, plural, one {# gelabeld bereik geëxporteerd.} other {# gelabelde bereiken geëxporteerd.}}',
   labelsNotKept:
     'De labels zoals ze nu zijn, staan niet in dit bestand. Sla het op als WAV, FLAC of .gladaudio-project om ze te behouden.',
-  // English until translated (docs/spec/audio.md, Project file)
+  // docs/spec/audio.md, Project file
   projectUnusedSources:
     '{count, plural, one {# geluid uit het project wordt door geen enkele clip gebruikt. Bij de volgende keer opslaan wordt het weggelaten.} other {# geluiden uit het project worden door geen enkele clip gebruikt. Bij de volgende keer opslaan worden ze weggelaten.}}',
   projectUnknownEntries:

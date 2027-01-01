@@ -84,13 +84,13 @@ it('Save As names the cell fonts that will be replaced with the face the alias t
 
 it("Sheets' Export PDF asks before writing when cell fonts will be replaced", async () => {
   installedFonts('Hiragino Sans')
-  const ask = vi.fn(async (_fonts: string) => false)
+  const ask = vi.fn(async (_fonts: string, _families: string[]) => false)
   expect(await confirmReplacedCellFonts(['Calibri', 'Foo Sans'], ask, 'similar')).toBe(false)
-  expect(ask).toHaveBeenCalledExactlyOnceWith('Foo Sans → similar')
+  expect(ask).toHaveBeenCalledExactlyOnceWith('Foo Sans → similar', ['Foo Sans'])
   // Export HTML asks the same, without counting fonts the browser will not hand over
   ask.mockClear()
   expect(await confirmReplacedCellFonts(['Foo Sans'], ask, 'similar', false)).toBe(false)
-  expect(ask).toHaveBeenCalledExactlyOnceWith('Foo Sans → similar')
+  expect(ask).toHaveBeenCalledExactlyOnceWith('Foo Sans → similar', ['Foo Sans'])
   // every font draws itself: no question
   ask.mockClear()
   expect(await confirmReplacedCellFonts(['Calibri'], ask, 'similar')).toBe(true)

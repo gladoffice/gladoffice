@@ -16,10 +16,11 @@ Related: [ai.md](ai.md), [ai-copy-prompt.md](ai-copy-prompt.md),
 
 - **Where.** Docs: Review › Translate › **Translate document…**. Slides: AI review › **Translate
   document…**. Design: the same button beside the page controls, which there holds only this
-  item. Sheets: Review › Translate › **Translate document…**. It is there without a provider and with
-  a local agent (ACP) too, which has no endpoint to ask: then the device translates, and Slides has
-  the button itself instead of AI review. Only a build without the `translate` pack waits for a
-  provider.
+  item. Sheets: Review › Translate › **Translate document…**. PDF: Review ›
+  **Translate document…**, off when the PDF forbids changes or copying. It is there without a
+  provider and with a local agent (ACP) too, which has no endpoint to ask: then the device
+  translates, and Slides has the button itself instead of AI review. Only a build without the
+  `translate` pack waits for a provider.
 - **The dialog.** The language (the 21 interface languages, each in its own name); **New copy**
   (the default: the open document is not touched) or **Replace the text**; and an optional list of
   terms, one per line, `source = translation` (a term alone stays as it is). **Translate** starts.
@@ -104,6 +105,51 @@ numbers, dates, error values, and what an array formula or a PivotTable fills.
 Not covered: text in shapes, SmartArt and pictures, secondary axes, series names typed into a chart,
 the headers of first and even pages, the names of tables and of ranges.
 
+## PDFs
+
+A PDF has no paragraphs, only letters at places. They are put together into paragraphs, the letters
+of a translated paragraph are taken out of the page, and its translation is drawn in the same place
+with embedded fonts. Everything else on the page (pictures, lines, shading, fields, comments) stays.
+The copy is a PDF, named `Report-fr.pdf`.
+
+- **Paragraphs.** Letters on one baseline with no wide gap, vertical line or dot leader between them
+  are a line. Lines join when their size, weight and spacing agree, they stand under each other and no
+  line is drawn between; a line that starts with a bullet or a number, is indented, or whose first word would
+  still have fitted on the line before starts a new paragraph. So columns and table cells stay
+  apart. A word divided at a line's end is joined again. Rotated text and pages turned by the
+  viewer are read upright.
+- **Painted-over text**, under a later filled box or picture that lets nothing through, is not read: what
+  was whited out is neither sent nor shown again.
+- **Marks** are for bold, italic, colour, size (a raised number) and links.
+- **Neighbours.** Paragraphs of one size stay of one size where they need nearly the same.
+- **Fit.** A paragraph keeps its place, first size, alignment, slant, weight and colour. A single line
+  may run on to the next thing beside it (a text, line, picture or form field, also for turned text; an entry
+  of the contents over its dots, which start after it), and any paragraph down to the middle of the empty
+  space below. What still does not fit gets smaller in steps of 5 %, to 60 % and not under 4 points; what
+  overflows even then is drawn at that size and listed.
+- **Fonts.** Latin, Greek and Cyrillic text takes the free face like Times, Arial or Courier that the page's
+  font resembles, other scripts the GladOffice font of [fonts.md](fonts.md), as subsets.
+- **To Arabic or Hebrew** the text runs from the right in its box and left-aligned text stands at the
+  right; columns, tables and bullets keep their places.
+- **Links** move to where their words stand now.
+- **Tags.** The new text takes the place of the old in the structure of a tagged PDF, and the
+  document's language is set.
+- **Pages without readable text** (scans, also with a text layer from OCR; fonts that do not say
+  which letters they draw) stay as they are, and the dialog and the reads name them. A full-page picture
+  with a title over it is a page with text.
+- **Paragraphs that stay** are listed as not translated: those with a sign its font does not name, those
+  whose translation has a character no font of ours draws, and the text of a form that several pages show
+  where one of them joins it with words of its own.
+- **A protected PDF** is not replaced: its password must be removed first. A copy has no protection, and is
+  made only when the PDF allows changes and copying (decision 2026-12-31); the dialog says so before Translate.
+- **A signed PDF**: the translation is appended, as every edit is, in a copy too: the signatures hold
+  for what was signed, and a reader says that the file was changed since.
+
+Stays, beside pictures of text: form fields, comments, bookmarks, alternative text, the title, text
+in optional layers, vertical Chinese and Japanese, formulas, a paragraph with a sign its font does
+not name, and text cut by a program into single letters far apart. Lines are not justified. Bold and
+italic are known by the font's name and flags; a font that tells neither gives upright, regular text.
+
 ## Keeping the formatting
 
 Each paragraph is one text. Its differently formatted runs are marked `<1>…</1><2>…</2>`, and
@@ -164,13 +210,19 @@ An outside agent is the translator itself, so it gets the texts, not a provider 
   there or a text whose marks are wrong refuses the whole op and names them, so nothing is
   half-written. Texts left out stay. In `docs`, `slides` and `sheet apply` it goes alone in its
   batch and is never tracked; in `design apply` it is an op like any other and names the boxes that overflow.
+- `pdf read --texts` / `pdf_read { texts: true }` (pages from 1, as in the PDF's other reads; `--page`
+  or `--range` for some) with `notRead`, the pages whose text cannot be read, and `kept`, the
+  paragraphs that cannot be translated (left out when there are none), and the op
+  `pdf_texts_write { texts, lang }` in `pdf apply`: first in its batch, and it names the paragraphs
+  that overflow (warning `text_overflow`) and those that stayed (`text_kept`).
 - ids are positions: they are those of the file as it was read, and an edit between makes them
   stale. The op takes them from the document as it is when the op runs.
 
 The in-app assistant has the same reading and the same op: `design_read { texts: true }` and
 `design_apply`; in Docs `get_document_context { texts: n }` (from text _n_ on, as much as one answer
 holds, `next` the number to go on from) and `apply_ops`, refused with Track Changes on; in Sheets
-`get_workbook_context { texts: n }` and `propose_operations`, refused in a protected workbook.
+`get_workbook_context { texts: n }` and `propose_operations`, refused in a protected workbook; in PDF
+`pdf_texts_read { from: n }` (with `notRead`, and `kept` for the first twenty of `keptCount`) and `pdf_texts_write`.
 
 **Copy prompt** ([ai-copy-prompt.md](ai-copy-prompt.md), 5): the dialog asks for the
 language and the terms and closes; Translate hands the dock a prompt for the tools above. The
@@ -195,6 +247,10 @@ first to keep the original.
 - `apps/sheets/src/web/workbook-texts.ts`: the open workbook captured as a file, whose texts the
   engine worker reads and writes (`engine-tasks.ts`).
 - `packages/i18n/src/texts-op.ts`: `writeTexts` of the in-app assistant in Docs and Sheets.
+- `apps/pdf/src/engine/translate/`: `letters.ts` reads what a page draws, `paragraphs.ts` puts it
+  together (no PDFium), `fit.ts` lays a translation out, `write.ts` takes the old text out and
+  appends the new; the dialog, the assistant, the CLI and MCP all call `index.ts`. In the app it
+  runs in the PDFium worker (`app/document/translate-document.ts`, `operations.ts`).
 - `packages/cli/src/formats/office-texts.ts`: `--texts` and `writeTexts` of Office files.
 
 Docs' Replace reads the translated file as the document's new source in one step
@@ -209,6 +265,9 @@ editor's first open grows but for the menu item.
 
 Workbooks: 500 lines were planned, about 1,300 were needed, two thirds of them to read a workbook's
 texts and to find what is compared.
+
+PDFs: 1,000 lines were planned, about 2,100 were needed: a third for the paragraphs, a third to read
+and write the pages, the rest for the fit, the app, the CLI and MCP.
 
 ## Acceptance (test names)
 
@@ -292,6 +351,48 @@ texts and to find what is compared.
 - `a chart made in this session keeps its title and is named`
 - `the assistant reads the texts and writes them alone, and Undo run takes them back`
 
+`apps/pdf/tests/engine/translate-paragraphs.test.ts`:
+
+- `lines of a paragraph join, and a short last line ends it`
+- `a paragraph with a sign without a name stays and is told, a number is not`
+- `columns and table cells stay apart`
+- `a drawn line, a bullet, a number and an indent start a paragraph`
+- `a word divided at the end of a line is whole again`
+- `a raised number is a mark in its line`
+- `Chinese lines join without spaces, and Arabic lines are read from the right`
+
+`apps/pdf/tests/engine/translate-pdf.test.ts`:
+
+- `a paragraph is replaced in its box, and its old text is gone from the file`
+- `bold, colour and a link stay with their words, and the link moves with them`
+- `numbers beside a translated text stay where they were`
+- `a longer translation gets smaller, and one that cannot fit is listed`
+- `a form field beside a text is not drawn over`
+- `an entry of the contents runs over its dots, which start after it`
+- `digits in Chinese text are drawn, and a text with a sign no font has stays and is told`
+- `text that was painted over is neither sent nor shown again`
+- `a spot colour keeps its colour when a text beside it is translated`
+- `Arabic is drawn from the right`
+- `text in a form that two pages share is translated on both`
+- `a form whose text one page joins with its own stays on all pages, and is told`
+- `a turned text keeps clear of what stands beside it on the page`
+- `rotated text and turned pages keep their direction`
+- `a tagged PDF keeps its structure and gets the language`
+- `scanned pages are named and stay`
+- `pages as Chromium and LibreOffice write them are translated`
+- `a signed PDF keeps its signed bytes`
+- `pdf_texts_write comes first in its batch and refuses wrong marks and ids`
+- `a protected PDF is refused`
+
+`apps/pdf/tests/app/translate-document.test.ts`:
+
+- `the button opens the dialog, and a protected PDF is only copied`
+- `a copy opens translated, and the PDF stays`
+- `Replace is one undo step`
+- `Cancel while the PDF is replaced shows no error`
+- `a PDF that changed meanwhile is not replaced`
+- `the assistant reads every text and writes its translation`
+
 `packages/ai-web/tests/translate-document-dialog.test.ts`:
 
 - `the copy is the default, and Translate runs with the language and terms`
@@ -300,6 +401,8 @@ texts and to find what is compared.
 - `cancel stops the run and closes`
 - `the result lists what stayed and what overflows`
 - `a provider's problem is told, and the form stays for another try`
+- `the pages of a PDF whose text cannot be read are named`
+- `the copy of a protected PDF is said to be unprotected before Translate`
 - `replace is off with its reason`
 - `with copy prompt the request goes to the dock, for the open document`
 
@@ -312,13 +415,10 @@ texts and to find what is compared.
 - `a workbook is translated with its sheet names, notes, header and chart, and its results stay`
 - `a workbook refuses a wrong id, wrong marks, a compared text and other ops, and stays`
 - `setDocumentInfo joins a translation, for the translated title`
+- `a PDF is translated in place, and a page of its texts is counted from 1`
 
 E2E (`e2e/web/translate-document.spec.ts`, a scripted provider):
 
 - `Docs: a document is translated into a copy with its formatting`
 - `Slides: a deck is translated in place, and one Undo takes it back`
 - `Sheets: a workbook is translated in place, what is compared stays, and one Undo takes it back`
-
-## Not in the first version
-
-Open in `TODO.md`: PDF.

@@ -267,8 +267,8 @@ Music card's four strings, its tile glyph, the kind's registration and the contr
 What made it fast enough: segments cached per track × bar; repeated notes and drum hits
 rendered once (a voice cache keyed by content); wavetable lookups instead of `Math.sin`
 per sample; an unrolled feedback-delay-network reverb instead of the first FFT
-convolution (5 s for the sample); after an edit, only the changed span's reverb
-difference is computed (the reverb is linear), cut 1.5 × the decay after it ends.
+convolution (5 s for the sample); after an edit, only the changed span is rendered, with
+1.5 × the reverb's tail and a second before and after it.
 
 Playback latency (Progressive playback), measured 2026-10-25 on the library's Canon (4:32,
 six tracks) in headless Chromium, on this shared machine under a load average of 12-32
@@ -297,15 +297,11 @@ SoundFont instruments, Firefox and WebKit E2E.
 
 Decided by the owner, not built yet:
 
-- **Singing voice** (Beta release; 2026-10-24/25). The choir sings vowels only today;
-  the paused work is on `feat/music-voice`. First a small, licence-clean "retro robot"
-  singer: formant or articulatory synthesis, lyrics turned into phonemes by a dictionary
-  plus rules, no AI. English uses a permissively licensed pronunciation dictionary
-  (CMUdict-style); Chinese uses pinyin rules. Dictionaries under CC-BY-SA, such as
-  CC-CEDICT, are not usable, and neither is anything CC-BY (2026-10-24). A
-  natural-sounding singer needs an AI model or a sung corpus with clean licences, and is
-  built only if such data is found. Imported lyrics are kept already (schema 4);
-  singing them waits for this voice.
+- **Singing voice** (Beta release; 2026-10-24/25). The robot singer is built (2026-12-31,
+  [singer.md](singer.md)): formant synthesis, words read by dictionaries and rules, no AI.
+  A natural-sounding singer needs an AI model or a sung corpus with clean licences, and is
+  built only if such data is found: nothing under CC-BY or CC-BY-SA, such as CC-CEDICT
+  (2026-10-24). The `choir` still sings vowels only.
 - **MuseScore `.mscz`** (Beta release; 2026-10-25). Import is done (2026-12-30,
   [interchange.md](interchange.md), MuseScore); writing is not planned. `.mscz` is a zip holding `.mscx` XML,
   undocumented and different between MuseScore 3.x and 4.x. MuseScore Studio is GPL
@@ -543,7 +539,9 @@ Decided by the owner, not built yet:
 - `music kinds route notation files and keep generic XML as text`
 
 - `music progressive render chunks equal the full render to the bit`
-- `music progressive render from the start leaves the renderer ready to patch an edit`
+- `music renderer finds the spans an edit changes, and renders only those`
+- `music render in windows equals the whole render for any windows, place and edit`
+- `music renderer holds no more for a 24-minute piece than a budget`
 - `music progressive render from a later place matches the full render below -90 dB`
 - `music progressive render with the compressor off equals the full render`
 - `music player preloads data files on open and on a preset change`

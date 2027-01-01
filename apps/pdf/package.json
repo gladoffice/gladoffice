@@ -30,6 +30,8 @@
   "dependencies": {
     "@embedpdf/pdfium": "^2.15.1",
     "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
+    "@gladoffice/annotate": "*",
+    "@gladoffice/artboard": "*",
     "@gladoffice/cutout": "*",
     "@gladoffice/image-editor": "*",
     "@gladoffice/fonts": "*",

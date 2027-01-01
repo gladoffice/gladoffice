@@ -31,16 +31,16 @@
       ]
     },
     {
-      "h2": "Was Code & Text mit SRT macht",
+      "h2": "Was der Untertitel-Editor mit SRT macht",
       "list": [
         {
-          "text": "Öffnet die Datei als reinen Text, damit Sie Tippfehler korrigieren, Zeiten ändern oder Zeilen teilen können. Suchen und Ersetzen mit regulären Ausdrücken hilft bei vielen Untertiteln zugleich."
+          "text": "Zeigt die Untertitel in einer Tabelle, in der Sie neben dem verknüpften Video den Text korrigieren, Zeilen teilen und zusammenführen sowie Zeiten verschieben, strecken oder synchronisieren."
         },
         {
-          "text": "Liest UTF-8, UTF-16 und ältere Codierungen wie GBK, Big5 oder Windows-1252, die ältere Untertiteldateien oft verwenden, und speichert standardmäßig als UTF-8."
+          "text": "Liest UTF-8, UTF-16 und ältere Codierungen wie GBK, Big5 oder Windows-1252, die ältere Untertiteldateien oft verwenden, und speichert eine bearbeitete Datei in ihrer bisherigen Codierung."
         },
         {
-          "text": "Datei › Speichern unter… › WebVTT-Untertitel (.vtt) wandelt die Datei um. Zeitangaben erhalten einen `.` vor den Millisekunden, Untertitelnummern entfallen, und `<i>`, `<b>` und `<u>` bleiben. Andere Tags wie `<font>` werden entfernt."
+          "text": "Datei › Speichern unter… › WebVTT-Untertitel (.vtt) wandelt die Datei um; ASS, SBV, TTML und LRC stehen in derselben Liste. Zeitangaben erhalten einen `.` vor den Millisekunden, Untertitelnummern entfallen, und `<i>`, `<b>` und `<u>` bleiben. Andere Tags wie `<font>` werden entfernt."
         }
       ]
     },
@@ -54,7 +54,7 @@
       "h2": "Einschränkungen",
       "list": [
         {
-          "text": "Es gibt keine Zeitleiste oder Videovorschau: Sie bearbeiten Zeiten als Text."
+          "text": "Farben und Positionen in Tags wie `<font>` oder `{\\an8}` bleiben in der Datei, werden aber nicht auf dem Bild angezeigt."
         },
         {
           "text": "Der Player der [Video-App](apps/video) lädt keine neben einem Video liegende Untertiteldatei."
@@ -64,8 +64,12 @@
   ],
   "apps": [
     {
+      "app": "subtitles",
+      "text": "Bearbeitet, taktet und prüft die Untertitel neben ihrem Video und speichert sie in sieben Untertitelformaten."
+    },
+    {
       "app": "text",
-      "text": "Öffnet und speichert als Text und wandelt über Datei › Speichern unter… in WebVTT um."
+      "text": "Zeigt die Datei über Datei › Öffnen mit als reinen Text, für einen Blick auf die Rohdaten."
     }
   ],
   "compare": {
@@ -92,12 +96,12 @@
   "faq": [
     {
       "q": "Warum zeigen meine Untertitel seltsame Zeichen?",
-      "a": "Die Datei wurde vermutlich in einer älteren regionalen Codierung gespeichert. Klicken Sie auf die Codierung in der Statusleiste, wählen Sie Mit Codierung erneut öffnen und die richtige Codierung. Speichern Sie dann; die Datei wird als UTF-8 geschrieben."
+      "a": "Die Datei wurde vermutlich in einer älteren regionalen Codierung gespeichert. Klicken Sie vor jeder Bearbeitung auf die Codierung in der Statuszeile und wählen Sie die richtige."
     },
     {
       "q": "Kann ich alle Untertitelzeiten zugleich verschieben?",
-      "a": "Nein, es gibt keinen Befehl zum Verschieben oder Strecken der Zeiten. Sie können Zeiten einzeln oder mit Suchen und Ersetzen ändern."
+      "a": "Ja. Im Untertitel-Editor verschiebt Timing › **Zeiten verschieben…** alle Untertitel oder den ausgewählten und alle folgenden. **Geschwindigkeit ändern…** streckt sie für eine andere Bildrate."
     }
   ],
-  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
+  "related": ["formats/vtt", "formats/ass", "formats/mp4", "formats/txt"]
 }

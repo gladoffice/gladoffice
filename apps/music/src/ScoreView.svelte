@@ -21,7 +21,7 @@
   import { COARSE_HEADER, cursorX, lowerStaves, tickAtX, type LaidSystem } from './layout'
   import { chordTop, nameTop } from './score-labels'
   import { displayBars, inRange, playbackAt, secondsAtBar, type BarRange } from './loop'
-  import type { DrawnBar, DrawnEvent, DrawnStaff } from './notation'
+  import type { DrawnBar, DrawnStaff } from './notation'
   import { formatIssue, trackName } from './names'
   import type { Player } from './player.svelte'
   import { translate, type MusicKey, type MusicStrings } from './strings'
@@ -32,7 +32,20 @@
   import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
   import { ZOOM_MAX, ZOOM_MIN, fitWidthZoom, layoutWidth, zoomStep, zoomTo } from './zoom'
   import { followCursor } from './cursor-follow'
-  import { cursorAt, first, glides, halfSpace, slots, staffAt, stepAt, tickAt } from './score-hit'
+  import { SystemDrawing } from './near-systems'
+  import {
+    cursorAt,
+    first,
+    glides,
+    halfSpace,
+    noteAt,
+    onTab,
+    slots,
+    staffAt,
+    staffBottom,
+    stepAt,
+    tickAt,
+  } from './score-hit'
   import type { Slot } from './score-hit'
   import GhostNote from './GhostNote.svelte'
 
@@ -166,10 +179,13 @@
   })
   /** a drag along the bar-number strip selects the bars it crosses */
   let dragging = false
-  /** each system's drawn bars, once drawn */
+  /** each system's bars, once drawn or, in a long score, placed */
   let drawn = $state.raw<(DrawnBar[] | undefined)[]>([])
-  let drawnKeys: string[] = []
   const targets: HTMLDivElement[] = $state([])
+  const drawing = new SystemDrawing(
+    (index) => targets[index],
+    (places) => (drawn = places),
+  )
   let notation: typeof import('./notation') | undefined
   let ready = $state(false)
 
@@ -189,19 +205,6 @@
     return () => observer.disconnect()
   })
 
-  /**
-   * Fit width (up to 100 %) holds while the view resizes: the zoom follows the score area's
-   * width, which the scrollbar never changes; a resize's fit two points or less from the zoom
-   * leaves it, so nothing can swing it back and forth. Choosing the fit applies it exactly.
-   */
-  let fitApplied = false
-  $effect(() => {
-    const width = area.width
-    if (!fitted) return void (fitApplied = false)
-    untrack(() => setZoom(fitWidthZoom(width, fitApplied ? zoom : undefined), true))
-    fitApplied = width > 0
-  })
-
   /** where a zoom by wheel or pinch is centred, in client coordinates */
   let zoomOrigin: { x: number; y: number } | null = null
   function setZoom(next: number, fit = false, origin: typeof zoomOrigin = null): void {
@@ -210,6 +213,19 @@
     zoomOrigin = origin
     zoom = next
   }
+
+  /**
+   * Fit width: the zoom follows the area's width, but for a fit two points or less away, so nothing
+   * swings it; choosing the fit applies it exactly. `pre`: the systems are laid out once.
+   */
+  let fitApplied = false
+  $effect.pre(() => {
+    const width = area.width
+    if (!fitted) return void (fitApplied = false)
+    untrack(() => setZoom(fitWidthZoom(width, fitApplied ? zoom : undefined), true))
+    fitApplied = width > 0
+  })
+
   /** A point in a drawn system's own coordinates: the page is zoomed (CSS `zoom`). */
   function local(event: { clientX: number; clientY: number }, element: Element) {
     const rect = element.getBoundingClientRect()
@@ -362,38 +378,16 @@
     return () => (cancelled = true)
   })
 
-  // Systems draw one per frame, so no long task holds the page; unchanged ones are kept.
   $effect(() => {
     const list = systems
-    if (!ready || !player.front) return
-    let frame = 0
-    let index = 0
-    untrack(() => {
-      drawnKeys.length = list.length
-      if (drawn.length !== list.length) drawn = list.map((_, i) => drawn[i])
-    })
-    const next = () => {
-      untrack(() => {
-        while (index < list.length && drawnKeys[index] === list[index]!.key && drawn[index]) index++
-        if (index >= list.length) return
-        const i = index++
-        const target = targets[i]
-        if (!target || !notation) return
-        try {
-          const bars = notation.drawSystem(target, list[i]!.spec)
-          drawnKeys[i] = list[i]!.key
-          const copy = [...drawn]
-          copy[i] = bars
-          drawn = copy
-        } catch (error) {
-          console.warn(error)
-          drawnKeys[i] = ''
-        }
-        frame = requestAnimationFrame(next)
-      })
+    if (ready && notation && player.front) {
+      const { drawSystem } = notation
+      return untrack(() => drawing.start(list, drawSystem))
     }
-    frame = requestAnimationFrame(next)
-    return () => cancelAnimationFrame(frame)
+  })
+  $effect(() => {
+    const count = systems.length
+    return untrack(() => drawing.watch(count))
   })
 
   const selectedSet = $derived.by(() => {
@@ -412,13 +406,25 @@
    * bar selection scrolls just enough to show it, once it is drawn.
    */
   let shownSelection = ''
+  let soughtSelection = ''
   $effect(() => {
     const key = focusKey || (bars ? `bars:${bars.from}` : '')
     void drawn
     if (!key) shownSelection = ''
     if (!key || key === shownSelection) return
     const node = host?.querySelector(focusKey ? '.music-selected.focus' : '.music-bar-selected')
-    if (!node) return
+    if (!node) {
+      // its system is drawn once it is near the view; once, as the person may scroll away
+      if (key === soughtSelection) return
+      soughtSelection = key
+      const f = controller.selection?.focus
+      const system = drawn.findIndex((bars) =>
+        bars?.some((b) => b.sketch && b.section === f?.section && b.bar === f.bar),
+      )
+      scrollIntoViewGently(targets[system], { block: 'nearest' })
+      return
+    }
+    soughtSelection = ''
     shownSelection = key
     scrollIntoViewGently(node, { block: 'nearest', inline: 'nearest' })
   })
@@ -494,52 +500,22 @@
     return found
   }
 
-  /**
-   * A written note under the point, in any voice of the staff: a notehead (`one` is that
-   * head's pitch, for a chord's single note) or, with `stem`, its stem (the whole chord).
-   */
+  /** The written note under the point (`noteAt`); `one` is the pitch of the head that was hit. */
   function headAt(bar: DrawnBar, staff: DrawnStaff, x: number, y: number) {
-    const reach = halfSpace(staff) * 1.4
-    const found = (e: DrawnEvent, head: number, stem: boolean) => {
-      const address: Address = {
-        section: bar.section,
-        bar: bar.bar,
-        note: e.note,
-        ...(e.voice !== 1 ? { voice: e.voice } : {}),
-      }
-      const event = voiceView(controller.doc, staff.track, bar.section, bar.bar, e.voice)?.events[
-        e.note - 1
-      ]
-      if (!event || event.pitch === null) return undefined
-      // the heads come in the order of the ascending pitches (DrawnEvent.heads)
-      const pitches = [event.pitch, ...(event.chord ?? [])].sort((a, b) => a - b)
-      const chord = pitches.length > 1 && staff.clef !== 'percussion'
-      const one = chord ? (pitches[e.heads.indexOf(head)] ?? event.pitch) : event.pitch
-      return { address, drawn: e, event, one, chord, stem, head }
+    const hit = noteAt(staff, x, y, voice)
+    if (!hit) return undefined
+    const { voice: v, note } = hit.drawn
+    const address: Address = {
+      section: bar.section,
+      bar: bar.bar,
+      note,
+      ...(v !== 1 ? { voice: v } : {}),
     }
-    for (const e of staff.events) {
-      if (e.rest || !e.ticks || x < e.box.x - 4 || x > e.box.x + e.box.w + 4) continue
-      // the nearest head: a second's heads are a half space apart
-      const head = e.heads.reduce<number | undefined>(
-        (best, h) =>
-          Math.abs(h - y) <= reach && (best === undefined || Math.abs(h - y) < Math.abs(best - y))
-            ? h
-            : best,
-        undefined,
-      )
-      const hit = head !== undefined && found(e, head, false)
-      if (hit) return hit
-    }
-    // a stem: a few pixels either side of it, between its ends
-    for (const e of staff.events) {
-      const stem = e.stem
-      if (e.rest || !e.ticks || !stem || !e.heads.length) continue
-      if (Math.abs(x - stem.x) > 4 || y < stem.top - 2 || y > stem.bottom + 2) continue
-      const head = e.heads.reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a))
-      const hit = found(e, head, true)
-      if (hit) return hit
-    }
-    return undefined
+    const event = voiceView(controller.doc, staff.track, bar.section, bar.bar, v)?.events[note - 1]
+    if (!event || event.pitch === null) return undefined
+    const pitches = [event.pitch, ...(event.chord ?? [])].sort((a, b) => a - b)
+    const chord = pitches.length > 1 && staff.clef !== 'percussion'
+    return { ...hit, address, event, chord, one: (chord && pitches[hit.pitch]) || event.pitch }
   }
 
   const point = (event: MouseEvent) => ({ x: event.clientX, y: event.clientY })
@@ -549,7 +525,7 @@
     if (!bars || !target) return null
     const { x, y } = local(event, target)
     const bar = bars.find((b) => x >= b.x && x < b.x + b.width)
-    return bar ? { bar, x, y } : null
+    return bar && !bar.sketch ? { bar, x, y } : null
   }
 
   /** The translucent note under the pointer: where a click writes, or a dragged note goes. */
@@ -634,13 +610,15 @@
     if (
       !isNotes(staff.track) ||
       staff.clef === 'percussion' ||
-      Math.abs(y - (staff.top + staff.bottom) / 2) > 90
+      y < staff.top - 70 ||
+      y > staffBottom(staff) + 70
     )
       return
     if (headAt(bar, staff, x, y)) {
       hoverHead = true
       return
     }
+    if (onTab(staff, y)) return
     const slot = slotAt(bar, staff, x)
     if (!slot) return
     const focus = controller.selection?.focus
@@ -700,9 +678,10 @@
       return
     }
     // away from every staff (between or below them): the bar itself
-    const reach = (s: DrawnStaff) =>
-      Math.abs(y - (s.top + s.bottom) / 2) <= (s.bottom - s.top) / 2 + 30
-    if (!bar.staves.some(reach)) {
+    const reach = (s: DrawnStaff) => y >= s.top - 30 && y <= staffBottom(s) + 30
+    const head = headAt(bar, staff, x, y)
+    // or beside the numbers of a tablature: no pitch is written there
+    if (!bar.staves.some(reach) || (onTab(staff, y) && !head)) {
       onBar(place, event.shiftKey)
       host.focus()
       return
@@ -714,7 +693,6 @@
       onAccompaniment(staff.track)
       return
     }
-    const head = headAt(bar, staff, x, y)
     press = {
       index,
       bar,
@@ -766,7 +744,7 @@
     const { x, y } = local(event, target)
     const dx = x - p.x0
     const dy = y - p.y0
-    if (p.head && (p.mode === 'drag' || Math.abs(dy) > 4)) {
+    if (p.head && !p.head.fret && (p.mode === 'drag' || Math.abs(dy) > 4)) {
       p.mode = 'drag'
       clearTimeout(p.timer)
       const half = halfSpace(p.staff)
@@ -796,23 +774,23 @@
     }
   }
 
-  /** The notes of one voice of the band's staff that the band touches become the selection. */
+  /**
+   * The notes of one voice of the band's staff that the band touches become the selection: the
+   * edited voice's, when it touches any.
+   */
   function selectBand(p: Press, b: NonNullable<typeof band>) {
     const left = Math.min(b.x0, b.x1),
       right = Math.max(b.x0, b.x1),
       top = Math.min(b.y0, b.y1),
       bottom = Math.max(b.y0, b.y1)
-    const found: Address[] = []
-    let v: VoiceNo | undefined
+    const touched: Address[] = []
     for (const bar of drawn[p.index] ?? []) {
       const staff = bar.staves.find((s) => s.staff === p.staff.staff)
       for (const e of staff?.events ?? []) {
         if (!e.ticks) continue
         const { x, y, w, h } = e.box
         if (x > right || x + w < left || y > bottom || y + h < top) continue
-        v ??= e.voice
-        if (e.voice !== v) continue
-        found.push({
+        touched.push({
           section: bar.section,
           bar: bar.bar,
           note: e.note,
@@ -820,7 +798,10 @@
         })
       }
     }
-    if (!found.length || !v) return
+    if (!touched.length) return
+    const own = touched.some((a) => (a.voice ?? 1) === voice)
+    const v = own ? voice : (touched[0]!.voice ?? 1)
+    const found = touched.filter((a) => (a.voice ?? 1) === v)
     if (p.staff.track !== controller.track) controller.track = p.staff.track
     if (v !== voice) onVoice(v)
     controller.select(found[0]!)
@@ -1059,8 +1040,9 @@
     }
     return null
   })
-  /** the staff of the track being edited */
-  const editing = (bar: DrawnBar) => bar.staves.find((s) => s.track === controller.track)
+  /** the staff of the track being edited, once its notes have places */
+  const editing = (bar: DrawnBar) =>
+    bar.sketch ? undefined : bar.staves.find((s) => s.track === controller.track)
 </script>
 
 <!-- The application surface accepts score keyboard commands. -->
@@ -1132,7 +1114,7 @@
           {#if drawn[index]}
             {#each drawn[index] as bar, b (b)}
               {@const laid = system.bars[b]}
-              {#if b === 0 && bar.staves.length > 1}
+              {#if b === 0 && bar.staves.length > 1 && !bar.sketch}
                 {#each bar.staves as staff, k (staff.staff)}
                   {@const track = controller.doc.tracks.find((t) => t.id === staff.track)}
                   {#if system.spec.staves[k]?.label !== false}
@@ -1160,7 +1142,7 @@
                   style:left="{bar.x}px"
                   style:top="{first(bar).top - 6}px"
                   style:width="{bar.width}px"
-                  style:height="{bar.staves.at(-1)!.bottom - first(bar).top + 12}px"
+                  style:height="{staffBottom(bar.staves.at(-1)!) - first(bar).top + 12}px"
                   title={issuesByBar
                     .get(`${bar.section}:${bar.bar}`)!
                     .map((i) => formatIssue(i, controller.doc, strings))
@@ -1201,7 +1183,7 @@
                   style:left="{bar.x}px"
                   style:top="{first(bar).top - 6}px"
                   style:width="{bar.width}px"
-                  style:height="{bar.staves.at(-1)!.bottom - first(bar).top + 12}px"
+                  style:height="{staffBottom(bar.staves.at(-1)!) - first(bar).top + 12}px"
                 ></span>
               {/if}
               <button
@@ -1254,7 +1236,7 @@
                     style:left="{e.box.x - 3}px"
                     style:top="{Math.min(e.box.y, staff.top) - 3}px"
                     style:width="{e.box.w + 6}px"
-                    style:height="{Math.max(e.box.y + e.box.h, staff.bottom) -
+                    style:height="{Math.max(e.box.y + e.box.h, staffBottom(staff)) -
                       Math.min(e.box.y, staff.top) +
                       6}px"
                   ></span>

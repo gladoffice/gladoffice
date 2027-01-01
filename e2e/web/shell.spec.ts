@@ -11,6 +11,7 @@ import {
   homeCardName,
 } from './helpers'
 import { homeCategories } from '../../apps/web/src/file-kind'
+import { homeCards } from '../../apps/web/src/home-layout'
 import { expectBudget } from '../../tools/testing/perf-gate.mjs'
 import { gladDocument } from './glad-file'
 import { tabKey } from './helpers/keyboard'
@@ -35,7 +36,7 @@ test('each create card names its file types in two bubbles, and the template edi
     page.locator('.create-slot').filter({ has: page.locator(`.create-card[data-kind="${id}"]`) })
   const bubble = (id: string, which: 'opens' | 'savesAndExports') =>
     slot(id).locator(`.card-formats[data-formats="${which}"]`)
-  // every editor card has both; Other viewers has no bubbles; no 3D card with 3D off (scene3d.md)
+  // every editor card has both; Other viewers/editors has no bubbles; no 3D card with 3D off (scene3d.md)
   const cards3d = feature3d ? 1 : 0
   await expect(page.locator('.card-formats[data-formats="opens"]')).toHaveCount(12 + cards3d)
   await expect(slot('viewers').locator('.card-formats')).toHaveCount(0)
@@ -185,7 +186,7 @@ test('format bubble dots follow the last visible extension after resizing and in
 
 test('format bubbles show full lists on hover without leading icons', async ({ page }) => {
   await page.goto('/')
-  for (const category of homeCategories) {
+  for (const category of homeCategories.filter(({ id }) => homeCards.some((card) => card === id))) {
     for (const [type, lines] of [
       ['opens', [`Opens: ${category.opens.join(' ')}`]],
       [

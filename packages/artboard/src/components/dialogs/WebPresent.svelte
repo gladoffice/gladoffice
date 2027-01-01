@@ -9,6 +9,7 @@
   import { resolveKind } from '../../export/html/kind'
   import type { PresentedExport } from '../../export/html/present'
   import { safeLinkUrl } from '../../utils/links'
+  import { showFullScreen } from '../actions'
   import { toast } from '../overlays.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { ui } from '../uiState.svelte'
@@ -101,7 +102,7 @@
       if (document.fullscreenElement) void document.exitFullscreen?.().catch(() => undefined)
     } else {
       mode = 'full'
-      root.requestFullscreen?.().catch(() => undefined)
+      showFullScreen(root)
     }
   }
 
@@ -197,7 +198,7 @@
   })
 
   $effect(() => {
-    root.requestFullscreen?.().catch(() => undefined)
+    showFullScreen(root)
     const onMessage = (e: MessageEvent) => {
       if (!frame || !site || e.source !== frame.contentWindow || e.origin !== 'null') return
       const data = e.data as {

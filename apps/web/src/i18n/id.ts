@@ -72,9 +72,8 @@ export default {
   action_audio: 'Audio baru',
   description_audio: 'Rekam, potong, bersihkan, dan campur suara, dengan efek dan trek',
   untitled_audio: 'Audio tanpa judul',
-  label_subtitles: 'Subtitel',
+  label_subtitles: 'Editor subtitel',
   action_subtitles: 'Subtitel baru',
-  description_subtitles: 'Edit, atur waktu, periksa, dan konversi subtitel di samping videonya',
   untitled_subtitles: 'Subtitel tanpa judul',
   label_scene3d: '3D',
   action_scene3d: 'Adegan 3D baru',
@@ -88,13 +87,13 @@ export default {
   label_notebook: 'Notebook',
   label_video: 'Video',
   label_model: 'Model 3D',
-  label_hex: 'Hex',
+  label_hex: 'Editor hex',
   label_paged: 'DjVu & XPS',
   label_cad: 'Gambar teknik CAD',
   looksLike: '{name} tampaknya file {format}; dibuka dengan {app}',
-  label_viewers: 'Penampil lain',
+  label_viewers: 'Penampil/editor lain',
   description_viewers:
-    'E-book, arsip, font, email, kalender, notebook, video, model 3D, dan file apa pun sebagai hex',
+    'Subtitel, e-book, arsip, font, email, kalender, notebook, video, model 3D, dan file apa pun sebagai hex',
   backToHome: 'Kembali ke Beranda',
   viewersOpenAsHex: 'Buka file sebagai hex',
   label_convert: 'Konversi massal',
@@ -108,8 +107,9 @@ export default {
   convertTo: 'Konversi ke',
   convertOneForAll: 'Satu format untuk semua',
   convertPerType: 'Satu format per jenis',
-  convertUseRecipe: 'Use a recipe',
+  convertUseRecipe: 'Gunakan resep',
   convertPictures: 'Gambar',
+  convertSubtitles: 'Subtitel',
   convertQuality: 'Kualitas',
   convertResize: 'Ubah ukuran',
   convertResizeNone: 'Tidak ada',
@@ -282,7 +282,7 @@ export default {
   downloadingEditor: 'Mengunduh editor {name}…',
   editorFrameTitle: 'Editor {kind}: {name}',
   editorOpensSlowly:
-    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
+    'File sudah lebih dari 3 menit dalam proses pembukaan. File mungkin rusak atau sangat besar. Jika berhasil dibuka, file akan muncul di sini.',
   editorLoadFailed:
     'Editor tidak dapat dimuat. Periksa koneksi Anda lalu coba lagi. Editor harus dimuat sekali saat online sebelum dapat dibuka secara offline.',
   couldNotOpenTitle: 'Tidak dapat membuka {name}',
@@ -339,12 +339,12 @@ export default {
   convertReasonNotOffered: '{format} tidak tersedia untuk file ini',
   convertReasonTooLong: 'Konversi memakan waktu terlalu lama',
   convertSvgAsPicture:
-    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
+    'PDF menyimpan gambar sebagai raster karena efek, masker, atau font akan terlihat berbeda dalam format vektor.',
   convertReasonNoVideo: 'Browser ini tidak dapat mengekspor video',
   storageUnavailable: 'Penyimpanan browser tidak tersedia: {error}',
   errorDiskFull:
     'Disk penuh. Kosongkan ruang lalu coba lagi, atau simpan dokumen yang terbuka di tempat lain dengan Simpan Sebagai.',
-  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
+  errorFileTooLarge: 'Ukuran file melebihi batas {limit} MB yang dapat dibuka di sini.',
   languageSaveFailed: 'Browser ini tidak mengizinkan penyimpanan pilihan bahasa.',
   recoveryAvailable: 'Ada salinan pemulihan lokal untuk “{name}”.',
   recoveryAvailableMany: 'Pekerjaan yang belum disimpan dari sesi sebelumnya: {n} dokumen.',
@@ -434,7 +434,8 @@ export default {
   fontNoticeSimilarFont: 'font serupa',
   fontsReplacedAsk: 'Font berikut tidak tersedia di sini dan akan diganti: {fonts}',
   fontsReplacedContinue: 'Lanjutkan',
-  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
+  missingFontsShown:
+    'Font ini tidak tersedia di perangkat ini, jadi digunakan font serupa: {fonts}',
   editorChoiceLabel: 'Editor untuk file ini',
   openWithEditor: 'Buka dengan {editor}',
   markdownAsSource: 'Mengedit sumber Markdown.',
@@ -637,10 +638,10 @@ export default {
   appUpdatesMode_auto: 'Periksa dan pasang otomatis',
   appUpdatesMode_notify: 'Periksa dan beri tahu saya',
   appUpdatesMode_off: 'Jangan periksa',
-  appUpdatesDebApt:
-    'Dipasang dari paket .deb: pemutakhir perangkat lunak di sistem Anda memasang versi baru.',
-  appUpdatesDebManual:
-    'Dipasang dari paket .deb: GladOffice memberi tahu Anda tentang versi baru dan menautkan unduhannya.',
+  appUpdatesPackageSystem:
+    'Dipasang dari paket {package}: pemutakhir perangkat lunak di sistem Anda memasang versi baru.',
+  appUpdatesPackageManual:
+    'Dipasang dari paket {package}: GladOffice memberi tahu Anda tentang versi baru dan menautkan unduhannya.',
   appUpdatesDmgManual:
     'Dipasang dari .dmg: GladOffice memberi tahu Anda tentang versi baru dan menautkan unduhannya.',
   updateSettingTitle: 'Bagaimana Anda ingin GladOffice diperbarui?',
@@ -660,7 +661,7 @@ export default {
     'Hapus template, font, gambar, dan musik yang tersimpan di cache (sekitar {size})',
   appUninstall_nsis:
     'Windows: Pengaturan › Aplikasi › Aplikasi terinstal, lalu GladOffice › Uninstal.',
-  appUninstall_deb: 'Linux (.deb): jalankan {command} di terminal.',
+  appUninstall_command: 'Linux ({package}): jalankan {command} di terminal.',
   appUninstall_appimage: 'Linux (AppImage): hapus berkas AppImage.',
   appUninstall_dmg:
     'macOS: keluar dari GladOffice, lalu pindahkan dari folder Aplikasi ke Tong Sampah.',
@@ -713,14 +714,16 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'Notasi ABC (.abc)',
   saveFormat_glad: 'Desain GladOffice (.glad)',
-  saveFormat_site: 'Website Design (.glad)',
-  saveFormat_video: 'Video Design (.glad)',
+  saveFormat_site: 'Desain Situs Web (.glad)',
+  saveFormat_video: 'Desain Video (.glad)',
+  saveFormat_deck: 'Desain Presentasi (.glad)',
   saveFormat_gladdoc: 'Dokumen GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'Folder dokumen GladOffice (.gladdoc)',
   saveFormat_gladsheet: 'Spreadsheet GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Folder spreadsheet GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Folder desain GladOffice (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
+  saveFormat_gladsound: 'Suara GladOffice (.gladsound)',
   saveFormat_gladaudio: 'Proyek audio GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Folder proyek audio GladOffice (.gladaudio)',
   saveFormat_gladimage: 'Gambar berlapis GladOffice (.gladimage)',
@@ -747,6 +750,7 @@ export default {
   saveFormat_hyperframes: 'Komposisi HyperFrames (.zip)',
   saveFormat_remotion: 'Proyek Remotion (.zip)',
   saveFormat_astro: 'Proyek Astro (.zip)',
+  saveFormat_hugo: 'Proyek Hugo (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Tertaut ke {document}',
   linkedPictureUpdated: 'Gambar diperbarui dari tab pengeditannya',
@@ -807,7 +811,7 @@ export default {
   libraryPictures: 'Pustaka gambar',
   librarySvgAssets: 'Pustaka aset SVG',
   librarySounds: 'Pustaka suara',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: 'Saat Anda memilih item',
   libraryModeNew: 'File baru',
   libraryModeInsert: 'Sisipkan ke {name}',
@@ -820,8 +824,8 @@ export default {
   versionHistory: 'Riwayat versi',
   versionHistoryMenu: 'Riwayat versi…',
   openFolderMenu: 'Buka folder…',
-  openFromCloudMenu: 'Open from Google Drive…',
-  saveToCloudMenu: 'Save to Google Drive…',
+  openFromCloudMenu: 'Buka dari Google Drive…',
+  saveToCloudMenu: 'Simpan ke Google Drive…',
   versionsNone:
     'Belum ada versi. Setiap kali dokumen ini disimpan, satu versi dicatat di perangkat ini.',
   versionPreview: 'Pratinjau',
@@ -831,16 +835,17 @@ export default {
   versionsLoadFailed: 'Riwayat versi tidak dapat dimuat: {error}',
   versionKeepFailed: 'Tidak dapat menyimpan satu versi “{name}” dalam riwayat: {error}',
   versionMissing: 'Versi ini tidak lagi tersimpan di perangkat ini.',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: 'Simpan riwayat di folder…',
   gitFolderPickHolder: 'Pilih folder yang memuat {name} atau folder di atasnya.',
   gitFolderLarge:
     '{name} memuat file besar ({size}). Riwayat menyimpan salinan lengkap setiap kali ada perubahan, sehingga ukuran folder bertambah sebesar itu setiap kali.',
   gitIgnoresDocument:
     'Git mengabaikan “{path}”, sehingga versi “{name}” disimpan di perangkat ini, bukan dalam riwayat folder.',
-  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
+  gitFolderNowFolder:
+    '{name} kini menjadi folder, jadi riwayatnya menampilkan perubahan isi folder.',
   gitVersionKeptHere:
-    'This version of {name} is kept on this device, not in the folder’s history: {error}',
+    'Versi {name} ini disimpan di perangkat ini karena gagal masuk ke riwayat folder: {error}',
   saveWithNoteMenu: 'Simpan dengan catatan…',
   saveWithNote: 'Simpan dengan catatan',
   saveNote: 'Catatan',
@@ -881,7 +886,7 @@ export default {
   hiddenDataRemoved:
     'Data tersembunyi telah dihapus dan dokumen dibuka kembali. Urungkan hanya berlaku untuk perubahan baru.',
   hiddenDataPivots:
-    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
+    'PivotTable berikut mungkin masih menyimpan nilai dari baris dan kolom yang dihapus: {names}. Periksa sebelum membagikan file.',
   hiddenDataFailed: 'Tidak dapat memeriksa dokumen: {error}',
   hiddenDataChanged:
     'Dokumen berubah saat data tersembunyi sedang dihapus, jadi tidak ada data yang dihapus. Coba lagi.',
@@ -922,7 +927,7 @@ export default {
   openElsewhereEditHere: 'Edit di sini',
   openElsewhereSaveBlocked:
     'File “{name}” terbuka di jendela lain sehingga tidak disimpan di sini. Pilih “Edit di sini” terlebih dahulu.',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: '{name} memerlukan GladOffice versi lebih baru',
   newerFile:
     'File ini dibuat dengan versi GladOffice yang lebih baru. Perbarui GladOffice untuk membukanya.',

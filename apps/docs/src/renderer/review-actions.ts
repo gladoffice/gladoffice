@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /**
- * Review-tab actions: footnotes/endnotes, comments, revisions, ink
- * annotations and compare (document protection lives in ProtectDialog +
+ * Review-tab actions: footnotes/endnotes, comments, ink annotations and
+ * compare (Accept and Reject: settle-command.ts; document protection lives in ProtectDialog +
  * App.applyProtectDialog). Extracted from App.tsx; the App component passes a
  * ReviewContext built fresh per call so state never goes stale.
  */
@@ -34,15 +34,7 @@ import {
 import { pendingCommentPluginKey } from '@gladoffice/docs-core/editor/extensions'
 import type { InkAnnotation } from '@gladoffice/docs-core/editor/ink'
 import { besideSelection } from '@gladoffice/docs-core/editor/place'
-import {
-  TRACK_IGNORE,
-  applyRevisions,
-  collectRevisions,
-  acceptCurrentRevision,
-  rejectCurrentRevision,
-} from '@gladoffice/docs-core/editor/revisions'
-import { holdsElsewhere } from '@gladoffice/docs-core/editor/settle-elsewhere'
-import type { placesLeft } from '@gladoffice/docs-core/editor/unsettled-changes'
+import { TRACK_IGNORE } from '@gladoffice/docs-core/editor/revisions'
 import { t } from '@gladoffice/docs-core/i18n/locale'
 
 type StateSetter<T> = (value: T | ((previous: T) => T)) => void
@@ -350,37 +342,6 @@ export function gotoComment(ctx: ReviewContext, dir: 1 | -1): boolean {
   ctx.setShowComments(true)
   ctx.setCommentFocus({ id: target.id, nonce: Date.now() })
   return true
-}
-
-export function handleRevision(
-  ctx: ReviewContext,
-  action: 'accept' | 'reject',
-  all: boolean,
-  check: typeof placesLeft,
-): void {
-  if (!ctx.editor) return
-  if (all) {
-    const { editor } = ctx
-    const generation = currentDocGeneration(editor)
-    const settle = (tr?: Transaction) => {
-      if (editor.isDestroyed || currentDocGeneration(editor) !== generation) return
-      applyRevisions(editor, collectRevisions((tr ?? editor.state).doc), action, true, tr)
-      const all = action === 'accept' ? 'appAllRevisionsAccepted' : 'appAllRevisionsRejected'
-      const left = ctx.doc && check(editor.state.doc, ctx.doc.parsed).length
-      ctx.setStatus(t(left ? 'appRevisionsLeft' : all))
-      ctx.dirtyRef.current = true
-    }
-    if (ctx.settledElsewhere && ctx.doc && holdsElsewhere(ctx.doc.parsed))
-      ctx
-        .settledElsewhere(action)
-        .then(settle, (error: Error) => ctx.setStatus(t('appOpenFailed', { error: error.message })))
-    else settle()
-  } else {
-    const ok =
-      action === 'accept' ? acceptCurrentRevision(ctx.editor) : rejectCurrentRevision(ctx.editor)
-    if (!ok) ctx.setStatus(t('appNoRevisionsToHandle'))
-    ctx.dirtyRef.current = true
-  }
 }
 
 // ---- Draw: overlay annotations ----

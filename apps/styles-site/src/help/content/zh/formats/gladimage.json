@@ -1,0 +1,75 @@
+{
+  "title": "GLADIMAGE文件：GladOffice分层图片格式 | GladOffice",
+  "description": ".gladimage文件是GladOffice图像应用的分层图片，保存方式便于git跟踪。了解其内容，打开它，并存为PSD、PNG或JPEG。",
+  "h1": "GLADIMAGE",
+  "name": "GladOffice分层图片",
+  "lead": "GLADIMAGE保存图片以及GladOffice图像应用能编辑的一切：图层、组、蒙版、调整、文字、形状和样式。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.gladimage`，ZIP文件或含相同文件的文件夹"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`application/vnd.gladoffice.image+zip`"
+    },
+    {
+      "label": "开发者",
+      "value": "GladOffice"
+    },
+    {
+      "label": "文件类型",
+      "value": "一个图层的JSON列表，以及每个图层和蒙版各一个PNG"
+    },
+    {
+      "label": "最大图片尺寸",
+      "value": "单边8192像素，共5000万像素"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "文件内部有什么",
+      "list": [
+        {
+          "text": "`image.json`记录尺寸和从上到下的图层：名称、不透明度、混合模式、蒙版、锁定、文字、形状、样式和调整值。"
+        },
+        {
+          "text": "`media`文件夹以PNG保存每个图层的像素，包括画布之外的部分。未改动的图层保留原文件。"
+        },
+        {
+          "text": "颜色配置文件以及图片的标题和作者。打开的照片的相机数据不保留。"
+        }
+      ]
+    },
+    {
+      "h2": "用git管理文档",
+      "paragraphs": [
+        "在浏览器能写入文件夹的环境（Chrome、Edge和桌面应用）中，“另存为”提供**GladOffice分层图片文件夹(.gladimage)**。此后保存只写入改动过的图层，git中的比较能指出编辑了哪个图层。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "打开和保存`.gladimage`文件和文件夹，并把图片写为PSD、PNG、JPEG和其他图片格式。"
+    }
+  ],
+  "compare": {
+    "columns": ["格式", "图层", "可打开它的软件", "适合用途"],
+    "rows": [
+      {
+        "label": "GLADIMAGE",
+        "cells": ["图像应用的全部功能", "GladOffice", "需要继续编辑或用git管理的图片"]
+      },
+      {
+        "label": "PSD",
+        "cells": ["支持", "Photoshop和许多图像编辑器", "把图层交给别人"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["无", "所有软件", "成品图片"]
+      }
+    ]
+  },
+  "related": ["formats/psd", "formats/png", "formats/glad"]
+}

@@ -2,8 +2,8 @@
 // A layer and what it keeps outside the canvas, put together and split again
 // (docs/spec/image-editor.md, Pixels outside the canvas). Apart from outside.ts, whose chunk
 // imports the editor: the shell loads the `.gladimage` reader, which needs only this.
-import { blank, type Pixels } from './pixels'
-import type { Box } from './transform'
+import { blank, resting, type Pixels } from './pixels'
+import { contentBox, type Box } from './transform'
 
 /** the largest picture any engine edits (src/doc.ts, editorLimits) */
 export const LARGEST = { side: 8192, area: 50_000_000 }
@@ -115,7 +115,8 @@ export function wholeLayer(layer: Holder, fill: Fill = 0, box = wholeBox(layer))
   const pixels = filled(box[2] - box[0], box[3] - box[1], fill)
   const o = layer.outside
   if (o) copyOver(pixels, box[0], box[1], o.pixels, o.x, o.y)
-  copyOver(pixels, box[0], box[1], layer.pixels, 0, 0)
+  const r = resting.get(layer.pixels)
+  copyOver(pixels, box[0], box[1], r?.pixels ?? layer.pixels, r?.x ?? 0, r?.y ?? 0)
   return { x: box[0], y: box[1], pixels }
 }
 
@@ -179,20 +180,11 @@ export function contentBounds(layer: Holder): Box | null {
     ...(layer.outside ? [{ ...layer.outside, p: layer.outside.pixels }] : []),
   ]
   let found: Box | null = null
-  for (const { x: ox, y: oy, p } of boxes) {
-    let [x0, y0, x1, y1] = [p.width, p.height, 0, 0]
-    for (let y = 0; y < p.height; y++)
-      for (let x = 0, i = y * p.width * 4 + 3; x < p.width; x++, i += 4)
-        if (p.data[i]) {
-          if (x < x0) x0 = x
-          if (x >= x1) x1 = x + 1
-          if (y < y0) y0 = y
-          if (y >= y1) y1 = y + 1
-        }
-    if (x1 > x0) {
-      const b: Box = [x0 + ox, y0 + oy, x1 + ox, y1 + oy]
-      found = found ? union(found, b) : b
-    }
+  for (const { x, y, p } of boxes) {
+    const at = contentBox(p)
+    if (!at) continue
+    const b: Box = [at[0] + x, at[1] + y, at[2] + x, at[3] + y]
+    found = found ? union(found, b) : b
   }
   return found
 }

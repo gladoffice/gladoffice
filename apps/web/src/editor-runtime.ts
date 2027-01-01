@@ -198,7 +198,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   files = createEditorFileBridge({ kind: message.kind, send })
   const asks = files
   setDialogHost({
-    confirm: (text, labels) => asks.ask(text, false, labels?.title, labels?.confirm),
+    confirm: (text, labels) => asks.ask(text, false, labels?.title, labels?.confirm, labels?.fonts),
     alert: async (text, title) => void (await asks.ask(text, true, title)),
   })
   let currentTheme = message.theme
@@ -487,8 +487,9 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         import('./office-pdf').then(({ convertOfficeToPdf }) =>
           convertOfficeToPdf(file, options, { lang: currentLang }),
         ),
-      chartFilm: (table, options) =>
-        import('./chart-film').then(({ chartFilm }) => chartFilm(table, options)),
+      chartFilm: (...film) => import('./chart-film').then(({ chartFilm }) => chartFilm(...film)),
+      readChartFilm: (file) =>
+        import('./chart-film').then(({ readChartFilm }) => readChartFilm(file)),
     }
     const { mountEditor } = await loaders[message.kind]()
     if (disposed) return

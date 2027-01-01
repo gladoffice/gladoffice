@@ -9,6 +9,7 @@
  */
 import workerPath from 'tesseract.js/dist/worker.min.js?url'
 import corePath from 'tesseract.js-core/tesseract-core-simd-lstm.wasm.js?url'
+import { platform } from '@gladoffice/platform'
 import type { OcrAssets } from './index'
 
 export function browserOcrAssets(): OcrAssets {
@@ -18,5 +19,8 @@ export function browserOcrAssets(): OcrAssets {
     corePath: absolute(corePath),
     langPath: absolute(import.meta.env.GLADOFFICE_TESSDATA || 'pdf/tessdata'),
     cacheMethod: 'none',
+    ...(platform.app === 'desktop' && {
+      large: async (langs) => (await import('./large/client')).openLarge(langs),
+    }),
   }
 }

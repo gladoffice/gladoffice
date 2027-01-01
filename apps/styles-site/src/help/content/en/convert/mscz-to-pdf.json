@@ -1,0 +1,53 @@
+{
+  "title": "Convert MSCZ to PDF sheet music free, no upload | GladOffice",
+  "description": "Print a MuseScore .mscz score or save it as PDF without MuseScore. Free, in your browser, no upload. A4 or Letter pages with sharp notes and page numbers.",
+  "h1": "Convert MSCZ to PDF",
+  "lead": "Turn a MuseScore score into pages you can print or read on a tablet, on a computer without MuseScore.",
+  "app": "music",
+  "why": {
+    "h2": "Why convert MSCZ to PDF",
+    "text": "A musician who only wants to play from the score needs no notation program: a PDF opens everywhere and prints as it looks.",
+    "src": ["general: PDF as a format for printing and reading"]
+  },
+  "steps": [
+    {
+      "title": "Open the MuseScore file",
+      "text": "Press **Open Music & Scores** on this page, then choose File › Open… and pick the `.mscz` file. The **Conversion report** lists what the app could not take over.",
+      "src": ["docs/spec/shell.md › New links", "docs/spec/music/interchange.md › MuseScore"]
+    },
+    {
+      "title": "Check the title",
+      "text": "Check the title and the composer in **Song settings**. In File › Export, tick or untick **Score exports include accompaniment**.",
+      "src": [
+        "docs/spec/music/editor.md › Song settings: key, time, pickup and tempo",
+        "apps/music/src/strings.ts exportAccompaniment"
+      ]
+    },
+    {
+      "title": "Export the PDF",
+      "text": "Choose File › Export › PDF score….",
+      "src": ["apps/music/src/strings.ts exportPdf"]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The notes, marks, chord symbols and lyrics, drawn as lines and letters that stay sharp when you zoom in.",
+      "src": ["docs/spec/music/interchange.md › MuseScore (Kept)", "docs/spec/music.md › PDF score"]
+    },
+    {
+      "text": "The title and the composer at the top of the first page.",
+      "src": ["docs/spec/music.md › PDF score"]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The score is laid out anew, so systems and pages break in other places than in MuseScore.",
+      "src": ["docs/spec/music/interchange.md › MuseScore (Not read, reported)"]
+    },
+    {
+      "text": "Pictures, texts in frames and the fonts chosen in MuseScore are not carried over.",
+      "src": ["docs/spec/music/interchange.md › MuseScore (Not read, reported)"]
+    }
+  ],
+  "related": ["convert/mscz-to-musicxml", "convert/mid-to-pdf", "formats/mscz", "apps/music"]
+}

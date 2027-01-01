@@ -40,9 +40,22 @@ export default {
   mute: 'Ztlumit',
   solo: 'Sólo',
   ducking: 'Ducking',
-  trackCurves: 'Volume and pan over time',
+  trackCurves: 'Hlasitost a panorama v čase',
   editScore: 'Upravit v editoru hudby',
-  pan: 'Pan',
+  soundLayers: 'Vrstvy zvuku',
+  layerStart: 'Začátek',
+  layerLevel: 'Úroveň (dB)',
+  layerPitch: 'Výška tónu (Hz)',
+  layerEndPitch: 'Koncová výška (Hz)',
+  addLayer: 'Přidat vrstvu',
+  removeLayer: 'Odebrat vrstvu',
+  recipeTone: 'Tón',
+  recipeNoise: 'Šum',
+  recipePluck: 'Drnknutí',
+  recipeBell: 'Zvon',
+  recipeImpact: 'Úder',
+  recipeTick: 'Tiknutí',
+  pan: 'Panorama',
   duckAmount: 'Míra (dB)',
   duckAttack: 'Doba náběhu',
   duckRelease: 'Doba doběhu',
@@ -158,7 +171,7 @@ export default {
     '{count, plural, one {Exportován # označený úsek.} few {Exportovány # označené úseky.} many {Exportováno # označeného úseku.} other {Exportováno # označených úseků.}}',
   labelsNotKept:
     'Štítky v současné podobě v tomto souboru nejsou. Chcete-li je zachovat, uložte ho jako WAV, FLAC nebo projekt .gladaudio.',
-  // English until translated (docs/spec/audio.md, Project file)
+  // docs/spec/audio.md, Project file
   projectUnusedSources:
     '{count, plural, one {V projektu je # zvuk, který žádný klip nepřehrává. Při příštím uložení bude vynechán.} few {V projektu jsou # zvuky, které žádný klip nepřehrává. Při příštím uložení budou vynechány.} many {Počet zvuků v projektu, které žádný klip nepřehrává: #. Při příštím uložení budou vynechány.} other {V projektu je # zvuků, které žádný klip nepřehrává. Při příštím uložení budou vynechány.}}',
   projectUnknownEntries:

@@ -1,0 +1,58 @@
+{
+  "title": "LRC-bestand: gesynchroniseerde songteksten bewerken | GladOffice",
+  "description": "Een .lrc-bestand bevat de songtekst met de tijd van elke regel. Bekijk de inhoud, verbeter regels en tijden in je browser en zet LRC om naar SRT of VTT.",
+  "h1": "LRC",
+  "name": "LRC gesynchroniseerde songtekst",
+  "lead": "Een LRC-bestand is een tekstbestand met de songtekst van een nummer en het moment waarop elke regel wordt gezongen. Muziekspelers tonen de regels terwijl het nummer speelt.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.lrc`"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Platte tekst, vóór elke regel een tijd tussen haken"
+    },
+    {
+      "label": "Tijdstap",
+      "value": "Een honderdste van een seconde"
+    },
+    {
+      "label": "Standaard",
+      "value": "Geen; spelers volgen dezelfde conventie"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat erin zit",
+      "paragraphs": [
+        "Een regel luidt `[01:23.45]Woorden van het nummer`. Meerdere tijden vóór één regel herhalen die, zoals bij een refrein. Tags zoals `[ti:]`, `[ar:]` en `[al:]` noemen de titel, de artiest en het album, en `[offset:]` verschuift alle tijden tegelijk.",
+        "LRC heeft voor elke regel een begin en geen einde: een regel blijft staan tot de volgende begint, of tot een tijd zonder woorden."
+      ]
+    },
+    {
+      "h2": "Wat de Ondertiteleditor met LRC doet",
+      "list": [
+        {
+          "text": "Toont elke regel als een ondertitel met een begin en een einde. De laatste regel krijgt vijf seconden tot je het einde instelt."
+        },
+        {
+          "text": "Houdt een regel met meerdere tijden als één regel in het bestand zolang je geen van zijn ondertitels bewerkt."
+        },
+        {
+          "text": "Koppelt het nummer, zodat je met de toets `[` het begin van elke regel kunt instellen terwijl het speelt."
+        },
+        {
+          "text": "Waarschuwt als iets wat je hebt toegevoegd niet in LRC past, zoals een regeleinde binnen een ondertitel of twee overlappende regels."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "subtitles",
+      "text": "Bewerkt de regels en hun tijden en slaat ze op als LRC of als ondertitels voor een video."
+    }
+  ],
+  "related": ["formats/srt", "formats/ass", "formats/mp3"]
+}

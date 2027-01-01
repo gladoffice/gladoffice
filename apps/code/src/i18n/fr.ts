@@ -121,7 +121,7 @@ export default {
     '« {name} » n’est pas un fichier texte et ne peut donc pas être modifié ici.',
   projectErrorMissing: '« {name} » n’est plus dans le dossier.',
   projectErrorOther: 'Échec de l’opération : {error}',
-  // English until translated (the shell's errorChangedOnDisk)
+  // the shell's errorChangedOnDisk
   projectChangedOnDisk:
     '« {name} » a été modifié sur le disque par un autre programme depuis son ouverture ici.',
 } satisfies CodeStrings

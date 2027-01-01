@@ -1,14 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { Download, Paperclip, Plus, Trash2 } from 'lucide';
-  import {
-    addAttachment,
-    deleteAttachment,
-    listAttachments,
-    type Attachment,
-  } from '@/engine/pdfium/attachments';
+  import { listAttachments, type Attachment } from '@/engine/pdfium/attachments';
   import { documentStore } from '@/app/stores/documentStore';
-  import { runDocumentOp } from '@/app/document/runDocumentOp';
+  import { runEdit } from '@/app/document/runDocumentOp';
   import { getPlatform } from '@/platform';
   import { exportAttachment } from '@/app/document/exportActions';
   import Icon from '@gladoffice/ui/svelte/Icon.svelte';
@@ -32,16 +27,16 @@
       filters: [{ name: 'All files', extensions: ['*'] }],
     });
     if (!files.length) return;
-    await runDocumentOp(`attach: ${files.map((f) => f.name).join(', ')}`, (d) => {
-      for (const f of files) addAttachment(d, f.name, f.bytes);
-    });
+    await runEdit(`attach: ${files.map((f) => f.name).join(', ')}`, 'attach', [
+      files.map(({ name, bytes }) => ({ name, bytes })),
+    ]);
   }
   async function save(a: Attachment) {
     if (!doc) return;
     await exportAttachment(doc, a, revision);
   }
   const remove = (a: Attachment) =>
-    void runDocumentOp(`detach: ${a.name}`, (d) => deleteAttachment(d, a.index));
+    void runEdit(`detach: ${a.name}`, 'deleteAttachment', [a.index]);
 </script>
 
 <div class="attachments" data-testid="attachments-panel">

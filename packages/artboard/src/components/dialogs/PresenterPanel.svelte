@@ -18,6 +18,7 @@
   import { ui } from '../uiState.svelte'
   import ShowToolButtons from '../show/ShowToolButtons.svelte'
   import ShowSlide from '../show/ShowSlide.svelte'
+  import type { PhoneShow } from '../show/phone-show'
   import type { PresenterSession } from '../show/presenter-session.svelte'
 
   /**
@@ -47,6 +48,25 @@
 
   /** the phone remote's panel is open, and with it the server (docs/spec/phone-remote.md) */
   let phone = $state(false)
+  const phoneShow: PhoneShow = {
+    get doc() {
+      return show.doc
+    },
+    get index() {
+      return show.index
+    },
+    get elapsed() {
+      return session.elapsed
+    },
+    get now() {
+      return session.now
+    },
+    get tools() {
+      return tools
+    },
+    step: (move) => session.step(move),
+    go: (index) => session.go(index),
+  }
   let phoneButton = $state<HTMLElement>()
   /** the Esc that closed the panel is still held: its repeats must not end the show */
   let escapeHeld = false
@@ -267,7 +287,12 @@
       </div>
     </div>
     {#if phone}
-      <LazyPart part={lazyParts.phoneRemote} {session} close={closePhone} onfail={closePhone} />
+      <LazyPart
+        part={lazyParts.phoneRemote}
+        show={phoneShow}
+        close={closePhone}
+        onfail={closePhone}
+      />
     {/if}
     <!-- every slide: click one to show it -->
     <div class="artboard-scroll strip" data-filmstrip role="toolbar" aria-label={t('Slides')}>

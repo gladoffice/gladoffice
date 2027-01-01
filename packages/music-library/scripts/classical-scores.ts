@@ -73,6 +73,28 @@ export async function scoreFile(input: Uint8Array, identity: ScoreIdentity): Pro
   return mxlFile(score, { mtime: MTIME })
 }
 
+/**
+ * `piece` with a guitar's staff and its linked TAB staff as one track, as `imported` has them
+ * (docs/spec/music/interchange.md); an older import kept two tracks of the same notes. The TAB
+ * staff's stays, as `imported` has the marks written there alone.
+ */
+export function linkedStavesAsOne(piece: MusicDoc, imported: MusicDoc): MusicDoc {
+  const bars = piece.sections.flatMap((s) => s.bars)
+  const sounds = (id: string) =>
+    JSON.stringify(bars.map((bar) => bar.notes[id]?.map(({ pitch, dur }) => [pitch, dur])))
+  const twins = new Set<string>()
+  for (const [i, { tab }] of imported.tracks.entries()) {
+    const [staff, copy] = piece.tracks.slice(i + twins.size)
+    if (tab && staff && copy && sounds(staff.id) === sounds(copy.id)) twins.add(staff.id)
+  }
+  if (piece.tracks.length - twins.size !== imported.tracks.length) return piece
+  const one = structuredClone(piece)
+  one.tracks = one.tracks.filter((t) => !twins.has(t.id))
+  for (const bar of one.sections.flatMap((s) => s.bars))
+    for (const id of twins) delete bar.notes[id]
+  return one
+}
+
 /** Whether two scores hold the same notes in every bar of every track, tracks paired in order. */
 export function sameNotes(a: MusicDoc, b: MusicDoc): boolean {
   // words are not notes: their lyric versions are named by the library, not the source; nor
@@ -80,7 +102,7 @@ export function sameNotes(a: MusicDoc, b: MusicDoc): boolean {
   // which an older piece does not have; nor is the wording of a hairpin (`hairpinText`), which
   // an older import kept from a mark that lost to another; nor are slurs, articulations,
   // ornaments and tremolos, which an older import lost where a note has more than one
-  // <notations>; nor are track ids, which a MusicXML import writes as track1, track2… (MusicXML pack, Tracks matched
+  // <notations>; nor are a guitar's strings, which sound the same; nor are track ids, which a MusicXML import writes as track1, track2… (MusicXML pack, Tracks matched
   // in order)
   const notes = (doc: MusicDoc) => {
     const order = new Map(doc.tracks.map((t, i) => [t.id, String(i)]))
@@ -102,6 +124,7 @@ export function sameNotes(a: MusicDoc, b: MusicDoc): boolean {
                   art: _a,
                   orn: _o,
                   trem: _t,
+                  strings: _g,
                   ...event
                 }) => event,
               ),
@@ -190,7 +213,8 @@ export async function existingScores(
         date: today,
         description: `${piece.meta.transcription?.edition ?? 'the recorded source'}. Changes: the identification only.`,
       })
-      if (sameNotes((await importMusicXml(pack)).doc, piece)) {
+      const { doc } = await importMusicXml(pack)
+      if (sameNotes(doc, linkedStavesAsOne(piece, doc))) {
         writeFileSync(file, pack)
         routes[meta.id] = 'source'
         continue

@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // What Accept All and Reject All say when the file keeps tracked changes (docs-word-fidelity.md, 10).
-import { placesLeft } from '@gladoffice/docs-core/editor/unsettled-changes'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { applyRevisionSelection } from '@gladoffice/docs-core/ai/revision-ops'
 import { collectRevisions } from '@gladoffice/docs-core/editor/revisions'
@@ -8,7 +7,8 @@ import { t } from '@gladoffice/docs-core/i18n/locale'
 import type { Editor } from '@tiptap/core'
 import { expect, it } from 'vitest'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { handleRevision, type ReviewContext } from '../src/renderer/review-actions'
+import type { ReviewContext } from '../src/renderer/review-actions'
+import { handleRevision } from '../src/renderer/settle-command'
 import { editAndSave, run, saved } from './helpers/checked-save'
 
 const by = 'w:id="9" w:author="Bob" w:date="2026-12-01T00:00:00Z"'
@@ -29,7 +29,6 @@ async function said(body: string, action: 'accept' | 'reject') {
         { editor, doc, setStatus, dirtyRef: { current: false } } as unknown as ReviewContext,
         action,
         true,
-        placesLeft,
       )
     }),
   )

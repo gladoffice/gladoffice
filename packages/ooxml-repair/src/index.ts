@@ -17,7 +17,7 @@ import { fileFormulas } from './formulas'
 import { repairPackageParts, type Kind } from './package'
 import { assertOfficeZip } from './office-zip'
 import { SIGNATURE_PART } from './has-signature'
-import { entryTimes, zipDirectory, type Entry } from './zip'
+import { entryTimes, zipDirectory, zipLevel, type Entry } from './zip'
 import { parse, serialize, type El } from './xml'
 import { decompressionStream, streamBytes } from '@gladoffice/zip-gate'
 import {
@@ -250,18 +250,15 @@ export async function repairPackage(
   for (const n of names) parts[n] = xml[n] ?? new Uint8Array(0)
   const changed = repair(kind, parts, options.textCut)
   if (!signed && Object.keys(changed).length === 0 && written.size === 0) return bytes
-  const manifest = '[Content_Types].xml'
-  if (changed[manifest] && !parts[manifest]) names.unshift(manifest)
+  for (const added of ['_rels/.rels', '[Content_Types].xml'])
+    if (changed[added] && !parts[added]) names.unshift(added)
   all ??= unzipSync(bytes)
   const times = entryTimes(bytes)
   const fallback = times.values().next().value ?? new Date(1980, 0, 1)
   const entries: Record<string, [Uint8Array, { level: 0 | 6; mtime: Date }]> = {}
   for (const n of names) {
     if (n.endsWith('/')) continue
-    entries[n] = [
-      changed[n] ?? all[n]!,
-      { level: /\.(xml|rels|bin|vml)$/i.test(n) ? 6 : 0, mtime: times.get(n) ?? fallback },
-    ]
+    entries[n] = [changed[n] ?? all[n]!, { level: zipLevel(n), mtime: times.get(n) ?? fallback }]
   }
   return zipSync(entries)
 }

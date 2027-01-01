@@ -16,9 +16,11 @@ import { OfflineStore, offlineUrl, siteUrl } from './offline'
 import { Pins, pinBytes, staleFiles, type OfflineList } from './offline-pins'
 
 const sha = (text: string) => createHash('sha256').update(text).digest('hex')
+/** larger than what Essentials keeps of the pictures themselves */
+const FULL = 'full picture'.repeat(1100)
 const BODIES: Record<string, string> = {
   'https://font0.gladoffice.com/bangers/font.css': '@font-face{}',
-  'https://img0.gladoffice.com/cat.webp': 'full picture',
+  'https://img0.gladoffice.com/cat.webp': FULL,
   'https://img2.gladoffice.com/thumb/cat.webp': 'thumb',
   'https://tmpl0.gladoffice.com/svg/library/star.svg': '<svg/>',
 }
@@ -67,6 +69,20 @@ describe('offline mode (docs/spec/desktop.md, Offline mode)', () => {
     expect(essential('https://tmpl0.gladoffice.com/svg/library/star.svg')).toBe(true)
   })
 
+  it('a drawing and a picture as small as a thumbnail are in Essentials themselves', () => {
+    const site = 'https://img0.gladoffice.com'
+    const sizes = { 'leaf.svg': 90_000, 'dot.webp': 12_288, 'sea.webp': 12_289 }
+    const files = Object.fromEntries(
+      Object.entries(sizes).map(([name, size]) => [
+        `${site}/${name}`,
+        [size, sha(name)] as [number, string],
+      ]),
+    )
+    const own = new Pins(pinBytes({ version: 1, pictures: [site], files }))
+    const held = Object.keys(sizes).filter((name) => own.essential(own.find(`${site}/${name}`)))
+    expect(held).toEqual(['leaf.svg', 'dot.webp'])
+  })
+
   it('a file used once is kept and answered from disk with the sites headers', async () => {
     const { asked, offline } = store('kept')
     const url = 'gladoffice-offline://tmpl0.gladoffice.com/svg/library/star.svg'
@@ -80,8 +96,11 @@ describe('offline mode (docs/spec/desktop.md, Offline mode)', () => {
   })
 
   it('a tampered file is discarded and never kept', async () => {
-    // as long as the pinned 'full picture', so only the SHA-256 can refuse it
-    const tampered = { ...BODIES, 'https://img0.gladoffice.com/cat.webp': 'fake picture' }
+    // as long as the pinned picture, so only the SHA-256 can refuse it
+    const tampered = {
+      ...BODIES,
+      'https://img0.gladoffice.com/cat.webp': FULL.replace('full', 'fake'),
+    }
     expect(tampered['https://img0.gladoffice.com/cat.webp'].length).toBe(
       list.files['https://img0.gladoffice.com/cat.webp']![0],
     )
@@ -92,8 +111,10 @@ describe('offline mode (docs/spec/desktop.md, Offline mode)', () => {
     expect(answer.status).toBe(502)
     const result = await offline.download('everything')
     expect(result.failed).toBe(1)
-    expect(readdirSync(join(base, 'tampered'))).not.toContain(sha('full picture'))
-    expect(readdirSync(join(base, 'tampered'))).not.toContain(sha('fake picture'))
+    expect(readdirSync(join(base, 'tampered'))).not.toContain(sha(FULL))
+    expect(readdirSync(join(base, 'tampered'))).not.toContain(
+      sha(tampered['https://img0.gladoffice.com/cat.webp']),
+    )
     expect(readdirSync(join(base, 'tampered')).filter((name) => name.endsWith('.part'))).toEqual([])
   })
 
@@ -123,7 +144,7 @@ describe('offline mode (docs/spec/desktop.md, Offline mode)', () => {
     expect((await everything).paused).toBe(true)
     await offline.download('everything')
     expect(asked).toEqual(['https://img0.gladoffice.com/cat.webp'])
-    expect(offline.status().everything).toEqual({ bytes: 35, kept: 35 })
+    expect(offline.status().everything).toEqual({ bytes: 23 + FULL.length, kept: 23 + FULL.length })
     await offline.remove()
     expect(existsSync(join(base, 'download', sha('thumb')))).toBe(false)
   })
@@ -204,7 +225,7 @@ describe('offline mode (docs/spec/desktop.md, Offline mode)', () => {
     const answer = offline.serve(new Request('gladoffice-offline://img0.gladoffice.com/cat.webp'))
     offline.pause()
     expect((await run).paused).toBe(true)
-    expect(await (await answer).text()).toBe('full picture')
+    expect(await (await answer).text()).toBe(FULL)
   })
 
   it('a disk that fills up stops the download and says how much is missing', async () => {

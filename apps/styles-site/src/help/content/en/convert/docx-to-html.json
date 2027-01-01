@@ -55,6 +55,10 @@
     {
       "text": "The language of the text in `<html lang>`, and right-to-left direction for Arabic or Hebrew.",
       "src": ["docs/spec/editors.md › Docs UI (HTML export language)"]
+    },
+    {
+      "text": "Footnotes and endnotes as a list after the text, linked both ways.",
+      "src": ["docs/spec/docs-export-lifecycle.md › What an export leaves out"]
     }
   ],
   "changes": [
@@ -63,10 +67,11 @@
       "src": ["apps/docs/src/renderer/page-words.ts CHROME ProseMirror-widget"]
     },
     {
-      "text": "Tracked deletions are left out and comments are not shown.",
+      "text": "Tracked changes are written as if you had accepted them. Comments and hidden text are left out.",
       "src": [
         "packages/docs-core/src/export-content.ts isDeleted",
-        "apps/docs/src/renderer/html-export.ts UNWRAP_CLASSES doc-comment"
+        "apps/docs/src/renderer/html-export.ts UNWRAP_CLASSES doc-comment",
+        "docs/spec/docs-export-lifecycle.md › What an export leaves out"
       ]
     },
     {

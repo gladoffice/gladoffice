@@ -40,9 +40,22 @@ export default {
   mute: '静音',
   solo: '独奏',
   ducking: '闪避',
-  trackCurves: 'Volume and pan over time',
+  trackCurves: '音量和声像随时间变化',
   editScore: '在音乐编辑器中编辑',
-  pan: 'Pan',
+  soundLayers: '声音层',
+  layerStart: '开始',
+  layerLevel: '电平(dB)',
+  layerPitch: '音高(Hz)',
+  layerEndPitch: '结束音高(Hz)',
+  addLayer: '添加层',
+  removeLayer: '删除层',
+  recipeTone: '纯音',
+  recipeNoise: '噪声',
+  recipePluck: '拨奏',
+  recipeBell: '钟声',
+  recipeImpact: '撞击',
+  recipeTick: '滴答',
+  pan: '声像',
   duckAmount: '幅度(dB)',
   duckAttack: '启动时间',
   duckRelease: '释放时间',
@@ -151,7 +164,7 @@ export default {
   exportLabels: '导出标记区间',
   labelsExported: '已导出{count, plural, other {#个标记区间}}。',
   labelsNotKept: '当前的标记未保存在此文件中。要保留标记，请保存为WAV、FLAC或.gladaudio项目。',
-  // English until translated (docs/spec/audio.md, Project file)
+  // docs/spec/audio.md, Project file
   projectUnusedSources:
     '{count, plural, other {项目中有#段声音未被任何片段使用，下次保存时将不再保留。}}',
   projectUnknownEntries:

@@ -1,29 +1,33 @@
 // SPDX-License-Identifier: Apache-2.0
-// English until translated.
 import type { en } from './en'
 
 export default {
-  cloudGoOnAsk: 'Google Drive opens in a window of its own.',
-  cloudGoOn: 'Go on',
-  cloudWaiting: 'Go on in the Google window. When you are done there, it closes by itself.',
-  cloudOpenAgain: 'Open the window again',
-  cloudWindowDone: 'Done. You can close this window.',
-  cloudSaveWhere: 'Where in Google Drive should it be saved?',
-  cloudMyDrive: 'My Drive',
-  cloudChooseFolder: 'Choose a folder…',
+  cloudGoOnAsk: 'Google Driveが別ウィンドウで開きます。',
+  cloudGoOn: '続行',
+  cloudWaiting:
+    'Googleのウィンドウで操作を続けてください。操作が完了すると、そのウィンドウは自動で閉じます。',
+  cloudWaitingBrowser:
+    'ブラウザーで操作を続けてください。そこでの操作が完了したら、ここに戻ってください。',
+  cloudOpenAgain: 'ウィンドウを開き直す',
+  cloudWindowDone: '完了しました。このウィンドウを閉じてかまいません。',
+  cloudSaveWhere: 'Google Driveのどこに保存しますか？',
+  cloudMyDrive: 'マイドライブ',
+  cloudChooseFolder: 'フォルダーを選択…',
   cloudChanged:
-    '{name} was changed in Google Drive since it was opened here. Replace it with your version, or save yours as a copy?',
-  cloudSaveCopy: 'Save as a copy',
-  cloudKept: 'Your changes are kept on this device.',
-  cloudError_offline: 'Google Drive cannot be reached. Check the connection.',
-  'cloudError_signed-out': 'Google Drive did not accept the sign-in.',
-  cloudError_gone: 'The file is no longer in Google Drive, or this Google account cannot open it.',
-  cloudError_denied: 'Google Drive does not allow this for the file or folder.',
-  cloudError_busy: 'Google Drive is busy. Try again in a few minutes.',
-  cloudError_full: 'There is no room left in this Google Drive.',
+    'ここで開いた後、Google Drive上の{name}が変更されました。編集した内容で上書きしますか、それともコピーとして保存しますか？',
+  cloudSaveCopy: 'コピーとして保存',
+  cloudKept: '変更内容はこのデバイスに保持されています。',
+  cloudError_offline: 'Google Driveに接続できません。ネットワーク接続を確認してください。',
+  'cloudError_signed-out': 'Google Driveへのログインが拒否されました。',
+  cloudError_gone: 'ファイルがGoogle Driveにないか、このGoogleアカウントでは開けません。',
+  cloudError_denied:
+    'このファイルまたはフォルダーに対する操作は、Google Driveで許可されていません。',
+  cloudError_busy: 'Google Driveが混み合っています。数分後にもう一度お試しください。',
+  cloudError_full: 'このGoogle Driveに空き容量がありません。',
   'cloudError_google-format':
-    'This is a Google document. In Google Drive, download it as an Office file, then open that.',
-  'cloudError_too-large': 'Files over 5 MB cannot be saved to Google Drive in this browser.',
-  cloudError_unconfirmed: 'Google Drive did not confirm that the whole file arrived.',
-  cloudError_failed: 'Google Drive answered with an error.',
+    'Google形式のドキュメントです。Google DriveからOffice形式でダウンロードし、そのファイルを開いてください。',
+  'cloudError_too-large':
+    'このブラウザーでは、5 MBを超えるファイルをGoogle Driveに保存できません。',
+  cloudError_unconfirmed: 'Google Driveへのファイル転送が完了したことを確認できませんでした。',
+  cloudError_failed: 'Google Driveからエラーが返されました。',
 } satisfies Record<keyof typeof en, string>

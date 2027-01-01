@@ -71,10 +71,8 @@ export default {
   action_audio: 'Nieuwe audio',
   description_audio: 'Geluid opnemen, knippen, opschonen en mixen, met effecten en sporen',
   untitled_audio: 'Naamloze audio',
-  label_subtitles: 'Ondertitels',
+  label_subtitles: 'Ondertiteleditor',
   action_subtitles: 'Nieuwe ondertitels',
-  description_subtitles:
-    'Ondertitels naast de bijbehorende video bewerken, timen, controleren en converteren',
   untitled_subtitles: 'Naamloze ondertitels',
   label_scene3d: '3D',
   action_scene3d: 'Nieuwe 3D-scène',
@@ -88,13 +86,13 @@ export default {
   label_notebook: 'Notebook',
   label_video: 'Video',
   label_model: '3D-model',
-  label_hex: 'Hex',
+  label_hex: 'Hex-editor',
   label_paged: 'DjVu en XPS',
   label_cad: 'CAD-tekening',
   looksLike: '{name} lijkt op een {format}-bestand; geopend met {app}',
-  label_viewers: 'Andere viewers',
+  label_viewers: 'Andere viewers/editors',
   description_viewers:
-    'E-books, archieven, lettertypen, e-mail, agenda’s, notebooks, video, 3D-modellen en elk bestand als hex',
+    'Ondertitels, e-books, archieven, lettertypen, e-mail, agenda’s, notebooks, video, 3D-modellen en elk bestand als hex',
   backToHome: 'Terug naar Start',
   viewersOpenAsHex: 'Bestand als hex openen',
   label_convert: 'Bulkconversie',
@@ -108,8 +106,9 @@ export default {
   convertTo: 'Converteren naar',
   convertOneForAll: 'Eén indeling voor alles',
   convertPerType: 'Een indeling per type',
-  convertUseRecipe: 'Use a recipe',
+  convertUseRecipe: 'Recept gebruiken',
   convertPictures: 'Afbeeldingen',
+  convertSubtitles: 'Ondertitels',
   convertQuality: 'Kwaliteit',
   convertResize: 'Formaat wijzigen',
   convertResizeNone: 'Geen',
@@ -284,7 +283,7 @@ export default {
   downloadingEditor: 'Editor ({name}) wordt gedownload…',
   editorFrameTitle: '{kind}-editor: {name}',
   editorOpensSlowly:
-    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
+    'Het openen van het bestand duurt al meer dan 3 minuten. Het bestand is mogelijk beschadigd of erg groot. Als het alsnog opengaat, verschijnt het hier.',
   editorLoadFailed:
     'De editor kon niet worden geladen. Controleer je verbinding en probeer het opnieuw. Een editor moet één keer online zijn geladen voordat hij offline kan openen.',
   couldNotOpenTitle: '{name} kan niet worden geopend',
@@ -342,12 +341,13 @@ export default {
   convertReasonNotOffered: '{format} is niet beschikbaar voor dit bestand',
   convertReasonTooLong: 'De conversie duurde te lang',
   convertSvgAsPicture:
-    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
+    'De PDF bevat de tekening als afbeelding omdat een effect, masker of lettertype er in vectorvorm anders zou uitzien.',
   convertReasonNoVideo: 'Deze browser kan geen video exporteren',
   storageUnavailable: 'Browseropslag is niet beschikbaar: {error}',
   errorDiskFull:
     'De schijf is vol. Maak ruimte vrij en probeer het opnieuw, of sla een geopend document elders op met Opslaan als.',
-  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
+  errorFileTooLarge:
+    'Het bestand is groter dan {limit} MB, de maximale grootte die je hier kunt openen.',
   languageSaveFailed: 'Deze browser staat niet toe dat de taalkeuze wordt opgeslagen.',
   recoveryAvailable: 'Er is een lokale herstelkopie van ‘{name}’.',
   recoveryAvailableMany: 'Niet-opgeslagen werk uit een eerdere sessie: {n} documenten.',
@@ -440,7 +440,7 @@ export default {
   fontNoticeSimilarFont: 'een vergelijkbaar lettertype',
   fontsReplacedAsk: 'Deze lettertypen zijn hier niet beschikbaar en worden vervangen: {fonts}',
   fontsReplacedContinue: 'Doorgaan',
-  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
+  missingFontsShown: 'Vergelijkbare lettertypen vervangen de ontbrekende lettertypen: {fonts}',
   editorChoiceLabel: 'Editor voor dit bestand',
   openWithEditor: 'Openen met {editor}',
   markdownAsSource: 'De Markdown-bron wordt bewerkt.',
@@ -650,10 +650,10 @@ export default {
   appUpdatesMode_auto: 'Automatisch controleren en installeren',
   appUpdatesMode_notify: 'Controleren en mij op de hoogte stellen',
   appUpdatesMode_off: 'Niet controleren',
-  appUpdatesDebApt:
-    'Geïnstalleerd vanuit het .deb-pakket: de software-updater van je systeem installeert nieuwe versies.',
-  appUpdatesDebManual:
-    'Geïnstalleerd vanuit het .deb-pakket: GladOffice meldt een nieuwe versie en geeft de downloadlink.',
+  appUpdatesPackageSystem:
+    'Geïnstalleerd vanuit het {package}-pakket: de software-updater van je systeem installeert nieuwe versies.',
+  appUpdatesPackageManual:
+    'Geïnstalleerd vanuit het {package}-pakket: GladOffice meldt een nieuwe versie en geeft de downloadlink.',
   appUpdatesDmgManual:
     'Geïnstalleerd vanuit het .dmg-bestand: GladOffice meldt een nieuwe versie en geeft de downloadlink.',
   updateSettingTitle: 'Hoe wil je GladOffice bijwerken?',
@@ -673,7 +673,7 @@ export default {
     'Sjablonen, lettertypen, afbeeldingen en muziek in de cache wissen (ongeveer {size})',
   appUninstall_nsis:
     'Windows: Instellingen › Apps › Geïnstalleerde apps, en kies dan GladOffice › Verwijderen.',
-  appUninstall_deb: 'Linux (.deb): voer {command} uit in een terminal.',
+  appUninstall_command: 'Linux ({package}): voer {command} uit in een terminal.',
   appUninstall_appimage: 'Linux (AppImage): verwijder het AppImage-bestand.',
   appUninstall_dmg:
     'macOS: stop GladOffice en verplaats het dan vanuit de map Apps naar de prullenmand.',
@@ -727,14 +727,16 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'ABC-notatie (.abc)',
   saveFormat_glad: 'GladOffice-ontwerp (.glad)',
-  saveFormat_site: 'Website Design (.glad)',
-  saveFormat_video: 'Video Design (.glad)',
+  saveFormat_site: 'Websiteontwerp (.glad)',
+  saveFormat_video: 'Videoontwerp (.glad)',
+  saveFormat_deck: 'Presentatieontwerp (.glad)',
   saveFormat_gladdoc: 'GladOffice-document (.gladdoc)',
   saveFormat_gladdoc_folder: 'GladOffice-documentmap (.gladdoc)',
   saveFormat_gladsheet: 'GladOffice-spreadsheet (.gladsheet)',
   saveFormat_gladsheet_folder: 'GladOffice-spreadsheetmap (.gladsheet)',
   saveFormat_glad_folder: 'GladOffice-ontwerpmap (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
+  saveFormat_gladsound: 'GladOffice-geluid (.gladsound)',
   saveFormat_gladaudio: 'GladOffice-audioproject (.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOffice-audioprojectmap (.gladaudio)',
   saveFormat_gladimage: 'GladOffice-afbeelding met lagen (.gladimage)',
@@ -763,6 +765,7 @@ export default {
   saveFormat_hyperframes: 'HyperFrames-compositie (.zip)',
   saveFormat_remotion: 'Remotion-project (.zip)',
   saveFormat_astro: 'Astro-project (.zip)',
+  saveFormat_hugo: 'Hugo-project (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Gekoppeld aan {document}',
   linkedPictureUpdated: 'Afbeelding bijgewerkt vanuit het bewerkingstabblad',
@@ -823,7 +826,7 @@ export default {
   libraryPictures: 'Afbeeldingenbibliotheek',
   librarySvgAssets: 'SVG-materiaalbibliotheek',
   librarySounds: 'Geluidsbibliotheek',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: 'Bij het kiezen van een item',
   libraryModeNew: 'Nieuw bestand',
   libraryModeInsert: 'Invoegen in {name}',
@@ -836,8 +839,8 @@ export default {
   versionHistory: 'Versiegeschiedenis',
   versionHistoryMenu: 'Versiegeschiedenis…',
   openFolderMenu: 'Map openen…',
-  openFromCloudMenu: 'Open from Google Drive…',
-  saveToCloudMenu: 'Save to Google Drive…',
+  openFromCloudMenu: 'Openen vanuit Google Drive…',
+  saveToCloudMenu: 'Opslaan in Google Drive…',
   versionsNone:
     'Er zijn nog geen versies. Telkens wanneer je dit document opslaat, wordt er een versie op dit apparaat bewaard.',
   versionPreview: 'Voorbeeld',
@@ -848,16 +851,17 @@ export default {
   versionKeepFailed:
     'Er kon geen versie van ‘{name}’ in de versiegeschiedenis worden bewaard: {error}',
   versionMissing: 'Deze versie is niet meer op dit apparaat opgeslagen.',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: 'Geschiedenis bewaren in een map…',
   gitFolderPickHolder: 'Kies de map waarin {name} staat, of een bovenliggende map.',
   gitFolderLarge:
     '{name} bevat een groot bestand ({size}). De geschiedenis bewaart bij elke wijziging een volledige kopie. De map groeit dus telkens met die bestandsgrootte.',
   gitIgnoresDocument:
     'Git negeert ‘{path}’, dus versies van ‘{name}’ worden op dit apparaat bewaard, niet in de geschiedenis van de map.',
-  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
+  gitFolderNowFolder:
+    '{name} is nu een map. De versiegeschiedenis toont daarom de wijzigingen in die map.',
   gitVersionKeptHere:
-    'This version of {name} is kept on this device, not in the folder’s history: {error}',
+    'Deze versie van {name} is op dit apparaat bewaard. Opslaan in de versiegeschiedenis van de map is mislukt: {error}',
   saveWithNoteMenu: 'Opslaan met notitie…',
   saveWithNote: 'Opslaan met notitie',
   saveNote: 'Notitie',
@@ -899,7 +903,7 @@ export default {
   hiddenDataRemoved:
     'Verborgen gegevens verwijderd. Het document is opnieuw geopend. Met ‘Ongedaan maken’ kun je nu alleen nieuwe wijzigingen terugdraaien.',
   hiddenDataPivots:
-    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
+    'Deze draaitabellen kunnen nog waarden uit de verwijderde rijen en kolommen bevatten: {names}. Controleer ze voordat je het bestand deelt.',
   hiddenDataFailed: 'Het document kon niet worden gecontroleerd: {error}',
   hiddenDataChanged:
     'Het document is gewijzigd tijdens het verwijderen van verborgen gegevens. Daarom is er niets verwijderd. Probeer het opnieuw.',
@@ -940,7 +944,7 @@ export default {
   openElsewhereEditHere: 'Hier bewerken',
   openElsewhereSaveBlocked:
     '‘{name}’ is geopend in een ander venster en is daarom hier niet opgeslagen. Kies eerst ‘Hier bewerken’.',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: '{name} vereist een nieuwere versie van GladOffice',
   newerFile:
     'Dit bestand is gemaakt met een nieuwere versie van GladOffice. Werk GladOffice bij om het te openen.',

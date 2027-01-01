@@ -3,7 +3,7 @@
 // tiles they touched, before and after; layer changes are steps of their own. At most
 // `maxSteps` steps and `maxBytes` are kept; the oldest go first.
 import type { Key } from './i18n'
-import type { Pixels } from './pixels'
+import { resting, type Pixels } from './pixels'
 
 export const TILE = 64
 
@@ -12,8 +12,8 @@ export interface Step {
   redo(): void
   /** memory the step alone holds, in bytes */
   bytes: number
-  /** whole buffers it holds that other steps may hold too: the history counts each once */
-  holds?: readonly ArrayBufferLike[]
+  /** whole pictures and buffers it holds that other steps may hold too: the history counts each once */
+  holds?: readonly (ArrayBufferLike | Pixels)[]
   /** its name, a dictionary key (the tool or command: Brush, Crop, Merge down…) */
   label: Key
   /** the layer it was made on (`PictureDoc.record` adds it) */
@@ -62,7 +62,9 @@ export class History {
   }
   get bytes(): number {
     const { bytes, holds } = weightOf(...this.done)
-    return [...new Set(holds)].reduce((sum, b) => sum + b.byteLength, bytes)
+    // a layer at rest by what it keeps
+    const buffers = holds.map((b) => ('data' in b ? (resting.get(b)?.pixels ?? b).data.buffer : b))
+    return [...new Set(buffers)].reduce((sum, b) => sum + b.byteLength, bytes)
   }
   /** every step kept, oldest first: the done ones, then the undone ones */
   get steps(): readonly Step[] {
@@ -169,9 +171,19 @@ function writeTile(p: Pixels, tx: number, ty: number, tile: Uint8ClampedArray): 
     p.data.set(tile.subarray(y * w * 4, (y + 1) * w * 4), ((y0 + y) * p.width + x0) * 4)
 }
 
+/** whether the tile of `p` still is `tile` */
+function sameTile(p: Pixels, tx: number, ty: number, tile: Uint8ClampedArray): boolean {
+  const { data } = p
+  const row = Math.min(TILE, p.width - tx * TILE) * 4
+  for (let i = 0, at = (ty * p.width + tx) * TILE * 4; i < tile.length; i += row, at += p.width * 4)
+    for (let k = 0; k < row; k++) if (data[at + k] !== tile[i + k]) return false
+  return true
+}
+
 /**
  * One pixel edit on one buffer: `touch` a box before changing it (its tiles are copied
- * once), then `finish` for the step, or null when nothing was touched.
+ * once), then `finish` for the step, or null when nothing was touched. The step keeps the tiles
+ * that changed: a fill in a corner touches the whole layer.
  */
 export class TileEdit {
   private before = new Map<number, Uint8ClampedArray>()
@@ -238,26 +250,35 @@ export class TileEdit {
 
   finish(): Step | null {
     if (!this.before.size) return null
+    const touched = this.before
+    // a step made by a wrapped `finish` still reaches this edit
+    this.before = new Map()
     const p = this.pixels()
     const cols = Math.ceil(p.width / TILE)
-    const tiles = [...this.before].map(([key, before]) => {
+    // the side the layer does not show: before while the step is done, after while it is undone
+    const tiles = [...touched].flatMap(([key, other]) => {
       const tx = key % cols
       const ty = Math.floor(key / cols)
-      return { tx, ty, before, after: readTile(p, tx, ty) }
+      return sameTile(p, tx, ty, other) ? [] : [{ tx, ty, other }]
     })
     const get = this.pixels
     const changed = this.onChange
+    let done = true
+    const turn = (to: boolean) => {
+      if (done !== to)
+        for (const t of tiles) {
+          const shown = readTile(get(), t.tx, t.ty)
+          writeTile(get(), t.tx, t.ty, t.other)
+          t.other = shown
+        }
+      done = to
+      changed()
+    }
     return {
       label: this.label,
-      bytes: tiles.reduce((sum, t) => sum + t.before.byteLength * 2, 0),
-      undo() {
-        for (const t of tiles) writeTile(get(), t.tx, t.ty, t.before)
-        changed()
-      },
-      redo() {
-        for (const t of tiles) writeTile(get(), t.tx, t.ty, t.after)
-        changed()
-      },
+      bytes: tiles.reduce((sum, t) => sum + t.other.byteLength, 0),
+      undo: () => turn(false),
+      redo: () => turn(true),
     }
   }
 }

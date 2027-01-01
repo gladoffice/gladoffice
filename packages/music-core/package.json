@@ -13,8 +13,11 @@
     "./engine": "./src/synth/engine.ts",
     "./sfx": "./src/sfx/index.ts",
     "./sfx-ids": "./src/sfx/ids.ts",
+    "./sfx-list": "./src/sfx/list.ts",
     "./sfx-search": "./src/sfx/search.ts",
+    "./sfx-find": "./src/sfx/find.ts",
     "./sfx-synth": "./src/sfx/synth.ts",
+    "./sound-file": "./src/sfx/gladsound.ts",
     "./sfx-synth-check": "./src/sfx/synth-check.ts",
     "./sfx-synth-shape": "./src/sfx/synth-shape.ts",
     "./sfx-measure": "./src/sfx/measure.ts",
@@ -38,7 +41,10 @@
     "./played-notes": "./src/played-notes.ts",
     "./practice": "./src/practice.ts",
     "./record-take": "./src/record-take.ts",
-    "./hum-hear": "./src/hum/hear.ts"
+    "./hum-hear": "./src/hum/hear.ts",
+    "./arpabet": "./src/sing/arpabet.ts",
+    "./letter-to-sound": "./src/sing/letter-to-sound.ts",
+    "./lexicon-en": "./src/sing/lexicon-en.json"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",

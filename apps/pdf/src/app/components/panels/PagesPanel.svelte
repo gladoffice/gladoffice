@@ -1,5 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { SvelteSet } from 'svelte/reactivity';
+  import { besideFocus, focusedItem, nearView } from '@gladoffice/ui/in-view';
+  import type { PageInfo } from '@/engine/pdfium/document';
   import { documentAllows, documentStore } from '@/app/stores/documentStore';
   import { viewStore } from '@/app/stores/viewStore';
   import { uiStore } from '@/app/stores/uiStore';
@@ -17,6 +20,19 @@
   const document = documentStore;
   const view = viewStore;
   const pages = $derived(document.current.pages);
+  /** pages in a block: a long document makes only the blocks near the view */
+  const BLOCK = 50;
+  const blocks = $derived(
+    Array.from({ length: Math.ceil(pages.length / BLOCK) }, (_, b) => {
+      const part = pages.slice(b * BLOCK, (b + 1) * BLOCK);
+      return { pages: part, ratios: part.reduce((sum, p) => sum + p.height / p.width, 0) };
+    }),
+  );
+  const near = new SvelteSet<number>();
+  /** the block with the focus, and that of the page being dragged */
+  let focused = $state(-1);
+  let dragged = $state(-1);
+  const beside = $derived(besideFocus(focused, blocks.length));
   const canAssemble = $derived(documentAllows('assemble'));
   const selectedPages = $derived(view.current.selectedPages);
   const currentPage = $derived(view.current.currentPage);
@@ -58,6 +74,7 @@
   class="pages"
   data-testid="pages-panel"
   data-file-drop
+  {@attach focusedItem((item) => (focused = Number(item ?? -1)))}
   oncontextmenu={(event) => {
     event.preventDefault();
     menuPage = null;
@@ -83,7 +100,7 @@
       </button>
     </div>
   {/snippet}
-  {#each pages as info, i (info.index)}
+  {#snippet thumb(info: PageInfo, i: number)}
     {@render gap(i)}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
@@ -138,6 +155,28 @@
         }}
       />
     </div>
+  {/snippet}
+  {#each blocks as block, b (b)}
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div
+      class="block"
+      data-list-item={b}
+      ondragstart={() => (dragged = b)}
+      ondragend={() => (dragged = -1)}
+      {@attach (node) =>
+        nearView((isNear) => (isNear ? near.add(b) : near.delete(b)), {
+          root: node.parentElement,
+          rootMargin: '600px 0px',
+        })(node)}
+    >
+      {#if near.has(b) || beside.includes(b) || b === dragged || b === Math.floor(currentPage / BLOCK)}
+        {#each block.pages as info, i (info.index)}
+          {@render thumb(info, b * BLOCK + i)}
+        {/each}
+      {:else}
+        <div class="far" style:--pages={block.pages.length} style:--ratios={block.ratios}></div>
+      {/if}
+    </div>
   {/each}
   {#if pages.length}{@render gap(pages.length)}{/if}
 </div>
@@ -162,6 +201,18 @@
     height: 100%;
     overflow-y: auto;
     padding: 0.5rem;
+  }
+
+  .block {
+    container-type: inline-size;
+  }
+
+  /* As high as the gaps and thumbnails it stands for (PageThumb: canvas, padding, gap, label). */
+  .far {
+    font-size: 11px;
+    height: calc(
+      min(120px, 100cqi - 0.75rem) * var(--ratios) + (1rem + 0.75rem + 0.25rem + 1lh) * var(--pages)
+    );
   }
 
   .insert-gap {

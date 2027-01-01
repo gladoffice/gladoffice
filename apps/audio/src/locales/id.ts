@@ -40,8 +40,21 @@ export default {
   mute: 'Bisukan',
   solo: 'Solo',
   ducking: 'Ducking',
-  trackCurves: 'Volume and pan over time',
+  trackCurves: 'Perubahan volume dan pan',
   editScore: 'Edit di editor musik',
+  soundLayers: 'Lapisan suara',
+  layerStart: 'Mulai',
+  layerLevel: 'Tingkat (dB)',
+  layerPitch: 'Nada (Hz)',
+  layerEndPitch: 'Nada akhir (Hz)',
+  addLayer: 'Tambah lapisan',
+  removeLayer: 'Hapus lapisan',
+  recipeTone: 'Nada murni',
+  recipeNoise: 'Derau',
+  recipePluck: 'Petikan',
+  recipeBell: 'Lonceng',
+  recipeImpact: 'Benturan',
+  recipeTick: 'Detak',
   pan: 'Pan',
   duckAmount: 'Jumlah (dB)',
   duckAttack: 'Waktu respons',
@@ -159,7 +172,7 @@ export default {
   labelsExported: '{count, plural, other {# rentang berlabel telah diekspor}}.',
   labelsNotKept:
     'Label dalam keadaannya sekarang tidak ada di berkas ini. Untuk menyimpannya, simpan sebagai WAV, FLAC, atau proyek .gladaudio.',
-  // English until translated (docs/spec/audio.md, Project file)
+  // docs/spec/audio.md, Project file
   projectUnusedSources:
     '{count, plural, other {# suara dalam proyek tidak diputar oleh klip mana pun dan tidak akan disertakan saat proyek disimpan lagi.}}',
   projectUnknownEntries:

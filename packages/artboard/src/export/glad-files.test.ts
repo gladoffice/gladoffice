@@ -213,6 +213,16 @@ describe('.glad schema 6 files', () => {
     }
   })
 
+  it('where a website was published survives a save as minor 1', async () => {
+    const doc = { ...createDocument({ width: 1440, height: 900 }), kind: 'site' as const }
+    doc.site = { title: 'Bakery' }
+    const minor = () => JSON.parse(new Map(gladJsonEntries(doc)).get('document.json')!).minor
+    expect(minor()).toBeUndefined()
+    doc.site.publish = { cloudflare: { account: 'a'.repeat(32), name: 'bakery' } }
+    expect(minor()).toBe(1)
+    expect((await readGlad(await writeGlad(doc))).site).toEqual(doc.site)
+  })
+
   it('a .glad with the new roles keeps alt, post and the standard pages', async () => {
     const doc = { ...createDocument({ width: 1440, height: 900 }), kind: 'site' as const }
     doc.site = { standardPages: { article: true } }
@@ -260,10 +270,15 @@ describe('.glad schema 6 files', () => {
     expect(notes).toEqual(newNotes())
   })
 
-  it("a clip that stands still over its scene's transition is kept, as minor 1", async () => {
+  it.each([
+    [
+      "that stands still over its scene's transition",
+      { muted: true as const, still: true as const },
+    ],
+    ['that is a recorded voice', { voice: true as const }],
+  ])('a clip %s is kept, as minor 1', async (_, clip) => {
     const doc = deck(1)
     const src = 'data:video/webm;base64,GkXfowEAAAAAAAAf'
-    const clip = { muted: true as const, still: true as const }
     doc.pages[0]!.elements = [
       { ...createMedia({ kind: 'video', src, mimeType: 'video/webm' }), clip },
     ]

@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  title: 'Kebolehcapaian',
+  none: 'Tiada masalah ditemui.',
+  missing_alt_text: 'Tiada teks alternatif',
+  empty_heading: 'Tajuk tanpa teks',
+  heading_skip: 'Aras tajuk dilangkau',
+  fake_heading: 'Teks yang hanya kelihatan seperti tajuk',
+  no_slide_title: 'Slaid tanpa tajuk',
+  duplicate_title: 'Tajuk sama dengan slaid terdahulu',
+  table_header: 'Jadual tanpa baris pengepala',
+  sheet_name: 'Helaian tanpa nama tersendiri',
+  merged_header: 'Sel tergabung dalam baris pengepala',
+  low_contrast: 'Teks sukar dibaca pada latarnya',
+  red_negatives: 'Nombor negatif ditanda dengan warna merah sahaja',
+  link_text: 'Destinasi pautan tidak jelas',
+  reading_order: 'Dibaca mengikut tertib yang berbeza daripada kedudukannya',
+  no_language: 'Bahasa dokumen belum ditetapkan',
+  no_title: 'Dokumen tiada tajuk',
+  picture: 'Imej',
+  altText: 'Kandungan imej',
+  save: 'Simpan',
+  decorative: 'Hiasan',
+  makeParagraph: 'Jadikan perenggan',
+  makeHeading: 'Jadikan Tajuk {level}',
+  repeatRow: 'Ulang baris pertama pada setiap halaman',
+  setLanguage: 'Tetapkan kepada {language}',
+  setTitle: 'Guna “{title}”',
+} satisfies Record<keyof typeof en, string>

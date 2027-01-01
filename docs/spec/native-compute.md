@@ -118,8 +118,8 @@ Runtime`, `finishes on WebAssembly when a native run fails`, `runs on WebAssembl
 provider opens the model`, and `gives its result with this system's own GPU provider` (skipped
   where none is listed; the log names the provider, or its error and WebAssembly)
 - `Tesseract reads with a cache folder whose name is not ASCII, one language and two`
-- `an installed LibreOffice is started on Linux only` (a program that answers as LibreOffice
-  does, on `PATH`; Linux is the control). The conversion itself needs the converter package,
+- `an installed LibreOffice is started on Linux and Windows, never on macOS` (a program that
+  answers as LibreOffice does, on `PATH`; the first two are the control). The conversion itself needs the converter package,
   which the check builds do not carry
 
 A model on a real GPU through DirectML is proven only where the log names that
@@ -487,7 +487,7 @@ code; only the runtime they open changes. `@gladoffice/heavy-files/ort` has a th
   onnxruntime-web the models use (`packages/heavy-files/src/native-onnx.ts`):
   `InferenceSession.create(model)` (`native_onnx_load` with the model's bytes and
   `{ "providers": ["cuda", "directml", "coreml"] }`, unless the caller names others (speech to
-  text will ask for `cpu`, once it is turned on; [stt.md](stt.md), 6): a GPU or nothing, since native on the
+  text's larger model asks for `cpu`; [stt.md](stt.md), 6): a GPU or nothing, since native on the
   CPU is no faster than WebAssembly and slower than WebGPU; an answer whose `provider` was
   not asked for is released and refused, so the model takes its web path), a session's `inputNames`, `outputNames`,
   `run(feeds)` (`native_onnx_run`, the feeds' bytes one after another, `offset` and `length`
@@ -495,7 +495,8 @@ code; only the runtime they open changes. `@gladoffice/heavy-files/ort` has a th
   sends its uint8 feeds as 8-bit pixels, Commands) and `release()`
   (`native_onnx_release`), and `new Tensor(type, data, dims)` for `float32`, `int64`,
   `int32`, `uint8`, `int8` and `bool`. A tensor of another type (`float16`) is refused before
-  any call, so the model falls back. An output is copied out of the frame, since a typed
+  any call, so the model falls back. A model may also be given as a reader: it is read when its session
+  opens, and moves instead of being copied and kept. An output is copied out of the frame, since a typed
   array needs its element's alignment.
 - **Native first.** `withBackend` (the AI fill and speech) and Remove Background's
   `withFallback` (the cut-out and the upscaler) try `native` first when the page offers it,
@@ -716,25 +717,33 @@ not from cores. The other gain is room: past WASM's 4 GB a workbook opens only n
 
 ### LibreOffice
 
-The desktop app on Linux converts the legacy and open office formats (doc, rtf, odt, ppt, odp,
+The desktop app on Linux and Windows converts the legacy and open office formats (doc, rtf, odt, ppt, odp,
 xls, ods and back; Pages, Numbers, Keynote, Visio and Publisher open-only) through the
 **LibreOffice installed on the user's system** instead of the WebAssembly converter
 (owner decision, 2026-12-05). LibreOffice is found, never bundled or downloaded (bundling
-is a later decision); the web build, the mobile app and the desktop app on Windows and macOS
+is a later decision); the web build, the mobile app and the desktop app on macOS
 use the WebAssembly converter ([architecture.md](architecture.md), The converter).
 
-- **Only where it is proven** (`used_on`; decision, 2026-12-23): on Windows and macOS the app
+- **Only where it is proven** (`used_on`, `proven`; decision, 2026-12-23): on macOS the app
   never looks for LibreOffice or starts it, `caps()` answers `null`, and the page goes
-  straight to the WebAssembly converter. What is known of each system:
+  straight to the WebAssembly converter; on Windows it does so too when the version is older
+  than 26.2.5.2, the oldest one tried there. What is known of each system:
   - Linux: conversions and the two rules below (No other machine is contacted) were measured
     with LibreOffice 26.2.5.2;
-  - Windows: with the profile below LibreOffice 26.8.3.1 converted none of 18 plain documents,
-    where the same settings without its list of content providers converted. The cause is not
-    known, and whether the rules hold there is not proven;
+  - Windows: measured on 2027-01-01 with 26.2.5.2, 26.2.7.3 and 26.8.4.1 (runs 53062312129 and
+    53068300726). Plain documents of every kind convert, also from a folder with a short 8.3
+    name, accents or spaces. About 70 kinds of link, each in a document of its own, and the
+    binary documents LibreOffice makes of them, named a share (`file://///server/…`), another
+    computer and a web server: about 315 documents a version, of which the product refused
+    about 95. The share's audit, the DNS
+    client's log, a packet trace and the web server's log held none of the product's, and the
+    attempts that were certain before and after them. With LibreOffice's own defaults 86
+    (26.2.5.2), 16 and 12 documents asked; with the desktop's profile but without the look into
+    the content 46, 11 and 8 did, each one a document the product refuses. Six ways to write a
+    share's address were tried with the profile; only the one with five slashes was asked for;
   - macOS: nothing was run.
 
-  Below, what is said of Windows and macOS describes code that is kept for when they are
-  proven.
+  Below, what is said of macOS describes code that is kept for when it is proven.
 
 - **Finding it** (`apps/desktop/native/core/src/native/libreoffice.rs`, `find`): the first
   `soffice` (or `libreoffice`; `soffice.com`, `soffice.exe` on Windows) on `PATH`, then the
@@ -780,21 +789,34 @@ use the WebAssembly converter ([architecture.md](architecture.md), The converter
 - **No other machine is contacted, whatever the scheme.** Those pictures (and a `.pptx`'s or
   `.xlsx`'s linked one) were also asked for over `smb:`, `ftp:` and `dav:` through the
   desktop's network mounts (GIO), and on Windows a share (`file://server/`, `\\server\`)
-  could be sent the user's sign-in hash. Two rules stop it, proven on Linux only (2026-12-23):
+  could be sent the user's sign-in hash. Two rules stop it, proven on Linux (2026-12-23) and
+  Windows (2027-01-01):
   - the desktop's profile replaces LibreOffice's list of content providers (`profile_settings`)
     with two: files whose address starts with the pool's own folder, and
     `vnd.sun.star.expand`, which LibreOffice needs to start. Every other scheme, share and
     local file has no provider. LibreOffice's temporary files go into the job's folder
-    (`TMPDIR`, `TMP`, `TEMP`), as it may open no other. The WebAssembly converter has no
+    (`TMPDIR`, `TMP`, `TEMP`), as it may open no other, and so does its folder of extensions for
+    all users (`UNO_SHARED_PACKAGES_CACHE`): where LibreOffice may write to its own one (an
+    administrator's Windows, an unpacked copy on Linux) it makes it at the start through the
+    content broker, and quits without a word when that refuses. The WebAssembly converter has no
     such item: its files are its own and the page's policy stops its requests;
-  - LibreOffice opens two kinds of file without its content broker: the picture an RTF field
-    names, and a linked sound or film in a presentation or ODF text. A document that may hold one (any RTF field,
+  - LibreOffice opens some files without its content broker: the picture an RTF field
+    names, a linked sound or film in a presentation or ODF text, and the picture an embedded SVG
+    links to (found 2027-01-01 with 26.2.5.2: of 70 kinds of link, tried one by one under
+    `strace`, only these three were opened with the desktop's profile; LibreOffice 26.2.7.2 and
+    26.8.2.1 mended the SVG). A document that may hold one (any RTF field,
     as its name can be written in escapes; ODF's `plugin`, PowerPoint's `videoFile` and
-    `audioFile`; found by content, also in a document inside a zipped one), a zip that
+    `audioFile`; an SVG's `image` or `feImage`, and any SVG in base64, in an RTF's hex digits or
+    gzipped; found by content, also in a document inside a zipped one), one that could hide such a
+    name (an entity of its own, XML in an encoding such as UTF-7, a document encrypted with
+    Excel's default password, which LibreOffice opens without asking), a zip that
     cannot be read, or one whose local headers and central directory disagree in more than
     the files' times (LibreOffice could read a part the check did not see; 26.2 refuses such a file itself, an older one
     may not) is refused before LibreOffice starts (`may_open_files_itself`), and the
-    WebAssembly converter takes it.
+    WebAssembly converter takes it. On Windows a document with an OLE object is refused too (an
+    ODF object that is not a part of its document, any in an RTF, an Office XML or a binary
+    document): LibreOffice hands a linked one to Windows, which opens its address. A pool folder
+    that is not on a drive, such as a temporary folder on a share, is refused there as well.
 - **Timeout:** 180 s. Past it the whole process group is killed (the `soffice` launcher
   starts `soffice.bin` as its child; on Windows `taskkill /T`), the profile is deleted
   (it may be half written) and the call fails.
@@ -819,6 +841,7 @@ Acceptance criteria: native (`cargo test --lib native::libreoffice`):
 `a_documents_linked_picture_is_never_fetched`,
 `a_documents_linked_picture_elsewhere_on_this_computer_is_never_opened`,
 `a_document_libreoffice_opens_files_for_itself_never_reaches_it`,
+`a_document_with_an_ole_object_never_reaches_windows_ole`,
 `the_folder_libreoffice_may_open_is_never_a_network_share`,
 `the_seeded_profile_stops_an_open_macro_that_runs_without_it`,
 `a_document_libreoffice_cannot_read_never_answers_empty_bytes`,
@@ -1096,6 +1119,122 @@ not held to two where it is unknown`, `packages/ocr/tests/pool.test.ts`). Lepton
 (`setMsgSeverity(L_SEVERITY_NONE)` when the library exports it, else its warnings are
 compiled out), so a new engine writes nothing to the app's error output.
 
+### OCR with the large model (PP-OCRv6)
+
+Desktop app only (decision 2026-12-31). Once its models are downloaded, `@gladoffice/ocr` reads
+pages with PaddleOCR's PP-OCRv6 small (Apache-2.0, code and weights) on the app's ONNX Runtime
+instead of Tesseract. The callers (the PDF editor's OCR and Office conversion, the image editor's
+Recognize text, the AI attachments) do not change: `createOcrWorker` answers a worker with the
+same `recognize` and `terminate`, whose words have a box, a confidence, a line and a block.
+
+**Which languages.** One recogniser reads a page, chosen by the languages asked for; English goes
+with every one. Any other mix, Vietnamese (the models lack its tone-marked letters), Hebrew
+(no model), Russian and Arabic (measured below) stay with Tesseract.
+
+| Languages                                                       | Recogniser             |
+| --------------------------------------------------------------- | ---------------------- |
+| eng chi_sim chi_tra jpn fra deu spa por ita nld pol ces ind msa | PP-OCRv6 small         |
+| kor, hin, tha                                                   | that script's PP-OCRv5 |
+
+**Measured** (31 December 2026, native ONNX Runtime 1.28.0 with 4 threads against tesseract.js with
+the same `tessdata_fast` files as the app; median character error, spaces left out). Drawn: one
+page of our help text at 300 dpi, straight, turned, slanted by 3° and photographed. Scans: proofread
+Wikisource pages taken at random, before any was read; their texts have marks the print lacks, so
+only the difference counts.
+
+| Language            | Drawn: PP-OCR | Tesseract | Scans: PP-OCR | Tesseract | Scans where PP-OCR is better |
+| ------------------- | ------------- | --------- | ------------- | --------- | ---------------------------- |
+| English             | 0.05 %        | 0.6 %     | 2.1 %         | 2.3 %     | 8 of 8                       |
+| German              | 0.05 %        | 0.4 %     | 20 %          | 27 %      | 5 of 6                       |
+| French              |               |           | 3.5 %         | 4.2 %     | 5 of 6                       |
+| Simplified Chinese  | 0.07 %        | 3.6 %     |               |           |                              |
+| Traditional Chinese | 0.13 %        | 3.9 %     | 25 %          | 103 %     | 6 of 6 (4 vertical)          |
+| Japanese            | 0.40 %        | 6.1 %     | 16 %          | 100 %     | 6 of 6 (5 vertical)          |
+| Korean              | 0.7 %         | 16 %      | 100 %         | 99 %      | 2 of 5 (old vertical books)  |
+| Hindi               | 2.6 %         | 3.6 %     | 9.6 %         | 13 %      | 6 of 6                       |
+| Thai                | 0.8 %         | 3.3 %     | 23 %          | 51 %      | 5 of 6                       |
+| Russian (left out)  | 3.7 %         | 0.6 %     | 14 %          | 16 %      | 4 of 6                       |
+| Arabic (left out)   | 26 %          | 17 %      | 41 %          | 49 %      | 6 of 6                       |
+
+The Russian and Arabic recognisers leave out the Latin words on a page. A scan takes about 3.5 s
+(Tesseract 4 to 9 s on level text), a 300 dpi page 5 to 9 s, on a busy computer; the processor time
+is two to three times Tesseract's. At most 2.5 GB of memory. PP-OCRv6 medium read about as well, took
+three to ten times as long and up to 5.8 GB, so it is not used. Its dictionary has no „ and no ¡: a German
+opening quotation mark is lost or read as another.
+
+**When.** The app's caps offer `onnx` (there is no WebAssembly path), the
+model is downloaded and fits (`withLarger`; desktop.md, Larger AI models), and the languages have a
+recogniser. Else the worker is the one of today: the app's Tesseract, then tesseract.js. From the
+first page that fails, that one reads the rest, the large model is ended at once and it is not opened
+again in that visit.
+
+**The models** are PaddlePaddle's official ONNX files with their first and last steps moved into the
+graph (`packages/ocr/tools/convert-ppocr.py`), so that only bytes cross the app's port: pixels go in
+as `uint8` `[N, H, W, 3]` RGB, the detector answers its map as `uint8`, and a recogniser answers
+the best character and its probability at each step (`int32`, `float32`) instead of 18,710 floats a
+step, 7 MB a line. The weights are not changed. One file, `ppocr-characters.json`, holds each
+recogniser's characters.
+
+**Reading a page** (`packages/ocr/src/large/`, no browser global, so tests run it in Node):
+
+1. The page's quarter turn, by the orientation model on a small copy. `recognizeBestOrientation`
+   asks it first and reads that way up; the other turns are read only when that reads poorly.
+2. Text regions, by the detector on a copy of at most 1,344 × 1,920 pixels by area, so that a long
+   screenshot's letters stay legible: connected areas of the map, each its smallest turned
+   rectangle, grown by the model's own ratio. A slanted line keeps its slant.
+3. Each region, straightened to 48 pixels high, goes through the recogniser in batches of like
+   width. One at least three times as tall as wide is read from top to bottom; from one and a half
+   times it is read both ways and the surer reading kept (a lone "1"). Only Chinese and Japanese
+   are kept as columns; other text on its side, as a chart's axis, is left out.
+4. Words: the recogniser gives spaces and each character's place along the line. A word's edges
+   are the clear columns between two words, and a line's top and bottom are its first and last rows
+   with ink, so the boxes fit the print as Tesseract's do. Chinese and
+   Japanese have no spaces: a run is cut every four characters, Thai at its words (`Intl.Segmenter`),
+   so that a slanted line's boxes stay as low as its print and a page's score counts more than its
+   lines. The cuts are where `joinOcrWords` puts no space. A column's words are its characters.
+5. Lines and blocks: regions side by side are one line, by the height of their letters; a clear
+   gutter between two sides of running text makes columns, a wide space makes a new block. A
+   table's rows stay rows. Columns of vertical text go from right to left, after the level text.
+
+It runs in one Web Worker for the page (`serveNativeOnnx` with `cpu`), however many workers the
+page pool asks for: the runtime already uses every core for one page, and the app keeps four
+sessions in all. The pool still draws the next pages meanwhile. The last `terminate` ends the
+Web Worker and its sessions.
+
+The Office conversion reads its pages in a worker of its own; it reaches the page's model through
+a `MessagePort` (`serveLarge`, `largeThrough`). It replaces a scan by its text only when the page is one
+of text. Tesseract reads a photo as unsure letters, so its score tells; the large model leaves out
+what it is unsure of, and four clear words on a sign score as a page does. With it the page
+also needs 60 letters over 3 % of its area, else the picture stays.
+
+Size budget: 1,050 lines of source without tests and the conversion script.
+
+Tables: not built. PaddleOCR's own figure for its small table model is 64 % and it needs another
+152 MB; the Office conversion finds ruled tables itself.
+
+Acceptance (`packages/ocr/tests/large.test.ts`, `large-worker.test.ts`):
+`a slanted region is its smallest turned rectangle, grown`, `a faint or tiny area is no region`,
+`a region is straightened, and as a column read from top to bottom`,
+`repeated steps are one character and spaces part words`,
+`word edges are the clear columns between words and the box fits the ink`,
+`a wide gap parts words in a script without spaces`,
+`a Chinese line is several words, and its text is joined without spaces`, `Thai is cut at its words`,
+`a slanted line's words are no taller than their print and slant`,
+`lines go by the height of their letters, not of a slanted box`,
+`columns of vertical text are read from right to left, after the level text`,
+`a long screenshot keeps the size of its letters for the detector`,
+`a tall region is a column only when it reads as Chinese or Japanese`,
+`a narrow single character is read upright and turned, and the surer reading kept`,
+`a page of columns is a page of text to the large model`,
+`a model that failed on a page is not opened again in the visit`,
+`two columns are read one after the other and a table by rows`,
+`one recogniser reads the languages asked for, or none does`,
+`the large model reads when it is here, else the worker of today`,
+`a page the large model cannot read is read by the worker of today`,
+`workers share one large model and the last to end closes it`,
+`the page's turn is asked first and read once`; `apps/pdf/tests/engine/officeOcr.test.ts`:
+`a photo of a sign keeps its picture though the large model reads the sign well`.
+
 ### Multi-core batch (owner, 2026-12-05; pulled forward 2026-12-10)
 
 Batch operations process files in parallel where the work leaves the page's thread (a worker,
@@ -1334,6 +1473,22 @@ its encoder (libjxl) is a C++ build with CMake, not a simple dependency.
   `nativeCaps().imageEncode` includes `avif`, through `withNativeFallback` to the format
   worker's WASM encoder. No worker needs a port: every AVIF request starts on the page
   (`encodeLayers`, which Save, Export and both batch dialogs use).
+- **Graphics go to the web encoder** (2027-01-01): a picture of at most 2 Mpx in which over
+  70% of the pixels are within one level a channel of their left neighbour (two fully
+  transparent pixels count as alike; about 256 rows are looked at, 5 to 8 ms) is a graphic,
+  a screenshot or a photo on a plain ground. It is encoded with the WASM encoder also where
+  a native one exists, so its file is the web's, byte for byte. rav1e has no palette and no
+  block copy, which libaom uses for such pictures, and no setting of it makes up for that
+  (Measured, graphics). The price is time: about 1 to 5 s. Over 2 Mpx (1920 × 1080 is under it) the
+  native encoder stays: a dense 2400 × 1530 screenshot took one WASM thread over half a minute
+  on a busy computer, and the native encoder under 2 s. When the WASM encoder is missing or
+  fails, the native one writes the graphic.
+- **Chroma of the WASM encoder:** a graphic by the same rule (`isGraphic`,
+  `src/formats/graphic.ts`), of any size and in the browser too, is written in 4:4:4; a
+  photo stays 4:2:0. At 4:2:0 a red and a green line of one pixel side by side came out as
+  the same brown. Measured on eight graphics and screenshots (2027-01-01): 1 to 14% more
+  bytes at quality 60 and 5 to 27% at 80 (the 27% is 690 bytes), a higher SSIMULACRA2 in all
+  eight at 60 (a chart of thin lines 64.7 → 85.7), and about 15% more time.
 - **Build:** rav1e's x86-64 assembly needs `nasm` at build time (Linux and Windows CI install
   it); the release profile builds rav1e at `opt-level = 3`, the rest of the app stays at
   `"s"`.
@@ -1349,7 +1504,12 @@ Acceptance criteria:
 WASM and never asks the app`, `an app without a native AVIF encoder encodes with WASM`,
   `the desktop app encodes natively: the RGBA bytes raw, the settings as metadata`,
   `a native failure falls back to WASM`, `a picture past the native limits encodes with WASM
-without asking or warning` (the page checks the command's size limits itself).
+without asking or warning` (the page checks the command's size limits itself), `a graphic or
+screenshot encodes with WASM, a photo natively`, `pixels nobody sees count as smooth,
+whatever their colour`, `a graphic over 2 megapixels encodes natively, as WASM would take
+too long`, `a graphic encodes natively when the WASM encoder is missing or fails`.
+- Vitest (`packages/image-editor/tests/formats.test.ts`): `thin lines of two colours stay
+apart in the AVIF of a graphic`.
 
 #### Measured (Image encoding, 2026-12-10)
 
@@ -1414,6 +1574,42 @@ too, and 4:4:4 plus 24 follows the web encoder's size curve more closely. Bytes,
 Sizes against the web encoder's: 4:4:4 plus 24 is −11%, −3%, +3% and −23%; 4:2:0 at the
 same index +33%, +29%, +24% and +18%. At 95 the native file has the web encoder's SSIM at
 three quarters of its size; at 40 it is 11% smaller and a little softer (SSIM −0.015).
+
+##### Measured, graphics (2027-01-01)
+
+Six graphics (a gradient, a colour mesh, a poster with text, a gradient with grain, a map, a
+logo card), three app screenshots (2400 × 1260 to 1530) and five photos. The native file
+against the web encoder's, as geometric means: at the app's setting, and the size it would
+need for the web file's SSIMULACRA2 (from files at three or four quantizer indexes; the
+graphics' means leave out up to three pictures whose files were all far from that score):
+
+| rav1e's settings                                      | Graphics, 60 | Screenshots, 60 | Photos, 60 |
+| ----------------------------------------------------- | ------------ | --------------- | ---------- |
+| The app's (ravif, speed 6), same setting              | +87%         | +56%            | +1%        |
+| The app's, same SSIMULACRA2                           | +77%         | +63%            | +6%        |
+| rav1e's own speed 6, blocks to 64 (ravif stops at 16) | +48%         | +75%            | +7%        |
+| The same, blocks to 32                                | +54%         | +76%            | +7%        |
+| The same, blocks to 64, 10 bits                       | +48%         | +72%            | +3%        |
+| The same, blocks to 64, 4:2:0                         | +69%         | +77%            | +8%        |
+
+With the rule (Graphics go to the web encoder), at the app's setting, all of the WASM files
+here still in 4:2:0:
+
+| Pictures                                             | 60, before | 60, after | 80, before | 80, after |
+| ---------------------------------------------------- | ---------- | --------- | ---------- | --------- |
+| The graphics but the one with grain                  | 56 to 105% | 0         | 64 to 163% | 0         |
+| The three screenshots                                | 22 to 85%  | 0         | 27 to 76%  | 0         |
+| The five photos                                      | −6 to +8%  | −6 to +4% | −5 to +9%  | −5 to +3% |
+| 32 template pictures (drawn, rendered, photos), mean | +29%       | +1%       | +26%       | +1%       |
+| The same, the largest                                | +139%      | +22%      | +145%      | +17%      |
+
+The 32 were picked evenly over the smooth share from 0.60 to 0.96. A picture that stays
+native is at most 22% larger. Of the calibration's 20 photos one passes the 70%. Not caught:
+a smooth gradient with grain (4.3 KB against 1.9 KB at 60, 62 KB against 4 KB at 80), whose
+neighbours differ as a photo's do. Seconds a picture on a machine
+at load 50: graphics 0.5 natively and 2.4 with WASM, screenshots 1.2 and 17 (35 to 43 for
+the densest, a spreadsheet; 3 to 5 for the other two). libaom's speed 7 halves the
+spreadsheet's time for 6% more bytes; the speed stays the web's 6, so the files stay the same.
 
 ### PDF rendering
 
@@ -1807,7 +2003,8 @@ Acceptance criteria. Vitest, `packages/cli/tests/native-addon.test.ts`:
 `the addon's caps become nativeCaps and its commands invokeNative`. Parity,
 `packages/cli/tests/native-parity.test.ts`, run where `GLADOFFICE_NATIVE_ADDON` names a built
 addon: `native MP3 is the WASM file`, `native trace has the WASM's shapes and labels`,
-`native AVIF has the WASM file's size and quality`. Rust: `cargo build -p
+`native AVIF has the WASM file's size and quality`,
+`a graphic is the WASM file, with the addon too`. Rust: `cargo build -p
 gladoffice-cli-native` alone builds the core without `shell`.
 
 **CI and release.**
@@ -1893,6 +2090,6 @@ smaller share. The large AVIF reads and scales the same 15 MB PNG either way.
   +0.0013 and +0.0015. Three of the calibration's photos alone at 60: +4.2%, +8.0% and
   −6.7%. The 5% holds over many photos, not each one, so the test allows 10% over its four;
   both sets grow toward +10% at 90 (the calibration's 16 steps there may be a little fine
-  for these pictures), so at 90 it allows 12%. On smooth synthetic pictures (gradients,
-  noise, flat colours) rav1e's file was 23–53% larger than libaom's at 60 and within 14% at
-  90; the calibration has photos only.
+  for these pictures), so at 90 it allows 12%. Since 2027-01-01 earth counts as a graphic and
+  Mercury's map stands in its place. A graphic is the WASM file byte for byte (Image
+  encoding, Graphics go to the web encoder).

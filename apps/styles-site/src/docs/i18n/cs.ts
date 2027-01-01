@@ -14,7 +14,8 @@ export default {
   homeLead:
     'Jakou strukturu mají soubory GladOffice a jak je programy a agenti AI čtou, zapisují a upravují.',
   fileFormats: 'Formáty souborů',
-  fileFormatsText: 'Formáty .glad, .gladdoc, .gladsheet a .gladmusic s popisem jednotlivých polí.',
+  fileFormatsText:
+    'Formáty .glad, .gladdoc, .gladsheet, .gladmusic a .gladsound s popisem jednotlivých polí.',
   versioning: 'Verze a kompatibilita',
   versioningText:
     'Jak fungují verze, jak si starší aplikace poradí s novějším souborem a kterou verzi program zapisuje.',
@@ -71,6 +72,7 @@ export default {
   opsSheets: 'Tabulka',
   opsSlides: 'Prezentace',
   opsSvg: 'SVG',
+  opsSubtitles: 'Titulky',
   opsCodeText: 'Kód a text',
   notFoundTitle: 'Stránka nenalezena',
   notFoundText: 'Na této adrese nic není. Odkaz může být zastaralý nebo chybně zadaný.',

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import {
+  applyDiagramOp,
   createDiagram,
   diagramFromText,
   GRAPH_LAYOUTS,
@@ -30,6 +31,49 @@ const middle = (r: Rect) => ({ x: r.x + r.width / 2, y: r.y + r.height / 2 })
 const LONG = 'A step whose text says all there is to say about it, at length. '.repeat(8).trim()
 
 describe('mind maps and flowcharts', () => {
+  it('a collapsed branch is a number beside its node', () => {
+    const fold = (d: Diagram, ...ids: string[]) =>
+      ids.reduce((was, id) => applyDiagramOp(was, { op: 'collapse', id }).diagram, d)
+    const map = fold(
+      diagramFromText('mind-map', 'Root\n  A\n    a1\n      x\n    a2\n  B\n    b1\n  C'),
+      'n2',
+      'n6',
+    )
+    const drawn = checkGraph(map, 960, 540)
+    expect(drawn.boxes.map((b) => b.node.text)).toEqual(['Root', 'A', 'B', 'C'])
+    expect(drawn.labels.map((l) => [l.id, l.text])).toEqual([
+      ['more:n2', '+3'],
+      ['more:n6', '+1'],
+    ])
+    for (const l of drawn.labels) {
+      const [box, root] = [drawn.boxes.find((b) => l.id === `more:${b.node.id}`)!, drawn.boxes[0]!]
+      // on the side away from the root
+      expect(Math.sign(middle(l).x - middle(box).x)).toBe(Math.sign(middle(box).x - middle(root).x))
+    }
+    // a link to a hidden step goes to the one that hides it
+    for (const right of [false, true]) {
+      const d = fold(
+        flow('(Start)\nPack\n  Weigh\n  Label\nGood? -> [No] Weigh\n(End)', right),
+        'n2',
+      )
+      const out = checkGraph(d, 900, 700)
+      expect(out.boxes.map((b) => b.node.text)).toEqual(['Start', 'Pack', 'Good?', 'End'])
+      expect(out.links.map((l) => `${l.from}>${l.to}`).sort()).toEqual([
+        'n1>n2',
+        'n2>n5',
+        'n5>n2',
+        'n5>n6',
+      ])
+      expect(out.labels.map((l) => l.text).sort()).toEqual(['+2', 'No'])
+      expect(out.links.map((l) => l.id).sort()).toEqual([
+        'line:n2',
+        'line:n5',
+        'line:n5>n3',
+        'line:n6',
+      ])
+    }
+  })
+
   it('one node, a hundred nodes, long, deep and lopsided outlines fit the box and overlap nothing', () => {
     const outlines = [
       many(1, () => 0),

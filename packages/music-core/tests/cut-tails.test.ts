@@ -14,7 +14,7 @@ import {
   type NoteEvent,
 } from '../src'
 import { CUT_FADE_SECONDS } from '../src/synth/cuts'
-import { sampleBytes } from './helpers'
+import { patched, sampleBytes } from './helpers'
 
 const SR = 16_000
 /** 120 BPM in 4/4: section a is bars 1-2 (0-4 s), the gap bar 4-6 s, section b 6-8 s */
@@ -159,9 +159,9 @@ describe('music cut tails', () => {
     const edited = ok(doc, [
       { op: 'setNote', section: 'b', bar: 1, note: 1, track: 'keys', pitch: 'C6' },
     ])
-    const patched = renderer.update(edited)
-    expect(patched.stats.full).toBe(false)
-    expect(maxDiff(patched.left, new MusicRenderer(SR).update(edited).left)).toBeLessThan(1e-4)
+    expect(
+      maxDiff(patched(renderer, doc, edited).left, new MusicRenderer(SR).update(edited).left),
+    ).toBeLessThan(1e-4)
     // turning the cut off rebuilds: the tail is back
     const uncut = renderer.update(gapPiece())
     expect(peak(uncut.left, GAP + SR, AFTER)).toBeGreaterThan(1e-3)

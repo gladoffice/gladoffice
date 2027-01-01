@@ -40,9 +40,22 @@ export default {
   mute: 'Без звука',
   solo: 'Соло',
   ducking: 'Даккинг',
-  trackCurves: 'Volume and pan over time',
+  trackCurves: 'Громкость и панорама во времени',
   editScore: 'Редактировать в редакторе музыки',
-  pan: 'Pan',
+  soundLayers: 'Слои звука',
+  layerStart: 'Начало',
+  layerLevel: 'Уровень (дБ)',
+  layerPitch: 'Высота (Гц)',
+  layerEndPitch: 'Конечная высота (Гц)',
+  addLayer: 'Добавить слой',
+  removeLayer: 'Удалить слой',
+  recipeTone: 'Тон',
+  recipeNoise: 'Шум',
+  recipePluck: 'Щипок',
+  recipeBell: 'Колокол',
+  recipeImpact: 'Удар',
+  recipeTick: 'Тик',
+  pan: 'Панорама',
   duckAmount: 'Величина (дБ)',
   duckAttack: 'Атака',
   duckRelease: 'Восстановление',
@@ -159,7 +172,7 @@ export default {
     '{count, plural, one {Экспортирован # отмеченный интервал} few {Экспортировано # отмеченных интервала} many {Экспортировано # отмеченных интервалов} other {Экспортировано # отмеченного интервала}}.',
   labelsNotKept:
     'Меток в их нынешнем виде в этом файле нет. Чтобы сохранить их, сохраните его как WAV, FLAC или проект .gladaudio.',
-  // English until translated (docs/spec/audio.md, Project file)
+  // docs/spec/audio.md, Project file
   projectUnusedSources:
     '{count, plural, one {# звук в проекте не используется ни в одном клипе. При следующем сохранении он будет пропущен.} few {# звука в проекте не используются ни в одном клипе. При следующем сохранении они будут пропущены.} many {# звуков в проекте не используются ни в одном клипе. При следующем сохранении они будут пропущены.} other {Число звуков в проекте, не используемых ни в одном клипе: #. При следующем сохранении они будут пропущены.}}',
   projectUnknownEntries:

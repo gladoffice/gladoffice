@@ -68,7 +68,8 @@
         class="gladoffice-dialog-primary"
         onclick={() => {
           error = chrome.actions.createSubtotal({ groupCol, valueCol, agg })
-          if (error === null) chrome.closeDialog()
+          // the offer to load the workbook may stand in its place
+          if (error === null && chrome.dialog?.kind === 'subtotal') chrome.closeDialog()
         }}>{t('dlgOk')}</button
       >
     {/if}

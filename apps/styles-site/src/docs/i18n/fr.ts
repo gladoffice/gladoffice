@@ -14,7 +14,8 @@ export default {
   homeLead:
     'Comment les fichiers de GladOffice sont structurés et comment les programmes et les agents d’IA les lisent, les écrivent et les modifient.',
   fileFormats: 'Formats de fichiers',
-  fileFormatsText: 'Les formats .glad, .gladdoc, .gladsheet et .gladmusic, champ par champ.',
+  fileFormatsText:
+    'Les formats .glad, .gladdoc, .gladsheet, .gladmusic et .gladsound, champ par champ.',
   versioning: 'Versions et compatibilité',
   versioningText:
     'Fonctionnement des versions, comportement d’une ancienne application face à un fichier plus récent et version à inscrire lors de l’écriture.',
@@ -74,6 +75,7 @@ export default {
   opsSheets: 'Feuille de calcul',
   opsSlides: 'Présentation',
   opsSvg: 'SVG',
+  opsSubtitles: 'Sous-titres',
   opsCodeText: 'Code et texte',
   notFoundTitle: 'Page introuvable',
   notFoundText: 'Il n’y a rien à cette adresse. Le lien est peut-être périmé ou mal saisi.',

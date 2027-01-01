@@ -4,21 +4,19 @@
      sound with its name, its length and a button that plays it once (one at a time; ■ while it
      plays; leaving stops it). A click on a card or Enter chooses. The host gives the first
      category and search (the shell's address) and hears of every change; the shell's library
-     dialog holds it. Its strings are its own dictionary; the sounds' names are the artboard's. -->
+     dialog holds it. Its strings are its own dictionary. -->
 <script lang="ts">
   import { onDestroy, untrack, type Snippet } from 'svelte'
   import GalleryFrame, { type GalleryCategory } from '@gladoffice/ui/svelte/GalleryFrame.svelte'
   import GalleryGrid from '@gladoffice/ui/svelte/GalleryGrid.svelte'
   import { uiLang } from '@gladoffice/i18n/lazy-strings'
   import { soundLabelsIn } from '@gladoffice/artboard/sound/label-names'
-  import {
-    SFX_CATEGORIES,
-    sfxInfo,
-    type SfxCategory,
-    type SfxId,
-  } from '@gladoffice/music-core/sfx-ids'
+  import type { SfxId } from '@gladoffice/music-core/sfx-ids'
+  import { SFX, SFX_CATEGORIES, sfxInfo, type SfxCategory } from '@gladoffice/music-core/sfx-list'
   import { searchSfx } from '@gladoffice/music-core/sfx-search'
   import { watchQueryPositions, type QueryPositions } from '@gladoffice/platform/search-lexicon'
+  import { openSound, type SoundOutputError } from '@gladoffice/platform/sound-output'
+  import { soundOutputText } from '@gladoffice/ui/sound-output'
   import { en } from './locales/en'
   import { soundLibraryStringsFor, soundLibraryText, type SoundLibraryKey } from './strings'
 
@@ -115,8 +113,16 @@
     ) as Record<SfxCategory, number>,
   )
   const shown = $derived(chosen ? found.filter((s) => sfxInfo(s).category === chosen) : found)
+  /** cards added each time the grid nears the viewport */
+  const PAGE = 60
+  // a new result list starts again with its first page
+  let cards = $derived.by(() => {
+    void shown
+    return PAGE
+  })
+  const used = SFX_CATEGORIES.filter((id) => SFX.some((s) => s.category === id))
   const categories = $derived<GalleryCategory[]>(
-    SFX_CATEGORIES.map((id) => ({
+    used.map((id) => ({
       id,
       label: categoryNames[id],
       ...(names ? { count: counts[id] } : {}),
@@ -137,6 +143,10 @@
   const RATE = 48_000
   let context: AudioContext | undefined
   let source: AudioBufferSourceNode | undefined
+  /** no sound output opened: what to connect, until the next preview */
+  let silent = $state('')
+  /** the failure `silent` is for: its words come later, and another preview may be asked first */
+  let failure: SoundOutputError | undefined
   function stop() {
     if (source) source.onended = null
     source?.stop()
@@ -149,14 +159,18 @@
 
   async function preview(id: SfxId) {
     stop()
+    silent = ''
+    failure = undefined
     if (playing === id) {
       playing = null
       return
     }
     playing = id
-    const { renderSfx } = await import('@gladoffice/music-core/sfx')
+    const samples = await import('@gladoffice/music-core/sfx')
+      .then(({ sfxSamples }) => sfxSamples(id, RATE))
+      .catch(() => undefined)
     if (playing !== id) return
-    const samples = renderSfx(id, RATE)
+    if (!samples) return void (playing = null)
     context ??= new AudioContext()
     const buffer = context.createBuffer(1, samples.length, RATE)
     buffer.copyToChannel(samples as Float32Array<ArrayBuffer>, 0)
@@ -171,6 +185,15 @@
     }
     source = node
     node.start()
+    openSound(context).catch((error: SoundOutputError) => {
+      if (source !== node) return
+      stop()
+      playing = null
+      failure = error
+      void soundOutputText(error, lang).then((text) => {
+        if (failure === error) silent = text
+      })
+    })
   }
 
   /** a choice while one is being placed waits: it is dropped */
@@ -214,9 +237,10 @@
   }}
 >
   <div class="sound-library" data-sound-library aria-busy={busy ? 'true' : undefined}>
+    {#if silent}<p class="silent" role="alert">{silent}</p>{/if}
     {#if names}
-      <GalleryGrid minCard={180} hasMore={false} more={() => {}}>
-        {#each shown as id (id)}
+      <GalleryGrid minCard={180} hasMore={cards < shown.length} more={() => (cards += PAGE)}>
+        {#each shown.slice(0, cards) as id (id)}
           {@const name = names[id]}
           <div class="card" class:busy={busy === id} data-sound={id}>
             <button
@@ -320,6 +344,18 @@
   .play:hover,
   .play[aria-pressed='true'] {
     background: var(--bg-hover);
+  }
+  /* in view wherever the list is scrolled to */
+  .silent {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    margin: 0 0 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--danger-border);
+    border-radius: 0.5rem;
+    background: var(--danger-bg);
+    color: var(--text);
   }
   .empty {
     margin: 1rem 0;

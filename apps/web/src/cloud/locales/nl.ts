@@ -1,29 +1,31 @@
 // SPDX-License-Identifier: Apache-2.0
-// English until translated.
 import type { en } from './en'
 
 export default {
-  cloudGoOnAsk: 'Google Drive opens in a window of its own.',
-  cloudGoOn: 'Go on',
-  cloudWaiting: 'Go on in the Google window. When you are done there, it closes by itself.',
-  cloudOpenAgain: 'Open the window again',
-  cloudWindowDone: 'Done. You can close this window.',
-  cloudSaveWhere: 'Where in Google Drive should it be saved?',
-  cloudMyDrive: 'My Drive',
-  cloudChooseFolder: 'Choose a folder…',
+  cloudGoOnAsk: 'Google Drive wordt geopend in een apart venster.',
+  cloudGoOn: 'Doorgaan',
+  cloudWaiting: 'Ga verder in het Google-venster. Zodra je klaar bent, sluit het vanzelf.',
+  cloudWaitingBrowser: 'Ga verder in je browser. Kom hier terug als je daar klaar bent.',
+  cloudOpenAgain: 'Venster opnieuw openen',
+  cloudWindowDone: 'Klaar. Je kunt dit venster sluiten.',
+  cloudSaveWhere: 'Waar in Google Drive wil je het bestand opslaan?',
+  cloudMyDrive: 'Mijn Drive',
+  cloudChooseFolder: 'Map kiezen…',
   cloudChanged:
-    '{name} was changed in Google Drive since it was opened here. Replace it with your version, or save yours as a copy?',
-  cloudSaveCopy: 'Save as a copy',
-  cloudKept: 'Your changes are kept on this device.',
-  cloudError_offline: 'Google Drive cannot be reached. Check the connection.',
-  'cloudError_signed-out': 'Google Drive did not accept the sign-in.',
-  cloudError_gone: 'The file is no longer in Google Drive, or this Google account cannot open it.',
-  cloudError_denied: 'Google Drive does not allow this for the file or folder.',
-  cloudError_busy: 'Google Drive is busy. Try again in a few minutes.',
-  cloudError_full: 'There is no room left in this Google Drive.',
+    '{name} is in Google Drive gewijzigd sinds je het bestand hier hebt geopend. Wil je het vervangen door jouw versie of je versie als kopie opslaan?',
+  cloudSaveCopy: 'Opslaan als kopie',
+  cloudKept: 'Je wijzigingen blijven op dit apparaat bewaard.',
+  cloudError_offline: 'Google Drive is niet bereikbaar. Controleer je verbinding.',
+  'cloudError_signed-out': 'Google Drive heeft de aanmelding geweigerd.',
+  cloudError_gone:
+    'Het bestand staat niet meer in Google Drive of je kunt het met dit Google-account niet openen.',
+  cloudError_denied: 'Google Drive staat deze actie niet toe voor dit bestand of deze map.',
+  cloudError_busy: 'Google Drive is bezet. Probeer het over een paar minuten opnieuw.',
+  cloudError_full: 'Er is geen opslagruimte meer vrij in deze Google Drive.',
   'cloudError_google-format':
-    'This is a Google document. In Google Drive, download it as an Office file, then open that.',
-  'cloudError_too-large': 'Files over 5 MB cannot be saved to Google Drive in this browser.',
-  cloudError_unconfirmed: 'Google Drive did not confirm that the whole file arrived.',
-  cloudError_failed: 'Google Drive answered with an error.',
+    'Dit is een Google-document. Download het in Google Drive als Office-bestand en open dat bestand.',
+  'cloudError_too-large':
+    'In deze browser kun je geen bestanden groter dan 5 MB opslaan in Google Drive.',
+  cloudError_unconfirmed: 'Google Drive heeft niet bevestigd dat het hele bestand is ontvangen.',
+  cloudError_failed: 'Google Drive heeft een fout gemeld.',
 } satisfies Record<keyof typeof en, string>

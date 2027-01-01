@@ -30,12 +30,14 @@
     "sheets:merge_attached_workbooks": "n/a: needs chat attachments; in-app assistant only (owner decision, 2026-12-07)",
     "sheets:create_document": "convert",
     "image:picture_search": "design_pictures",
+    "image:generative_fill": "n/a: the user's own AI provider draws it, and the CLI and MCP have no provider and no key; the content-aware fill of image_apply needs none",
     "slides:write_design": "design_apply",
     "slides:add_slide": "design_apply",
     "slides:set_slide_notes": "design_apply",
     "slides:picture_replace": "design_apply",
     "slides:generate_picture": "n/a: the user's own AI provider draws it, and the CLI and MCP have no provider and no key; a picture file goes in with design_apply",
     "slides:picture_search": "design_pictures",
+    "slides:sound_search": "guide",
     "slides:template_search": "design_templates",
     "slides:apply_template": "design_apply_template",
     "slides:write_content": "design_write",
@@ -51,6 +53,7 @@
     "pdf:pdf_links_list": "pdf_read",
     "pdf:pdf_attachments_list": "pdf_read",
     "pdf:pdf_security_read": "pdf_read",
+    "pdf:pdf_texts_read": "pdf_read",
     "pdf:render": "render",
     "pdf:picture_search": "design_pictures",
     "pdf:svg_asset_search": "svg_asset_search",
@@ -170,9 +173,7 @@
     "scene3d:toolbar.modelFromFile": "switched off: 3D (D3); the CLI takes a model path as an asset, the in-app agent has no attachment route yet",
     "scene3d:props.setPicture": "switched off: 3D (D4); no AI tool yet",
     "scene3d:file.newFromTemplate*": "switched off: 3D (D5); no AI tool yet",
-    "artboard:toolbar.image.Living Photo": "Beta: FEATURE_LIVING is off (living-photo.md; phase 1b plans the AI ops and CLI/MCP)",
-    "artboard:context.Living Photo…": "Beta: FEATURE_LIVING is off (living-photo.md; phase 1b plans the AI ops and CLI/MCP)",
-    "artboard:living.*": "Beta: FEATURE_LIVING is off (living-photo.md; phase 1b plans the AI ops and CLI/MCP)",
+    "artboard:living.*": "masks are painted on the canvas, and Detect and Freeze subject read the photo in the browser; the page's sound is an audio clip, which no op adds outside a video (living-photo.md, 4.5); everything else of the panel is updateElement {living} and setAnimation (living-photo.md, 5, Agents)",
     "docs:picture.ribbonRemoveBg": "needs the cut-out model in the editor's picture session; Design and Image offer it, and a Word picture can be cut out in Image first (owner decision, 2026-12-09)",
     "sheets:context.appRemoveBackground": "picture editing belongs to the Image editor, which cuts out a picture; addImage takes the result (owner decision, 2026-12-09)",
     "sheets:context.appEditPicture": "picture editing belongs to the Image editor; addImage takes the edited picture (owner decision, 2026-12-09)",
@@ -208,6 +209,7 @@
     "sheets:panel.toggleSlicerMember": "session-only UI state: slicers and timelines are not saved to the file (panel-models.ts) (owner decision, 2026-12-09)",
     "sheets:panel.removeTimeline": "session-only UI state: slicers and timelines are not saved to the file (panel-models.ts) (owner decision, 2026-12-09)",
     "sheets:panel.setTimelineRange": "session-only UI state: slicers and timelines are not saved to the file (panel-models.ts) (owner decision, 2026-12-09)",
-    "docs:context.removeBackground": "needs the cut-out model in the editor's picture session; Design and Image offer it, and a Word picture can be cut out in Image first (owner decision, 2026-12-09)"
+    "docs:context.removeBackground": "needs the cut-out model in the editor's picture session; Design and Image offer it, and a Word picture can be cut out in Image first (owner decision, 2026-12-09)",
+    "artboard:export.publish": "putting a website online is a public act: a person presses Publish and agrees in the app's own dialog, or runs `gladoffice publish` with their own token; no agent surface offers it (owner decision, 2026-12-31)"
   }
 }

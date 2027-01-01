@@ -95,7 +95,7 @@ it("the camera's clips are placed on their slides, and stay off a hidden one", a
   ])
   const [first, hidden, last] = written.map((s) => s.pictures)
   expect(first).toMatchObject([
-    { at: 100, duration: 3900, round: true, crop: { x: 0.21875, y: 0 } },
+    { at: 100, duration: 3900, shape: 'round', crop: { x: 0.21875, y: 0 } },
   ])
   expect(first![0]!.box.x + first![0]!.box.width).toBeCloseTo(0.98)
   expect(hidden).toEqual([])
@@ -171,6 +171,35 @@ it('a slide shown twice has both times one after another, and what is not kept i
     'Times of the clicks',
     'Order of the slides',
   ])
+})
+
+it('a slide deleted since takes its voice, and what was done on it is not named', async () => {
+  const doc = deck({
+    duration: 9000,
+    voice: [
+      { src: '0.25', at: 0, duration: 2000 },
+      { src: '0.5', at: 2000, duration: 3000 },
+      { src: '0.75', at: 5000, duration: 4000 },
+    ],
+    slides: [
+      { page: 'a', at: 0 },
+      { page: 'b', at: 2000, clicks: [3000] },
+      { page: 'c', at: 5000 },
+    ],
+    // until the very moment the next slide came
+    screens: [{ at: 2500, end: 5000, color: 'white' }],
+    ink: [{ page: 'b', at: 4000, end: 4100, d: 'M0 0 L1 1' }],
+  })
+  expect((await withNarration(file, doc)).recordingLosses).toHaveLength(3)
+  doc.pages.splice(1, 1)
+  encoded.mockClear()
+  expect((await withNarration(file, doc)).recordingLosses).toEqual([])
+  expect(written.map((s) => [s.slide, s.advance, s.voice?.duration])).toEqual([
+    [0, 2000, 2000],
+    [1, 4000, 4000],
+  ])
+  // the slides that stayed have what was made for them before
+  expect(encoded).not.toHaveBeenCalled()
 })
 
 it('a second save makes nothing again, but tries again what failed', async () => {

@@ -62,9 +62,11 @@ import {
   platform,
   setCloudHost,
   setDialogHost,
+  setSiteSend,
   type BrowserFileHandle,
 } from '@gladoffice/platform'
 import { cloudHere } from './cloud/here'
+import { sentRoute } from './open-api/channel'
 import { askConfirm } from './lib/dialogs.svelte'
 import { version } from './brand'
 import {
@@ -154,6 +156,9 @@ else {
   // a new link makes a document once the session is back (shell.md, New links)
   // a deep link's template wins over a new link's kind: one document, never two
   const startupNew = deepLink.template || deepLink.format ? undefined : newRoute(startupRoute)
+  // a file another website sent, once the session is back too (open-api.md, 3): asked for once
+  const startupSent = sentRoute(startupRoute)
+  if (startupSent) history.replaceState(history.state, '', '#/home')
   applyDocumentLanguage(language)
   // the icons' hover motion plays only at full motion (shell.md, Icon hover motion)
   followMotionLevel()
@@ -228,6 +233,8 @@ else {
       read: async (...file) => (await import('./cloud/host')).read(...file),
       write: async (...file) => (await import('./cloud/host')).write(...file),
     })
+  // and a file another website sent goes back through the page it came by (docs/spec/open-api.md)
+  setSiteSend(async (...file) => (await import('./open-api/shell')).sendToSite(...file))
   // the desktop app's endpoint: the bridge loads on the app's first mail
   if (platform.app === 'desktop')
     void import('@gladoffice/platform/desktop-network')
@@ -367,6 +374,7 @@ else {
       startupLibrary ||
       startupPage ||
       startupNew ||
+      startupSent ||
       deepLink.template ||
       deepLink.format
       ? 'home'
@@ -383,6 +391,7 @@ else {
     const { format, style } = deepLink
     if (format && !template)
       void import('./lib/open-link').then((m) => m.openFormatLink(format, style))
+    if (startupSent) void import('./open-api/shell').then((m) => m.openSent(startupSent))
     if (startupShowcase)
       void import('./lib/showcase').then((m) => m.openMotionShowcase(startupShowcase.key))
   })

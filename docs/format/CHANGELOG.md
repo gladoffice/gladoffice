@@ -20,8 +20,7 @@ A reader of 6.0 opens a 6.1 file read-only, everything drawn in place, without t
 - A page's `timeline`: a slide that plays on a clock with pause points, and speaker notes for each
   segment ([glad.md](glad.md), A slide's timeline).
 - A deck's `recording`: a talk that was recorded while presenting, with the speaker's voice and
-  camera picture ([glad.md](glad.md), A recorded
-  talk).
+  camera picture ([glad.md](glad.md), A recorded talk).
 - A page's `hidesGraphics`: the slide hides its master's and layout's graphics, also when these have
   none now ([glad.md](glad.md), Pages).
 - Four optional fields ([glad.md](glad.md)): a group's `diagram` and `diagramParts` (a SmartArt
@@ -30,11 +29,17 @@ A reader of 6.0 opens a 6.1 file read-only, everything drawn in place, without t
 - The diagram layouts `mind-map`, `flowchart-down` and `flowchart-right` with a node's `kind`,
   `label` and `links`, and a connector's `bend`: where an elbow's middle segment crosses, as a
   share of the way ([glad.md](glad.md), A diagram).
-
+- A diagram node's `collapsed` and the part `more:<node>`: a branch that is not drawn (2026-12-31).
 - A media element's `clip.still`: it stands still over its scene's transition
   ([video.md](../spec/video.md), 11).
+- A media element's `clip.voice`: a voice recorded with the screen, under which music ducks
+  ([video.md](../spec/video.md), 15; 2027-01-01).
 - A chart's and a group's `alt`: the text alternative, as an image has it (2026-12-31).
+- A website's `site.publish`: where it was last published, by target ([glad.md](glad.md),
+  the document's fields; 2026-12-31).
 - An `ink` stroke of a `recording` may be the `highlighter`'s (2026-12-30, compatible).
+- The time of a `recording` on a page no longer in the file is not played; before, the slide before
+  it stayed on show (2027-01-01, no field changed).
 
 ### 6.0
 
@@ -78,7 +83,17 @@ The first released version (Alpha): `workbook.json` with its `info` (the common 
 the `.gst` sheet files, styles, names, the layout marks and the declared normalisations, as
 [gladsheet.md](gladsheet.md) describes them.
 
+## .gladsound
+
+### 1.0
+
+New (2026-12-31): a sound effect as layers of synthesizer recipes ([gladsound.md](gladsound.md)).
+
 ## .gladaudio
+
+### 1.4
+
+- A `.gladsound` among the sounds: `media/….gladsound` ([gladaudio.md](gladaudio.md), Media).
 
 ### 1.3
 
@@ -111,11 +126,12 @@ describes them. The 2026-11-19 JSON draft was never released, and no reader conv
 
 Curves of a track's volume and pan over time, points in the bar strings (`volume[pad]=0:-6,96:0`,
 `pan[pad]=0:-1`; [gladmusic.md](gladmusic.md), Bar strings), a transposing part's `transpose`
-(Tracks), drum fills at the section ends (`"fills": true` in `global`), and clef changes inside a
-piece (the bar token `clef[melody]=bass`; Bar strings). A song with none of
+(Tracks), drum fills at the section ends (`"fills": true` in `global`), clef changes inside a
+piece (the bar token `clef[melody]=bass`; Bar strings), and a track's tablature (`tab`; Tracks)
+with the string chosen for a note (`strings=2`; Marks). A song with none of
 them is written as before, at 2.1 or 2.0; a reader of 2.1 opens a song
 with one read-only, plays the track's steady level and pan and the drums without fills, and draws
-the part as it sounds and in its track's one clef.
+the part as it sounds, in its track's one clef and without tablature.
 
 ### 2.1
 
@@ -141,4 +157,5 @@ out for git, with its `info`, the common metadata ([README.md](README.md), Commo
 also carried in the markup as Dublin Core RDF, as
 [docs/spec/svg-editor.md](../spec/svg-editor.md), File format, describes it. Minor 1 adds the
 gallery `shape` layer, minor 2 (2026-12-24) a layer's `origin` (Source coordinates there),
-minor 3 (2026-12-30) a bone's `scaleX` track ([svg-bones.md](../spec/svg-bones.md), Stretch).
+minor 3 (2026-12-30) a bone's `scaleX` track ([svg-bones.md](../spec/svg-bones.md), Stretch),
+minor 4 (2026-12-31) a path that bends over several bones.

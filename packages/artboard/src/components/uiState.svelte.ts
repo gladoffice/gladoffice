@@ -21,6 +21,7 @@ type EditorDialog =
   | 'custom-shows'
   /** Present menu › Record… (docs/spec/editors/design-slide-tools.md, Record a talk) */
   | 'record-talk'
+  | 'record-screen'
   | 'zoom-slide'
   | 'zoom-section'
   | 'equation'
@@ -29,6 +30,8 @@ type EditorDialog =
   | 'background-music'
   | 'edit-picture'
   | 'site-settings'
+  /** Export › Publish… (docs/spec/publish-site.md) */
+  | 'publish-site'
   /** File › Document properties… (docs/spec/font-embedding.md, 2) */
   | 'document-properties'
   /** docs/spec/translate-document.md */

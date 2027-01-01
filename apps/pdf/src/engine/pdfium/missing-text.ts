@@ -57,7 +57,11 @@ interface Span {
 }
 
 /** `text` in lines at most `width` wide (at size 1). */
-function wrap(fonts: EmbeddedText, text: string, width: number): Span[] {
+export function wrap(
+  fonts: { line(text: string, start: number, end: number): { width: number } },
+  text: string,
+  width: number,
+): Span[] {
   return text.split(/\r\n?|\n/).flatMap((line) => {
     const ink = (start: number, end: number) =>
       fonts.line(line, start, start + line.slice(start, end).trimEnd().length).width;

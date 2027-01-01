@@ -2,7 +2,7 @@
 <script lang="ts">
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import type { ElementTime } from '../../types'
+  import type { ElementTime, MediaElement } from '../../types'
   import { TIME_MIN } from '../../video/model'
   import {
     addKeyframe,
@@ -21,6 +21,7 @@
   import { DiamondPlus, Ellipsis } from 'lucide'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { drag } from './drag'
+  import { errorToast } from '../overlays.svelte'
   import { iconOf, labelOf } from '../panels/elementLabel'
   import { clock, timeline } from './state.svelte'
   import ClipMenu from './ClipMenu.svelte'
@@ -41,7 +42,10 @@
     scene,
     px,
     label,
+    closed,
   }: {
+    /** aborts when the editor closes */
+    closed?: AbortSignal
     rows: ElementRow[]
     /** where the scene starts on the video's clock, ms */
     offset: number
@@ -157,6 +161,11 @@
         ? { id: row.id, x: e.clientX, y: e.clientY }
         : { id: row.id, x: box.left, y: box.bottom + 4 }
   }
+
+  const zoom = (el: MediaElement) =>
+    import('./clip-zooms-job')
+      .then((job) => job.zoomClipInBackground(el, closed))
+      .catch((error: unknown) => errorToast(t('This browser cannot decode the video.'), error))
 
   const segKey = (s: EffectSegment) => `${s.ref.id}:${s.ref.index}`
 
@@ -533,6 +542,7 @@
     y={menu.y}
     canSplit={at !== null}
     onSplit={() => at !== null && splitMedia(menuRow.id, at)}
+    onZoom={menuRow.el.kind === 'video' ? () => void zoom(menuRow.el as MediaElement) : undefined}
     onClose={() => (menu = null)}
   />
 {/if}

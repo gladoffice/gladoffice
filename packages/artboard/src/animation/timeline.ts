@@ -225,6 +225,9 @@ export function previewTimeline(
           text: textOf(k.el),
           depth: depthOf(k.el, ctx),
           ...strokeOf(k.el),
+          ...(k.a.pptxPreset
+            ? { place: slidePlaces(page).get(k.el.id), paint: paintable(k.el) }
+            : {}),
         }),
       )
     return placeMembers(own, new Map([[step, kids.map((k) => k.step)]]))

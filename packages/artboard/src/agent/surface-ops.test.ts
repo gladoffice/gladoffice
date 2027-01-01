@@ -387,6 +387,18 @@ const CASES: [string, unknown[], () => void][] = [
     },
   ],
   [
+    'tableToInfographic',
+    [
+      { op: 'setTableCell', id: 'tbl', row: 0, col: 0, text: 'Plan' },
+      { op: 'setTableCell', id: 'tbl', row: 1, col: 0, text: 'Build' },
+      { op: 'tableToInfographic', id: 'tbl' },
+    ],
+    () => {
+      expect(el('tbl')).toBeUndefined()
+      expect(JSON.stringify(editor.doc.pages[0]!.elements)).toContain('basic-list')
+    },
+  ],
+  [
     'tableMerge',
     [{ op: 'tableMerge', id: 'tbl', kind: 'merge-right', row: 0, col: 0 }],
     () => expect(el<TableElement>('tbl').rows[0]!.cells[0]!.colSpan).toBe(2),
@@ -791,6 +803,16 @@ const CASES: [string, unknown[], () => void][] = [
     () => {
       expect(doc().recording).toMatchObject({ duration: 1000 })
       expect(doc().recording).not.toHaveProperty('camera')
+    },
+  ],
+  [
+    "setShowSettings puts a recorded talk's camera picture anywhere",
+    [{ op: 'setShowSettings', camera: { place: [0.5, 0], shape: 'heart' } }],
+    () => {
+      expect(doc().recording!.camera).toMatchObject({ shape: 'heart', place: [0.5, 0] })
+      const { recording } = JSON.parse(JSON.stringify(describeDesign(doc())))
+      expect(recording.camera).toMatchObject({ shape: 'heart', place: [0.5, 0] })
+      expect(recording.camera).not.toHaveProperty('corner')
     },
   ],
   [

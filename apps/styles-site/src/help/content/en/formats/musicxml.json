@@ -64,13 +64,14 @@
       "h2": "How GladOffice reads it",
       "paragraphs": [
         "The Music & Scores app reads MusicXML 3.x and 4.0 without any network request and converts it into its own score. Notes, voices, ties, tuplets, grace notes, repeats and endings, dynamics, slurs, ornaments, pedal marks and lyrics come across.",
-        "Page layout, system breaks, stem directions, beams, fonts and colours are left out: the app lays the score out again for the screen and the PDF. Fingering and glissando are kept for MusicXML export."
+        "Page layout, system breaks, stem directions, beams, fonts and colours are left out: the app lays the score out again for the screen and the PDF. Fingering and glissando are kept for MusicXML export. Guitar tablature becomes tablature under its staff."
       ],
       "src": [
         "docs/spec/music.md › MusicXML",
         "packages/music-core/src/interchange/musicxml-import.ts firstClefs",
         "packages/music-core/src/interchange/musicxml-notes.ts keepLost",
-        "packages/music-core/src/interchange/musicxml-export.ts writable"
+        "packages/music-core/src/interchange/musicxml-export.ts writable",
+        "docs/spec/music/interchange.md › Tablature"
       ]
     }
   ],
@@ -103,10 +104,7 @@
         "label": "MIDI",
         "cells": ["What to play and when", "Binary", "Playing on instruments and in sequencers"]
       },
-      {
-        "label": "ABC",
-        "cells": ["Tunes in letters", "Plain text", "Folk tunes typed by hand"]
-      }
+      { "label": "ABC", "cells": ["Tunes in letters", "Plain text", "Folk tunes typed by hand"] }
     ],
     "src": ["general: MusicXML, MIDI and ABC notation specifications"]
   },
@@ -128,8 +126,8 @@
     },
     {
       "q": "Can I open a MuseScore file?",
-      "a": "Not yet: opening `.mscz` files is coming. Until then, export MusicXML from MuseScore and open that.",
-      "src": ["docs/spec/music.md › Beta release"]
+      "a": "Yes, a file of MuseScore 3 or 4: see [MSCZ](formats/mscz). GladOffice does not write MuseScore files; MusicXML is the way back.",
+      "src": ["docs/spec/music.md › Beta release", "docs/spec/music/interchange.md › MuseScore"]
     }
   ],
   "related": ["formats/mxl", "formats/mid", "formats/abc", "formats/gladmusic"]

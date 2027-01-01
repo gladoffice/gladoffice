@@ -5,6 +5,7 @@ import { chapterComments, id3Frame } from '../src/chapters'
 import { muxOpus } from '../src/encoders/ogg-mux'
 import { encodeFlacFile } from '../src/flac'
 import { decodeProject, projectBytes, readProject, writeProject } from '../src/project'
+import { GLADAUDIO_MINOR } from '../src/project-fields'
 import { parseProjectJson } from '../src/project-json'
 import { writeSoundInfo } from '../src/sound-write'
 import { commentItem, concat, infoItem, TAG_IDS, utf8, withTags } from '../src/tags'
@@ -156,12 +157,12 @@ describe("a project's other tags", () => {
     expect(() => parse(['GENRE'])).toThrow('tags: not an object')
     expect(() => parse({ GENRE: 3 })).toThrow('tags.GENRE')
     expect(() => parse({ 'A=B': 'x' })).toThrow('tags.A=B')
-    expect(parse({ GENRE: 'Jazz', BPM: 3 }, 4)).toEqual({ GENRE: 'Jazz' })
+    expect(parse({ GENRE: 'Jazz', BPM: 3 }, GLADAUDIO_MINOR + 1)).toEqual({ GENRE: 'Jazz' })
     // what `meta` or the labels say has no second name here, by the ids the tag reader takes
     const ids = [...TAG_IDS.wav, ...TAG_IDS.vorbis, ...TAG_IDS.id3, 'LANGUAGE', 'TYER']
     for (const id of [...ids.filter(Boolean), 'title', 'CHAPTER001', 'CHAPTER001NAME']) {
       expect(() => parse({ [id]: 'x' }), id).toThrow(`tags.${id}: said by meta`)
-      expect(parse({ [id]: 'x', GENRE: 'Jazz' }, 4)).toEqual({ GENRE: 'Jazz' })
+      expect(parse({ [id]: 'x', GENRE: 'Jazz' }, GLADAUDIO_MINOR + 1)).toEqual({ GENRE: 'Jazz' })
     }
   })
 })

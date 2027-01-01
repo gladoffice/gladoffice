@@ -52,7 +52,7 @@
       "h2": "Hoe GladOffice het leest",
       "paragraphs": [
         "De Muziek en partituren-app leest MusicXML 3.x en 4.0 zonder netwerkverzoek en zet het om naar een eigen partituur. Noten, stemmen, overbindingen, antimetrische figuren, voorslagen, herhalingen en eindes, dynamiek, legatobogen, versieringen, pedaaltekens en liedteksten worden overgenomen.",
-        "Paginaopmaak, systeemeinden, stokrichtingen, waardestrepen, lettertypen en kleuren worden weggelaten: de app maakt de partituur opnieuw op voor het scherm en de PDF. Vingerzetting en glissando blijven behouden voor MusicXML-export."
+        "Paginaopmaak, systeemeinden, stokrichtingen, waardestrepen, lettertypen en kleuren worden weggelaten: de app maakt de partituur opnieuw op voor het scherm en de PDF. Vingerzetting en glissando blijven behouden voor MusicXML-export. Gitaartabulatuur wordt tabulatuur onder de notenbalk."
       ]
     }
   ],
@@ -106,7 +106,7 @@
     },
     {
       "q": "Kan ik een MuseScore-bestand openen?",
-      "a": "Nog niet: het openen van `.mscz`-bestanden komt binnenkort. Exporteer tot die tijd MusicXML uit MuseScore en open dat."
+      "a": "Ja, een bestand van MuseScore 3 of 4: zie [MSCZ](formats/mscz). GladOffice schrijft geen MuseScore-bestanden; MusicXML is de weg terug."
     }
   ],
   "related": ["formats/mxl", "formats/mid", "formats/abc", "formats/gladmusic"]

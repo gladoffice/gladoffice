@@ -55,7 +55,7 @@ const svgAssets = vi.hoisted(() => ({ SVG_ASSET_COUNT: 0 }))
 vi.mock('@gladoffice/svg/samples', () => svgAssets)
 
 import Home from '../../src/components/Home.svelte'
-import { homeCategories } from '../../src/file-kind'
+import { homeCategories as allCategories } from '../../src/file-kind'
 import { homeCards, readHomeLayout } from '../../src/home-layout'
 import { homePageCards } from '../../src/shell-registry'
 import { setLanguage, t } from '../../src/i18n/runtime.svelte'
@@ -65,6 +65,9 @@ import { createTab, openFile, openFiles, recent } from '../../src/lib/workspace.
 import { install } from '../../src/lib/install.svelte'
 import { ui } from '../../src/lib/ui.svelte'
 import { libraries } from '../../src/lib/libraries.svelte'
+
+/** the categories with a Home card: the Subtitle editor is on the Other viewers/editors page */
+const homeCategories = allCategories.filter(({ id }) => homeCards.some((card) => card === id))
 
 const catalogue = await readFile('../../packages/music-library/library/catalog.json', 'utf8')
 // the classical pieces' shards load with the main catalogue (music-library.md, Classical shards)
@@ -313,7 +316,6 @@ it('Home create cards and template counts are links to their routes', async () =
         'text',
         'music',
         'audio',
-        'subtitles',
         '3d',
       ].map((type) => `#/new/${type}`),
       '#/viewers',
@@ -450,7 +452,7 @@ it('the audio card counts the sound effects and links to them', async () => {
     vi.fn(async () => new Response(catalogue)),
   )
   // the number is the length of the list the Audio editor offers, not a typed-in figure
-  const { SFX } = await import('@gladoffice/music-core/sfx-ids')
+  const { SFX_IDS } = await import('@gladoffice/music-core/sfx-ids')
   const target = showHome()
   const selector = '.create-slot:has(.create-card.audio) a.card-templates'
   // the pill is there from the first paint with the library's name; the list loads once
@@ -459,13 +461,15 @@ it('the audio card counts the sound effects and links to them', async () => {
   expect(link).not.toBeNull()
   expect(link.textContent).toBe('Sound library')
   runIdle()
-  await vi.waitFor(() => expect(link.textContent).toBe(`${SFX.length.toLocaleString('en')} sounds`))
+  await vi.waitFor(() =>
+    expect(link.textContent).toBe(`${SFX_IDS.length.toLocaleString('en')} sounds`),
+  )
   expect(link.title).toBe('Open the sound library')
   expect(link.closest('.create-card')).toBeNull()
   // the locale's number format and label
   await setLanguage('de')
   flushSync()
-  expect(link.textContent).toContain(SFX.length.toLocaleString('de'))
+  expect(link.textContent).toContain(SFX_IDS.length.toLocaleString('de'))
   expect(link.textContent).not.toContain('sound effects')
 })
 
@@ -672,7 +676,7 @@ it('start bubbles create the same new document as their cards', () => {
     fireEvent.click(bubble)
     expect(createTab).toHaveBeenLastCalledWith(...cardCall!)
   }
-  expect(createTab).toHaveBeenCalledTimes(28)
+  expect(createTab).toHaveBeenCalledTimes(26)
   expect(openFiles).not.toHaveBeenCalled()
 })
 
@@ -691,7 +695,7 @@ it('end bubbles create the same new document as their cards', () => {
     fireEvent.click(bubble)
     expect(createTab).toHaveBeenLastCalledWith(...cardCall!)
   }
-  expect(createTab).toHaveBeenCalledTimes(28)
+  expect(createTab).toHaveBeenCalledTimes(26)
   expect(openFiles).not.toHaveBeenCalled()
 })
 
@@ -1101,16 +1105,18 @@ it('a Home create card is described by the description it shows, which is no par
   )
 })
 
-it('Home shows SVG Vector, Audio and one Other viewers card after Image', () => {
+it('Home shows SVG Vector, Audio and one Other viewers/editors card after Image', () => {
   const target = showHome()
   const ids = [...target.querySelectorAll<HTMLElement>('.create-card')].map(
     (card) => card.dataset.kind,
   )
   // Image and SVG before Code & Text (owner, 2026-11-14)
-  expect(ids.slice(-9)).toEqual([
-    ...['image', 'svg', 'code', 'music', 'audio', 'subtitles', 'scene3d', 'viewers', 'convert'],
+  expect(ids.slice(-8)).toEqual([
+    ...['image', 'svg', 'code', 'music', 'audio', 'scene3d', 'viewers', 'convert'],
   ])
-  // one balanced grid: every card counts (sixteen here with 3D on)
+  // the Subtitle editor is on the Other viewers/editors page (decision 2026-12-31)
+  expect(ids).not.toContain('subtitles')
+  // one balanced grid: every card counts (fifteen here with 3D on)
   expect(
     target.querySelector<HTMLElement>('.create-grid')!.style.getPropertyValue('--columns-7'),
   ).toBe(String(Math.ceil(ids.length / Math.ceil(ids.length / 7))))
@@ -1191,20 +1197,20 @@ it('Home has a Video card that opens a 16:9 video document', () => {
   })
 })
 
-it('the Other viewers card is a link to the viewers page and has no format bubbles', () => {
+it('the Other viewers/editors card is a link to the viewers page and has no format bubbles', () => {
   const target = showHome()
   const card = target.querySelector<HTMLAnchorElement>('.create-card.viewers')!
   expect(card.getAttribute('href')).toBe('#/viewers')
-  expect(card.textContent).toContain('Other viewers')
+  expect(card.textContent).toContain('Other viewers/editors')
   expect(card.parentElement!.textContent).toContain(
-    'E-books, archives, fonts, email, calendars, notebooks, video, 3D models and any file as hex',
+    'Subtitles, e-books, archives, fonts, email, calendars, notebooks, video, 3D models and any file as hex',
   )
   expect(card.querySelector('.file-icon svg.viewers')).not.toBeNull()
   const slot = card.closest('.create-slot')!
   expect(slot.querySelector('.card-formats, .card-templates')).toBeNull()
   // Hide and Move like the other cards
   expect(
-    within(slot as HTMLElement).getByRole('button', { name: 'Hide Other viewers' }),
+    within(slot as HTMLElement).getByRole('button', { name: 'Hide Other viewers/editors' }),
   ).toBeTruthy()
   expect(slot.querySelector('.card-move-left')).not.toBeNull()
   // a modified click is the browser's; a plain one opens the page in place, no document
@@ -1218,7 +1224,7 @@ it('the Other viewers card is a link to the viewers page and has no format bubbl
   expect(createTab).not.toHaveBeenCalled()
 })
 
-it('Home ends with Other viewers and Batch convert, both page cards from the registry', () => {
+it('Home ends with Other viewers/editors and Batch convert, both page cards from the registry', () => {
   const target = showHome()
   const cards = [...target.querySelectorAll<HTMLAnchorElement>('.create-card')]
   expect(cards.slice(-2).map((card) => card.dataset.kind)).toEqual(
@@ -1246,9 +1252,9 @@ it('Home ends with Other viewers and Batch convert, both page cards from the reg
   expect(createTab).not.toHaveBeenCalled()
 })
 
-it('a Home layout saved before Audio, SVG, 3D and Video gets them in place and Other viewers last', () => {
+it('a Home layout saved before Audio, SVG, 3D and Video gets them in place and Other viewers/editors last', () => {
   const before = homeCards.filter(
-    (id) => !['movie', 'svg', 'audio', 'subtitles', 'scene3d', 'viewers', 'convert'].includes(id),
+    (id) => !['movie', 'svg', 'audio', 'scene3d', 'viewers', 'convert'].includes(id),
   )
   const moved = [before[1]!, before[0]!, ...before.slice(2)]
   localStorage.setItem(
@@ -1270,7 +1276,6 @@ it('a Home layout saved before Audio, SVG, 3D and Video gets them in place and O
       'svg',
       ...moved.slice(7),
       'audio',
-      'subtitles',
       'scene3d',
       'viewers',
       'convert',
@@ -1501,12 +1506,12 @@ it('Home cards reorder adjacent visible cards and restore hidden cards to their 
   }
   expect(within(target).queryByRole('button', { name: 'Move Document left' })).toBeNull()
   expect(within(target).queryByRole('button', { name: 'Move Batch convert right' })).toBeNull()
-  expect(within(target).getAllByRole('button', { name: /^Move .* left$/ })).toHaveLength(15)
-  expect(within(target).getAllByRole('button', { name: /^Move .* right$/ })).toHaveLength(15)
+  expect(within(target).getAllByRole('button', { name: /^Move .* left$/ })).toHaveLength(14)
+  expect(within(target).getAllByRole('button', { name: /^Move .* right$/ })).toHaveLength(14)
   click('Move Code & Text left')
   expect(order()).toEqual([
     ...['docs', 'sheets', 'slides', 'design', 'web', 'movie', 'pdf', 'image', 'code', 'svg'],
-    ...['music', 'audio', 'subtitles', 'scene3d', 'viewers', 'convert'],
+    ...['music', 'audio', 'scene3d', 'viewers', 'convert'],
   ])
   click('Hide Code & Text')
   click('Move Music & Scores left')
@@ -1514,7 +1519,7 @@ it('Home cards reorder adjacent visible cards and restore hidden cards to their 
   click('Restore')
   expect(order()).toEqual([
     ...['docs', 'sheets', 'slides', 'design', 'web', 'movie', 'pdf', 'image', 'code', 'music'],
-    ...['svg', 'audio', 'subtitles', 'scene3d', 'viewers', 'convert'],
+    ...['svg', 'audio', 'scene3d', 'viewers', 'convert'],
   ])
   click('Hide Document')
   expect(within(target).queryByRole('button', { name: 'Move Spreadsheet left' })).toBeNull()
@@ -1524,13 +1529,13 @@ it('Home cards reorder adjacent visible cards and restore hidden cards to their 
   target = showHome()
   expect(order()).toEqual([
     ...['sheets', 'slides', 'design', 'web', 'movie', 'pdf', 'image', 'code', 'music'],
-    ...['svg', 'audio', 'subtitles', 'scene3d', 'viewers', 'convert'],
+    ...['svg', 'audio', 'scene3d', 'viewers', 'convert'],
   ])
   click('Hidden (1)')
   click('Restore')
   expect(order()).toEqual([
     ...['docs', 'sheets', 'slides', 'design', 'web', 'movie', 'pdf', 'image', 'code', 'music'],
-    ...['svg', 'audio', 'subtitles', 'scene3d', 'viewers', 'convert'],
+    ...['svg', 'audio', 'scene3d', 'viewers', 'convert'],
   ])
 })
 

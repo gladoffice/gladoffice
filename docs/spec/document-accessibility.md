@@ -4,9 +4,10 @@
 
 Part A (the checker in Docs) and part B (tagged PDF from Docs) are built; every PDF export of Docs is
 tagged, without an option. **Part C (the PDF editor)**: the report (2026-12-30) and its
-repairs (2026-12-31) are built. The interface's own accessibility is
+repairs and the tags of typed text (2026-12-31) are built. The interface's own accessibility is
 [accessibility.md](accessibility.md). **Parts D and E (2026-12-31)** are the checker in Slides and
-Sheets. Exported websites and apps are not in this design.
+Sheets. **Part F (2027-01-01)**: PDFs of Slides and Design are tagged too. Exported websites and apps are not in
+this design.
 
 ## What is missing today
 
@@ -25,18 +26,23 @@ is in. It returns findings `{ rule, message, text, block?, from?, to?, picture?,
 belong to the file's Info, which is no undo step anywhere in Docs; the document is unsaved
 after them. The rules' names are the CLI's issue codes.
 
-| Rule                            | Finding                                                               | Fix                                                               |
-| ------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `missing_alt_text`              | a picture, shape or chart without alt text, not marked decorative     | a text field, or Decorative (Word's `adec:decorative`)            |
-| `heading_skip`, `empty_heading` | a level is skipped (1 to 3), or an empty heading                      | the level that follows; an empty heading becomes a paragraph      |
-| `fake_heading`                  | a short paragraph, bold and larger as a whole, before body text       | Heading of the level its place gives                              |
-| `table_header`                  | a table whose first row names its columns and is not marked as header | Repeat Header Rows on the first row                               |
-| `low_contrast`                  | text under 4.5:1 (3:1 from 18 pt, or 14 pt bold) on its shading       | none in one click: the colour is the author's; the row selects it |
-| `link_text`                     | a link whose text is its address or "here"                            | none: selects it                                                  |
-| `no_language`                   | the document names no language                                        | the language its text is in                                       |
-| `no_title`                      | no title in Info                                                      | the first Heading 1                                               |
+| Rule                            | Finding                                                                                                         | Fix                                                                                                              |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `missing_alt_text`              | a picture, shape or chart without alt text, not marked decorative, or with a file name for one (`IMG_2041.jpg`) | a text field, or Decorative (Word's `adec:decorative`)                                                           |
+| `heading_skip`, `empty_heading` | a level is skipped (1 to 3), or an empty heading                                                                | the level that follows, for every heading of that level under the same one; an empty heading becomes a paragraph |
+| `fake_heading`                  | a short paragraph, bold and larger as a whole, before body text                                                 | Heading of the level its place gives; a line that is only bold stands below the first level of the real headings |
+| `table_header`                  | a table whose first row names its columns and is not marked as header                                           | Repeat Header Rows on the first row                                                                              |
+| `low_contrast`                  | text under 4.5:1 (3:1 from 18 pt, or 14 pt bold) on its shading                                                 | none in one click: the colour is the author's; the row selects it                                                |
+| `link_text`                     | a link whose text is its address or "here"                                                                      | none: selects it                                                                                                 |
+| `no_language`                   | the document names no language                                                                                  | the language its text is in                                                                                      |
+| `no_title`                      | no title in Info                                                                                                | the first paragraph in the style Title, else the first Heading 1                                                 |
 
-Text deleted with Track Changes is not checked. A table is reported only when its first row reads as a header: a short text over every column but the first; one that only lays out pictures and text, or has a picture in that row, has none.
+Hidden text and text deleted with Track Changes are not checked, and no fix holds them. A file's language, here and in
+every export, is told from what the file shows: `exportedText` in Docs, `documentLang` over the exported pages in a design's PDF.
+A new level, given by a fix or by Promote and Demote in the navigation pane, changes only the level: a heading with a number of its own keeps it, one numbered by its style takes the number of the same list's style of that level, or that level's own style where the list has none: a heading never keeps a style of another level. A table is reported only when its first row reads as a header: a short text over every column but the first; one that only lays out pictures and text, or has a picture in that row, has none.
+Two columns are as often a form of labels and values (Client, Address, Date): there the first row must also be
+bold or filled where the next is not, or name a column of numbers. Docs and Slides share this rule, and all three
+checkers the one for file names (`@gladoffice/platform/accessibility`).
 Automatic text colour is not checked, since it turns white on a dark fill. The vague link words are
 English only; addresses are found in every language, and a link to a place in the document is left
 alone. Word's old VML pictures have no decorative mark, so `setAltText` with `decorative` is refused
@@ -84,9 +90,20 @@ looks the same to the pixel, and its text, links and bookmarks are those of befo
 - The language is Info's, else the styles', else the one the text is in; the title is Info's only. A
   file without a title shows its name.
 
-**No PDF/UA mark.** `pdfuaid:part` in the XMP data is a claim, and nothing here has checked a file
-against the standard: it waits for a run of veraPDF (development only; GPL/MPL, never shipped) with its
-PDF/UA-1 profile on ten documents. The interface never claims it either.
+**No PDF/UA mark.** `pdfuaid:part` in the XMP data is a claim, and the files do not meet every rule of the
+standard yet. The interface never claims it either. `tools/pdf-ua-check.mjs` exports ten documents from a
+running build and checks them with veraPDF's PDF/UA-1 profile (development only; GPL/MPL, never shipped).
+
+First run, 2026-12-31, veraPDF 1.30.4: of 106 rules, seven files break one, two break two and one breaks
+three. Pictures, tables, lists, links, formulas and languages break none.
+
+| Rule       | Files                 | What is missing                                                                                                                                                                                                        |
+| ---------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 7.1-8      | all ten               | The file has no XMP metadata. Once it has, the rule on its title applies too (7.1-9), and a document without a title in Info has none to give                                                                          |
+| 7.9-1      | 12-footnotes-endnotes | A `Note` has no `/ID`                                                                                                                                                                                                  |
+| 7.4.2-1    | 01-styles-headings    | The document itself goes from Heading 2 to Heading 4. Check Accessibility is for that; the export does not change levels                                                                                               |
+| 7.21.5-1   | 25-rtl-arabic-hebrew  | The blank code that carries a mark or a further letter of a ligature is 1 unit wide, not the font's width: PDF.js drops half a ligature at width 0 (`shaped-font.ts`)                                                  |
+| 7.21.3.1-1 | 25-rtl-arabic-hebrew  | The encoding of a shaped font did not name its characters, which ISO 32000-1 requires too. Mended the same day (`a shaped font's encoding names itself and its characters as the font does`); a sample passes the rule |
 
 Measured on ten of `fixtures/docs` (2026-12-30): each page the same at 100 dpi, the text and the links the
 same; 0.6 to 5.5 % larger (5 KB for a document of lists, 1.0 % for 38 pages, 2.9 % for a long table);
@@ -138,17 +155,53 @@ properties are; a title typed but not yet saved stays in its field.
 Tests: `apps/pdf/tests/engine/accessibility-fix.test.ts` (read back with pdf-lib and with poppler's
 `pdfinfo -struct-text`) and `apps/pdf/tests/app/accessibility-report.test.ts`.
 
+**Text that edits write** (`engine/text/pdfium/tagText.ts` and `engine/pdfdoc/text-tags.ts`; budget
+700 lines with the calls). In a tagged PDF, new text becomes a paragraph of the structure and an edited one stays
+in its element: PDFium draws an edited line anew, word by word and without its marks, so a changed
+heading had left the structure. Nothing in the interface says so; the assistant's edits are the same commands.
+
+- All is done as the document is read for a save, from the texts as they stand then: moves, undo
+  and deletions need no bookkeeping. Each new text object gets a marked-content number that
+  neither the page nor its structure uses, since a number may name one place only.
+- **Edited text** goes into the element it was read from, in the order of the line. Text that
+  a line keeps on both sides of a new word is one marked content no more: each later part gets a number of its
+  own in the written page, as PDFium cannot number the objects of one marked content apart, and loses an
+  `/ActualText` of the whole. A paragraph of the editor can hold several elements, as the items of a list:
+  each line stays in its own. A right-to-left line is read from its right, with the words of the other
+  direction in theirs.
+- **New text** (Add text, a pasted or duplicated one) is a `P`. It is read after the label just left of it, or just right of right-to-left text
+  (within three line heights), else after what stands above it in its column; at the top of a
+  column, before what stands below. Positions are those of the page as it is seen. The element stands
+  beside the one it follows, outside a list or table: `Document`, `Part`, `Art`, `Sect`, `Div`,
+  `Aside` and `BlockQuote` can hold it, through the RoleMap too. On a page without tagged content it
+  is read between the pages around it.
+- The parent tree gets the numbers; a page without `/StructParents` gets one, and so
+  does a duplicated or added page, which PDFium copies with the key of another page's list.
+- **Known limits**: in a protected file, whose pages cannot be read here, a new word is read after the kept
+  text of its marked content. Text typed over an empty table cell is read after the table. A signed file gets no new
+  tags: it only grows by PDFium's revision. Text edited in a form (XObject), or that was an artifact,
+  gets none. Added pictures, watermarks, headers and footers are in no element.
+
+Tests: `apps/pdf/tests/engine/text-tags.test.ts` (read back with PDFium and with poppler):
+
+- `text typed into a tagged page is a paragraph, read where it stands`
+- `an edited text keeps its element, in reading order`
+- `a word typed between the texts of one marked content is read there, and each text once`
+- `an edited line of a list stays in its own item`
+- `a Hebrew line is read from its right, with a new word in its place`
+- `a duplicated or added page does not write into the elements of the page it came from`
+- `text typed between the lines of one marked content leaves each number once, without the text of the whole`
+- `moved, undone and deleted text leaves no tag behind, in the next save too`
+- `text typed before the texts are grouped anew keeps its tag`
+- `text on a page without tags is read between the pages around it`
+- `a turned page is read as it is seen, and a protected one gets its tags`
+- `a signed file keeps its structure, and a file without tags gets none`
+
 **Not built:**
 
 - **Report**: whether the title is shown (`/DisplayDocTitle`).
 - **Not offered**: tagging an untagged PDF. Structure would have to be guessed from the drawing; the guesses that
   PDF to Word makes are good enough to edit from and not good enough to be sworn to in tags. The way there is Convert to Word, check, export.
-- **Text typed into a tagged page** is in no element and is left out of the reading order (every edit
-  keeps the tags of what it leaves; `scrub.ts` does this for deletions). PDFium reads the structure
-  and cannot write it, so closing the gap needs, at the save: a marked-content number on each new text
-  object, unused on its page; a `P` element with it; its entry in the parent tree (a new
-  `StructParents` where the page has none); and a place among its page's elements, by where the text
-  stands. Moving, undoing and deleting that text have to keep them in step. About 300 lines, a job of its own.
 
 ## Part D: presentations
 
@@ -178,6 +231,8 @@ the document model and the design critic's findings (its contrast is the only co
   texts one above the other: columns, cards and labels beside each other have no sure order. The brand
   line, footers and page numbers are left out, and a line above the title may be read after it.
   Measured 2026-12-31 on 527 of our deck templates: 202 of 3,466 slides, those looked at being true.
+- Contrast is measured against what a shape draws: a preset (an arrow, a pentagon) by its own outline, flipped
+  as it is, and not only the middle of its box. A turned one still counts by the middle of its box.
 - **Not told:** whether a video has speech, so subtitles are not asked for; section names; the alt
   text of shapes, videos and 3D models.
 
@@ -204,15 +259,21 @@ the CLI from the file.
 | `sheet_name`       | a name a program gave (Sheet1, Tabelle1, Feuil1…) when more than one sheet is shown | none: the words are the author's    |
 | `table_header`     | a table without a header row                                                        | none: its first row may be data     |
 | `merged_header`    | merged cells in the first row of a table or of the sheet's filter                   | none: unmerging moves what is shown |
+| `low_contrast`     | text under 4.5:1 (3:1 from 18 pt, or 14 pt bold) on its fill                        | none: the colour is the author's    |
+| `red_negatives`    | a negative number that only red marks (`#,##0;[Red]#,##0`)                          | none: the format is the author's    |
 
+- `low_contrast` is told once a sheet for each pair of colours, at the first of its cells, and only where the cell itself
+  says what is seen: not in a table, a PivotTable or a conditional format, whose styles paint over it, not where the
+  number format has a colour (`[Blue]`) or shows nothing (`;;;`), and in the editor not for a text with formats inside.
+  A cell that names no colour is black on white; a pattern or gradient counts as the one colour that it is drawn in. The
+  editor knows the cells loaded so far and reads them again only after a change (`checkCells`, about 150 lines in all).
 - Hidden sheets are not checked. Pictures and charts in a group are described by the group, once. Our reader has a group as an
   object of its own only when it does not resize with cells (`editAs` `oneCell` or `absolute`); in another group a part without
   a text is reported and has no fix here. The group's own text counts for its parts in both.
 - Excel tables cannot hold merged cells, so `merged_header` speaks mostly of filtered ranges; a range that is
   neither a table nor filtered has no header row we can be sure of.
 - Alternative text is `descr` and `adec:decorative` of the object's `xdr:cNvPr`, written in place.
-- **Not told yet:** low contrast of cells, and red as the only mark of a negative number (left out for the size of
-  this part, decision 2026-12-31); blank sheets; the alt text of shapes, slicers and embedded objects.
+- **Not told yet:** low contrast in tables, PivotTables and conditional formats; blank sheets; the alt text of shapes, slicers and embedded objects.
 
 **Where it shows.** Review › Check Accessibility, the button and the list of Docs in a floating panel like the
 Watch Window. Alternative text is one undo step, by the op `setAltText` (`visualId`, and `text` or
@@ -223,6 +284,72 @@ Watch Window. Alternative text is one undo step, by the op `setAltText` (`visual
 Tests: `packages/sheets-core/tests/accessibility.test.ts`, `packages/cli/tests/sheet-accessibility.test.ts`,
 `apps/sheets/tests/editor-ops-objects.test.ts` (`set_alt_text …`), `apps/sheets/tests/sheets-panels.test.ts`
 (`Check Accessibility`).
+
+## Part F: tagged PDF from Slides and Design (built)
+
+Every PDF of a presentation, design or website is tagged, from the editor, the CLI, MCP and the desktop app
+alike: all call `exportPdf`. `PdfTags` (part B) writes the tags; `DesignTags` in
+`packages/artboard/src/export/pdf-tags.ts` only says what each element of a page is.
+
+- **Order**: one `Sect` a page, its elements in the order of the model, groups opened: the order the checker
+  (part D) reads.
+- **Headings**: a text with the role or placeholder `title` is `H1` the first time and `H2` after it; one with the
+  role `heading` is a level below its page's title. A heading is never guessed from its size.
+- **What the page does not show is nowhere in the file**: no words, no heading, no alternative text, no link
+  description. That is what is off the page, cut off, wholly transparent, an animation's copy of a text, or covered
+  by something surely opaque: an upright rectangle with an opaque fill, an opaque picture, a text box with an opaque
+  colour. A word goes when nothing of it can be seen; where that cannot be told (a half-covered word, a see-through,
+  turned or irregular cover), it stays. `shownPart` and `shownBox` in `packages/pdf-text` decide it, for Docs too.
+- **Text**: a paragraph is a `P`, a list `L`/`LI`/`Lbl`/`LBody` by its levels, a blank line nothing. The line after a
+  soft break stays in its list item.
+- **Tables**: `Table`/`TR`/`TH`/`TD`; the first row has header cells when the table marks it as one. Empty cells stay.
+- **Pictures**: a `Figure` with its alternative text. Without one it is a figure without: the checker and the
+  PDF's report both say so. An equation is a `Formula` with its LaTeX, a chart a figure with its label, a described
+  group one figure, unless a link in it has to be reached.
+- **Links**: a `Link` with the annotation, around an element or in its paragraph. One to a page that is not
+  exported is no link. An element off the page has none; one that shows no words is described by its address.
+- **Artifacts**: the page picture, a master's elements, decoration, page-number, date, header and footer boxes, shapes
+  and lines without alternative text, pictures marked decorative, print marks. One that is or holds a link is content.
+- **Text that is in the page picture only** (partly covered, turned, on a curve, no font bytes) is a `Span` with its
+  words as `/ActualText` over its place in the picture: one for the words of a line, with their spaces, and its own
+  for a link's.
+- The language is that of the exported pages, the title the document's name. No PDF/UA mark, as in part B.
+
+Measured 2027-01-01 on ten template decks in eight languages (Arabic, Hebrew, Hindi and Japanese among them; one
+with a table, five with lists), exported by the CLI before and after: every page the same at 72 dpi, 2.0 to 13.9 KB
+larger (0.10 to 0.36 %); the tags of a page are read in under 3 ms. On these and seven other files (two websites,
+posters, a résumé) every word is in the structure or an artifact, and the PDF editor's report finds them tagged, with
+language, title and Tab order. veraPDF's PDF/UA-1 profile finds three rules broken: figures without alternative text
+(7.3-1; the templates have none), and two known from part B, no XMP metadata (7.1-8) and the width of a shaped font's
+blank code (7.21.5-1).
+
+Tests: `packages/artboard/src/export/pdf-tags.test.ts`, `packages/artboard/src/export/pdf.test.ts`
+(`covered text stays in the PDF picture …`).
+
+## What the exported file says
+
+A finding that is settled must reach the file. Checked 2027-01-01 on our own documents and on some with planted
+faults:
+
+- **.docx, .pptx, .xlsx**: alternative text, the decorative mark, heading levels and header rows are written in place.
+- **PDF**: tagged, from Docs (part B) and from a presentation, design or website (part F).
+- **HTML of a presentation or design** (`export/html/described.ts`): a picture's alternative text (an equation's
+  LaTeX), a chart's or described group's as its label; a decorative one is hidden, unless it holds a link. A
+  slide's title is a heading. A website's chart and linked picture say what the user wrote; without it, the chart's
+  title and series, and the link's address.
+- **HTML of Docs**: a chart's or diagram's drawing is one picture with its alternative text, a decorative picture
+  has an empty `alt`. Save As HTML and Markdown, and the CLI's `convert --to html`, keep a picture's text too, and
+  the page names the language its text is in. The CLI keeps only a chart's title and says so
+  (`charts_as_text`); a diagram's words stay.
+
+Tests: `packages/artboard/src/export/html/described.test.ts`, `packages/artboard/src/export/pdf.test.ts`
+(`a PDF of pages names its language and its title`), `apps/docs/tests/html-export.test.ts` (`says a chart once …`),
+`apps/docs/tests/docs-save-as.test.ts` (`Save As HTML and Markdown keep the alternative text …`),
+`packages/cli/tests/docx-html.test.ts` (`HTML names its language …`).
+
+Known limits: `no_language` is settled in Info, not in Word's own proofing language (`w:lang`), since a language
+there can change the line rules of East Asian text. Text on a picture that stands behind it in a Word document
+is measured on the page's colour.
 
 ## Order and total
 

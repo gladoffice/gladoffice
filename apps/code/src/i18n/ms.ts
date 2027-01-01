@@ -118,6 +118,6 @@ export default {
   projectErrorNotText: '“{name}” bukan fail teks, jadi tidak boleh diedit di sini.',
   projectErrorMissing: '“{name}” tiada lagi dalam folder.',
   projectErrorOther: 'Tindakan tidak berjaya: {error}',
-  // English until translated (the shell's errorChangedOnDisk)
+  // the shell's errorChangedOnDisk
   projectChangedOnDisk: '“{name}” telah diubah pada cakera oleh program lain sejak dibuka di sini.',
 } satisfies CodeStrings

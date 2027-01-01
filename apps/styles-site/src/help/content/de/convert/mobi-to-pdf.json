@@ -34,6 +34,9 @@
     },
     {
       "text": "Titel, Autoren und Sprache in den PDF-Dokumenteigenschaften."
+    },
+    {
+      "text": "Lesezeichen aus dem Inhaltsverzeichnis und anklickbare Links."
     }
   ],
   "changes": [
@@ -45,9 +48,6 @@
     },
     {
       "text": "Jede Seite wird als Bild mit etwa 192 dpi und darüberliegendem Text gespeichert. PDF ist daher viel größer als MOBI."
-    },
-    {
-      "text": "Keine PDF-Lesezeichen und keine anklickbaren Links."
     }
   ],
   "faq": [

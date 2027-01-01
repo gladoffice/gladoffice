@@ -3,11 +3,11 @@
 import type { zh } from './zh'
 
 export const ja = {
-  appChartVideo: 'Chart video',
-  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
+  appChartVideo: 'グラフ動画',
+  appChartVideoNeedsTable: '先に、見出しと数値を含む表を選択してください。',
   appRemoveBackground: '背景の削除',
-  appPlaceInCell: 'Place in Cell',
-  appPlaceOverCells: 'Place over Cells',
+  appPlaceInCell: 'セル内に配置',
+  appPlaceOverCells: 'セルの上に配置',
   appEditPicture: '画像を編集',
   appDelimitedSaveTitle: '{format}形式で保存しますか？',
   appDelimitedSaveBody:
@@ -314,24 +314,24 @@ export const ja = {
   appPivotSheetNoStructural:
     'このシートのピボットテーブルはセルと一緒に移動しません — ここでは行や列の挿入と削除、セルの結合はできません。ピボットテーブルのないシート（データのコピーなど）で変更してください。',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'このシートはピボットテーブルのデータソースです。見出し行に加え、データを少なくとも1行・1列残す必要があります。セルや小計は挿入できません。行や列を丸ごと挿入・削除するか、別のシートにコピーして編集してください。',
   appPivotFieldGoesAsk:
-    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
-  appPivotFieldGoes: 'Delete column',
+    '{pivot}は{fields}を使用しています。列を削除してもピボットテーブルの値は残りますが、このフィールドをピボットテーブルから外すまで更新できません。',
+  appPivotFieldGoes: '列を削除',
   appSaveErrPivotSourceShift:
     'ピボットテーブルは、行または列が挿入または削除されたシートからデータを読み込んでいます — このままでは保存できません。これらの変更を元に戻してから保存してください。',
   appSaveSerializeFailed: 'ブックを保存できませんでした。編集内容は開いたままです',
   appIconSetUnsupported:
     'このアイコンの組み合わせはxlsxに保存できません。別のアイコンセットを選択してください。',
   appNeedFullLoadSort:
-    '並べ替え、フィルター、範囲の移動、区切り位置には完全読み込みモードが必要です。このブックは大きすぎるため、ストリーミング読み込みのみ行われました。',
-  appFullLoadFilterTitle: 'フィルターには完全読み込みが必要です',
+    'このブックは大きく、数式が含まれています。セルの並べ替え、移動、分割、重複の削除はできません。',
+  appFullLoadFilterTitle: 'このコマンドにはブック全体が必要です',
   appFullLoadFilterBody:
-    'このブックは大きいため、現在は一部のみストリーミング読み込みされています。フィルター（値の集計を含む）を正しく行うには完全なデータが必要です。今すぐブック全体を読み込みますか？',
+    'このブックは大きいため、一部のみが読み込まれています。このコマンドを正しく実行するには、すべてのデータが必要です。今すぐブック全体を読み込んでから、もう一度コマンドを選択しますか？',
   appFullLoadStart: 'すべて読み込む',
-  appFullLoadRunning: 'ブック全体を読み込んでいます。完了するとフィルターが使用できます…',
+  appFullLoadRunning: 'ブック全体を読み込んでいます…',
   appFullLoadTooLarge:
-    'このブックは大きすぎるため完全に読み込めません。このファイルではフィルターを使用できません。',
+    'このブックは大きすぎてメモリに完全には読み込めないため、このファイルではこのコマンドを使用できません。',
   appDialogCancel: 'キャンセル',
   appPivotSheetNoMove:
     'このシートにはピボットテーブルが含まれています — 範囲の移動には未対応です。',
@@ -398,6 +398,8 @@ export const ja = {
   appPictureBadType: 'PNG、JPEG、GIFの画像のみサポートされています。',
   appPictureInserted: '画像を挿入しました — 保存時にファイルへ書き込まれます（⌘S）。',
   // Tables
+  appSheetTooLargeForLines:
+    'このシートは大きすぎるため、行、列、セルの挿入、削除、移動、並べ替え、結合を行うと保存できません。セルの編集は保存できます。この変更はExcelで行うか、より小さいファイルで行ってください。',
   appTableNeedsRows: 'テーブルにはヘッダー行と少なくとも1行のデータが必要です。',
   appTableTotalsRow: 'テーブルの集計行は削除も移動もできません。',
   appTableMoveAcrossSheets:
@@ -554,6 +556,8 @@ export const ja = {
     '.xlsまたは.odsとして保存するにはドキュメントコンバーターが必要ですが、ここでは利用できません。',
   appOpened: '{name}を開きました — セルの編集は ⌘Sでファイルに保存されます。',
   appOpenFailed: 'ブックを開けません。',
+  appOpenedUnsavable:
+    'ファイルが破損しているか、特殊な方法で作成されているため、GladOfficeはこのブックで変更したセルを保存できません。Excelで開いて新しいコピーとして保存し、そのコピーで作業してください。',
   appCsvCut: 'ファイルの一部のみを開きました。シートの上限は1,048,576行、16,384列です。',
   appGladsheetInvalid: 'このGladOfficeブックを読み込めません：{details}',
   appGladsheetNewer:
@@ -1203,13 +1207,12 @@ export const ja = {
   appGroupProofing: '文章校正',
   appWorkbookStatsLabel: 'ブックの統計情報',
   appSheetsCellsFormulas: 'シート、セル、数式',
-  appCheckAccessibility: 'Check Accessibility',
-  appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+  appCheckAccessibility: 'アクセシビリティ チェック',
+  appCheckAccessibilityDetail: 'ブックを音声で聞く読者や視力の弱い読者の妨げになる箇所を検出します',
   appTranslate: '翻訳',
   appGroupLanguage: '言語',
   appTranslateTitle: 'AIで選択範囲を翻訳',
-  appTranslateDocument: 'Translate document…',
+  appTranslateDocument: '文書を翻訳…',
   appNewCommentDetail: '追加または編集',
   appDeleteLabel: '削除',
   appNoteAtSelection: '選択位置のメモ',

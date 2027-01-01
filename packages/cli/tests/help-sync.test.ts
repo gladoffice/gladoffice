@@ -58,6 +58,9 @@ async function helpFor(argv: string[]): Promise<string> {
  */
 const SKILL_COMMAND_OMISSIONS = new Map<string, string>([
   ['bridge-host', 'the browser starts it through the native messaging host; agents never run it'],
+  ['publish', 'putting something online needs a person, so the MCP server has no such tool either'],
+  ['login', 'a person signs in, in their own browser; the MCP server has no such tool either'],
+  ['logout', 'as login'],
 ])
 
 /**
@@ -193,7 +196,11 @@ describe('cli help/registry/readme/skill sync', () => {
     const fenceMissing = [...owners.keys()].filter((o) => !covered(fence, o))
     const fenceUnexpected = fenceMissing.filter((o) => !README_FENCE_OPTION_OMISSIONS.has(o))
     const fenceStale = [...README_FENCE_OPTION_OMISSIONS].filter((o) => !fenceMissing.includes(o))
-    const skillMissing = [...owners.keys()].filter((o) => !covered(skillBody, o))
+    const skillMissing = [...owners]
+      .filter(
+        ([o, defs]) => !covered(skillBody, o) && defs.some((n) => !SKILL_COMMAND_OMISSIONS.has(n)),
+      )
+      .map(([o]) => o)
     expect(
       fenceUnexpected,
       `packages/cli/README.md code fences show no such flag: ${describe(fenceUnexpected)}. Add an example or extend README_FENCE_OPTION_OMISSIONS deliberately.`,

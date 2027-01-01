@@ -43,7 +43,7 @@ export default {
   label_pdf: 'PDF',
   action_docs: '새 문서',
   action_sheets: '새 시트',
-  action_slides: '새 프레젠테이션',
+  action_slides: '새 슬라이드',
   action_pdf: '새 PDF',
   openPdf: 'PDF 열기',
   description_docs: '보고서, 편지, 논문 등, Word 호환',
@@ -70,9 +70,8 @@ export default {
   action_audio: '새 오디오',
   description_audio: '녹음하고, 자르고, 잡음을 없애고, 믹싱하세요. 효과와 트랙 지원',
   untitled_audio: '제목 없는 오디오',
-  label_subtitles: '자막',
+  label_subtitles: '자막 편집기',
   action_subtitles: '새 자막',
-  description_subtitles: '동영상 옆에서 자막 편집, 시간 조정, 검사 및 변환',
   untitled_subtitles: '제목 없는 자막',
   label_scene3d: '3D',
   action_scene3d: '새 3D 장면',
@@ -86,13 +85,13 @@ export default {
   label_notebook: '노트북',
   label_video: '동영상',
   label_model: '3D 모델',
-  label_hex: '16진수',
+  label_hex: '16진수 편집기',
   label_paged: 'DjVu 및 XPS',
   label_cad: 'CAD 도면',
   looksLike: '{name}은(는) {format} 파일처럼 보입니다. {app}(으)로 열었습니다',
-  label_viewers: '기타 뷰어',
+  label_viewers: '기타 뷰어/편집기',
   description_viewers:
-    '전자책, 압축 파일, 글꼴, 이메일, 캘린더, 노트북, 동영상, 3D 모델, 모든 파일 16진수 보기',
+    '자막, 전자책, 압축 파일, 글꼴, 이메일, 캘린더, 노트북, 동영상, 3D 모델, 모든 파일 16진수 보기',
   backToHome: '홈으로 돌아가기',
   viewersOpenAsHex: '파일을 16진수로 열기',
   label_convert: '일괄 변환',
@@ -105,8 +104,9 @@ export default {
   convertTo: '변환 형식',
   convertOneForAll: '모두 같은 형식',
   convertPerType: '유형별 형식',
-  convertUseRecipe: 'Use a recipe',
+  convertUseRecipe: '변환 레시피 사용',
   convertPictures: '이미지',
+  convertSubtitles: '자막',
   convertQuality: '품질',
   convertResize: '크기 조정',
   convertResizeNone: '안 함',
@@ -280,7 +280,7 @@ export default {
   downloadingEditor: '{name} 편집기 다운로드 중…',
   editorFrameTitle: '{kind} 편집기: {name}',
   editorOpensSlowly:
-    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
+    '파일을 여는 데 3분 넘게 걸리고 있습니다. 파일이 손상되었거나 너무 클 수 있습니다. 파일이 열리면 여기에 표시됩니다.',
   editorLoadFailed:
     '편집기를 불러올 수 없습니다. 연결을 확인하고 다시 시도하세요. 오프라인에서 열려면 먼저 온라인에서 편집기를 한 번 불러와야 합니다.',
   couldNotOpenTitle: '{name}을(를) 열 수 없습니다',
@@ -336,12 +336,12 @@ export default {
   convertReasonNotOffered: '이 파일은 {format} 형식을 지원하지 않습니다',
   convertReasonTooLong: '변환하는 데 너무 오래 걸렸습니다',
   convertSvgAsPicture:
-    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
+    '효과, 마스크 또는 글꼴이 벡터에서는 다르게 표시되므로 PDF에 그림을 이미지로 저장했습니다.',
   convertReasonNoVideo: '이 브라우저에서는 동영상을 내보낼 수 없습니다',
   storageUnavailable: '브라우저 저장소를 사용할 수 없습니다: {error}',
   errorDiskFull:
     '디스크가 가득 찼습니다. 공간을 확보한 후 다시 시도하거나, 열려 있는 문서를 ‘다른 이름으로 저장’으로 다른 위치에 저장하세요.',
-  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
+  errorFileTooLarge: '파일 크기가 여기서 열 수 있는 최대 크기인 {limit} MB를 초과합니다.',
   languageSaveFailed: '이 브라우저에서는 언어 선택을 저장할 수 없습니다.',
   recoveryAvailable: '“{name}”의 로컬 복구 사본이 있습니다.',
   recoveryAvailableMany: '이전 세션의 저장되지 않은 작업: 문서 {n}개.',
@@ -428,7 +428,7 @@ export default {
   fontNoticeSimilarFont: '비슷한 글꼴',
   fontsReplacedAsk: '다음 글꼴은 여기에서 사용할 수 없어 대체됩니다: {fonts}',
   fontsReplacedContinue: '계속',
-  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
+  missingFontsShown: '이 기기에 없는 글꼴을 비슷한 글꼴로 표시합니다: {fonts}',
   editorChoiceLabel: '이 파일의 편집기',
   openWithEditor: '{editor}(으)로 열기',
   markdownAsSource: 'Markdown 소스를 편집하고 있습니다.',
@@ -625,9 +625,10 @@ export default {
   appUpdatesMode_auto: '자동으로 확인하고 설치',
   appUpdatesMode_notify: '확인 후 알림',
   appUpdatesMode_off: '확인 안 함',
-  appUpdatesDebApt: '.deb 패키지로 설치됨: 새 버전은 시스템의 소프트웨어 업데이터가 설치합니다.',
-  appUpdatesDebManual:
-    '.deb 패키지로 설치됨: 새 버전이 있으면 GladOffice가 알려 주고 다운로드 링크를 안내합니다.',
+  appUpdatesPackageSystem:
+    '{package} 패키지로 설치됨: 새 버전은 시스템의 소프트웨어 업데이터가 설치합니다.',
+  appUpdatesPackageManual:
+    '{package} 패키지로 설치됨: 새 버전이 있으면 GladOffice가 알려 주고 다운로드 링크를 안내합니다.',
   appUpdatesDmgManual:
     '.dmg로 설치됨: 새 버전이 있으면 GladOffice가 알려 주고 다운로드 링크를 안내합니다.',
   updateSettingTitle: 'GladOffice를 어떻게 업데이트할까요?',
@@ -645,7 +646,7 @@ export default {
   appStorageClearCached: '캐시된 템플릿, 글꼴, 이미지, 음악 지우기',
   appStorageClearCachedWithSize: '캐시된 템플릿, 글꼴, 이미지, 음악 지우기(약 {size})',
   appUninstall_nsis: 'Windows: 설정 › 앱 › 설치된 앱에서 GladOffice › 제거를 선택하세요.',
-  appUninstall_deb: 'Linux(.deb): 터미널에서 {command} 명령을 실행하세요.',
+  appUninstall_command: 'Linux({package}): 터미널에서 {command} 명령을 실행하세요.',
   appUninstall_appimage: 'Linux(AppImage): AppImage 파일을 삭제하세요.',
   appUninstall_dmg: 'macOS: GladOffice를 종료한 다음 응용 프로그램에서 휴지통으로 이동하세요.',
   guideTitle_chrome: '컴퓨터의 Chrome',
@@ -698,14 +699,16 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'ABC 악보 표기법 (.abc)',
   saveFormat_glad: 'GladOffice 디자인 (.glad)',
-  saveFormat_site: 'Website Design (.glad)',
-  saveFormat_video: 'Video Design (.glad)',
+  saveFormat_site: '웹사이트 디자인 (.glad)',
+  saveFormat_video: '동영상 디자인 (.glad)',
+  saveFormat_deck: '프레젠테이션 디자인 (.glad)',
   saveFormat_gladdoc: 'GladOffice 문서 (.gladdoc)',
   saveFormat_gladdoc_folder: 'GladOffice 문서 폴더 (.gladdoc)',
   saveFormat_gladsheet: 'GladOffice 통합 문서 (.gladsheet)',
   saveFormat_gladsheet_folder: 'GladOffice 통합 문서 폴더 (.gladsheet)',
   saveFormat_glad_folder: 'GladOffice 디자인 폴더 (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
+  saveFormat_gladsound: 'GladOffice 사운드 (.gladsound)',
   saveFormat_gladaudio: 'GladOffice 오디오 프로젝트 (.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOffice 오디오 프로젝트 폴더 (.gladaudio)',
   saveFormat_gladimage: 'GladOffice 레이어 이미지 (.gladimage)',
@@ -733,6 +736,7 @@ export default {
   saveFormat_hyperframes: 'HyperFrames 컴포지션 (.zip)',
   saveFormat_remotion: 'Remotion 프로젝트 (.zip)',
   saveFormat_astro: 'Astro 프로젝트 (.zip)',
+  saveFormat_hugo: 'Hugo 프로젝트 (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: '{document}에 연결됨',
   linkedPictureUpdated: '편집 탭에서 이미지가 업데이트되었습니다',
@@ -793,7 +797,7 @@ export default {
   libraryPictures: '이미지 라이브러리',
   librarySvgAssets: 'SVG 에셋 라이브러리',
   librarySounds: '사운드 라이브러리',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: '항목 선택 시',
   libraryModeNew: '새 파일',
   libraryModeInsert: '{name}에 삽입',
@@ -806,8 +810,8 @@ export default {
   versionHistory: '버전 기록',
   versionHistoryMenu: '버전 기록…',
   openFolderMenu: '폴더 열기…',
-  openFromCloudMenu: 'Open from Google Drive…',
-  saveToCloudMenu: 'Save to Google Drive…',
+  openFromCloudMenu: 'Google Drive에서 열기…',
+  saveToCloudMenu: 'Google Drive에 저장…',
   versionsNone: '아직 버전이 없습니다. 이 문서를 저장할 때마다 이 기기에 버전 하나가 보관됩니다.',
   versionPreview: '미리보기',
   versionCompare: '현재 버전과 비교',
@@ -816,16 +820,16 @@ export default {
   versionsLoadFailed: '버전 기록을 불러올 수 없습니다: {error}',
   versionKeepFailed: '“{name}”의 버전을 기록에 보관할 수 없습니다: {error}',
   versionMissing: '이 버전은 더 이상 이 기기에 저장되어 있지 않습니다.',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: '폴더에 기록 보관…',
   gitFolderPickHolder: '“{name}”이 들어 있는 폴더나 그 상위 폴더를 선택하세요.',
   gitFolderLarge:
     '“{name}”에는 큰 파일({size})이 있습니다. 기록은 변경할 때마다 파일 전체의 사본을 보관하므로 폴더가 그만큼 커집니다.',
   gitIgnoresDocument:
     'Git이 “{path}” 파일을 무시하므로 “{name}”의 버전은 폴더의 기록이 아닌 이 기기에 보관됩니다.',
-  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
+  gitFolderNowFolder: '{name} 파일이 폴더로 바뀌어 이제 기록에 폴더 내부의 변경 사항이 표시됩니다.',
   gitVersionKeptHere:
-    'This version of {name} is kept on this device, not in the folder’s history: {error}',
+    '{name}의 이 버전은 이 기기에 저장되었습니다. 폴더의 버전 기록에 저장하지 못했습니다: {error}',
   saveWithNoteMenu: '메모를 남기고 저장…',
   saveWithNote: '메모를 남기고 저장',
   saveNote: '메모',
@@ -867,7 +871,7 @@ export default {
   hiddenDataRemoved:
     '숨겨진 데이터를 제거했습니다. 문서를 다시 열었으므로 실행 취소 기록이 초기화되었습니다.',
   hiddenDataPivots:
-    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
+    '다음 피벗 테이블에 제거한 행과 열의 값이 남아 있을 수 있습니다: {names}. 파일을 공유하기 전에 확인하세요.',
   hiddenDataFailed: '문서를 검사할 수 없습니다: {error}',
   hiddenDataChanged:
     '숨겨진 데이터를 제거하는 중에 문서가 변경되어 아무것도 제거하지 않았습니다. 다시 시도하세요.',
@@ -908,7 +912,7 @@ export default {
   openElsewhereEditHere: '여기서 편집',
   openElsewhereSaveBlocked:
     '“{name}” 파일이 다른 창에 열려 있어 이 창에서는 저장되지 않았습니다. 먼저 “여기서 편집”을 선택하세요.',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: '{name}을 열려면 더 최신 GladOffice가 필요합니다',
   newerFile:
     '이 파일은 더 최신 버전의 GladOffice에서 만들었습니다. 파일을 열려면 GladOffice를 업데이트하세요.',

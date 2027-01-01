@@ -41,14 +41,13 @@
       "src": ["general: WebVTT specification, W3C; WHATWG HTML track element"]
     },
     {
-      "h2": "What Code & Text does with WebVTT",
+      "h2": "What the Subtitle editor does with WebVTT",
       "list": [
         {
-          "text": "Opens the file as plain text to correct text and times, with Find and Replace and regular expressions.",
+          "text": "Shows the cues in a table to correct words and times beside the linked video. Identifiers, cue settings, notes and styles stay in the file when you save.",
           "src": [
-            "apps/web/src/shell-registry.ts kindRegistry code",
-            "apps/code/src/languages.ts byName (srt and vtt stay plain text)",
-            "apps/code/src/strings.ts searchRegexp"
+            "docs/spec/subtitles.md › 9. The editor",
+            "docs/spec/subtitles.md › 2. Nothing is lost on Save"
           ]
         },
         {
@@ -83,9 +82,17 @@
   ],
   "apps": [
     {
+      "app": "subtitles",
+      "text": "Edits the cues and their times, and saves them as WebVTT, SRT or another subtitle format.",
+      "src": ["docs/spec/subtitles.md › 9. The editor"]
+    },
+    {
       "app": "text",
-      "text": "Opens and saves it as text, and converts it to SRT through File › Save As….",
-      "src": ["apps/web/src/shell-registry.ts kindRegistry code", "docs/spec/conversions.md §5"]
+      "text": "Opens the file as plain text through File › Open with, to edit its header, notes and styles by hand.",
+      "src": [
+        "apps/web/src/shell-registry.ts openWith srt, vtt",
+        "docs/spec/subtitles.md › 9. The editor"
+      ]
     }
   ],
   "compare": {

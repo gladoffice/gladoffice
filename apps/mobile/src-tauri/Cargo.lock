@@ -2538,6 +2538,7 @@ dependencies = [
 name = "gladoffice-desktop-core"
 version = "1.0.0-alpha.0.dev.5"
 dependencies = [
+ "cfb 0.16.0",
  "flate2",
  "getrandom 0.3.4",
  "gix",

@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  title: 'アクセシビリティ',
+  none: '問題は見つかりませんでした。',
+  missing_alt_text: '代替テキストのない画像',
+  empty_heading: 'テキストのない見出し',
+  heading_skip: '見出しレベルが飛んでいる',
+  fake_heading: '見出しのように見える本文',
+  no_slide_title: 'タイトルのないスライド',
+  duplicate_title: '前のスライドと同じタイトル',
+  table_header: '見出し行のない表',
+  sheet_name: '独自の名前がないシート',
+  merged_header: '見出し行の結合セル',
+  low_contrast: '背景とのコントラストが低いテキスト',
+  red_negatives: '赤色だけで示した負の数',
+  link_text: 'リンク先が分かりにくいリンク',
+  reading_order: '配置と異なる読み上げ順序',
+  no_language: '文書の言語が未設定',
+  no_title: '文書の表題が未設定',
+  picture: '画像',
+  altText: '画像の内容',
+  save: '保存',
+  decorative: '装飾用',
+  makeParagraph: '段落に変更',
+  makeHeading: '見出し{level}に変更',
+  repeatRow: '先頭行を各ページに繰り返す',
+  setLanguage: '{language}に設定',
+  setTitle: '「{title}」を使用',
+} satisfies Record<keyof typeof en, string>

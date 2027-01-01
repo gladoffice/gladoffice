@@ -21,6 +21,8 @@ export const translateDocumentEnglish = {
   result: 'Result',
   copy: 'New copy',
   copyHint: 'The open document stays as it is.',
+  copyUnprotected:
+    'The copy is not protected: it opens without a password and has no restrictions.',
   replace: 'Replace the text',
   replaceTracked: 'Turn off Track Changes to replace the text.',
   replaceLocked: 'This document cannot be edited.',
@@ -39,6 +41,7 @@ export const translateDocumentEnglish = {
   compared: 'Not translated, because formulas, filters, lists or PivotTables compare with them:',
   thread: 'Not translated, because these comments are signed by their authors:',
   overflow: 'The text no longer fits in these boxes:',
+  notRead: 'Not translated, because their text cannot be read (scans, for example): pages {pages}.',
   controls: 'Some content controls are not translated.',
   labels: 'The categories and series names of some charts are not translated.',
   failed: 'The document could not be translated. Nothing was changed.',

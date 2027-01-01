@@ -1,0 +1,45 @@
+{
+  "title": "LRC-Liedtexte kostenlos in SRT-Untertitel umwandeln | GladOffice",
+  "description": "Synchrone .lrc-Liedtexte in .srt-Untertitel für Musikvideo oder Karaoke umwandeln. Gratis im Browser, ohne Upload. So wird das Ende jeder Zeile bestimmt.",
+  "h1": "LRC in SRT umwandeln",
+  "lead": "Wandeln Sie den synchronen Liedtext eines Songs in Untertitel um, damit ein Videoplayer oder ein Videoeditor ihn anzeigen kann.",
+  "app": "subtitles",
+  "why": {
+    "h2": "Warum LRC in SRT umwandeln?",
+    "text": "LRC ist für Musikplayer gedacht. Videoplayer und Videoeditoren lesen Untertitel, meistens SRT."
+  },
+  "steps": [
+    {
+      "title": "Den Liedtext öffnen",
+      "text": "Drücken Sie auf dieser Seite **Untertitel-Editor öffnen**, wählen Sie Datei › Öffnen… und die `.lrc`-Datei."
+    },
+    {
+      "title": "Die Endzeiten prüfen",
+      "text": "LRC hat keine Endzeiten, daher bleibt eine Zeile, bis die nächste beginnt. Kürzen Sie die Zeilen vor einem Instrumentalteil und setzen Sie das Ende der letzten, die fünf Sekunden erhält."
+    },
+    {
+      "title": "Als SRT speichern",
+      "text": "Wählen Sie Datei › Speichern unter… und dann **SubRip-Untertitel (.srt)**."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jede Zeile zu ihrem Zeitpunkt. Das `[offset:]` der Datei wird eingerechnet."
+    },
+    {
+      "text": "Eine Zeile mit mehreren Zeiten, etwa ein Refrain, wird je Zeit zu einem Untertitel."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Jede Zeile erhält eine Endzeit."
+    },
+    {
+      "text": "Die Tags für Titel, Interpret und Album werden weggelassen."
+    },
+    {
+      "text": "Zeiten einzelner Wörter, die manche LRC-Dateien haben, werden weggelassen."
+    }
+  ],
+  "related": ["convert/srt-to-vtt", "formats/lrc", "formats/srt", "apps/subtitles", "apps/movie"]
+}

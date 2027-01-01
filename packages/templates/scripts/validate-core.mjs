@@ -180,17 +180,18 @@ export const CATEGORY_SIZES = {
 }
 
 /**
- * Templates already in the library that break CATEGORY_SIZES, waiting for the owner's call.
+ * Templates already in the library that break CATEGORY_SIZES, waiting for the owner's call,
+ * each with the one other size it may have.
  * Remove an id when its size or category is fixed (a test fails on one that passes).
  */
-export const SIZE_PENDING = new Set([
-  'vertical-post-entre-rios-cloud-ronda-g11087',
+export const SIZE_PENDING = new Map([
+  ['vertical-post-entre-rios-cloud-ronda-g11087', '1296x1728'],
   // websites whose height is not the first screen's 900: only `height` changes there
-  'website-courtyard-game-nights-g8576',
-  'website-parcel-three-studio-g8573',
-  'website-small-stops-nairobi-g10087',
-  'website-weather-lantern-days-g8569',
-  'website-xian-small-shop-ledger-g10091',
+  ['website-courtyard-game-nights-g8576', '1440x4000'],
+  ['website-parcel-three-studio-g8573', '1440x4000'],
+  ['website-small-stops-nairobi-g10087', '1440x1024'],
+  ['website-weather-lantern-days-g8569', '1440x4000'],
+  ['website-xian-small-shop-ledger-g10091', '1440x1024'],
 ])
 
 /** Whether `<width>x<height>` is one of `sizes`. */
@@ -292,7 +293,7 @@ export function validateTemplate(t, fname, cat, notes = []) {
     notes.push('no-uses: uses is empty; give it at least one id from uses/uses.json')
   if (typeof t.width !== 'number' || typeof t.height !== 'number' || t.width < 50 || t.height < 50)
     errors.push('bad dimensions')
-  else if (!SIZE_PENDING.has(t.id)) {
+  else if (SIZE_PENDING.get(t.id) !== `${t.width}x${t.height}`) {
     const size = categorySizeProblem(t)
     if (size) errors.push(size)
   }
@@ -506,13 +507,10 @@ const nonNegative = (v) => finite(v) && v >= 0
 /** the built-in sounds' ids (`@gladoffice/music-core/sfx-ids`) and the music library's pieces */
 function soundCatalog() {
   const root = join(here, '..', '..')
-  // the first 22 rows, then the 79 of SFX1 (docs/spec/sound-effects.md, SFX1)
-  const ids = ['ids.ts', join('sfx1', 'ids.ts')]
-    .map((f) => readFileSync(join(root, 'music-core', 'src', 'sfx', f), 'utf8'))
-    .join('\n')
+  const ids = readFileSync(join(root, 'music-core', 'src', 'sfx', 'groups.ts'), 'utf8')
   const catalog = join(root, 'music-library', 'library', 'catalog.json')
   return {
-    SFX: new Set([...ids.matchAll(/\bid: '([a-z0-9-]+)'/g)].map((m) => m[1])),
+    SFX: new Set([...ids.matchAll(/^ {4}'([a-z0-9-]+)',$/gm)].map((m) => m[1])),
     PIECES: existsSync(catalog) ? new Set(libraryPieces(catalog).map((p) => p.id)) : null,
   }
 }

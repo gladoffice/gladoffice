@@ -70,10 +70,8 @@ export default {
   action_audio: 'Новое аудио',
   description_audio: 'Запись, нарезка, микширование, очистка, эффекты и дорожки',
   untitled_audio: 'Аудио без названия',
-  label_subtitles: 'Субтитры',
+  label_subtitles: 'Редактор субтитров',
   action_subtitles: 'Новые субтитры',
-  description_subtitles:
-    'Редактирование, синхронизация, проверка и преобразование субтитров рядом с видео',
   untitled_subtitles: 'Субтитры без названия',
   label_scene3d: '3D',
   action_scene3d: 'Новая 3D-сцена',
@@ -87,13 +85,13 @@ export default {
   label_notebook: 'Блокнот',
   label_video: 'Видео',
   label_model: '3D-модель',
-  label_hex: 'Hex',
+  label_hex: 'Hex-редактор',
   label_paged: 'DjVu и XPS',
   label_cad: 'Чертёж CAD',
   looksLike: '{name} похож на файл {format}; открыт в приложении {app}',
-  label_viewers: 'Другие просмотрщики',
+  label_viewers: 'Другие просмотрщики/редакторы',
   description_viewers:
-    'Эл. книги, архивы, шрифты, почта, календари, блокноты, видео, 3D-модели и любой файл в hex',
+    'Субтитры, эл. книги, архивы, шрифты, почта, календари, блокноты, видео, 3D-модели и любой файл в hex',
   backToHome: 'На главную',
   viewersOpenAsHex: 'Открыть файл в виде hex',
   label_convert: 'Пакетное преобразование',
@@ -107,8 +105,9 @@ export default {
   convertTo: 'Преобразовать в',
   convertOneForAll: 'Один формат для всех',
   convertPerType: 'Формат для каждого типа',
-  convertUseRecipe: 'Use a recipe',
+  convertUseRecipe: 'По рецепту',
   convertPictures: 'Изображения',
+  convertSubtitles: 'Субтитры',
   convertQuality: 'Качество',
   convertResize: 'Изменить размер',
   convertResizeNone: 'Нет',
@@ -282,7 +281,7 @@ export default {
   downloadingEditor: 'Скачивание редактора ({name})…',
   editorFrameTitle: 'Редактор ({kind}): {name}',
   editorOpensSlowly:
-    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
+    'Файл открывается уже больше 3 минут. Возможно, он повреждён или слишком велик. Если файл откроется, он появится здесь.',
   editorLoadFailed:
     'Не удалось загрузить редактор. Проверьте подключение и повторите попытку. Чтобы редактор открывался без сети, его нужно хотя бы раз загрузить онлайн.',
   couldNotOpenTitle: 'Не удалось открыть {name}',
@@ -341,12 +340,12 @@ export default {
   convertReasonNotOffered: 'Формат {format} недоступен для этого файла',
   convertReasonTooLong: 'Преобразование заняло слишком много времени',
   convertSvgAsPicture:
-    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
+    'Рисунок сохранён в PDF как растровое изображение, поскольку в векторном виде эффект, маска или шрифт выглядели бы иначе.',
   convertReasonNoVideo: 'Этот браузер не может экспортировать видео',
   storageUnavailable: 'Хранилище браузера недоступно: {error}',
   errorDiskFull:
     'Диск заполнен. Освободите место и повторите попытку или сохраните открытый документ в другом месте с помощью команды «Сохранить как».',
-  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
+  errorFileTooLarge: 'Размер файла превышает предел для открытия здесь ({limit} MB).',
   languageSaveFailed: 'Этот браузер не позволяет сохранить выбор языка.',
   recoveryAvailable: 'Есть локальная копия «{name}» для восстановления.',
   recoveryAvailableMany: 'Несохранённая работа из предыдущего сеанса. Документов: {n}.',
@@ -436,7 +435,7 @@ export default {
   fontNoticeSimilarFont: 'похожий шрифт',
   fontsReplacedAsk: 'Эти шрифты здесь недоступны и будут заменены: {fonts}',
   fontsReplacedContinue: 'Продолжить',
-  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
+  missingFontsShown: 'Вместо недоступных шрифтов используются похожие: {fonts}',
   editorChoiceLabel: 'Редактор для этого файла',
   openWithEditor: 'Открыть в: {editor}',
   markdownAsSource: 'Редактирование исходного кода Markdown.',
@@ -644,10 +643,10 @@ export default {
   appUpdatesMode_auto: 'Проверять и устанавливать автоматически',
   appUpdatesMode_notify: 'Проверять и уведомлять',
   appUpdatesMode_off: 'Не проверять',
-  appUpdatesDebApt:
-    'Установлено из пакета .deb: новые версии устанавливает средство обновления ПО вашей системы.',
-  appUpdatesDebManual:
-    'Установлено из пакета .deb: GladOffice сообщит о новой версии и даст ссылку для её скачивания.',
+  appUpdatesPackageSystem:
+    'Установлено из пакета {package}: новые версии устанавливает средство обновления ПО вашей системы.',
+  appUpdatesPackageManual:
+    'Установлено из пакета {package}: GladOffice сообщит о новой версии и даст ссылку для её скачивания.',
   appUpdatesDmgManual:
     'Установлено из файла .dmg: GladOffice сообщит о новой версии и даст ссылку для её скачивания.',
   updateSettingTitle: 'Как обновлять GladOffice?',
@@ -667,7 +666,7 @@ export default {
     'Очистить кэш шаблонов, шрифтов, изображений и музыки (около {size})',
   appUninstall_nsis:
     'Windows: «Параметры» › «Приложения» › «Установленные приложения», затем GladOffice › «Удалить».',
-  appUninstall_deb: 'Linux (.deb): выполните {command} в терминале.',
+  appUninstall_command: 'Linux ({package}): выполните {command} в терминале.',
   appUninstall_appimage: 'Linux (AppImage): удалите файл AppImage.',
   appUninstall_dmg:
     'macOS: завершите GladOffice, затем переместите его из папки «Приложения» в корзину.',
@@ -722,14 +721,16 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'Нотация ABC (.abc)',
   saveFormat_glad: 'Дизайн GladOffice (.glad)',
-  saveFormat_site: 'Website Design (.glad)',
-  saveFormat_video: 'Video Design (.glad)',
+  saveFormat_site: 'Дизайн сайта (.glad)',
+  saveFormat_video: 'Дизайн видео (.glad)',
+  saveFormat_deck: 'Дизайн презентации (.glad)',
   saveFormat_gladdoc: 'Документ GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'Папка документа GladOffice (.gladdoc)',
   saveFormat_gladsheet: 'Книга GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Папка книги GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Папка дизайна GladOffice (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
+  saveFormat_gladsound: 'Звук GladOffice (.gladsound)',
   saveFormat_gladaudio: 'Аудиопроект GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Папка аудиопроекта GladOffice (.gladaudio)',
   saveFormat_gladimage: 'Многослойное изображение GladOffice (.gladimage)',
@@ -757,6 +758,7 @@ export default {
   saveFormat_hyperframes: 'Композиция HyperFrames (.zip)',
   saveFormat_remotion: 'Проект Remotion (.zip)',
   saveFormat_astro: 'Проект Astro (.zip)',
+  saveFormat_hugo: 'Проект Hugo (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Связано с {document}',
   linkedPictureUpdated: 'Изображение обновлено из вкладки редактирования',
@@ -818,7 +820,7 @@ export default {
   libraryPictures: 'Библиотека изображений',
   librarySvgAssets: 'Библиотека ресурсов SVG',
   librarySounds: 'Библиотека звуков',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: 'При выборе элемента',
   libraryModeNew: 'Новый файл',
   libraryModeInsert: 'Вставить в {name}',
@@ -831,8 +833,8 @@ export default {
   versionHistory: 'История версий',
   versionHistoryMenu: 'История версий…',
   openFolderMenu: 'Открыть папку…',
-  openFromCloudMenu: 'Open from Google Drive…',
-  saveToCloudMenu: 'Save to Google Drive…',
+  openFromCloudMenu: 'Открыть из Google Drive…',
+  saveToCloudMenu: 'Сохранить в Google Drive…',
   versionsNone:
     'Версий пока нет. При каждом сохранении документа в историю на этом устройстве добавляется его версия.',
   versionPreview: 'Предварительный просмотр',
@@ -842,16 +844,16 @@ export default {
   versionsLoadFailed: 'Не удалось загрузить историю версий: {error}',
   versionKeepFailed: 'Не удалось сохранить версию «{name}» в истории: {error}',
   versionMissing: 'Эта версия больше не хранится на этом устройстве.',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: 'Хранить историю в папке…',
   gitFolderPickHolder: 'Выберите папку, содержащую {name}, или одну из её родительских папок.',
   gitFolderLarge:
     'В «{name}» есть большой файл ({size}). При каждом изменении в истории сохраняется полная копия, поэтому размер папки каждый раз увеличивается на эту величину.',
   gitIgnoresDocument:
     'Git игнорирует «{path}», поэтому версии «{name}» хранятся на этом устройстве, а не в истории папки.',
-  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
+  gitFolderNowFolder: '«{name}» теперь папка, и в её истории видны изменения внутри неё.',
   gitVersionKeptHere:
-    'This version of {name} is kept on this device, not in the folder’s history: {error}',
+    'Версия «{name}» сохранена на этом устройстве, но не попала в историю папки: {error}',
   saveWithNoteMenu: 'Сохранить с заметкой…',
   saveWithNote: 'Сохранить с заметкой',
   saveNote: 'Заметка',
@@ -893,7 +895,7 @@ export default {
   hiddenDataRemoved:
     'Скрытые данные удалены. Документ открыт заново, поэтому отменять можно только новые действия.',
   hiddenDataPivots:
-    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
+    'В сводных таблицах ({names}) могли остаться значения из удалённых строк и столбцов. Проверьте эти таблицы, прежде чем делиться файлом.',
   hiddenDataFailed: 'Не удалось проверить документ: {error}',
   hiddenDataChanged:
     'Во время удаления скрытых данных документ изменился, поэтому ничего не удалено. Повторите попытку.',
@@ -934,7 +936,7 @@ export default {
   openElsewhereEditHere: 'Редактировать здесь',
   openElsewhereSaveBlocked:
     'Файл «{name}» открыт в другом окне, поэтому здесь он не сохранён. Сначала выберите «Редактировать здесь».',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: 'Для файла {name} нужна более новая версия GladOffice',
   newerFile:
     'Этот файл создан в более новой версии GladOffice. Обновите GladOffice, чтобы открыть его.',

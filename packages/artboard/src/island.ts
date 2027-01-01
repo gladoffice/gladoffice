@@ -10,7 +10,7 @@ import { isCompositionFile, isPptx } from './export/formats'
 import { warmGladWorker } from './export/glad-worker'
 import type { SemanticAsk } from './export/semantic'
 import { pptxOpen, templates } from './host/capabilities'
-import { loadPicture, officeRepaired, toPptx, withStills } from './export/pptx-file'
+import { deckPictures, deckToSave, officeRepaired, toPptx } from './export/pptx-file'
 import type { ArtboardEditorContext, ArtboardEditorHandle, PptxImport } from './mount'
 import type { ArtboardDocument } from './types'
 
@@ -114,30 +114,33 @@ async function fromPptx(
   fillDeco(doc)
   // the deck's own fonts, before anything draws (and before the missing-font list)
   await registerDeckFonts(fonts)
-  // each save writes onto the previous one, in a worker so a large deck does not freeze
+  // each save writes onto the file as it was opened, in a worker so a large deck does not freeze
   // the deck's own pictures stay as they are; one added since loses its camera data
   // (docs/spec/office-hidden-data.md)
   let original = doc
   let own: Set<string> | undefined
-  const picture = async (src: string) => {
-    const loaded = await loadPicture(src)
-    return own?.has(src) ? loaded : (await import('./export/picture-metadata')).upright(loaded)
-  }
-  const saver = pptxSaver({ bytes, source, snapshot: doc }, picture, createPptxSaveWorker)
+  const picture = deckPictures((src) => !!own?.has(src))
+  // its living pictures as the clips and photos they are in the file (living-photo.md, 5)
+  const { living } = source
+  const inFile = living && (await import('./export/living-mark')).livingInFile
+  const snapshot = () => (inFile ? inFile(original, living) : original)
+  const saver = pptxSaver({ bytes, source, snapshot: snapshot() }, picture, createPptxSaveWorker)
   const written = async (current: ArtboardDocument, save: typeof saver.save) => {
-    const { stringsOf, inlineBlobImages } = await import('./export/picture-metadata')
-    const deck = await inlineBlobImages(await withStills(current), (own ??= stringsOf(original)))
-    const saved = await save(deck)
+    const { stringsOf } = await import('./export/picture-metadata')
+    const saved = await save(await deckToSave(current, (own ??= stringsOf(original)), snapshot()))
     return { ...saved, bytes: await officeRepaired(saved.bytes) }
   }
   return {
     doc,
-    loaded: (loaded) => saver.loaded((original = loaded)),
+    loaded: (loaded) => {
+      original = loaded
+      saver.loaded(snapshot())
+    },
     objects: saver.objects,
     save: (current) => written(current, saver.save),
     saveCopy: (current) =>
       written(current, (deck) =>
-        savePptxCopy(deck, { bytes, source, snapshot: original }, picture, createPptxSaveWorker),
+        savePptxCopy(deck, { bytes, source, snapshot: snapshot() }, picture, createPptxSaveWorker),
       ),
     report: {
       compat: report.compat.map(({ code, slide }) => ({ code, slide })),

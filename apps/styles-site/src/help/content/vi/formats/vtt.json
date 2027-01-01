@@ -35,10 +35,10 @@
       ]
     },
     {
-      "h2": "Mã và văn bản xử lý WebVTT như thế nào",
+      "h2": "Trình chỉnh sửa phụ đề xử lý WebVTT như thế nào",
       "list": [
         {
-          "text": "Mở tệp dưới dạng văn bản thuần để sửa nội dung và thời gian, với Tìm và thay thế cùng biểu thức chính quy."
+          "text": "Hiển thị các đoạn phụ đề trong bảng để sửa từ ngữ và thời gian bên cạnh video đã liên kết. Mã định danh, thiết lập đoạn, ghi chú và kiểu vẫn nằm trong tệp khi bạn lưu."
         },
         {
           "text": "Tệp › Lưu dưới dạng… › Phụ đề SubRip (.srt) chuyển đổi tệp. Các đoạn được đánh số, thời gian dùng dấu `,` trước mili giây và luôn hiện giờ; `&amp;`, `&lt;`, `&gt;` và `&nbsp;` trở thành ký tự."
@@ -57,8 +57,12 @@
   ],
   "apps": [
     {
+      "app": "subtitles",
+      "text": "Sửa các đoạn phụ đề cùng thời gian của chúng, rồi lưu thành WebVTT, SRT hoặc định dạng phụ đề khác."
+    },
+    {
       "app": "text",
-      "text": "Mở và lưu dưới dạng văn bản, chuyển sang SRT qua Tệp › Lưu dưới dạng…."
+      "text": "Mở tệp dưới dạng văn bản thuần qua Tệp › Mở bằng, để tự sửa phần đầu tệp, ghi chú và kiểu."
     }
   ],
   "compare": {

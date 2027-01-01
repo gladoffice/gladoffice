@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { Diagram } from '@gladoffice/diagram-core'
+import { isGraphLayout, mermaidText, type Diagram } from '@gladoffice/diagram-core'
 import { effectsOf } from '../animation/effects'
 import { isNumberInput, isResult } from '../calc/model'
 import { autofitOf } from '../components/canvas/textResize'
@@ -70,6 +70,8 @@ export interface ElementSummary {
   filters?: Record<string, number>
   /** a pixel-art picture, drawn with nearest-neighbour pixels */
   pixelated?: boolean
+  /** a Living Photo, its painted masks named only */
+  living?: Record<string, unknown>
   link?: unknown
   animations?: (Omit<ElementAnimation, 'sound'> & { sound?: ReturnType<typeof soundSummary> })[]
   shadow?: Shadow
@@ -119,7 +121,8 @@ export interface ElementSummary {
   calc?: TextCalc
   /** websites and apps (auto-layout.md): a group's auto layout, a child's sizing, the breakpoints */
   autoLayout?: AutoLayout
-  diagram?: Diagram
+  /** `mermaid`: a mind map or a flowchart as Mermaid text */
+  diagram?: Diagram & { mermaid?: string }
   layout?: LayoutChild
   responsive?: Responsive
   children?: ElementSummary[]
@@ -166,9 +169,13 @@ export function summarize(el: CanvasElement): ElementSummary {
       ? {
           diagram: {
             layout: el.diagram.layout,
+            ...(el.diagram.rtl === undefined ? {} : { rtl: el.diagram.rtl }),
             nodes: syncDiagramText(el).nodes.map((n) =>
               n.picture ? { ...n, picture: srcSummary(n.picture) } : n,
             ),
+            ...(isGraphLayout(el.diagram.layout)
+              ? { mermaid: mermaidText(syncDiagramText(el)) }
+              : {}),
           },
         }
       : {}),
@@ -251,6 +258,10 @@ export function summarize(el: CanvasElement): ElementSummary {
       )
       if (filters.length) out.filters = Object.fromEntries(filters)
       if (el.pixelated) out.pixelated = true
+      if (el.living) {
+        const { masks, ...living } = el.living
+        out.living = { ...living, ...(masks ? { masks: srcSummary(masks) } : {}) }
+      }
       // what setEquation and setQrCode change (picture-ops.ts)
       if (el.equation !== undefined) out.equation = el.equation
       if (el.generated?.kind === 'qr') out.qr = el.generated.text

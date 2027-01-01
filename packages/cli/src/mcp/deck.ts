@@ -16,6 +16,7 @@ import { CliError, EXIT, jsonError, toJsonError, type JsonError } from '../resul
 import { inTurn, runJson, type McpContext, type Outcome } from './run'
 import type { ZodShape } from './tools'
 import { LAYOUT_VARIANTS } from '@gladoffice/pipelines/slides/outline'
+import type { LedgerItem, LedgerPage, PagesUsed } from '@gladoffice/artboard/agent/page-ledger'
 
 /** the layout ids each page type takes, for the outline description (the check lists them too) */
 const LAYOUTS = Object.entries(LAYOUT_VARIANTS)
@@ -62,12 +63,13 @@ const DIR = z
   .describe(
     'the deck folder (created if missing); style.md, outline.json, pages/ and deck.pptx live here',
   )
+const STARTED_DIR = z.string().describe("deck_start's folder")
 
 export const DECK_TOOLS: DeckTool[] = [
   {
     name: 'deck_start',
     description:
-      'Stage 1 of a staged deck (longer or design-sensitive; a short deck is one create_pptx call): write the style sheet and the outline, check the outline, and get the design and spec guides back. Call once per deck, before any deck_page; fix every outline error it reports (call again) before writing pages. The result lists the pages to write, one deck_page call each.',
+      'Stage 1 of a staged deck (longer or design-sensitive; a short deck is one create_pptx call): write the style sheet and the outline, check the outline, and get the design and spec guides back. Call once per deck, before any deck_page, and again until it reports no outline error. The result lists the pages to write, one deck_page call each.',
     shape: {
       dir: DIR,
       style: z
@@ -132,9 +134,9 @@ export const DECK_TOOLS: DeckTool[] = [
   {
     name: 'deck_page',
     description:
-      'Stage 2: one page spec for outline entry `index`, checked against that entry and the style sheet; a failing page is not written. One page per call, in outline order (the next missing page, or an earlier one to rewrite). Fix the audit, outline and off-palette findings it lists (call again with the same index) until all are empty. Refuses to run before deck_start.',
+      'Stage 2: one page spec for outline entry `index`, checked against that entry and the style sheet; a failing page is not written. One page per call, in outline order (the next missing page, or an earlier one to rewrite). Fix the audit, outline and off-palette findings it lists (call again with the same index) until all are empty.',
     shape: {
-      dir: DIR,
+      dir: STARTED_DIR,
       index: z.number().int().nonnegative().describe('0-based outline page index'),
       page: jsonObject.describe(
         'the one-page spec object { "title", "type", "layout", "elements": [...] } echoing the outline entry\'s title, type and layout (format: guide slides spec)',
@@ -191,7 +193,18 @@ export const DECK_TOOLS: DeckTool[] = [
         : missing.length
           ? `write page ${missing[0]} ("${pages[missing[0]!] ?? ''}") with deck_page`
           : 'every page has a file: build with deck_build'
-      return { ok: { ...check.ok, detail: { ...check.ok.detail, ...progress, hint: then } } }
+      let used: PagesUsed | undefined
+      try {
+        used = await deckUsed(dir)
+      } catch {
+        // a page file edited by hand: the page just written stays, without the overview
+      }
+      return {
+        ok: {
+          ...check.ok,
+          detail: { ...check.ok.detail, ...progress, ...(used ? { used } : {}), hint: then },
+        },
+      }
     },
   },
   {
@@ -199,7 +212,7 @@ export const DECK_TOOLS: DeckTool[] = [
     description:
       'Stage 3: build the .pptx from the checked pages. Refuses while an outline page has no file or a page disagrees with its entry. Then check it with slides_audit and slides_read; fix a page with deck_replace. At most two fix rounds.',
     shape: {
-      dir: DIR,
+      dir: STARTED_DIR,
       force: z.boolean().optional().describe('overwrite an existing out file'),
       out: z
         .string()
@@ -251,9 +264,9 @@ export const DECK_TOOLS: DeckTool[] = [
   {
     name: 'deck_replace',
     description:
-      'Fix round: rewrite one page spec, check it against its outline entry and the style sheet, and rebuild only that slide of the built deck; slide ids and incoming links stay intact. A failed check leaves the page file and the deck as they were.',
+      'Fix round: rewrite one page spec, check it as deck_page does, and rebuild only that slide of the built deck; slide ids and incoming links stay intact. A failed check leaves the page file and the deck as they were.',
     shape: {
-      dir: DIR,
+      dir: STARTED_DIR,
       index: z.number().int().nonnegative().describe('0-based page (slide) to rebuild'),
       page: jsonObject.describe('the corrected one-page spec object'),
       pptx: z.string().optional().describe('the built deck (default: <dir>/deck.pptx)'),
@@ -356,6 +369,56 @@ function deckDir(raw: unknown, ctx: McpContext): string {
 
 function pageFile(dir: string, index: number): string {
   return join(dir, 'pages', `${String(index + 1).padStart(2, '0')}.json`)
+}
+
+type SpecElement = Record<'type', string> &
+  Record<'x' | 'y' | 'w' | 'h', number> & {
+    fill?: string
+    paragraphs?: { align?: string; runs?: { sizePt?: number; font?: string }[] }[]
+  }
+
+const SPEC_KINDS: Record<string, LedgerItem['kind']> = {
+  text: 'text',
+  shape: 'shape',
+  image: 'picture',
+  chart: 'chart',
+  table: 'table',
+}
+
+/** What the pages written so far use (docs/spec/agent-editors.md, What the pages use). */
+async function deckUsed(dir: string) {
+  const { pagesUsed } = await import('@gladoffice/artboard/agent/page-ledger')
+  const files = readdirSync(join(dir, 'pages')).filter((f) => f.endsWith('.json'))
+  files.sort((a, b) => parseInt(a) - parseInt(b))
+  return pagesUsed(
+    files.map((file): LedgerPage => {
+      const page = JSON.parse(readFileSync(join(dir, 'pages', file), 'utf8')) as {
+        background?: string
+        elements?: SpecElement[]
+      }
+      return {
+        width: 1280,
+        height: 720,
+        ground: page.background,
+        items: (page.elements ?? []).flatMap((el): LedgerItem[] => {
+          const kind = SPEC_KINDS[el.type]
+          if (!kind) return []
+          const [first] = el.paragraphs ?? []
+          const runs = (el.paragraphs ?? []).flatMap((p) => p.runs ?? [])
+          return [
+            {
+              kind,
+              box: [el.x, el.y, el.w, el.h],
+              size: Math.max(0, ...runs.map((run) => run.sizePt ?? 0)),
+              font: runs[0]?.font,
+              align: first?.align ?? 'left',
+              fill: el.fill,
+            },
+          ]
+        }),
+      }
+    }),
+  )
 }
 
 function pageInRange(index: number, count: number): Outcome | null {

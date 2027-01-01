@@ -45,7 +45,9 @@ tools out of the static imports`.
   (`Ribbon.svelte`, `ribbon-tabs.ts`): while it loads, the ribbon keeps its height and
   the tab strip keeps its keyboard access (arrow keys, Home, End, the density
   shortcuts). Those tabs are among Docs' on-use parts, which the idle preload fetches
-  for an open Docs tab (shell.md, Idle preload of the main editors). Dialogs load the
+  for an open Docs tab (shell.md, Idle preload of the main editors). The Review tab brings the
+  code of Accept and Reject (`settle-command.ts`; the settling itself is in the `docs-text`
+  chunk, a likely part), so their buttons are never there before it. Dialogs load the
   same way when they first open (`docs-dialogs.ts`): Print and print preview, the list,
   table, font, paragraph, style, picture, field, zoom, equation and word count
   dialogs, Paste Special, Preferences, AutoCorrect, Shortcuts and protection; the
@@ -68,7 +70,8 @@ tools out of the static imports`.
   `Docs live language switch relabels the ribbon without an edit`,
   `Docs first open holds no other language's dictionaries`,
   `Docs first open excludes the font subsetter and its WASM`,
-  `Docs first open excludes the SHA-256 code of a save`.
+  `Docs first open excludes the SHA-256 code of a save`,
+  `Accept and Reject come with the Review tab, out of Docs' first open`.
 - **`.gladdoc`** (owner decision, 2026-11-24, Alpha): a git-friendly native format, a codec
   at the package boundary; Save as type, folder form, CLI and MCP ([gladdoc.md](../gladdoc.md)).
 - **Acceptance:**

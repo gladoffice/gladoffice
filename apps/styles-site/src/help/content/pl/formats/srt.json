@@ -31,16 +31,16 @@
       ]
     },
     {
-      "h2": "Co Kod i tekst robi z SRT",
+      "h2": "Co Edytor napisów robi z SRT",
       "list": [
         {
-          "text": "Otwiera jako zwykły tekst, aby poprawić literówkę, zmienić czas lub podzielić wiersz. Znajdź i zamień z wyrażeniami regularnymi pomaga zmieniać wiele napisów naraz."
+          "text": "Pokazuje napisy w tabeli, aby poprawiać tekst, dzielić i scalać wiersze oraz przesuwać, rozciągać i synchronizować czasy obok połączonego wideo."
         },
         {
-          "text": "Odczytuje UTF-8, UTF-16 i starsze kodowania, np. GBK, Big5 lub Windows-1252, często używane w starych napisach, i domyślnie zapisuje jako UTF-8."
+          "text": "Odczytuje UTF-8, UTF-16 i starsze kodowania, np. GBK, Big5 lub Windows-1252, często używane w starych napisach, a edytowany plik zapisuje w jego dotychczasowym kodowaniu."
         },
         {
-          "text": "Plik › Zapisz jako… › Napisy WebVTT (.vtt) konwertuje plik. Czasy otrzymują `.` przed milisekundami, numery napisów znikają, a `<i>`, `<b>` i `<u>` pozostają; inne znaczniki, np. `<font>`, są usuwane."
+          "text": "Plik › Zapisz jako… › Napisy WebVTT (.vtt) konwertuje plik, a na tej samej liście są ASS, SBV, TTML i LRC. Czasy otrzymują `.` przed milisekundami, numery napisów znikają, a `<i>`, `<b>` i `<u>` pozostają; inne znaczniki, np. `<font>`, są usuwane."
         }
       ]
     },
@@ -54,7 +54,7 @@
       "h2": "Ograniczenia",
       "list": [
         {
-          "text": "Nie ma osi czasu ani podglądu wideo: czasy edytujesz jako tekst."
+          "text": "Kolory i położenia zapisane w znacznikach, takich jak `<font>` lub `{\\an8}`, pozostają w pliku, ale nie są pokazywane na obrazie."
         },
         {
           "text": "Odtwarzacz [aplikacji Wideo](apps/video) nie wczytuje plików napisów znajdujących się obok wideo."
@@ -64,8 +64,12 @@
   ],
   "apps": [
     {
+      "app": "subtitles",
+      "text": "Edytuje, synchronizuje i sprawdza napisy obok ich wideo oraz zapisuje je w siedmiu formatach napisów."
+    },
+    {
       "app": "text",
-      "text": "Otwiera i zapisuje jako tekst oraz konwertuje na WebVTT przez Plik › Zapisz jako…"
+      "text": "Pokazuje plik jako zwykły tekst przez Plik › Otwórz w edytorze, aby zajrzeć do surowych napisów."
     }
   ],
   "compare": {
@@ -92,12 +96,12 @@
   "faq": [
     {
       "q": "Dlaczego napisy pokazują dziwne znaki?",
-      "a": "Plik prawdopodobnie zapisano w starszym kodowaniu regionalnym. Kliknij kodowanie na pasku stanu, wybierz Otwórz ponownie z kodowaniem, wskaż właściwe i zapisz; plik będzie zapisany jako UTF-8."
+      "a": "Plik prawdopodobnie zapisano w starszym kodowaniu regionalnym. Zanim cokolwiek zmienisz, kliknij kodowanie w wierszu stanu i wybierz właściwe."
     },
     {
       "q": "Czy mogę przesunąć wszystkie czasy napisów naraz?",
-      "a": "Nie, nie ma polecenia przesuwania ani rozciągania czasów. Możesz zmieniać je pojedynczo lub przez Znajdź i zamień."
+      "a": "Tak. W Edytorze napisów polecenie Synchronizacja › **Przesuń czasy…** przesuwa wszystkie napisy albo zaznaczony i wszystkie po nim. **Zmień szybkość…** rozciąga je pod inną liczbę klatek na sekundę."
     }
   ],
-  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
+  "related": ["formats/vtt", "formats/ass", "formats/mp4", "formats/txt"]
 }

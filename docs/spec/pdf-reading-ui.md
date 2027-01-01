@@ -193,6 +193,19 @@ letter and keep their gaps`, `Undo of a wrap brings back the same objects in the
 (`apps/pdf/tests/engine/text/joined-line-edges.test.ts`); `pdf words replaced across
 a line end stay in the paragraph` (`e2e/web/pdf-edit.spec.ts`).
 
+**Text read into boxes** (`LineGrouper.ts`). Objects on one line are one text when no more than a
+space is between them. A space is read where the ink of two objects stands more than 0.2 em apart
+and the pen moved at least 0.1 em from the end of the first to the start of the second, the limit
+of Poppler and PDF.js too: a typed text is one object a letter, and the ink of a `1`, an `l` or a period ends far
+before its width. Slanted and turned text goes by its ink alone. Which objects are one line goes by the ink alone too, so
+that table cells stay apart. Tests
+(`apps/pdf/tests/engine/text/typed-digits.test.ts`): `narrow letters typed in … stay one word` in six
+fonts, `a cell that ends in a space stays apart from the next cell`, `a slanted text keeps its space
+after a 1`, `a space drawn after a 1 in a large heading is not read twice`, `digits typed beside … stay with it` for
+Chinese and Hebrew. Compared on 2,125 real PDFs (6,073 pages, 2027-01-01): 356 pages read otherwise, none
+with other letters or another number of boxes; 1,990 words that Poppler does not have are gone, and 68 that
+it has.
+
 Which line ends the document made for its width only is decided once, when the page is read
 (`lineWords.ts`, `softStart` of a line): the first word of the next line (character, in Chinese and
 Japanese) had no room there, measured from the places of the letters against the right edge of the
@@ -279,6 +292,15 @@ change. Before this, every thumbnail passed kept its bitmap: 186 live canvases
 
 Offscreen thumbnails reserve space at their page aspect ratio. Reopening the
 result of an edit does not queue or cancel work for thumbnails already offscreen.
+
+The panel makes its thumbnails in blocks of 50 pages: those within 600 pixels of the view,
+the current page's, that of a page being dragged, and the one with the focus with the one on
+each side of it (`besideFocus`, `@gladoffice/ui/in-view`), so that Tab goes on to the next page.
+An empty box as high as its thumbnails stands for each other block.
+
+- `a long document makes only the thumbnails near the view, the current page and the one with the focus`
+- `Tab goes on from the thumbnail with the focus after the Pages panel was scrolled away`
+  (`e2e/web/long-lists.spec.ts`)
 
 - `PDF rotation updates the page shape without restarting offscreen thumbnails`
 - `PDF thumbnail releases its render when it leaves the viewport and renders again on return`

@@ -79,6 +79,8 @@ export function livingRuntime(): LivingRuntime {
     gw: number
     gh: number
     rgba: Uint8ClampedArray
+    /** some of it is see-through */
+    alpha: boolean
     m: Uint8ClampedArray | null
     sparks: Map<string, { b: WebGLBuffer; n: number }>
   }
@@ -165,6 +167,7 @@ return vec3(uHas.x>0.5?sm(${f(K.edge[0]!)},${f(K.edge[1]!)},m.r):sm(uHz+${f(K.ho
 uHas.y>0.5?sm(${f(K.edge[0]!)},${f(K.edge[1]!)},m.g)*(${f(K.skyFloor)}+${f(1 - K.skyFloor)}*alt):alt,
 uHas.z>0.5?sm(${f(K.edge[0]!)},${f(K.edge[1]!)},m.b):0.);}
 vec2 sunOut(){return outp(uSun);}
+vec3 pix(vec2 m,vec2 s){vec4 c=texture2D(uBig,m);if(c.a<0.01)c=texture2D(uBig,s);return c.rgb/max(c.a,0.01);}
 vec3 baseColor(vec2 o){
 vec2 s=photo(o);vec3 w=weights(s);float wm=w.x;float sk=w.y;float k=1.-w.z;
 float p0=0.;float p2=0.;float d=0.;
@@ -174,8 +177,8 @@ vec2 m=s+(wd*wm+cd*sk*(1.-wm))*k;
 if(uHas.z>0.5)m=mix(m,s,sm(${f(K.edge[0]!)},${f(K.edge[1]!)},texture2D(uMask,m).b));
 vec3 col;
 if(uFl.x>0.5){vec2 v=(uFv*wm+vec2(uCl.y,0.)*sk*(1.-wm))*k;float a=fract(uFl.y*uPh);float b=fract(a+0.5);
-col=mix(texture2D(uBig,m-v*(a-0.5)).rgb,texture2D(uBig,m-v*(b-0.5)).rgb,abs(2.*a-1.));}
-else col=texture2D(uBig,m).rgb;
+col=mix(pix(m-v*(a-0.5),s),pix(m-v*(b-0.5),s),abs(2.*a-1.));}
+else col=pix(m,s);
 float crest=pow(clamp(sin(p0)*0.6+sin(p2)*0.4,0.,1.),3.)*wm*d*uCrest*k;
 col+=crest*clamp((col.r-col.b)*2.,0.,1.)*vec3(0.10,0.05,0.0);
 if(uGlow>0.){float u=max(uRes.x,uRes.y)/1920.;vec2 q=(o-sunOut())*uRes/u;float r2=dot(q,q);
@@ -192,17 +195,17 @@ return col;}
   const FS_UP = `precision highp float;uniform sampler2D uSrc;uniform vec2 uSrcRes;uniform vec2 uOutRes;
 vec4 cr(float t){float t2=t*t;float t3=t2*t;return vec4(-0.5*t3+t2-0.5*t,1.5*t3-2.5*t2+1.,-1.5*t3+2.*t2+0.5*t,0.5*t3-0.5*t2);}
 void main(){vec2 p=gl_FragCoord.xy/uOutRes*uSrcRes-0.5;vec2 fr=fract(p);vec2 i=floor(p);
-vec4 wx=cr(fr.x);vec4 wy=cr(fr.y);vec3 acc=vec3(0.);
+vec4 wx=cr(fr.x);vec4 wy=cr(fr.y);vec4 acc=vec4(0.);
 for(int y=0;y<4;y++){for(int x=0;x<4;x++){vec2 c=clamp(i+vec2(float(x)-1.,float(y)-1.),vec2(0.),uSrcRes-1.);
-acc+=texture2D(uSrc,(c+0.5)/uSrcRes).rgb*wx[x]*wy[y];}}
-gl_FragColor=vec4(clamp(acc,0.,1.),1.);}`
+acc+=texture2D(uSrc,(c+0.5)/uSrcRes)*wx[x]*wy[y];}}
+gl_FragColor=clamp(acc,0.,1.);}`
   const FS_BLUR = `precision highp float;uniform sampler2D uSrc;uniform vec2 uRes;uniform vec2 uDir;
-void main(){vec2 uv=gl_FragCoord.xy/uRes;vec3 a=vec3(0.);float ws=0.;
-for(int i=-6;i<=6;i++){float w=exp(-float(i*i)/8.);a+=texture2D(uSrc,uv+uDir*float(i)/uRes).rgb*w;ws+=w;}
-gl_FragColor=vec4(a/ws,1.);}`
+void main(){vec2 uv=gl_FragCoord.xy/uRes;vec4 a=vec4(0.);float ws=0.;
+for(int i=-6;i<=6;i++){float w=exp(-float(i*i)/8.);a+=texture2D(uSrc,uv+uDir*float(i)/uRes)*w;ws+=w;}
+gl_FragColor=a/ws;}`
   const FS_SHARP = `precision highp float;uniform sampler2D uA;uniform sampler2D uB;uniform vec2 uRes;
-void main(){vec2 uv=gl_FragCoord.xy/uRes;vec3 a=texture2D(uA,uv).rgb;vec3 b=texture2D(uB,uv).rgb;
-gl_FragColor=vec4(clamp(a+0.35*(a-b),0.,1.),1.);}`
+void main(){vec2 uv=gl_FragCoord.xy/uRes;vec4 a=texture2D(uA,uv);vec4 b=texture2D(uB,uv);
+gl_FragColor=clamp(a+0.35*(a-b),0.,1.);}`
   // per frame: the bright pass and the god rays at ¼, the sparkles, the composite
   const FS_BRIGHT = `${COLOUR}uniform vec2 uLo;
 void main(){vec2 o0=gl_FragCoord.xy/uLo;vec2 h=0.25/uLo;
@@ -225,6 +228,8 @@ void main(){vec2 q=(gl_PointCoord-0.5)*uSize/uK;
 float lx=max(0.,1.-abs(q.y)*uK);float ly=max(0.,1.-abs(q.x)*uK);
 float star=max(exp(-abs(q.x)/2.5)*lx,exp(-abs(q.y)/2.5)*ly);float g=exp(-dot(q,q)/(2.*1.2*1.2));
 gl_FragColor=vec4(vec3(max(star*0.6,g)*vTw),1.);}`
+  // a see-through photo keeps its outline: its alpha where it lies, whatever moves inside,
+  // since the photo itself shows under the canvas
   const FS_FINAL = `${COLOUR}uniform sampler2D uRays;uniform sampler2D uSpark;uniform vec2 uSh;uniform float uRayI;
 uniform float uSpk;uniform vec3 uGrade;uniform float uFrame;
 vec2 h22(vec2 p){vec3 p3=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));p3+=dot(p3,p3.yzx+33.33);return fract((p3.xx+p3.yz)*p3.zy);}
@@ -238,7 +243,7 @@ if(uSpk>0.)col+=texture2D(uSpark,o).rgb*vec3(1.,0.9,0.7)*uSpk;
 if(uGrade.x>0.){col=max(col,0.);col=col/(1.+col*0.18)*1.12;col+=((col.r+col.g+col.b)/3.-0.5)*0.06;
 vec2 v=o-0.5;col*=1.-uGrade.y*pow(clamp((v.x*v.x*1.2+v.y*v.y*1.6)*2.2,0.,1.),1.4);
 col+=grain(o*uRes*(1920./max(uRes.x,uRes.y)))*uGrade.z;}
-gl_FragColor=vec4(clamp(col,0.,1.),1.);}`
+float al=texture2D(uBig,uCr.xy+o*uCr.zw).a;gl_FragColor=vec4(clamp(col,0.,1.)*al,al);}`
 
   // ---- the context ------------------------------------------------------------------------
   function link(gl: GL, vs: string, fs: string): Prog | null {
@@ -299,11 +304,11 @@ gl_FragColor=vec4(clamp(col,0.,1.),1.);}`
       const c = surface(1, 1)
       const off = typeof OffscreenCanvas === 'function' && c instanceof OffscreenCanvas
       const gl = c.getContext('webgl', {
-        alpha: false,
+        alpha: true,
         antialias: false,
         depth: false,
         stencil: false,
-        premultipliedAlpha: false,
+        premultipliedAlpha: true,
         preserveDrawingBuffer: false,
       }) as GL | null
       if (!gl) {
@@ -389,7 +394,8 @@ gl_FragColor=vec4(clamp(col,0.,1.),1.);}`
       await img.decode()
       return img
     }
-    return createImageBitmap(await (await fetch(src)).blob())
+    // a bitmap ignores UNPACK_PREMULTIPLY_ALPHA_WEBGL
+    return createImageBitmap(await (await fetch(src)).blob(), { premultiplyAlpha: 'premultiply' })
   }
   /** `img` drawn at w × h on a 2D surface */
   function scaled(img: CanvasImageSource, w: number, h: number) {
@@ -413,12 +419,16 @@ gl_FragColor=vec4(clamp(col,0.,1.),1.);}`
     const k = Math.min(1, 2048 / Math.max(iw, ih, 1))
     const w = Math.max(1, Math.round(iw * k))
     const h = Math.max(1, Math.round(ih * k))
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
     const tex = texture(gl, w, h, k === 1 ? img : (scaled(img, w, h).s as TexImageSource))
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
     // the weights' grid
     const g = Math.min(1, 512 / Math.max(w, h))
     const gw = Math.max(1, Math.round(w * g))
     const gh = Math.max(1, Math.round(h * g))
     const rgba = scaled(img, gw, gh).x.getImageData(0, 0, gw, gh).data
+    let alpha = false
+    for (let i = 3; i < rgba.length && !alpha; i += 4) alpha = rgba[i]! < 255
     let m: Uint8ClampedArray | null = null
     const has: [number, number, number] = [0, 0, 0]
     let mask = c.black
@@ -437,7 +447,7 @@ gl_FragColor=vec4(clamp(col,0.,1.),1.);}`
       for (let x = 0; x < gw; x++, n++)
         for (let j = 0; j < 3; j++) fog[j]! += rgba[(y * gw + x) * 4 + j]! / 255
     for (let j = 0; j < 3; j++) fog[j] = (fog[j]! / Math.max(1, n)) * 0.65 + 0.35
-    return { w, h, tex, mask, has, fog, gw, gh, rgba, m, sparks: new Map() }
+    return { w, h, tex, mask, has, fog, gw, gh, rgba, alpha, m, sparks: new Map() }
   }
 
   /** the ×2 Catmull-Rom copy with its unsharp mask, made the first time the output is larger */
@@ -811,7 +821,10 @@ gl_FragColor=vec4(clamp(col,0.,1.),1.);}`
         if (!ready || c.lost) return
         render(c, ready, plan, w, h, phase(plan, n))
         if (br) br.transferFromImageBitmap((c.c as OffscreenCanvas).transferToImageBitmap())
-        else if (x2) x2.drawImage(c.c as HTMLCanvasElement, 0, 0)
+        else if (x2) {
+          x2.clearRect(0, 0, w, h)
+          x2.drawImage(c.c as HTMLCanvasElement, 0, 0)
+        }
       }
       const tick = (now: number) => {
         raf = 0
@@ -860,12 +873,14 @@ gl_FragColor=vec4(clamp(col,0.,1.),1.);}`
         const c = context()
         if (!p || !c || c.lost) return null
         render(c, p, plan, W, H, phase(plan, 0))
-        if (!c.off) return (c.c as HTMLCanvasElement).toDataURL('image/jpeg', 0.92)
+        // a browser that writes no WebP gives a PNG, which keeps the alpha too
+        const type = p.alpha ? 'image/webp' : 'image/jpeg'
+        if (!c.off) return (c.c as HTMLCanvasElement).toDataURL(type, 0.92)
         const s = new OffscreenCanvas(W, H)
         const x = s.getContext('2d')
         if (!x) return null
         x.drawImage((c.c as OffscreenCanvas).transferToImageBitmap(), 0, 0)
-        const blob = await s.convertToBlob({ type: 'image/jpeg', quality: 0.92 })
+        const blob = await s.convertToBlob({ type, quality: 0.92 })
         return await new Promise<string | null>((done) => {
           const r = new FileReader()
           r.onload = () => done(typeof r.result === 'string' ? r.result : null)

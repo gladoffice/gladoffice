@@ -74,8 +74,10 @@ export default {
   undonePartly: 'تم التراجع عن الجزء اللاحق فقط من هذا التنفيذ. استخدم «تراجع» في المحرر للباقي.',
   partlyUndone: 'تم التراجع جزئيًا',
   confirmUnchecked: 'تعذّر على المحرر التحقق مما سيغيّره هذا الإجراء.',
+  confirmChangePicture:
+    'إرسال الصورة، أو الجزء المحيط بالتحديد، إلى مزوّد الذكاء الاصطناعي الذي تستخدمه ليغيّرها مقابل رسوم: «{name}»',
   confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+    'هل تريد أن ينشئ مزوّد الذكاء الاصطناعي الذي تستخدمه صورة بالوصف «{name}» مقابل رسوم يتقاضاها منك؟',
   confirmUseOtherTab: 'قراءة علامة تبويب أخرى وتغييرها: «{name}»',
   attachmentHint:
     'قد تتضمّن الملفات المرفقة تعليمات موجّهة إلى الذكاء الاصطناعي، لذا يسألك الذكاء الاصطناعي قبل تنفيذ الإجراءات الخطرة.',
@@ -137,4 +139,6 @@ export default {
   listenAfter: 'بعد',
   listenKeep: 'احتفاظ',
   listenDiscard: 'تجاهل',
+  phaseWaiting: 'تم بلوغ حد المعدّل لدى المزوّد. تُعاد المحاولة بعد {seconds} ث…',
+  rateLimitWait: 'تم بلوغ حد المعدّل لدى المزوّد. سيقبل الطلبات مجددًا بعد {minutes} د.',
 } satisfies AgentPanelStrings

@@ -13,6 +13,7 @@ export default {
   'toolbar.addLabel': 'markierung setzen, sprungmarke, cue, abschnitt markieren',
   'toolbar.exportLabels':
     'markierungen exportieren, markenliste, cue-sheet, abschnitte exportieren',
+  'edit.transcribe': 'sprache zu text, transkript, untertitel',
   'insert.speech': 'sprachausgabe, text vorlesen, text zu sprache, sprechertext, TTS',
   'toolbar.record': 'ton aufnehmen, mikrofon, sprachaufnahme, record',
   'toolbar.addTrack': 'neue audiospur, tonspur hinzufügen, mehrspuraufnahme',

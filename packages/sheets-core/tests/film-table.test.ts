@@ -146,4 +146,165 @@ describe('the table of a chart film (docs/spec/data-film.md)', () => {
     expect(unit('[$€-407] #,##0')).toMatchObject({ prefix: '€' })
     expect(unit('#,##0.00_);(#,##0.00)')).toEqual({ decimals: 2 })
   })
+
+  it('a long table: a name, a point in time and a value in each row', () => {
+    const grid = [
+      ['City', 'Year', 'Stays'],
+      ['Porto', 2022, 6],
+      ['Lisbon', 2023, 5],
+      ['Lisbon', 2021, 4],
+      ['Porto', 2023, 3],
+      ['Lisbon', 2022, null],
+      ['', 2022, 9],
+    ]
+    expect(filmTable(grid)).toEqual({
+      names: ['Porto', 'Lisbon'],
+      periods: ['2021', '2022', '2023'],
+      values: [
+        [null, 6, 3],
+        [4, null, 5],
+      ],
+      unit: {},
+      along: 'rows',
+      title: 'Stays',
+      left: { hidden: 0, totals: 0, summed: 0, unnamed: 1 },
+    })
+    expect(filmTable(grid, { periods: 'columns' })).toMatchObject({
+      names: ['2021', '2022', '2023'],
+      periods: ['Porto', 'Lisbon'],
+      along: 'columns',
+    })
+    // the date first, no heading, months in the year's order
+    const months = [
+      ['Feb', 'A', 2],
+      ['Mar', 'A', 3],
+      ['Jan', 'B', 4],
+      ['Jan', 'A', 1],
+      ['Feb', 'B', 5],
+    ]
+    expect(filmTable(months)).toMatchObject({
+      names: ['A', 'B'],
+      periods: ['Jan', 'Feb', 'Mar'],
+      values: [
+        [1, 2, 3],
+        [4, 5, null],
+      ],
+    })
+  })
+
+  it('dates of a long table are sorted, and values of one name and date are added', () => {
+    const grid = [
+      ['Day', 'Shop', 'Sold'],
+      [45323, 'A', 10],
+      [45292, 'A', 1],
+      [45293, 'A', 2],
+      [45292, 'B', 5],
+      [45323, 'B', 7],
+    ]
+    const formats = grid.map((_, r) => [
+      r ? 'mmm yyyy' : undefined,
+      undefined,
+      r ? '$0' : undefined,
+    ])
+    const table = filmTable(grid, { formats })
+    expect(table).toMatchObject({
+      names: ['A', 'B'],
+      values: [
+        [3, 10],
+        [5, 7],
+      ],
+      unit: { prefix: '$', decimals: 0 },
+      left: { summed: 1 },
+    })
+    expect(table?.periods[1]).toMatch(/^Feb\.? 2024$/)
+  })
+
+  it('months without a year of two years stay apart', () => {
+    const grid = [
+      ['Month', 'Shop', 'Sold'],
+      [45292, 'A', 10], // January 2024
+      [44927, 'A', 1], // January 2023
+      [44958, 'A', 2],
+      [44928, 'A', 4],
+    ]
+    const formats = grid.map((_, r) => [r ? 'mmm' : undefined, undefined, undefined])
+    const table = filmTable(grid, { formats })
+    expect(table).toMatchObject({ values: [[5, 2, 10]], left: { summed: 1 } })
+    expect(table?.periods.map((p) => p.replace('.', ''))).toEqual([
+      'Jan 2023',
+      'Feb 2023',
+      'Jan 2024',
+    ])
+    // one year: as the cells show them
+    const one = filmTable(
+      grid.filter((_, r) => r !== 1),
+      { formats: formats.slice(1) },
+    )
+    expect(one?.periods.map((p) => p.replace('.', ''))).toEqual(['Jan', 'Feb'])
+  })
+
+  it('a table of three columns that is not long is read as before', () => {
+    const founded = [
+      ['City', 'Founded', 'People'],
+      ['Lisbon', 1950, 5],
+      ['Porto', 1960, 3],
+      ['Faro', 1970, 2],
+    ]
+    expect(filmTable(founded)?.names).toEqual(['Lisbon', 'Porto', 'Faro'])
+    const months = [
+      ['Month', 'North', 'South'],
+      ['Jan', 1, 4],
+      ['Feb', 1, 5],
+      ['Mar', 1, 6],
+    ]
+    expect(filmTable(months)?.names).toEqual(['North', 'South'])
+  })
+
+  it('totals are left out, unless nothing else is there', () => {
+    const grid = [
+      ['', '2021', '2022', 'Total'],
+      ['Lisbon', 1, 2, 3],
+      ['North Total', 1, 2, 3],
+      ['Totality', 3, 4, 7],
+      ['Gesamt:', 4, 6, 10],
+    ]
+    expect(filmTable(grid)).toMatchObject({
+      names: ['Lisbon', 'Totality'],
+      periods: ['2021', '2022'],
+      left: { totals: 3 },
+    })
+    const sums = [
+      ['City', 'Total'],
+      ['Lisbon', 5],
+      ['Porto', 3],
+    ]
+    expect(filmTable(sums)).toMatchObject({ names: ['Lisbon', 'Porto'], left: { totals: 0 } })
+    const long = [
+      ['City', 'Year', 'Stays'],
+      ['Lisbon', 2021, 4],
+      ['Lisbon', 2022, 5],
+      ['合計', 2022, 9],
+    ]
+    expect(filmTable(long)).toMatchObject({ names: ['Lisbon'], left: { totals: 1 } })
+  })
+
+  it('hidden rows and columns are left out', () => {
+    const grid = [
+      ['City', '2021', '2022', '2023'],
+      ['Lisbon', 1, 2, 3],
+      ['Porto', 4, 5, 6],
+      ['Faro', 7, 8, 9],
+      [null, null, null, null],
+    ]
+    expect(filmTable(grid, { hidden: { rows: [2, 4], columns: [1] } })).toMatchObject({
+      names: ['Lisbon', 'Faro'],
+      periods: ['2022', '2023'],
+      values: [
+        [2, 3],
+        [8, 9],
+      ],
+      left: { hidden: 2 },
+    })
+    expect(filmTable(grid, { hidden: { rows: [0, 1, 2, 3, 4], columns: [] } })).toBeNull()
+  })
 })

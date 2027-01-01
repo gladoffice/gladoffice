@@ -36,12 +36,18 @@ import {
   type PieceReport,
   type StyleDefinition,
 } from './import-core'
-import { addClassical } from './classical'
+import { addClassical, lyricLanguages } from './classical'
 import { overBudget, readIndex, writeIndex, type IndexSizes } from './library-files'
 import { PACKAGE, SOURCES } from './names'
 
 const DEFAULT_SOURCE = SOURCES
-const STYLE_FILES = ['styles.json', 'styles-2.json', 'styles-3.json', 'styles-4.json']
+const STYLE_FILES = [
+  'styles.json',
+  'styles-2.json',
+  'styles-3.json',
+  'styles-4.json',
+  'styles-5.json',
+]
 
 const readJson = <T>(path: string): T | undefined =>
   existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as T) : undefined
@@ -176,6 +182,7 @@ function main(): void {
   const renamed = new Map(renames.map((entry) => [entry.id, entry.to]))
 
   // 5. the files
+  const languages = lyricLanguages(library)
   // Preserve the score dedication beside the generated files.
   rmSync(join(library, 'pieces'), { recursive: true, force: true })
   mkdirSync(join(library, 'pieces'), { recursive: true })
@@ -214,7 +221,7 @@ function main(): void {
   }
   writeIndex({ authors, styles, pieces }, descriptions, library)
   // the restored public-domain pieces (Classical pieces)
-  const classical = addClassical()
+  const classical = addClassical(undefined, library, undefined, languages)
   const index = readIndex(library)
   const sizes = writeIndex(index.catalog, index.descriptions, library)
 

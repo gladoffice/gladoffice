@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// One call to Drive, as the worker runs it (drive.worker.ts).
+// One call to Drive, as the worker runs it (drive.worker.ts), or the desktop app (desktop.ts).
 import type { CloudError, CloudFile } from '@gladoffice/cloud-storage'
 import { googleDrive } from '@gladoffice/cloud-storage/google-drive'
 import { contentDigest } from '@gladoffice/platform/content-digest'
@@ -19,8 +19,14 @@ export type DriveCall = DriveJob & { token: string; api: string }
 
 export async function runDriveJob(
   call: DriveCall,
+  send: typeof fetch = fetch,
 ): Promise<{ value: unknown } | { error: string }> {
-  const drive = googleDrive({ token: call.token, api: call.api, digest: contentDigest })
+  const drive = googleDrive({
+    token: call.token,
+    api: call.api,
+    digest: contentDigest,
+    fetch: send,
+  })
   try {
     if (call.do === 'read') return { value: await drive.read(call.id, call.kept) }
     if (call.do === 'new-id') return { value: await drive.newId() }

@@ -9,6 +9,7 @@ import {
   workbookHtmlPage,
 } from '@gladoffice/sheets-core/workbook-html'
 import { CliError, EXIT, type Warning } from '../result'
+import { textLanguage } from './markdown'
 import { sheetToCsv, withOpenWorkbook } from './xlsx'
 
 /** The app's ceiling for one export (MAX_CSV_EXPORT_CHARS), here over the whole page. */
@@ -22,6 +23,7 @@ export async function workbookToHtml(
     wb.sheets.filter((sheet) => !sheet.hidden && !sheet.chartSheet).map((sheet) => sheet.name),
   )
   const sections: { name: string; body: string }[] = []
+  const words: string[] = []
   const warnings = new Map<string, Warning>()
   let chars = 0
   for (const name of names) {
@@ -40,7 +42,9 @@ export async function workbookToHtml(
         limit_chars: MAX_HTML_CHARS,
       })
     sections.push({ name, body })
+    words.push(text)
   }
-  const html = workbookHtmlPage({ title, css: VALUES_TABLE_CSS, sections })
+  const lang = textLanguage(words.join('\n'))
+  const html = workbookHtmlPage({ title, lang, css: VALUES_TABLE_CSS, sections })
   return { html, sheets: sections.length, warnings: [...warnings.values()] }
 }

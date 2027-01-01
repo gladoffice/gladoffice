@@ -22,7 +22,7 @@ import { keyframesGuide } from '@gladoffice/artboard/agent/keyframes-guide'
 import { EFFECTS_TOPIC } from '@gladoffice/artboard/agent/motion-catalog'
 import { FLY_THROUGH_GUIDE } from '@gladoffice/artboard/agent/fly-through-ops'
 import { VIDEO_EXPLAINER_GUIDE } from '@gladoffice/artboard/agent/video-explainer-guide'
-import { DESIGN_RULES } from '@gladoffice/artboard/agent/design-rules'
+import { DESIGN_RULES, DIRECTIONS } from '@gladoffice/artboard/agent/design-rules'
 import {
   buildArgv,
   resolveTool,
@@ -243,6 +243,7 @@ describe('mcp server without the libraries (the npm package)', () => {
     try {
       const instructions = client.getInstructions() ?? ''
       expect(instructions).toContain(DESIGN_RULES)
+      expect(instructions).toContain(DIRECTIONS)
       expect(instructions).toContain('style_prompt')
       // the full design guide is read on demand
       expect(instructions).toContain('guide("design", "design")')
@@ -388,7 +389,7 @@ describe('mcp server', () => {
     expect(result.text).toContain('guide("pdf", "pdf_watermark_add")')
     const entry = await call('guide', { domain: 'pdf', topic: 'pdf_watermark_add' })
     expect(entry.isError).toBe(false)
-    expect(entry.text).toContain('Add a text watermark')
+    expect(entry.text).toContain('Watermark pages with a text or picture')
   })
 
   it('lists the command tools and the deck tools with schemas', async () => {

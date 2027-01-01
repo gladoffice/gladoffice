@@ -6,14 +6,14 @@
 // sun over a striped sea), small, with a 4 s period: SwiftShader draws slowly.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { presetLayers } from '../../packages/living-photo/src/plan'
 import { createDocument, createImage } from '../../packages/artboard/src/utils/factory'
 import type { ArtboardDocument, ImageElement } from '../../packages/artboard/src/types'
 import { dropFile, editor, fallbackFileApis, repoRoot } from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
 
-const featureLiving = process.env.GLADOFFICE_FEATURE_LIVING === 'on'
+const featureLiving = process.env.GLADOFFICE_FEATURE_LIVING !== 'off'
 test.skip(!featureLiving, 'Living Photo is off (FEATURE_LIVING)')
 test.beforeEach(({ browserName }) => {
   test.skip(browserName !== 'chromium', 'Living Photo is checked in Chromium (spec 3.2)')
@@ -25,10 +25,10 @@ const PERIOD = 4000
 const W = 640
 const H = 360
 
-/** a sunset drawn in the page, as a JPEG data URL */
-const photoUrl = (page: Page) =>
+/** a sunset drawn in the page: a JPEG data URL, or a PNG whose left half is see-through */
+const photoUrl = (page: Page, cut = false) =>
   page.evaluate(
-    ({ w, h }) => {
+    ({ w, h, cut }) => {
       const c = document.createElement('canvas')
       c.width = w
       c.height = h
@@ -46,13 +46,15 @@ const photoUrl = (page: Page) =>
         g.fillStyle = (y / 4) % 2 ? '#1d3557' : '#e07a3f'
         g.fillRect(0, y, w, 4)
       }
-      return c.toDataURL('image/jpeg', 0.9)
+      if (!cut) return c.toDataURL('image/jpeg', 0.9)
+      g.clearRect(0, 0, w / 2, h)
+      return c.toDataURL('image/png')
     },
-    { w: W, h: H },
+    { w: W, h: H, cut },
   )
 
 /** a one-page document whose picture fills the page and lives with a 4 s period */
-function livingDoc(src: string, kind: 'deck' | 'design', period = PERIOD): ArtboardDocument {
+function livingDoc(src: string, kind: 'deck' | 'design'): ArtboardDocument {
   const doc = createDocument({ name: 'Living', width: W, height: H })
   doc.kind = kind
   const picture: ImageElement = {
@@ -73,33 +75,27 @@ function livingDoc(src: string, kind: 'deck' | 'design', period = PERIOD): Artbo
       horizon: 0.55,
       sun: [0.62, 0.5],
     },
-    animation: { effect: 'living-photo', trigger: 'loop', duration: period, delay: 0, order: 0 },
+    animation: { effect: 'living-photo', trigger: 'loop', duration: PERIOD, delay: 0, order: 0 },
   }
   doc.pages[0]!.elements = [picture]
-  // a period and a bit: frame 0 and the frame one period in are both in the video
-  doc.pages[0]!.advanceAfter = period + 1000
+  // the video has a period and a bit: frame 0 and the frame one period in. A show stays on its
+  // slide: it would end before a slow machine has taken the first screenshot
+  if (kind === 'design') doc.pages[0]!.advanceAfter = PERIOD + 1000
   return doc
 }
 
-async function open(page: Page, kind: 'deck' | 'design', period = PERIOD) {
+async function open(page: Page, kind: 'deck' | 'design', cut = false) {
   await fallbackFileApis(page)
   await page.goto('/')
-  const doc = livingDoc(await photoUrl(page), kind, period)
+  const doc = livingDoc(await photoUrl(page, cut), kind)
   await dropFile(page, 'Living.glad', gladBytes(doc), GLAD_MIME)
   return editor(page, kind === 'deck' ? 'slides' : 'design')
 }
 
-/**
- * A show's loops are bounded (motion.md 1.5): a loop longer than five seconds plays one
- * period, then the picture rests on its still, the frame at the period. So the live frame at
- * 0 is checked against that still, and the frame half a period in against both.
- */
-const SHOW_PERIOD = 20_000
-
 test('a living photo plays in present mode and frame at 0 equals frame at the period', async ({
   page,
 }) => {
-  const frame = await open(page, 'deck', SHOW_PERIOD)
+  const frame = await open(page, 'deck')
   await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
   const box = frame.locator('.artboard-tr [data-el-id="sea"] [data-living]').first()
   const canvas = box.locator('canvas[data-living-photo]')
@@ -107,18 +103,17 @@ test('a living photo plays in present mode and frame at 0 equals frame at the pe
   // it plays: the canvas changes by itself
   const first = await box.screenshot()
   await expect.poll(async () => (await box.screenshot()).equals(first)).toBe(false)
-  /** the box's canvas, or else its still, read back at 64 × 36 */
-  const read = (ms?: number) =>
+  /** the box's canvas read back at 64 × 36 */
+  const read = (ms: number) =>
     box.evaluate((node, ms) => {
       // the runtime's clock held `ms` into the loop (its delay is minus the ms it started in)
-      if (ms !== undefined)
-        for (const a of node.getAnimations({ subtree: true })) {
-          a.pause()
-          a.currentTime = Number(a.effect?.getTiming().delay ?? 0) + ms
-        }
-      const c = node.querySelector('canvas') ?? node.querySelector('img')
+      for (const a of node.getAnimations({ subtree: true })) {
+        a.pause()
+        a.currentTime = Number(a.effect?.getTiming().delay ?? 0) + ms
+      }
+      const c = node.querySelector('canvas')
       if (!c) return null
-      // every pixel averaged into 64 × 36 cells (the grain and the still's JPEG average out)
+      // every pixel averaged into 64 × 36 cells (the grain averages out)
       const W = 640
       const H = 360
       const g = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
@@ -151,12 +146,32 @@ test('a living photo plays in present mode and frame at 0 equals frame at the pe
     throw new Error(`the living picture did not settle at ${ms} ms`)
   }
   const start = await at(0)
-  const half = await at(SHOW_PERIOD / 2)
-  // the loop ends (its period's wall-clock time) and the still shows
-  await expect(canvas).toHaveCount(0, { timeout: SHOW_PERIOD + 10_000 })
-  const still = (await read())!
-  expect(diff(start, still)).toBeLessThan(2)
-  expect(diff(half, still)).toBeGreaterThan(2 + diff(start, still))
+  const half = await at(PERIOD / 2)
+  const end = await at(PERIOD)
+  expect(diff(start, end)).toBeLessThan(2)
+  expect(diff(half, end)).toBeGreaterThan(2 + diff(start, end))
+})
+
+test('a see-through photo stays see-through, live and still', async ({ page }) => {
+  const frame = await open(page, 'deck', true)
+  /** the alpha in the middle of the left and of the right half */
+  const alphas = (at: Locator) =>
+    at.evaluate((node) => {
+      const g = document.createElement('canvas').getContext('2d')!
+      g.canvas.width = 100
+      g.canvas.height = 100
+      g.drawImage(node as HTMLCanvasElement | HTMLImageElement, 0, 0, 100, 100)
+      return [25, 75].map((x) => g.getImageData(x, 50, 1, 1).data[3])
+    })
+  const still = frame
+    .locator('[data-artboard-page]:not([data-page-thumb] *) [data-el-id="sea"] [data-living] img')
+    .first()
+  await expect(still).toBeAttached({ timeout: 60_000 })
+  await expect.poll(() => alphas(still)).toEqual([0, 255])
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
+  const canvas = frame.locator('.artboard-tr [data-el-id="sea"] canvas[data-living-photo]').first()
+  await expect(canvas).toBeAttached({ timeout: 60_000 })
+  await expect.poll(() => alphas(canvas)).toEqual([0, 255])
 })
 
 /** the mean difference of two RGBA pixel lists, 0–255 */

@@ -3,7 +3,7 @@
   "description": "Převeďte titulky WebVTT .vtt na SubRip .srt pro video editory, přehrávače a televizory. Zdarma v prohlížeči, bez nahrávání. Co se vynechá a proč.",
   "h1": "Převod VTT na SRT",
   "lead": "Převeďte titulky WebVTT, například z webového videa či záznamu, na SRT, které čtou video editory, přehrávače médií a televizory. Titulky si zachovají časy i text.",
-  "app": "text",
+  "app": "subtitles",
   "why": {
     "h2": "Proč převádět VTT na SRT",
     "text": "WebVTT je formát titulků pro web, ale mnoho video editorů, desktopových přehrávačů, televizorů a nahrávacích formulářů očekává soubory SubRip `.srt`. SRT je jednodušší z obou a čte se téměř všude."
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Otevřete soubor VTT",
-      "text": "Na této stránce stiskněte **Otevřít Kód a text**, zvolte Soubor › Otevřít… a vyberte soubor `.vtt`, nebo ho přetáhněte do okna."
+      "text": "Na této stránce stiskněte **Otevřít Editor titulků**, zvolte Soubor › Otevřít… a vyberte soubor `.vtt`, nebo ho přetáhněte do okna."
     },
     {
       "title": "Uložte jako SRT",
-      "text": "Zvolte Soubor › Uložit jako… a v seznamu Uložit jako typ vyberte **Titulky SubRip (.srt)**."
+      "text": "Zvolte Soubor › Uložit jako… a pak **Titulky SubRip (.srt)**. Pokud nový formát něco neumí uchovat, aplikace to nejprve vyjmenuje."
     },
     {
       "title": "Vyberte místo uložení",
@@ -53,7 +53,7 @@
       "text": "Hlavička `WEBVTT` a bloky `NOTE`, `STYLE` a `REGION` se vynechají."
     },
     {
-      "text": "Řádky končí znakem LF. Pokud starší přehrávač potřebuje konce řádků CRLF pro Windows, otevřete nový soubor a na stavovém řádku zvolte zakončení CRLF."
+      "text": "Řádky končí znakem LF. Pokud starší přehrávač potřebuje konce řádků CRLF pro Windows, otevřete nový soubor v aplikaci Kód a text a na stavovém řádku zvolte CRLF."
     }
   ],
   "sections": [
@@ -70,6 +70,6 @@
     "formats/srt",
     "formats/webm",
     "apps/video",
-    "apps/text"
+    "apps/subtitles"
   ]
 }

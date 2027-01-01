@@ -23,10 +23,9 @@ const bound = (s: Step): Step => {
   return {
     ...s,
     reps,
-    // the shader background's, the lens's and a living picture's clocks rest with it
+    // the shader background's and the lens's clocks rest with it
     ...(s.gl ? { gl: { ...s.gl, r: reps } } : {}),
     ...(s.lens ? { lens: { ...s.lens, n: reps } } : {}),
-    ...(s.lp ? { lp: { ...s.lp, r: reps } } : {}),
   }
 }
 

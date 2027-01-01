@@ -44,6 +44,7 @@ const pivotContext = () =>
     openFieldPicker: () => {},
     setMessage: () => {},
     setPendingEdits: () => {},
+    refreshLazyVisuals: () => {},
   }) as unknown as PivotActionContext
 const visualContext = () =>
   ({ ...f.ribbon.visualContext(), pivotContext }) as unknown as VisualActionContext

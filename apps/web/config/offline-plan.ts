@@ -66,6 +66,8 @@ export const MODEL_ENTRIES = [
   // reads a PNG's Info (that part is in the image editor's own list, imageWorkerParts)
   '/packages/image-editor/src/formats/sniff.ts',
   '/packages/image-editor/src/formats/run.ts',
+  // whether a save can keep the 16 bits of a picture that has them, asked as it opens
+  '/packages/image-editor/src/formats/deep.ts',
   // an animated PNG's (and WebP's) frames
   '/packages/image-editor/src/animation/decode.ts',
   // the agent's surface, which opens the picture for the AI's Smart Upscale & Enhance

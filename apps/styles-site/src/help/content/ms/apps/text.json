@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-left-right",
       "title": "Tukar data dan sari kata",
-      "text": "Fail › Simpan Sebagai… menukar antara JSON, YAML, TOML dan XML (XML kepada JSON atau YAML sahaja), menulis CSV daripada JSON atau YAML, membaca CSV dan TSV kepada JSON, YAML atau XML, dan menukar sari kata SRT kepada WebVTT dan sebaliknya. Fail yang tidak dapat dihuraikan tidak ditulis, dan baris status menyatakan sebabnya. Lihat [CSV kepada JSON](convert/csv-to-json) dan [XML kepada YAML](convert/xml-to-yaml)."
+      "text": "Fail › Simpan Sebagai… menukar JSON, YAML, TOML dan XML antara satu sama lain (XML kepada JSON atau YAML sahaja), menulis CSV daripada JSON atau YAML, membaca CSV dan TSV ke dalam JSON, YAML atau XML, dan menukar sari kata SRT kepada WebVTT dan sebaliknya. Fail sari kata dibuka dalam [Editor sari kata](apps/subtitles) dahulu, yang menulis lebih banyak format. Fail yang tidak dapat dihuraikan tidak ditulis, dan baris status menyatakan sebabnya. Lihat [CSV kepada JSON](convert/csv-to-json) dan [XML kepada YAML](convert/xml-to-yaml)."
     },
     {
       "glyph": "languages",
@@ -79,6 +79,11 @@
       "glyph": "sparkles",
       "title": "AI membaca dan mengedit fail",
       "text": "Jika anda telah menambah kunci penyedia AI sendiri, pembantu boleh membaca dan menyunting fail terbuka. Ejen yang disambungkan melalui MCP atau baris perintah juga boleh berbuat demikian. Suntingan itu boleh dibuat asal seperti suntingan biasa."
+    },
+    {
+      "glyph": "folder-tree",
+      "title": "Buka folder sebagai projek",
+      "text": "Butang **Projek** pada bar alat memaparkan folder pada komputer anda sebagai pepohon fail. Buka fail teksnya dalam tab, sunting, tambah, namakan semula atau padam fail, dan simpan semula ke dalam folder. Ia memerlukan Chrome, Edge atau aplikasi desktop; `.git` dan `node_modules` kekal tersembunyi."
     }
   ],
   "sections": [

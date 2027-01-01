@@ -17,6 +17,9 @@
         },
         {
           "text": "Listy czcionek wyświetlają bez pytania popularne czcionki na twoim urządzeniu. W Chrome i Edge opcja **Pokaż wszystkie czcionki na tym urządzeniu** na liście czcionek raz prosi o dostęp do wszystkich zainstalowanych czcionek."
+        },
+        {
+          "text": "Gdy eksportujesz taki plik jako PDF, obraz lub stronę internetową, GladOffice wymienia czcionki, które zastąpi, i pyta, zanim przejdzie dalej. Pyta raz dla każdego otwartego dokumentu. Pliki Word, Excel i PowerPoint zachowują nazwy czcionek, więc przy ich zapisie o nic nie pyta."
         }
       ]
     },

@@ -75,7 +75,7 @@ import {
 } from '@gladoffice/docs-core/editor/pagination-fast-path'
 import { twipsToPx } from './units'
 import { buildPrintPageGaps } from './pagination-print-gaps'
-import { lastPageFootnoteAreaOf, verticalEndnoteAreas } from './last-page-footnotes'
+import { lastPageFootnoteAreas, verticalEndnoteAreas } from './last-page-footnotes'
 import { applyBlockPatches, applyLayoutSpecs } from './pagination-block-patches'
 import { publishPageDebug } from './pagination-debug'
 import { editPassDelay, passesWhenShown, layouts, streamingPassDelay } from './pagination-schedule'
@@ -820,7 +820,7 @@ export function mountPagination(context: PaginationContext): () => void {
               paperLeft: (pmBox.left - wrapBox.left) / factor + pageLeftOf(lastSec),
             }
           : null
-      setFootnotesArea?.(canvas ? lastPageFootnoteAreaOf(canvas) : null)
+      setFootnotesArea?.(canvas ? lastPageFootnoteAreas(canvas) : null)
       setEndnotesAreaTop(
         canvas && endnoteItems[0]?.flow
           ? verticalEndnoteAreas(canvas, endnoteItems, measured.endTop!)

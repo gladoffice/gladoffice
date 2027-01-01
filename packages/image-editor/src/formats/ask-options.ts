@@ -36,8 +36,13 @@ export async function askOptions(
           start,
           frames: doc.layers.filter((l) => !l.kind && l.visible).length,
           timed: doc.layers.some((l) => l.delay !== undefined),
-          measure: async (o: SaveOptions) =>
-            (await (await codec()).encodeLayers(doc.layers, doc.width, doc.height, type, o)).size,
+          measure: async (o: SaveOptions) => {
+            // a file of 16 bits a channel takes too long to make for its size alone
+            const deep = doc.deep && (type === 'image/tiff' || (type === 'image/png' && !o.colors))
+            if (deep && (await import('./deep')).deepSteps(doc)) return undefined
+            const { encodeLayers } = await codec()
+            return (await encodeLayers(doc.layers, doc.width, doc.height, type, o)).size
+          },
           done,
         },
         { centred: true, replaced, signal },

@@ -1,0 +1,81 @@
+{
+  "title": "Fail sari kata ASS: apa itu dan cara menyuntingnya | GladOffice",
+  "description": "Fail .ass menyimpan sari kata dengan fon, warna, kedudukan dan karaoke. Lihat kandungannya, sunting teks dan masa dalam pelayar, lalu tukar kepada SRT atau VTT.",
+  "h1": "ASS",
+  "name": "Sari kata Advanced SubStation Alpha",
+  "lead": "ASS ialah format sari kata bergaya: setiap baris boleh mempunyai fon, warna, tempat pada gambar dan kesannya sendiri. Ia lazim untuk anime dan karaoke.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.ass`; versi lama ialah `.ssa`"
+    },
+    {
+      "label": "Dibuat oleh",
+      "value": "SubStation Alpha dan kemudiannya Aegisub, editor sari kata untuk Windows"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Teks biasa dalam bahagian-bahagian"
+    },
+    {
+      "label": "Langkah masa",
+      "value": "Seperseratus saat"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kandungan di dalamnya",
+      "paragraphs": [
+        "`[Script Info]` menyimpan tajuk dan saiz gambar yang dirujuk oleh kedudukan. `[V4+ Styles]` menamakan gaya berserta fon, warna dan jidarnya. `[Events]` mempunyai satu baris `Dialogue:` bagi setiap sari kata, dengan masa, gaya dan teksnya; baris `Comment:` tidak dipaparkan.",
+        "Kod dalam kurungan kerinting mengubah sebahagian daripada baris: `{\\i1}` memulakan huruf condong, `{\\an8}` mengalihkan baris ke atas, `{\\k50}` menetapkan masa suku kata untuk karaoke. `\\N` memisahkan baris. Fon boleh dibenamkan dalam fail."
+      ]
+    },
+    {
+      "h2": "Perkara yang dilakukan oleh Editor sari kata dengan ASS",
+      "list": [
+        {
+          "text": "Menyunting teks dan masa. Kod kekal kelihatan dalam teks."
+        },
+        {
+          "text": "Mengekalkan gaya, komen dan fon terbenam seperti dalam fail. Sari kata baharu mengambil gaya sari kata sebelumnya."
+        },
+        {
+          "text": "Menyemak pertindihan hanya dalam satu gaya, kerana teks papan tanda dan pertuturan sering muncul serentak."
+        },
+        {
+          "text": "Menyimpan sebagai SRT, WebVTT dan format lain dengan huruf condong, tebal dan garis bawah. Gaya, kedudukan dan kesan dinamakan sebagai akan hilang sebelum anda menyimpan."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "subtitles",
+      "text": "Menyunting baris dan masa, serta menukarnya kepada SRT, WebVTT, SBV, TTML atau LRC."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Gaya", "Kedudukan", "Dibaca oleh"],
+    "rows": [
+      {
+        "label": "ASS",
+        "cells": ["Fon, warna, kesan", "Di mana-mana", "Pemain desktop seperti VLC dan mpv"]
+      },
+      {
+        "label": "SRT",
+        "cells": ["Tag asas dalam banyak pemain", "Tiada", "Hampir semua peranti"]
+      },
+      {
+        "label": "WebVTT",
+        "cells": ["Kelas dan CSS", "Tetapan sari kata", "Pelayar web"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Bolehkah GladOffice memaparkan fon dan warna fail ASS?",
+      "a": "Tidak. Editor sari kata memaparkan kod dalam teks dan perkataan biasa pada gambar. Pemain seperti VLC atau mpv melukis gayanya, dan GladOffice mengekalkannya untuk pemain itu apabila anda menyimpan."
+    }
+  ],
+  "related": ["formats/srt", "formats/vtt", "formats/lrc", "formats/mp4"]
+}

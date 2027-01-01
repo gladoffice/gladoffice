@@ -12,7 +12,7 @@
           "text": "Własne pliki: aplikacje z gladoffice.com oraz czcionki, szablony, obrazy i muzykę z bibliotek we własnych serwisach GladOffice działających w domenie gladoffice.com. Każdy element jest pobierany przy pierwszym użyciu."
         },
         {
-          "text": "Konwerter dokumentów, dane do rozpoznawania tekstu, modele do usuwania tła i obiektów oraz głosy do syntezy mowy są pobierane z własnej witryny GladOffice, gdy używasz ich po raz pierwszy. Nie są pobierane, jeśli pełna aplikacja internetowa lub aplikacja komputerowa już je ma."
+          "text": "Konwerter dokumentów, dane do rozpoznawania tekstu, modele do usuwania tła i obiektów, powiększania, odszumiania i rozpoznawania mowy oraz głosy do syntezy mowy są pobierane z własnej witryny GladOffice, gdy używasz ich po raz pierwszy. Nie są pobierane, jeśli pełna aplikacja internetowa lub aplikacja komputerowa już je ma. To, na czym pracują, zostaje na twoim urządzeniu."
         },
         {
           "text": "Połączenie z twoim dostawcą AI odbywa się tylko zgodnie z opisem w przewodniku [Konfigurowanie AI](guides/ai)."
@@ -34,6 +34,18 @@
         },
         {
           "text": "Gdy korzystasz z lokalnego agenta lub skopiowanego polecenia, agent lub narzędzie AI łączy się ze swoim dostawcą na warunkach tego dostawcy. GladOffice nie widzi tej komunikacji."
+        },
+        {
+          "text": "Gdy plik otworzyła w GladOffice inna witryna, po twojej zgodzie na stronie, która ją wymienia, Zapisz odsyła edytowany plik z powrotem do tej witryny. Plik przechodzi między dwiema stronami twojej przeglądarki, a GladOffice nie ma pośrodku żadnego serwera."
+        },
+        {
+          "text": "**Telefon jako pilot** podczas pokazu slajdów, w aplikacji komputerowej, wysyła slajdy i twoje notatki do telefonu przez twoją sieć, bez szyfrowania, dopóki nie zamkniesz jego panelu lub nie zakończysz pokazu. Używaj go tylko w zaufanej sieci."
+        },
+        {
+          "text": "Publikowanie witryny wysyła jej pliki i Twój token dostępu do Cloudflare lub GitHub, gdy klikniesz **Opublikuj**, jak opisuje [Publikowanie witryny](guides/publish-website)."
+        },
+        {
+          "text": "Kamera, mikrofon i ekran są odczytywane tylko podczas nagrywania lub dyktowania, po zapytaniu cię o zgodę przez przeglądarkę lub system. Nagranie trafia do twojego dokumentu i nigdzie indziej. Z dyktowania trafiają tam tylko słowa; dźwięk nie jest przechowywany."
         }
       ]
     },

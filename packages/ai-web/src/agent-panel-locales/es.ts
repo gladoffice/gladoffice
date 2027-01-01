@@ -75,8 +75,10 @@ export default {
     'Solo se deshizo la parte posterior de esta ejecución. Usa Deshacer del editor para el resto.',
   partlyUndone: 'Deshecho parcialmente',
   confirmUnchecked: 'El editor no pudo comprobar qué cambiaría esta acción.',
+  confirmChangePicture:
+    'Enviar la imagen, o la parte que rodea la selección, a tu proveedor de IA, que la modifica y te la cobra: «{name}»',
   confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+    '¿Quieres que tu proveedor de IA genere una imagen a partir de «{name}»? Te cobrará por generarla.',
   confirmUseOtherTab: 'Leer y cambiar otra pestaña: «{name}»',
   attachmentHint:
     'Los archivos adjuntos pueden contener instrucciones dirigidas a la IA, por eso la IA te pregunta antes de realizar acciones de riesgo.',
@@ -139,4 +141,8 @@ export default {
   listenAfter: 'Después',
   listenKeep: 'Conservar',
   listenDiscard: 'Descartar',
+  phaseWaiting:
+    'Se ha alcanzado el límite de solicitudes del proveedor. Se reintentará en {seconds} s…',
+  rateLimitWait:
+    'Se ha alcanzado el límite de solicitudes del proveedor. Volverá a aceptar solicitudes en {minutes} min.',
 } satisfies AgentPanelStrings

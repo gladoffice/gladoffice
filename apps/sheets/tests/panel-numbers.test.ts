@@ -308,6 +308,9 @@ it('a filter condition with a decimal comma hides the smaller numbers only', asy
 })
 
 it('a filter on a column of dates shows its limit as a date and keeps the number', async () => {
+  // a date typed without its year is in the current one
+  vi.setSystemTime(new Date(2026, 5, 15))
+  ends.push(() => vi.useRealTimers())
   const { filter, panel, open } = filterPanel(
     [['Datum'], [46142], [46143], [46144.5], [46145]],
     'dd.mm.yyyy',

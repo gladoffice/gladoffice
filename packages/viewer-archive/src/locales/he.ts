@@ -13,7 +13,7 @@ export default {
   empty: 'הארכיון ריק.',
   noMatch: 'אין פריטים תואמים.',
   tooLarge: 'גדול מדי לחילוץ',
-  unpacking: 'Unpacking {name}…',
+  unpacking: 'מחלץ את {name}…',
   extracting: 'מחלץ {done} מתוך {total}…',
   extracted: '{count, plural, one {חולץ קובץ אחד.} two {חולצו שני קבצים.} other {חולצו # קבצים.}}',
   encrypted: 'הארכיון מוצפן ולא ניתן לפתוח אותו.',

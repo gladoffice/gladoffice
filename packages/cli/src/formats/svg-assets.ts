@@ -107,7 +107,7 @@ export async function searchSvgAssetLibrary(
   filter: { style?: string; category?: string } = {},
 ): Promise<SvgAssetResult[] | null> {
   const { samples } = await source(files)
-  const found = await svgAssetHits(samples, { query, limit, ...filter }, lang)
+  const found = await svgAssetHits(samples, { query, limit, ...filter }, lang, true)
   if (!found) return null
   return Promise.all(
     found.assets.map(async (hit) => {

@@ -3686,7 +3686,17 @@
               "enum": ["small", "medium", "large"]
             },
             "shape": {
-              "enum": ["rectangle", "round"]
+              "enum": ["rectangle", "round", "hexagon", "heart"]
+            },
+            "place": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "minItems": 2,
+              "maxItems": 2
             },
             "hidden": {
               "type": "array",
@@ -3918,6 +3928,59 @@
             },
             "lists": {
               "const": true
+            }
+          },
+          "additionalProperties": false
+        },
+        "publish": {
+          "type": "object",
+          "properties": {
+            "cloudflare": {
+              "type": "object",
+              "required": ["account", "name"],
+              "properties": {
+                "account": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$"
+                },
+                "address": {
+                  "type": "string",
+                  "pattern": "^https:\\/\\/"
+                }
+              },
+              "additionalProperties": false
+            },
+            "github": {
+              "type": "object",
+              "required": ["repository"],
+              "properties": {
+                "repository": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,38}\\/[A-Za-z0-9_.-]{1,100}$"
+                },
+                "branch": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]*$"
+                },
+                "folder": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]*$"
+                },
+                "astro": {
+                  "const": true
+                },
+                "hugo": {
+                  "const": true
+                },
+                "actions": {
+                  "const": true
+                }
+              },
+              "additionalProperties": false
             }
           },
           "additionalProperties": false
@@ -4776,86 +4839,7 @@
                 "success",
                 "boing",
                 "record-scratch",
-                "thud",
-                "click-soft",
-                "button-press",
-                "toggle-on",
-                "toggle-off",
-                "notification",
-                "message",
-                "alert",
-                "confirm",
-                "error",
-                "warning",
-                "typing",
-                "key-press",
-                "swipe",
-                "hover",
-                "level-up",
-                "delete",
-                "send",
-                "whoosh-short",
-                "whoosh-long",
-                "whoosh-deep",
-                "swoosh",
-                "swish",
-                "rise",
-                "riser",
-                "drop",
-                "downlifter",
-                "impact",
-                "hit",
-                "reverse-swell",
-                "glitch",
-                "jingle-success",
-                "fail-sting",
-                "ta-da",
-                "win",
-                "suspense-sting",
-                "harp-gliss",
-                "gong",
-                "rimshot",
-                "slide-whistle-up",
-                "slide-whistle-down",
-                "bonk",
-                "zip-away",
-                "wobble",
-                "paper-crumple",
-                "paper-rustle",
-                "page-flip",
-                "pen-click",
-                "scribble",
-                "bubble",
-                "bubbles",
-                "cork-pop",
-                "coin-drop",
-                "coins",
-                "desk-bell",
-                "doorbell",
-                "door-knock",
-                "door-close",
-                "footsteps",
-                "clock-tick-loop",
-                "phone-vibrate",
-                "zipper",
-                "glass-clink",
-                "rain-loop",
-                "wind-loop",
-                "waves-loop",
-                "wave-crash",
-                "stream-loop",
-                "birdsong",
-                "bird-chirp",
-                "crickets-loop",
-                "thunder",
-                "thunder-distant",
-                "fire-loop",
-                "heartbeat",
-                "room-tone-loop",
-                "crowd-loop",
-                "cafe-loop",
-                "office-loop",
-                "city-loop"
+                "thud"
               ]
             },
             {
@@ -5195,86 +5179,7 @@
                   "success",
                   "boing",
                   "record-scratch",
-                  "thud",
-                  "click-soft",
-                  "button-press",
-                  "toggle-on",
-                  "toggle-off",
-                  "notification",
-                  "message",
-                  "alert",
-                  "confirm",
-                  "error",
-                  "warning",
-                  "typing",
-                  "key-press",
-                  "swipe",
-                  "hover",
-                  "level-up",
-                  "delete",
-                  "send",
-                  "whoosh-short",
-                  "whoosh-long",
-                  "whoosh-deep",
-                  "swoosh",
-                  "swish",
-                  "rise",
-                  "riser",
-                  "drop",
-                  "downlifter",
-                  "impact",
-                  "hit",
-                  "reverse-swell",
-                  "glitch",
-                  "jingle-success",
-                  "fail-sting",
-                  "ta-da",
-                  "win",
-                  "suspense-sting",
-                  "harp-gliss",
-                  "gong",
-                  "rimshot",
-                  "slide-whistle-up",
-                  "slide-whistle-down",
-                  "bonk",
-                  "zip-away",
-                  "wobble",
-                  "paper-crumple",
-                  "paper-rustle",
-                  "page-flip",
-                  "pen-click",
-                  "scribble",
-                  "bubble",
-                  "bubbles",
-                  "cork-pop",
-                  "coin-drop",
-                  "coins",
-                  "desk-bell",
-                  "doorbell",
-                  "door-knock",
-                  "door-close",
-                  "footsteps",
-                  "clock-tick-loop",
-                  "phone-vibrate",
-                  "zipper",
-                  "glass-clink",
-                  "rain-loop",
-                  "wind-loop",
-                  "waves-loop",
-                  "wave-crash",
-                  "stream-loop",
-                  "birdsong",
-                  "bird-chirp",
-                  "crickets-loop",
-                  "thunder",
-                  "thunder-distant",
-                  "fire-loop",
-                  "heartbeat",
-                  "room-tone-loop",
-                  "crowd-loop",
-                  "cafe-loop",
-                  "office-loop",
-                  "city-loop"
+                  "thud"
                 ]
               },
               {
@@ -7153,6 +7058,9 @@
                 "flowchart-right"
               ]
             },
+            "rtl": {
+              "type": "boolean"
+            },
             "nodes": {
               "type": "array",
               "items": {
@@ -7195,6 +7103,9 @@
                       "additionalProperties": false
                     },
                     "maxItems": 20
+                  },
+                  "collapsed": {
+                    "const": true
                   }
                 },
                 "additionalProperties": false
@@ -9007,6 +8918,9 @@
               "maximum": 1.7976931348623157e308
             },
             "still": {
+              "const": true
+            },
+            "voice": {
               "const": true
             }
           },
@@ -14926,6 +14840,9 @@
             },
             "draft": {
               "type": "boolean"
+            },
+            "slug": {
+              "type": "string"
             }
           },
           "additionalProperties": false
@@ -15457,86 +15374,7 @@
                 "success",
                 "boing",
                 "record-scratch",
-                "thud",
-                "click-soft",
-                "button-press",
-                "toggle-on",
-                "toggle-off",
-                "notification",
-                "message",
-                "alert",
-                "confirm",
-                "error",
-                "warning",
-                "typing",
-                "key-press",
-                "swipe",
-                "hover",
-                "level-up",
-                "delete",
-                "send",
-                "whoosh-short",
-                "whoosh-long",
-                "whoosh-deep",
-                "swoosh",
-                "swish",
-                "rise",
-                "riser",
-                "drop",
-                "downlifter",
-                "impact",
-                "hit",
-                "reverse-swell",
-                "glitch",
-                "jingle-success",
-                "fail-sting",
-                "ta-da",
-                "win",
-                "suspense-sting",
-                "harp-gliss",
-                "gong",
-                "rimshot",
-                "slide-whistle-up",
-                "slide-whistle-down",
-                "bonk",
-                "zip-away",
-                "wobble",
-                "paper-crumple",
-                "paper-rustle",
-                "page-flip",
-                "pen-click",
-                "scribble",
-                "bubble",
-                "bubbles",
-                "cork-pop",
-                "coin-drop",
-                "coins",
-                "desk-bell",
-                "doorbell",
-                "door-knock",
-                "door-close",
-                "footsteps",
-                "clock-tick-loop",
-                "phone-vibrate",
-                "zipper",
-                "glass-clink",
-                "rain-loop",
-                "wind-loop",
-                "waves-loop",
-                "wave-crash",
-                "stream-loop",
-                "birdsong",
-                "bird-chirp",
-                "crickets-loop",
-                "thunder",
-                "thunder-distant",
-                "fire-loop",
-                "heartbeat",
-                "room-tone-loop",
-                "crowd-loop",
-                "cafe-loop",
-                "office-loop",
-                "city-loop"
+                "thud"
               ]
             },
             {

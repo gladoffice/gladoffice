@@ -40,8 +40,21 @@ export default {
   mute: 'Muto',
   solo: 'Solo',
   ducking: 'Ducking',
-  trackCurves: 'Volume and pan over time',
+  trackCurves: 'Volume e pan nel tempo',
   editScore: 'Modifica nell’editor musicale',
+  soundLayers: 'Livelli sonori',
+  layerStart: 'Inizio',
+  layerLevel: 'Livello (dB)',
+  layerPitch: 'Altezza (Hz)',
+  layerEndPitch: 'Altezza finale (Hz)',
+  addLayer: 'Aggiungi livello',
+  removeLayer: 'Rimuovi livello',
+  recipeTone: 'Tono',
+  recipeNoise: 'Rumore',
+  recipePluck: 'Corda pizzicata',
+  recipeBell: 'Campana',
+  recipeImpact: 'Impatto',
+  recipeTick: 'Tic',
   pan: 'Pan',
   duckAmount: 'Quantità (dB)',
   duckAttack: 'Attacco',
@@ -158,7 +171,7 @@ export default {
     '{count, plural, one {Esportato # intervallo con etichetta.} many {Esportati # intervalli con etichetta.} other {Esportati # intervalli con etichetta.}}',
   labelsNotKept:
     'Le etichette nello stato attuale non sono in questo file. Per conservarle, salvalo come WAV, FLAC o progetto .gladaudio.',
-  // English until translated (docs/spec/audio.md, Project file)
+  // docs/spec/audio.md, Project file
   projectUnusedSources:
     '{count, plural, one {# suono del progetto non è usato da alcuna clip e verrà omesso al prossimo salvataggio.} many {# di suoni del progetto non sono usati da alcuna clip e verranno omessi al prossimo salvataggio.} other {# suoni del progetto non sono usati da alcuna clip e verranno omessi al prossimo salvataggio.}}',
   projectUnknownEntries:

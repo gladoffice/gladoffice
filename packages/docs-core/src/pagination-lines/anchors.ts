@@ -113,7 +113,13 @@ export function domLineRects(el: HTMLElement, zoomFactor: number): DomLineRect[]
         if (last.node instanceof Element && !(node instanceof Element)) {
           last.node = node
           last.top = r.top
-        }
+        } else if (
+          !(node instanceof Element) &&
+          node.compareDocumentPosition(last.node) & node.DOCUMENT_POSITION_FOLLOWING
+        )
+          // the rects come by their tops: a space in a font with a taller box comes before
+          // the line's first word, which a page turn at the space left on the page before
+          last.node = node
       }
     }
   }
@@ -165,6 +171,19 @@ export interface LineAnchor {
   /** a page turn no line starts at (an element anchor only): its Y, px at 100 % zoom
    *  below the element's top; drawn as a cut overlay (syncCutOverlays) */
   dy?: number
+}
+
+/** whether `mark`, which comes right before the anchor in `el`, stands on the anchor's line */
+export function isOnLine(mark: Element, { node, charOffset }: LineAnchor, el: HTMLElement) {
+  const range = charRange()
+  if (node instanceof Element) range.selectNode(node)
+  else {
+    range.setStart(node, charOffset)
+    range.setEnd(node, Math.min(charOffset + 1, node.length))
+  }
+  const turn = linesDown(el)
+  const { top } = turn(range.getBoundingClientRect())
+  return inFlowWithin(mark, el) && turn(mark.getBoundingClientRect()).bottom > top + 1
 }
 
 /** Element an anchor hangs off (the element itself, or the text node's parent). */

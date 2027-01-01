@@ -19,7 +19,7 @@ export default {
   // About
   aboutTitle: 'O aplikaci {brand}',
   aboutDescription:
-    'Kancelář s otevřeným kódem pro web i PC dbá na soukromí: dokumenty, tabulky, prezentace, PDF, design, video, obrázky, hudba a další, bez registrace a sledování',
+    'Co je tato aplikace a co umí, která verze je online, kde najdete zdrojový kód a licence a jak nás kontaktovat.',
   aboutIntro:
     '{brand} je bezplatný kancelářský balík s otevřeným zdrojovým kódem pro prohlížeč i počítač.',
   aboutApps:
@@ -113,8 +113,7 @@ export default {
     'Real-ESRGAN (zvětšování obrázků; autoři model natrénovali na sadách obrázků DF2K a OST, přičemž sada DIV2K, která je součástí DF2K, je „zpřístupněna pouze pro účely akademického výzkumu“);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba a pypinyin (offline převod textu na řeč; trénovací data čínských hlasů Kokoro byla licencována od LongMaoData).',
-  builtOnSpeechToText:
-    'Whisper, Silero VAD a OpenCC (offline převod řeči na text; OpenAI trénovala Whisper na 680 000 hodinách zvuku a přepisů shromážděných z internetu, které nezveřejnila);',
+  builtOnSpeechToText: 'Whisper, Silero VAD a OpenCC (offline převod řeči na text);',
   enginesText:
     'Jejich licence a autorské údaje jsou v dokumentu {notices}; další poděkování jsou v dokumentu {notice}.',
   mtxText:
@@ -169,13 +168,20 @@ export default {
     'Žádné externí zdroje. Šablony a další soubory jsou hostovány na naší vlastní doméně; nepoužíváme přímé načítání obsahu z jiných webů ani jejich obsah nevkládáme.',
   documentsHeading: 'Vaše dokumenty',
   documentsText:
-    'Dokumenty, které otevíráte, vytváříte a upravujete, nikdy neopustí vaše zařízení. Seznam posledních souborů a kopie pro obnovení neuložené práce zůstávají v úložišti prohlížeče (IndexedDB). Mezipaměť pro práci offline obsahuje pouze aplikaci a soubory stažené z našich webů: šablony, obrázky, hudbu a písma a po prvním použití příslušných funkcí také převodník, data pro rozpoznávání textu, modely AI a hlasy. Vaše dokumenty v ní nikdy nejsou.',
+    'Dokumenty, které otevíráte, vytváříte a upravujete, nikdy neopustí vaše zařízení. Kromě toho, co putuje k poskytovateli AI (viz níže), existují tři výjimky a všechny spouštíte vy. Když jiný web pošle soubor do GladOffice a vy souhlasíte s jeho otevřením, při uložení se upravený soubor odešle zpět na tento web. Ovládání telefonem v desktopové aplikaci posílá snímky a vaše poznámky řečníka do telefonu po místní síti bez šifrování. Když publikujete web, jeho soubory se odešlou do služby, kterou jste zvolili (viz níže).Seznam posledních souborů a kopie pro obnovení neuložené práce zůstávají v úložišti prohlížeče (IndexedDB). Mezipaměť pro práci offline obsahuje pouze aplikaci a soubory stažené z našich webů (šablony, obrázky, hudbu a písma a po prvním použití příslušných funkcí také převodník, data pro rozpoznávání textu, modely AI a hlasy), nikdy vaše dokumenty.',
   aiHeading: 'AI',
   aiText:
-    'AI je ve výchozím nastavení vypnutá. Obsah se odešle až po nastavení vlastního poskytovatele AI a stisknutí tlačítka Odeslat. Putuje přímo z prohlížeče poskytovateli a nakládá se s ním podle jeho zásad ochrany soukromí. Naše servery přenos nezprostředkovávají a klíče zůstávají na vašem zařízení. Rozpoznávání textu, odstraňování pozadí, odstraňování objektů pomocí AI a převod textu na řeč poskytovatele nepotřebují. Probíhají na vašem zařízení a modely a data se stáhnou z našeho webu při prvním použití. Zpracovaný obsah zůstává na vašem zařízení.',
+    'AI je ve výchozím nastavení vypnutá. Po nastavení vlastního poskytovatele AI se k němu obsah odesílá přímo z prohlížeče jen tehdy, když stisknete „Odeslat“ nebo spustíte příkaz AI, například „Přeložit dokument“, „Zkontrolovat pravopis“ nebo „Vygenerovat obrázek“. „Otestovat připojení“ a „Použít toto nastavení“ odešlou krátký test. Naše servery přenos nezprostředkovávají a klíče zůstávají na vašem zařízení. Rozpoznávání textu, rozpoznávání řeči, odstraňování pozadí, odstraňování objektů pomocí AI, Chytré zvětšení a vylepšení, Chytré odšumění a převod textu na řeč poskytovatele nepotřebují: probíhají na vašem zařízení s modely a daty staženými z našeho webu při prvním použití a zpracovaný obsah zůstává na vašem zařízení.',
   externalHeading: 'Externí obsah v dokumentech',
   externalText:
     'Obrázky z jiných webů, na které dokument odkazuje, se nenačítají. GladOffice místo nich zobrazí zástupný prvek nebo odkaz, takže otevření dokumentu nikdy nevyvolá požadavek na jiný web. Vložený obsah, který sami přidáte v aplikacích Design, Website & App a Slides, například video nebo mapu, se načte ze zdrojového webu až po stisknutí tlačítka Náhled. Exportovaný web jej načítá obvyklým způsobem. Když podepíšete dokument s časovým razítkem, na vámi zadaný server časových razítek se odešle pouze otisk podpisu.',
+  publishHeading: 'Publikování webu',
+  publishText:
+    'Když stisknete „Publikovat“, GladOffice odešle soubory webu a váš přístupový token nebo přihlášení přímo z vašeho zařízení do služby, kterou jste zvolili, Cloudflare nebo GitHub, a nikomu jinému. Přímo s touto službou GladOffice komunikuje také tehdy, když stisknete „Přihlásit se“ nebo když otevíráte či ukládáte články publikovaného webu. Jinak se nic neodesílá, dokud nestisknete „Publikovat“. Publikovaný web může otevřít kdokoli a soubory veřejného repozitáře vidí všichni.',
+  publishToken:
+    'Token ani přihlášení nikdy nejsou součástí dokumentu ani zálohy nastavení. V desktopové aplikaci jsou uloženy v klíčence vašeho systému, a pokud žádná není, jen do zavření aplikace; příkazový řádek ukládá své přihlášení do souboru, který můžete číst jen vy. Ve webové aplikaci, která publikuje pouze na GitHub, zůstává token v paměti, dokud stránku nezavřete nebo znovu nenačtete, nebo, pokud se rozhodnete si ho zapamatovat, je nešifrovaně uložen v tomto prohlížeči, dokud nevymažete data webu. Tlačítko „Zapomenout token“ nebo „Odhlásit se“ je kdykoli odstraní.',
+  publishKept:
+    'Dokument si pamatuje, kde web je: u služby Cloudflare účet, název a adresu, u služby GitHub repozitář, větev a složku. V repozitáři je také interní ID dokumentu a seznam souborů webu.',
   logsHeading: 'Protokoly serveru',
   logsText:
     'Web tvoří statické stránky hostované u Cloudflare; neprovozujeme vlastní server a neuchováváme protokoly přístupu. Za účelem doručování stránek a blokování útoků zpracovává Cloudflare technické údaje o každé návštěvě (například IP adresu a údaje o prohlížeči a v případě potřeby také bezpečnostní soubor cookie) podle {cloudflarePolicy}, nikoli pod naší kontrolou. Vypnuli jsme všechny volitelné statistické funkce Cloudflare (například Web Analytics a přehledy výkonu prohlížeče) a naše stránky neobsahují žádný analytický skript jakéhokoli druhu; ovládací panel zobrazuje pouze souhrnné počty, které platforma standardně poskytuje, nikdy jednotlivé návštěvníky.',
@@ -193,7 +199,7 @@ export default {
     'Používání informací rozšířením GladOffice Bridge je v souladu se zásadami Chrome Web Store pro uživatelská data, včetně požadavků na omezené použití (Limited Use).',
   desktopHeading: 'Aplikace pro počítače a mobilní zařízení, příkazový řádek',
   desktopText:
-    'Počítačové a mobilní aplikace ani nástroj příkazového řádku neshromažďují žádné údaje. V aplikacích funguje AI podle popisu výše, jen požadavky odcházejí z aplikace místo z prohlížeče a klíče, které se rozhodnete uložit, se ukládají v zabezpečeném úložišti systému. Počítačová aplikace přibližně jednou za den zjišťuje na GitHubu, kde vycházejí její nové verze, zda je k dispozici aktualizace. Kromě čísla verze neodesílá žádný identifikátor. V části Aktualizace a úložiště můžete zapnout upozornění před kontrolou nebo kontrolu úplně vypnout. Nástroj příkazového řádku sám žádné síťové požadavky neodesílá.',
+    'Počítačové a mobilní aplikace ani nástroj příkazového řádku neshromažďují žádné údaje. V aplikacích funguje AI podle popisu výše, jen požadavky odcházejí z aplikace místo z prohlížeče a klíče, které se rozhodnete uložit, se ukládají v zabezpečeném úložišti systému. Počítačová aplikace přibližně jednou za den zjišťuje na GitHubu, kde vycházejí její nové verze, zda je k dispozici aktualizace. Kromě čísla verze neodesílá žádný identifikátor. V části Aktualizace a úložiště můžete zapnout upozornění před kontrolou nebo kontrolu úplně vypnout. Nástroj příkazového řádku stahuje pouze obrázky, jejichž adresu mu zadáte, a šablony, hudbu, obrázky a soubory pro rozpoznávání textu z našich vlastních webů, když je nějaký příkaz potřebuje; jeho příkaz verify-site navíc čte web, který uvedete, a seznam vydání na GitHubu. Jeho příkazy publish a content se po spuštění připojují ke službě Cloudflare nebo GitHub s vaším přístupovým tokenem, aby publikovaly web nebo četly a ukládaly jeho články.',
   changesHeading: 'Změny',
   changesText: 'Když se tato stránka změní, aktualizujeme datum na jejím konci.',
   questionsHeading: 'Návrhy a dotazy',

@@ -37,6 +37,12 @@
     },
     {
       "text": "Título, autores e idioma nas propriedades do documento PDF."
+    },
+    {
+      "text": "O sumário, como indicadores aninhados no painel lateral do PDF."
+    },
+    {
+      "text": "Links clicáveis entre capítulos, para páginas da web e para endereços de e-mail."
     }
   ],
   "changes": [
@@ -48,9 +54,6 @@
     },
     {
       "text": "Cada página é armazenada como imagem (cerca de 192 dpi, JPEG) com o texto sobreposto, então o PDF é maior que o EPUB."
-    },
-    {
-      "text": "O sumário não vira marcadores de PDF, e os links não são clicáveis no PDF."
     }
   ],
   "faq": [

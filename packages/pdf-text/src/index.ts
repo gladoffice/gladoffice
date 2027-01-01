@@ -17,7 +17,15 @@ export {
 } from './pdf'
 export { pagePicture } from './picture'
 export { embedShapedFont } from './shaped-font'
-export { asArtifact, drawPictureRuns, PdfTags, type PageRun, type PdfTag } from './tags'
+export {
+  asArtifact,
+  drawPictureRuns,
+  listItem,
+  PdfTags,
+  type OpenList,
+  type PageRun,
+  type PdfTag,
+} from './tags'
 export { bidiRuns } from './shaping'
 export {
   fetchSubsetWasm,
@@ -32,6 +40,9 @@ export {
   keepUndrawnInPicture,
   isWebLink,
   lineShows,
+  shownBox,
+  shownPart,
+  uprightOpacity,
   pageLinks,
   notInTextLayer,
   pictureTexts,

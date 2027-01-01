@@ -57,6 +57,7 @@ export default {
     'ajustes de imagen, brillo, contraste, saturación, desenfoque, sepia, escala de grises, blanco y negro',
   'toolbar.image.Crop to shape':
     'máscara de forma, recorte circular, recortar en círculo, foto redonda',
+  'toolbar.image.Smart Upscale': 'mejorar calidad, superresolución, enfocar, agrandar imagen',
   'toolbar.image.Remove background':
     'quitar fondo, eliminar fondo, fondo transparente, recortar sujeto',
   'toolbar.image.Radius': 'esquinas redondeadas, redondear bordes, radio de esquina',
@@ -134,4 +135,5 @@ export default {
   'panel.status.fly-through':
     'movimiento de cámara, recorrido virtual, modelo 3D, escenario continuo, juego de plataformas, camino en perspectiva, fondo de diapositivas',
   'export.astro': 'Astro, sitio estático, proyecto web, código fuente',
+  'export.hugo': 'Hugo, sitio estático, proyecto web, código fuente',
 }

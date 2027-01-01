@@ -55,6 +55,7 @@ import {
   verticalPageCss,
   leadLeakCss,
   tablesApartCss,
+  splitIndentCss,
 } from './pagination-preview-model'
 import type { PreviewProps } from './pagination-preview-props'
 import type { LayoutFields } from '@gladoffice/docs-core/layout-fields'
@@ -451,7 +452,11 @@ export function snapshotPreview(props: PreviewProps) {
     state.vertCss = liveGeoms.some((g) => g.vertical)
       ? verticalPageCss(blocks, computed, sections, liveGeoms, floats)
       : ''
-    state.leakCss = [leadLeakCss(blocks, computed), tablesApartCss(blocks, computed)].join('\n')
+    state.leakCss = [
+      leadLeakCss(blocks, computed),
+      tablesApartCss(blocks, computed),
+      splitIndentCss(blocks, computed, sections),
+    ].join('\n')
     state.slices = computed
     state.fields = domLayoutFields(blocks, computed, props.parsed.styles, hfParts)
     state.pageNotes = pageFootnotesOf ? pageFootnotesOf(blocks, computed) : []

@@ -431,7 +431,8 @@
     {/if}
   {/snippet}
   {#snippet windowControls()}
-    {#if titleBar.frame === 'own'}
+    <!-- on Windows the system draws them (docs/spec/desktop.md, Window frame) -->
+    {#if titleBar.frame === 'own' && !titleBar.overlay}
       <WindowControls />
     {/if}
   {/snippet}

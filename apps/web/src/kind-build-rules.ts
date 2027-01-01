@@ -172,31 +172,47 @@ export const officeLastSteps: AfterOpenRule = {
 }
 
 /**
+ * the later built-in sounds (`onUseAfterOpen`, and `workerPartsOnUse` of the .pptx save worker,
+ * which renders a deck's sounds into the file; sound-effects.md, Loading): recipes by group
+ */
+export const laterSounds: AfterOpenRule = {
+  module: /\/packages\/music-core\/src\/sfx\/sfx2\/[\w-]+\.ts$/,
+  why: 'the built-in sounds past the first 101, so one plays, and a document with one exports, offline',
+}
+
+/**
  * the artboard editor's parts that load when first shown (`onUseAfterOpen`;
  * docs/spec/editors/design.md, First open; packages/artboard/src/components/lazy-parts.ts)
  */
 export const artboardOnUse: AfterOpenRule[] = [
   {
     module:
-      /\/packages\/artboard\/src\/components\/(?:dialogs\/(?:Export|HeaderFooter|CustomShows|Zoom|Equation|RemoveBackground|Resize|BulkCreate|Translate|Shortcuts)Dialog|dialogs\/(?:RecordingBar|CommandPalette|PresentMode|WebPresent|PresenterView)|print\/PrintDialog|canvas\/(?:SlideSorter|OutlineView|FoldLayer|AgentVeil)|toolbar\/(?:ChartDataDialog|ChartControls|LineControls|SmartArtControls|ShowMenu)|panels\/(?:(?:Design|Elements|Text|Uploads|Draw|Layers|Comments|Animate)Panel|SegmentNotes)|library\/TemplateLibrary|canvas\/(?:MasterViewBar|PenChip)|find\/FindBar|pickers\/ColorPicker)\.svelte$|\/packages\/ui\/src\/wheel-zoom\.ts$/,
+      /\/packages\/artboard\/src\/components\/(?:dialogs\/(?:Export|HeaderFooter|CustomShows|Zoom|Equation|RemoveBackground|Resize|BulkCreate|Translate|Shortcuts|Choice)Dialog|dialogs\/(?:RecordingBar|CommandPalette|PresentMode|WebPresent|PresenterView)|print\/PrintDialog|canvas\/(?:SlideSorter|OutlineView|FoldLayer|AgentVeil)|toolbar\/(?:ChartDataDialog|ChartControls|LineControls|SmartArtControls|ShowMenu)|panels\/(?:(?:Design|Elements|Text|Uploads|Draw|Layers|Comments|Animate)Panel|SegmentNotes)|library\/TemplateLibrary|canvas\/(?:MasterViewBar|PenChip)|find\/FindBar|pickers\/ColorPicker)\.svelte$|\/packages\/ui\/src\/wheel-zoom\.ts$/,
     why: 'the dialogs, the show, the sorter and outline views, the side panels, the template library, the mode bars except Annotate for AI, the fold guides of a leaflet, the veil while the AI edits, the notes of the segments of a timeline, the controls of a selected chart, line or diagram, the colour picker and the wheel pager',
   },
   {
-    module: /\/packages\/artboard\/src\/export\/(?:glad-package|pptx-pages)\.ts$/,
-    why: 'the .glad worker every .glad and .pptx save goes through, and the one slide size of every export to PowerPoint',
+    module: /\/packages\/artboard\/src\/(?:export\/(?:glad-package|pptx-pages)|pptx\/copy)\.ts$/,
+    why: "the .glad worker every .glad and .pptx save goes through, the one slide size of every export to PowerPoint, and what opens a translated deck's copy, which an AI on this computer can write offline",
   },
   {
-    module: /\/packages\/artboard\/src\/export\/picture-metadata\.ts$/,
-    why: "what cuts the camera data of a photo's PowerPoint save and export, which fail without it",
+    module: /\/packages\/artboard\/src\/export\/(?:living-pptx|picture-metadata)\.ts$/,
+    why: 'what every PowerPoint save and export loads, which fail without it: it cuts the camera data of photos and makes a Living Photo a clip',
   },
   {
     module: /\/packages\/pptx-artboard\/src\/preset-player\.ts$/,
     why: "what plays PowerPoint's own animation presets in a show, which plays the nearest without it",
   },
+  laterSounds,
   officeLastSteps,
   fontEmbedding,
   colorField,
 ]
+
+/** Slides' recorded talk in a .pptx (`onUseAfterOpen`; editors/design-slide-tools.md, PowerPoint) */
+export const talkOnUse: AfterOpenRule = {
+  module: /\/packages\/artboard\/src\/talk\/narration\.ts$/,
+  why: "what writes a deck's recorded talk as PowerPoint's narration, without which its .pptx save fails",
+}
 
 // Design's website parts (`onUseAfterOpen`): the idle on-use fetch and the offline copy
 export const websiteOnUse: AfterOpenRule = {
@@ -242,8 +258,8 @@ export const imageOnUse: AfterOpenRule[] = [
   },
   {
     module:
-      /\/packages\/image-editor\/src\/(?:(?:layer-keys|size\/fit-editor|text\/commit|layers\/(?:psd|composite)|formats\/(?:loss-text|save-options|ask-options|avif-native|bmp|ico))\.ts|formats\/Notice\.svelte)$/,
-    why: "the BMP and ICO writers, the layer ids of a .gladimage, a layered picture's fit to the editor's size, its text layers' fonts, a PSD's adjustment layers and their flattening (codec.ts, layered), the notice of what it or a flat save does not keep, Save As' options card and AVIF's page side (the desktop's native encoder or the formats Worker's), so a PSD opens and a JPEG, WebP or AVIF saves for the first time offline",
+      /\/packages\/image-editor\/src\/(?:(?:layer-keys|size\/fit-editor|text\/commit|layers\/(?:psd|composite)|formats\/(?:loss-text|deep|save-options|ask-options|avif-native|bmp|ico))\.ts|formats\/Notice\.svelte)$/,
+    why: "the BMP and ICO writers, the layer ids of a .gladimage, a layered picture's fit to the editor's size, its text layers' fonts, a PSD's adjustment layers and their flattening (codec.ts, layered), the notice of what it or a flat save does not keep, what tells whether a save keeps 16 bits a channel, Save As' options card and AVIF's page side (the desktop's native encoder or the formats Worker's), so a PSD opens and a JPEG, WebP or AVIF saves for the first time offline",
   },
   colorField,
 ]
@@ -256,8 +272,8 @@ export const imageOnUse: AfterOpenRule[] = [
 export const imageWorkerParts: AfterOpenRule[] = [
   {
     module:
-      /\/packages\/image-editor\/src\/(?:formats\/(?:gif-frames|gif|psd|gladimage|tga|tiff|png-info|finish|carry|losses|png-indexed|webp-lossless|avif-encode)|animation\/gif-out|size\/fit-editor)\.ts$/,
-    why: "the formats Worker's GIF, PSD, .gladimage, TGA and TIFF readers and writers, a PNG's Info and profile, the EXIF, XMP and profile a save of an opened file carries, its indexed PNG, lossless WebP and AVIF encoders and the fit of a decoded picture to the editor's size, so these open and save offline",
+      /\/packages\/image-editor\/src\/(?:formats\/(?:gif-frames|gif|psd|gladimage|tga|tiff|png-info|finish|carry|losses|deep-file|png-indexed|webp-lossless|avif-encode)|animation\/gif-out|size\/fit-editor)\.ts$/,
+    why: "the formats Worker's GIF, PSD, .gladimage, TGA and TIFF readers and writers, a PNG's Info and profile, the EXIF, XMP and profile a save of an opened file carries, its writer of 16 bits a channel, its indexed PNG, lossless WebP and AVIF encoders and the fit of a decoded picture to the editor's size, so these open and save offline",
   },
 ]
 
@@ -426,6 +442,10 @@ export const svgLikely: AfterOpenRule[] = [
     module: /\/apps\/svg\/src\/components\/Timeline\/Timeline\.svelte$/,
     why: "Animate mode's timeline (lazy-parts.ts, timeline)",
   },
+  {
+    module: /\/apps\/svg\/src\/io\/svg-copy\.ts$/,
+    why: 'the recovery copy made in a worker, wanted seconds after the first edit (mount.ts)',
+  },
   lazySelect('Properties: stroke cap and join, bone, font weight, blend mode'),
 ]
 
@@ -544,9 +564,14 @@ export const audioOnUse: AfterOpenRule[] = [
       /\/(?:apps\/audio\/src\/SoundPicker\.svelte|packages\/music-core\/src\/sfx\/index\.ts)$/,
     why: 'the sound effects picker and the renderer of the sounds it inserts, so a first offline insert finds them',
   },
+  laterSounds,
   {
     module: /\/(?:apps\/audio\/src\/score|packages\/music-library\/src\/preview\.svelte)\.ts$/,
     why: 'a score track (audio.md, Score tracks): its reader and the player whose Worker renders it, so a project with a song opens offline',
+  },
+  {
+    module: /\/(?:apps\/audio\/src\/SoundLayers\.svelte|packages\/audio-core\/src\/gladsound\.ts)$/,
+    why: 'a `.gladsound` and the panel of its layers (sound-effects.md), so one opens offline',
   },
 ]
 

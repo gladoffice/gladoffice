@@ -1121,7 +1121,18 @@ const ROWS: Row[] = [
       check: matrixTurn(to),
     })),
   ]),
-  // Slides' handouts and a website's Astro project (SL2, AB13), under the dialog's names
+  // a video as a deck, in Node (video.md, Videos as presentations)
+  {
+    source: CAPTIONED_GLAD,
+    to: 'deck',
+    check: async (out, _, warnings) => {
+      const doc = await readGladFile(out.replace(/\.\w+$/, '-deck.glad'))
+      expect(doc.kind).toBe('deck')
+      expect(doc.pages[0].timeline.segments).toEqual([{ start: 0 }])
+      expect(warnings.map(({ code }) => code)).toContain('video_parts_dropped')
+    },
+  },
+  // Slides' handouts and a website's Astro and Hugo projects (SL2, AB13), under the dialog's names
   ...(
     [
       [MATRIX_DECK_GLAD, 1],
@@ -1146,6 +1157,15 @@ const ROWS: Row[] = [
       const files = zip(out.replace(/\.astro$/, '-astro.zip'))
       expect(strFromU8(files['package.json']!)).toContain('"astro"')
       expect(Object.keys(files).some((n) => /^src\/pages\/.+\.astro$/.test(n))).toBe(true)
+    },
+  },
+  {
+    source: MATRIX_SITE_GLAD,
+    to: 'hugo',
+    browser: true,
+    check: (out) => {
+      const files = zip(out.replace(/\.hugo$/, '-hugo.zip'))
+      expect(Object.keys(files)).toEqual(expect.arrayContaining(['hugo.toml', 'content/_index.md']))
     },
   },
   {
@@ -1275,6 +1295,7 @@ beforeAll(async () => {
   await writeGladFile(MATRIX_VIDEO_GLAD, { ...design, kind: 'video' })
   await writeGladFile(CAPTIONED_GLAD, {
     ...design,
+    kind: 'video',
     captions: { cues: [{ id: 'c1', start: 200, end: 1500, text: 'A caption' }] },
   })
   const sfnt = new Uint8Array(readFileSync(CARLITO))

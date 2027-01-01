@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: Apache-2.0
+# Turkish (docs/spec/music/singer.md, Spelling rules).
+# ğ is a glide between front vowels, and elsewhere only keeps its vowels apart
+(?<=[eiöü]_)ğ(?=[eiöü]) = Y
+ğ = .
+c = D ZH
+ç = T SH
+ş = SH
+ı = EU
+ö = OE
+ü = UE
+n(?=_[kg]) = NG

@@ -20,8 +20,14 @@ same core crate (docs/spec/mobile.md).
   (`preload.ts`, one frozen `window.gladofficeDesktop`), the `app://` and
   `gladoffice-content://` protocols (`serve.ts`), the IPC gate (`gate.ts`, the command list
   in `commands.ts`, the permission and navigation policy in `policy.ts`), the addon loader
-  (`addon.ts`), the native compute utility process (`compute.ts`, `compute-host.ts`) and the phone
-  remote's server and page (`phone-remote.ts`, `phone-remote-page.ts`; docs/spec/phone-remote.md).
+  (`addon.ts`), the native compute utility process (`compute.ts`, `compute-host.ts`), the phone
+  remote's server and page (`phone-remote.ts`, `phone-remote-page.ts`; docs/spec/phone-remote.md),
+  publishing a website to Cloudflare or GitHub (`publish.ts`; docs/spec/publish-site.md),
+  its articles there (`content.ts`; docs/spec/site-content.md), signing in for both (`sign-in.ts`;
+  docs/spec/publish-sign-in.md),
+  offline mode (`offline.ts`, `offline-worker.ts`), the quick bar (`quickbar*.ts`), Presenter
+  View's window (`presenter-window.ts`), screen sharing (`screen-share.ts`), spelling (`spell.ts`),
+  updates (`updates.ts`) and the guard before AI requests and local agents (`agent-guard.ts`).
   `build.mjs` bundles them into `electron/out/`; `addon-build.mjs` builds the addon and the
   engine with cargo and copies them there.
 - `native/`: the Rust workspace. `core/` (`gladoffice-desktop-core`): atomic save, granted
@@ -33,10 +39,14 @@ same core crate (docs/spec/mobile.md).
 - `electron-builder.json`: the packages (identifier, names, icons, file associations, fuses,
   languages, asset names); `scripts/package.mjs` stages the app and builds them.
 - `windows/file-associations.nsh`: the NSIS installer's association hooks; `mac/`: the
-  macOS entitlements.
+  macOS entitlements; `flatpak/` and `homebrew/`: the Flatpak's and the cask's sources. A release
+  carries the `.deb`, the AppImage, the Windows installer and the Apple silicon `.dmg`; `.rpm`,
+  Flatpak and an Intel `.dmg` are not released.
 - `scripts/app-web.mjs`: builds the `dist/` the app carries (`--desktop`).
 - `scripts/release-assets.mjs`, `apt-repo.mjs`, `deb-apt-source.mjs`, `deb-version.mjs`,
-  `verify-deb.mjs`, `launch-check.mjs`, `sizes.mjs`: release, apt repository and checks;
+  `verify-deb.mjs`, `verify-appimage.mjs`, `launch-check.mjs`, `sizes.mjs`: release, apt
+  repository and checks; `flatpak.mjs`, `homebrew-cask.mjs`: those two packages;
+  `offline-list.mjs`: the pinned list offline mode checks its files against;
   `onnxruntime.mjs`, `tesseract.mjs`: the native libraries staged beside the app, into
   `.cache/desktop-libraries/`, where `package.mjs` looks (`onnxruntime.mjs` by default;
   `tesseract.mjs build <target> <folder>` names its folder).

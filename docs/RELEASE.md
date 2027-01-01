@@ -143,12 +143,10 @@ a Windows release of `alpha.0` or an `alpha.0.dev.N` has the installer and no St
    ([deploy-cloudflare.md](deploy-cloudflare.md), step 9). After a system's first desktop
    release (or to point the Install dialog at a newer one) set its tag in
    `apps/web/src/desktop-releases.json` and commit it: the next web deploy's Install dialog
-   offers that system ([spec/shell.md](spec/shell.md), Install). macOS only once the dialog has
-   its note on Open Anyway (TODO.md, "The macOS app's words"). With the first one, the desktop
-   guide goes live ([spec/help-site.md](spec/help-site.md), Guide pages). **Before the app packages are
+   offers that system ([spec/shell.md](spec/shell.md), Install). **Before the app packages are
    published**, with the web release deployed: `node tools/check-app-models.mjs <the app
-build's dist>` must say every model piece is on gladoffice.com (the apps download Colorize's
-   and Smart Denoise's models from `models/<sha>/`; [spec/desktop.md](spec/desktop.md), What
+build's dist>` must say every model piece is on gladoffice.com (the apps download Smart
+   Denoise's and speech to text's models from `models/<sha>/`; [spec/desktop.md](spec/desktop.md), What
    the app carries). A web deploy whose model changed drops the old `models/<sha>/`: copy the
    old folder into the deploy while an app release that names it is supported.
    **Once, before the first public release** (and again only when `tools/aac-wasm/build.mjs`
@@ -210,6 +208,31 @@ everyone. A fault that `brew style` or `brew audit` names is mended in
 `apps/desktop/homebrew/gladoffice.rb`, never in the tap alone
 ([spec/desktop.md](spec/desktop.md), Homebrew).
 
+### Flatpak
+
+Not released yet: the first time needs the Pages project below and a green run. After a desktop
+release with Linux ([spec/desktop.md](spec/desktop.md), Flatpak):
+
+```bash
+tag=v1.0.0-alpha.1
+gh workflow run desktop-flatpak.yml -R gladoffice/gladoffice --ref main -f tag=$tag -f repository=true
+```
+
+`build` makes the Flatpak from the tag's published `.deb`, installs it and starts it; without
+`repository` the run ends there and is only a test. `repository` waits for your approval (the
+Environment `desktop-release`, for the apt key) and publishes nothing: it leaves two artifacts, put
+online by hand, the assets first, as the site leads to them:
+
+```bash
+gh run download <run id> -R gladoffice/gladoffice -n gladoffice-flatpak-assets -D flatpak-assets
+gh run download <run id> -R gladoffice/gladoffice -n gladoffice-flatpak-repository -D dist-flatpak
+gh release upload "$tag" -R gladoffice/gladoffice flatpak-assets/*
+npx wrangler pages deploy dist-flatpak --project-name gladoffice-flatpak --branch main
+flatpak install --user https://flatpak.gladoffice.com/gladoffice.flatpakref   # as a user does
+```
+
+Keep the assets of the release before: an update that began before the deploy still asks for them.
+
 ## The web build's manifest and provenance
 
 Owner decisions, 2026-11-28. Every release says what gladoffice.com should serve and where
@@ -229,8 +252,8 @@ the release gate (`release-gate.yml`, as `desktop-release.yml` does), on GitHub'
    `gladoffice-web` (90 days). It deploys nothing.
 2. `provenance` attests the manifest and the tarball with GitHub artifact attestations
    (`actions/attest-build-provenance`, pinned by commit; no key to keep). The attestation
-   names the repository, the workflow file, the tag and the commit. A repository must be
-   public for it (the repository will be). It publishes nothing: the manifest goes on the
+   names the repository, the workflow file, the tag and the commit. It needs a public
+   repository. It publishes nothing: the manifest goes on the
    release only once that build is live (`publish`, below).
 
 3. `on-main` fails a tag whose commit is not in `main` (the compare API: behind or
@@ -383,6 +406,30 @@ still in a cache, or a Cloudflare feature rewrites pages (Email Address Obfuscat
 Rocket Loader change the bytes of HTML; they stay off,
 [deploy-cloudflare.md](deploy-cloudflare.md) step 1). A deploy that does not match is a
 failed release check; do not edit the manifest.
+
+**The same from the command line** (`gladoffice verify-site <url> [--all] [--manifest <file>]`,
+`packages/cli/src/commands/verify-site-run.ts`): for a person who has the CLI and no checkout.
+
+- It runs this tool's own `checkManifest`, so there is one comparison. Budget: 200 lines
+  without tests.
+- The list is that of the newest GitHub release that has one, asked of GitHub's API: not
+  `releases/latest`, which is a desktop release. `--manifest` takes a file instead, such as one
+  `gh attestation verify` proved; the command itself proves only what GitHub's TLS does.
+- By default it checks what a browser runs: `.js`, `.mjs`, `.css`, `.html` and `.wasm`, and
+  the content pages' header rules, without the help, docs and style sections (about 3,900 of
+  gladoffice.com's 42,000 files). `--all` checks every file the address serves.
+- Any address on one of `SITES` means that site; any other address is a copy of the app
+  (`dist`).
+- A difference exits 2 (`invalid_file`) with the first 50 problems in `detail.problems`; a site
+  or a list that cannot be read exits 3. One file is read first, so a dead address is said at
+  once.
+- No MCP tool: it is a person's check, and the tool list is at its cap.
+
+Acceptance (`packages/cli/tests/verify-site.test.ts`): `verify-site compares the app's code
+with the newest release that has a file list`, `verify-site --all checks every file the address
+serves`, `a changed and a missing file exit 2 and are named`, `verify-site takes a downloaded
+list and a copy of the app on another host`, `an address, a list or a site that cannot be read
+is said at once`.
 
 Acceptance (`tools/tests/release-manifest.test.mjs`): `the manifest has one line for every
 file of every folder: its SHA-256 and its path, sorted by bytes`, `sha256sum reads the
@@ -642,8 +689,8 @@ release's notes. Trigger the suite afterwards anyway.
   # 1. the release commit, clean, with its pictures and fonts
   git status --short                                   # nothing
   bun install --frozen-lockfile && bun run assets:fetch
-  # 2. the production build with the converter, as the deploy has it (the deploy's address
-  #    variables stay unset: the sites they name are not online before the first deploy)
+  # 2. the production build with the converter, as the deploy has it, but without the deploy's
+  #    address variables
   GLADOFFICE_CONVERT_DIR=../convert-release-2026-11-13/convert flock ../tmp/build.lock bun run build:web
   node tools/check-web-build.mjs
   # 3. nothing else running: no build, test, E2E, benchmark or other agent (idle load is
@@ -669,7 +716,7 @@ release's notes. Trigger the suite afterwards anyway.
   from its mobile reports (`<page>-mobile-<n>.json`: the audits `lcp-breakdown-insight` and
   `lcp-discovery-insight` say which phase is long, the main-thread and network audits what
   fills it) and open a TODO item; the target is the owner's, so a page over it is reported,
-  not waved through. Repeat once on the real hosting after the first deploy:
+  not waved through. Repeat on the real hosting after the deploy:
   `node tools/release-lcp-check.mjs --url https://gladoffice.com` (the same machine rules).
   Without Lighthouse (no `node_modules`), do it by hand in Chrome DevTools: a new Incognito
   window, DevTools › Lighthouse, Mode "Navigation", Device "Mobile", only Performance, then
@@ -693,7 +740,8 @@ release's notes. Trigger the suite afterwards anyway.
   No sample has a video inside an element's time: save one from the Video editor (Save As,
   HyperFrames Composition), unzip it into `../tmp/video-hf/video/hf` before the loop, and watch it once with the
   CLI's `render`. Write the version, the errors and the warnings into
-  [spec/video.md](spec/video.md) (5, Contract); an error becomes a TODO line.
+  [spec/video.md](spec/video.md) (5, Contract), which also names the one known error, of the 3D
+  viewer; any other error becomes a TODO line.
 
 - **Screen-reader spot checks** (owner, before every formal release, while the full suite
   runs): the five checks in [spec/quality.md](spec/quality.md) › Release checks › Screen

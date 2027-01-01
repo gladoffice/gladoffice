@@ -56,6 +56,7 @@ import { FIRST_PAGE_OPS, reopenSaved, runEditOp, runPageTool } from './edit-ops'
 import { findTextPlaces, placesNote } from '../engine/pdfium/text-places';
 import { applyMarks, MARKING_OPS, REDACTION_EXECUTORS, type RedactionMark } from './redact';
 import { openPdfForExport } from './convert';
+import { keptNote, overflowNote } from '../app/ai/translate-op';
 import { Rejected, plural } from './rejected';
 import { readAttachment } from '../engine/pdfium/attachments';
 import { extractImages } from '../engine/convert/extractImages';
@@ -83,8 +84,10 @@ export interface PdfApplyEnv {
   readFile(path: string): Uint8Array | Promise<Uint8Array>;
   /** The bytes of any file an op names by path (`pdf_attachment_add`). */
   readAttachment?(path: string): Uint8Array | Promise<Uint8Array>;
-  /** The pixels of a picture an op names by path (`pdf_signature_place`, `pdf_background_add`). */
+  /** The pixels of a picture an op names by path (`pdf_signature_place`, `pdf_watermark_add`). */
   readPicture?(path: string): Promise<ImageSource>;
+  /** how many pages one batch may decorate; `MAX_PAGE_ARGUMENTS` when absent */
+  decorationPages?: number;
   /** The PDF's file name, for the `{file}` macro of headers and footers. */
   fileName?: string;
   /** The region that writes their `{date}` and `{time}`; the computer's when absent. */
@@ -261,6 +264,22 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
     writePdfInfo(state.doc, info);
     state.edited = true;
     return `set the Info (${Object.keys(info).join(', ')})`;
+  },
+  async pdf_texts_write(input, state, env, out) {
+    if (state.edited)
+      throw new Rejected('pdf_texts_write comes first in its batch: the ids are those of the file');
+    const { writePdfTexts } = await import('../engine/translate');
+    const { texts, lang } = input as { texts: Record<string, string>; lang: string };
+    const { bytes, count, overflow, kept } = await writePdfTexts(state.doc, texts, lang);
+    await reopenSaved(state, env, bytes);
+    if (overflow.length)
+      out.warnings.push({
+        code: 'text_overflow',
+        message: `op ${out.index}: ${overflowNote(overflow)}`,
+      });
+    if (kept.length)
+      out.warnings.push({ code: 'text_kept', message: `op ${out.index}: ${keptNote(kept)}` });
+    return `wrote ${plural(count, 'text')} in ${lang}`;
   },
   async pdf_compress(input, state, env, out) {
     // as the app, measured against the file as stored: a full rewrite alone may shrink it
@@ -550,7 +569,7 @@ async function applyOps(
     edited: false,
     redacted: new Set(),
     marks: [],
-    decorationPagesLeft: MAX_PAGE_ARGUMENTS,
+    decorationPagesLeft: env.decorationPages ?? MAX_PAGE_ARGUMENTS,
     input: bytes,
   };
   const records: string[] = [];

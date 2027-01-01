@@ -19,7 +19,7 @@ export default {
   // About
   aboutTitle: 'Perihal {brand}',
   aboutDescription:
-    'Aplikasi pejabat web/desktop sumber terbuka berteraskan privasi: dokumen, hamparan, persembahan, PDF, reka bentuk, video, imej, muzik & skor… tanpa akaun, tanpa penjejakan',
+    'Apakah aplikasi ini dan apa fungsinya, versi yang ada dalam talian, tempat kod sumber dan lesennya, serta cara menghubungi kami.',
   aboutIntro: '{brand} ialah suite pejabat percuma dan sumber terbuka untuk pelayar dan desktop.',
   aboutApps:
     'Suite ini menyediakan alat untuk dokumen, hamparan, persembahan, PDF, reka bentuk, model contoh laman web dan apl, video, imej, lukisan vektor, muzik, audio, serta kod dan teks.',
@@ -112,8 +112,7 @@ export default {
     'Real-ESRGAN (untuk membesarkan gambar; pembangunnya melatih model ini menggunakan set gambar DF2K dan OST. DIV2K, sebahagian daripada DF2K, “disediakan untuk tujuan penyelidikan akademik sahaja”);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba dan pypinyin (teks ke pertuturan luar talian; data latihan suara Cina Kokoro dilesenkan daripada LongMaoData).',
-  builtOnSpeechToText:
-    'Whisper, Silero VAD dan OpenCC (pertuturan kepada teks di luar talian; OpenAI melatih Whisper dengan 680,000 jam audio dan transkrip yang dikumpulkan daripada Internet, yang tidak diterbitkannya);',
+  builtOnSpeechToText: 'Whisper, Silero VAD dan OpenCC (pertuturan kepada teks di luar talian);',
   enginesText:
     'Lesen dan penghargaan bagi enjin dan pustaka tersebut terdapat dalam {notices}; penghargaan lanjut terdapat dalam {notice}.',
   mtxText:
@@ -168,13 +167,20 @@ export default {
     'Tiada sumber luaran. Templat dan fail lain dihoskan pada domain kami sendiri; kami tidak memaut terus atau membenamkan kandungan daripada laman lain.',
   documentsHeading: 'Dokumen anda',
   documentsText:
-    'Dokumen yang anda buka, cipta dan sunting tidak pernah meninggalkan peranti anda. Storan pelayar (IndexedDB) menyimpan senarai fail terkini dan salinan pemulihan yang melindungi kerja yang belum disimpan. Cache luar talian hanya menyimpan apl dan fail yang dimuat turun oleh apl daripada laman kami sendiri: templat, imej, muzik dan fon, serta penukar, data pengecaman teks, model AI dan suara selepas anda menggunakannya. Dokumen anda tidak pernah disimpan dalam cache ini.',
+    'Dokumen yang anda buka, cipta dan sunting tidak pernah meninggalkan peranti anda. Selain yang dihantar kepada penyedia AI (di bawah), terdapat tiga pengecualian, dan semuanya anda sendiri yang mulakan. Apabila laman web lain menghantar fail kepada GladOffice dan anda bersetuju untuk membukanya, menyimpan akan menghantar fail yang telah disunting kembali ke laman web itu. Kawalan jauh telefon dalam apl desktop menghantar slaid dan nota penceramah anda ke telefon melalui rangkaian setempat, tanpa penyulitan. Apabila anda menerbitkan laman web, failnya dihantar kepada perkhidmatan yang anda pilih (di bawah).Storan pelayar (IndexedDB) menyimpan senarai fail terkini dan salinan pemulihan yang melindungi kerja yang belum disimpan. Cache luar talian hanya menyimpan apl dan fail yang dimuat turun oleh apl daripada laman kami sendiri (templat, imej, muzik dan fon, serta penukar, data pengecaman teks, model AI dan suara selepas anda menggunakannya), bukan dokumen anda.',
   aiHeading: 'AI',
   aiText:
-    'AI dimatikan secara lalai. Kandungan hanya dihantar selepas anda mengkonfigurasi penyedia AI sendiri dan menekan Hantar. Kandungan dihantar terus daripada pelayar kepada penyedia itu, tertakluk pada dasar privasinya. Tiada pelayan kami sebagai perantara dan kunci anda kekal pada peranti anda. Pengecaman teks, pengalihan keluar latar belakang, pengalihan keluar objek dengan AI dan teks kepada pertuturan tidak memerlukan penyedia. Fungsi ini berjalan pada peranti anda dengan model dan data yang dimuat turun daripada laman kami sendiri pada penggunaan pertama. Apa yang diproses kekal pada peranti anda.',
+    'AI dimatikan secara lalai. Selepas anda mengkonfigurasi penyedia AI sendiri, kandungan dihantar kepadanya, terus daripada pelayar anda, hanya apabila anda menekan Hantar atau memulakan arahan AI, seperti Terjemah dokumen, Semak ejaan atau Jana gambar. Uji sambungan dan Gunakan tetapan ini menghantar ujian ringkas. Tiada pelayan kami sebagai perantara dan kunci anda kekal pada peranti anda. Pengecaman teks, pengecaman pertuturan, pengalihan keluar latar belakang, pengalihan keluar objek dengan AI, Pembesaran dan penambahbaikan pintar, Pengurangan hingar pintar dan teks kepada pertuturan tidak memerlukan penyedia: fungsi ini berjalan pada peranti anda dengan model dan data yang dimuat turun daripada laman kami sendiri pada penggunaan pertama, dan apa yang diproses kekal pada peranti anda.',
   externalHeading: 'Kandungan luaran dalam dokumen',
   externalText:
     'Imej pada laman lain yang dipautkan oleh dokumen tidak dimuatkan. GladOffice memaparkan pemegang tempat atau pautan sebagai ganti, jadi tiada sambungan ke laman lain apabila dokumen dibuka. Kandungan yang anda sendiri benamkan dalam Design, Website & App dan Slides, seperti video atau peta, hanya dimuatkan daripada laman sumber selepas anda menekan Pratonton. Laman yang dieksport memuatkannya seperti biasa. Apabila anda menandatangani dokumen dengan cap masa, hanya cap jari digital tandatangan dihantar ke pelayan cap masa yang anda tetapkan.',
+  publishHeading: 'Menerbitkan laman web',
+  publishText:
+    'Apabila anda menekan Terbitkan, GladOffice menghantar fail laman web dan token akses atau daftar masuk anda terus dari peranti anda kepada perkhidmatan yang anda pilih, Cloudflare atau GitHub, dan tidak kepada sesiapa lagi. Apabila anda menekan Daftar masuk, atau membuka atau menyimpan artikel laman web yang telah diterbitkan, GladOffice turut berhubung terus dengan perkhidmatan itu. Selain itu, tiada apa-apa dihantar sebelum anda menekan Terbitkan. Sesiapa sahaja boleh membuka laman yang diterbitkan, dan semua orang boleh melihat fail dalam repositori awam.',
+  publishToken:
+    'Token atau daftar masuk tidak pernah menjadi sebahagian daripada dokumen atau sandaran tetapan. Dalam aplikasi desktop, ia disimpan dalam keychain sistem anda atau, jika tiada, hanya sehingga anda menutup aplikasi; baris perintah menyimpan daftar masuknya dalam fail yang hanya anda boleh baca. Dalam aplikasi web, yang hanya menerbitkan ke GitHub, token disimpan dalam memori sehingga anda menutup atau memuat semula halaman atau, jika anda memilih untuk mengingatnya, disimpan tanpa penyulitan dalam pelayar ini sehingga anda mengosongkan data laman. Lupakan token atau Daftar keluar membuangnya pada bila-bila masa.',
+  publishKept:
+    'Dokumen mengingati tempat laman web itu: untuk Cloudflare, akaun, nama dan alamat; untuk GitHub, repositori, cawangan dan folder. Repositori itu juga menyimpan ID dalaman dokumen dan senarai fail laman web.',
   logsHeading: 'Log pelayan',
   logsText:
     'Laman ini terdiri daripada halaman statik yang dihoskan pada Cloudflare; kami tidak mengendalikan pelayan sendiri dan tidak menyimpan log akses. Untuk menghantar halaman dan menyekat serangan, Cloudflare memproses butiran teknikal setiap lawatan (seperti alamat IP dan butiran pelayar, serta kuki keselamatan apabila diperlukan) di bawah {cloudflarePolicy}, bukan di bawah kawalan kami. Kami telah mematikan setiap ciri statistik pilihan Cloudflare (seperti Web Analytics dan cerapan prestasi pelayar), dan halaman kami tidak mengandungi sebarang skrip analitik; papan pemuka hanya menunjukkan jumlah keseluruhan yang disediakan secara terbina dalam oleh platform, dan tidak pernah menunjukkan pelawat individu.',
@@ -192,7 +198,7 @@ export default {
     'Penggunaan maklumat oleh GladOffice Bridge mematuhi Dasar Data Pengguna Chrome Web Store, termasuk keperluan Penggunaan Terhad (Limited Use).',
   desktopHeading: 'Apl desktop dan mudah alih, baris perintah',
   desktopText:
-    'Apl desktop dan mudah alih serta alat baris perintah tidak mengumpulkan sebarang data. Dalam apl, AI berfungsi seperti yang diterangkan di atas, kecuali permintaan dihantar daripada apl, bukannya pelayar. Kunci yang anda pilih untuk disimpan disimpan dalam storan selamat sistem. Apl desktop menyemak keluaran baharu kira-kira sekali sehari di GitHub, tempat keluaran diterbitkan. Apl tidak menghantar sebarang pengecam selain nombor versinya. Dalam Kemas kini dan storan, anda boleh memilih untuk menerima pemberitahuan terlebih dahulu atau tidak menyemak langsung. Alat baris perintah tidak membuat sebarang permintaan rangkaian dengan sendirinya.',
+    'Apl desktop dan mudah alih serta alat baris perintah tidak mengumpulkan sebarang data. Dalam apl, AI berfungsi seperti yang diterangkan di atas, kecuali permintaan dihantar daripada apl, bukannya pelayar. Kunci yang anda pilih untuk disimpan disimpan dalam storan selamat sistem. Apl desktop menyemak keluaran baharu kira-kira sekali sehari di GitHub, tempat keluaran diterbitkan. Apl tidak menghantar sebarang pengecam selain nombor versinya. Dalam Kemas kini dan storan, anda boleh memilih untuk menerima pemberitahuan terlebih dahulu atau tidak menyemak langsung. Alat baris perintah hanya memuat turun imej yang alamatnya anda berikan, serta templat, muzik, imej dan fail pengecaman teks daripada laman kami sendiri apabila sesuatu perintah memerlukannya; perintah verify-sitenya juga membaca laman yang anda namakan dan senarai keluaran di GitHub. Perintah publish dan content miliknya menyambung ke Cloudflare atau GitHub dengan token akses anda apabila anda menjalankannya, untuk menerbitkan laman web atau untuk membaca dan menyimpan artikelnya.',
   changesHeading: 'Perubahan',
   changesText: 'Apabila halaman ini berubah, kami mengemas kini tarikh di penghujungnya.',
   questionsHeading: 'Cadangan dan soalan',

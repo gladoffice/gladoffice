@@ -13,13 +13,13 @@
   import { htmlLang } from '@gladoffice/i18n'
   import { locale, t } from '../../i18n'
   import {
-    astroExport,
     hasCaptionCues,
     htmlExport,
     motionDefaults,
     pagePicture,
     pagesZip,
     PER_PAGE_MS,
+    projectExport,
     svgExport,
   } from '../../export/dialog-exports'
   import { GLADOFFICE_MIME, htmlOutputFor } from '../../export/formats'
@@ -51,13 +51,20 @@
   import Segmented from '../ui/Segmented.svelte'
   import { ui } from '../uiState.svelte'
   import { templateMusicReady } from '../template-music-wait.svelte'
-  import { exportTiles, hyperFramesNotice, videoNotice, type Format } from './export-formats'
+  import {
+    exportTiles,
+    hyperFramesNotice,
+    isProject,
+    videoNotice,
+    type Format,
+  } from './export-formats'
   import { canEncodeWebpFrames } from '../../export/video/webp-probe'
   import ExportFooter from './ExportFooter.svelte'
   import ExportFormats from './ExportFormats.svelte'
-  import { annotate } from '../../annotate/state.svelte'
+  import { annotate } from '@gladoffice/annotate/state'
   import ExportHtmlOptions from './ExportHtmlOptions.svelte'
   import ExportMotionOptions from './ExportMotionOptions.svelte'
+  import PublishSiteRow from './PublishSiteRow.svelte'
   import FontScopeChoice from '@gladoffice/fonts/FontScopeChoice.svelte'
 
   type Scale = '1' | '2' | '3'
@@ -106,7 +113,7 @@
   const chosenPages = $derived(range === 'all' && multiPage ? allPages : [currentIndex])
   // a notice, never blocking (docs/spec/editors/website-app.md, Semantic HTML export)
   const noAlt = $derived(
-    format === 'html' || format === 'astro'
+    format === 'html' || isProject(format)
       ? missingAltList(
           missingAlt(doc, format === 'html' ? kind : resolveKind(doc)),
           t('Picture|missing alt text'),
@@ -127,7 +134,7 @@
   /** Escape, ✕ or the backdrop: ignored while a video is being made, which only the progress
    *  row's Cancel stops (docs/spec/video.md, 4; shell.md, Closing never cancels silently) */
   const dismiss = () => {
-    if (exporting && animated) return
+    if (exporting && (animated || frames)) return
     close()
   }
   const config = getEditorConfig()
@@ -235,6 +242,15 @@
 
   // …and starts on it
   if (untrack(() => config.toPptx && resolveKind(editor.doc) === 'deck')) format = 'pptx'
+  /** PowerPoint: the slides its clicks cannot carry whole, and whether they go as video clips */
+  let clipped = $state<number[]>([])
+  let asClips = $state(false)
+  $effect(() => {
+    if (ui.dialog !== 'export' || format !== 'pptx') return
+    void import('../../export/pptx-clips')
+      .then(({ clipSlides }) => (clipped = clipSlides(doc)))
+      .catch(() => (clipped = []))
+  })
   /** a format the user picked in this dialog (it then stays theirs) */
   let picked = false
   // a video document's export opens on Video, its whole video (docs/spec/video.md, 4)
@@ -367,14 +383,27 @@
       await templateMusicReady()
       if (['pdf', 'png', 'jpeg', 'handouts'].includes(format) && !(await confirmExportFonts(doc)))
         return
-      if (!(await confirmReplacedFonts(doc, format))) return
+      if (config.confirm && !(await confirmReplacedFonts(doc, format, config.confirm))) return
+      if ((format === 'html' || isProject(format)) && !ui.exportDoc)
+        await editor.standard.namePosts()
       const name = fileStem()
       const pageIndex = currentIndex
       if (format === 'pptx') {
         if (!config.toPptx) return
         // one slide size: a design's pages of other heights fit the first page's
         const { pptxDocument } = await import('../../export/pptx-pages')
-        const made = await config.toPptx(pptxDocument(doc), missingFonts)
+        let deck = pptxDocument(doc)
+        if (asClips && clipped.length) {
+          const { withSlideClips } = await import('../../export/pptx-clips')
+          videoAbort = new AbortController()
+          frames = { done: 0, total: 0, realtime: false }
+          deck = await withSlideClips(deck, clipped, {
+            signal: videoAbort.signal,
+            onProgress: (done, total) => (frames = { done, total, realtime: false }),
+          })
+          frames = null
+        }
+        const made = await config.toPptx(deck, missingFonts)
         const { bytes, skipped, effects, workbooks, flyThroughLosses, scaled, pictures } = made
         saved = await save(
           new Blob([bytes.slice()], {
@@ -420,8 +449,8 @@
         })
         saved = await save(out.blob, out.file)
         notice = 'Exported. Not embedded, so other devices may show another font: {fonts}'
-      } else if (format === 'astro') {
-        const out = await astroExport(doc, name, resolveKind(doc), {
+      } else if (isProject(format)) {
+        const out = await projectExport(format, doc, name, resolveKind(doc), {
           onMissingFonts,
           uiLang: htmlLang(locale.current),
           loadScheme: () => editor.loadScheme(),
@@ -550,7 +579,7 @@
     } catch (err) {
       // a cancelled video: nothing saved, the dialog stays for another try
       if (err instanceof DOMException && err.name === 'AbortError') {
-        if (animated) toast(t('Export cancelled'))
+        if (animated || frames) toast(t('Export cancelled'))
         return
       }
       console.error(err)
@@ -609,6 +638,9 @@
     }}
     onHtmlFormat={pickHtmlFormat}
   />
+  {#if resolveKind(doc) === 'site' && !ui.exportDoc}
+    <PublishSiteRow disabled={exporting} />
+  {/if}
 
   {#if ui.macros && (format === 'gladoffice' || format === 'pptx')}
     <!-- a .pptm's VBA project stays only in its own type (docs/spec/conversions.md, 11) -->
@@ -668,7 +700,7 @@
     />
   {/if}
 
-  {#if !['gladoffice', 'html', 'svg', 'handouts', 'docx', 'hyperframes', 'remotion', 'astro'].includes(format) && !animated}
+  {#if !['gladoffice', 'html', 'svg', 'handouts', 'docx', 'hyperframes', 'remotion', 'astro', 'hugo'].includes(format) && !animated}
     <div class="artboard-option-row quality-row">
       <span class="artboard-option-label">{t('Quality')}</span>
       <Segmented
@@ -715,6 +747,31 @@
     </label>
   {/if}
 
+  {#if format === 'pptx' && clipped.length}
+    <label class="artboard-toggle-row spaced">
+      <span class="artboard-option-label"
+        >{t('As video clips: {list}', {
+          list: clipped.map((i) => t('Slide {n}', { n: i + 1 })).join(', '),
+        })}</span
+      >
+      <input
+        type="checkbox"
+        class="sr-only"
+        bind:checked={asClips}
+        data-testid="export-slide-clips"
+        data-command="dialog.export.slide-clips"
+      />
+      <span aria-hidden="true" class="artboard-checkbox" class:on={asClips}>
+        <Icon icon={Check} size={12} strokeWidth={3} />
+      </span>
+    </label>
+    <p class="macros-note">
+      {t(
+        'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.',
+      )}
+    </p>
+  {/if}
+
   {#if format === 'png'}
     <label class="artboard-toggle-row spaced">
       <span class="artboard-option-label">{t('Transparent background')}</span>
@@ -730,7 +787,7 @@
     </label>
   {/if}
 
-  {#if !['gladoffice', 'html', 'handouts', 'hyperframes', 'remotion', 'astro'].includes(format) && multiPage}
+  {#if !['gladoffice', 'html', 'handouts', 'hyperframes', 'remotion', 'astro', 'hugo'].includes(format) && multiPage}
     <div class="artboard-option-row pages-row">
       <span class="artboard-option-label">{isVideo(doc) ? t('Scenes') : t('Pages')}</span>
       <Segmented

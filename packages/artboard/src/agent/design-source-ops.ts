@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { OpError } from '@gladoffice/platform/op-catalog'
 import { brandMarkdown, placeBrand, type BrandKit } from '../restyle/brand'
 import type { ArtboardDocument } from '../types'
+import { plainCopy } from '../utils/plain-copy'
 import { fontName, type OpContext, type OpRecord } from './op-common'
 
 /**
@@ -64,7 +65,7 @@ export function applyDesignSourceOp(
   let next: ArtboardDocument
   try {
     next = context.designMd(
-      JSON.parse(JSON.stringify(doc)) as ArtboardDocument,
+      plainCopy(doc),
       op.op === 'applyBrand' ? brandMarkdown(op, logo!) : op.markdown,
     )
   } catch (err) {

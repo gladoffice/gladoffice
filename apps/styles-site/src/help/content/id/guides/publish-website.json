@@ -1,0 +1,64 @@
+{
+  "title": "Publikasikan situs web ke Cloudflare atau GitHub | GladOffice",
+  "description": "Tayangkan situs web yang Anda desain di GladOffice: langsung ke akun Cloudflare Anda sendiri, atau lewat repositori milik Anda di GitHub.",
+  "h1": "Publikasikan situs web",
+  "lead": "Situs web yang Anda desain di aplikasi [Situs Web & Aplikasi](apps/site) masuk ke akun Cloudflare atau repositori GitHub Anda sendiri. Siapa pun di internet dapat membukanya.",
+  "glyph": "globe",
+  "sections": [
+    {
+      "h2": "Publikasikan situs web ke Cloudflare (aplikasi desktop)",
+      "steps": [
+        {
+          "title": "Buka Publikasikan",
+          "text": "Pilih File › Ekspor desain › **Publikasikan…**, lalu **Cloudflare**."
+        },
+        {
+          "title": "Masuk",
+          "text": "Pertama kali, tekan **Masuk dengan Cloudflare**, setujui di browser Anda, lalu kembali ke GladOffice. Jika ada beberapa akun, pilih salah satu. Atau pilih **Gunakan token akses saja** dan tempel token dengan izin Workers Scripts, Edit, dan Account Settings, Read."
+        },
+        {
+          "title": "Pilih nama situs",
+          "text": "Nama ini menjadi bagian pertama alamat."
+        },
+        {
+          "title": "Publikasikan",
+          "text": "Tekan **Publikasikan** dan setujui di jendela berikutnya. Situs terbuka di `https://name.account.workers.dev`; alamat baru mungkin perlu satu menit."
+        }
+      ],
+      "paragraphs": [
+        "Publikasikan lagi setelah ada perubahan, dan hanya file yang berubah yang dikirim.",
+        "Untuk menurunkan situs, hapus Worker-nya di dasbor Cloudflare."
+      ]
+    },
+    {
+      "h2": "Publikasikan situs web lewat GitHub",
+      "steps": [
+        {
+          "title": "Buat repositori",
+          "text": "Buat repositori di GitHub, atau pilih folder baru di repositori yang sudah Anda punya."
+        },
+        {
+          "title": "Buka Publikasikan",
+          "text": "Pilih File › Ekspor desain › **Publikasikan…** dan, di aplikasi desktop, **GitHub**."
+        },
+        {
+          "title": "Masuk dan pilih repositori",
+          "text": "Di aplikasi desktop, tekan **Masuk dengan GitHub**, masukkan kode di halaman GitHub, lalu pilih repositori dari daftar. Jika tidak ada di sana, tekan **Izinkan GladOffice memakai repositori**. Di aplikasi web, tulis repositori sebagai `owner/name`, buka halaman token GitHub dari dialog, pilih hanya repositori ini di sana, lalu tempel token."
+        },
+        {
+          "title": "Publikasikan",
+          "text": "Tekan **Publikasikan**. Aplikasi desktop meminta persetujuan Anda di jendela berikutnya."
+        },
+        {
+          "title": "Hubungkan Cloudflare, cukup sekali",
+          "text": "Ikuti tautan ke Cloudflare di dialog, pilih GitHub dan repositorinya, lalu tekan Save and Deploy. Jika dialog menampilkan cabang, direktori root, atau perintah build, masukkan di sana."
+        }
+      ],
+      "paragraphs": [
+        "Sejak itu, setiap publikasi memperbarui situs web.",
+        "Sebagai ganti langkah 5, Anda dapat mengaktifkan Opsi › **Publikasikan dengan GitHub Actions** dan menambahkan secret `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID` ke repositori. Token juga memerlukan izin Workflows, Read and write. Opsi › **Publikasikan sebagai** menentukan apa yang masuk ke repositori: file situs web, proyek Astro, atau proyek Hugo. Dengan proyek, Cloudflare membangun situs web dengan perintah build yang ditampilkan dialog (`npm run build` atau `hugo`), dan Anda dapat mengedit artikel di repositori. Jika Anda beralih dari satu proyek ke proyek lainnya, artikel Anda ikut dipindahkan."
+      ]
+    }
+  ],
+  "related": ["guides/desktop", "guides/privacy"]
+}

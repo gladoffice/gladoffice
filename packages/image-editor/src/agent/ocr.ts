@@ -8,7 +8,15 @@ import type { OcrPass } from '@gladoffice/ocr'
 import type { PictureDoc } from '../doc'
 import { ocrArea } from '../ocr/area'
 import type { FoundFonts, Replacement } from '../ocr/fonts'
-import { lineSpec, linesOf, TEXT_LAYERS_MB, textLayersSize, textOf } from '../ocr/lines'
+import {
+  FONT_LINES,
+  lineSpec,
+  linesOf,
+  SURE,
+  TEXT_LAYERS_MB,
+  textLayersSize,
+  textOf,
+} from '../ocr/lines'
 import type { Pixels } from '../pixels'
 import { en as lateEn } from '../late/locales/en'
 import type { ApplyEnv } from './apply'
@@ -47,14 +55,7 @@ export const RECOGNIZE_TEXT_OP_DEF: OpDef = {
   examples: ['{"op":"recognizeText","language":"deu"}'],
 }
 
-/** each line's fonts take some seconds: more lines are asked for in parts */
-const FONT_LINES = 30
-/**
- * `replace` leaves a line read less surely than this (0–100): of 116 lines read right in Latin,
- * Chinese and Japanese none is under it, of a photograph's misread ones most are
- */
-const SURE = 74
-/** and one that takes more than this share of the picture's height: a shape read as letters */
+/** `replace` leaves a line that takes more than this share of the height: a shape read as letters */
 const TALLEST = 0.8
 
 /** reads `pixels` in `language` (and English), or in the default language without one */

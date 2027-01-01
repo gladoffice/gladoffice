@@ -88,7 +88,7 @@
     pictures: (pick: PicturePick): LibraryChoice => {
       const file = () =>
         import('@gladoffice/image-editor/library-file').then((m) => m.pictureFile(pick))
-      const into = view?.into
+      const into = view?.into === 'background' ? view.into : undefined
       return {
         editor: 'image',
         name: pick.title ?? pick.name,
@@ -121,7 +121,12 @@
         const file = await soundFile(id as Parameters<typeof soundFile>[0], name)
         return (show?: boolean) => newDocument('audio', file, show)
       },
-      insert: async () => ({ library: 'sounds', sound: id, name }),
+      insert: async () => ({
+        library: 'sounds',
+        sound: id,
+        name,
+        ...(view?.into === 'effect' ? { into: 'effect' } : {}),
+      }),
     }),
   }
 

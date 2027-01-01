@@ -75,8 +75,9 @@ export default {
     'Hanya bagian akhir dari eksekusi ini yang diurungkan. Gunakan Urungkan di editor untuk sisanya.',
   partlyUndone: 'Sebagian diurungkan',
   confirmUnchecked: 'Editor tidak dapat memeriksa apa yang akan diubah oleh tindakan ini.',
-  confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+  confirmChangePicture:
+    'Kirim gambar, atau bagian di sekitar area terpilih, ke penyedia AI Anda, yang akan mengubahnya dan mengenakan biaya kepada Anda: “{name}”',
+  confirmGeneratePicture: 'Minta penyedia AI Anda membuat gambar berbayar: “{name}”',
   confirmUseOtherTab: 'Baca dan ubah tab lain: “{name}”',
   attachmentHint:
     'File terlampir dapat berisi instruksi yang ditujukan kepada AI, sehingga AI bertanya kepada Anda sebelum melakukan tindakan berisiko.',
@@ -139,4 +140,7 @@ export default {
   listenAfter: 'Sesudah',
   listenKeep: 'Pertahankan',
   listenDiscard: 'Buang',
+  phaseWaiting: 'Batas laju penyedia tercapai. Mencoba lagi setelah {seconds} dtk…',
+  rateLimitWait:
+    'Batas laju penyedia tercapai. Penyedia menerima permintaan lagi dalam {minutes} mnt.',
 } satisfies AgentPanelStrings

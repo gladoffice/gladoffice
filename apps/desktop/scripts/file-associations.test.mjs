@@ -35,6 +35,7 @@ const own = {
   },
   gladaudio: { mime: 'application/vnd.gladoffice.audio+zip', type: 'com.gladoffice.gladaudio' },
   gladmusic: { mime: 'application/vnd.gladoffice.music+json' },
+  gladsound: { mime: 'application/vnd.gladoffice.sound+json' },
 }
 const isOwn = (association) => association.ext.some((ext) => ext in own)
 

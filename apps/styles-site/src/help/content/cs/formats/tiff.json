@@ -55,7 +55,7 @@
     {
       "h2": "Co dělá aplikace Obrázek s TIFF",
       "paragraphs": [
-        "Aplikace Obrázek čte TIFF vlastní čtečkou načtenou z webu GladOffice při prvním otevření, takže TIFF se otevře v každém prohlížeči, komprimovaný i nekomprimovaný. Soubor s více stránkami se otevře jako největší stránka; ostatní se neotevřou. Editor pracuje s 8 bity na kanál.",
+        "Aplikace Obrázek čte TIFF vlastní čtečkou načtenou z webu GladOffice při prvním otevření, takže TIFF se otevře v každém prohlížeči, komprimovaný i nekomprimovaný. Soubor s více stránkami se otevře jako největší stránka; ostatní se neotevřou. Na obrazovce a při malování používá 8 bitů na kanál.",
         "Při uložení jako TIFF se zapíše jeden obrázek RGBA s průhledností, bez komprese, pokud v dialogu Uložit jako v části **Komprese** nezvolíte LZW nebo Deflate. Bez komprese se zachová každý pixel, ale soubory jsou velké: obrázek 4000 × 3000 px má asi 48 MB. LZW i Deflate jsou také bezztrátové a výrazně menší."
       ]
     }
@@ -90,7 +90,7 @@
     },
     {
       "q": "Zachovává aplikace Obrázek 16bitové TIFF či TIFF v CMYK?",
-      "a": "Ne. Pracuje v RGB s 8 bity na kanál, takže 16bitový TIFF nebo TIFF v CMYK při otevření převede a uloží jako 8bitový RGB."
+      "a": "16bitový TIFF se uloží se 16 bity, pokud jsou jedinými změnami vrstvy úprav Jas a kontrast, Úrovně, Křivky, Invertovat barvy nebo Teplota a odstín. Jakákoli jiná úprava dá 8 bitů. TIFF v CMYK se při otevření převede do RGB."
     },
     {
       "q": "Mohu otevírat soubory TIFF přímo z počítače?",

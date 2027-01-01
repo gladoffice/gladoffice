@@ -118,6 +118,6 @@ export default {
   projectErrorNotText: '«{name}» no es un archivo de texto, por lo que no se puede editar aquí.',
   projectErrorMissing: '«{name}» ya no está en la carpeta.',
   projectErrorOther: 'No se pudo completar la operación: {error}',
-  // English until translated (the shell's errorChangedOnDisk)
+  // the shell's errorChangedOnDisk
   projectChangedOnDisk: 'Otro programa modificó “{name}” en el disco desde que se abrió aquí.',
 } satisfies CodeStrings

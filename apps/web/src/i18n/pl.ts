@@ -71,9 +71,8 @@ export default {
   action_audio: 'Nowe audio',
   description_audio: 'Nagrywaj, wycinaj, czyść i miksuj dźwięk, z efektami i ścieżkami',
   untitled_audio: 'Audio bez tytułu',
-  label_subtitles: 'Napisy',
+  label_subtitles: 'Edytor napisów',
   action_subtitles: 'Nowe napisy',
-  description_subtitles: 'Edytuj, synchronizuj, sprawdzaj i konwertuj napisy obok filmu',
   untitled_subtitles: 'Napisy bez tytułu',
   label_scene3d: '3D',
   action_scene3d: 'Nowa scena 3D',
@@ -87,13 +86,13 @@ export default {
   label_notebook: 'Notatnik',
   label_video: 'Wideo',
   label_model: 'Model 3D',
-  label_hex: 'Hex',
+  label_hex: 'Edytor hex',
   label_paged: 'DjVu i XPS',
   label_cad: 'Rysunek CAD',
   looksLike: '{name} wygląda jak plik {format}; otwarto w aplikacji {app}',
-  label_viewers: 'Inne przeglądarki',
+  label_viewers: 'Inne przeglądarki/edytory',
   description_viewers:
-    'E-booki, archiwa, czcionki, poczta, kalendarze, notatniki, wideo, modele 3D i dowolny plik jako hex',
+    'Napisy, e-booki, archiwa, czcionki, poczta, kalendarze, notatniki, wideo, modele 3D i dowolny plik jako hex',
   backToHome: 'Wróć do strony głównej',
   viewersOpenAsHex: 'Otwórz plik jako hex',
   label_convert: 'Konwersja zbiorcza',
@@ -106,8 +105,9 @@ export default {
   convertTo: 'Konwertuj na',
   convertOneForAll: 'Jeden format dla wszystkich',
   convertPerType: 'Format dla każdego typu',
-  convertUseRecipe: 'Use a recipe',
+  convertUseRecipe: 'Użyj schematu',
   convertPictures: 'Obrazy',
+  convertSubtitles: 'Napisy',
   convertQuality: 'Jakość',
   convertResize: 'Zmień rozmiar',
   convertResizeNone: 'Brak',
@@ -280,7 +280,7 @@ export default {
   downloadingEditor: 'Pobieranie edytora ({name})…',
   editorFrameTitle: 'Edytor ({kind}): {name}',
   editorOpensSlowly:
-    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
+    'Otwieranie pliku trwa już ponad 3 minuty. Plik może być uszkodzony lub bardzo duży. Jeśli uda się go otworzyć, pojawi się tutaj.',
   editorLoadFailed:
     'Nie udało się wczytać edytora. Sprawdź połączenie i spróbuj ponownie. Edytor musi zostać raz wczytany online, zanim będzie można go otworzyć offline.',
   couldNotOpenTitle: 'Nie można otworzyć: {name}',
@@ -338,12 +338,12 @@ export default {
   convertReasonNotOffered: 'Format {format} nie jest dostępny dla tego pliku',
   convertReasonTooLong: 'Konwersja trwała zbyt długo',
   convertSvgAsPicture:
-    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
+    'W PDF zapisano rysunek jako obraz, ponieważ w wersji wektorowej efekt, maska lub czcionka wyglądałyby inaczej.',
   convertReasonNoVideo: 'Ta przeglądarka nie może eksportować wideo',
   storageUnavailable: 'Pamięć przeglądarki jest niedostępna: {error}',
   errorDiskFull:
     'Dysk jest pełny. Zwolnij miejsce i spróbuj ponownie albo zapisz otwarty dokument w innym miejscu za pomocą polecenia „Zapisz jako”.',
-  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
+  errorFileTooLarge: 'Plik przekracza limit {limit} MB i nie można go tutaj otworzyć.',
   languageSaveFailed: 'Ta przeglądarka nie pozwala zapisać wyboru języka.',
   recoveryAvailable: 'Dostępna jest lokalna kopia odzyskiwania „{name}”.',
   recoveryAvailableMany: 'Niezapisana praca z wcześniejszej sesji. Liczba dokumentów: {n}.',
@@ -434,7 +434,8 @@ export default {
   fontNoticeSimilarFont: 'podobna czcionka',
   fontsReplacedAsk: 'Te czcionki nie są tu dostępne i zostaną zastąpione: {fonts}',
   fontsReplacedContinue: 'Kontynuuj',
-  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
+  missingFontsShown:
+    'Tekst wyświetlono przy użyciu podobnych czcionek, bo oryginalne są niedostępne: {fonts}',
   editorChoiceLabel: 'Edytor tego pliku',
   openWithEditor: 'Otwórz w: {editor}',
   markdownAsSource: 'Edycja źródła Markdown.',
@@ -639,10 +640,10 @@ export default {
   appUpdatesMode_auto: 'Sprawdzaj i instaluj automatycznie',
   appUpdatesMode_notify: 'Sprawdzaj i powiadamiaj mnie',
   appUpdatesMode_off: 'Nie sprawdzaj',
-  appUpdatesDebApt:
-    'Zainstalowano z pakietu .deb: nowe wersje instaluje narzędzie do aktualizacji oprogramowania w systemie.',
-  appUpdatesDebManual:
-    'Zainstalowano z pakietu .deb: GladOffice informuje o nowej wersji i podaje link do jej pobrania.',
+  appUpdatesPackageSystem:
+    'Zainstalowano z pakietu {package}: nowe wersje instaluje narzędzie do aktualizacji oprogramowania w systemie.',
+  appUpdatesPackageManual:
+    'Zainstalowano z pakietu {package}: GladOffice informuje o nowej wersji i podaje link do jej pobrania.',
   appUpdatesDmgManual:
     'Zainstalowano z pliku .dmg: GladOffice informuje o nowej wersji i podaje link do jej pobrania.',
   updateSettingTitle: 'Jak aktualizować GladOffice?',
@@ -662,7 +663,7 @@ export default {
     'Wyczyść szablony, czcionki, obrazy i muzykę z pamięci podręcznej (około {size})',
   appUninstall_nsis:
     'Windows: Ustawienia › Aplikacje › Zainstalowane aplikacje, a następnie GladOffice › Odinstaluj.',
-  appUninstall_deb: 'Linux (.deb): uruchom {command} w terminalu.',
+  appUninstall_command: 'Linux ({package}): uruchom {command} w terminalu.',
   appUninstall_appimage: 'Linux (AppImage): usuń plik AppImage.',
   appUninstall_dmg: 'macOS: zakończ GladOffice, a potem przenieś go z folderu Aplikacje do Kosza.',
   guideTitle_chrome: 'Chrome na komputerze',
@@ -716,14 +717,16 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'Zapis ABC (.abc)',
   saveFormat_glad: 'Projekt GladOffice (.glad)',
-  saveFormat_site: 'Website Design (.glad)',
-  saveFormat_video: 'Video Design (.glad)',
+  saveFormat_site: 'Projekt witryny (.glad)',
+  saveFormat_video: 'Projekt wideo (.glad)',
+  saveFormat_deck: 'Projekt prezentacji (.glad)',
   saveFormat_gladdoc: 'Dokument GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'Folder dokumentu GladOffice (.gladdoc)',
   saveFormat_gladsheet: 'Skoroszyt GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Folder skoroszytu GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Folder projektu GladOffice (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
+  saveFormat_gladsound: 'Dźwięk GladOffice (.gladsound)',
   saveFormat_gladaudio: 'Projekt audio GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Folder projektu audio GladOffice (.gladaudio)',
   saveFormat_gladimage: 'Obraz warstwowy GladOffice (.gladimage)',
@@ -750,6 +753,7 @@ export default {
   saveFormat_hyperframes: 'Kompozycja HyperFrames (.zip)',
   saveFormat_remotion: 'Projekt Remotion (.zip)',
   saveFormat_astro: 'Projekt Astro (.zip)',
+  saveFormat_hugo: 'Projekt Hugo (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Powiązano z {document}',
   linkedPictureUpdated: 'Obraz zaktualizowano z karty edycji',
@@ -810,7 +814,7 @@ export default {
   libraryPictures: 'Biblioteka obrazów',
   librarySvgAssets: 'Biblioteka zasobów SVG',
   librarySounds: 'Biblioteka dźwięków',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: 'Po wybraniu elementu',
   libraryModeNew: 'Nowy plik',
   libraryModeInsert: 'Wstaw do {name}',
@@ -823,8 +827,8 @@ export default {
   versionHistory: 'Historia wersji',
   versionHistoryMenu: 'Historia wersji…',
   openFolderMenu: 'Otwórz folder…',
-  openFromCloudMenu: 'Open from Google Drive…',
-  saveToCloudMenu: 'Save to Google Drive…',
+  openFromCloudMenu: 'Otwórz z Google Drive…',
+  saveToCloudMenu: 'Zapisz w Google Drive…',
   versionsNone:
     'Nie ma jeszcze żadnych wersji. Przy każdym zapisie tego dokumentu jego wersja zostaje zachowana na tym urządzeniu.',
   versionPreview: 'Podgląd',
@@ -834,16 +838,17 @@ export default {
   versionsLoadFailed: 'Nie udało się wczytać historii wersji: {error}',
   versionKeepFailed: 'Nie udało się zachować wersji dokumentu „{name}” w historii: {error}',
   versionMissing: 'Ta wersja nie jest już przechowywana na tym urządzeniu.',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: 'Zachowuj historię w folderze…',
   gitFolderPickHolder: 'Wybierz folder zawierający {name} lub folder nadrzędny.',
   gitFolderLarge:
     '„{name}” zawiera duży plik ({size}). Historia zachowuje pełną kopię przy każdej zmianie, więc folder za każdym razem powiększa się o tyle samo.',
   gitIgnoresDocument:
     'Git ignoruje „{path}”, dlatego wersje dokumentu „{name}” są przechowywane na tym urządzeniu, a nie w historii folderu.',
-  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
+  gitFolderNowFolder:
+    '{name} jest teraz folderem, więc historia pokazuje zmiany w jego zawartości.',
   gitVersionKeptHere:
-    'This version of {name} is kept on this device, not in the folder’s history: {error}',
+    'Tę wersję pliku {name} zapisano na tym urządzeniu, ponieważ zapis w historii folderu się nie powiódł: {error}',
   saveWithNoteMenu: 'Zapisz z notatką…',
   saveWithNote: 'Zapisz z notatką',
   saveNote: 'Notatka',
@@ -885,7 +890,7 @@ export default {
   hiddenDataRemoved:
     'Ukryte dane zostały usunięte. Dokument został ponownie otwarty. Polecenie „Cofnij” obejmuje teraz tylko nowe zmiany.',
   hiddenDataPivots:
-    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
+    'Te tabele przestawne mogą nadal zawierać wartości z usuniętych wierszy i kolumn: {names}. Sprawdź je przed udostępnieniem pliku.',
   hiddenDataFailed: 'Nie udało się sprawdzić dokumentu: {error}',
   hiddenDataChanged:
     'Podczas usuwania ukrytych danych dokument się zmienił, więc nic nie usunięto. Spróbuj ponownie.',
@@ -926,7 +931,7 @@ export default {
   openElsewhereEditHere: 'Edytuj tutaj',
   openElsewhereSaveBlocked:
     'Plik „{name}” jest otwarty w innym oknie, dlatego nie został tutaj zapisany. Najpierw wybierz „Edytuj tutaj”.',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: 'Plik {name} wymaga nowszej wersji GladOffice',
   newerFile:
     'Ten plik utworzono w nowszej wersji GladOffice. Zaktualizuj GladOffice, aby go otworzyć.',

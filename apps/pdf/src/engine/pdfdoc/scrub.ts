@@ -20,14 +20,17 @@ import {
   type Ref,
   type Value,
 } from './compact';
+import { numberTree } from './structure';
 
 export interface Scrub {
   /** object numbers of the pages a redaction touched */
   pages: Set<number>;
   /** and of those whose text or pictures were edited, with the marked contents they still draw */
-  edited?: ReadonlyMap<number, ReadonlySet<number>>;
+  edited?: ReadonlyMap<number, Set<number>>;
   /** whether pages were deleted */
   deleted?: boolean;
+  /** whether marks were cut out of contents (page-marks.ts), for what only they drew with */
+  undrawn?: boolean;
   scales?: Map<number, number>;
   /** the entries of the Info that changed, by their names in the XMP */
   info: Set<string>;
@@ -187,7 +190,7 @@ function scaleDestinations(pdf: CanonicalPdf, scales: Map<number, number>): void
 }
 
 /** The annotations the pages list. */
-function listedAnnots(pdf: CanonicalPdf, tree: ReadonlySet<number>): Set<number> {
+export function listedAnnots(pdf: CanonicalPdf, tree: ReadonlySet<number>): Set<number> {
   const lists = [...tree].map((page) => resolveValue(pdf, get(pdf.object(page).value, 'Annots')));
   const items = lists.flatMap((list) => (list?.kind === 'array' ? list.items : []));
   return new Set(items.flatMap((annot) => (annot.kind === 'ref' ? [annot.num] : [])));
@@ -316,7 +319,7 @@ function scrubCopies(
     if (form?.kind === 'dict') set(form, 'XFA', undefined);
     set(root, 'NeedsRendering', undefined);
   }
-  if (scrub.pages.size || scrub.edited?.size || scrub.deleted)
+  if (scrub.pages.size || scrub.edited?.size || scrub.deleted || scrub.undrawn)
     dropUndrawn(pdf, get(pdf.trailer, 'Encrypt') ? readable() : pdf, removed);
   // Only a deleted page (3) loses its tags. A redaction (2) loses their text.
   const gone = (page?: Value) => scrub.deleted && page?.kind === 'ref' && !tree.has(page.num);
@@ -384,21 +387,9 @@ function scrubCopies(
     if (key?.kind === 'atom') kept.add(key.raw);
   }
   // A single number-tree leaf needs no /Limits to update as pages go.
-  const entries: Value[] = [];
-  const prune = (ref: Value): void => {
-    const node = resolveValue(pdf, ref);
-    if (node?.kind !== 'dict' || seen.has(node)) return;
-    seen.add(node);
-    const kids = resolveValue(pdf, get(node, 'Kids'));
-    if (kids?.kind === 'array') kids.items.forEach(prune);
-    const nums = resolveValue(pdf, get(node, 'Nums'));
-    if (nums?.kind !== 'array') return;
-    for (let i = 0; i < nums.items.length; i += 2) {
-      const key = nums.items[i]!;
-      if (key.kind === 'atom' && kept.has(key.raw)) entries.push(key, nums.items[i + 1]!);
-    }
-  };
-  prune(parents);
+  const entries = numberTree(pdf, parents)
+    .filter(([key]) => kept.has(key))
+    .flatMap(([raw, value]): Value[] => [{ kind: 'atom', raw }, value]);
   set(structure, 'ParentTree', {
     kind: 'dict',
     pairs: [{ key: '/Nums', value: { kind: 'array', items: entries } }],

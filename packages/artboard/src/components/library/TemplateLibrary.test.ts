@@ -450,6 +450,40 @@ it("the New slide menu's From this template adds a page of the deck's template",
   expect(host.querySelector('[data-template-pages]')).toBeNull()
 })
 
+it("the Layout menu suggests the pages of the deck's template that hold the slide's content", async () => {
+  const deck = template('Deck four', 'presentation', 1920, 1080, ['First', 'Second'])
+  // a page with no place for text loses the title: never suggested
+  deck.pages.push({ ...createPage('#ffffff'), id: 'picture-only', elements: [] })
+  const { host } = await open({ ...deckWith('Hello'), template: deck.id }, [deck])
+  editor.select([])
+  flushSync()
+  const layoutMenu = () => {
+    host.querySelector<HTMLButtonElement>('[data-change-layout]')!.click()
+    flushSync()
+  }
+  layoutMenu()
+  const pages = await vi.waitFor(() => {
+    const found = document.querySelectorAll<HTMLButtonElement>('[data-suggested-layout]')
+    expect(found.length).toBeGreaterThan(0)
+    return [...found]
+  })
+  expect(pages.map((b) => b.dataset.suggestedLayout)).not.toContain('3')
+  const second = pages.find((b) => b.dataset.suggestedLayout === '2')!
+  second.click()
+  await vi.waitFor(() => expect(editor.page.background).toBe('#ffeedd'))
+  expect(editor.doc.pages).toHaveLength(1)
+  expect(JSON.stringify(editor.page.elements)).toContain('Hello')
+  editor.undo()
+  expect(editor.page.background).not.toBe('#ffeedd')
+  // a deck from no template: the layouts alone
+  editor.loadDoc(deckWith('Hello'))
+  flushSync()
+  layoutMenu()
+  await tick()
+  expect(document.querySelector('[data-layout-grid]')).not.toBeNull()
+  expect(document.querySelector('[data-suggested-layouts]')).toBeNull()
+})
+
 it('deleting the last of My templates leaves its category for all templates', async () => {
   const { myTemplates } = await import('../panels/myTemplates.svelte')
   const own = { ...template('Mine', 'presentation', 1920, 1080), id: 'my-own' }

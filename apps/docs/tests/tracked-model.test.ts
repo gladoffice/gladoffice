@@ -5,13 +5,15 @@
 import { applyRevisionSelection } from '@gladoffice/docs-core/ai/revision-ops'
 import {
   acceptAllRevisions,
-  acceptCurrentRevision,
   applyRevisionsBy,
   collectRevisions,
   rejectAllRevisions,
-  rejectCurrentRevision,
   selectRevision,
 } from '@gladoffice/docs-core/editor/revisions'
+import {
+  acceptCurrentRevision,
+  rejectCurrentRevision,
+} from '@gladoffice/docs-core/editor/settle-current'
 import type { Editor } from '@tiptap/core'
 import { Fragment, type Node as PmNode, Slice } from '@tiptap/pm/model'
 import { TextSelection } from '@tiptap/pm/state'

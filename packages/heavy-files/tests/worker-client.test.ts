@@ -25,7 +25,7 @@ beforeEach(() => {
 })
 afterEach(() => vi.useRealTimers())
 
-it('the worker ends after two minutes with no request, and the next request starts another', async () => {
+it('the worker ends after two and a half minutes with no request, and the next request starts another', async () => {
   const ask = client()
   const first = ask({})
   // a long job is not idle
@@ -33,12 +33,12 @@ it('the worker ends after two minutes with no request, and the next request star
   expect(workers[0]!.stopped).toBe(false)
   workers[0]!.onmessage({ data: { type: 'result', id: 1 } })
   await first
-  vi.advanceTimersByTime(119_000)
+  vi.advanceTimersByTime(149_000)
   const second = ask({})
-  vi.advanceTimersByTime(119_000)
+  vi.advanceTimersByTime(149_000)
   workers[0]!.onmessage({ data: { type: 'result', id: 2 } })
   await second
-  vi.advanceTimersByTime(119_000)
+  vi.advanceTimersByTime(149_000)
   expect(workers[0]!.stopped).toBe(false)
   vi.advanceTimersByTime(1_000)
   expect(workers[0]!.stopped).toBe(true)
@@ -53,6 +53,6 @@ it('a cancelled request leaves the worker idle too', async () => {
   cancel.abort()
   await expect(asked).rejects.toMatchObject({ name: 'AbortError' })
   expect(workers[0]!.stopped).toBe(false)
-  vi.advanceTimersByTime(120_000)
+  vi.advanceTimersByTime(150_000)
   expect(workers[0]!.stopped).toBe(true)
 })

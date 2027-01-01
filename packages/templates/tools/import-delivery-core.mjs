@@ -8,7 +8,7 @@
  */
 import { createHash } from 'node:crypto'
 import { parseWithOffsets } from './infer-roles-core.mjs'
-import { mapFont, needsFont, textElements } from '../scripts/translations-core.mjs'
+import { mapFont, needsFont, translationElements } from '../scripts/translations-core.mjs'
 import {
   currentI18nSource,
   currentSource,
@@ -1185,9 +1185,9 @@ export function deliveredTranslation(template, tr, lang, templateLang, families)
   if (lang === templateLang) return { hold: "the template's own language" }
   const fonts = { ...tr.fonts }
   let changed = false
-  for (const { key, el } of textElements(template)) {
+  for (const { key, el, field } of translationElements(template)) {
     const text = tr.texts[key]
-    if (typeof text !== 'string') continue
+    if (field !== 'text' || typeof text !== 'string') continue
     const family = fonts[key] ?? el.fontFamily
     if (!needsFont(family, text, lang, families)) continue
     fonts[key] = mapFont(family, lang, families)

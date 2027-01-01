@@ -1,0 +1,64 @@
+# GladOffice
+
+> GladOffice (https://gladoffice.com) is a free, open-source office suite for the browser and the desktop: documents, spreadsheets, presentations, PDF, designs, websites and mobile app mockups, video, images, vector drawings, music, audio, and code or Markdown. There is no account and no tracking; files are opened and saved on the user's own device, and the installed app works offline. AI features are optional and use the user's own provider key.
+
+Key facts:
+
+- Free, with no sign-up. Files never go to a GladOffice server; the site is a static web app (a PWA that can be installed and opened from the operating system's file manager).
+- Over {templates} templates (presentations, websites, mobile apps, videos, posters, social posts, documents and more).
+- The interface is in 21 languages: English, French, Simplified Chinese, Traditional Chinese, German, Spanish, Japanese, Korean, Portuguese, Italian, Russian, Arabic, Hindi, Indonesian, Vietnamese, Thai, Dutch, Polish, Czech, Malay and Hebrew. It switches live, with no reload.
+- Licence: open source, Apache-2.0 (GladOffice's code, including the code from other projects); templates MIT; pictures and music scores CC0-1.0; website-only text CC BY-SA 4.0; prompts to copy CC0-1.0. The source code is public at github.com/gladoffice/gladoffice.
+- Version online: {version}.
+
+## Pages
+
+- [About](https://gladoffice.com/about): what GladOffice is, its version, source and licences
+- [Privacy](https://gladoffice.com/privacy): what is and is not collected (no analytics, no tracking, no accounts, no cookies sent to a server)
+- About in other languages: {aboutLanguages}
+- Privacy in other languages: {privacyLanguages}
+- [GladOffice connector](https://gladoffice.com/connector): how to install the small local program (MCP server and browser bridge) through which AI tools on the user's computer work with GladOffice (`npx gladoffice setup`)
+- [The app](https://gladoffice.com/): one address for every interface language
+
+## Styles
+
+- [GladOffice styles](https://gladoffice.com/styles/): a page for each of over {styles} visual styles (woodcut, ink wash, Bauhaus, vaporwave and many more), each with its colours in light and dark, its two fonts, sample pictures, a live website made in the style, a ready prompt that tells an AI how to design in it, similar styles, and every GladOffice template made in it, each opening in the app. Filter by family, era, region, use, complexity and mood.
+- In other languages: {stylesLanguages}
+
+## Help
+
+- [GladOffice help](https://gladoffice.com/help): what each app does, what every common file format is and how to open it, and how to convert between formats in the browser, with no upload
+- [Apps](https://gladoffice.com/help/apps), [Getting started](https://gladoffice.com/help/getting-started), [File formats](https://gladoffice.com/help/formats), [Conversions](https://gladoffice.com/help/conversions), [Word, Excel and PowerPoint files](https://gladoffice.com/help/office-files), [AI](https://gladoffice.com/help/ai), [Keyboard shortcuts](https://gladoffice.com/help/shortcuts), [Privacy](https://gladoffice.com/help/privacy), [Troubleshooting](https://gladoffice.com/help/troubleshooting)
+- In other languages: {helpLanguages}
+
+## Developer docs
+
+- [GladOffice developer docs](https://gladoffice.com/docs) (English)
+- [Command line](https://gladoffice.com/docs/cli) and [MCP server](https://gladoffice.com/docs/mcp): every command and tool of the `gladoffice` npm package
+- [AI operations](https://gladoffice.com/docs/ai-operations): the operations an agent applies to each kind of file ([documents](https://gladoffice.com/docs/ai-operations/docs), [spreadsheets](https://gladoffice.com/docs/ai-operations/sheets), [slides](https://gladoffice.com/docs/ai-operations/slides), [designs](https://gladoffice.com/docs/ai-operations/design), [PDF](https://gladoffice.com/docs/ai-operations/pdf), [pictures](https://gladoffice.com/docs/ai-operations/image), [SVG](https://gladoffice.com/docs/ai-operations/svg), [music](https://gladoffice.com/docs/ai-operations/music), [audio](https://gladoffice.com/docs/ai-operations/audio), [text](https://gladoffice.com/docs/ai-operations/text))
+- [AI guide](https://gladoffice.com/docs/ai-guide): how an agent should [design](https://gladoffice.com/docs/ai-guide/design) and [check](https://gladoffice.com/docs/ai-guide/check) its work
+- [File formats](https://gladoffice.com/docs/file-formats): [.glad](https://gladoffice.com/docs/file-formats/glad), [.gladdoc](https://gladoffice.com/docs/file-formats/gladdoc), [.gladsheet](https://gladoffice.com/docs/file-formats/gladsheet), [.gladmusic](https://gladoffice.com/docs/file-formats/gladmusic); [versioning](https://gladoffice.com/docs/versioning), [samples](https://gladoffice.com/docs/samples), [changelog](https://gladoffice.com/docs/changelog)
+
+## Formats
+
+- Docs (word processing): opens .docx, .doc, .odt, .docm, .dotx, .dotm and .rtf; saves Word files; exports PDF, HTML and PNG.
+- Sheets (spreadsheets): opens .xlsx, .xls, .csv, .ods, .xlsm, .xltx, .xltm, .xlsb and .tsv; saves .xlsx (and .xls, .ods, .csv with Save As); exports PDF and CSV.
+- Slides (presentations): opens .pptx, .ppt, .pptm, .ppsx, .potx and .odp; saves PowerPoint files, and a new deck as .glad; exports PDF, PNG, MP4 video and HTML.
+- PDF: opens and edits PDF files; converts to DOCX, PPTX, XLSX, PNG and text.
+- Design, Website & App (`.glad`): posters, social posts, logos, websites and mobile app screens; exports PNG, JPG, PDF, SVG, HTML, animated GIF and video.
+- Code & Text: Markdown, plain text, HTML, JSON, CSS, JavaScript, TypeScript, YAML, XML and other text files; Markdown exports to DOCX.
+
+## For AI agents
+
+- [agents.md](https://gladoffice.com/agents.md): how to write a `.glad` file (a design, presentation, website or app) for a user to open in GladOffice, with examples
+- [.glad JSON Schema](https://gladoffice.com/schema/glad.json): JSON Schema 2020-12 of the JSON files of a `.glad` package (a ZIP: `document.json` at the root, each `pages/<name>.json` at `#/$defs/page`; [agents.md](https://gladoffice.com/agents.md) says how to write one), generated from the app's own file reader; [version 6.1, pinned](https://gladoffice.com/schema/glad-6.1.json)
+- Word, Excel and PowerPoint: write standard .docx, .xlsx or .pptx files; GladOffice opens them as they are.
+- In-app AI: hidden until the user adds their own provider key (Anthropic, OpenAI, Google Gemini, or any OpenAI-compatible endpoint). Requests then go straight from the browser to that provider, only when the user presses Send, starts an AI command or tests the connection. AI edits go through the same undoable operations as the user's own edits.
+- Command line and MCP server: the `gladoffice` npm package (`npx gladoffice`, Node.js 22.12 or later) reads, creates and edits Word, Excel, PowerPoint, PDF and `.glad` files from the command line and serves the same commands as a Model Context Protocol server for coding agents ([command line](https://gladoffice.com/docs/cli), [MCP server](https://gladoffice.com/docs/mcp)).
+
+## Optional
+
+- [Licence](https://gladoffice.com/licenses/LICENSE)
+- [What is under which licence, and attributions](https://gladoffice.com/licenses/NOTICE.md)
+- [Third-party notices](https://gladoffice.com/licenses/THIRD-PARTY-NOTICES.txt)
+- [Sitemap](https://gladoffice.com/sitemap.xml)
+- [llms-full.txt](https://gladoffice.com/llms-full.txt): this file followed by agents.md in full

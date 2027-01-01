@@ -19,11 +19,21 @@ let pictures = new Map<string, Promise<Picture>>()
 /**
  * A deck as PowerPoint, its pictures from the document itself (nothing is fetched). A
  * shader background goes as its still frame, rendered here in the browser
- * (docs/spec/motion.md, 9.14). No picture keeps its camera data (office-hidden-data.md).
+ * (docs/spec/motion.md, 9.14), a living picture as a looping clip (living-pptx.ts). No
+ * picture keeps its camera data (office-hidden-data.md).
  */
 export async function toPptx(source: ArtboardDocument) {
-  const [{ exportPptx, exportLosses }, { withShaderStills }, { inlineBlobImages, upright }] =
-    await Promise.all([pptx(), import('../animation/shader-still'), import('./picture-metadata')])
+  const [
+    { exportPptx, exportLosses },
+    { withShaderStills },
+    { inlineBlobImages, upright },
+    { withLivingVideos },
+  ] = await Promise.all([
+    pptx(),
+    import('../animation/shader-still'),
+    import('./picture-metadata'),
+    import('./living-pptx'),
+  ])
   const doc = await inlineBlobImages(source)
   const previous = pictures
   pictures = new Map()
@@ -31,10 +41,11 @@ export async function toPptx(source: ArtboardDocument) {
   // (fly-through.md, 5)
   const flyThrough = doc.flyThrough ? await import('../fly-through/pptx') : null
   const withFlyThrough = flyThrough ? await flyThrough.withFlyThroughPptx(doc) : doc
+  const playing = await withLivingVideos(withFlyThrough)
   const flyThroughLosses = flyThrough
     ? flyThrough.flyThroughPptxLosses(doc.flyThrough!).map((key) => t(key))
     : []
-  const { bytes, notice } = await exportPptx(await withStills(withShaderStills(withFlyThrough)), {
+  const { bytes, notice } = await exportPptx(await withStills(withShaderStills(playing)), {
     loadImage: (src) => {
       const picture = previous.get(src) ?? pictures.get(src) ?? loadPicture(src).then(upright)
       pictures.set(src, picture)
@@ -65,6 +76,22 @@ export async function toPptx(source: ArtboardDocument) {
     leftOut,
     settings,
   }
+}
+
+/**
+ * What a save onto an opened .pptx writes of `deck`: its pictures and living pictures as an export
+ * has them, but for those of the file. `own`: the file's pictures; `file`: its deck, as it is there.
+ */
+export async function deckToSave(
+  deck: ArtboardDocument,
+  own: ReadonlySet<string>,
+  file: ArtboardDocument,
+): Promise<ArtboardDocument> {
+  const [{ inlineBlobImages }, { withLivingVideos }] = await Promise.all([
+    import('./picture-metadata'),
+    import('./living-pptx'),
+  ])
+  return withStills(await withLivingVideos(await inlineBlobImages(deck, own), file))
 }
 
 /** Animated SVG pictures' still PNGs of earlier saves, by their still SVG. */
@@ -123,6 +150,22 @@ export async function loadPicture(src: string): Promise<Picture> {
     return { bytes: new Uint8Array(await png.arrayBuffer()), ext: 'png' }
   } catch {
     return null
+  }
+}
+
+/** The pictures of one open deck's saves: each save asks for every picture added since the opening
+ * (docs/spec/pptx-mapping.md, One base), so one that had to be drawn is kept. `isOwn`: the opened
+ * file's own, which stays as it is. */
+export function deckPictures(isOwn: (src: string) => boolean) {
+  const drawn = new Map<string, Picture>()
+  return async (src: string): Promise<Picture> => {
+    const kept = drawn.get(src)
+    if (kept) return kept
+    const loaded = await loadPicture(src)
+    const picture = isOwn(src) ? loaded : await (await import('./picture-metadata')).upright(loaded)
+    if (picture && (picture !== loaded || /^data:image\/(?:webp|svg)/.test(src)))
+      drawn.set(src, picture)
+    return picture
   }
 }
 

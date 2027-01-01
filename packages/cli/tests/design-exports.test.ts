@@ -326,6 +326,34 @@ describe.skipIf(!browser)('design and deck exports (convert)', () => {
     expect(existsSync(join(dir, 'post.zip'))).toBe(true)
   }, 120_000)
 
+  it('convert glad→pptx names the slides clicks cannot carry, and --exact writes them as clips', async () => {
+    const add = [text(0, 'late', 'Late')]
+    const source = await design('timed', 'deck', '1280x720', add, (doc) => {
+      const page = doc.pages[0]
+      page.timeline = { length: 1000, segments: [{ start: 0 }, { start: 500 }] }
+      const [late] = page.elements
+      late.animation = {
+        effect: 'fade',
+        duration: 400,
+        delay: 0,
+        trigger: 'auto',
+        order: 0,
+        at: 300,
+      }
+    })
+    const clicks = await convert([source, '--to', 'pptx', '--out', join(dir, 'clicks.pptx')])
+    expect(clicks.code, clicks.stdout).toBe(0)
+    expect(clicks.json().warnings.map((w: { code: string }) => w.code)).toContain(
+      'slides_beyond_clicks',
+    )
+    const out = join(dir, 'clips.pptx')
+    const clips = await convert([source, '--to', 'pptx', '--exact', '--out', out])
+    expect(clips.code, clips.stdout).toBe(0)
+    expect(clips.json().detail).toMatchObject({ clips: [1], lost: [] })
+    const files = Object.keys(unzipSync(new Uint8Array(readFileSync(out))))
+    expect(files.filter((name) => name.endsWith('.mp4'))).toHaveLength(2)
+  }, 180_000)
+
   it("convert glad→handouts and pptx→handouts write Slides' handouts in Word", async () => {
     const r = await convert([deck, '--to', 'handouts'])
     expect(r.code, r.stdout).toBe(0)
@@ -492,6 +520,14 @@ describe('design and deck exports without the browser', () => {
     expect(r.json()).toMatchObject({ code: 'unsupported' })
     expect(r.json().suggestion).toContain('--to html')
   })
+
+  it('convert glad→hugo writes a website as a Hugo project', async () => {
+    const r = await convert([await siteFile(), '--to', 'hugo'])
+    expect(r.code, r.stderr).toBe(0)
+    expect(r.json().detail).toMatchObject({ format: 'Hugo project (zip)', kind: 'site' })
+    const files = Object.keys(unzipSync(readFileSync(join(dir, 'site-hugo.zip'))))
+    expect(files).toEqual(expect.arrayContaining(['hugo.toml', 'layouts/baseof.html']))
+  }, 120_000)
 
   it('convert refuses handouts of a design and an Astro project of a deck', async () => {
     const handouts = await convert([post, '--to', 'handouts'])

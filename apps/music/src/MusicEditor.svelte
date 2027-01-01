@@ -26,11 +26,14 @@
   } from '@gladoffice/music-core'
   import {
     addChordNote,
+    emptyVoices,
     entryAction,
+    inVoice,
     letterPitch,
     moveChordNote,
     movePitch,
     firstPitch,
+    nextVoice,
     previousPitch,
     setValues,
     toggleTie,
@@ -99,7 +102,8 @@
   import LyricsField from './LyricsField.svelte'
   import { setHairpin, toggleSlur, type MarkOp, type MarkTarget } from './marks'
   import type { Player } from './player.svelte'
-  import { translate, type MusicKey, type MusicMessage, type MusicStrings } from './strings'
+  import type { MusicKey, MusicMessage, MusicStrings } from './strings'
+  import { playFailed, translate } from './strings'
   import { canCopyEditorError, copyEditorError } from '@gladoffice/platform/error-report'
 
   let {
@@ -369,7 +373,10 @@
       return
     }
     const notes = selected.filter((a) => controller.event(a)?.pitch !== null)
-    if (notes.length) apply(notes.map((a) => ({ op: 'deleteNote', ...a, track: track() })))
+    const ops = notes.length
+      ? notes.map((a) => ({ op: 'deleteNote', ...a, track: track() }))
+      : emptyVoices(controller.doc, track(), selected)
+    if (ops.length) apply(ops)
   }
   /** The selection, or the track's first event when nothing is selected. */
   function cursor(): Address | undefined {
@@ -418,23 +425,12 @@
       firstPitch(controller.doc, track(), at, partShift())
     write(at, letterPitch(index, near, view.key, partShift()))
   }
-  /** The voice toggle: the selection moves to the same time in the other voice. */
+  /** The palette's voice: the selection moves to the same time in it. */
   function setVoice(next: VoiceNo): void {
     if (next === inputVoice) return
     inputVoice = next
     const focus = controller.selection?.focus
-    if (!focus) return
-    const from = voiceView(controller.doc, track(), focus.section, focus.bar, focus.voice ?? 1)
-    const to = voiceView(controller.doc, track(), focus.section, focus.bar, next)
-    const tick = from?.timed[focus.note - 1]?.start ?? 0
-    let note = 1
-    for (const t of to?.timed ?? []) if (!t.event.grace && t.start <= tick) note = t.index + 1
-    controller.select({
-      section: focus.section,
-      bar: focus.bar,
-      note,
-      ...(next !== 1 ? { voice: next } : {}),
-    })
+    if (focus) controller.select(inVoice(controller.doc, track(), focus, next))
   }
   /** The last clip copied here: pasting works even where the system clipboard is blocked. */
   let lastCopy: Parameters<typeof menuClip>[0] = {}
@@ -665,7 +661,7 @@
           if (first) run(toggleTriplet(controller.doc, track(), first))
           break
         case 'voice':
-          setVoice(inputVoice === 1 ? 2 : 1)
+          setVoice(nextVoice(inputVoice, action.by))
           break
         case 'chordSymbol':
           openSelectedChord()
@@ -814,15 +810,12 @@
     if (player.playing) player.pause()
     else if (isSilent(controller.doc) && !controller.doc.reference)
       message = { key: 'nothingToPlay' }
-    else
+    else {
+      if (message?.key === 'renderFailed') message = null
       void player.play().catch((error) => {
-        if (!player.error)
-          message = {
-            key: 'renderFailed',
-            params: { reason: error instanceof Error ? error.message : String(error) },
-            error,
-          }
+        if (!player.error) void playFailed(error, lang, player, (said) => (message = said))
       })
+    }
   }
   /** Move playback (docs/spec/music.md, Seeking): playing on there, or where Play starts. */
   function seek(seconds: number): void {
@@ -1434,6 +1427,7 @@
     <MidiInput
       {controller}
       {player}
+      {lang}
       voice={inputVoice}
       {currentBar}
       takeName={t('recordTake')}
@@ -1471,7 +1465,8 @@
     <!-- eslint-disable svelte/no-useless-mustaches -- {' '} keeps the space before the percentage, which Svelte trims at the start of an {#if} block -->
     <span class="music-live" role="status">
       {#if statusMessage}<span class="music-message" class:music-busy={statusMessage === busy}
-          >{t(statusMessage.key, statusMessage.params)}{#if statusMessage.progress !== undefined}
+          >{statusMessage.text ??
+            t(statusMessage.key, statusMessage.params)}{#if statusMessage.progress !== undefined}
             {' '}<span class="music-percent">{percent(statusMessage.progress)}</span
             >{/if}{#if statusMessage.error !== undefined && canCopyEditorError(statusMessage.error)}
             {@const failed = statusMessage}<button

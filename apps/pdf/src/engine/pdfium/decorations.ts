@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Header & footer, page numbers, watermarks and backgrounds. */
 import { regionLocale, writtenDate } from '@gladoffice/platform/region';
-import type { PdfDocument } from './document';
-import { createDecorationIdentity, markDecorationObject } from './decoration-groups';
+import { PdfError } from '../errors';
+import { createBlankDocument } from './create';
+import { PdfDocument } from './document';
+import { placeMarks, type DecorationIdentity, type MarkTarget } from './decoration-groups';
 import { DisplayTransform } from '../text/model/DisplayTransform';
 import {
   createImageObject,
@@ -14,6 +16,7 @@ import {
   isLatin1,
   objectsBounds,
   objectsFitPage,
+  type Bounds,
   type ImageSource,
   type RGBA,
   type TextStyle,
@@ -45,6 +48,11 @@ async function prepareFonts(texts: string[]): Promise<void> {
   if (texts.some((t) => t && !isLatin1(t))) await ensureFallbackFontBytes(texts.join(' '));
 }
 
+const identity = (kind: DecorationIdentity['kind'], to: MarkTarget): DecorationIdentity => ({
+  id: to.groupId ?? crypto.randomUUID(),
+  kind,
+});
+
 /** Place objects laid out in visible-page points into PDF user space. */
 function toPageSpace(doc: PdfDocument, display: DisplayTransform, objects: number[]): void {
   if (display.isIdentity) return;
@@ -73,8 +81,10 @@ export async function addHeaderFooter(
   doc: PdfDocument,
   spec: HeaderFooterSpec,
   checkNumberBounds = false,
+  to: MarkTarget = {},
 ): Promise<void> {
-  const group = createDecorationIdentity('header-footer');
+  const ink = to.sheet?.doc ?? doc;
+  const group = identity('header-footer', to);
   const all = [...Object.values(spec.header), ...Object.values(spec.footer)].filter(
     (s): s is string => !!s,
   );
@@ -83,6 +93,7 @@ export async function addHeaderFooter(
   // as written: a region's time may hold letters the template has not
   await prepareFonts(all.map((text) => expandMacros(text, { page: 1, total, file, date, region })));
   spec.pages.forEach((pageIndex, k) => {
+    if (to.takes?.(pageIndex) === false) return;
     const info = doc.pageInfo(pageIndex);
     const display = DisplayTransform.fromPage(doc.m, doc.page(pageIndex), info.width, info.height);
     const mac: Macros = {
@@ -105,10 +116,10 @@ export async function addHeaderFooter(
       [spec.footer.center, 'center', info.width / 2, spec.margin],
       [spec.footer.right, 'right', info.width - spec.margin, spec.margin],
     ];
-    let inserted = 0;
+    const placed: number[] = [];
     for (const [template, anchor, x, y] of slots) {
       if (!template) continue;
-      const objects = createTextObjects(doc, expandMacros(template, mac), spec.style, {
+      const objects = createTextObjects(ink, expandMacros(template, mac), spec.style, {
         x,
         y,
         anchor,
@@ -121,14 +132,9 @@ export async function addHeaderFooter(
         );
       }
       toPageSpace(doc, display, objects);
-      for (const obj of objects) {
-        markDecorationObject(doc, obj, group);
-        insertObject(doc, pageIndex, obj);
-        inserted++;
-      }
+      placed.push(...objects);
     }
-    if (inserted) generateContent(doc, pageIndex);
-    doc.releasePage(pageIndex);
+    placeMarks(doc, pageIndex, placed, to, group);
   });
   doc.invalidatePageInfo();
 }
@@ -147,7 +153,11 @@ export interface PageNumberSpec {
   region?: string;
 }
 
-export function addPageNumbers(doc: PdfDocument, spec: PageNumberSpec): Promise<void> {
+export function addPageNumbers(
+  doc: PdfDocument,
+  spec: PageNumberSpec,
+  to?: MarkTarget,
+): Promise<void> {
   const [v, h] = spec.position.split('-') as ['top' | 'bottom', 'left' | 'center' | 'right'];
   const slot = { [h]: spec.format };
   return addHeaderFooter(
@@ -162,8 +172,13 @@ export function addPageNumbers(doc: PdfDocument, spec: PageNumberSpec): Promise<
       region: spec.region,
     },
     true,
+    to,
   );
 }
+
+/** `top` and `bottom` stand at 85 % and 15 % of the height; a corner or side stands at the margin. */
+type WatermarkPosition =
+  'center' | 'tile' | 'top' | 'bottom' | PageNumberPosition | 'middle-left' | 'middle-right';
 
 export interface WatermarkSpec {
   kind: 'text' | 'image';
@@ -176,27 +191,79 @@ export interface WatermarkSpec {
   rotation: number;
   /** Image width as a fraction of the page width (image watermarks). */
   scale?: number;
-  position: 'center' | 'tile' | 'top' | 'bottom';
+  position: WatermarkPosition;
   pages: number[];
   /** Insert beneath the existing content instead of on top. */
   behind?: boolean;
 }
 
-export async function addWatermark(doc: PdfDocument, spec: WatermarkSpec): Promise<void> {
-  const group = createDecorationIdentity('watermark');
+/**
+ * A picture as a form that all marks draw: PDFium keeps the pixels of every image object, and
+ * tiles on many pages would fill its memory. The picture stands a point inside the form, whose
+ * edge would cut a turned one.
+ */
+async function pictureForm(doc: PdfDocument, image: ImageSource, opacity: number) {
+  const unit = 100 / Math.max(image.width, image.height, 1);
+  const [width, height] = [image.width * unit, image.height * unit];
+  const own = await PdfDocument.open(
+    await createBlankDocument(1, { width: width + 2, height: height + 2 }),
+  );
+  try {
+    insertObject(own, 0, createImageObject(own, 0, image, 1, 1, width, height, 0, opacity));
+    generateContent(own, 0);
+    own.releasePage(0);
+    const form = doc.m.FPDF_NewXObjectFromPage(doc.handle, own.handle, 0);
+    if (!form) throw new PdfError('INTERNAL', 'Cannot store the watermark picture');
+    return { form, width, height };
+  } finally {
+    own.dispose();
+  }
+}
+
+export async function addWatermark(
+  doc: PdfDocument,
+  spec: WatermarkSpec,
+  to: MarkTarget = {},
+): Promise<void> {
+  const ink = to.sheet?.doc ?? doc;
+  const picture =
+    spec.kind === 'image' && spec.image && (await pictureForm(ink, spec.image, spec.opacity));
+  try {
+    await drawWatermark(doc, spec, picture || undefined, to);
+  } finally {
+    if (picture) doc.m.FPDF_CloseXObject(picture.form);
+  }
+}
+
+async function drawWatermark(
+  doc: PdfDocument,
+  spec: WatermarkSpec,
+  picture: Awaited<ReturnType<typeof pictureForm>> | undefined,
+  to: MarkTarget,
+): Promise<void> {
+  const ink = to.sheet?.doc ?? doc;
+  const group = identity('watermark', to);
   if (spec.kind === 'text') {
     const text = spec.text ?? '';
     if (/\p{Cc}/u.test(text)) throw new Error('Remove control characters from the watermark text.');
     await prepareFonts([text]);
   }
   for (const pageIndex of spec.pages) {
+    if (to.takes?.(pageIndex) === false) continue;
     const info = doc.pageInfo(pageIndex);
     const display = DisplayTransform.fromPage(doc.m, doc.page(pageIndex), info.width, info.height);
+    if (to.sheet?.repeats(pageIndex, [info.width, info.height, display])) {
+      doc.releasePage(pageIndex);
+      continue;
+    }
     const objs: number[] = [];
-    const place = (x: number, y: number) => {
+    const page: Bounds = { left: 0, bottom: 0, right: info.width, top: info.height };
+    /** the mark about (x, y), made smaller where it would leave `area` */
+    const place = (x: number, y: number, area = page) => {
+      let objects: number[] = [];
       if (spec.kind === 'text') {
-        const objects = createTextObjects(
-          doc,
+        objects = createTextObjects(
+          ink,
           spec.text ?? '',
           spec.style ?? { font: 'Helvetica', size: 48, color: { r: 128, g: 128, b: 128, a: 255 } },
           {
@@ -208,52 +275,73 @@ export async function addWatermark(doc: PdfDocument, spec: WatermarkSpec): Promi
             opacity: spec.opacity,
           },
         );
-        if (objects.length) {
-          const box = objectsBounds(doc, objects);
-          const scale = Math.min(
-            1,
-            x / Math.max(x - box.left, 1),
-            (info.width - x) / Math.max(box.right - x, 1),
-            y / Math.max(y - box.bottom, 1),
-            (info.height - y) / Math.max(box.top - y, 1),
-          );
-          if (scale < 1)
-            for (const obj of objects)
-              doc.m.FPDFPageObj_Transform(
-                obj,
-                scale,
-                0,
-                0,
-                scale,
-                x * (1 - scale),
-                y * (1 - scale),
-              );
-        }
-        objs.push(...objects);
-      } else if (spec.image) {
-        const w = info.width * (spec.scale ?? 0.5);
-        const h = (w * spec.image.height) / Math.max(1, spec.image.width);
-        objs.push(
-          createImageObject(
-            doc,
-            pageIndex,
-            spec.image,
-            x - w / 2,
-            y - h / 2,
-            w,
-            h,
-            spec.rotation,
-            spec.opacity,
-          ),
+      } else if (picture) {
+        const mark = doc.m.FPDF_NewFormObjectFromXObject(picture.form);
+        if (!mark) throw new PdfError('INTERNAL', 'Cannot place the watermark picture');
+        const size = (info.width * (spec.scale ?? 0.5)) / picture.width;
+        const turn = (spec.rotation * Math.PI) / 180;
+        const [cos, sin] = [Math.cos(turn) * size, Math.sin(turn) * size];
+        const [cx, cy] = [picture.width / 2 + 1, picture.height / 2 + 1];
+        doc.m.FPDFPageObj_Transform(
+          mark,
+          cos,
+          sin,
+          -sin,
+          cos,
+          x - cx * cos + cy * sin,
+          y - cx * sin - cy * cos,
         );
+        objects = [mark];
       }
+      if (!objects.length) return;
+      objs.push(...objects);
+      const box = objectsBounds(doc, objects);
+      const scale = Math.min(
+        1,
+        (x - area.left) / Math.max(x - box.left, 1),
+        (area.right - x) / Math.max(box.right - x, 1),
+        (y - area.bottom) / Math.max(y - box.bottom, 1),
+        (area.top - y) / Math.max(box.top - y, 1),
+      );
+      /** how far to the area's edge from the mark's own, once it is scaled about its middle */
+      const gap = (edge: 'left' | 'right' | 'bottom' | 'top', middle: number) =>
+        area[edge] - middle - (box[edge] - middle) * scale;
+      const [v, h] = spec.position.split('-');
+      const dx = h === 'left' || h === 'right' ? gap(h, x) : 0;
+      const dy = h && (v === 'top' || v === 'bottom') ? gap(v, y) : 0;
+      if (scale < 1 || dx || dy)
+        for (const obj of objects)
+          doc.m.FPDFPageObj_Transform(
+            obj,
+            scale,
+            0,
+            0,
+            scale,
+            x * (1 - scale) + dx,
+            y * (1 - scale) + dy,
+          );
     };
     if (spec.position === 'tile') {
       const stepX = info.width / 3;
       const stepY = info.height / 4;
       for (let y = stepY / 2; y < info.height; y += stepY) {
-        for (let x = stepX / 2; x < info.width; x += stepX) place(x, y);
+        for (let x = stepX / 2; x < info.width; x += stepX)
+          // inside its own cell, so all are of one size and none covers another
+          place(x, y, {
+            left: x - stepX / 2,
+            right: x + stepX / 2,
+            bottom: y - stepY / 2,
+            top: y + stepY / 2,
+          });
       }
+    } else if (spec.position.includes('-')) {
+      const margin = Math.min(info.width, info.height) * 0.03;
+      place(info.width / 2, info.height / 2, {
+        left: margin,
+        right: info.width - margin,
+        bottom: margin,
+        top: info.height - margin,
+      });
     } else {
       const y =
         spec.position === 'top'
@@ -264,12 +352,7 @@ export async function addWatermark(doc: PdfDocument, spec: WatermarkSpec): Promi
       place(info.width / 2, y);
     }
     toPageSpace(doc, display, objs);
-    objs.forEach((obj, k) => {
-      markDecorationObject(doc, obj, group);
-      insertObject(doc, pageIndex, obj, spec.behind ? k : undefined);
-    });
-    if (objs.length) generateContent(doc, pageIndex);
-    doc.releasePage(pageIndex);
+    placeMarks(doc, pageIndex, objs, to, group, spec.behind);
   }
   doc.invalidatePageInfo();
 }
@@ -285,17 +368,23 @@ export interface BackgroundSpec {
 }
 
 /** A colour and/or image inserted beneath everything else on the page. */
-export function addBackground(doc: PdfDocument, spec: BackgroundSpec): void {
+export function addBackground(doc: PdfDocument, spec: BackgroundSpec, to: MarkTarget = {}): void {
+  const ink = to.sheet?.doc ?? doc;
   for (const pageIndex of spec.pages) {
     const info = doc.pageInfo(pageIndex);
-    let at = 0;
-    if (spec.color) {
-      const rect = createRectObject(doc, 0, 0, info.width, info.height, {
-        fill: spec.color,
-        opacity: spec.opacity,
-      });
-      insertObject(doc, pageIndex, rect, at++);
+    const display = DisplayTransform.fromPage(doc.m, doc.page(pageIndex), info.width, info.height);
+    if (to.sheet?.repeats(pageIndex, [info.width, info.height, display])) {
+      doc.releasePage(pageIndex);
+      continue;
     }
+    const objects: number[] = [];
+    if (spec.color)
+      objects.push(
+        createRectObject(ink, 0, 0, info.width, info.height, {
+          fill: spec.color,
+          opacity: spec.opacity,
+        }),
+      );
     if (spec.image) {
       let w = info.width;
       let h = info.height;
@@ -308,10 +397,11 @@ export function addBackground(doc: PdfDocument, spec: BackgroundSpec): void {
         x = (info.width - w) / 2;
         y = (info.height - h) / 2;
       }
-      const img = createImageObject(doc, pageIndex, spec.image, x, y, w, h, 0, spec.opacity);
-      insertObject(doc, pageIndex, img, at++);
+      const on = to.sheet?.at ?? pageIndex;
+      objects.push(createImageObject(ink, on, spec.image, x, y, w, h, 0, spec.opacity));
     }
-    if (at) generateContent(doc, pageIndex);
+    toPageSpace(doc, display, objects);
+    placeMarks(doc, pageIndex, objects, to, undefined, true);
   }
   doc.invalidatePageInfo();
 }

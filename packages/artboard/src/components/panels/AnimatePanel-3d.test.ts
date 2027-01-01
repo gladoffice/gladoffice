@@ -2,13 +2,19 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { canvas, recordAnimations, settled } from '../../../tests/animate-panel'
 import { editor } from '../../store/editorStore.svelte'
 import type { ElementAnimation } from '../../types'
 import { createDocument, createShape } from '../../utils/factory'
 import AnimatePanel from './AnimatePanel.svelte'
 import { pick, shown } from '../../../tests/select'
+
+// the panel stands alone here: no shell with a sound library
+vi.mock('../config', async (original) => ({
+  ...(await original<typeof import('../config')>()),
+  getEditorConfig: () => ({}),
+}))
 
 const entrance: ElementAnimation = {
   effect: 'keyframes',

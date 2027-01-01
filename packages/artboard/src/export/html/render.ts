@@ -16,6 +16,11 @@ import { calcModule } from '../../calc/load'
 import { sanitizeField } from '../../lightfield/params'
 import type { FlyThroughShot } from '../../fly-through/shot'
 import { mediaFrameCss } from '../../media/frame'
+import { SEAMLESS } from '../../media/seamless'
+import { loopSoundOf } from '../../sound/loop-sound'
+import { describeElement } from './described'
+import { resolveKind } from './kind'
+import { livingBox, livingMasks } from './living'
 
 /** the element's layer name, or a readable stand-in */
 function layerName(el: CanvasElement): string {
@@ -150,6 +155,12 @@ export function renderPageMarkup(
     if (!el) continue
     node.classList.add('artboard-el', `artboard-${el.type}`)
     node.setAttribute('data-name', layerName(el))
+    // a living picture plays over its photo (docs/spec/living-photo.md, 5)
+    if (el.type === 'image')
+      for (const box of Array.from(node.querySelectorAll('[data-living]'))) {
+        const masks = livingMasks(el)
+        livingBox(box, masks && fileFor(masks))
+      }
     // a light field plays from its field (docs/spec/editors/design-objects.md, Light fields):
     // read again as a file's field is, and written as an attribute value, never as markup
     const field = el.type === 'lightfield' ? sanitizeField(el.field) : null
@@ -205,6 +216,7 @@ export function renderPageMarkup(
     player.setAttribute('controls', '')
     player.setAttribute('preload', 'metadata')
     if (el.loop) player.setAttribute('loop', '')
+    if (loopSoundOf(el)) player.setAttribute(SEAMLESS, '')
     if (el.volume !== undefined && el.volume !== 1)
       player.setAttribute('data-volume', String(el.volume))
     // a video's clip (docs/spec/video.md, 11): the page's media runtime starts it there
@@ -320,6 +332,12 @@ export function renderPageMarkup(
     a.style.textDecoration = 'none'
     while (el.firstChild) a.appendChild(el.firstChild)
     el.replaceWith(a)
+  }
+  // once the links are anchors: a described group may hold one
+  const slide = resolveKind(doc) === 'deck' ? pageIndex : undefined
+  for (const node of Array.from(tpl.content.querySelectorAll<HTMLElement>('[data-el-id]'))) {
+    const el = byId.get(node.getAttribute('data-el-id') ?? '')
+    if (el) describeElement(node, el, slide)
   }
   return formMarkup(tpl.innerHTML, page)
 }

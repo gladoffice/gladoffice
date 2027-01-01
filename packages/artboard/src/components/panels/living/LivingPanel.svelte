@@ -6,6 +6,9 @@
   import { elementLivingPlan, isLiving } from '../../../animation/living'
   import { loadLivingRuntime } from '../../../animation/living-runtime'
   import { t } from '../../../i18n'
+  import { isSfxId } from '@gladoffice/music-core/sfx-ids'
+  import { loopSoundOf } from '../../../sound/loop-sound'
+  import { isVideo } from '../../../video/model'
   import { editor } from '../../../store/editorStore.svelte'
   import { errorToast, toast } from '../../overlays.svelte'
   import SliderRow from '../../toolbar/SliderRow.svelte'
@@ -13,6 +16,8 @@
   import Segmented from '../../ui/Segmented.svelte'
   import Switch from '../../ui/Switch.svelte'
   import { ui } from '../../uiState.svelte'
+  import SoundPicker from '../SoundPicker.svelte'
+  import { AMBIENCE, ambienceOf, setAmbience } from './ambience'
   import {
     applyPreset,
     livingPicture,
@@ -55,12 +60,13 @@
   $effect(() => () => session.close())
 
   // a picture without Living Photo gets Detect and Sea once, as the panel opens on it (after
-  // what runs for another picture)
-  let started = ''
+  // what runs for another picture); one that loses it here (Remove, an undo) gets none
+  let seen = ''
   $effect(() => {
     const pic = el
-    if (!pic || pic.living || started === pic.id || session.busy) return
-    started = pic.id
+    if (!pic || seen === pic.id || (!pic.living && session.busy)) return
+    seen = pic.id
+    if (pic.living) return
     untrack(() => void session.detect(pic, true).catch(report))
   })
   // the masks in memory follow the document (and come back after an undo)
@@ -224,6 +230,21 @@
               (error) => errorToast(t('Freeze subject could not run.'), error),
             )}>{t('Freeze subject')}</button
         >
+        <button
+          type="button"
+          class="btn"
+          data-living-select
+          disabled={!!session.busy || session.channel === 'erase'}
+          onclick={() =>
+            void session
+              .selectInEditor(el)
+              .catch((error) =>
+                errorToast(
+                  t('The image could not be edited. Check your connection and try again.'),
+                  error,
+                ),
+              )}>{t('Select in the image editor…')}</button
+        >
       </div>
       {#if session.download !== null}
         <progress max="100" value={session.download} aria-label={t('Freeze subject')}></progress>
@@ -283,6 +304,17 @@
         >
       </div>
     </section>
+
+    <!-- a video has its sound on its lanes -->
+    {#if living && !isVideo(editor.doc)}
+      {@const sound = ambienceOf(editor.page)}
+      <SoundPicker
+        value={sound && loopSoundOf(sound)}
+        only={AMBIENCE}
+        command="living"
+        onChange={(v) => void setAmbience(id, isSfxId(v) ? v : undefined).catch(report)}
+      />
+    {/if}
 
     <div class="row buttons end">
       <button type="button" class="btn" data-living-export onclick={() => exportLivingPicture(id)}

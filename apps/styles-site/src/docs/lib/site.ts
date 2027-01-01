@@ -7,7 +7,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { DocsData } from './data'
-import { docsPages, pageLine, renderPage, type DocsPage } from './model'
+import { docsPages, pageDescription, pageHeadTitle, renderPage, type DocsPage } from './model'
 import { isDelivered, translator, type Translations } from './translations'
 import { DICTIONARIES, docsStrings } from '../i18n/strings'
 import { shareLogo } from '../../help/lib/chrome-files.mjs'
@@ -50,8 +50,11 @@ const contextOf = (page: DocsPage, lang: string) => ({
 /** a page's body in a language */
 export const bodyOf = (page: DocsPage, lang: string) =>
   renderPage(page, DATA, contextOf(page, lang), PAGES)
-/** the line under a page's title in a language */
-export const lineOf = (page: DocsPage, lang: string) => pageLine(page, contextOf(page, lang))
+/** a page's title and description for search engines in a language */
+export const headOf = (page: DocsPage, lang: string) => ({
+  headTitle: pageHeadTitle(page, contextOf(page, lang)),
+  description: pageDescription(page, DATA, contextOf(page, lang)),
+})
 
 /**
  * The main site's server-rendered markers (`<!--[-->`, `<!---->`): the docs never hydrate the
@@ -72,6 +75,8 @@ export function chromeOf(lang: string, home: boolean) {
   )
   return { bar: bar!, footer: footer!, defs, hint: bars.hint }
 }
+/** the main site's share picture */
+export const OG_IMAGE = { url: absolute('og-image.png'), ...DATA.og }
 export const THEME_SCRIPT = DATA.chrome.theme
 /** the main site's page script, one cached file (scripts/build-docs.mjs writes it) */
 export const SCRIPT_SRC = docsScriptPath(DATA.chrome.script)

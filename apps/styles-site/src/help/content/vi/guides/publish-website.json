@@ -1,0 +1,64 @@
+{
+  "title": "Xuất bản trang web lên Cloudflare hoặc GitHub | GladOffice",
+  "description": "Đưa trang web bạn thiết kế trong GladOffice lên mạng: thẳng vào tài khoản Cloudflare của bạn, hoặc qua một kho lưu trữ của riêng bạn trên GitHub.",
+  "h1": "Xuất bản trang web",
+  "lead": "Trang web bạn thiết kế trong ứng dụng [Trang web và ứng dụng](apps/site) được đưa vào tài khoản Cloudflare hoặc kho lưu trữ GitHub của riêng bạn. Bất kỳ ai trên internet cũng mở được.",
+  "glyph": "globe",
+  "sections": [
+    {
+      "h2": "Xuất bản trang web lên Cloudflare (ứng dụng máy tính)",
+      "steps": [
+        {
+          "title": "Mở phần Xuất bản",
+          "text": "Chọn Tệp › Xuất thiết kế › **Xuất bản…**, rồi **Cloudflare**."
+        },
+        {
+          "title": "Đăng nhập",
+          "text": "Lần đầu, nhấn **Đăng nhập bằng Cloudflare**, đồng ý trong trình duyệt rồi quay lại GladOffice. Nếu có nhiều tài khoản, hãy chọn một. Hoặc chọn **Dùng token truy cập thay thế** và dán một token có các quyền Workers Scripts, Edit và Account Settings, Read."
+        },
+        {
+          "title": "Chọn tên trang",
+          "text": "Tên này là phần đầu của địa chỉ."
+        },
+        {
+          "title": "Xuất bản",
+          "text": "Nhấn **Xuất bản** và đồng ý trong cửa sổ tiếp theo. Trang mở tại `https://name.account.workers.dev`; địa chỉ mới có thể mất một phút."
+        }
+      ],
+      "paragraphs": [
+        "Xuất bản lại sau khi thay đổi thì chỉ các tệp đã đổi được gửi đi.",
+        "Để gỡ trang xuống, hãy xóa Worker của trang trong bảng điều khiển của Cloudflare."
+      ]
+    },
+    {
+      "h2": "Xuất bản trang web qua GitHub",
+      "steps": [
+        {
+          "title": "Tạo kho lưu trữ",
+          "text": "Tạo một kho lưu trữ trên GitHub, hoặc chọn một thư mục mới trong kho bạn đã có."
+        },
+        {
+          "title": "Mở phần Xuất bản",
+          "text": "Chọn Tệp › Xuất thiết kế › **Xuất bản…** và, trong ứng dụng máy tính, chọn **GitHub**."
+        },
+        {
+          "title": "Đăng nhập và chọn kho lưu trữ",
+          "text": "Trong ứng dụng máy tính, nhấn **Đăng nhập bằng GitHub**, nhập mã trên trang của GitHub và chọn kho lưu trữ trong danh sách. Nếu không thấy kho đó, nhấn **Cho phép GladOffice dùng một kho lưu trữ**. Trong ứng dụng web, ghi kho lưu trữ theo dạng `owner/name`, mở trang token của GitHub từ hộp thoại, chỉ chọn kho này ở đó rồi dán token."
+        },
+        {
+          "title": "Xuất bản",
+          "text": "Nhấn **Xuất bản**. Ứng dụng máy tính yêu cầu bạn đồng ý trong cửa sổ tiếp theo."
+        },
+        {
+          "title": "Kết nối Cloudflare, chỉ một lần",
+          "text": "Mở liên kết tới Cloudflare trong hộp thoại, chọn GitHub và kho lưu trữ, rồi nhấn Save and Deploy. Nếu hộp thoại hiển thị nhánh, thư mục gốc hoặc lệnh build, hãy nhập vào đó."
+        }
+      ],
+      "paragraphs": [
+        "Từ đó, mỗi lần xuất bản sẽ cập nhật trang web.",
+        "Thay cho bước 5, bạn có thể bật Tùy chọn › **Xuất bản bằng GitHub Actions** và thêm các secret `CLOUDFLARE_API_TOKEN` và `CLOUDFLARE_ACCOUNT_ID` vào kho lưu trữ. Khi đó token còn cần quyền Workflows, Read and write. Tùy chọn › **Xuất bản dưới dạng** quyết định nội dung đưa vào kho lưu trữ: các tệp trang web, một dự án Astro hoặc một dự án Hugo. Với dự án, Cloudflare dựng trang web bằng lệnh build mà hộp thoại hiển thị (`npm run build` hoặc `hugo`), và bạn có thể sửa bài viết ngay trong kho. Nếu bạn chuyển từ dự án này sang dự án kia, các bài viết của bạn cũng chuyển theo."
+      ]
+    }
+  ],
+  "related": ["guides/desktop", "guides/privacy"]
+}

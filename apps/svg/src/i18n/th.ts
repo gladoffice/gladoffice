@@ -341,8 +341,7 @@ export default {
   'export.copyFailed': 'ไม่สามารถคัดลอกได้',
   'export.saved': 'บันทึกเป็น {name} แล้ว',
   'export.saveFailed': 'ไม่สามารถบันทึกไฟล์ได้',
-  'export.tooManyFrames':
-    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
+  'export.tooManyFrames': 'แอนิเมชันมีเฟรมมากเกินกว่าจะเขียนทีละเฟรมได้ ให้ลดความยาวหรืออัตราเฟรม.',
   'export.untitledSvg': 'SVG ที่ไม่มีชื่อ',
   'export.animationNeeded': 'เพิ่มแอนิเมชันเพื่อส่งออกวิดีโอหรือ GIF',
   'export.preparing': 'กำลังเตรียม…',
@@ -563,15 +562,14 @@ export default {
   'io.svg.scriptPreserved':
     'เก็บองค์ประกอบ <script> ระดับราก (root) ไว้ในส่วนหัวของเอกสาร และจะไม่ถูกเรียกใช้ในตัวแก้ไข',
   'io.svg.scriptSaved': 'สคริปต์ของไฟล์จะถูกบันทึกไปพร้อมกับไฟล์',
-  'io.dragonbones.imported': 'DragonBones skeleton imported.',
+  'io.dragonbones.imported': 'นำเข้าโครงกระดูก DragonBones แล้ว.',
   'io.dragonbones.pictures':
-    'Pictures that were not found were left out: choose a .zip with the skeleton, its texture file and its pictures.',
+    'ข้ามรูปภาพที่ไม่พบ ให้เลือกไฟล์ .zip ที่มีโครงกระดูก ไฟล์พื้นผิว และรูปภาพ.',
   'io.dragonbones.scale':
-    'Bone scales across a bone, scales passed on to other bones and skewing were left out.',
+    'ข้ามการปรับสเกลกระดูกตามแนวขวาง การส่งต่อสเกลไปยังกระดูกอื่น และการเอียง.',
   'io.dragonbones.other':
-    'Meshes, nested skeletons, colour changes, drawing order changes and deformations were left out.',
-  'io.dragonbones.animations':
-    'The animation “{name}” was imported; {count} other animation(s) were left out.',
+    'ข้ามเมช โครงกระดูกซ้อน การเปลี่ยนสี การเปลี่ยนลำดับการวาด และการเปลี่ยนรูป.',
+  'io.dragonbones.animations': 'นำเข้าแอนิเมชัน “{name}” แล้ว ข้ามแอนิเมชันอื่น {count} รายการ.',
   'io.lottie.imported': 'นำเข้าแอนิเมชัน Lottie แล้ว',
   'io.lottie.previewOriginal': 'ตัวอย่างแอนิเมชันต้นฉบับ',
 
@@ -649,10 +647,10 @@ export default {
   'bones.treeLabel': 'โครงสร้างกระดูก',
   'bones.empty':
     'ยังไม่มีกระดูก ในโหมดออกแบบ ให้เลือกเครื่องมือกระดูก (B) แล้วลากจากข้อต่อไปยังปลาย',
-  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRig': 'สร้างริกตามชื่อเลเยอร์',
   'bones.autoRigHint':
-    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
-  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
+    'สร้างกระดูกและ IK ให้ตัวละครที่มีเลเยอร์ชื่อ head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l และชื่อชุดเดียวกันที่ลงท้ายด้วย -r',
+  'bones.autoRigMissing': 'ขาดเลเยอร์สำหรับสร้างริก: {names}',
   'bones.kind': 'กระดูก',
   'bones.section': 'กระดูก',
   'bones.name': 'ชื่อกระดูก',
@@ -680,9 +678,9 @@ export default {
   'timeline.property.ikBend': 'ทิศทางการงอ IK',
   'bones.attachField': 'กระดูก',
   'bones.none': 'ไม่มี',
-  'bones.bendWith': 'Bends with',
+  'bones.bendWith': 'โค้งตาม',
   'bones.bendWithHint':
-    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
+    'เส้นทางจะโค้งตามกระดูกเหล่านี้ด้วย แต่ละจุดจะขยับตามกระดูกที่อยู่ใกล้ที่สุด เลือกกระดูกเพื่อเพิ่มหรือนำออก (โหมดออกแบบ)',
   'bones.attachTo': 'ยึดกับกระดูก',
   'bones.detach': 'แยกออกจากกระดูก',
   'bones.attachedTo': 'ยึดกับ {name}',
@@ -797,7 +795,6 @@ export default {
   'io.lottie.markersIgnored':
     'ชุดฟังก์ชัน Lottie ที่ใช้อยู่ไม่รองรับสัญลักษณ์ที่ปลายเส้น จึงไม่รวมสัญลักษณ์เหล่านี้ในไฟล์ที่ส่งออก',
   'shortcuts.regions': 'สลับระหว่างแถบด้านบนกับตัวแก้ไข',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'mode.code': 'โหมดโค้ด',
   'menu.view.codeMode': 'โหมดโค้ด',
   'code.region': 'โค้ด',
@@ -843,17 +840,18 @@ export default {
     'ไฟล์ใหญ่เกินกว่าจะอ่านการไล่สี โหมดผสมสี และซอฟต์มาสก์ จึงวาดโดยไม่ใช้เอฟเฟกต์เหล่านี้',
   'io.vector.picture': 'ละเว้นรูปภาพที่อ่านไม่ได้',
   'io.vector.rotated': 'หน้านี้ถูกหมุนไว้ในไฟล์ แต่นำเข้าโดยไม่หมุน',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'io.vector.text': 'ละเว้นข้อความบางส่วนที่นำเข้าไม่ได้',
   'io.vector.simplified': 'เอฟเฟกต์บางอย่างนำเข้าได้ไม่ตรงทั้งหมด จึงวาดแบบเรียบง่ายกว่าเดิม',
-  'export.area': 'Area',
-  'export.area.drawing': 'Whole drawing',
-  'export.area.selection': 'Selection',
-  'export.area.selectionHint': 'Only the selected layers, cropped to what they draw.',
-  'export.area.artboards': 'All artboards',
-  'export.area.artboardsHint': 'One file for each artboard, named after it, in a ZIP ({count}).',
-  'export.area.empty': 'The selected layers draw nothing.',
-  'artboards.make': 'Make artboards',
-  'artboards.artboard': 'Artboard',
-  'artboards.hint': 'A part of the drawing that exports as a file of its own.',
+  'export.area': 'พื้นที่',
+  'export.area.drawing': 'ภาพวาดทั้งหมด',
+  'export.area.selection': 'ส่วนที่เลือก',
+  'export.area.selectionHint':
+    'ส่งออกเฉพาะเลเยอร์ที่เลือกและครอบตัดให้พอดีกับขอบเขตภาพของเลเยอร์เหล่านั้น.',
+  'export.area.artboards': 'อาร์ตบอร์ดทั้งหมด',
+  'export.area.artboardsHint':
+    'ส่งออกอาร์ตบอร์ดละหนึ่งไฟล์ ใช้ชื่ออาร์ตบอร์ดเป็นชื่อไฟล์ และรวมไว้ใน ZIP ({count}).',
+  'export.area.empty': 'เลเยอร์ที่เลือกไม่มีภาพให้ส่งออก.',
+  'artboards.make': 'สร้างอาร์ตบอร์ด',
+  'artboards.artboard': 'อาร์ตบอร์ด',
+  'artboards.hint': 'ส่วนของภาพวาดที่ส่งออกเป็นไฟล์แยกได้.',
 } satisfies Record<EnglishKey, string>

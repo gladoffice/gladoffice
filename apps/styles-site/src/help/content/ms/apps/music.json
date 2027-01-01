@@ -2,12 +2,12 @@
   "title": "Editor skor muzik percuma, tanpa muat naik | GladOffice",
   "description": "Tulis dan mainkan skor muzik dalam pelayar. Buka MusicXML, MIDI dan ABC, tambah kord dan iringan, eksport MP3, WAV, FLAC atau skor PDF.",
   "h1": "Tulis, mainkan dan tukar skor muzik dalam pelayar",
-  "lead": "Tulis not pada staf, tambah simbol kord dan kumpulan pengiring, dan dengar hasilnya serta-merta. Buka MusicXML, MIDI dan ABC dan eksport audio atau skor boleh cetak.",
+  "lead": "Tulis not pada staf, tambah simbol kord dan kumpulan pengiring, dan dengar hasilnya serta-merta. Buka fail MusicXML, MuseScore, MIDI dan ABC serta eksport audio atau skor boleh cetak.",
   "fan": ["musicxml", "abc", "mid", "mp3", "pdf"],
   "glance": [
     {
       "label": "Fail anda sendiri",
-      "text": "Lagu disimpan sebagai `.gladmusic`. Fail MusicXML, MIDI atau ABC yang dibuka menjadi lagu `.gladmusic` baharu dengan nama yang sama, jadi fail asal tidak pernah ditulis ganti."
+      "text": "Lagu disimpan sebagai `.gladmusic`. Fail MusicXML, MuseScore, MIDI atau ABC yang dibuka menjadi lagu `.gladmusic` baharu dengan nama yang sama, jadi fail asal tidak pernah ditulis ganti."
     },
     {
       "label": "Pustaka muzik",
@@ -22,12 +22,12 @@
     {
       "glyph": "pencil-line",
       "title": "Tulis not pada staf",
-      "text": "Klik staf atau taip A hingga G untuk menulis not, lalu pilih tempohnya dengan kekunci 1 hingga 7. Ikatan not, triplet, titik, kord pada satu tangkai dan suara kedua disokong. Skor yang diimport memaparkan sehingga lapan suara pada satu staf."
+      "text": "Klik pada staf atau taip A hingga G untuk menulis not, dan pilih tempohnya dengan kekunci 1 hingga 7. Ikatan not, triplet, titik, kord pada satu tangkai dan sehingga empat suara pada satu staf disokong (V pergi ke suara seterusnya), dan skor yang diimport memaparkan sehingga lapan."
     },
     {
       "glyph": "layers",
       "title": "Kord dengan kumpulan pengiring",
-      "text": "Taip simbol kord seperti Am7 atau D/F# di atas bar. Trek alas kord, arpejio, jalur bes dan dram dimainkan berdasarkan kord itu dalam gaya pilihan anda (pop, balada, rock, disko, bossa nova atau wals). Anda boleh menukar mana-mana trek kepada not untuk menyuntingnya."
+      "text": "Taip simbol kord seperti Am7 atau D/F# di atas bar. Trek alas kord, arpejio, jalur bes dan dram dimainkan daripada kord itu dalam gaya pilihan anda (antaranya Pop, Balada, Rock, Disko, Bossa nova, Wals, Latin, Funk, Reggae dan Country), dan anda boleh menukar mana-mana trek kepada not untuk menyuntingnya. **Isian dram** membawa dari satu bahagian ke bahagian lain, **Grid dram** menetapkan setiap pukulan, manakala **Tambah intro** dan **Tambah penutup** menulis bahagian itu daripada kord lagu itu sendiri."
     },
     {
       "glyph": "lightbulb",
@@ -52,17 +52,17 @@
     {
       "glyph": "arrow-up-down",
       "title": "Transpos dan ubah tonaliti",
-      "text": "**Transpos** mengalihkan seluruh lagu atau pilihan mengikut sebarang sela sehingga satu oktaf. Tetapan lagu mengubah tonaliti, tanda masa dan anakrusis, serta menambah perubahan tonaliti, tanda masa dan tempo pada bar tertentu."
+      "text": "**Transpos** mengalihkan seluruh lagu atau pilihan sebanyak sebarang sela sehingga satu oktaf. Tetapan lagu mengubah tonaliti, tanda masa dan anakrusis, serta menambah perubahan tonaliti, tanda masa dan tempo pada bar tertentu. **Ditulis untuk** memaparkan bahagian dalam tonaliti yang dibaca oleh instrumen transposisi, seperti klarinet B♭, dan **Klef dari sini** menukar klef di tengah karya."
     },
     {
       "glyph": "metronome",
       "title": "Main balik, metronom dan kiraan masuk",
-      "text": "Bar ruang memainkan dan menjeda; butang Henti dan Ulang terletak di sebelah Main. Metronom berbunyi pada setiap ketukan semasa lagu dimainkan. Kiraan masuk satu atau dua bar dimainkan sebelum lagu bermula."
+      "text": "Space memainkan dan menjeda; butang Henti dan Ulang terletak di sebelah Main. Metronom berbunyi pada setiap ketukan semasa lagu dimainkan, dan kiraan masuk satu atau dua bar dimainkan sebelum lagu bermula. **Kelajuan latihan** memperlahankan lagu hingga 50 % pada nada yang sama; lagu dan eksportnya mengekalkan temponya."
     },
     {
       "glyph": "keyboard",
       "title": "Papan kekunci piano pada skrin",
-      "text": "Paparkan papan kekunci di bawah skor dan klik kekunci untuk menulis not itu. Shift dan klik menambah not kepada kord."
+      "text": "Paparkan papan kekunci di bawah skor dan klik kekunci untuk menulis not itu. Shift dan klik menambah not kepada kord. **Papan kekunci MIDI** mengambil not daripada papan kekunci yang disambungkan, dan **Rakam** menulis apa yang anda mainkan seiring lagu, dilekatkan pada grid; pelayar anda mesti menyokong peranti MIDI."
     },
     {
       "glyph": "library",
@@ -72,19 +72,34 @@
     {
       "glyph": "printer",
       "title": "Cetak skor",
-      "text": "**Skor PDF…** menyusun muzik pada halaman A4 atau Letter dengan tajuk, penggubah dan nombor halaman. Anda memilih sama ada trek iringan dicetak."
+      "text": "**Skor PDF…** menyusun muzik pada halaman A4 atau Letter dengan tajuk, penggubah dan nombor halaman. Lirik dicetak di bawah not. Anda memilih sama ada trek iringan dicetak."
     },
     {
       "glyph": "sparkles",
       "title": "AI membaca dan mengedit skor",
       "text": "Pembantu AI ialah pilihan dan tidak muncul sehingga anda menambah penyedia AI sendiri atau menyambungkan ejen. Selepas itu, ia boleh membaca, menulis dan menyemak skor. Setiap perubahan oleh AI boleh dibuat asal dalam satu langkah."
+    },
+    {
+      "glyph": "rows-3",
+      "title": "Piano roll dan lengkung",
+      "text": "**Piano roll** memaparkan not yang sama pada grid masa: klik dua kali untuk menulis satu, seret untuk mengalihnya, seret hujungnya untuk mengubah panjangnya. Butang **Kelantangan dan pan mengikut masa** di bawah kekuncinya membuka lorong yang melukis kedua-duanya bagi mana-mana trek."
+    },
+    {
+      "glyph": "file-archive",
+      "title": "Stem untuk diadun di tempat lain",
+      "text": "Fail › Eksport › **Stem** menyimpan satu fail bunyi bagi setiap trek, semuanya sama panjang, dalam ZIP. Pemampat dan pengehad terakhir tidak digunakan, supaya anda boleh mengadunnya semula dalam program lain."
+    },
+    {
+      "glyph": "rows-3",
+      "title": "Tablatur gitar",
+      "text": "**Tablatur** dalam tetapan trek, pada tab **Trek**, meletakkannya di bawah staf untuk gitar, bes, ukulele atau mandolin. Aplikasi mengira fret daripada not; tetapkan capo di situ, atau pilih **Tali** bagi not yang dipilih pada tab **Tanda**. Ia dicetak bersama skor dan dikekalkan dalam MusicXML."
     }
   ],
   "sections": [
     {
       "h2": "Membuka fail notasi lain",
       "paragraphs": [
-        "Apabila anda membuka fail MusicXML, termampat (`.mxl`) atau tidak, atau fail MIDI atau ABC, apl menukarnya kepada format skornya sendiri dan memaparkan **Laporan penukaran** apabila perlu, mengikut bahagian dan bar. Apl tidak sekali-kali mereka atau membetulkan not.",
+        "Apabila anda membuka fail MusicXML, sama ada dimampatkan atau tidak (`.mxl`), fail MuseScore (`.mscz` atau `.mscx`), fail MIDI atau fail ABC, aplikasi menukarnya kepada skornya sendiri dan memaparkan **Laporan penukaran** apabila perlu, mengikut bahagian dan bar. Not tidak pernah direka atau dibetulkan.",
         "Fail `.xml` biasa dibuka dalam aplikasi Kod & Teks dari Laman utama. Untuk membuka MusicXML yang disimpan sebagai `.xml`, gunakan Fail › Import… dalam aplikasi Muzik & skor."
       ]
     },
@@ -92,14 +107,8 @@
       "h2": "Had",
       "paragraphs": [
         "MP3, WAV dan fail bunyi lain dibuka dalam [aplikasi Audio](apps/audio). Dalam Muzik dan Skor, gunakan Tambah audio rujukan… untuk bermain mengiringinya, atau Rakam melodi atau Melodi daripada fail audio… untuk menukar lagu kepada not.",
-        "Lirik dikekalkan dan dicetak, tetapi suara tidak menyanyikannya. Untuk fail MuseScore `.mscz`, eksport MusicXML daripada MuseScore dan buka fail itu."
+        "Lirik dikekalkan dan dicetak, tetapi suara tidak menyanyikannya. Fail MuseScore mesti daripada MuseScore 3 atau 4; buka yang lebih lama di sana dan simpan semula. GladOffice tidak menulis fail MuseScore, jadi eksport MusicXML untuk kembali."
       ]
-    }
-  ],
-  "comingConversions": [
-    {
-      "text": "Sokongan membuka fail MuseScore `.mscz` akan datang.",
-      "coming": true
     }
   ],
   "faq": [

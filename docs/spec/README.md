@@ -4,17 +4,30 @@
 
 GladOffice is a free office suite that runs entirely in the browser, with no account and no
 tracking. It is open-source and local, and AI is optional with the user's own key. It is
-hosted as static files on Cloudflare Pages at https://gladoffice.com and is also packaged
+hosted as static files on Cloudflare at https://gladoffice.com and is also packaged
 as a desktop app (Electron; [desktop-electron.md](desktop-electron.md)).
 
 This directory is the source of truth for behaviour. Change a spec before changing the
 behaviour it describes, and phrase acceptance criteria as test names.
+
+The table lists the specs to start from. A detail of one editor or engine has a file of its own,
+named after it (`docs-*`, `pdf-*`, `pptx-*`, `sheets-*`, `music-*`, `desktop-*`); not every one is
+linked from another spec, so look for the name in this folder. For people who take GladOffice or a part of it and change it: [FORKING.md](../FORKING.md).
 
 | Spec                                           | Covers                                                                                                            |
 | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | [architecture.md](architecture.md)             | Repository layout, editor contract, build, hosting, packaging                                                     |
 | [map.md](map.md)                               | Where to change X: common changes and the files each one touches                                                  |
 | [shell.md](shell.md)                           | Home, tabs, files, theme, language, command palette, agent dock                                                   |
+| [command-search.md](command-search.md)         | Command search in an editor: what it lists, how it shows a command's place, the assistant's use of it             |
+| [desktop.md](desktop.md)                       | The desktop app: packages, signing, updates, file types, what it carries                                          |
+| [desktop-electron.md](desktop-electron.md)     | How the desktop app is built: main process, security model, native addon, screen sharing                          |
+| [desktop-ci.md](desktop-ci.md)                 | The desktop checks in CI                                                                                          |
+| [phone-remote.md](phone-remote.md)             | A phone as the remote of a slide show (desktop app)                                                               |
+| [publish-site.md](publish-site.md)             | A website published to the user's own Cloudflare account (desktop app, CLI) or GitHub repository                  |
+| [publish-sign-in.md](publish-sign-in.md)       | Signing in with GitHub and Cloudflare in place of an access token, in the desktop app and the CLI                 |
+| [site-content.md](site-content.md)             | The articles of a published website, edited in the user's repository: `.pages.yml`, entries, drafts, conflicts    |
+| [native-compute.md](native-compute.md)         | What the desktop app runs natively instead of in WebAssembly                                                      |
 | [generated-pictures.md](generated-pictures.md) | Generate a picture and Generative fill by the user's own AI provider: endpoints, CORS, what is stored             |
 | [version-history.md](version-history.md)       | Local version history: a version per save, retention, the dialog, Preview, Restore, Compare                       |
 | [git-folder.md](git-folder.md)                 | Git folders (desktop): a folder's history in git, package folders, generated messages, notes, AI commits          |
@@ -29,23 +42,29 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [help-site.md](help-site.md)                   | Help site (`/help`): pages for every app, format and common conversion, inside the styles site's Astro project    |
 | [docs-site.md](docs-site.md)                   | Developer docs (`/docs`): file formats, versions, samples, changelog, CLI, MCP, AI operations, generated          |
 | [audio.md](audio.md)                           | The audio editor: waveform edits, effects, tracks, recording, formats                                             |
+| [smartart.md](smartart.md)                     | SmartArt: Word's and PowerPoint's diagrams read, edited as an outline and saved                                   |
 | [diagrams.md](diagrams.md)                     | Mind maps and flowcharts: the outline and its text, the layouts, editing, files                                   |
+| [pptx-mapping.md](pptx-mapping.md)             | PowerPoint files in Slides: what is read, edited, kept and written                                                |
+| [docs-pdf-export.md](docs-pdf-export.md)       | PDF and page images from Docs in the browser                                                                      |
+| [design-docx-export.md](design-docx-export.md) | A Word file from Design and Slides                                                                                |
 | [video.md](video.md)                           | The Video kind: scenes, element times, audio tracks, timeline, sound, HyperFrames                                 |
 | [data-film.md](data-film.md)                   | Data to video: a sheet range as an animated chart film (Sheets, CLI, MCP, assistant)                              |
-| [subtitles.md](subtitles.md)                   | Subtitle files and their editor (Beta): seven formats kept as they are, conversion, losses, encodings, timing     |
-| [cloud-storage.md](cloud-storage.md)           | Google Drive (Beta): sign-in, open, save back, conflicts; absent without a client id                              |
+| [photo-film.md](photo-film.md)                 | Photos to photo-first pages, photos and music to a video cut on the beat (Uploads, CLI, MCP, assistant)           |
+| [subtitles.md](subtitles.md)                   | Subtitle files and their editor: seven formats kept as they are, conversion, losses, encodings, timing            |
+| [cloud-storage.md](cloud-storage.md)           | Google Drive (not switched on): sign-in, open, save back, conflicts; absent without a client id                   |
+| [open-api.md](open-api.md)                     | Open in GladOffice from other sites: `/open`, the messages, consent, saving back, threats                         |
 | [fly-through.md](fly-through.md)               | Shared scenes and camera stops for decks, videos and websites, six kinds, editing and exports                     |
 | [tts.md](tts.md)                               | Offline text to speech: Kokoro v1.1-zh, Chinese and English G2P, Voice lane narration, Insert speech, `tts` op    |
 | [translate-offline.md](translate-offline.md)   | Translation on the device: Bergamot with Mozilla's models in Translate document and `gladoffice translate`        |
 | [stt.md](stt.md)                               | Speech to text on the device: Whisper with Silero VAD, Transcribe speech to captions, `transcribe` CLI and MCP    |
-| [living-photo.md](living-photo.md)             | Living Photo (Alpha, `FEATURE_LIVING`): a photo that loops (water, clouds, glow), masks, export                   |
-| [svg-editor.md](svg-editor.md)                 | The SVG editor (Beta, `beta` branch): shell, file format, animation, exports, look                                |
+| [living-photo.md](living-photo.md)             | Living Photo (`FEATURE_LIVING`): a photo that loops (water, clouds, glow), masks, export                          |
+| [svg-editor.md](svg-editor.md)                 | The SVG Vector editor: shell, file format, animation, exports, look                                               |
 | [svg-bones.md](svg-bones.md)                   | SVG editor: 2D bone animation: bones, binding, IK, exports                                                        |
 | [svg-record.md](svg-record.md)                 | SVG editor: a drawing's own script recorded as an animation (a design, not built)                                 |
-| [svg-effects.md](svg-effects.md)               | SVG editor (Alpha): blur and drop shadow, clipping, blend modes, path operations, markers                         |
+| [svg-effects.md](svg-effects.md)               | SVG editor: blur and drop shadow, clipping, blend modes, path operations, markers                                 |
 | [svg-asset-library.md](svg-asset-library.md)   | SVG asset library: rigged, recolourable assets, standard rigs, swatches, styles, checker                          |
 | [gallery-frame.md](gallery-frame.md)           | The gallery frame shared by the template gallery, the image library browser and the SVG assets picker             |
-| [scene3d.md](scene3d.md)                       | The 3D editor (Beta): scene document, operations, recipes, model library, rendering                               |
+| [scene3d.md](scene3d.md)                       | The 3D editor (Beta, not switched on): scene document, operations, recipes, model library, rendering              |
 | [pptx-3d.md](pptx-3d.md)                       | PowerPoint 365 3D models: am3d:model3d, the GLB part, open and save, camera mapping                               |
 | [scene3d-embed.md](scene3d-embed.md)           | 3D models in Slides and Design: the model3d element, poster, orbit, PowerPoint, AI ops                            |
 | [code-layer.md](code-layer.md)                 | The code layer: a code element's script drawing in a sandboxed frame, seek contract, trust, poster, ops           |
@@ -79,7 +98,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [mobile.md](mobile.md)                         | The Android (and later iOS) app: what differs, keys, building                                                     |
 | [quality.md](quality.md)                       | Tests, CI, budgets, licensing, release checks                                                                     |
 | [accessibility.md](accessibility.md)           | The interface's own accessibility: keyboard, focus, names and roles, the axe scan, screen-reader checks           |
-| [doc accessibility](document-accessibility.md) | Design, not built: an accessibility checker for the user's documents and tagged PDF, for Docs and PDF             |
+| [doc accessibility](document-accessibility.md) | The accessibility checkers of Docs, Slides, Sheets and PDF, the PDF repairs, and the tags of our PDFs             |
 | [site-pages.md](site-pages.md)                 | The static About, Privacy and Licences pages                                                                      |
 | [styles-site.md](styles-site.md)               | gladoffice.com/styles: a page per visual style, templates, live previews                                          |
 
@@ -87,8 +106,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 
 GenOffice's format engines (DOCX, PPTX, XLSX and PDF-to-DOCX) are kept. They are large,
 well tested and free of React and Electron. The shell and every editor UI are rewritten
-in Svelte 5, one editor at a time. Until an editor is rewritten, its existing React UI
-runs unchanged inside the new shell as an isolated island, so no feature regresses.
+in Svelte 5, one editor at a time. React remains only in the Sheets controller and grid.
 
 ## Decisions
 
@@ -343,16 +361,17 @@ One line each; the details are in the spec named, and the open questions are in
 - **Editor isolation.**
   - Docs, Sheets, PDF, Design and Slides run in same-origin editor frames. This keeps their global CSS and `window.*` bridges
     contained.
-  - Svelte editors mount directly in the shell page. Docs keeps its existing iframe
-    during phase 6b while embedded fonts, metrics, note formatting and document CSS
-    still have frame-scoped state. Its Svelte controller receives an injected host;
-    moving that editor into the shell requires scoping those remaining shared states.
-- **Directory names.** `apps/web` is the shell. `apps/docs`, `apps/sheets`
-  and `apps/pdf` are the editors, and `apps/pdf` is the imported PDF editor. `apps/code` is the new
-  CodeMirror editor. The imported design editor becomes `packages/artboard` and its templates
-  `packages/templates`.
-- **Home categories, in order:** Document, Spreadsheet, Presentation, PDF, Design,
-  Website & App, Code & Text.
+  - The other editors and the viewers mount directly in the shell page. Docs keeps its frame
+    because embedded fonts, metrics, note formatting and document CSS have frame-scoped state.
+    Its Svelte controller receives an injected host; moving that editor into the shell requires
+    scoping those remaining shared states.
+- **Directory names.** `apps/web` is the shell. `apps/docs`, `apps/sheets`, `apps/pdf`,
+  `apps/code`, `apps/music`, `apps/audio`, `apps/svg`, `apps/subtitles` and `apps/scene3d` are
+  editors. Design, Website & App, Video and Slides are `packages/artboard` with its templates in
+  `packages/templates`; Image is `packages/image-editor`. The viewers are `packages/viewer-*`.
+- **Home categories, in order:** Document, Spreadsheet, Presentation, Design, Website & App,
+  Video, PDF, Image, SVG Vector, Code & Text, Music & Scores, Audio, 3D, then Other
+  viewers/editors (with the Subtitle editor) and Batch convert.
 - **Storage model.** Every editor works on files.
   - Design, Website & App and Slides documents are saved as `.glad` (an artboard JSON
     project) or exported.
@@ -406,6 +425,9 @@ The phase ledger with status and next command is in [`/TODO.md`](../../TODO.md).
 - [Desktop file access and launch files](desktop-file-access.md)
 - [Desktop network access](desktop-network.md)
 - [Phone remote for a slide show](phone-remote.md) (desktop app)
+- [Publish a website](publish-site.md) to Cloudflare or a GitHub repository
+- [Sign in to publish](publish-sign-in.md): GitHub and Cloudflare in the browser, in place of a token
+- [Website content](site-content.md): a published website's articles, edited in its repository
 - [Native compute](native-compute.md)
 
 ## Provider retirement

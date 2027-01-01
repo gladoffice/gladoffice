@@ -1,0 +1,46 @@
+{
+  "name": "@gladoffice/site-content",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "The articles and other content of a website in the user's repository, as .pages.yml describes them: read, checked and written without touching what was not changed (DOM-free; docs/spec/site-content.md)",
+  "exports": {
+    "./config": "./src/config.ts",
+    "./data": "./src/data.ts",
+    "./desktop": "./src/desktop.ts",
+    "./detect": "./src/detect.ts",
+    "./drafts": "./src/drafts.ts",
+    "./entry": "./src/entry.ts",
+    "./files": "./src/files.ts",
+    "./list": "./src/list.ts",
+    "./places": "./src/places.ts",
+    "./preview": "./src/preview.ts",
+    "./project": "./src/project.ts",
+    "./repository": "./src/repository.ts",
+    "./rich-text": "./src/rich-text.ts",
+    "./store": "./src/store.ts",
+    "./validate": "./src/validate.ts"
+  },
+  "scripts": {
+    "typecheck": "node ../../tools/tsgo.mjs --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@gladoffice/cloud-storage": "*",
+    "@gladoffice/markdown-docx": "*",
+    "@gladoffice/platform": "*",
+    "@tiptap/core": "3.31.0",
+    "marked": "^17.0.6",
+    "smol-toml": "1.9.1",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@gladoffice/viewer-email": "*",
+    "@types/node": "^24.10.1",
+    "jsdom": "^28.1.0",
+    "typescript": "~6.0.3",
+    "vitest": "^4.1.12"
+  },
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0"
+}

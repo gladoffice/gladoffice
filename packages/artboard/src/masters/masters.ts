@@ -206,7 +206,12 @@ export function masterGraphicsFor(
   layout: string,
 ): CanvasElement[] | undefined {
   const copies = (els: CanvasElement[]) =>
-    els.map((el): CanvasElement => ({ ...cloneElement(el), locked: true, master: true }))
+    els.map((el) => {
+      const copy: CanvasElement = { ...cloneElement(el), locked: true, master: true }
+      // a clone is the user's own box and loses the mark; the master's footer stays one
+      if (el.type === 'text' && el.footer) (copy as TextElement).footer = el.footer
+      return copy
+    })
   const shown = doc.pages.find(
     (p) => p.layout === layout && p.elements.some((el) => el.master) && !hidesGraphics(p),
   )

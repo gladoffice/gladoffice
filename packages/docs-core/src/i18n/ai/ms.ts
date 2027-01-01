@@ -82,9 +82,9 @@ export const ms = {
   aiSumSetPageSetup: 'Persediaan halaman dikemas kini',
   aiSumInsertSectionBreak: 'Pemisah seksyen disisipkan',
   aiSumApplyCommands: 'Guna perintah pemformatan',
-  aiSumCheckAccessibility: 'Check accessibility',
+  aiSumCheckAccessibility: 'Semak kebolehcapaian',
   aiSumFindText: 'Carian dokumen dilakukan',
-  // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
+  // docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF
   aiSumPictureSearch: 'Carian “{query}” dilakukan dalam pustaka imej',
   aiSumSvgAssetSearch: 'Carian “{query}” dilakukan dalam pustaka aset SVG',
   aiSumReadGuide: 'Panduan penyuntingan dibaca',

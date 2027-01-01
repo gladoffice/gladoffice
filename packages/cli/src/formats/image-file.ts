@@ -128,6 +128,26 @@ export const notKept = (loses: readonly Loss[]): string =>
     .map((loss) => en[`loss${loss[0]!.toUpperCase()}${loss.slice(1)}` as LossKey])
     .join(', ')
 
+/** the picture at 16 bits a channel in `target`, where every step so far kept them (image-editor.md, 16 bits a channel) */
+export async function deepPicture(
+  doc: PictureDoc,
+  target: Writable,
+  flags: SaveFlags,
+  source: Uint8Array,
+): Promise<Uint8Array | undefined> {
+  if (!doc.deep || !source.length || (target !== 'tiff' && (target !== 'png' || flags.colors)))
+    return undefined
+  const steps = (await import('@gladoffice/image-editor/formats/deep')).deepSteps(doc)
+  if (!steps) return undefined
+  const { deepFile } = await import('@gladoffice/image-editor/formats/deep-file')
+  const type = target === 'png' ? 'image/png' : 'image/tiff'
+  return deepFile({ source, pixels: doc.layers[0]!.pixels, steps: steps(), type })
+}
+
+/** what the picture's file loses in `target`: not the 16 bits a channel that `deep` keeps */
+export const lossesTo = (loses: readonly Loss[], deep: Uint8Array | undefined): Loss[] =>
+  loses.filter((loss) => !(loss === 'bits' && deep))
+
 /** warns of what the file written from the picture at `path` does not hold of it */
 export function warnLosses(ctx: CommandContext, path: string, loses: readonly Loss[]): void {
   const dropped = [notKept(loses), loses.includes('hdr') ? 'the HDR gain map' : '']
@@ -146,6 +166,18 @@ export function warnLosses(ctx: CommandContext, path: string, loses: readonly Lo
       suggestion: 'keep the original where the wider colors matter',
     })
 }
+
+/** the ops that leave 16 bits a channel */
+export const DEEP_OPS =
+  'every adjustment op but threshold and gradientMap keeps the 16 bits a channel with "asLayer": true, also under a mask'
+
+/** says, as the app's notice does, which edits of a picture of 16 bits a channel keep them */
+export const warnDeep = (ctx: CommandContext, path: string): void =>
+  ctx.warn({
+    code: 'content_not_kept',
+    message: `${basename(path)}: ${en.lossDeep}`,
+    suggestion: DEEP_OPS,
+  })
 
 /** says, as the app's notice does, what the file keeps in a PSD though no picture shows it */
 export function warnUndrawn(ctx: CommandContext, path: string, undrawn: readonly Loss[]): void {
@@ -295,6 +327,11 @@ export async function loadPicture(
   )
   // masks, blend modes, groups and adjustment layers composite (and merge) through the layer model, as in the app
   if (doc.advanced) (await import('@gladoffice/image-editor/layers/model')).install(doc)
+  if (loses.includes('bits') && !layers && pixels.width === width && pixels.height === height) {
+    const { deepPrint } = await import('@gladoffice/image-editor/formats/deep')
+    const deep = deepPrint(bytes, pixels, true)
+    if (deep) doc.deep = deep
+  }
   return {
     doc,
     format,
@@ -388,8 +425,10 @@ export async function encodePicture(
    * kept, byte for byte; required, so no caller writes a PNG without them
    */
   source: Uint8Array,
+  /** `deepPicture`'s, when there is one */
+  deep?: Uint8Array,
 ): Promise<Uint8Array> {
-  const bytes = await encoded(doc, target, flags, browser, source)
+  const bytes = await encoded(doc, target, flags, browser, source, deep)
   if (!CARRIES.has(target)) return bytes
   const { carried } = await import('@gladoffice/image-editor/formats/carry')
   return carried(bytes, source, true, doc.moved)
@@ -401,7 +440,9 @@ async function encoded(
   flags: SaveFlags,
   browser: PictureBrowser,
   source: Uint8Array,
+  deep?: Uint8Array,
 ): Promise<Uint8Array> {
+  if (deep && target === 'tiff') return deep
   const flat = (await import('@gladoffice/cutout/colour')).withoutHiddenColour(doc.flatten())
   switch (target) {
     case 'png': {
@@ -411,7 +452,7 @@ async function encoded(
             flags.colors,
             flags.dither,
           )
-        : pngBytes(flat)
+        : (deep ?? pngBytes(flat))
       // the picture's Info as iTXt chunks, the source PNG's text kept (image-editor.md,
       // Formats › Info)
       const { withPngChunks, withPngInfo, withPngPaper, PngTextError } =

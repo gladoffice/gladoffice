@@ -10,7 +10,7 @@
 export const OPTIONAL_FOLDERS = [
   // 56 MB; offline speech says that it is not available
   'packages/tts/files/',
-  // 258 MB, no pack yet (Beta, docs/spec/stt.md, 3); Transcribe says that it is not available
+  // 259 MB; Transcribe says that it is not available
   'packages/stt/files/',
   // 228 MB (docs/spec/translate-offline.md); Translate document then needs an AI provider
   'packages/translate/files/',
@@ -18,6 +18,8 @@ export const OPTIONAL_FOLDERS = [
   'packages/cutout/colorize/',
   // 57 MB; the image editor hides Smart Denoise
   'packages/cutout/denoise/',
+  // 605 MB; the desktop app offers no larger model
+  'packages/cutout/larger/',
   // 13 MB; a video card draws its live render instead, and the build asks for no poster
   'packages/templates/assets/motion/',
   // 46 MB, for the library's Download › MusicXML only

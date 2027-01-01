@@ -40,9 +40,22 @@ export default {
   mute: 'म्यूट',
   solo: 'सोलो',
   ducking: 'डकिंग',
-  trackCurves: 'Volume and pan over time',
+  trackCurves: 'समय के साथ वॉल्यूम और पैन',
   editScore: 'संगीत संपादक में संपादित करें',
-  pan: 'Pan',
+  soundLayers: 'ध्वनि लेयर',
+  layerStart: 'आरंभ',
+  layerLevel: 'स्तर (dB)',
+  layerPitch: 'पिच (Hz)',
+  layerEndPitch: 'अंतिम पिच (Hz)',
+  addLayer: 'लेयर जोड़ें',
+  removeLayer: 'लेयर हटाएँ',
+  recipeTone: 'टोन',
+  recipeNoise: 'नॉइज़',
+  recipePluck: 'तार झंकार',
+  recipeBell: 'घंटी',
+  recipeImpact: 'धमाका',
+  recipeTick: 'टिक',
+  pan: 'पैन',
   duckAmount: 'मात्रा (dB)',
   duckAttack: 'अटैक',
   duckRelease: 'रिलीज़',
@@ -159,7 +172,7 @@ export default {
     '{count, plural, one {लेबल वाला # हिस्सा निर्यात किया गया।} other {लेबल वाले # हिस्से निर्यात किए गए।}}',
   labelsNotKept:
     'लेबल अपने मौजूदा रूप में इस फ़ाइल में नहीं हैं। उन्हें रखने के लिए इसे WAV, FLAC या .gladaudio प्रोजेक्ट के रूप में सहेजें।',
-  // English until translated (docs/spec/audio.md, Project file)
+  // docs/spec/audio.md, Project file
   projectUnusedSources:
     '{count, plural, one {प्रोजेक्ट की # ध्वनि किसी क्लिप में नहीं बजती। अगली बार सहेजते समय उसे छोड़ दिया जाएगा।} other {प्रोजेक्ट की # ध्वनियाँ किसी क्लिप में नहीं बजतीं। अगली बार सहेजते समय उन्हें छोड़ दिया जाएगा।}}',
   projectUnknownEntries:

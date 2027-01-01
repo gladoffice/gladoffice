@@ -37,7 +37,7 @@
     {
       "glyph": "layers",
       "title": "Efek, penanda, dan kliping",
-      "text": "Di **Efek**, bentuk dapat diberi mode campuran, efek buram, atau bayangan jatuh. Ujung garis atau jalur dapat diberi panah, segitiga, lingkaran, persegi, atau palang melalui **Penanda awal** dan **Penanda akhir**. Isian dapat berupa gradien linear atau radial, dan Edit › Buat Masker Kliping menampilkan satu bentuk hanya di dalam bentuk lain."
+      "text": "Di bawah **Efek**, bentuk bisa diberi mode campuran, efek buram, atau bayangan jatuh. Garis atau jalur bisa diakhiri dengan panah, segitiga, lingkaran, persegi, atau palang, yang diatur sebagai **Penanda awal** dan **Penanda akhir**. Isian bisa berupa gradien linear atau radial, yang Anda putar dan regangkan dengan pegangan pada bentuk. Edit › Buat masker kliping menampilkan satu bentuk hanya di dalam bentuk lain, dan **Buat masker opasitas** memudarkannya menurut terang dan gelap bentuk di atasnya."
     },
     {
       "glyph": "clock",
@@ -47,7 +47,7 @@
     {
       "glyph": "bone",
       "title": "Tulang untuk tokoh",
-      "text": "Bangun kerangka dengan alat **Tulang**, hubungkan bagian tokoh ke tulangnya, lalu atur pose lengan atau kaki dengan menyeret target IK-nya."
+      "text": "Bangun kerangka dengan alat **Tulang**, pasang bagian-bagian tokoh pada tulangnya, dan atur pose lengan atau kaki dengan menyeret target IK-nya. **Ikuti tulang** membuat satu jalur menekuk mengikuti beberapa tulang. Jika lapisan diberi nama head, chest, upper-arm-l, dan seterusnya, **Buat rig dari nama lapisan** membangun seluruh kerangka. Berkas DragonBones masuk lewat File › Impor Lottie…."
     },
     {
       "glyph": "library",
@@ -88,6 +88,16 @@
       "glyph": "image-plus",
       "title": "Tempatkan gambar",
       "text": "File › Sisipkan gambar…, menjatuhkan gambar, atau menempelkannya menambahkan PNG, JPEG, WebP, GIF, atau SVG. Gambar disimpan di dalam gambar kerja, sehingga tetap berupa satu berkas."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Banyak ikon dalam satu berkas",
+      "text": "Pilih ikon-ikonnya lalu pilih **Buat artboard** di menu lapisan: masing-masing mendapat artboard dengan namanya sendiri. Di Ekspor, **Area** menawarkan seluruh gambar, pilihan, atau semua artboard sebagai ZIP berisi satu berkas untuk tiap artboard."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Berkas Illustrator dan PDF",
+      "text": "File › **Impor file Illustrator atau PDF…** mengubah halaman menjadi jalur, teks, gambar, dan gradien yang bisa diedit, dan berkas `.ai` terbuka langsung dari Beranda. Ekspor menulis gambar sebagai satu halaman PDF vektor."
     }
   ],
   "sections": [
@@ -110,10 +120,10 @@
       "h2": "Batasan",
       "list": [
         {
-          "text": "Satu artboard per berkas; beberapa artboard dan ekspor hanya pilihan direncanakan."
+          "text": "Pilihan atau artboard diekspor sebagai gambar diam: SVG, PNG, atau PDF. Lottie, video, dan GIF selalu menampilkan seluruh gambar."
         },
         {
-          "text": "Gradasi diatur dengan bidang sudut; pegangan gradasi di kanvas direncanakan."
+          "text": "Berkas `.ai` hanya terbuka jika disimpan Illustrator dengan **Create PDF Compatible File**. Lapisan yang dimatikan di Illustrator, gradien mesh, dan sebagian efek tidak disertakan, dan sebuah pemberitahuan mencantumkannya."
         }
       ]
     }

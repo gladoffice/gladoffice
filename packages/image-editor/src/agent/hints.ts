@@ -142,5 +142,10 @@ export const HINTS: Record<string, Partial<Field>> = {
   'reduceNoise.preserveDetails': { description: 'percent' },
   'unsharpMask.amount': { description: 'percent' },
   'removeScratches.sensitivity': { description: 'percent: higher finds fainter marks' },
+  'smoothSkin.amount': {
+    description:
+      'percent: how far blotches on skin colours are evened out (skin retouch, beauty, 磨皮, 美颜); pores and edges stay. Wood, sand or red hair may count as skin: select the skin first',
+  },
+  'smoothSkin.size': { description: "the marks' size, percent of the picture's longer side" },
   'unsharpMask.threshold': { description: `${LEVEL}: the least difference sharpened` },
 }

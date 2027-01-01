@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { z } from 'zod'
 import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
+import type { SttModel } from '@gladoffice/stt'
 import { cleanVariation, STRETCH_MAX, STRETCH_MIN } from '../text/axes'
 import { firstFamily, isFontFamilyName, isRunHref } from '../text/runs'
 import {
@@ -11,13 +12,16 @@ import {
   type Fill,
   type Page,
 } from '../types'
+import type { PhotoRead } from '../photos/read'
 import type { BrandPlaced, Logo } from '../restyle/brand'
+import type { Watched } from '../video/clip-zooms'
 import type { CueInput } from '../video/model'
 import { textureBase, textureSpec } from '../textures'
 import { textureFill } from '../textures/procedural'
 import { designScaleOf } from '../utils/pages'
 import { relaidOut } from '../store/relaid-out'
 import type { GeoData } from '../map/build'
+import type { MadeOutlines } from './outline-ops'
 
 /**
  * What the design op modules share (design-ops.ts, arrange-ops.ts, slide-ops.ts): the
@@ -185,6 +189,8 @@ export const picture = z
 export interface OpRecord {
   op: string
   id?: string
+  /** textToOutlines: what the text is now */
+  type?: string
   page?: string
   created?: string
   changed?: number
@@ -201,6 +207,8 @@ export interface OpRecord {
   copies?: Record<string, string>
   /** cursorPath: ms each press starts on the scene's clock (video-cursor.ts) */
   clicks?: number[]
+  /** tableToInfographic: the layout it took */
+  layout?: string
   /** best effort: what the op dropped to apply (kf-step-ease.ts) */
   warnings?: string[]
   /** recolorDesign: the text boxes whose font changed (`changed`: the colours moved) */
@@ -211,6 +219,8 @@ export interface OpRecord {
   overflow?: string[]
   /** transcribeCaptions: the speech's language (video-transcribe.ts) */
   language?: string
+  /** addPhotos: the tempo the film is cut to */
+  bpm?: number
 }
 
 /** audio a host read for an op before the batch runs (video-ops.ts addAudioClip) */
@@ -223,6 +233,8 @@ export interface ResolvedAudio {
   /** a library piece's tempo (docs/spec/video.md, 3, Beat grid) */
   bpm?: number
   beatsPerBar?: number
+  /** addPhotos: puts a sound file's first beat where it is heard (video/heard-beat.ts) */
+  pieceStart?: number
   /** a library piece's score as it rendered, a `.gladmusic` data URL (video.md, 1, Score snapshot) */
   score?: string
 }
@@ -248,7 +260,7 @@ export interface ResolvedSpeech {
 /** what a video's `transcribeCaptions` op asks the host for (video-transcribe.ts) */
 export interface TranscribeRequest {
   language?: string
-  model?: 'base' | 'small'
+  model?: SttModel
   /** Chinese in traditional characters; absent: the host's choice */
   traditional?: boolean
   /** `speechPlan`'s (export/video/speech-sound.ts); absent: all speech */
@@ -261,6 +273,8 @@ export interface ResolvedTranscript {
   cues: CueInput[]
   /** the captions it replaces: those that show between these times (one clip); absent: all */
   within?: { start: number; end: number }
+  /** a smaller model did the work of the larger one asked for (docs/spec/stt.md, 11) */
+  smaller?: true
 }
 
 /** what a host gives a batch beyond the document: audio it read, by `piece:<id>` or `file:<path>` */
@@ -277,6 +291,8 @@ export interface OpContext {
   speech?: ReadonlyMap<string, ResolvedSpeech>
   /** the video's speech transcribed for the batch's `transcribeCaptions` ops, by `transcribeKey` */
   transcripts?: ReadonlyMap<string, ResolvedTranscript>
+  /** what was seen in the clips the batch's `zoomPath` ops name, by `src` (video-zoom.ts) */
+  watched?: ReadonlyMap<string, Watched>
   /**
    * `importDesignMd`, `applyBrand`: the document in a DESIGN.md's design (docs/spec/stylepick.md 8.1), given
    * by a host that has the engine (the CLI); the in-app agent runs the op on its own instead
@@ -284,6 +300,8 @@ export interface OpContext {
   designMd?: (doc: ArtboardDocument, markdown: string) => ArtboardDocument
   /** each `applyBrand` logo read by the host, by its `src` */
   logos?: ReadonlyMap<string, Logo>
+  /** each `addPhotos` photo read by the host, by its `src` */
+  photos?: ReadonlyMap<string, PhotoRead>
   /**
    * the batch runs in best-effort mode: an op drops what it can drop and applies, with a
    * record warning, instead of being refused (a stepped keyframe ease, kf-step-ease.ts)
@@ -294,13 +312,15 @@ export interface OpContext {
   /** each `removeBackground` picture's cut-out by element id and the picture it was cut from,
    * null when the model found no background (picture-host.ts; the CLI's design-cutouts.ts) */
   cutouts?: ReadonlyMap<string, { src: string; transparent: number; from: string } | null>
+  /** the shapes made of each `textToOutlines` text, by element id (outline-ops.ts) */
+  outlines?: MadeOutlines
   /** the geo pack's data for the batch's map ops (map-context.ts; docs/spec/map-element.md, 5) */
   geo?: GeoData
   /** the length of each video or audio file the batch embeds, ms by data URL, read before it runs (setSceneLength clip) */
   mediaLengths?: ReadonlyMap<string, number>
 }
 
-interface Located {
+export interface Located {
   el: CanvasElement
   list: CanvasElement[]
   page: Page

@@ -388,7 +388,7 @@ the same mix.
     Viola, Vla., Bratsche, Violoncello, Cello, Vc., Contrabass, Double Bass, Kontrabass,
     Cb.) or the preset `violin`/`fiddle`, `viola`, `cello`, `doubleBass`; an unnamed
     `stringSection` counts as violin;
-  - _voice_: the preset `choir`, or a voice name (Voice, Vocal, Soprano, Mezzo, Alto,
+  - _voice_: the presets `choir`, `singer` and `singerHigh`, or a voice name (Voice, Vocal, Soprano, Mezzo, Alto,
     Contralto, Tenor, Baritone, Bass voice, Singer, Choir, Chorus, Canto, Stimme) on a
     part whose preset is not a wind, plucked or bowed one;
   - _keyboard_: the presets `piano`, `epiano`, `organ`, `harpsichord`, `celesta`,
@@ -903,6 +903,20 @@ soundLevel`.
   other than CC0 or public domain, is an error.
   `--explain-harmless` applies the harmless-deviation rule to the report (and so to
   `deviations`) before it is written.
+- **Tablature** (decision 2026-12-31; format-ops.md, Tracks › Tablature;
+  `packages/music-core/src/interchange/musicxml-tab.ts`). A track with tablature is written as a
+  part of two staves: the notation, and a `TAB` staff with the tuning (`staff-tuning`, line 1 the
+  lowest line; the pitches as they sound), the capo and the same notes with their `<string>` and
+  `<fret>` and no other mark. In a file, a staff whose first clef is `TAB` and whose notes are
+  exactly those of another staff of its part (time and pitch, bar by bar) is that staff's
+  tablature and no staff of its own: one track, its strings from the tab staff. A mark or direction
+  written there alone (a hammer-on, a bend, a slide, slurs when the notation has none) moves to the
+  notation; one with no place there (another bend on the note, an x notehead) is reported as
+  dropped. Any other tab
+  staff is a track of its notes with tablature. Without a `staff-tuning` the strings are a
+  guitar's, or a bass's with four lines. Of the strings read, a note keeps those the rule would
+  not choose itself (a note struck with it may keep its own too). A `<string>` or `<fret>` of a part without a tab staff stays a kept mark, as
+  before. Tests: `packages/music-core/tests/musicxml-tab.test.ts` (`MusicXML tablature`).
 - Batch conversion (`packages/music-core/scripts/import-musicxml.ts`, which also
   takes `.abc` files) writes native files beside inputs or to `--out`; `--report`
   prints JSON lines. File/conversion errors identify the file, continue with the
@@ -953,8 +967,13 @@ The wire conventions follow the [Standard MIDI Files specification](https://midi
 
 - Type 1 makes one notes track per source track and channel with notes; type 0 makes
   one per channel. Track names take precedence over the GM program name. The first
-  program in force at a track's first note selects its preset; later changes are
-  reported as dropped. Shared-channel program and controller events also apply across
+  program in force at a track's first note selects its preset. Where a later program
+  names another preset, its notes go on a track of that instrument, named
+  "Part — Drawbar Organ" (2026-12-31), with the pedal marks that hold them; a program
+  that comes back goes on in its first track. Pizzicato and tremolo strings (GM 44, 45)
+  stay in a bowed part, and so do all changes where the tracks would be more than a score
+  holds (64): those are reported as dropped (`music MIDI gives the notes after a program
+change to a track of the new instrument`). Shared-channel program and controller events also apply across
   source tracks. GM programs and channels are zero-based in `gm.ts` (channel 9 is
   percussion); on that channel `presetForProgram` takes a drum key. One small preset
   table maps GM families and representative export programs, with epiano as fallback.

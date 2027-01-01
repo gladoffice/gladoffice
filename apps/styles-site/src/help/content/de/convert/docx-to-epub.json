@@ -34,21 +34,24 @@
       "text": "Ein Inhaltsverzeichnis mit Überschrift 1 und Überschrift 2."
     },
     {
-      "text": "Das erste Bild als Cover, wenn es vor jeglichem Text steht."
+      "text": "Das erste Bild als Cover, wenn es vor jeglichem Text steht. Ein Deckblatt aus Einfügen › Deckblatt wird zu einer eigenen Seite."
     },
     {
       "text": "Absätze, Listen, Tabellen, Hervorhebungen, Bilder und Weblinks."
     },
     {
-      "text": "Die aus dem Text erkannte Buchsprache; der Titel ist der Dateiname."
+      "text": "Titel, Autoren und Sprache aus den Dokumenteigenschaften. Ohne Titel erhält das Buch den Dateinamen, und ohne Sprache erkennt die App sie aus dem Text."
+    },
+    {
+      "text": "Fuß- und Endnoten, mit ihren Zeichen verlinkt. Viele E-Reader zeigen sie an Ort und Stelle."
+    },
+    {
+      "text": "Nachverfolgte Änderungen so, als hätten Sie sie angenommen."
     }
   ],
   "changes": [
     {
-      "text": "Seiten, Kopf- und Fußzeilen sowie Seitenzahlen gibt es im fließenden Buch nicht; der Reader berechnet die Seiten."
-    },
-    {
-      "text": "Der Autor wird nicht eingetragen. Ergänzen Sie ihn in einem E-Book-Editor, falls der Shop ihn verlangt."
+      "text": "Seiten, Kopf- und Fußzeilen sowie Seitenzahlen gibt es im fließenden Buch nicht; der Reader berechnet die Seiten. Auch Kommentare und ausgeblendeter Text entfallen, und ein Hinweis nach dem Export nennt, was weggelassen wurde."
     },
     {
       "text": "Links zu anderen Dateien auf Ihrem Computer werden entfernt; nur Web-, E-Mail- und interne Buchlinks bleiben."
@@ -68,14 +71,14 @@
     {
       "h2": "EPUB in der Stapelkonvertierung",
       "paragraphs": [
-        "Die Stapelkonvertierung erstellt aus mehreren Word-Dateien je ein Buch nach demselben Verfahren. Ein Unterschied: Sie verwendet die erste Überschrift als Titel und nur dann den Dateinamen, wenn es keine Überschrift gibt. Deaktivieren Sie unter Einstellungen › EPUB das **Inhaltsverzeichnis**, wenn in der Navigation nur die Kapitel stehen sollen."
+        "Die Stapelkonvertierung erstellt aus mehreren Word-Dateien je ein Buch nach demselben Verfahren. Ein Unterschied: Ein Dokument ohne Titel in seinen Eigenschaften wird nach seiner ersten Überschrift benannt und nur dann nach der Datei, wenn es keine Überschrift gibt. Deaktivieren Sie unter Einstellungen › EPUB das **Inhaltsverzeichnis**, wenn in der Navigation nur die Kapitel stehen sollen."
       ]
     }
   ],
   "faq": [
     {
       "q": "Besteht das EPUB die Shopprüfungen?",
-      "a": "Der Export folgt den EPUB-Strukturregeln: `mimetype`-Eintrag, Container, Paketmetadaten, zueinander passende Manifest- und Spine-Angaben sowie Navigation. Shops können zusätzliche Angaben wie einen Autor verlangen."
+      "a": "Der Export folgt den EPUB-Strukturregeln: `mimetype`-Eintrag, Container, Paketmetadaten, zueinander passende Manifest- und Spine-Angaben sowie Navigation. Shops können zusätzliche Angaben wie einen Autor verlangen: Tragen Sie ihn vor dem Export unter Datei › Dokumenteigenschaften ein."
     }
   ],
   "related": [

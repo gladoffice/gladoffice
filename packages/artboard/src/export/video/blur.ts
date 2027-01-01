@@ -14,6 +14,7 @@ import {
   type Mat,
   type PageDraw,
 } from './scene'
+import { shared } from './nest'
 
 /** under this many output px of travel a layer is not blurred */
 const MIN_TRAVEL = 2
@@ -22,9 +23,10 @@ const SAMPLE_STEP = 2
 /** samples further apart than this (output px) are merged by a soft blur of half the gap */
 const SMEAR_GAP = 4
 /**
- * the most output px a run's copies may cover when its move turns or scales (each copy is
- * resampled): two 1080p frames (2026-11-16, was four); a move that only slides is copied at whole pixels, which
- * costs next to nothing, and keeps every sample
+ * the most output px the copies of a frame's runs may cover together where a move turns or
+ * scales (each copy is resampled): two 1080p frames, for one big mover or many small ones
+ * alike (`share`); a move that only slides is copied at whole pixels, which costs next to
+ * nothing, and keeps every sample
  */
 const COPY_BUDGET = 2 * 1920 * 1080
 
@@ -93,6 +95,34 @@ interface Move {
   pts: [number, number][]
 }
 
+/** a run to blur: how many copies it would take, and the output px each covers (0: it slides) */
+interface Run {
+  op: DrawOp
+  /** its ops */
+  count: number
+  move: Move
+  /** output px it travels */
+  travel: number
+  copies: number
+  area: number
+}
+
+/**
+ * Shares COPY_BUDGET among a frame's turning and scaling runs: two copies each, whatever they
+ * cost (a part left sharp beside one blurred by the same camera shows), and what is left in
+ * equal parts, so that the small ones keep all their copies and the big ones pay
+ */
+function share(runs: Run[]): void {
+  const extra = (r: Run) => (r.copies - 2) * r.area
+  const turning = runs.filter((r) => r.area > 0).sort((a, b) => extra(a) - extra(b))
+  let left = COPY_BUDGET - turning.reduce((sum, r) => sum + 2 * r.area, 0)
+  turning.forEach((r, i) => {
+    const part = Math.max(0, left) / (turning.length - i)
+    r.copies = Math.min(r.copies, 2 + Math.floor(part / r.area))
+    left -= extra(r)
+  })
+}
+
 /**
  * Sets `trail` on the first op of each run of consecutive ops of `scene` (the frame at `t`
  * ms) that move together while the shutter is open, fast enough to show it: a camera group
@@ -112,7 +142,7 @@ export function blurScene(
   if (opts.open <= 0) return 0
   const before = at(t - opts.open / 2)
   const after = at(t + opts.open / 2)
-  let blurred = 0
+  const runs: Run[] = []
   const parts = scene.flatMap((draw) => (draw.over ? [draw, { ...draw, ops: draw.over }] : [draw]))
   for (const draw of parts) {
     const scale = layers.scale(draw.page)
@@ -122,7 +152,8 @@ export function blurScene(
     /** the op's move across the shutter, or null: not blurred (drawn as it is) */
     const moveOf = (op: DrawOp): Move | null => {
       if (op.sample !== undefined || op.deep !== undefined) return null
-      if (op.blend || layers.still(draw.page, op.layer)) return null
+      if (op.blend || op.groups?.some((g) => g.blend)) return null
+      if (layers.still(draw.page, op.layer)) return null
       const rect = layers.rect(draw.page, op.layer)
       const m = op.matrix
       if (!rect || Math.abs(m[0] * m[3] - m[1] * m[2]) < 1e-6) return null
@@ -149,16 +180,20 @@ export function blurScene(
       // the ops after it that move the same way (within 1 output px at both ends) join it
       let j = i + 1
       let most = px
+      // (a run that starts inside a group drawn as one ends with it: draw.ts)
+      const within = shared(ops[i - 1], ops[i])
       for (; j < ops.length; j++) {
         const m = moveOf(ops[j]!)
-        if (!m) break
+        if (!m || shared(ops[i], ops[j]) < within) break
         const off = Math.max(apart(m.open, first.open, m.pts), apart(m.close, first.close, m.pts))
         if (off * scale >= 1) break
         most = Math.max(most, apart(m.open, m.close, m.pts) * scale)
       }
-      let count = sampleCount(most, opts.samples)
+      // and one that started before a group takes all of it or none
+      while (shared(ops[j - 1], ops[j]) > shared(ops[i], ops[j - 1])) j--
+      let area = 0
       if (!slides(first.open) || !slides(first.close)) {
-        // the copies are resampled: as many as fit the budget over the run's box
+        // the copies are resampled: the run's box counts
         const [pw, ph] = layers.size(draw.page)
         let x0 = pw
         let y0 = ph
@@ -171,26 +206,26 @@ export function blurScene(
             x1 = Math.max(x1, x)
             y1 = Math.max(y1, y)
           }
-        const area =
+        area =
           Math.max(0, Math.min(pw, x1) - Math.max(0, x0)) *
           Math.max(0, Math.min(ph, y1) - Math.max(0, y0)) *
           scale *
           scale
-        count = Math.max(2, Math.min(count, Math.floor(COPY_BUDGET / Math.max(1, area))))
       }
-      // straight from the open to the frame's moment, then on to the close
-      const moves: Mat[] = []
-      for (let k = 0; k < count; k++) {
-        const s = (k + 0.5) / count
-        moves.push(
-          s < 0.5 ? lerp(first.open, IDENTITY, s * 2) : lerp(IDENTITY, first.close, s * 2 - 1),
-        )
-      }
-      const gap = most / count
-      ops[i]!.trail = { count: j - i, moves, ...(gap > SMEAR_GAP ? { smear: gap / 2 } : {}) }
-      blurred++
+      const copies = sampleCount(most, opts.samples)
+      runs.push({ op: ops[i]!, count: j - i, move: first, travel: most, copies, area })
       i = j
     }
   }
-  return blurred
+  share(runs)
+  for (const { op, count, move, travel, copies } of runs) {
+    // straight from the open to the frame's moment, then on to the close
+    const moves = Array.from({ length: copies }, (_, k) => {
+      const s = (k + 0.5) / copies
+      return s < 0.5 ? lerp(move.open, IDENTITY, s * 2) : lerp(IDENTITY, move.close, s * 2 - 1)
+    })
+    const gap = travel / copies
+    op.trail = { count, moves, ...(gap > SMEAR_GAP ? { smear: gap / 2 } : {}) }
+  }
+  return runs.length
 }

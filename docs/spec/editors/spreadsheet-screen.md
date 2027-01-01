@@ -287,6 +287,35 @@ the PivotTable is read opens its fields once it is`).
   serves both (`pivotSourceAfter`, `packages/xlsx-gateway/src/glad/sheet-positions.ts`): cells that
   move by themselves do not move the area, so a source that was cut and pasted is still read where it
   was. New rows count at the next Refresh.
+- A PivotTable whose source is a table, or the whole range of one (its header row and its data, no
+  totals), reads the table, as in Excel: rows and columns the table gets at its edges are in the
+  source at once and in the PivotTable at the next Refresh, and the source goes where the table is
+  moved to. Until 2026-12-31 the source kept its area, and Refresh was refused for a file of Excel
+  that names a table. A defined name as a source stays without Refresh.
+  - On the screen (`sheet-pivots.ts`) a new or edited PivotTable has the table's name in the journal
+    (`sourceTable`, given when it is made over a table's range); one of the file is bound by the name
+    in its cache, or by its area when that is a table's in the file. The area is looked up each time,
+    so Undo needs nothing of its own. A table of the session that is deleted leaves the PivotTable
+    its area.
+  - The save (`settlePivotSources`, `packages/xlsx-gateway/src/glad/pivot-table-sources.ts`), for the
+    editor, the CLI and MCP: at its end, a new cache names the table its area covers
+    (`worksheetSource name="Sales"`, as Excel writes it). The table of a cache of the file is the one
+    it read before the save, known by its part, not by the name or the place it has afterwards,
+    which another table can take in the same save. The cache names that table, with its new name if
+    it was renamed; one that has the table's area keeps its bytes until the table has another area.
+    A table turned into a range leaves the area. A source in another workbook (`r:id`) is no table
+    of this one, here and on the screen.
+  - A field the PivotTable shows whose header is gone from the source (a header renamed while a
+    column was added beside it) is not saved as blanks: a new PivotTable is then saved without
+    records and read by Excel when the file opens (`refreshOnLoad`), and its cells stay as shown.
+  - Size: 200 lines. Acceptance: `pivot-table-source.test.ts` in `apps/sheets/tests` (`rows typed
+under the table of a new PivotTable are in it after Refresh and in the file, and Undo takes them
+back`, `a PivotTable of a file that names its table is refreshed with the new rows`, `one that has the
+area of a table follows it and names it in the file`, `a renamed column beside a new one leaves the
+values to Excel, not blank`, `a table deleted again leaves its area`), in
+    `packages/xlsx-gateway/tests` (renamed, moved, replaced and removed tables, a source in another
+    workbook, a lost field) and in `packages/cli/tests` (`a pivot over a table names it, and one over a part of it does not`,
+    `addTableRow lengthens the source of a file’s pivot`).
 - A field is found by the name in its header, as Excel does (`sourceByField`,
   `packages/xlsx-gateway/src/glad/pivot-fields.ts`): a column put in is no field until Edit
   PivotTable, and a field whose column is gone stays in the cache without values. Before a person
@@ -311,13 +340,35 @@ source of a pivot, but not one it uses`.
   numbers, texts in the Region's language, TRUE and FALSE, blank (`memberOrder`); a member that a
   Refresh finds comes last, as in Excel. Acceptance (`pivot-members.test.ts`): `the members of a new
 PivotTable are in order`.
-- Texts of a field that differ only in case are one member, named as the first of them is written, as
-  in Excel; "007" and 7, or "East" with a space behind and without, are two. Making, Refresh, a slicer
-  and the saved records place a row in the same member (`packages/xlsx-gateway/src/glad/pivot-members.ts`).
-  At Refresh a cell that is no member's text goes to the one with the same number, such as 7 shown as
-  7.00 since, or the same text without the spaces around it: "007" or "East " typed since joins 7 or
-  "East" until the PivotTable is laid out anew.
-  Until 2026-12-25 "East" and "east" were two rows, and Refresh wrote the sum of both in each.
+- A member of a field is a value, as in Excel's cache, not the text a cell shows (decision 2026-12-31;
+  until then the shown text, so that "007" and 7 were confused and three mends gave wrong totals):
+  a number by its amount to 15 digits, a text without regard to case, TRUE, FALSE or blank. 7 is one member
+  in any number format, and texts that differ only in case are one, named as the first of them is
+  written; "007" and 7, TRUE and the text "TRUE", or "East" with and without a space behind, are two.
+  Making, Refresh, slicers and the saved records place a row in the same member
+  (`memberKey`, `packages/xlsx-gateway/src/glad/pivot-members.ts`).
+  - Each field has one number format: the file's (`pivotField` or `cacheField@numFmtId`), else that of
+    the first number in its source. It makes a caption where one is shown: slicers, report filters,
+    charts, label filters, and the item a report filter or GETPIVOTDATA names. The cells of the
+    PivotTable hold the number itself, with the field's format, and TRUE or FALSE as a text.
+  - A field with a date or time format is saved with `<d>` members, to the second as Excel does, when
+    all its numbers are days Excel knows; other numbers are `<n>`, logical values `<b>`, blanks `<m/>`.
+    `sharedItems` says of which kinds the values of every field are, one not laid out too, whose values
+    the records have. A new PivotTable whose source got a member after it was laid out is saved without
+    records, and Excel reads the source when it opens the file. A field in the layout that is also
+    counted or summed is marked as both.
+    In a workbook that counts from 1904 `<d>` is converted, and date groups and timelines count from
+    there too.
+  - What Excel wrote stays as it is: a Refresh or a slicer adds members, never changes one. A field
+    laid out in which a file mixes `<d>` and `<n>` is refused, as both can be the same number here,
+    and so is a new member in a field with error values (`<e>`).
+  - A file saved by GladOffice before (`refreshedBy="gladoffice"`; since then "GladOffice") holds
+    captions as texts. At a Refresh or slicer a text member that no text cell equals, but a number or
+    logical value in the source shows, becomes that value and is saved so. Where two members are one
+    value now, Refresh is refused with the field's name: to join them would move a filter.
+  - Size: 450 lines in the core and the editor. Acceptance: `pivot-members.test.ts`,
+    `pivot-patch.test.ts`, `pivot-definition.test.ts`, `new-pivot.test.ts` (`a number and a text code
+that looks like it`). To be opened in Excel before it is merged.
 - After Edit PivotTable, by the dialog or the assistant, its slicers show the members that are shown and
   its timelines no range. A panel goes when the new layout has nothing for it: its field was taken out,
   or the PivotTable is the file's, whose new definition is read after a save. Undo brings it back. The

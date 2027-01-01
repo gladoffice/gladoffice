@@ -469,8 +469,8 @@ describe('Advanced Filter dialog', () => {
       expect(await shown('equal', text)).toEqual([text])
       expect(await shown('notEqual', text)).toEqual(texts.filter((other) => other !== text))
     }
-    // sizes compare numbers, whatever texts stand among them
-    b.sheet.getRange('A5').setValue(46030)
+    // sizes compare numbers, whatever texts stand among them; 1-2 is a day of the current year
+    b.sheet.getRange('A5').setValue(99999)
     await handleApplyAdvancedFilter(b.data, {
       colId: 0,
       and: true,

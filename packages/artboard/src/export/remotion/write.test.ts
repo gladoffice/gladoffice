@@ -15,6 +15,9 @@ import {
   createShape,
   createText,
 } from '../../utils/factory'
+import type { SegmentPlan } from '../../animation/pieces'
+import { loadPresetPlayer } from '../../animation/preset-player'
+import { registerArtboardCapabilities } from '../../host/capabilities'
 import { renderPageMarkup } from '../html/render'
 import { REACT_VERSION, REMOTION_VERSION, writeRemotion, zipRemotion } from './write'
 import { planVideo, type PlannedPage } from '../video/plan'
@@ -403,6 +406,38 @@ describe('the Remotion project export', () => {
     expect(s1).toContain('<Sequence from={0} durationInFrames={60} layout="none">')
   })
 
+  it("a paused clip's fade goes on where the pause left it", () => {
+    const command = (at: number, effect: string) => ({
+      effect,
+      trigger: 'auto',
+      duration: 0,
+      delay: 0,
+      order: at,
+      at,
+    })
+    const clip = {
+      id: 'clip',
+      type: 'media',
+      kind: 'audio',
+      src: MP4.replace('video/', 'audio/'),
+      mimeType: 'audio/mp4',
+      opacity: 1,
+      x: 0,
+      y: 0,
+      width: 100,
+      height: 40,
+      rotation: 0,
+      clip: { fadeIn: 1500 },
+      animation: command(0, 'play'),
+      animations: [command(1000, 'pause'), command(2000, 'play')],
+    } as unknown as CanvasElement
+    const v = file(write(video([page([clip], { advanceAfter: 4000 })])), 'src/Video.tsx')
+    expect(v.match(/volume=\{interpolate\([^}]*\}/g)).toEqual([
+      'volume={interpolate(frame, [0, 45], [0, 1], CLAMP)}',
+      'volume={interpolate(frame, [30, 75], [0, 1], CLAMP)}',
+    ])
+  })
+
   it('captions show for their cue windows', () => {
     const v = file(write(sample()), 'src/Video.tsx')
     const cues = [
@@ -438,6 +473,86 @@ describe('the Remotion project export', () => {
     const s1 = file(p, 'src/scenes/Scene1.tsx')
     expect(/data-el-id=\{"words"\}[^\n]*/.exec(s1)![0]).not.toContain('interpolate')
     expect(/data-el-id=\{"plain"\}[^\n]*/.exec(s1)![0]).toContain('interpolate')
+  })
+
+  it('text played letter by letter has a span and a style for each letter', async () => {
+    const doc = video([
+      page(
+        [
+          {
+            ...createText({ text: 'Up we go' }),
+            id: 'words',
+            name: 'Headline',
+            // a preset whose player, below, says what the letters do
+            animation: fx({
+              effect: 'pulse',
+              duration: 500,
+              delay: 1000,
+              pptxPreset: 'emph:18:0',
+            }),
+          },
+        ],
+        { advanceAfter: 3000 },
+      ),
+    ])
+    const looks = (i?: true): SegmentPlan => ({
+      by: 'grapheme',
+      n: 6,
+      st: 100,
+      d: 500,
+      ...(i && { i }),
+      kf: [
+        { o: 0, fs: 1, ul: 0, fc: [0, 0, 0, 1] },
+        { o: 0.5, fs: 1, ul: 0, fc: [0, 0, 0, 1] },
+        { o: 0.5, fs: 1.5, ul: 1, fc: [255, 0, 0, 1] },
+        { o: 1, fs: 1.5, ul: 1, fc: [255, 0, 0, 1] },
+      ],
+    })
+    let seg: SegmentPlan
+    let holds = true
+    registerArtboardCapabilities({
+      pptxPlayer: async () => ({
+        presetMotion: () => ({
+          plays: () => true,
+          holds: () => holds,
+          lasts: () => 1000,
+          keyframes: () => [],
+          runtime: () => ({ seg }),
+        }),
+      }),
+    })
+    await loadPresetPlayer(doc.pages)
+    const lines = (plan: SegmentPlan, stays = false) => {
+      seg = plan
+      holds = stays
+      const p = write(doc)
+      expect(typecheck(p.files)).toEqual([])
+      return { p, tsx: file(p, 'src/scenes/Scene1.tsx') }
+    }
+    const { p, tsx } = lines(looks(true), true)
+    expect(p.leftOut).toEqual([])
+    const spans = tsx.match(/data-letter=[^\n]*\n\s*\{"[^"]*"\}/g)!
+    expect(spans.map((s) => /\{"([^"]*)"\}$/.exec(s)![1])).toEqual(['U', 'p ', 'w', 'e ', 'g', 'o'])
+    expect(spans[0]).toMatch(/fontSize: `\$\{interpolate\(frame/)
+    expect(spans[0]).toMatch(/textDecorationLine: frame < \d+ \? 'none' : 'underline'/)
+    expect(spans[0]).toMatch(/color: frame < 30 \? 'inherit' : `rgba\(/)
+    expect(spans[0]).not.toContain('inline-block')
+    const moved = lines({
+      ...looks(),
+      kf: [
+        { o: 0, y: 0 },
+        { o: 1, y: 9 },
+      ],
+    })
+    expect(moved.tsx).toMatch(/display: "inline-block"[^\n]*translate: /)
+    const drawn = lines({
+      ...looks(),
+      kf: [
+        { o: 0, blur: 0 },
+        { o: 1, blur: 9 },
+      ],
+    })
+    expect(drawn.p.leftOut.map((l) => l.what)).toEqual(['segments'])
   })
 
   it('media and fonts are copied into public', () => {

@@ -9,7 +9,7 @@
   import { t } from '../../i18n'
   import IconBtn from '../ui/IconBtn.svelte'
   import { pickPicture } from '../picture'
-  import { canApplyAction, isFlowchart, outlineText } from '@gladoffice/diagram-core'
+  import { canApplyAction, outlineText, type DiagramLayout } from '@gladoffice/diagram-core'
   import { syncDiagramText } from '../../smartart/element'
   import DiagramOutlineDialog from './DiagramOutlineDialog.svelte'
   import { diagramOf } from '../../smartart/find'
@@ -20,7 +20,7 @@
   const hit = $derived(diagramOf(editor.page.elements, id))
 
   /** the diagram whose outline is open: the selection may change under the dialog */
-  let outline = $state<{ id: string; text: string; flowchart: boolean } | null>(null)
+  let outline = $state<{ id: string; text: string; layout: DiagramLayout } | null>(null)
 
   function choosePicture() {
     // the picker returns later: the picture goes to the node it was opened on
@@ -43,7 +43,7 @@
         outline = {
           id: group.id,
           text: outlineText(syncDiagramText(group)),
-          flowchart: isFlowchart(group.diagram.layout),
+          layout: group.diagram.layout,
         }
       }}
     >
@@ -65,7 +65,7 @@
 {#if outline}
   <DiagramOutlineDialog
     text={outline.text}
-    flowchart={outline.flowchart}
+    layout={outline.layout}
     valid={(text) => !hit || canApplyAction(hit.group.diagram, hit.nodeId, { outline: text })}
     onClose={() => (outline = null)}
     onApply={(text) => editSmartArt(outline!.id, { outline: text })}

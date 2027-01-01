@@ -1,42 +1,72 @@
 // SPDX-License-Identifier: Apache-2.0
-// The values and pixel maps of the adjustments a look chains (docs/spec/image-editor.md, Looks),
-// apart from their definitions: a definition names its dialog, a Svelte component, and the
-// filter worker that runs a look is bundled without Svelte's compiler. Each
+// The values and pixel maps of the adjustments a look chains (docs/spec/image-editor.md, Looks)
+// or a save runs at 16 bits a channel, apart from their definitions: a definition names its
+// dialog, a Svelte component, and the workers are bundled without Svelte's compiler. Each
 // `<name>.adjustment.ts` takes its defaults and map from here.
 import type { AdjustmentDef, Values } from './registry'
 import {
-  brightnessContrast as brightnessContrastTable,
-  clamp,
-  curveTable,
+  brightnessContrast as brightnessContrastTone,
+  curveTone,
+  desaturate as desaturateMap,
+  fitTo,
   hexRgb,
   hslShift,
   hueSaturation as hueSaturationMap,
+  levelTone,
+  luma,
+  neutralLevel,
+  tableOf,
   tables,
-  temperatureTintTables,
+  temperatureTintGains,
+  type Level,
   type Point,
   type Render,
+  type Tone,
 } from './maths'
 
 /** an adjustment's values and pixel map, without its dialog */
 export type PixelMap<V extends Values = Values> = Pick<
   AdjustmentDef<V>,
-  'id' | 'defaults' | 'table' | 'apply'
+  'id' | 'defaults' | 'tones' | 'apply'
 >
 
 /** the adjustment as a pixel map */
-export function renderOf(def: Pick<AdjustmentDef, 'table' | 'apply'>, values: Values): Render {
-  if (def.table) {
-    const t = def.table(values)
-    return t instanceof Uint8Array ? tables(t) : tables(t[0], t[1], t[2])
+export function renderOf(def: Pick<AdjustmentDef, 'tones' | 'apply'>, values: Values): Render {
+  if (def.tones) {
+    const steps = def.tones(values).map((step) => step.map(tableOf))
+    const [r, g, b] = [0, 1, 2].map((c) =>
+      steps.map((step) => step[c]!).reduce((first, then) => first.map((v) => then[v]!)),
+    )
+    return tables(r!, g!, b!)
   }
   return (src, dst) => def.apply!(values, src, dst)
 }
+
+/** the same tone for red, green and blue */
+export const everyChannel = (tone: Tone): [Tone, Tone, Tone] => [tone, tone, tone]
 
 export type BrightnessContrast = { brightness: number; contrast: number }
 export const brightnessContrast: PixelMap<BrightnessContrast> = {
   id: 'brightnessContrast',
   defaults: () => ({ brightness: 0, contrast: 0 }),
-  table: (v) => brightnessContrastTable(v.brightness, v.contrast),
+  tones: (v) => [everyChannel(brightnessContrastTone(v.brightness, v.contrast))],
+}
+
+/** RGB, then red, green and blue */
+export type Levels = { channels: Level[] }
+export const levels: PixelMap<Levels> = {
+  id: 'levels',
+  defaults: () => ({ channels: [0, 1, 2, 3].map(neutralLevel) }),
+  tones: ({ channels }) => {
+    const [all, r, g, b] = channels.map(levelTone)
+    return [[r!, g!, b!], everyChannel(all!)]
+  },
+}
+
+export const invertColors: PixelMap = {
+  id: 'invertColors',
+  defaults: () => ({}),
+  tones: () => [everyChannel((v) => 255 - v)],
 }
 
 export type HueSaturation = { hue: number; saturation: number; lightness: number }
@@ -50,7 +80,13 @@ export type TemperatureTint = { temperature: number; tint: number }
 export const temperatureTint: PixelMap<TemperatureTint> = {
   id: 'temperatureTint',
   defaults: () => ({ temperature: 0, tint: 0 }),
-  table: (v) => temperatureTintTables(v.temperature, v.tint),
+  tones: (v) => [
+    temperatureTintGains(v.temperature, v.tint).map((k) => (x: number) => x * k) as [
+      Tone,
+      Tone,
+      Tone,
+    ],
+  ],
 }
 
 export const straight = (): Point[] => [
@@ -61,10 +97,9 @@ export type Curves = { curves: Point[][] }
 export const curves: PixelMap<Curves> = {
   id: 'curves',
   defaults: () => ({ curves: [straight(), straight(), straight(), straight()] }),
-  table: ({ curves }) => {
-    const [all, ...each] = curves.map((points) => curveTable(points))
-    const [r, g, b] = each.map((table) => table.map((v) => all![v]!))
-    return [r!, g!, b!]
+  tones: ({ curves }) => {
+    const [all, r, g, b] = curves.map(curveTone)
+    return [[r!, g!, b!], everyChannel(all!)]
   },
 }
 
@@ -105,6 +140,7 @@ export const colorBalance: PixelMap<ColorBalance> = {
     const A = 0.25
     const B = 1 / 3
     const SCALE = 0.7 / 100
+    const fit = fitTo(dst)
     const s = src.data
     const o = dst.data
     for (let i = 0; i < s.length; i += 4) {
@@ -119,9 +155,9 @@ export const colorBalance: PixelMap<ColorBalance> = {
         unit(c + v.shadows[k]! * ws + v.midtones[k]! * wm + v.highlights[k]! * wh),
       ) as [number, number, number]
       const [rr, gg, bb] = v.preserveLuminosity ? withLightness(...out, l) : out.map((c) => c * 255)
-      o[i] = clamp(rr!)
-      o[i + 1] = clamp(gg!)
-      o[i + 2] = clamp(bb!)
+      o[i] = fit(rr!)
+      o[i + 1] = fit(gg!)
+      o[i + 2] = fit(bb!)
       o[i + 3] = s[i + 3]!
     }
   },
@@ -174,14 +210,16 @@ export const hslRanges: PixelMap<HslRanges> = {
   apply: (v, src, dst) => {
     const ranges = HSL_PARTS.slice(1).map((p, i) => ({ shift: v[p], centre: i * 60 }))
     const used = ranges.filter((r) => r.shift.hue || r.shift.saturation || r.shift.lightness)
-    hslShift(src, dst, (h, out) => {
+    hslShift(src, dst, (h, out, chroma) => {
       out.hue = v.master.hue
       out.saturation = v.master.saturation
       out.lightness = v.master.lightness
       // a grey has no hue: Master only
       if (Number.isNaN(h)) return
+      // 1 from one 8-bit level of chroma on; under it, at 16 bits, a grey would jump with its noise
+      const worth = Math.min(1, chroma * 256)
       for (const { shift, centre } of used) {
-        const k = share(h, centre)
+        const k = share(h, centre) * worth
         if (!k) continue
         out.hue += shift.hue * k
         out.saturation += shift.saturation * k
@@ -223,6 +261,7 @@ export const blackAndWhite: PixelMap<BlackAndWhite> = {
   }),
   apply: (v, src, dst) => {
     const tint = hexRgb(v.tintColor)
+    const fit = fitTo(dst)
     const s = src.data
     const o = dst.data
     for (let i = 0; i < s.length; i += 4) {
@@ -231,7 +270,7 @@ export const blackAndWhite: PixelMap<BlackAndWhite> = {
       const order = [0, 1, 2].sort((a, b) => c[b]! - c[a]! || a - b)
       const [hi, mid, lo] = order as [number, number, number]
       const secondary = SECONDARY[[hi, mid].sort().join('')]!
-      const grey = clamp(
+      const grey = fit(
         c[lo]! +
           ((c[hi]! - c[mid]!) * (v[PRIMARY[hi]!] as number)) / 100 +
           ((c[mid]! - c[lo]!) * (v[secondary] as number)) / 100,
@@ -240,9 +279,171 @@ export const blackAndWhite: PixelMap<BlackAndWhite> = {
         o[i + k] = !v.tint
           ? grey
           : grey <= 128
-            ? clamp((tint[k]! * grey) / 128)
-            : clamp(tint[k]! + ((255 - tint[k]!) * (grey - 128)) / 127)
+            ? fit((tint[k]! * grey) / 128)
+            : fit(tint[k]! + ((255 - tint[k]!) * (grey - 128)) / 127)
       o[i + 3] = s[i + 3]!
     }
   },
 }
+
+export const desaturate: PixelMap = {
+  id: 'desaturate',
+  defaults: () => ({}),
+  apply: (_, src, dst) => desaturateMap(src, dst),
+}
+
+export const MIXER_OUTPUTS = ['red', 'green', 'blue'] as const
+export type Mix = { red: number; green: number; blue: number; constant: number }
+export type ChannelMixer = { red: Mix; green: Mix; blue: Mix; monochrome: boolean }
+export const mix = (red: number, green: number, blue: number): Mix => ({
+  red,
+  green,
+  blue,
+  constant: 0,
+})
+export const channelMixer: PixelMap<ChannelMixer> = {
+  id: 'channelMixer',
+  defaults: () => ({
+    red: mix(100, 0, 0),
+    green: mix(0, 100, 0),
+    blue: mix(0, 0, 100),
+    monochrome: false,
+  }),
+  apply: (v, src, dst) => {
+    const rows = MIXER_OUTPUTS.map((c) => v[v.monochrome ? 'red' : c])
+    const fit = fitTo(dst)
+    const s = src.data
+    const o = dst.data
+    for (let i = 0; i < s.length; i += 4) {
+      const r = s[i]!
+      const g = s[i + 1]!
+      const b = s[i + 2]!
+      for (let c = 0; c < 3; c++) {
+        const m = rows[c]!
+        o[i + c] = fit((r * m.red + g * m.green + b * m.blue + 255 * m.constant) / 100)
+      }
+      o[i + 3] = s[i + 3]!
+    }
+  },
+}
+
+export type PhotoFilter = { color: string; density: number; preserveLuminosity: boolean }
+export const photoFilter: PixelMap<PhotoFilter> = {
+  id: 'photoFilter',
+  defaults: () => ({ color: '#ec8a00', density: 25, preserveLuminosity: true }),
+  apply: (v, src, dst) => {
+    const f = hexRgb(v.color).map((c) => c / 255)
+    const k = v.density / 100
+    const fit = fitTo(dst)
+    const s = src.data
+    const o = dst.data
+    for (let i = 0; i < s.length; i += 4) {
+      const r = s[i]!
+      const g = s[i + 1]!
+      const b = s[i + 2]!
+      let rr = r + (r * f[0]! - r) * k
+      let gg = g + (g * f[1]! - g) * k
+      let bb = b + (b * f[2]! - b) * k
+      if (v.preserveLuminosity) {
+        const d = luma(r, g, b) - luma(rr, gg, bb)
+        rr += d
+        gg += d
+        bb += d
+      }
+      o[i] = fit(rr)
+      o[i + 1] = fit(gg)
+      o[i + 2] = fit(bb)
+      o[i + 3] = s[i + 3]!
+    }
+  },
+}
+
+export type Inks = { cyan: number; magenta: number; yellow: number; black: number }
+export const INK_RANGES = [
+  'reds',
+  'yellows',
+  'greens',
+  'cyans',
+  'blues',
+  'magentas',
+  'whites',
+  'neutrals',
+  'blacks',
+] as const
+type InkRange = (typeof INK_RANGES)[number]
+export type SelectiveColor = Record<InkRange, Inks> & { absolute: boolean }
+
+/** how much of each range a colour (channels 0–1) is, 0–1 */
+function weights(r: number, g: number, b: number): Record<InkRange, number> {
+  const max = Math.max(r, g, b)
+  const min = Math.min(r, g, b)
+  const mid = r + g + b - max - min
+  return {
+    reds: r === max && r > mid ? max - mid : 0,
+    yellows: b === min && b < mid ? mid - min : 0,
+    greens: g === max && g > mid ? max - mid : 0,
+    cyans: r === min && r < mid ? mid - min : 0,
+    blues: b === max && b > mid ? max - mid : 0,
+    magentas: g === min && g < mid ? mid - min : 0,
+    whites: min > 0.5 ? (min - 0.5) * 2 : 0,
+    blacks: max < 0.5 ? (0.5 - max) * 2 : 0,
+    neutrals: max > 0 && min < 1 ? Math.max(0, 1 - (Math.abs(max - 0.5) + Math.abs(min - 0.5))) : 0,
+  }
+}
+
+export const selectiveColor: PixelMap<SelectiveColor> = {
+  id: 'selectiveColor',
+  defaults: () => ({
+    ...(Object.fromEntries(
+      INK_RANGES.map((r) => [r, { cyan: 0, magenta: 0, yellow: 0, black: 0 }]),
+    ) as Record<InkRange, Inks>),
+    absolute: false,
+  }),
+  apply: (v, src, dst) => {
+    const used = INK_RANGES.filter((range) => Object.values(v[range]).some((n) => n))
+    const fit = fitTo(dst)
+    const s = src.data
+    const o = dst.data
+    for (let i = 0; i < s.length; i += 4) {
+      const rgb = [s[i]! / 255, s[i + 1]! / 255, s[i + 2]! / 255]
+      const w = weights(rgb[0]!, rgb[1]!, rgb[2]!)
+      // the inks: cyan of red, magenta of green, yellow of blue
+      const ink = rgb.map((c) => 1 - c)
+      const change = [0, 0, 0]
+      for (const range of used) {
+        const k = w[range]
+        if (!k) continue
+        const { cyan, magenta, yellow, black } = v[range]
+        ;[cyan, magenta, yellow].forEach((a, c) => {
+          const add = (a + black) / 100
+          change[c]! += k * add * (v.absolute ? 1 : ink[c]!)
+        })
+      }
+      for (let c = 0; c < 3; c++)
+        o[i + c] = fit((1 - Math.min(1, Math.max(0, ink[c]! + change[c]!))) * 255)
+      o[i + 3] = s[i + 3]!
+    }
+  },
+}
+
+/**
+ * those that keep 16 bits a channel (formats/deep.ts), by id: not Threshold and Gradient map, whose
+ * results have few levels
+ */
+export const DEEP_MAPS: ReadonlyMap<string, PixelMap> = new Map(
+  [
+    brightnessContrast,
+    levels,
+    curves,
+    invertColors,
+    temperatureTint,
+    hueSaturation,
+    hslRanges,
+    desaturate,
+    blackAndWhite,
+    colorBalance,
+    channelMixer,
+    photoFilter,
+    selectiveColor,
+  ].map((def) => [def.id, def as unknown as PixelMap]),
+)

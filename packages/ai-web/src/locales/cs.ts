@@ -6,7 +6,7 @@ export default {
   notReady:
     'Nastavení bylo uloženo, ale asistent AI zůstane vypnutý, dokud test připojení neproběhne úspěšně.',
   byokNote:
-    'GladOffice nemá vlastní server AI, účet ani kredity. Jen tlačítka „Použít toto nastavení“, „Otestovat připojení“ a „Odeslat“ navazují spojení s vybraným poskytovatelem, který si může za své služby účtovat poplatky.',
+    'GladOffice nemá vlastní server AI, účet ani kredity. S vybraným poskytovatelem se spojují jen tlačítka „Použít toto nastavení“, „Otestovat připojení“ a „Odeslat“ a příkazy AI, které spustíte. Poskytovatel si může za své služby účtovat poplatky.',
   provider: 'Poskytovatel',
   customProvider: 'Vlastní (kompatibilní s OpenAI)',
   customBaseUrl: 'Základní URL vlastního API',
@@ -26,9 +26,9 @@ export default {
   storageUnavailable:
     'Úložiště prohlížeče není k dispozici. Klíče lze tam, kde je to povoleno, stále používat v paměti.',
   savedRemembered:
-    'Uloženo v tomto prohlížeči. Nic se neodešle, dokud nestisknete Odeslat nebo Otestovat připojení.',
+    'Uloženo v tomto prohlížeči. Nic se neodešle, dokud nestisknete Odeslat nebo Otestovat připojení nebo nespustíte příkaz AI.',
   savedSession:
-    'Připraveno. Klíč zůstane zachován, dokud se tato stránka nezavře nebo nenačte znovu. Nic se neodešle, dokud nestisknete Odeslat nebo Otestovat připojení.',
+    'Připraveno. Klíč zůstane zachován, dokud se tato stránka nezavře nebo nenačte znovu. Nic se neodešle, dokud nestisknete Odeslat nebo Otestovat připojení nebo nespustíte příkaz AI.',
   sessionNotStored:
     'Připraveno pro tuto relaci. Nový klíč nebyl uložen, ale dříve uložený klíč může zůstat v úložišti prohlížeče a po obnovení se vrátit. Chcete-li ho odstranit, vymažte data tohoto webu v nastavení prohlížeče.',
   saveFailed: 'Nastavení se nepodařilo uložit.',
@@ -79,7 +79,7 @@ export default {
   storageUnavailableDesktop:
     'Systémová klíčenka není k dispozici. Klíče lze stále používat v paměti.',
   savedRememberedDesktop:
-    'Uloženo v systémové klíčence. Nic se neodešle, dokud nestisknete Odeslat nebo Otestovat připojení.',
+    'Uloženo v systémové klíčence. Nic se neodešle, dokud nestisknete Odeslat nebo Otestovat připojení nebo nespustíte příkaz AI.',
   sessionNotStoredDesktop:
     'Připraveno pro tuto relaci. Nový klíč nebyl uložen, ale dříve uložený klíč může zůstat v systémové klíčence a po restartu se vrátit. Chcete-li ho odstranit, smažte položku GladOffice v aplikaci pro správu klíčenky.',
   forgetPartialDesktop:
@@ -97,7 +97,7 @@ export default {
   storageUnavailableMobile:
     'Zabezpečené úložiště v tomto zařízení není k dispozici. Klíče lze stále používat v paměti.',
   savedRememberedMobile:
-    'Uloženo v zabezpečeném úložišti tohoto zařízení. Nic se neodešle, dokud nestisknete Odeslat nebo Otestovat připojení.',
+    'Uloženo v zabezpečeném úložišti tohoto zařízení. Nic se neodešle, dokud nestisknete Odeslat nebo Otestovat připojení nebo nespustíte příkaz AI.',
   sessionNotStoredMobile:
     'Připraveno pro tuto relaci. Nový klíč nebyl uložen, ale dříve uložený klíč může zůstat v tomto zařízení a po restartu se vrátit. Chcete-li ho odstranit, vymažte úložiště aplikace GladOffice v nastavení zařízení.',
   forgetPartialMobile:
@@ -225,4 +225,6 @@ export default {
   unlockWrong: 'Nesprávná přístupová fráze.',
   unlockButton: 'Odemknout',
   unlockCancel: 'Zrušit',
+  problem_quota:
+    'Na účtu u tohoto poskytovatele už nezbývá kredit ani kvóta. Zkontrolujte u poskytovatele svůj tarif a zůstatek.',
 } satisfies AiPanelStrings

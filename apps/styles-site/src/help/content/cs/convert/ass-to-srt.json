@@ -1,0 +1,54 @@
+{
+  "title": "Převod titulků ASS na SRT zdarma, bez nahrávání | GladOffice",
+  "description": "Převeďte stylované titulky .ass na prosté .srt pro televize, telefony a videoportály. Zdarma v prohlížeči, bez nahrávání. Podívejte se, co zůstane a které styly se ztratí.",
+  "h1": "Převod ASS na SRT",
+  "lead": "Převeďte titulky Advanced SubStation Alpha na SubRip. Slova, časy a základní zvýraznění zůstanou; písma, barvy a polohy ne.",
+  "app": "subtitles",
+  "why": {
+    "h2": "Proč převádět ASS na SRT",
+    "text": "Přehrávače pro počítač vykreslují ASS dobře, ale mnoho televizí, telefonů, video editorů a nahrávacích formulářů přijímá jen `.srt`."
+  },
+  "steps": [
+    {
+      "title": "Otevřete soubor ASS",
+      "text": "Na této stránce stiskněte **Otevřít Editor titulků**, zvolte Soubor › Otevřít… a vyberte soubor `.ass`."
+    },
+    {
+      "title": "Odstraňte, co není řeč",
+      "text": "Nápisy a řádky karaoke se v SRT stanou běžnými titulky. Smažte ty, které nechcete."
+    },
+    {
+      "title": "Uložte jako SRT",
+      "text": "Zvolte Soubor › Uložit jako… a pak **Titulky SubRip (.srt)**. Aplikace vyjmenuje, co SRT neumí uchovat; pokračujte a vyberte místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každý řádek s časem začátku a konce a se zalomením řádků."
+    },
+    {
+      "text": "Kurzíva, tučné písmo a podtržení, zapsané jako `<i>`, `<b>` a `<u>`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Písma, barvy, velikosti a polohy se zahodí, takže nápis z horní části obrazu se zobrazí dole."
+    },
+    {
+      "text": "Karaoke, prolínání a pohyby se zahodí; slova zůstanou."
+    },
+    {
+      "text": "Jména mluvčích, řádky komentářů, údaje o skriptu a vložená písma se vynechají."
+    },
+    {
+      "text": "Soubor se zapisuje v UTF-8."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Funguje to i se soubory .ssa?",
+      "a": "Ano. Soubor `.ssa` otevřete stejně; je to starší verze téhož formátu."
+    }
+  ],
+  "related": ["convert/srt-to-vtt", "formats/ass", "formats/srt", "apps/subtitles"]
+}

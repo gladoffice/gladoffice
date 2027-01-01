@@ -3,20 +3,19 @@
 // (docs/spec/editors/spreadsheet-screen.md, A new PivotTable). Those of Excel hold much that our
 // model does not, so nothing else in them is touched.
 import {
-  escapeAttribute,
   setAttribute,
   spliceSpans,
   SPREADSHEETML_NAMESPACES,
   xmlElements,
   type XmlElementSpan,
 } from '@gladoffice/ooxml-repair/opc'
-import { encodeXlsxEscapes } from '../gateway/xlsx-escapes'
 import {
   parsePivotDefinition,
+  WRITES_VALUES,
   type PivotLayoutLine,
   type PivotSharedItem,
 } from '../gateway/xlsx-pivot'
-import { CELL_TEXT_MAX, cutText, longTextAttribute } from './excel-limits'
+import { cacheItem, kindAttributes, writesDates } from './pivot-cache-items'
 import type { PivotRefreshLayout } from './pivot-definition'
 
 type Edit = { start: number; end: number; text: string }
@@ -27,38 +26,6 @@ const inside = (outer: XmlElementSpan) => (span: XmlElementSpan) =>
   span.start >= outer.contentStart && span.end <= outer.contentEnd
 const nameIn = (span: XmlElementSpan, local: string) =>
   span.prefix ? `${span.prefix}:${local}` : local
-
-function sharedItem(item: PivotSharedItem, name: (local: string) => string): string {
-  if (item === null) return `<${name('m')}/>`
-  if (typeof item === 'number') return `<${name('n')} v="${item}"/>`
-  if (typeof item === 'boolean') return `<${name('b')} v="${item ? 1 : 0}"/>`
-  return `<${name('s')} v="${escapeAttribute(encodeXlsxEscapes(cutText(item, CELL_TEXT_MAX)))}"/>`
-}
-
-/** The attributes that say of which kinds the items are; Excel finds a file damaged in which they
- *  do not. */
-function kindAttributes(items: readonly PivotSharedItem[]): Record<string, string | undefined> {
-  const numbers = items.filter((item) => typeof item === 'number')
-  const texts = items.filter((item) => typeof item === 'string')
-  const blank = items.includes(null)
-  const plain = numbers.length + (blank ? 1 : 0) < items.length
-  const flag = (on: boolean) => (on ? '1' : undefined)
-  const bound = (of: (a: number, b: number) => number) =>
-    numbers.length > 0 ? String(numbers.reduce((a, b) => of(a, b))) : undefined
-  return {
-    containsSemiMixedTypes: plain || blank ? undefined : '0',
-    containsNonDate: undefined,
-    containsString: plain ? undefined : '0',
-    containsBlank: flag(blank),
-    containsMixedTypes: flag(plain && numbers.length > 0),
-    containsNumber: flag(numbers.length > 0),
-    containsInteger: flag(numbers.length > 0 && numbers.every(Number.isInteger)),
-    minValue: bound(Math.min),
-    maxValue: bound(Math.max),
-    count: String(items.length),
-    longText: flag(longTextAttribute(texts) !== ''),
-  }
-}
 
 /** The lines as Excel writes them: `r` counts the leading levels kept from the line before. */
 function axisItems(
@@ -92,10 +59,18 @@ export function patchPivotParts(
   tableXml: string,
   cacheXml: string,
   layout: PivotRefreshLayout,
+  date1904 = false,
 ): { table: string; cache: string } | null {
-  const file = parsePivotDefinition(tableXml, cacheXml)
+  const file = parsePivotDefinition(tableXml, cacheXml, undefined, date1904)
   const cacheFields = find(cacheXml, 'pivotCacheDefinition/cacheFields/cacheField')
   const shared = find(cacheXml, 'pivotCacheDefinition/cacheFields/cacheField/sharedItems')
+  const cacheItems = ['s', 'n', 'd', 'b', 'm', 'e']
+    .flatMap((kind) =>
+      find(cacheXml, `pivotCacheDefinition/cacheFields/cacheField/sharedItems/${kind}`).map(
+        (span) => ({ kind, span }),
+      ),
+    )
+    .sort((a, b) => a.span.start - b.span.start)
   const pivotFields = find(tableXml, 'pivotTableDefinition/pivotFields/pivotField')
   const lists = find(tableXml, 'pivotTableDefinition/pivotFields/pivotField/items')
   const allItems = find(tableXml, 'pivotTableDefinition/pivotFields/pivotField/items/item')
@@ -109,20 +84,33 @@ export function patchPivotParts(
     if (text !== tag) to.push({ start: span.start, end, text })
   }
 
-  for (const { field, items, shown, item } of layout.members) {
+  for (const { field, items, shown, item, dates } of layout.members) {
     const known = file.fields[field]?.sharedItems ?? []
     const container = cacheFields[field] && shared.find(inside(cacheFields[field]))
     const list = pivotFields[field] && lists.find(inside(pivotFields[field]))
-    if (!container || !list || known.some((item, at) => at < items.length && item !== items[at]))
-      return null
+    if (!container || !list) return null
+    // only a member that was a caption takes another value (onSource, pivot-members.ts)
+    const changed = known.flatMap((item, at) =>
+      at < items.length && item !== items[at] ? [at] : [],
+    )
+    if (changed.length > 0 && !file.captionMembers) return null
     const added = items.slice(known.length)
-    if (added.length > 0) {
-      // new dates come as the text the cell shows, which is no member of these
-      const kinds = cacheXml.slice(container.contentStart, container.contentEnd)
-      if (container.selfClosing || /<(?:\w+:)?[de][\s/>]/.test(kinds)) return null
-      retag(cacheXml, cache, container, kindAttributes(items))
-      const text = added.map((item) => sharedItem(item, (local) => nameIn(container, local)))
-      cache.push({ start: container.contentEnd, end: container.contentEnd, text: text.join('') })
+    if (added.length + changed.length > 0) {
+      const own = cacheItems.filter(({ span }) => inside(container)(span))
+      const has = (kind: string) => own.some((item) => item.kind === kind)
+      if (container.selfClosing || has('e') || own.length !== known.length) return null
+      const kind = {
+        date1904,
+        dates: has('d') || (!has('n') && writesDates(items, dates, date1904)),
+      }
+      if (kind.dates && !writesDates(items, true, date1904)) return null
+      retag(cacheXml, cache, container, kindAttributes(items, kind))
+      const write = (item: PivotSharedItem) =>
+        cacheItem(item, kind, (local) => nameIn(container, local))
+      for (const at of changed)
+        cache.push({ start: own[at]!.span.start, end: own[at]!.span.end, text: write(items[at]!) })
+      const end = container.contentEnd
+      cache.push({ start: end, end, text: added.map(write).join('') })
     }
     const own = allItems.filter(inside(list))
     const members = own.filter((item) => !item.attributes.has('t'))
@@ -165,5 +153,8 @@ export function patchPivotParts(
     retag(tableXml, table, span, { count: String(next.length) })
     table.push({ start: span.contentStart, end: span.contentEnd, text })
   }
+  const root = find(cacheXml, 'pivotCacheDefinition')[0]
+  if (file.captionMembers && root && cache.length > 0)
+    retag(cacheXml, cache, root, { refreshedBy: WRITES_VALUES })
   return { table: spliceSpans(tableXml, table), cache: spliceSpans(cacheXml, cache) }
 }

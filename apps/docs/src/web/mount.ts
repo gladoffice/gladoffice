@@ -751,6 +751,7 @@ export async function mountEditor(
       const result = await controller.serializeDocument({
         left: unembedded,
         recovery: purpose === 'recovery',
+        dropControls: purpose === 'recovery',
         onSnapshot,
       })
       let bytes = result.bytes

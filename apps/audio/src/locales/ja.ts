@@ -40,9 +40,22 @@ export default {
   mute: 'ミュート',
   solo: 'ソロ',
   ducking: 'ダッキング',
-  trackCurves: 'Volume and pan over time',
+  trackCurves: '音量とパンの時間変化',
   editScore: '音楽エディターで編集',
-  pan: 'Pan',
+  soundLayers: 'サウンドレイヤー',
+  layerStart: '開始',
+  layerLevel: 'レベル(dB)',
+  layerPitch: 'ピッチ(Hz)',
+  layerEndPitch: '終了ピッチ(Hz)',
+  addLayer: 'レイヤーを追加',
+  removeLayer: 'レイヤーを削除',
+  recipeTone: 'トーン',
+  recipeNoise: 'ノイズ',
+  recipePluck: '撥弦',
+  recipeBell: 'ベル',
+  recipeImpact: '衝撃音',
+  recipeTick: 'クリック音',
+  pan: 'パン',
   duckAmount: '量(dB)',
   duckAttack: 'アタック',
   duckRelease: 'リリース',
@@ -159,7 +172,7 @@ export default {
   labelsExported: '{count, plural, other {#件のラベル範囲を書き出しました。}}',
   labelsNotKept:
     '現在のラベルはこのファイルに含まれていません。ラベルを残すには、WAV、FLAC、または.gladaudioプロジェクトとして保存してください。',
-  // English until translated (docs/spec/audio.md, Project file)
+  // docs/spec/audio.md, Project file
   projectUnusedSources:
     '{count, plural, other {どのクリップでも使われていない音声が#件あります。次回の保存時にプロジェクトから除外されます。}}',
   projectUnknownEntries:

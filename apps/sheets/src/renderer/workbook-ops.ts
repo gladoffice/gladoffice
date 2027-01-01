@@ -7,10 +7,9 @@
  * helpers applied against the live Univer runtime. Extracted from App.tsx;
  * every function receives its runtime and state explicitly.
  */
-import { isDefaultFormat } from '@univerjs/core'
+import { isDefaultFormat, type Nullable } from '@univerjs/core'
 import { TableManager } from '@univerjs/preset-sheets-table'
 import { constantCell } from './univer-sync/cell-text'
-import { formatForMeasure } from './numfmt-fix'
 import type {
   AddPivotOperation,
   AddTableColumnOperation,
@@ -30,22 +29,35 @@ import {
   tableRowsInsert,
 } from '@gladoffice/sheets-core/table-edits'
 import { freeName } from '@gladoffice/sheets-core/free-name'
-import { newPivotIndex, pivotDefinition, sheetPivots } from './sheet-pivots'
+import {
+  newPivotIndex,
+  pivotCaption,
+  pivotDefinition,
+  releaseSources,
+  sheetPivots,
+  tableWithArea,
+} from './sheet-pivots'
 import { pivotNames, refuseTakenName, tableAndDefinedNames } from './workbook-names'
 import {
   areasOverlap,
-  buildPivotLayout,
   PIVOT_SOURCE_COL_LIMIT,
   PIVOT_SOURCE_ROW_LIMIT,
   PivotLayoutError,
   type PivotArea,
   type PivotLayout,
   type PivotLayoutErrorCode,
+  type PivotScalar,
 } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
-import { pivotTaken, placePivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
+import {
+  memberCaption,
+  memberFormat,
+  type PivotCaption,
+} from '@gladoffice/xlsx-gateway/glad/pivot-members'
+import { layoutPivot, pivotTaken, placePivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import type { WorkbookVisualObject } from '../shared/desktop-api'
 import {
+  plainCellValue,
   recordPivotAdd,
   recordPivotCacheRefresh,
   recordPivotRefreshUpdate,
@@ -53,6 +65,9 @@ import {
   removeTableAdd,
   updateTableAdd,
 } from './edit-journal'
+import type { ruleMutations } from './line-moves'
+import { dataOf, referenceGrowth } from './reference-growth'
+import { pushVisualUndo } from './univer-sync/visuals'
 import { t } from './i18n/locale'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import type { PivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
@@ -161,6 +176,7 @@ export function applyAiTableDelete(
   const live = workbook?.getTableInfoByName?.(entry.name)
   // not awaited: the table is gone already, and the rest belongs to the same write
   if (live) void workbook?.getSheetBySheetId(op.sheetId)?.removeTable(live.id)
+  releaseSources(state, entry.name)
   removeTableAdd(journal, op.sheetId, entry.name)
   putFilter(runtime, state, op.sheetId, entry.name, undefined)
 }
@@ -171,6 +187,7 @@ export function applyAiTableRowAdd(
   runtime: UniverRuntime,
   state: LazyWorkbookState,
   op: AddTableRowOperation,
+  rulesFor: typeof ruleMutations,
 ): void {
   const tableEntry = state.editJournal.tableAdds.find(
     (t) => t.sheetId === op.sheetId && t.name.toLowerCase() === op.tableName.toLowerCase(),
@@ -178,9 +195,15 @@ export function applyAiTableRowAdd(
   if (!tableEntry) throw new Error(`Table "${op.tableName}" not found in session journal.`)
   const worksheet = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(op.sheetId)
   if (!worksheet) throw new Error(`Unknown sheet: ${op.sheetId}`)
-  const edit = tableRowsInsert(tableEntry.area, op.row, op.count ?? 1)
+  const { area } = tableEntry
+  const edit = tableRowsInsert(area, op.row, op.count ?? 1)
   worksheet.insertRowsBefore(edit.index, edit.count)
   updateTableAdd(state.editJournal, op.sheetId, op.tableName, { area: edit.area })
+  if (!edit.append) return
+  const growth = { kind: 'grow', area: dataOf(area, 1), headers: 1, rows: [edit.count] } as const
+  const grow = referenceGrowth(runtime, rulesFor, op.sheetId, growth)
+  grow(false)
+  pushVisualUndo(runtime, { undo: () => grow(true), redo: () => grow(false) })
 }
 
 /// AI delete_table_row: removes one or more rows from a session-added table.
@@ -282,41 +305,18 @@ export function applyAiTableColumnAdd(
 const pivotRow = (row: readonly (string | number | null)[]) =>
   row.map((value) => constantCell(value, false))
 
-export function pivotLabel(value: unknown, pattern: string, date1904: boolean) {
-  if (typeof value === 'number' && pattern && !isDefaultFormat(pattern))
-    return formatForMeasure(pattern, value, date1904)
-}
-
 /// Width-independent pivot source read. getValues() goes through the view
 /// interceptors, which clip numbers to the column width (#### fill,
 /// budget-limited General) — lies that must not become pivot labels,
 /// aggregates, saved sharedItems, or recompute keys (a date column displayed
-/// as #### broke timeline binding and slicer recompute). Re-format raw
-/// values through each cell's own pattern instead; General numbers stay
-/// numeric.
-export function readPivotSourceGrid(
-  range: {
-    getRawValues(): unknown[][]
-    getNumberFormats(): string[][]
-    getFormulas(): string[][]
-  },
-  date1904: boolean,
-  valueFields: readonly string[] = [],
-): (string | number | boolean | null)[][] {
-  const rawValues = range.getRawValues() as (string | number | boolean | null)[][]
-  const valueColumns = new Set(
-    (rawValues[0] ?? []).flatMap((header, index) =>
-      valueFields.includes(String(header ?? '').trim()) ? [index] : [],
-    ),
-  )
-  const patterns = range.getNumberFormats()
-  return rawValues.map((row, rowOffset) =>
-    row.map((value, columnOffset) => {
-      // Measures must remain numeric; currency display strings aggregate as blanks.
-      if (rowOffset > 0 && valueColumns.has(columnOffset)) return value
-      const pattern = patterns[rowOffset]?.[columnOffset] ?? ''
-      return pivotLabel(value, pattern, date1904) ?? value
-    }),
+/// as #### broke timeline binding and slicer recompute).
+export function readPivotSourceGrid(range: {
+  getRawValues(): unknown[][]
+  getCellDatas(): Nullable<{ t?: unknown }>[][]
+}): PivotScalar[][] {
+  const cells = range.getCellDatas()
+  return (range.getRawValues() as PivotScalar[][]).map((row, r) =>
+    row.map((value, c) => plainCellValue(value, cells[r]?.[c]?.t) as PivotScalar),
   )
 }
 
@@ -398,16 +398,19 @@ export function applyAiPivotAdd(
   if (sourceRows > PIVOT_SOURCE_ROW_LIMIT) throw new Error(t('appPivotSourceRowLimit'))
   if (sourceColumns > PIVOT_SOURCE_COL_LIMIT) throw new Error(t('appPivotSourceColLimit'))
 
-  const grid = readPivotSourceGrid(
-    sourceSheet.getRange(source.startRow, source.startColumn, sourceRows, sourceColumns),
-    state.file.date1904 === true,
-    op.values.filter((value) => value.formula === undefined).map((value) => value.field),
+  const sourceCells = sourceSheet.getRange(
+    source.startRow,
+    source.startColumn,
+    sourceRows,
+    sourceColumns,
   )
+  const grid = readPivotSourceGrid(sourceCells)
   let layout: PivotLayout
   try {
-    layout = buildPivotLayout(grid, op, {
+    layout = layoutPivot(grid, sourceCells.getNumberFormats(), op, state.file.date1904 === true, {
       subtotal: t('appPivotSubtotal'),
       grandTotal: 'Grand Total',
+      caption: pivotCaption(state),
     })
   } catch (err) {
     if (err instanceof PivotLayoutError) {
@@ -452,7 +455,7 @@ export function applyAiPivotAdd(
     targetSheet.getRange(anchor.row, anchor.column, height, width).setValues(matrix.map(pivotRow))
   }
 
-  // a value's numFmt covers its data rows and grand total, as Excel formats them
+  // a format covers the data rows and the grand total, as Excel formats them
   const dataHeight = height - headerRows
   for (const { columnOffset, format } of layout.numberFormats) {
     if (dataHeight <= 0) break
@@ -460,6 +463,14 @@ export function applyAiPivotAdd(
     const startR = anchor.row + headerRows
     const rangeStr = `${columnLabel(colIdx)}${startR + 1}:${columnLabel(colIdx)}${startR + dataHeight}`
     applyFormatPatchToRange(targetSheet.getRange(rangeStr), { numberFormat: format })
+  }
+
+  for (const { rowOffset, format } of layout.headerFormats) {
+    const levels = layout.definition.rowFieldIndices.length
+    const row = anchor.row + headerRows - layout.headerRows + rowOffset
+    applyFormatPatchToRange(targetSheet.getRange(row, anchor.column + levels, 1, width - levels), {
+      numberFormat: format,
+    })
   }
 
   const additionPayload: Parameters<typeof recordPivotAdd>[1] = {
@@ -471,6 +482,7 @@ export function applyAiPivotAdd(
       endRow: source.endRow,
       endColumn: source.endColumn,
     },
+    sourceTable: tableWithArea(state, op.sheetId, source),
     location,
     name,
     ...layout.definition,
@@ -551,20 +563,26 @@ export function editChartRefs(
   }
 }
 
-function pivotMemberCaption(definition: PivotDefinition, field: number, member: number): string {
-  const item = definition.fieldItems[field]?.[member]
-  if (!item || item.x === null) return ''
-  return String(definition.fields[field]?.sharedItems[item.x] ?? '')
+/** What the cell of a member holds: a number itself, anything else as its text. */
+function pivotMemberCell(
+  definition: PivotDefinition,
+  field: number,
+  member: number,
+): string | number {
+  const x = definition.fieldItems[field]?.[member]?.x ?? -1
+  const value = definition.fields[field]?.sharedItems[x]
+  return typeof value === 'number' ? value : memberCaption(definition, field, member)
 }
 
 function pivotColLineLabel(
   definition: PivotDefinition,
   line: PivotDefinition['colLines'][number],
-): string {
+  caption: PivotCaption,
+): string | number {
   if (line.t === 'grand') return 'Grand Total'
   if (line.t === 'blank') return ''
   const levels = line.t === 'data' ? definition.colFields.length : line.depth
-  const parts: string[] = []
+  const parts: (string | number)[] = []
   for (let level = 0; level < levels; level += 1) {
     const field = definition.colFields[level]
     const member = line.members[level]
@@ -572,14 +590,16 @@ function pivotColLineLabel(
     parts.push(
       field === -2
         ? (definition.dataFields[member]?.name ?? '')
-        : pivotMemberCaption(definition, field, member),
+        : definition.colFields.length === 1
+          ? pivotMemberCell(definition, field, member)
+          : memberCaption(definition, field, member, caption),
     )
   }
   if (line.t === 'default') parts.push(t('appPivotSubtotal'))
   // Without column dimensions, the single data column's caption is the
   // data-field name.
   if (parts.length === 0) return definition.dataFields[line.dataField]?.name ?? ''
-  return parts.join(' ')
+  return parts.length === 1 ? parts[0]! : parts.join(' ')
 }
 
 export function applyGrownPivotOutput(
@@ -587,6 +607,7 @@ export function applyGrownPivotOutput(
   grown: PivotDefinition,
   data: readonly (readonly (number | null)[])[],
   oldBounds: { startRow: number; startColumn: number; endRow: number; endColumn: number },
+  caption: PivotCaption,
 ): string {
   const labelCols = Math.max(1, grown.rowFields.length)
   const { colFields } = grown
@@ -608,7 +629,7 @@ export function applyGrownPivotOutput(
       : grown.rowFields.map((field) =>
           field === -2 ? 'Values' : (grown.fields[field]?.name ?? ''),
         )),
-    ...grown.colLines.map((line) => pivotColLineLabel(grown, line)),
+    ...grown.colLines.map((line) => pivotColLineLabel(grown, line, caption)),
   ]
 
   // Row labels: data rows match the baked form (prefix members equal to the
@@ -617,7 +638,7 @@ export function applyGrownPivotOutput(
   const block: (string | number | null)[][] = [headerRow]
   let previousMembers: readonly (number | null)[] | null = null
   grown.rowLines.forEach((line, index) => {
-    const labels: (string | null)[] = new Array(labelCols).fill(null)
+    const labels: (string | number | null)[] = new Array(labelCols).fill(null)
     if (line.t === 'grand') {
       labels[0] = 'Grand Total'
       previousMembers = null
@@ -629,7 +650,7 @@ export function applyGrownPivotOutput(
         labels[level] =
           field === -2
             ? (grown.dataFields[member]?.name ?? '')
-            : pivotMemberCaption(grown, field, member)
+            : pivotMemberCell(grown, field, member)
       }
       if (line.depth < labelCols) labels[line.depth] = t('appPivotSubtotal')
     } else if (line.t === 'data') {
@@ -650,7 +671,7 @@ export function applyGrownPivotOutput(
         labels[level] =
           field === -2
             ? (grown.dataFields[member]?.name ?? '')
-            : pivotMemberCaption(grown, field, member)
+            : pivotMemberCell(grown, field, member)
       }
       previousMembers = line.members
     }
@@ -660,12 +681,36 @@ export function applyGrownPivotOutput(
   const at = { row: oldBounds.startRow, column: oldBounds.startColumn }
   // captions typed in Excel stay
   const said = target.getRange(at.row, at.column, captionRows + 1, labelCols + 1).getRawValues()
-  const caption = (row: number, column: number) => (said[row]?.[column] ?? null) as string | null
+  const typed = (row: number, column: number) => (said[row]?.[column] ?? null) as string | null
   for (let column = 0; column < labelCols; column += 1)
-    headerRow[column] = caption(captionRows, column) ?? headerRow[column]!
+    headerRow[column] = typed(captionRows, column) ?? headerRow[column]!
   if (captionRows)
-    block.unshift(headerRow.map((_, column) => (column <= labelCols ? caption(0, column) : null)))
+    block.unshift(headerRow.map((_, column) => (column <= labelCols ? typed(0, column) : null)))
+  const headerEnd = captionRows + 1
+  const members = [
+    ...grown.rowFields.map((field, column) => ({
+      field,
+      area: [headerEnd, column, data.length, 1] as const,
+    })),
+    ...colFields
+      .slice(0, captionRows)
+      .map((field) => ({ field, area: [captionRows, labelCols, 1, width - labelCols] as const })),
+  ].flatMap(({ field, area: [row, column, rows, columns] }) => {
+    if (field < 0) return []
+    const range = [at.row + row, at.column + column, rows, columns] as const
+    // a format that the numbers there have already stays, General too
+    const before = target.getRange(...range)
+    const shown = before
+      .getRawValues()
+      .flat()
+      .findIndex((value) => typeof value === 'number')
+    const format =
+      shown < 0 ? memberFormat(grown.fields[field]!) : before.getNumberFormats().flat()[shown]
+    return format && !isDefaultFormat(format) ? [{ range, format }] : []
+  })
   replacePivotCells(target, oldBounds, at, block, 'appPivotGrowConflict')
+  for (const { range, format } of members)
+    applyFormatPatchToRange(target.getRange(...range), { numberFormat: format })
 
   return (
     `${columnLabel(oldBounds.startColumn)}${oldBounds.startRow + 1}` +

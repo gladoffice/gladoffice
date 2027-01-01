@@ -10,6 +10,23 @@ export type Point = [number, number]
 
 export const clamp = (v: number) => (v < 0 ? 0 : v > 255 ? 255 : Math.round(v))
 
+/** pixels of 8 bits, or as unrounded numbers 0–255: rows of a file of 16 bits a channel */
+export type Samples = Omit<Pixels, 'data'> & { data: Uint8ClampedArray | Float64Array }
+
+const unrounded = (v: number) => (v < 0 ? 0 : v > 255 ? 255 : v)
+/** how a result goes into `dst`: rounded at 8 bits only */
+export const fitTo = (dst: Samples) => (dst.data instanceof Float64Array ? unrounded : clamp)
+
+/**
+ * what an adjustment makes of a channel's value, both 0–255 and neither rounded nor clamped: the
+ * 8-bit table and the 16-bit one (formats/deep.ts) come from the same sum
+ */
+export type Tone = (v: number) => number
+
+/** the 256-entry table of a tone */
+export const tableOf = (tone: Tone): Uint8Array =>
+  Uint8Array.from({ length: 256 }, (_, v) => clamp(tone(v)))
+
 /** the grey of a colour by luma (Rec. 601), 0–255 unrounded */
 export const luma = (r: number, g: number, b: number) => 0.299 * r + 0.587 * g + 0.114 * b
 
@@ -28,14 +45,13 @@ export type Level = { black: number; gamma: number; white: number; low: number; 
 
 export const neutralLevel = (): Level => ({ black: 0, gamma: 1, white: 255, low: 0, high: 255 })
 
-/** the 256-entry table of one channel's levels */
-export function levelTable({ black, gamma, white, low, high }: Level): Uint8Array {
+/** one channel's levels */
+export function levelTone({ black, gamma, white, low, high }: Level): Tone {
   const span = Math.max(1, white - black)
-  return Uint8Array.from({ length: 256 }, (_, v) => {
-    const t = Math.min(1, Math.max(0, (v - black) / span))
-    return clamp(low + (high - low) * t ** (1 / gamma))
-  })
+  return (v) => low + (high - low) * Math.min(1, Math.max(0, (v - black) / span)) ** (1 / gamma)
 }
+
+export const levelTable = (level: Level): Uint8Array => tableOf(levelTone(level))
 
 /** the channels' tables of Levels: each colour channel's, then the RGB channel's over them */
 export function levelTables(channels: readonly Level[]): [Uint8Array, Uint8Array, Uint8Array] {
@@ -50,23 +66,25 @@ export const temperatureTintGains = (temperature: number, tint: number) =>
 
 /** Temperature and Tint as red, green and blue tables */
 export const temperatureTintTables = (temperature: number, tint: number) =>
-  temperatureTintGains(temperature, tint).map((k) =>
-    Uint8Array.from({ length: 256 }, (_, v) => clamp(v * k)),
-  ) as [Uint8Array, Uint8Array, Uint8Array]
+  temperatureTintGains(temperature, tint).map((k) => tableOf((v) => v * k)) as [
+    Uint8Array,
+    Uint8Array,
+    Uint8Array,
+  ]
 
-/** one table for every channel: brightness and contrast, each −100 to 100 */
-export function brightnessContrast(brightness: number, contrast: number): Uint8Array {
+/** brightness and contrast, each −100 to 100, the same for every channel */
+export function brightnessContrast(brightness: number, contrast: number): Tone {
   const c = Math.min(contrast, 99.6) * 2.55
   const f = (259 * (c + 255)) / (255 * (259 - c))
   const b = brightness * 1.5
-  return Uint8Array.from({ length: 256 }, (_, v) => clamp((v + b - 128) * f + 128))
+  return (v) => (v + b - 128) * f + 128
 }
 
 /**
- * The 256-entry table of a curve through `points` (x 0–255, sorted or not): a monotone
+ * The tone of a curve through `points` (x 0–255, sorted or not): a monotone
  * cubic (Fritsch–Carlson), so it never overshoots between points; level past the ends.
  */
-export function curveTable(points: readonly Point[]): Uint8Array {
+export function curveTone(points: readonly Point[]): Tone {
   const p = [...points].sort((a, b) => a[0] - b[0])
   const n = p.length
   const d = p.slice(1).map((q, i) => (q[1] - p[i]![1]) / (q[0] - p[i]![0] || 1))
@@ -93,29 +111,27 @@ export function curveTable(points: readonly Point[]): Uint8Array {
       m[i + 1] = t * b * d[i]!
     }
   }
-  const table = new Uint8Array(256)
-  let k = 0
-  for (let x = 0; x < 256; x++) {
-    if (x <= p[0]![0]) table[x] = clamp(p[0]![1])
-    else if (x >= p[n - 1]![0]) table[x] = clamp(p[n - 1]![1])
-    else {
-      while (p[k + 1]![0] < x) k++
-      const [x0, y0] = p[k]!
-      const [x1, y1] = p[k + 1]!
-      const h = x1 - x0
-      const t = (x - x0) / h
-      const t2 = t * t
-      const t3 = t2 * t
-      table[x] = clamp(
-        (2 * t3 - 3 * t2 + 1) * y0 +
-          (t3 - 2 * t2 + t) * h * m[k]! +
-          (-2 * t3 + 3 * t2) * y1 +
-          (t3 - t2) * h * m[k + 1]!,
-      )
-    }
+  return (x) => {
+    if (x <= p[0]![0]) return p[0]![1]
+    if (x >= p[n - 1]![0]) return p[n - 1]![1]
+    let k = 0
+    while (p[k + 1]![0] < x) k++
+    const [x0, y0] = p[k]!
+    const [x1, y1] = p[k + 1]!
+    const h = x1 - x0
+    const t = (x - x0) / h
+    const t2 = t * t
+    const t3 = t2 * t
+    return (
+      (2 * t3 - 3 * t2 + 1) * y0 +
+      (t3 - 2 * t2 + t) * h * m[k]! +
+      (-2 * t3 + 3 * t2) * y1 +
+      (t3 - t2) * h * m[k + 1]!
+    )
   }
-  return table
 }
+
+export const curveTable = (points: readonly Point[]): Uint8Array => tableOf(curveTone(points))
 
 /** each channel through its own table */
 export function mapTables(
@@ -148,8 +164,8 @@ const hslPart = (n: number, h: number, l: number, a: number) => {
 
 /** hue −180° to 180°, saturation and lightness −100 to 100 (HSL, as the familiar dialog has it) */
 export function hueSaturation(
-  src: Pixels,
-  dst: Pixels,
+  src: Samples,
+  dst: Samples,
   hue: number,
   saturation: number,
   lightness: number,
@@ -170,13 +186,14 @@ interface HslShift {
 
 /**
  * The Hue/Saturation change, each pixel by the shift `shiftOf` sets from its hue (degrees,
- * 0–360; NaN for a grey)
+ * 0–360; NaN for a grey) and its chroma (0–1)
  */
 export function hslShift(
-  src: Pixels,
-  dst: Pixels,
-  shiftOf: (hue: number, out: HslShift) => void,
+  src: Samples,
+  dst: Samples,
+  shiftOf: (hue: number, out: HslShift, chroma: number) => void,
 ): void {
+  const fit = fitTo(dst)
   const s = src.data
   const o = dst.data
   const at: HslShift = { hue: 0, saturation: 0, lightness: 0 }
@@ -191,7 +208,7 @@ export function hslShift(
     let h = 0
     if (c0 > 0)
       h = max === r ? ((g - b) / c0 + 6) % 6 : max === g ? (b - r) / c0 + 2 : (r - g) / c0 + 4
-    shiftOf(c0 > 0 ? h * 60 : NaN, at)
+    shiftOf(c0 > 0 ? h * 60 : NaN, at, c0)
     // Master and a colour's shift add up, at most to the end of the scale
     const sat = Math.max(0, 1 + at.saturation / 100)
     const light = Math.max(-1, Math.min(1, at.lightness / 100))
@@ -211,21 +228,20 @@ export function hslShift(
       gg *= 1 + light
       bb *= 1 + light
     }
-    o[i] = clamp(rr * 255)
-    o[i + 1] = clamp(gg * 255)
-    o[i + 2] = clamp(bb * 255)
+    o[i] = fit(rr * 255)
+    o[i + 1] = fit(gg * 255)
+    o[i + 2] = fit(bb * 255)
     o[i + 3] = s[i + 3]!
   }
 }
 
-export const invertColors: Render = tables(Uint8Array.from({ length: 256 }, (_, v) => 255 - v))
-
 /** grey by luma (Rec. 601), alpha kept */
-export const desaturate: Render = (src, dst) => {
+export function desaturate(src: Samples, dst: Samples): void {
+  const fit = fitTo(dst)
   const s = src.data
   const o = dst.data
   for (let i = 0; i < s.length; i += 4) {
-    const y = Math.round(luma(s[i]!, s[i + 1]!, s[i + 2]!))
+    const y = fit(luma(s[i]!, s[i + 1]!, s[i + 2]!))
     o[i] = o[i + 1] = o[i + 2] = y
     o[i + 3] = s[i + 3]!
   }

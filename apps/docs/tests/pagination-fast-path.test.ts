@@ -113,6 +113,15 @@ describe('crossesPage', () => {
   it('is true when a boundary falls inside the block', () => {
     expect(crossesPage({ top: 850, height: 100 }, slices)).toBe(true)
   })
+  it('is true when a column of the page begins inside the block', () => {
+    const columns = [
+      { start: 0, end: 400 },
+      { start: 400, end: 900 },
+    ]
+    const page = { ...slices[0]!, regions: [{ top: 0, section: 0, columns }] } as never
+    expect(crossesPage({ top: 350, height: 100 }, [page])).toBe(true)
+    expect(crossesPage({ top: 400, height: 100 }, [page])).toBe(false)
+  })
 })
 
 describe('blocksKeepSlicing', () => {

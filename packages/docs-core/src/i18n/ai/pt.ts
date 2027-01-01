@@ -82,9 +82,9 @@ export const pt = {
   aiSumSetPageSetup: 'Configuração de página atualizada',
   aiSumInsertSectionBreak: 'Quebra de seção inserida',
   aiSumApplyCommands: 'Aplicar comandos de formatação',
-  aiSumCheckAccessibility: 'Check accessibility',
+  aiSumCheckAccessibility: 'Verificar acessibilidade',
   aiSumFindText: 'Documento pesquisado',
-  // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
+  // docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF
   aiSumPictureSearch: 'Pesquisou “{query}” na biblioteca de imagens',
   aiSumSvgAssetSearch: 'Pesquisou “{query}” na biblioteca de recursos SVG',
   aiSumReadGuide: 'Guia de edição lido',
@@ -98,7 +98,7 @@ export const pt = {
   aiSumSetDesign: 'Design atualizado',
   aiCmdNone: 'Nenhum parágrafo correspondente; o documento não foi alterado.',
   aiCmdNoneSkipped:
-    'Nenhum parágrafo editável; o documento não foi alterado ({count} itens protegidos ignorados — tabelas e imagens não podem ser alteradas por comandos de estilo).',
+    'Nenhum parágrafo editável; o documento não foi alterado (itens protegidos ignorados: {count} — tabelas e imagens não podem ser alteradas por comandos de estilo).',
   aiCmdNoneUnchanged:
     '{count} parágrafo(s) correspondente(s) ficaram sem alterações; o documento não foi alterado.',
   aiCmdTextStyle: 'Estilo de texto atualizado em {count} parágrafo(s)',

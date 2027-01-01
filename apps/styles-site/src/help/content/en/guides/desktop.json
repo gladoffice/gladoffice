@@ -44,7 +44,7 @@
       ],
       "list": [
         {
-          "text": "More Linux packages, an `.rpm` and a Flatpak, are coming in the Beta release. Until then the AppImage runs on Fedora and other systems.",
+          "text": "More Linux packages, an `.rpm` and a Flatpak, are coming. Until then the AppImage runs on Fedora and other systems.",
           "coming": true,
           "src": [
             "docs/spec/desktop.md › Packages (.rpm, Flatpak: Beta)",
@@ -61,8 +61,11 @@
           "src": ["docs/spec/desktop.md › What the app carries, Web-only features"]
         },
         {
-          "text": "The image editor’s **Smart Denoise** does download its model from GladOffice’s site, the first time you use it.",
-          "src": ["docs/spec/desktop.md › What the app carries (Two models on first use)"]
+          "text": "The image editor’s **Smart Denoise** and speech recognition (**Transcribe speech…**, **Dictate**) do download their model from GladOffice’s site, the first time you use them.",
+          "src": [
+            "docs/spec/desktop.md › What the app carries (Two models on first use)",
+            "docs/spec/stt.md › Models"
+          ]
         },
         {
           "text": "Templates, library pictures and GladOffice fonts still come from GladOffice's sites the first time you use them, and stay in the app's cache. A document that uses only your system's fonts and no library pictures works fully without a connection.",
@@ -102,8 +105,20 @@
           "src": ["docs/spec/desktop.md › Native integration (One instance)"]
         },
         {
-          "text": "The row of tabs is the window's title bar, with its own minimise, maximise and close buttons.",
-          "src": ["docs/spec/desktop.md › Window frame"]
+          "text": "The row of tabs is the window's title bar and holds the minimise, maximise and close buttons. On Windows 11, point at the maximise button to choose a snap layout.",
+          "src": ["docs/spec/desktop.md › Window frame", "apps/desktop/electron/window-buttons.ts"]
+        },
+        {
+          "text": "The **quick bar** converts and opens files from any program: press Ctrl+Alt+Space (⌃⌥⌘Space on a Mac) while GladOffice runs, then type what you want or drop a file. The new file is written beside the old one. Settings › **Quick bar** changes the shortcut or turns it off.",
+          "src": ["docs/spec/desktop.md › Quick bar and file manager menus"]
+        },
+        {
+          "text": "**Convert with GladOffice…** is in the right-click menu of files on Windows (on Windows 11 under **Show more options**) and, with the `.deb`, in the file managers of KDE and Cinnamon.",
+          "src": ["docs/spec/desktop.md › File manager menus"]
+        },
+        {
+          "text": "In a slide show, **Phone remote** turns a phone on the same network into a remote with your notes and a laser pointer ([Presentation](apps/slides)).",
+          "src": ["docs/spec/phone-remote.md › What the user does"]
         }
       ]
     },

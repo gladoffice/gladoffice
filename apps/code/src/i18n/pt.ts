@@ -119,7 +119,7 @@ export default {
   projectErrorNotText: '“{name}” não é um arquivo de texto, por isso não pode ser editado aqui.',
   projectErrorMissing: '“{name}” não está mais na pasta.',
   projectErrorOther: 'Não foi possível concluir a operação: {error}',
-  // English until translated (the shell's errorChangedOnDisk)
+  // the shell's errorChangedOnDisk
   projectChangedOnDisk:
     '“{name}” foi alterado no disco por outro programa desde que foi aberto aqui.',
 } satisfies CodeStrings

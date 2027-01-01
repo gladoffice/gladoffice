@@ -40,9 +40,22 @@ export default {
   mute: 'ปิดเสียง',
   solo: 'โซโล',
   ducking: 'ดักกิ้ง',
-  trackCurves: 'Volume and pan over time',
+  trackCurves: 'ความดังและการแพนตามเวลา',
   editScore: 'แก้ไขในโปรแกรมแก้ไขดนตรี',
-  pan: 'Pan',
+  soundLayers: 'เลเยอร์เสียง',
+  layerStart: 'เริ่ม',
+  layerLevel: 'ระดับ (dB)',
+  layerPitch: 'ระดับเสียง (Hz)',
+  layerEndPitch: 'ระดับเสียงตอนจบ (Hz)',
+  addLayer: 'เพิ่มเลเยอร์',
+  removeLayer: 'เอาเลเยอร์ออก',
+  recipeTone: 'โทนเสียง',
+  recipeNoise: 'เสียงซ่า',
+  recipePluck: 'เสียงดีดสาย',
+  recipeBell: 'ระฆัง',
+  recipeImpact: 'เสียงกระทบ',
+  recipeTick: 'เสียงติ๊ก',
+  pan: 'แพนเสียง',
   duckAmount: 'ปริมาณ (dB)',
   duckAttack: 'เวลาเริ่มลดเสียง',
   duckRelease: 'เวลาคืนระดับเสียง',
@@ -157,7 +170,7 @@ export default {
   labelsExported: '{count, plural, other {ส่งออกช่วงที่ติดป้ายกำกับแล้ว # ช่วง}}',
   labelsNotKept:
     'ป้ายกำกับในสภาพปัจจุบันไม่ได้อยู่ในไฟล์นี้ หากต้องการเก็บไว้ ให้บันทึกเป็น WAV, FLAC หรือโปรเจกต์ .gladaudio',
-  // English until translated (docs/spec/audio.md, Project file)
+  // docs/spec/audio.md, Project file
   projectUnusedSources:
     '{count, plural, other {ในโปรเจกต์มีเสียง # รายการที่ไม่มีคลิปใดใช้ ระบบจะไม่รวมเสียงเหล่านี้เมื่อบันทึกครั้งถัดไป}}',
   projectUnknownEntries:

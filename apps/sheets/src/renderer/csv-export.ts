@@ -52,6 +52,7 @@ interface CsvWorksheet {
     getStyles(): { getStyleByCell(cell: ICellData): IStyleData | null | undefined | void }
   }
   getSheet(): {
+    getCellInfoInMergeData(row: number, column: number): { isMerged: boolean }
     getCellMatrix(): {
       forValue(
         callback: (row: number, column: number, cell: { f?: string | null } | null) => unknown,
@@ -190,7 +191,11 @@ function* csvSteps(
         const row = start + offset
         // slow to read, and an untouched row needs none
         let display: string[] | undefined
-        return cells.map((cell, column) => {
+        return cells.map((inGrid, column) => {
+          // a full load reads the file's values under a merge made before it, and the text has no
+          // merges to say that they are gone
+          const { isMerged } = sheet.getSheet().getCellInfoInMergeData(row, column)
+          const cell = isMerged ? null : inGrid
           const shown = () =>
             (display ??= sheet.getRange(row, 0, 1, columnCount).getDisplayValues()[0]!)[column]!
           return cellField(cell, [row, column], styles, shown, date1904, form)

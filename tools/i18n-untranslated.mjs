@@ -92,6 +92,13 @@ export const SETS = [
   { en: 'apps/web/site/en.ts', dir: 'apps/web/site' },
   { en: 'packages/tts-ui/src/locales/en.ts', dir: 'packages/tts-ui/src/locales' },
   { en: 'packages/artboard/src/i18n/en.ts', dir: 'packages/artboard/src/i18n/locales' },
+  // the built-in sounds' names, by id (sound-effects.md, Names)
+  { en: 'packages/artboard/src/sound/locales/en.ts', dir: 'packages/artboard/src/sound/locales' },
+  // the Publish dialog, loaded with it (publish-site.md)
+  {
+    en: 'packages/artboard/src/publish/locales/en.ts',
+    dir: 'packages/artboard/src/publish/locales',
+  },
   {
     en: 'apps/code/src/strings.ts',
     dir: 'apps/code/src/i18n',
@@ -152,6 +159,8 @@ export const SETS = [
   },
   { en: 'apps/web/src/settings/locales/en.ts', dir: 'apps/web/src/settings/locales' },
   { en: 'apps/web/src/cloud/locales/en.ts', dir: 'apps/web/src/cloud/locales' },
+  { en: 'apps/web/src/open-api/locales/en.ts', dir: 'apps/web/src/open-api/locales' },
+  { en: 'apps/web/src/content/locales/en.ts', dir: 'apps/web/src/content/locales' },
   { en: 'packages/ai-web/src/locales/en.ts', dir: 'packages/ai-web/src/locales' },
   // the desktop app's native dialogs (docs/spec/ai-acp.md, Native confirmation)
   { en: 'apps/desktop/native/core/locales/en.json', dir: 'apps/desktop/native/core/locales' },
@@ -204,9 +213,29 @@ export const SETS = [
       tail: ' satisfies Record<keyof typeof en, string>\n',
     },
   },
+  // Batch convert's recipe part, loaded with it (conversions.md, 10.9)
+  {
+    en: 'apps/web/src/convert/recipe-locales/en.ts',
+    dir: 'apps/web/src/convert/recipe-locales',
+    newFile: {
+      head: "// SPDX-License-Identifier: Apache-2.0\nimport type { en } from './en'\n\nexport default ",
+      tail: ' satisfies Record<keyof typeof en, string>\n',
+    },
+  },
+  { en: 'packages/ai-web/src/picture-locales/en.ts', dir: 'packages/ai-web/src/picture-locales' },
+  {
+    en: 'packages/ai-web/src/translate-document-strings.ts',
+    dir: 'packages/ai-web/src/translate-document-locales',
+  },
   // Beta viewers: no language has a file yet (`--apply` starts each from English)
-  // and Document properties › Info's shared words (document-info.md, Editors)
-  ...['viewer-paged/src', 'viewer-cad/src', 'ui/src/doc-info-strings'].map((name) => ({
+  // and Document properties › Info's shared words (document-info.md, Editors) and the Check
+  // Accessibility panel's (document-accessibility.md)
+  ...[
+    'viewer-paged/src',
+    'viewer-cad/src',
+    'ui/src/doc-info-strings',
+    'ui/src/accessibility-strings',
+  ].map((name) => ({
     en: `packages/${name}/locales/en.ts`,
     dir: `packages/${name}/locales`,
     newFile: {
@@ -214,10 +243,28 @@ export const SETS = [
       tail: ' satisfies Record<keyof typeof en, string>\n',
     },
   })),
+  // signing in to publish, for the Publish dialog and the content manager (publish-sign-in.md)
+  {
+    en: 'packages/ui/src/sign-in-strings/locales/en.ts',
+    dir: 'packages/ui/src/sign-in-strings/locales',
+    newFile: {
+      head: "// SPDX-License-Identifier: Apache-2.0\nimport type { en } from './en'\n\nexport default ",
+      tail: ' satisfies Record<keyof typeof en, string>\n',
+    },
+  },
   // why a file does not open (docs-encrypted-files.md)
   {
     en: 'packages/ui/src/open-errors/en.ts',
     dir: 'packages/ui/src/open-errors',
+    newFile: {
+      head: "// SPDX-License-Identifier: Apache-2.0\nimport type { en } from './en'\n\nexport default ",
+      tail: ' satisfies Record<keyof typeof en, string>\n',
+    },
+  },
+  // no sound output, for Music, its library and the Audio editor (music/editor.md, Transport)
+  {
+    en: 'packages/ui/src/sound-output/en.ts',
+    dir: 'packages/ui/src/sound-output',
     newFile: {
       head: "// SPDX-License-Identifier: Apache-2.0\nimport type { en } from './en'\n\nexport default ",
       tail: ' satisfies Record<keyof typeof en, string>\n',
@@ -253,8 +300,10 @@ export const SETS = [
  * there, and `--apply` writes the file (head, every English value, tail) before the
  * translations go in.
  */
-function newFileText(set, english) {
-  const body = [...english].map(([key, { value }]) => `  ${key}: ${quote(value)},`).join('\n')
+export function newFileText(set, english) {
+  const body = [...english]
+    .map(([key, { value }]) => `  ${/^\w+$/.test(key) ? key : quote(key)}: ${quote(value)},`)
+    .join('\n')
   return `${set.newFile.head}{\n${body}\n}${set.newFile.tail}`
 }
 

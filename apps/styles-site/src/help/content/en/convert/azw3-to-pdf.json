@@ -52,6 +52,13 @@
     {
       "text": "Title, authors and language in the PDF's properties.",
       "src": ["packages/ebook/src/convert/pdf.ts setTitle, setAuthor, setLanguage"]
+    },
+    {
+      "text": "The contents as PDF bookmarks, and links you can click.",
+      "src": [
+        "docs/spec/viewers.md › E-book › Save As › PDF",
+        "packages/ebook/src/convert/pdf.ts toPdf"
+      ]
     }
   ],
   "changes": [
@@ -65,10 +72,6 @@
     {
       "text": "Each page is also stored as an image of about 192 dpi, which makes the file larger.",
       "src": ["packages/pdf-text/src/picture.ts pagePicture"]
-    },
-    {
-      "text": "The book's table of contents does not become PDF bookmarks, and links are not clickable.",
-      "src": ["packages/ebook/src/convert/pdf.ts toPdf"]
     }
   ],
   "faq": [

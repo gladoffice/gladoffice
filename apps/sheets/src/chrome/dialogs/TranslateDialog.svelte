@@ -1,28 +1,21 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Translate document… in Sheets (docs/spec/translate-document.md): the shared dialog. -->
+<!-- Translate document… in Sheets (docs/spec/translate-document.md): the shared dialog. The code that
+     reads the workbook comes from an action: the chrome's typecheck follows its imports. -->
 <script lang="ts">
   import TranslateDocumentDialog from '@gladoffice/ai-web/TranslateDocumentDialog.svelte'
   import { translatePrompt } from '@gladoffice/ai-web/translate-document'
-  import { copiesPrompt } from '@gladoffice/platform/ai-mode'
-  import { firstWords, textsLocked, translateOpenWorkbook } from '../../renderer/translate-document'
   import { getChrome } from '../context'
 
   const chrome = getChrome()
-  const ctx = chrome.actions.translateContext()
+  const host =
+    chrome.captureTexts && chrome.actions.translateHost(chrome.captureTexts, () => chrome.lang)
 </script>
 
-{#if ctx && chrome.captureTexts}
+{#if host}
   <TranslateDocumentDialog
     lang={chrome.lang}
     onClose={chrome.closeDialog}
-    host={{
-      pages: 'page',
-      replaceOff: textsLocked(ctx.state) ? 'locked' : undefined,
-      handOver: copiesPrompt() ? ctx.askAi : undefined,
-      sample: () => firstWords(ctx),
-      run: (choice, progress) =>
-        translateOpenWorkbook(ctx, chrome.captureTexts!, chrome.lang, choice, progress),
-    }}
+    {host}
     prompt={(choice) =>
       translatePrompt(
         choice,

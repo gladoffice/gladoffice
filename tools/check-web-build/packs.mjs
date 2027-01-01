@@ -7,7 +7,9 @@ import { dirname, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { groupOf } from '../packs/packs-lib.mjs'
 import { isOptional } from '../packs/optional.mjs'
-import { pictureSite } from '../../packages/templates/scripts/picture-sites.mjs'
+import { OFFLINE_THUMB_SITE, pictureSite } from '../../packages/templates/scripts/picture-sites.mjs'
+
+const OFFLINE_THUMBS = 'packages/templates/assets/img/offline-thumb/'
 
 /** names shown in a message before "and N more" */
 const SHOWN = 12
@@ -54,7 +56,15 @@ function packedOutputs(dist, report) {
       ? [{ folder: 'packages/fonts/dict/', to: [resolve(fontSites[0], 'dict')], hashAll: true }]
       : []),
     {
+      folder: OFFLINE_THUMBS,
+      to: [beside(`dist-img${OFFLINE_THUMB_SITE}/thumb`)],
+      hashAll: false,
+      // only a build that lists their site has them
+      skip: report.sparse === true || !pictureSites[OFFLINE_THUMB_SITE],
+    },
+    {
       folder: 'packages/templates/assets/img/',
+      except: OFFLINE_THUMBS,
       to: pictureSites.length ? pictureSites : [resolve(templates, 'img')],
       // the app asks the site the picture's name gives, a thumbnail its picture's site
       site: pictureSites.length ? (inside) => pictureSite(inside.split('/').pop()) : undefined,
@@ -120,7 +130,8 @@ export function packedCopyErrors({ dist, report, pins, deploy = false }) {
     if (!deploy && isOptional(output.folder) && !output.to.some((folder) => existsSync(folder)))
       continue
     for (const [rel, [hash, size]] of Object.entries(pins)) {
-      if (!rel.startsWith(output.folder)) continue
+      if (!rel.startsWith(output.folder) || (output.except && rel.startsWith(output.except)))
+        continue
       const inside = rel.slice(output.folder.length)
       // the empty placeholder that keeps the folder in a pack: the build copies pictures only
       if (inside.split('/').pop() === '.gitkeep') continue
@@ -182,6 +193,17 @@ export function packedCopyErrors({ dist, report, pins, deploy = false }) {
       errors.push(
         `The build lacks ${what} models (dist/cutout/<hash>/downloads.json), which packs.json pins. Run ${fetchCommand([group])} and rebuild.`,
       )
+  const larger = 'packages/cutout/larger/'
+  if (
+    deploy &&
+    pinnedIn(larger).some(
+      (rel) =>
+        !/LICEN[CS]E|NOTICE|\.md$/i.test(rel) && !downloads.has(rel.replace(larger, 'larger/')),
+    )
+  )
+    errors.push(
+      `The build lacks the desktop app's larger models (dist/cutout/<hash>/downloads.json), which packs.json pins. Run ${fetchCommand(['larger'])} and rebuild.`,
+    )
   const fix = () => `Run ${fetchCommand([...groups].filter(Boolean))} and rebuild.`
   if (differ.length)
     errors.push(

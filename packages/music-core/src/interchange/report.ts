@@ -4,6 +4,7 @@ import type { Deviation, MusicDoc } from '../model'
 import type { MixNote } from './import-mix'
 import { hasClefs } from '../clefs'
 import { CURVES } from '../curves'
+import { tabOf } from '../tab'
 
 export type InterchangeNote = Deviation
 
@@ -43,6 +44,10 @@ export function lostCurves(doc: MusicDoc): InterchangeNote[] {
     })),
   )
 }
+
+/** The tablature MIDI and ABC have no place for, one note a track. */
+export const lostTabs = (doc: MusicDoc): InterchangeNote[] =>
+  doc.tracks.filter(tabOf).map((t) => ({ kind: 'dropped', part: t.name, what: 'tablature' }))
 
 /** The clef changes MIDI has no place for, one note a track. */
 export function lostClefs(doc: MusicDoc): InterchangeNote[] {

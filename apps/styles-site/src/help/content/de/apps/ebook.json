@@ -57,7 +57,7 @@
           "text": "**AZW3** ist das Kindle-Format. Eine per Kabel kopierte AZW3-Datei kann der Kindle lesen und unter „Bücher“ anzeigen. Eine auf diesem Weg kopierte EPUB-Datei kann er nicht lesen."
         },
         {
-          "text": "**PDF** setzt das Buch zum Ausdrucken auf A5-Seiten. Chinesische, japanische, koreanische, arabische, thailändische und andere Schriften bleiben als durchsuchbarer Text erhalten."
+          "text": "**PDF** setzt das Buch zum Ausdrucken auf A5-Seiten. Das Inhaltsverzeichnis wird zu Lesezeichen, und Links zwischen Kapiteln und ins Web lassen sich anklicken. Chinesische, japanische, koreanische, arabische, thailändische und andere Schriften bleiben als durchsuchbarer Text erhalten."
         },
         {
           "text": "**DOCX** beginnt jedes Kapitel mit einer Überschrift der Ebene 1 und behält dessen Überschriften, Absätze und Bilder bei."

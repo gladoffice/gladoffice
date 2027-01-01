@@ -4,8 +4,12 @@ import type { CommentInfo, SectionInfo } from '@gladoffice/docx-engine'
 import { decodeEntities } from '@gladoffice/docx-engine'
 import {
   anchorShiftPx,
+  columnLayoutSpecs,
+  columnPlaces,
   outerTableRows,
   sectionVertical,
+  splitIndent,
+  windowSelector,
   verticalBlockShift,
   verticalExtentPx,
   verticalFloatCarriers,
@@ -715,17 +719,42 @@ export function verticalPageCss(
         rules.push(`${content} > ${idxSel(el)}{visibility:visible;top:${carrier.dy.toFixed(2)}px;}`)
   }
   slices.forEach((slice, i) => {
-    if (slice.regions && geoms[slice.section].vertical) {
-      slice.regions[0].columns.forEach((col, c) =>
-        draw({ ...col, section: slice.section }, i, false, ` .pv-col:nth-child(${c + 1})`),
-      )
-      return
+    const { section } = slice
+    const vertical = !!geoms[section].vertical
+    const window = (part: PageSlice, band?: string) => {
+      const h = part.repeatHeader
+      if (h && vertical) draw({ start: h.top, end: h.top + h.height, section }, i, true, band)
+      draw(part, i, false, band)
     }
-    const h = slice.repeatHeader
-    if (h && geoms[slice.section].vertical)
-      draw({ start: h.top, end: h.top + h.height, section: slice.section }, i, true)
-    draw(slice, i, false)
+    if (slice.regions && vertical)
+      slice.regions[0].columns.forEach((col, c) =>
+        window({ ...col, section }, ` .pv-col:nth-child(${c + 1})`),
+      )
+    else window(slice)
   })
+  return rules.join('\n')
+}
+
+/** Moves the narrower part of right-to-left text cut between two columns to its column's left
+ *  edge, as columnLayoutSpecs does on the canvas. */
+export function splitIndentCss(
+  blocks: BlockBox[],
+  slices: PageSlice[],
+  sections: SectionInfo[],
+): string {
+  const rules: string[] = []
+  for (const { el, split } of columnLayoutSpecs(blocks, slices, sections)) {
+    const block = split?.rtl && blocks.find((b) => b.el === el)
+    if (!block) continue
+    for (const { start, end } of slices.flatMap((slice) => columnPlaces(slice, sections))) {
+      if (end <= block.top + 0.5 || start >= block.top + block.height - 0.5) continue
+      const indent = splitIndent(split, start > block.top + 0.5 ? 'tail' : 'head')
+      if (indent)
+        rules.push(
+          `${windowSelector(slices, start)} .pv-content > ${idxSel(el)}{position:relative;left:${-indent}px;}`,
+        )
+    }
+  }
   return rules.join('\n')
 }
 

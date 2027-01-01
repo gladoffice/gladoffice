@@ -37,6 +37,9 @@
     },
     {
       "text": "La lingua del testo in `<html lang>` e la direzione da destra a sinistra per arabo o ebraico."
+    },
+    {
+      "text": "Note a piè di pagina e di chiusura come elenco dopo il testo, collegate in entrambi i sensi."
     }
   ],
   "changes": [
@@ -44,7 +47,7 @@
       "text": "La pagina è una lunga colonna senza interruzioni di pagina; intestazioni e piè di pagina sono omessi."
     },
     {
-      "text": "Le eliminazioni registrate nelle revisioni vengono omesse e i commenti non sono mostrati."
+      "text": "Le revisioni vengono scritte come se le avessi accettate. Commenti e testo nascosto vengono omessi."
     },
     {
       "text": "I font incorporati rendono il file più grande del solo testo."

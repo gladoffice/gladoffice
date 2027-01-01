@@ -35,6 +35,7 @@ import {
   sampleThumbUrl,
   searchSvgAssets,
   svgAsset,
+  svgLibraryAsset,
   svgLibraryBase,
   sampleUrl,
   svgAssetMoves,
@@ -807,6 +808,7 @@ describe('the library in the SVG assets source', () => {
       category: 'people',
       style: 'flat-cut',
       rig: 'humanoid-v1',
+      view: 'side',
       colours: 33,
       library: true,
       browse: 0,
@@ -863,6 +865,22 @@ describe('the library in the SVG assets source', () => {
     expect(assets[1]!.pack).toBe('svg-library-20261117s-06')
     // a bundle the map does not name: no pack
     expect(assets[2]).not.toHaveProperty('pack')
+  })
+
+  it('a library asset is found by its id alone, with its own motions', async () => {
+    // svg-asset-library.md, 10, The Motion menu: no index is fetched
+    const lib = folder()
+    const { seen, fetcher } = server({
+      [`${lib}bundles/objects--mono-line.json`]: { version: 1, assets: { [lamp.id]: '<svg/>' } },
+    })
+    const asset = svgLibraryAsset(lamp.id, lib, { [lamp.id]: ['nod'] })!
+    expect(asset.motions).toEqual(['nod'])
+    const { bytes } = await fetchSvgAsset(asset, fetcher)
+    expect(new TextDecoder().decode(bytes)).toBe('<svg/>')
+    expect(seen).toEqual([`${lib}bundles/objects--mono-line.json`])
+    expect(svgLibraryAsset('people-constructor-flat-cut', lib, {})!.motions).toEqual([])
+    // a sample's id is none of the library's
+    expect(svgLibraryAsset('svg-bouncing-ball', lib)).toBeNull()
   })
 
   it('a missing library index gives the samples alone', async () => {

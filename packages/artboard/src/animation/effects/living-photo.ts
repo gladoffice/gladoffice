@@ -32,7 +32,7 @@ export const livingPhoto: MotionEffect = {
         }
       : {},
   reduced: 'none',
-  // PowerPoint gets the original photo (phase 1; a looping MP4 in phase 1b)
+  // no effect of PowerPoint's: its export makes the picture a looping clip (living-pptx.ts)
   pptx: null,
   video: 'a layer that draws its own frames: livingRuntime().frame(plan, w, h, t) (spec 5)',
 }

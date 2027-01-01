@@ -98,7 +98,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'image',
     verb: 'apply',
     description:
-      'Edit an image with a batch of ops, listed in guide("image"): read guide("image", <group>) for their fields first. The cut-out model runs here, smartDenoise when the denoise model is installed, and text in GladOffice fonts; editText, OCR, upscale and animation ops, and the other ops guide("image") marks as the app\'s, are refused. ops [] with out converts.',
+      'Edit an image with a batch of ops, listed in guide("image"): read guide("image", <group>) for their fields first. The cut-out model, smartDenoise (its model installed) and text in GladOffice fonts work here; editText, OCR, upscale, animation and the other ops guide("image") marks as the app\'s, are refused. ops [] with out converts.',
     positionals: [{ key: 'file', description: 'path of the image' }],
     options: [
       {
@@ -453,7 +453,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'assets',
     readOnly: true,
     description:
-      'Find GladOffice SVG assets (icons, illustrations, characters) by words in any language, of one style or category if given. Hits: id, name, tags, style, category, aspect, and path (.svg) or bundle (JSON, SVG at assets[id]). Then svg_asset_insert. People: humaaans, open-peeps, kenney-toon, kenney-shape first.',
+      'Find GladOffice SVG assets (icons, illustrations, characters) by words in any language, of one style or category if given. Hits: id, name, tags, style, category, aspect, and path (.svg) or bundle (JSON, SVG at assets[id]), motions. People: humaaans, open-peeps, kenney-toon, kenney-shape first.',
     positionals: [{ key: 'query', description: 'any language' }],
     options: [
       'lang',
@@ -467,15 +467,16 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'svg',
     verb: 'insert-asset',
     description:
-      'Insert an SVG asset into an .svg (one group of shapes, centred; detail.id for svg_apply) or a .glad (an SVG picture into image element id, else on page, width px, top left x, y or centred).',
+      'Insert an SVG asset into an .svg (one group of shapes, centred; detail.id for svg_apply) or a .glad (a picture in image element id, else on page, centred or at x, y).',
     positionals: [{ key: 'file', description: '.svg or .glad' }],
     options: [
       { key: 'asset', description: 'from svg_asset_search', required: true },
-      { key: 'id', description: '.glad image element' },
-      { key: 'page', kind: 'integer', description: '.glad, 0-based' },
-      { key: 'width', kind: 'number', description: '.glad, px' },
-      { key: 'x', kind: 'number', description: '.glad, px' },
-      { key: 'y', kind: 'number', description: '.glad, px' },
+      { key: 'id', description: 'image element' },
+      { key: 'motion', description: 'a motion of the hit, not with id' },
+      { key: 'page', kind: 'integer', description: '0-based' },
+      { key: 'width', kind: 'number', description: 'px' },
+      { key: 'x', kind: 'number', description: 'px' },
+      { key: 'y', kind: 'number', description: 'px' },
       'lang',
       'dry-run',
       { key: 'out', description: 'write here instead of in place' },
@@ -488,7 +489,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'A sound file (WAV, FLAC, MP3, M4A, Ogg…) or .gladaudio project: rate, channels, length, labels, and per track its id, clips, pan, colour, loudness (LUFS), peak, quiet stretches and sections (runs of similar level: from, to, rmsDb, peakDb, clicks). Never the samples.',
+      'A sound file (WAV, FLAC, MP3, M4A, Ogg…, .gladsound) or .gladaudio project: rate, channels, length, labels, and per track its id, clips, pan, colour, LUFS, peak, quiet stretches and sections (runs of similar level: from, to, rmsDb, peakDb, clicks). Never the samples.',
     positionals: [{ key: 'file', description: 'path' }],
   },
   {
@@ -516,7 +517,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
       },
       {
         key: 'out',
-        description: '.wav, .flac, .mp3 (the mix) or .gladaudio (default: in place)',
+        description: '.wav, .flac, .mp3 (the mix), .gladaudio, .gladsound (default: in place)',
       },
       { key: 'folder', kind: 'boolean', description: 'as a folder' },
       { key: 'bits', kind: 'integer', description: '16 or 24 (default: the source)' },

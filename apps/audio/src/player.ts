@@ -2,12 +2,15 @@
 /** Playback through Web Audio (docs/spec/audio.md, Editor › transport). */
 import type { Channels } from '@gladoffice/audio-core'
 import { atOnce } from '@gladoffice/platform/slices'
+import { openSound, type SoundOutputError } from '@gladoffice/platform/sound-output'
 
 /** frames copied between two yields: about a millisecond */
 const STEP = 0x100000
 
 export class Player {
   #context: AudioContext | undefined
+  /** the output `wake` asked for, until the play it was for waits for it */
+  #resumed: Promise<void> | undefined
   #source: AudioBufferSourceNode | undefined
   #startedAt = 0
   #from = 0
@@ -17,16 +20,20 @@ export class Player {
   #buffer: { channels: Channels; buffer: AudioBuffer } | undefined
   /** called when playing stops by itself, at the end */
   onEnded: () => void = () => {}
+  /** called when the sound was stopped, as no output opened for it */
+  onSilent: (error: SoundOutputError) => void = () => {}
 
   get playing(): boolean {
     return !!this.#source
   }
 
   /** the audio output, asked for in the click itself: a browser may refuse it later */
-  wake(): AudioContext {
-    this.#context ??= new AudioContext()
-    void this.#context.resume?.()
-    return this.#context
+  wake(): void {
+    this.#resumed = this.#output().resume()
+  }
+
+  #output(): AudioContext {
+    return (this.#context ??= new AudioContext())
   }
 
   /** `play` starts these without a copy */
@@ -40,7 +47,7 @@ export class Player {
     if (!length) return
     // the same sound again (a seek, a resume): its buffer, not another copy
     if (this.holds(channels, rate)) return
-    const buffer = this.wake().createBuffer(channels.length, length, rate)
+    const buffer = this.#output().createBuffer(channels.length, length, rate)
     for (const [i, channel] of channels.entries())
       for (let at = 0; at < length; at += STEP) {
         const part = channel.subarray(at, at + STEP) as Float32Array<ArrayBuffer>
@@ -62,7 +69,10 @@ export class Player {
     until?: number,
   ): void {
     this.stop()
-    const context = this.wake()
+    if (!this.#resumed) this.wake()
+    const resumed = this.#resumed
+    this.#resumed = undefined
+    const context = this.#output()
     if (!channels[0]?.length) return
     atOnce(this.load(channels, rate))
     const source = context.createBufferSource()
@@ -87,6 +97,11 @@ export class Player {
     if (!source.loop && until !== undefined && until > from)
       source.start(0, from / rate, (until - from) / rate)
     else source.start(0, from / rate)
+    openSound(context, resumed).catch((error: SoundOutputError) => {
+      if (this.#source !== source) return
+      this.stop()
+      this.onSilent(error)
+    })
   }
 
   /** the frame playing now, or where it stopped */

@@ -30,3 +30,23 @@ it('docs apply insertSmartArt then editSmartArt saves Word SmartArt with the edi
   const read = await run(['docs', 'read', docx])
   expect(read.stdout).toContain('n1: Plan; n2: Do; n3: Check')
 })
+
+it('docs apply setDesign gives a flowchart of the file the new theme’s colours', async () => {
+  const dir = tempDir()
+  const docx = join(dir, 'a.docx')
+  const md = join(dir, 'a.md')
+  writeFileSync(md, 'Body.\n')
+  expect((await run(['create', '--type', 'docx', '--from', md, '--out', docx])).code).toBe(0)
+  const ops = join(dir, 'ops.json')
+  const fills = async (op: object) => {
+    writeFileSync(ops, JSON.stringify([op]))
+    const r = await run(['docs', 'apply', docx, '--ops', ops, '--json'])
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    const parsed = await parseDocx(new Uint8Array(readFileSync(docx)))
+    const display = parsed.blocks.find((b) => b.diagramDisplay)!.diagramDisplay!
+    return display.shapes.map((s) => s.fillHex)
+  }
+  const flow = { op: 'insertSmartArt', layout: 'flowchart-down', outline: '(Start)\n(End)' }
+  expect(await fills(flow)).not.toContain('90C226')
+  expect(await fills({ op: 'setDesign', theme: 'Facet' })).toContain('90C226')
+})

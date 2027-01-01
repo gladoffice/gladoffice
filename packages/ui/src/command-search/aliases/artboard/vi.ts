@@ -48,6 +48,7 @@ export default {
   'toolbar.image.Filters':
     'chỉnh màu, độ sáng, tương phản, độ bão hòa, làm mờ, màu nâu cổ điển, thang xám, đen trắng',
   'toolbar.image.Crop to shape': 'cắt theo hình, cắt ảnh tròn, mặt nạ ảnh, ảnh hình tròn',
+  'toolbar.image.Smart Upscale': 'nâng cao chất lượng, siêu phân giải, làm nét, phóng lớn ảnh',
   'toolbar.image.Remove background': 'tách nền, bỏ nền ảnh, nền trong suốt, xóa phông',
   'toolbar.image.Radius': 'bo góc, góc tròn, bán kính góc',
   'panel.status.Pages': 'hình thu nhỏ trang, dải trang, hiện trang, ẩn trang',
@@ -118,4 +119,5 @@ export default {
   'panel.status.fly-through':
     'di chuyển máy quay, bay xuyên cảnh, mô hình 3D, nền trang chiếu, đường có chiều sâu, game đi cảnh',
   'export.astro': 'Astro, trang web tĩnh, dự án trang web, mã nguồn trang web',
+  'export.hugo': 'Hugo, trang web tĩnh, dự án trang web, mã nguồn trang web',
 }

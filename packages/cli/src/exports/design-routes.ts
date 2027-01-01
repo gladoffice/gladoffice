@@ -32,7 +32,18 @@ export const DESIGN_EXPORTS: ExportArea = {
   name: 'design',
   routes: {
     // srt, vtt: a video's captions as a subtitle file (Captions › Export subtitles; video.md, 10)
-    glad: [...DRAWN, 'pptx', 'handouts', 'astro', 'remotion', 'srt', 'vtt', ...TURNED],
+    glad: [
+      ...DRAWN,
+      'pptx',
+      'handouts',
+      'astro',
+      'hugo',
+      'remotion',
+      'srt',
+      'vtt',
+      ...TURNED,
+      'deck',
+    ],
     // a deck: the design exports of the deck its import opens, and Slides' project file
     pptx: [...DRAWN, 'handouts', 'remotion', 'glad', ...TURNED],
     pptm: ['glad', 'remotion', ...TURNED],
@@ -47,10 +58,11 @@ export const DESIGN_EXPORTS: ExportArea = {
     'glad → pptx (decks and designs); glad,pptx → html (the website: a folder zip for a site or app, else one file)',
     'glad,pptx → hyperframes: a HyperFrames video composition, not a website; glad → zip is its alias, pptx (pptm, potx) → zip the slide pictures (PNG) in one zip',
     "glad,pptx → handouts: a deck's handouts, a Word table of slide pictures and speaker notes (<name>-handouts.docx)",
-    'glad → astro: a website or app as an Astro project (<name>-astro.zip)',
+    'glad → astro, hugo: a website or app as an Astro or Hugo project (<name>-astro.zip, <name>-hugo.zip)',
     'glad,pptx → remotion: a video or deck as a Remotion project (<name>-remotion.zip; React code to install and render with Remotion); detail.lossy names the motion it leaves out',
     "pptx,pptm,ppsx,potx → glad (Slides' project file, no browser)",
     'glad,pptx,pptm,ppsx,potx, docx, md → site, video: a deck or an outline as a one-page website or a video to edit further (<name>-site.glad, <name>-video.glad; no AI, no browser); speaker notes only with --notes; then --to html or mp4 of that file',
+    'glad → deck: a video as a presentation to edit further (<name>-deck.glad; no AI, no browser): each scene is a slide on its own clock; setSlideTimeline adds pause points',
   ],
   load: () => import('./design'),
 }

@@ -135,6 +135,7 @@ export class InsertTextCommand implements Command {
       fill: { ...BLACK },
       fontSubset: false,
     });
+    run.tag = 'new';
     if (ptrs.length > 1) {
       run.mergedFromPtrs = ptrs;
       run.mergedFromTexts = texts;

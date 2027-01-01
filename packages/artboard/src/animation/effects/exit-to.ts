@@ -3,7 +3,7 @@
 // element as one, or a text's lines, words or letters in turn (docs/spec/motion.md, 9.39).
 import type { MotionFrame } from '../frame'
 import type { EffectContext, MotionEffect, PptxMapping } from '../registry'
-import { num, segmentCount, segmentKeyframes } from './kit'
+import { easedSegments, num, segmentCount } from './kit'
 
 const SPLITS = new Set(['line', 'word', 'grapheme'])
 
@@ -26,9 +26,11 @@ export const exitTo = (id: string, to: MotionFrame, pptx: PptxMapping): MotionEf
       seg: {
         by,
         ...(n !== undefined ? { n } : {}),
-        ...segmentKeyframes([{ o: 1, ...to }], ctx.easing ?? 'classic'),
-        st: Math.min(500, Math.max(0, num(ctx.params.stagger, 40))),
-        m: 0.5,
+        ...easedSegments(ctx, [{ o: 1, ...to }], 'classic', {
+          n,
+          st: Math.min(500, Math.max(0, num(ctx.params.stagger, 40))),
+          m: 0.5,
+        }),
       },
     }
   },

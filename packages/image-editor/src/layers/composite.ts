@@ -5,7 +5,7 @@
 // the canvas, Apply, export and the thumbnails; it loads when a document first needs it.
 // Plain layers are drawn with the canvas's own blend modes where there is one (Off the page).
 import { adjustmentDef, renderOf } from '../adjust/registry'
-import { blank, clone, styled, type BlendMode, type Layer, type Pixels } from '../pixels'
+import { blank, clone, partIn, styled, type BlendMode, type Layer, type Pixels } from '../pixels'
 import { nativeCanvas, type NativeCanvas } from './native-blend'
 import { maskValue } from './mask-value'
 import { styledBox } from './style'
@@ -83,8 +83,9 @@ interface Frame {
 }
 
 /**
- * Composites `src` (RGBA, `stride` wide, read from (sx, sy) on) into `acc` (the box) with the
- * blend mode, opacity and mask: Cs' = (1 − αb)·Cs + αb·B(Cb, Cs), then source-over.
+ * Composites `src` (RGBA, `stride` wide, read from (sx, sy) on) into `acc` (the box), or into
+ * the part `at` of the picture in it, with the blend mode, opacity and mask:
+ * Cs' = (1 − αb)·Cs + αb·B(Cb, Cs), then source-over.
  */
 function blendInto(
   acc: Pixels,
@@ -96,14 +97,16 @@ function blendInto(
   opacity: number,
   mask: Uint8ClampedArray | null,
   { width, box }: Frame,
+  at: Box = box,
 ): void {
   const d = acc.data
   const bw = acc.width
   const cb: Rgb = [0, 0, 0]
   const cs: Rgb = [0, 0, 0]
-  for (let y = 0; y < acc.height; y++)
-    for (let x = 0; x < bw; x++) {
-      const j = ((sy + y) * stride + sx + x) * 4
+  const [left, top] = [at[0] - box[0], at[1] - box[1]]
+  for (let y = top; y < at[3] - box[1]; y++)
+    for (let x = left; x < at[2] - box[0]; x++) {
+      const j = ((sy + y - top) * stride + sx + x - left) * 4
       let as = (src[j + 3]! / 255) * opacity
       if (mask && as > 0) as *= maskValue(mask, (box[1] + y) * width + box[0] + x)
       if (as <= 0) continue
@@ -221,8 +224,17 @@ export function composite(
         continue
       }
       // a plain pixel layer: on the canvas
-      if (!layer.kind && layer.pixels.width && !mask && !styled(layer) && onCanvas()) {
-        canvas!.draw(layer.pixels.data, width, x0, y0, mode, layer.opacity)
+      const plain = !layer.kind && layer.pixels.width > 0 && !styled(layer)
+      const held = plain ? partIn(layer.pixels, box) : null
+      if (plain && !held) continue
+      if (held && !mask && onCanvas()) {
+        const { at, from, x, y } = held
+        canvas!.draw(from.data, from.width, x, y, mode, layer.opacity, [
+          at[0] - x0,
+          at[1] - y0,
+          at[2] - at[0],
+          at[3] - at[1],
+        ])
         continue
       }
       // the rest on the formulas
@@ -255,7 +267,19 @@ export function composite(
           null,
           frame,
         )
-      } else blendInto(acc, layer.pixels.data, width, x0, y0, mode, layer.opacity, mask, frame)
+      } else if (held)
+        blendInto(
+          acc,
+          held.from.data,
+          held.from.width,
+          held.x,
+          held.y,
+          mode,
+          layer.opacity,
+          mask,
+          frame,
+          held.at,
+        )
     }
     back()
   }

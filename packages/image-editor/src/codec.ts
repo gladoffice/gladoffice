@@ -86,6 +86,8 @@ export interface Decoded {
   chosen?: [SaveType, SaveOptions][]
   /** what the file holds that a save in its format drops (formats/losses.ts) */
   loses?: Loss[]
+  /** a file of 16 bits a channel that a save can keep: `PictureDoc.deep` */
+  deep?: string
   /** what a PSD keeps though the picture shows without it (formats/psd.ts) */
   undrawn?: Loss[]
   /** a recovery copy in PSD: the parts of its picture's own file (`recoveryBytes`) */
@@ -283,11 +285,17 @@ export async function decode(src: string | Blob, options: DecodeOptions = {}): P
     : (await import('./formats/sniff')).toldBy(file)
   // a layered file's own losses stay, and the options a recovery copy kept
   const { chosen } = decoded
+  // a recovery copy's file holds one pixel, and a picture scaled down is no longer the file's
+  const deep =
+    loses.includes('bits') && !decoded.own && !decoded.layers && !decoded.scaled
+      ? (await import('./formats/deep')).deepPrint(file, decoded.pixels)
+      : undefined
   return Object.assign(
     decoded,
     told,
     (decoded.own || loses.length) && { loses },
     chosen && { chosen },
+    deep && { deep },
   )
 }
 
@@ -650,7 +658,37 @@ const CARRIES: ReadonlySet<SaveType> = new Set([
   GLADIMAGE_MIMETYPE,
 ])
 
-type Saved = Pick<PictureDoc, 'layers' | 'width' | 'height' | 'active' | 'paper' | 'info' | 'moved'>
+type Saved = Pick<
+  PictureDoc,
+  'layers' | 'width' | 'height' | 'active' | 'paper' | 'info' | 'moved' | 'deep'
+>
+
+/**
+ * the picture at 16 bits a channel (docs/spec/image-editor.md, 16 bits a channel), where it is
+ * still the opened file `source` under adjustment layers and `type` holds 16 bits
+ */
+async function deepBytes(
+  doc: Saved,
+  type: SaveType,
+  options: SaveOptions | undefined,
+  source: Uint8Array | undefined,
+): Promise<Uint8Array | undefined> {
+  if (!doc.deep || !source || (type !== 'image/tiff' && (type !== 'image/png' || options?.colors)))
+    return undefined
+  const make = (await import('./formats/deep')).deepSteps(doc)
+  if (!make) return undefined
+  const { runFormat } = await import('./formats/run')
+  const steps = make()
+  const { pixels } = doc.layers[0]!
+  const { compression } = options ?? {}
+  // a worker that fails or runs out of memory: 8 bits, and the tab asks where first
+  return (
+    await runFormat<{ bytes: Uint8Array | undefined }>(
+      { op: 'encode-deep', source, pixels, steps, type, compression },
+      steps.flatMap(({ weights }) => (weights ? [weights.buffer] : [])),
+    ).catch(() => ({ bytes: undefined }))
+  ).bytes
+}
 
 /**
  * A Save's bytes (docs/spec/image-editor.md, Formats › Info): the opened file's EXIF, XMP and
@@ -668,17 +706,11 @@ export async function saveBytes(
 ): Promise<Uint8Array> {
   // the layers keep their .gladimage ids on the document, for the next save's diff
   if (type === GLADIMAGE_MIMETYPE) (await import('./layer-keys')).keyLayers(doc.layers)
-  const blob = await encodeLayers(
-    doc.layers,
-    doc.width,
-    doc.height,
-    type,
-    options,
-    doc.active,
-    doc.paper,
-    doc.info,
-  )
-  const bytes = new Uint8Array(await blob.arrayBuffer())
+  const encoded = async () =>
+    encodeLayers(doc.layers, doc.width, doc.height, type, options, doc.active, doc.paper, doc.info)
+  const bytes =
+    (await deepBytes(doc, type, options, source)) ??
+    new Uint8Array(await (await encoded()).arrayBuffer())
   if (!CARRIES.has(type)) return bytes
   if (!source && (type !== 'image/png' || (!doc.info && doc.paper === 'smooth'))) return bytes
   const { runFormat } = await import('./formats/run')

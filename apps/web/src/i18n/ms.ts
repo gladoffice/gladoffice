@@ -72,9 +72,8 @@ export default {
   action_audio: 'Audio baharu',
   description_audio: 'Rakam, potong, bersihkan dan campurkan bunyi, dengan kesan dan trek',
   untitled_audio: 'Audio tanpa tajuk',
-  label_subtitles: 'Sari kata',
+  label_subtitles: 'Editor sari kata',
   action_subtitles: 'Sari kata baharu',
-  description_subtitles: 'Edit, tetapkan masa, semak dan tukar sari kata di sisi videonya',
   untitled_subtitles: 'Sari kata tanpa tajuk',
   label_scene3d: '3D',
   action_scene3d: 'Babak 3D baharu',
@@ -88,13 +87,13 @@ export default {
   label_notebook: 'Buku nota',
   label_video: 'Video',
   label_model: 'Model 3D',
-  label_hex: 'Hex',
+  label_hex: 'Editor hex',
   label_paged: 'DjVu & XPS',
   label_cad: 'Lukisan CAD',
   looksLike: '{name} nampaknya fail {format}; dibuka dengan {app}',
-  label_viewers: 'Pemapar lain',
+  label_viewers: 'Pemapar/editor lain',
   description_viewers:
-    'E-buku, arkib, fon, email, kalendar, buku nota, video, model 3D dan mana-mana fail sebagai hex',
+    'Sari kata, e-buku, arkib, fon, email, kalendar, buku nota, video, model 3D dan mana-mana fail sebagai hex',
   backToHome: 'Kembali ke Laman Utama',
   viewersOpenAsHex: 'Buka fail sebagai hex',
   label_convert: 'Tukar kelompok',
@@ -107,8 +106,9 @@ export default {
   convertTo: 'Tukar kepada',
   convertOneForAll: 'Satu format untuk semua',
   convertPerType: 'Satu format bagi setiap jenis',
-  convertUseRecipe: 'Use a recipe',
+  convertUseRecipe: 'Guna resipi',
   convertPictures: 'Imej',
+  convertSubtitles: 'Sari kata',
   convertQuality: 'Kualiti',
   convertResize: 'Ubah saiz',
   convertResizeNone: 'Tiada',
@@ -281,7 +281,7 @@ export default {
   downloadingEditor: 'Memuat turun editor {name}…',
   editorFrameTitle: 'Editor {kind}: {name}',
   editorOpensSlowly:
-    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
+    'Proses membuka fail telah mengambil masa lebih daripada 3 minit. Fail mungkin rosak atau sangat besar. Jika fail berjaya dibuka, fail akan dipaparkan di sini.',
   editorLoadFailed:
     'Editor tidak dapat dimuatkan. Semak sambungan anda dan cuba lagi. Editor mesti dimuatkan sekali dalam talian sebelum boleh dibuka di luar talian.',
   couldNotOpenTitle: 'Tidak dapat membuka {name}',
@@ -339,12 +339,12 @@ export default {
   convertReasonNotOffered: '{format} tidak ditawarkan untuk fail ini',
   convertReasonTooLong: 'Penukaran mengambil masa terlalu lama',
   convertSvgAsPicture:
-    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
+    'PDF menyimpan lukisan sebagai imej kerana kesan, topeng atau fonnya akan kelihatan berbeza dalam bentuk vektor.',
   convertReasonNoVideo: 'Pelayar ini tidak dapat mengeksport video',
   storageUnavailable: 'Storan pelayar tidak tersedia: {error}',
   errorDiskFull:
     'Cakera penuh. Kosongkan ruang dan cuba lagi, atau simpan dokumen yang dibuka di tempat lain dengan Simpan Sebagai.',
-  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
+  errorFileTooLarge: 'Saiz fail melebihi {limit} MB, had maksimum untuk membuka fail di sini.',
   languageSaveFailed: 'Pelayar ini tidak membenarkan pilihan bahasa disimpan.',
   recoveryAvailable: 'Salinan pemulihan setempat untuk “{name}” tersedia.',
   recoveryAvailableMany: 'Kerja yang belum disimpan daripada sesi terdahulu: {n} dokumen.',
@@ -434,7 +434,7 @@ export default {
   fontNoticeSimilarFont: 'fon yang serupa',
   fontsReplacedAsk: 'Fon ini tidak tersedia di sini dan akan diganti: {fonts}',
   fontsReplacedContinue: 'Teruskan',
-  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
+  missingFontsShown: 'Fon tiada pada peranti ini, jadi fon serupa digunakan: {fonts}',
   editorChoiceLabel: 'Editor untuk fail ini',
   openWithEditor: 'Buka dengan {editor}',
   markdownAsSource: 'Mengedit sumber Markdown.',
@@ -637,10 +637,10 @@ export default {
   appUpdatesMode_auto: 'Semak dan pasang secara automatik',
   appUpdatesMode_notify: 'Semak dan beritahu saya',
   appUpdatesMode_off: 'Jangan semak',
-  appUpdatesDebApt:
-    'Dipasang daripada pakej .deb: pengemas kini perisian sistem anda memasang versi baharu.',
-  appUpdatesDebManual:
-    'Dipasang daripada pakej .deb: GladOffice memberitahu anda tentang versi baharu dan memautkan muat turunnya.',
+  appUpdatesPackageSystem:
+    'Dipasang daripada pakej {package}: pengemas kini perisian sistem anda memasang versi baharu.',
+  appUpdatesPackageManual:
+    'Dipasang daripada pakej {package}: GladOffice memberitahu anda tentang versi baharu dan memautkan muat turunnya.',
   appUpdatesDmgManual:
     'Dipasang daripada .dmg: GladOffice memberitahu anda tentang versi baharu dan memautkan muat turunnya.',
   updateSettingTitle: 'Bagaimanakah GladOffice patut dikemas kini?',
@@ -660,7 +660,7 @@ export default {
     'Kosongkan templat, fon, imej dan muzik dalam cache (kira-kira {size})',
   appUninstall_nsis:
     'Windows: Tetapan › Apl › Apl yang dipasang, kemudian GladOffice › Nyahpasang.',
-  appUninstall_deb: 'Linux (.deb): jalankan {command} dalam terminal.',
+  appUninstall_command: 'Linux ({package}): jalankan {command} dalam terminal.',
   appUninstall_appimage: 'Linux (AppImage): padamkan fail AppImage.',
   appUninstall_dmg:
     'macOS: keluar daripada GladOffice, kemudian alihkannya daripada folder Aplikasi ke Sampah.',
@@ -713,14 +713,16 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'Notasi ABC (.abc)',
   saveFormat_glad: 'Reka bentuk GladOffice (.glad)',
-  saveFormat_site: 'Website Design (.glad)',
-  saveFormat_video: 'Video Design (.glad)',
+  saveFormat_site: 'Reka Bentuk Laman Web (.glad)',
+  saveFormat_video: 'Reka Bentuk Video (.glad)',
+  saveFormat_deck: 'Reka Bentuk Persembahan (.glad)',
   saveFormat_gladdoc: 'Dokumen GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'Folder dokumen GladOffice (.gladdoc)',
   saveFormat_gladsheet: 'Hamparan GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Folder hamparan GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Folder reka bentuk GladOffice (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
+  saveFormat_gladsound: 'Bunyi GladOffice (.gladsound)',
   saveFormat_gladaudio: 'Projek audio GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Folder projek audio GladOffice (.gladaudio)',
   saveFormat_gladimage: 'Imej Berlapis GladOffice (.gladimage)',
@@ -748,6 +750,7 @@ export default {
   saveFormat_hyperframes: 'Komposisi HyperFrames (.zip)',
   saveFormat_remotion: 'Projek Remotion (.zip)',
   saveFormat_astro: 'Projek Astro (.zip)',
+  saveFormat_hugo: 'Projek Hugo (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Dipautkan ke {document}',
   linkedPictureUpdated: 'Imej dikemas kini daripada tab penyuntingannya',
@@ -808,7 +811,7 @@ export default {
   libraryPictures: 'Pustaka imej',
   librarySvgAssets: 'Pustaka aset SVG',
   librarySounds: 'Pustaka bunyi',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: 'Apabila item dipilih',
   libraryModeNew: 'Fail baharu',
   libraryModeInsert: 'Sisipkan ke dalam {name}',
@@ -821,8 +824,8 @@ export default {
   versionHistory: 'Sejarah versi',
   versionHistoryMenu: 'Sejarah versi…',
   openFolderMenu: 'Buka folder…',
-  openFromCloudMenu: 'Open from Google Drive…',
-  saveToCloudMenu: 'Save to Google Drive…',
+  openFromCloudMenu: 'Buka daripada Google Drive…',
+  saveToCloudMenu: 'Simpan ke Google Drive…',
   versionsNone:
     'Belum ada versi. Setiap kali dokumen ini disimpan, satu versi direkodkan pada peranti ini.',
   versionPreview: 'Pratonton',
@@ -832,16 +835,17 @@ export default {
   versionsLoadFailed: 'Sejarah versi tidak dapat dimuatkan: {error}',
   versionKeepFailed: 'Tidak dapat menyimpan versi “{name}” dalam sejarah versi: {error}',
   versionMissing: 'Versi ini tidak lagi disimpan pada peranti ini.',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: 'Simpan sejarah dalam folder…',
   gitFolderPickHolder: 'Pilih folder yang mengandungi {name} atau folder di atasnya.',
   gitFolderLarge:
     '{name} mengandungi fail yang besar ({size}). Sejarah menyimpan salinan penuh bagi setiap perubahan, jadi saiz folder bertambah sebanyak itu setiap kali.',
   gitIgnoresDocument:
     'Git mengabaikan “{path}”, jadi versi “{name}” disimpan pada peranti ini, bukan dalam sejarah folder.',
-  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
+  gitFolderNowFolder:
+    '{name} kini menjadi folder, jadi sejarahnya menunjukkan perubahan pada kandungannya.',
   gitVersionKeptHere:
-    'This version of {name} is kept on this device, not in the folder’s history: {error}',
+    'Versi {name} ini disimpan pada peranti ini kerana gagal disimpan dalam sejarah folder: {error}',
   saveWithNoteMenu: 'Simpan dengan nota…',
   saveWithNote: 'Simpan dengan nota',
   saveNote: 'Nota',
@@ -883,7 +887,7 @@ export default {
   hiddenDataRemoved:
     'Data tersembunyi telah dialih keluar dan dokumen dibuka semula. Buat asal hanya boleh digunakan untuk perubahan baharu.',
   hiddenDataPivots:
-    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
+    'Jadual pangsi ini mungkin masih menyimpan nilai daripada baris dan lajur yang dialih keluar: {names}. Semak jadual ini sebelum berkongsi fail.',
   hiddenDataFailed: 'Tidak dapat memeriksa dokumen: {error}',
   hiddenDataChanged:
     'Dokumen berubah semasa data tersembunyi sedang dialih keluar, jadi tiada data dialih keluar. Cuba lagi.',
@@ -925,7 +929,7 @@ export default {
   openElsewhereEditHere: 'Edit di sini',
   openElsewhereSaveBlocked:
     'Fail “{name}” sudah dibuka dalam tetingkap lain, jadi fail itu tidak disimpan di sini. Pilih “Edit di sini” dahulu.',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: '{name} memerlukan GladOffice yang lebih baharu',
   newerFile:
     'Fail ini dibuat dengan versi GladOffice yang lebih baharu. Kemas kini GladOffice untuk membukanya.',

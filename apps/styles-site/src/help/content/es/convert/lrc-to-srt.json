@@ -1,0 +1,45 @@
+{
+  "title": "Convertir letras LRC a subtítulos SRT gratis | GladOffice",
+  "description": "Convierte letras .lrc sincronizadas en subtítulos .srt para un videoclip o un karaoke. Gratis, en tu navegador. Descubre cómo se calcula el fin de cada línea.",
+  "h1": "Convertir LRC a SRT",
+  "lead": "Convierte la letra sincronizada de una canción en subtítulos para que un reproductor o un editor de vídeo pueda mostrarla.",
+  "app": "subtitles",
+  "why": {
+    "h2": "Por qué convertir LRC a SRT",
+    "text": "LRC está pensado para reproductores de música. Los reproductores y editores de vídeo leen subtítulos, la mayoría SRT."
+  },
+  "steps": [
+    {
+      "title": "Abre la letra",
+      "text": "Pulsa **Abrir Editor de subtítulos** en esta página, elige Archivo › Abrir… y selecciona el `.lrc`."
+    },
+    {
+      "title": "Revisa los finales",
+      "text": "LRC no tiene tiempos de fin, así que una línea dura hasta que empieza la siguiente. Acorta las líneas anteriores a una parte instrumental y fija el fin de la última, que recibe cinco segundos."
+    },
+    {
+      "title": "Guarda como SRT",
+      "text": "Elige Archivo › Guardar como… y **Subtítulos SubRip (.srt)**."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada línea en su momento. Se tiene en cuenta el `[offset:]` del archivo."
+    },
+    {
+      "text": "Una línea con varios tiempos, como un estribillo, se convierte en un subtítulo por cada tiempo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Cada línea recibe un tiempo de fin."
+    },
+    {
+      "text": "Se omiten las etiquetas de título, artista y álbum."
+    },
+    {
+      "text": "Se omiten los tiempos de palabras sueltas que tienen algunos archivos LRC."
+    }
+  ],
+  "related": ["convert/srt-to-vtt", "formats/lrc", "formats/srt", "apps/subtitles", "apps/movie"]
+}

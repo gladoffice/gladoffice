@@ -7,7 +7,7 @@ import { untilAborted } from '@gladoffice/platform/worker-task'
 import type { Pixels } from '../pixels'
 import { readPicture } from './read'
 
-async function encodePng(pixels: Pixels): Promise<Uint8Array> {
+export async function encodePng(pixels: Pixels): Promise<Uint8Array> {
   const { encode } = await import('../codec')
   return new Uint8Array(await (await encode(pixels, 'image/png')).arrayBuffer())
 }

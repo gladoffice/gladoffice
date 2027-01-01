@@ -39,7 +39,6 @@ const SAME = lines(`
   SUM(B2:B5)+Stock!B2
   SUM(Stock!B2:B4,Ledger!B2)
   SUM(B:B)
-  SUM(2:2)
   SUM(UNIQUE(B2:B5))
   SUM(SEQUENCE(4)*B2)
   SUM(FILTER(B2:B5,C2:C5))
@@ -68,7 +67,6 @@ const SAME = lines(`
   -B2^2
   2^3^2
   "a"="A"
-  SUM(G1:G4)
   SUM(F1:F3)
   RANK(B2,B2:B5)
 `)
@@ -76,6 +74,9 @@ const SAME = lines(`
 /** Computed, where plain Univer is wrong: by hand. */
 const BY_HAND: Record<string, number | string | boolean> = {
   'SUM((B2:B3,B5))': 800,
+  // G1:G4 is a sort of B2:B5, which plain Univer blocks by the results of the file
+  'SUM(G1:G4)': 1100,
+  'SUM(2:2)': 2585,
   'SUM(Costs)-TaxRate': 59.75,
   'LET(x,Items[Cost],SUM(x))': 60,
   'LET(x,B2:B5,SUM(x))': 1100,
@@ -281,10 +282,11 @@ it('every function has the value of plain Univer for the example of its descript
   results.push(...(await compute(examples.slice(half))))
   const nameOf = (formula: string) => /^[^(]+/.exec(formula)![0]
   // plain Univer says 0 for the logarithmic normal distribution so far down, and ends DOLLAR
-  // with a space
+  // with a space; it leaves an empty cell among results empty, where Excel has 0
   const precise = results.filter(({ typed, plain }) => typed !== plain)
   expect(precise.map(({ formula, file, typed }) => [nameOf(formula), file, typed])).toEqual([
     ['LOGNORMDIST', 2.044067e-129, 2.044067e-129],
+    ['SORTBY', '#SPILL!', 0],
     ['LOGNORM.DIST', 2.044067e-129, 2.044067e-129],
     ['DOLLAR', 'held', '$1,234.57'],
   ])

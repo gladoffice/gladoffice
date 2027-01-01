@@ -348,7 +348,7 @@ export default {
   'export.saved': 'Uloženo jako {name}.',
   'export.saveFailed': 'Soubor se nepodařilo uložit.',
   'export.tooManyFrames':
-    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
+    'Animace má příliš mnoho snímků na to, aby je bylo možné zapsat jednotlivě. Zkraťte ji nebo snižte snímkovou frekvenci.',
   'export.untitledSvg': 'SVG bez názvu',
   'export.animationNeeded': 'Pro export videa nebo GIFu přidejte animaci.',
   'export.preparing': 'Připravuje se…',
@@ -582,15 +582,14 @@ export default {
   'io.svg.scriptPreserved':
     'Prvek <script> na kořenové úrovni byl ponechán v záhlaví dokumentu; v editoru se nespouští.',
   'io.svg.scriptSaved': 'Vlastní skript souboru se uloží spolu s ním.',
-  'io.dragonbones.imported': 'DragonBones skeleton imported.',
+  'io.dragonbones.imported': 'Kostra DragonBones byla importována.',
   'io.dragonbones.pictures':
-    'Pictures that were not found were left out: choose a .zip with the skeleton, its texture file and its pictures.',
-  'io.dragonbones.scale':
-    'Bone scales across a bone, scales passed on to other bones and skewing were left out.',
+    'Chybějící obrázky byly vynechány: vyberte soubor .zip s kostrou, souborem textury a obrázky.',
+  'io.dragonbones.scale': 'Změny měřítka kolmo na kost, dědění měřítka a zkosení byly vynechány.',
   'io.dragonbones.other':
-    'Meshes, nested skeletons, colour changes, drawing order changes and deformations were left out.',
+    'Sítě, vnořené kostry, změny barev, změny pořadí vykreslování a deformace byly vynechány.',
   'io.dragonbones.animations':
-    'The animation “{name}” was imported; {count} other animation(s) were left out.',
+    'Animace „{name}“ byla importována. Počet dalších vynechaných animací: {count}.',
   'io.lottie.imported': 'Animace Lottie byla importována.',
   'io.lottie.previewOriginal': 'Náhled původní animace',
 
@@ -680,10 +679,10 @@ export default {
   'bones.treeLabel': 'Strom kostí',
   'bones.empty':
     'Zatím žádné kosti. V režimu návrhu vyberte nástroj Kost (B) a táhněte od kloubu ke špičce.',
-  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRig': 'Kostra podle názvů vrstev',
   'bones.autoRigHint':
-    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
-  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
+    'Vytvoří kosti a IK postavy z vrstev head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l a odpovídajících vrstev s koncovkou -r',
+  'bones.autoRigMissing': 'Pro vytvoření kostry chybí vrstvy: {names}',
   'bones.kind': 'Kost',
   'bones.section': 'Kost',
   'bones.name': 'Název kosti',
@@ -711,9 +710,9 @@ export default {
   'timeline.property.ikBend': 'IK: ohyb',
   'bones.attachField': 'Kost',
   'bones.none': 'Žádná',
-  'bones.bendWith': 'Bends with',
+  'bones.bendWith': 'Ohýbá se s',
   'bones.bendWithHint':
-    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
+    'Cesta se ohýbá i podle těchto kostí: každý bod sleduje nejbližší kosti. Vyberte kost, kterou chcete přidat nebo odebrat (režim návrhu)',
   'bones.attachTo': 'Připojit ke kosti',
   'bones.detach': 'Odpojit od kosti',
   'bones.attachedTo': 'Připojeno k {name}',
@@ -830,7 +829,6 @@ export default {
   'io.lottie.markersIgnored':
     'Podporovaná část formátu Lottie neumí značky na koncích čar, proto byly vynechány.',
   'shortcuts.regions': 'Přepnout mezi horní lištou a editorem',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'mode.code': 'Režim kódu',
   'menu.view.codeMode': 'Režim kódu',
   'code.region': 'Kód',
@@ -879,18 +877,18 @@ export default {
     'Soubor je příliš velký na načtení přechodů, režimů prolnutí a měkkých masek. Prvky se vykreslí bez těchto efektů.',
   'io.vector.picture': 'Obrázek se nepodařilo načíst a byl vynechán.',
   'io.vector.rotated': 'Stránka je v souboru otočená. Byla importována bez otočení.',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'io.vector.text': 'Část textu se nepodařilo importovat a byla vynechána.',
   'io.vector.simplified':
     'Některé efekty se nepodařilo importovat přesně; vykreslí se zjednodušeně.',
-  'export.area': 'Area',
-  'export.area.drawing': 'Whole drawing',
-  'export.area.selection': 'Selection',
-  'export.area.selectionHint': 'Only the selected layers, cropped to what they draw.',
-  'export.area.artboards': 'All artboards',
-  'export.area.artboardsHint': 'One file for each artboard, named after it, in a ZIP ({count}).',
-  'export.area.empty': 'The selected layers draw nothing.',
-  'artboards.make': 'Make artboards',
-  'artboards.artboard': 'Artboard',
-  'artboards.hint': 'A part of the drawing that exports as a file of its own.',
+  'export.area': 'Oblast',
+  'export.area.drawing': 'Celá kresba',
+  'export.area.selection': 'Výběr',
+  'export.area.selectionHint': 'Pouze vybrané vrstvy, s ořezem na hranice jejich obsahu.',
+  'export.area.artboards': 'Všechna plátna',
+  'export.area.artboardsHint':
+    'V archivu ZIP bude pro každé plátno jeden soubor s jeho názvem ({count}).',
+  'export.area.empty': 'Z vybraných vrstev se nic nevykreslí.',
+  'artboards.make': 'Vytvořit plátna',
+  'artboards.artboard': 'Plátno',
+  'artboards.hint': 'Část kresby, která se exportuje jako samostatný soubor.',
 } satisfies Record<EnglishKey, string>

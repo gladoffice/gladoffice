@@ -371,8 +371,11 @@ test("Audio's offline copy holds no 3D, artboard export or canvas, or image edit
     },
   })
   assert.deepEqual(audioOfflineErrors(preload, report('packages/audio-core/src/flac.ts')), [])
-  // the sound labels Audio shares with the artboard
-  assert.deepEqual(audioOfflineErrors(preload, report('packages/artboard/src/sound/labels.ts')), [])
+  // the sounds' names Audio shares with the artboard
+  assert.deepEqual(
+    audioOfflineErrors(preload, report('packages/artboard/src/sound/label-names.ts')),
+    [],
+  )
   for (const module of [
     'node_modules/three/build/three.module.js',
     'packages/artboard/src/export/video/encoder.ts',
@@ -441,6 +444,7 @@ test('Music first open holds no MusicXML reader and no ZIP code', () => {
   for (const [module, what] of [
     ['packages/music-core/src/interchange/musicxml.ts', /the MusicXML reader/],
     ['packages/music-core/src/interchange/musicxml-import.ts', /the MusicXML reader/],
+    ['packages/music-core/src/interchange/musicxml-notes.ts', /the MusicXML reader/],
     ['node_modules/fflate/esm/browser.js', /the ZIP code/],
   ])
     assert.match(onUseOpeningErrors(preload, report(module)).join(), what)

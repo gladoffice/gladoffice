@@ -26,8 +26,8 @@ const key = new PluginKey<DecorationSet>('columnLayout')
  * state, whose CSS neutralizes the transforms (widths stay — the engine's line
  * boxes must reflect column wrapping).
  *
- * v1 granularity: a block is placed whole into the column containing its top;
- * a block the engine split across columns paints overflowing its column bottom.
+ * A block is placed whole into the column containing its top; the lines of a
+ * paragraph that belong to a later column are moved on by page-gap-tail.
  */
 export const ColumnLayoutExtension = Extension.create({
   name: 'columnLayout',

@@ -9,11 +9,13 @@
  */
 import { z } from 'zod'
 import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
-import { SFX_IDS, isSfxId, sfxInfo } from '@gladoffice/music-core/sfx-ids'
+import { SFX_IDS, isSfxId } from '@gladoffice/music-core/sfx-ids'
+import { sfxInfo } from '@gladoffice/music-core/sfx-list'
 import { effectsOf } from '../animation/effects'
 import { soundSummary } from '../sound/sounds'
 import { VIDEO_MOTION_GUIDE, VIDEO_RECIPES_GUIDE } from './video-motion-guide'
 import { VIDEO_EXPLAINER_GUIDE } from './video-explainer-guide'
+import { musicOf } from '../photos/film'
 import type { ArtboardDocument, AudioClip, Page } from '../types'
 import {
   AUDIO_TRACKS,
@@ -93,6 +95,7 @@ import {
   isCursorOp,
   type CursorOp,
 } from './video-cursor'
+import { ZOOM_NOTES, ZOOM_SCHEMAS, applyZoomOp, isZoomOp, type ZoomOp } from './video-zoom'
 
 const ms = (what: string) => z.number().describe(`${what}, ms ≥ 0`)
 const lane = z.enum(AUDIO_TRACKS).describe('music, sfx (sound effects) or voice')
@@ -191,10 +194,7 @@ const SCHEMAS = {
       lane: lane
         .optional()
         .describe('default: sfx for a sound, music for a piece, voice for a file'),
-      sound: z
-        .string()
-        .optional()
-        .describe(`a built-in sound: ${SFX_IDS.join(', ')}`),
+      sound: z.string().optional().describe('a built-in sound, by id (sound_search)'),
       piece: z.string().optional().describe('a music library piece id'),
       file: z
         .string()
@@ -234,11 +234,13 @@ const SCHEMAS = {
   ...TRANSCRIBE_SCHEMAS,
   // a pointer moved like a hand (docs/spec/video.md, 6, Cursor path)
   ...CURSOR_SCHEMAS,
+  // the camera over a screen recording (docs/spec/video.md, 15)
+  ...ZOOM_SCHEMAS,
 }
 
 type VideoOp = Exclude<
   { [K in keyof typeof SCHEMAS]: z.infer<(typeof SCHEMAS)[K]> }[keyof typeof SCHEMAS],
-  CaptionOp | ClipOp | FilmOp | LightFieldOp | SpeechOp | TranscribeOp | CursorOp
+  CaptionOp | ClipOp | FilmOp | LightFieldOp | SpeechOp | TranscribeOp | CursorOp | ZoomOp
 >
 
 /** a value outside its range: the op is refused naming the range */
@@ -271,21 +273,34 @@ const audioKey = (op: { piece?: unknown; file?: unknown }): string | null =>
       ? `file:${op.file}`
       : null
 
-/** the sources a batch's addAudioClip ops name that the host reads before it runs */
+/** `heard`: its length and beat too, of a file or of the video's own `clip` (photo-film.md) */
+type AudioRequest = { index: number; op: string; key: string; heard?: true } & Partial<
+  Record<'piece' | 'file', string> & { clip: AudioClip }
+>
+
+/** the sounds a batch's addAudioClip and addPhotos ops need, which the host reads before it runs */
 export function audioRequests(
   ops: readonly unknown[],
-): { index: number; key: string; piece?: string; file?: string }[] {
-  return ops.flatMap((raw, index) => {
+  doc?: Pick<ArtboardDocument, 'audio'>,
+): AudioRequest[] {
+  return ops.flatMap((raw, index): AudioRequest[] => {
     const op = raw as { op?: unknown; piece?: unknown; file?: unknown } | null
-    if (op?.op !== 'addAudioClip') return []
+    if (op?.op !== 'addAudioClip' && op?.op !== 'addPhotos') return []
     const key = audioKey(op)
-    if (!key) return []
+    if (!key) {
+      const clip = op.op === 'addPhotos' && doc ? musicOf(doc) : undefined
+      return clip && clip.bpm === undefined
+        ? [{ index, op: op.op, key: `clip:${clip.id}`, clip, heard: true as const }]
+        : []
+    }
     return [
       {
         index,
+        op: op.op,
         key,
         ...(typeof op.piece === 'string' ? { piece: op.piece } : {}),
         ...(typeof op.file === 'string' && typeof op.piece !== 'string' ? { file: op.file } : {}),
+        ...(op.op === 'addPhotos' && key.startsWith('file:') ? { heard: true as const } : {}),
       },
     ]
   })
@@ -318,7 +333,6 @@ function addAudioClip(
   if (op.sound !== undefined && !isSfxId(op.sound)) {
     const guess = didYouMean(op.sound, SFX_IDS)
     throw new OpError(`unknown sound "${op.sound}"`, 'target_not_found', {
-      available: [...SFX_IDS],
       ...(guess ? { did_you_mean: guess } : {}),
     })
   }
@@ -363,7 +377,7 @@ function addAudioClip(
   const seconds = (known ?? duration) / 1000
   const base = made(
     op.sound !== undefined
-      ? clipFromSound(doc, op.sound, start, track)
+      ? clipFromSound(doc, sfxInfo(op.sound), start, track)
       : op.piece !== undefined
         ? clipFromPiece(doc, {
             src: read!.src,
@@ -410,12 +424,22 @@ function clipOf(doc: ArtboardDocument, id: string): AudioClip {
 
 function applyVideoOp(
   doc: ArtboardDocument,
-  op: VideoOp | CaptionOp | ClipOp | FilmOp | LightFieldOp | SpeechOp | TranscribeOp | CursorOp,
+  op:
+    | VideoOp
+    | CaptionOp
+    | ClipOp
+    | FilmOp
+    | LightFieldOp
+    | SpeechOp
+    | TranscribeOp
+    | CursorOp
+    | ZoomOp,
   context: OpContext,
 ): OpRecord {
   if (isSpeechOp(op)) return applySpeechOp(doc, op, context)
   if (isTranscribeOp(op)) return applyTranscribeOp(doc, op, context)
   if (isCursorOp(op)) return applyCursorOp(doc, op)
+  if (isZoomOp(op)) return applyZoomOp(doc, op, context)
   if (isCaptionOp(op)) return applyCaptionOp(doc, op)
   if (isFilmOp(op)) return applyFilmOp(doc, op)
   if (isLightFieldOp(op)) return applyLightFieldOp(doc, op)
@@ -634,6 +658,7 @@ const NOTES = [
   ...FILM_NOTES,
   ...LIGHTFIELD_NOTES,
   ...CURSOR_NOTES,
+  ...ZOOM_NOTES,
 ]
 
 const PROMPT =
@@ -651,7 +676,15 @@ const VIDEO_OPS: DesignOpGroup = {
     applyVideoOp(
       doc,
       op as
-        VideoOp | CaptionOp | ClipOp | FilmOp | LightFieldOp | SpeechOp | TranscribeOp | CursorOp,
+        | VideoOp
+        | CaptionOp
+        | ClipOp
+        | FilmOp
+        | LightFieldOp
+        | SpeechOp
+        | TranscribeOp
+        | CursorOp
+        | ZoomOp,
       context,
     ),
   describe: describeVideo,

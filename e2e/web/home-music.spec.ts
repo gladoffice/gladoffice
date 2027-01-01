@@ -147,9 +147,10 @@ test('Home searches take a row of their own on a phone', async ({ page }) => {
     // the section holds its rows, so its strip stays clear of the recent files under it
     const music = page.locator('section[data-home-section="music"]')
     await expect(music.locator('li').first()).toBeAttached()
+    // (both heights are rounded on their own: a Mac's Firefox gives 1)
     expect(
       await music.evaluate((section) => section.scrollHeight - section.clientHeight),
-    ).toBeLessThanOrEqual(0)
+    ).toBeLessThanOrEqual(1)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   }
 })

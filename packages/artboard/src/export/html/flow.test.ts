@@ -93,14 +93,16 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     const fill = { height: 'fill' as const, grow: 2 }
     const shape = { ...createShape({ id: 'a', height: 70 }), layout: fill }
     const words = { ...createText({ id: 't', text: 'Words' }), layout: fill }
-    const html = (layout: object) =>
-      page(
-        site([group('col', [shape, words], { autoLayout: al({ direction: 'column' }), layout })]),
-      )
+    const html = (layout: object, children: CanvasElement[] = [shape, words]) =>
+      page(site([group('col', children, { autoLayout: al({ direction: 'column' }), layout })]))
     const card = html({ height: 'fixed' })
     expect(card).toMatch(/<div[^>]*data-el-id="a"[^>]*flex: ?2 0 0px/)
     expect(card).toMatch(/<div[^>]*data-el-id="t"[^>]*flex: ?2 0 auto/)
-    expect(html({ height: 'hug' })).toMatch(/<div[^>]*data-el-id="a"[^>]*flex: ?2 0 70px/)
+    const hug = { height: 'hug' }
+    expect(html(hug, [shape])).toMatch(/<div[^>]*data-el-id="a"[^>]*flex: ?2 0 70px/)
+    // beside a filling text the picture keeps its height, as on the canvas
+    expect(html(hug)).toMatch(/<div[^>]*data-el-id="a"[^>]*flex: ?0 0 70px/)
+    expect(html(hug)).toMatch(/<div[^>]*data-el-id="t"[^>]*flex: ?2 0 auto/)
   })
 
   it('a fixed box in a column never outgrows its line less its side margins', () => {

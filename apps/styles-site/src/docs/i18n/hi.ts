@@ -14,7 +14,8 @@ export default {
   homeLead:
     'GladOffice की फ़ाइलें कैसे बनती हैं और प्रोग्राम व AI एजेंट उन्हें कैसे पढ़ते, लिखते और संपादित करते हैं।',
   fileFormats: 'फ़ाइल फ़ॉर्मैट',
-  fileFormatsText: '.glad, .gladdoc, .gladsheet और .gladmusic फ़ॉर्मैट के हर फ़ील्ड का विवरण।',
+  fileFormatsText:
+    '.glad, .gladdoc, .gladsheet, .gladmusic और .gladsound फ़ॉर्मैट के हर फ़ील्ड का विवरण।',
   versioning: 'संस्करण और संगतता',
   versioningText:
     'संस्करण कैसे काम करते हैं, पुराना ऐप नई फ़ाइल को कैसे संभालता है और फ़ाइल लिखते समय प्रोग्राम किस संस्करण का इस्तेमाल करता है।',
@@ -70,6 +71,7 @@ export default {
   opsSheets: 'स्प्रेडशीट',
   opsSlides: 'प्रस्तुति',
   opsSvg: 'SVG',
+  opsSubtitles: 'उपशीर्षक',
   opsCodeText: 'कोड और टेक्स्ट',
   notFoundTitle: 'पृष्ठ नहीं मिला',
   notFoundText:

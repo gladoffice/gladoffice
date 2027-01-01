@@ -45,6 +45,29 @@ describe('diagram layouts', () => {
         }
   })
 
+  it('a right-to-left outline lays out as the mirror image, its arrows pointing left', () => {
+    for (const layout of OFFICE_LAYOUTS)
+      for (const [labels, levels] of OUTLINES) {
+        const d = createDiagram(layout, labels, levels)
+        const [ltr, rtl] = [checkLayout(d, 800, 450), checkLayout({ ...d, rtl: true }, 800, 450)]
+        expect(rtl.nodes.map((n) => n.nodeId)).toEqual(ltr.nodes.map((n) => n.nodeId))
+        rtl.nodes.forEach(({ text, shape }, i) => {
+          const was = ltr.nodes[i]!
+          expect(text.x, layout).toBeCloseTo(800 - was.text.x - was.text.width)
+          expect(text.align).toBe(was.text.align === 'left' ? 'right' : was.text.align)
+          if (shape) expect(shape.x).toBeCloseTo(800 - was.shape!.x - was.shape!.width)
+        })
+      }
+    const process = checkLayout(createDiagram('basic-process', ['أول', 'ثان']), 800, 450)
+    expect(shapes(process)[0]!.x).toBeGreaterThan(shapes(process)[1]!.x)
+    expect(process.connectors).toMatchObject([{ kind: 'arrow', rotation: 180 }])
+    const chevrons = checkLayout(createDiagram('chevron-process', ['2024', 'שני']), 800, 450)
+    expect(shapes(chevrons).map((s) => s.rotation)).toEqual([180, 180])
+    // what the diagram says of itself counts before its text
+    const said = { ...createDiagram('basic-process', ['أول', 'ثان']), rtl: false }
+    expect(checkLayout(said, 800, 450).connectors).toMatchObject([{ rotation: 0 }])
+  })
+
   it('basic list grid is near 3:2 and in reading order', () => {
     const out = checkLayout(createDiagram('basic-list', ['1', '2', '3', '4', '5', '6']), 900, 400)
     const s = shapes(out)

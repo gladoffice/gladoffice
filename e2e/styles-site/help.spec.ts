@@ -553,6 +553,35 @@ test('without script the conversion map is hidden and the lists remain', async (
   await context.close()
 })
 
+test('the conversion map has its room before its script runs', async ({ page }) => {
+  const jumpsTop = () =>
+    page.locator('.jumps').evaluate((e) => Math.round(e.getBoundingClientRect().top + scrollY))
+  await page.route('**/cmap.*.js', (route) => route.abort())
+  await page.goto('/help/conversions')
+  await page.evaluate(() => document.fonts.ready)
+  await expect(page.locator('[data-cmap]')).toBeHidden()
+  const before = await jumpsTop()
+  await page.unrouteAll()
+  await page.reload()
+  await expect(page.locator('[data-cmap]')).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  expect(await jumpsTop()).toBe(before)
+})
+
+test('on a phone the intro shows only once the page above it is here', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/help/conversions')
+  await expect(page.locator('.glad')).toBeVisible()
+  // the page as it stands while the rest is still on its way
+  await page.route('**/help/conversions', async (route) => {
+    const response = await route.fetch()
+    const html = await response.text()
+    await route.fulfill({ response, body: html.slice(0, html.indexOf('data-cmap')) + '>' })
+  })
+  await page.reload()
+  await expect(page.locator('.glad')).toBeHidden()
+})
+
 test('a format page draws its conversions as an interactive map', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/help/formats/png')
@@ -669,7 +698,9 @@ test("a keyboard page shows each row's Windows and Linux and Mac keys and fits 3
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   // lib/shortcuts.ts, SHORTCUT_APPS
-  const apps = 'doc sheet slides pdf design site movie image svg text music audio'.split(' ')
+  const apps = 'doc sheet slides pdf design site movie image svg text music audio subtitles'.split(
+    ' ',
+  )
   for (const path of apps.map((app) => `/help/shortcuts/${app}`)) {
     expect((await page.goto(path))?.status(), path).toBe(200)
     const tables = page.locator('main table.keys')

@@ -77,8 +77,8 @@ to run a tier locally, is in [`ci.md`](ci.md).
 - `bun run assets:fetch` hard-links the pictures, fonts and model files of a worktree to one
   read-only store in the machine's pack cache (`~/.cache/gladoffice/packs/extracted/`), so a
   worktree costs no disk; the files are shared, so never edit them in place (`--copy` copies
-  instead; `tools/packs/README.md`). The same holds for the template data and the music library
-  once packs.json pins them: `bun run assets:edit <group>` makes writable copies.
+  instead; `tools/packs/README.md`). The same holds for the template data and the music library:
+  `bun run assets:edit <group>` makes writable copies.
 
 - A sparse worktree (template pictures under `packages/templates/assets/img/` and `src/`
   not checked out) builds with `GLADOFFICE_SPARSE_BUILD=1 bun run build:web`; the build is
@@ -89,8 +89,8 @@ to run a tier locally, is in [`ci.md`](ci.md).
 
 - CI runs E2E sharded ([`ci.md`](ci.md)): Chromium in sixteen shards on every push to `main`
   and on pull requests (a sparse build, without the specs listed in `e2e/web/ci-specs.ts`,
-  the slow ones among them); all three browsers on three systems, the site modes, the render
-  harness and the visual diff in the release suites, started by hand before a release. To repeat a push shard locally:
+  the slow ones among them); all three browsers on Linux and macOS and two on Windows, the
+  site modes, the render harness and the visual diff in the release suite (full), started by hand before a release. To repeat a push shard locally:
   `GLADOFFICE_E2E_SET=push GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwright.config.ts --project=chromium --workers=1 --shard 1/16`.
 
 - `e2e/web/flow-export*`, `e2e/web/video-glyphs.spec.ts`, `e2e/web/video-look.spec.ts` and `e2e/web/video-strokes.spec.ts` need the artboard render
@@ -325,11 +325,14 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
   silent null sink on every Linux job whose browsers include Firefox
   (`.github/actions/web-setup/action.yml`, `tools/tests/e2e-ci-specs.test.mjs`). To reproduce
   it here, run Playwright with no sound server reachable (an empty `XDG_RUNTIME_DIR`, no
-  `PULSE_SERVER`), or set `media.cubeb.force_null_context`.
+  `PULSE_SERVER`), or set `media.cubeb.force_null_context`. GitHub's Windows runners have no
+  sound device: the same specs hung there, and two whose stand-in microphone is an
+  `AudioContext` (`halfway.spec.ts`, `video-audio.spec.ts`; release suite, 2026-12-30). The
+  action installs a virtual device there (VB-CABLE, through `LABSN/sound-ci-helpers`).
 - A spec whose WASM work has a no-progress limit, such as the 40 MB CSV's 60 s save
   (`sheets-large-csv.spec.ts`), can trip it when the machine is busy. It is load-sensitive:
   CI runs it alone after the shards, and locally it runs alone too
-  ([`ci.md`](ci.md), Full tier › Load-sensitive specs).
+  ([`ci.md`](ci.md), Load-sensitive specs).
 - Firefox draws WebGL only through the system's GL (Mesa); Chromium brings its own
   SwiftShader. Without a GPU, headless Firefox needs `webgl.force-enabled` (set in
   `playwright.config.ts`), Mesa (`libgl1-mesa-dri`, `libegl-mesa0`) and a display: with no
@@ -402,6 +405,31 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
   appeared, is not affected. A no-JS test that opens the top bar's language menu waits for
   its entrance with `waitForLanguageMenu` (`e2e/web/bar-menu-helpers.ts`) before it clicks a
   language.
+
+## Another machine's fonts through `FONTCONFIG_FILE`
+
+Firefox's content sandbox does not let pages read font files in a folder under `/home`: every
+letter is then drawn as a box with its character code, 1 em wide, and what a test measures of
+text means nothing (`svg-text-edit-position.spec.ts` was 9 to 21 px off, 2027-01-01). Set
+`MOZ_DISABLE_CONTENT_SANDBOX=1` for such a run, against our own build only. Chromium reads
+these fonts as it is.
+
+## Chromium and Firefox on macOS
+
+First run in full on 2026-12-31 (check-dev10):
+
+- Playwright's desktop devices carry a Windows user agent on every host, while
+  `navigator.platform` and `ControlOrMeta` are the Mac's. Chromium then showed and took Ctrl
+  keys where the tests pressed ⌘. `e2e/web/playwright.config.ts` gives both browsers a Mac's
+  user agent there.
+- The grid of Sheets takes ⌘ for Ctrl, so a test presses `ControlOrMeta+End`; ⌃Space alone
+  stays Control.
+- Shift+F10 opens no context menu, and End only scrolls a text field (WebKit on macOS, below).
+- Firefox sets East Asian characters of the system font about 1.02 em apart. A test that needs
+  full lines leaves room for that; it never counts on 1 em to the pixel.
+- Runs of one line can have font boxes of different heights, a space's taller than a
+  character's. Code that looks for a line's first text takes the first in the document, not the
+  highest box.
 
 ## WebKit on macOS
 

@@ -11,7 +11,8 @@ editor brings its own operation catalog as tools.
 
 ## Public API
 
-One entry, `.` (`src/index.ts`):
+`.` (`src/index.ts`), and `./redact-range`, the marker of a redacted range that the Word and
+PowerPoint engines share:
 
 - `AgentLoop` with `AgentLoopOptions`, `AgentLoopEvents`, `AgentRunResult`.
 - `AgentTransport`, `AgentToolDef`, `AgentMessage` and the other message types (`src/types.ts`).
@@ -21,7 +22,7 @@ One entry, `.` (`src/index.ts`):
 
 ## Layout
 
-- `src/loop.ts`: the loop, compaction, review turn, payload sanitising; `src/skill.ts`,
+- `src/loop.ts` with `src/loop-*.ts`: the loop, compaction, review turn, payload sanitising; `src/skill.ts`,
   `src/types.ts`, `src/images.ts`, `src/stream-text.ts`.
 - `tests/`: loop, compaction, review, restore, payload and stream tests.
 

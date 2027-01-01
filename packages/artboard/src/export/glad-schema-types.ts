@@ -370,6 +370,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
     diagram: obj(
       {
         layout: oneOf(DIAGRAM_LAYOUTS),
+        rtl: bool,
         nodes: list(
           obj(
             {
@@ -382,6 +383,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
               links: list(obj({ to: str, label: str }, ['to'], true), {
                 maxItems: MAX_NODE_LINKS,
               }),
+              collapsed: yes,
             },
             ['id', 'text', 'level'],
             true,
@@ -425,6 +427,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
           fadeIn: posInt,
           fadeOut: posInt,
           still: yes,
+          voice: yes,
         },
         [],
         true,

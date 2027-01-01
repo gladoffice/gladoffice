@@ -1,0 +1,54 @@
+{
+  "title": "Tukar sari kata ASS kepada SRT percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar sari kata .ass bergaya kepada .srt biasa untuk TV, telefon dan laman video. Percuma, dalam pelayar, tanpa muat naik. Lihat apa yang dikekalkan dan hilang.",
+  "h1": "Tukar ASS kepada SRT",
+  "lead": "Tukar sari kata Advanced SubStation Alpha kepada SubRip. Perkataan, masa dan penegasan asas dikekalkan; fon, warna dan kedudukan tidak.",
+  "app": "subtitles",
+  "why": {
+    "h2": "Sebab menukar ASS kepada SRT",
+    "text": "Pemain desktop memaparkan ASS dengan baik, tetapi banyak televisyen, telefon, editor video dan borang muat naik hanya menerima `.srt`."
+  },
+  "steps": [
+    {
+      "title": "Buka fail ASS anda",
+      "text": "Tekan **Buka Editor sari kata** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.ass`."
+    },
+    {
+      "title": "Buang yang bukan pertuturan",
+      "text": "Baris papan tanda dan karaoke menjadi sari kata biasa dalam SRT. Padamkan yang anda tidak mahu."
+    },
+    {
+      "title": "Simpan sebagai SRT",
+      "text": "Pilih Fail › Simpan Sebagai…, kemudian **Sari Kata SubRip (.srt)**. Aplikasi menamakan apa yang tidak dapat ditampung oleh SRT; teruskan dan pilih tempat untuk menyimpan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap baris dengan masa mula dan tamatnya, serta pemisah barisnya."
+    },
+    {
+      "text": "Huruf condong, tebal dan garis bawah, ditulis sebagai `<i>`, `<b>` dan `<u>`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Fon, warna, saiz dan kedudukan dibuang, jadi teks papan tanda di bahagian atas gambar dipaparkan di bawah."
+    },
+    {
+      "text": "Karaoke, kesan pudar dan gerakan dibuang; perkataannya kekal."
+    },
+    {
+      "text": "Nama penutur, baris komen, butiran skrip dan fon terbenam ditinggalkan."
+    },
+    {
+      "text": "Fail ditulis dalam UTF-8."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Adakah ia berfungsi untuk fail .ssa juga?",
+      "a": "Ya. Buka fail `.ssa` dengan cara yang sama; ia versi lebih lama bagi format yang sama."
+    }
+  ],
+  "related": ["convert/srt-to-vtt", "formats/ass", "formats/srt", "apps/subtitles"]
+}

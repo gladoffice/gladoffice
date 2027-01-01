@@ -102,6 +102,8 @@ async function addStyle(page: Page, css: string, id: string) {
 /** 100 %, then `steps` zoom steps in (out when negative), each 1.25 times */
 async function setZoom(page: Page, svg: Locator, steps: number): Promise<string> {
   const value = svg.locator('.zoom-controls [data-zoom-percent]')
+  // the zoom keys load with this group, after the editor has opened (svg-editor.md, Zoom)
+  await expect(value).toBeVisible()
   await svg.getByRole('img', { name: /artboard/ }).click({ position: { x: 2, y: 2 } })
   await page.keyboard.press('Control+Alt+Digit1')
   await expect(value).toHaveText('100%')
@@ -195,6 +197,7 @@ async function offsets(
 
 test('the caret stands at the drawn letters where the box lays its own out otherwise', async ({
   page,
+  browserName,
 }, testInfo) => {
   await page.goto('/')
   const path = testInfo.outputPath('carets.svg')
@@ -215,21 +218,29 @@ test('the caret stands at the drawn letters where the box lays its own out other
   const text = (id: string) => svg.locator(`.artboard [data-node-id="${id}"] text`)
   /** how far the caret is from the drawn place before character `index` (-1: after the last) */
   const off = (id: string, index: number) =>
-    text(id).evaluate((element: SVGTextElement, at) => {
-      const last = element.getNumberOfChars() - 1
-      const place = at < 0 ? element.getEndPositionOfChar(last) : element.getStartPositionOfChar(at)
-      // the drawn run's right edge: WebKit gives a squeezed text's places unsqueezed
-      const run = element.getBBox()
-      const x = at < 0 ? run.x + run.width : place.x
-      const drawn = new DOMPoint(x, place.y).matrixTransform(element.getScreenCTM()!).x
-      const mark = document.querySelector('.canvas-text-mark.is-caret')
-      return mark ? Math.abs(mark.getBoundingClientRect().left - drawn) : Infinity
-    }, index)
+    text(id).evaluate(
+      (element: SVGTextElement, [at, byRun]) => {
+        const last = element.getNumberOfChars() - 1
+        const place =
+          at < 0 ? element.getEndPositionOfChar(last) : element.getStartPositionOfChar(at)
+        const run = element.getBBox()
+        const x = at < 0 && byRun ? run.x + run.width : place.x
+        const drawn = new DOMPoint(x, place.y).matrixTransform(element.getScreenCTM()!).x
+        const mark = document.querySelector('.canvas-text-mark.is-caret')
+        return mark ? Math.abs(mark.getBoundingClientRect().left - drawn) : Infinity
+      },
+      // WebKit gives a squeezed text's places unsqueezed; Firefox on a Mac gives the run 2 px more
+      [index, browserName === 'webkit'] as const,
+    )
   const edit = async (id: string) => {
-    // on its first letter: a spaced-out text has nothing between its letters
+    // on its first letter: a spaced-out text has nothing between its letters. A lone
+    // stretched letter goes by its set length: WebKit gives its own place unstretched, and
+    // Chromium gives its run too wide at a small zoom
     const on = await text(id).evaluate((element: SVGTextElement) => {
       const cell = element.getExtentOfChar(0)
-      const point = new DOMPoint(cell.x + cell.width / 2, cell.y + cell.height / 2)
+      const lone = element.getNumberOfChars() === 1
+      const width = lone ? element.textLength.baseVal.value : cell.width
+      const point = new DOMPoint(cell.x + width / 2, cell.y + cell.height / 2)
       return point.matrixTransform(element.getScreenCTM()!)
     })
     await page.mouse.dblclick(on.x, on.y)

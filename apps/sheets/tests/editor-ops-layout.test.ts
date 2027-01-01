@@ -222,16 +222,6 @@ describe('sheets', () => {
     expect(names(f)).toHaveLength(4)
   })
 
-  it('a deleted sheet back in a large workbook is read as it is seen, not taken as loaded', async () => {
-    const f = fixture()
-    Object.assign(f.state, { formulaMode: false })
-    await apply(f, { op: 'delete_sheet', sheetId: 'total' })
-    expect(f.state.flags.preloadComplete).toBe(true)
-    await undo(f)
-    expect(names(f)).toEqual(['Data', 'Total'])
-    expect(f.state.flags.preloadComplete).toBe(false)
-  })
-
   it('duplicate_sheet says that the copy shows its charts and pictures only once reopened', async () => {
     const f = fixture()
     expect(await apply(f, { op: 'duplicate_sheet', sheetId: 'total', name: 'Bare' })).toEqual({

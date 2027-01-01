@@ -52,7 +52,7 @@
       "h2": "Come GladOffice lo legge",
       "paragraphs": [
         "L'app Musica e spartiti legge MusicXML 3.x e 4.0 senza richieste di rete e lo converte nel proprio spartito. Vengono trasferiti note, voci, legature di valore, gruppi irregolari, abbellimenti, ritornelli e finali, dinamiche, legature di frase, ornamenti, segni di pedale e testo cantato.",
-        "Impaginazione, interruzioni di sistema, direzioni dei gambi, travature, font e colori vengono omessi: l’app reimpagina lo spartito per schermo e PDF. Diteggiatura e glissando vengono conservati per l’esportazione MusicXML."
+        "Impaginazione, interruzioni di sistema, direzioni dei gambi, travature, font e colori vengono omessi: l’app reimpagina lo spartito per schermo e PDF. Diteggiatura e glissando vengono conservati per l’esportazione MusicXML. L’intavolatura per chitarra diventa intavolatura sotto il suo pentagramma."
       ]
     }
   ],
@@ -98,7 +98,7 @@
     },
     {
       "q": "Posso aprire un file MuseScore?",
-      "a": "Non ancora: l'apertura di `.mscz` è in arrivo. Nel frattempo esporta MusicXML da MuseScore e apri quello."
+      "a": "Sì, un file di MuseScore 3 o 4: vedi [MSCZ](formats/mscz). GladOffice non scrive file MuseScore; per tornare indietro si usa MusicXML."
     }
   ],
   "related": ["formats/mxl", "formats/mid", "formats/abc", "formats/gladmusic"]

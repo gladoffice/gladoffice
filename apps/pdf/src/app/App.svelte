@@ -15,6 +15,7 @@
   import { lazyToastHost } from '@gladoffice/ui/svelte/lazy-part';
   import Busy from './components/Busy.svelte';
   import PropertiesPanel from './components/panels/PropertiesPanel.svelte';
+  import { annotateSlot } from './annotate/slot.svelte';
   import { uiStore } from './stores/uiStore';
   import { annotationStore } from './stores/annotationStore';
   import { formStore } from './forms/formActions';
@@ -81,6 +82,11 @@
       </main>
     </div>
     {#if showProps}<PropertiesPanel />{/if}
+    <!-- Annotate for AI: beside the page, below it on a phone, never over it -->
+    {#if annotateSlot.parts?.state.active}
+      {@const { Bar, t, send } = annotateSlot.parts}
+      <Bar {t} {send} />
+    {/if}
   </div>
   <StatusBar />
   <PasswordDialog />

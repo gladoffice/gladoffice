@@ -3,7 +3,7 @@
   "description": "Zet WebVTT .vtt-ondertitels om naar SubRip .srt voor video-editors, mediaspelers en tv's. Gratis, in je browser, zonder upload. Wat wordt weggelaten en waarom.",
   "h1": "VTT naar SRT omzetten",
   "lead": "Zet WebVTT-ondertitels, bijvoorbeeld van een webvideo of opname, om naar een SRT-bestand dat video-editors, mediaspelers en tv's lezen. De ondertitelblokken behouden hun tijden en tekst.",
-  "app": "text",
+  "app": "subtitles",
   "why": {
     "h2": "Waarom VTT naar SRT omzetten",
     "text": "WebVTT is het ondertitelformaat van het web, maar veel video-editors, desktopspelers, tv's en uploadformulieren verwachten SubRip-bestanden (`.srt`). SRT is het eenvoudigste van de twee en wordt bijna overal gelezen."
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Je VTT-bestand openen",
-      "text": "Druk op **Code en tekst openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.vtt`-bestand of sleep het op het venster."
+      "text": "Druk op **Ondertiteleditor openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.vtt`-bestand of sleep het op het venster."
     },
     {
       "title": "Opslaan als SRT",
-      "text": "Kies Bestand › Opslaan als… en vervolgens **SubRip-ondertitels (.srt)** in de lijst Opslaan als type."
+      "text": "Kies Bestand › Opslaan als… en vervolgens **SubRip-ondertitels (.srt)**. Als het nieuwe formaat iets niet kan bevatten, noemt de app dat eerst."
     },
     {
       "title": "Kiezen waar je opslaat",
@@ -53,7 +53,7 @@
       "text": "De `WEBVTT`-header en blokken `NOTE`, `STYLE` en `REGION` worden weggelaten."
     },
     {
-      "text": "Regels eindigen op LF. Als een oudere speler Windows-CRLF vereist, open je het nieuwe bestand en selecteer je CRLF bij de regeleinden in de statusbalk."
+      "text": "Regels eindigen op LF. Als een oudere speler Windows-CRLF vereist, open je het nieuwe bestand in Code en tekst en kies je CRLF in de statusbalk."
     }
   ],
   "sections": [
@@ -70,6 +70,6 @@
     "formats/srt",
     "formats/webm",
     "apps/video",
-    "apps/text"
+    "apps/subtitles"
   ]
 }

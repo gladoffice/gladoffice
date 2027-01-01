@@ -81,9 +81,9 @@ export const ar = {
   aiSumSetPageSetup: 'تم تحديث إعداد الصفحة',
   aiSumInsertSectionBreak: 'تم إدراج فاصل مقطعي',
   aiSumApplyCommands: 'تنفيذ أوامر التنسيق',
-  aiSumCheckAccessibility: 'Check accessibility',
+  aiSumCheckAccessibility: 'التحقق من إمكانية الوصول',
   aiSumFindText: 'تم البحث في المستند',
-  // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
+  // docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF
   aiSumPictureSearch: 'تم البحث عن «{query}» في مكتبة الصور',
   aiSumSvgAssetSearch: 'تم البحث عن «{query}» في مكتبة موارد SVG',
   aiSumReadGuide: 'تمت قراءة دليل التحرير',

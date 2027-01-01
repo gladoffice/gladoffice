@@ -175,6 +175,7 @@ describe('font embedding in the artboard editor', () => {
       kind: 'deck' as const,
       fonts: { embed: true, scope: 'characters' as const },
     }
+    const losses = [2, 0, 2]
     const sources: [Partial<ArtboardEditorContext>, string | undefined][] = [
       [{ file: await fontFile() }, undefined],
       [
@@ -184,7 +185,8 @@ describe('font embedding in the artboard editor', () => {
             doc: deck,
             report: { compat: [], items: [] },
             loaded() {},
-            save: async () => ({ bytes: pptx, skipped: 2 }),
+            // each loss is named once: to the recovery copy, and new ones to the export
+            save: async () => ({ bytes: pptx, skipped: losses.shift() ?? 0 }),
           }),
         },
         '2 elements could not be exported to PowerPoint',

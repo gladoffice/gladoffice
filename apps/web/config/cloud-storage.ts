@@ -16,25 +16,32 @@ const RETURN_PAGE = 'cloud-return.html'
 interface CloudStorageSetup {
   /** what the app knows (`CLOUD_STORAGE`) */
   app: CloudStorageBuild
-  helper: HelperConfig
+  /** the web's two pages; the desktop app has none */
+  helper?: HelperConfig
 }
 
-/** null without a client id and a Picker key, and in the desktop and mobile apps' build */
+/** null without a client id, and on the web without a Picker key */
 export function cloudStorageSetup(
   env: Record<string, string | undefined>,
   siteUrl: string,
 ): CloudStorageSetup | null {
+  const api = env.GLADOFFICE_GOOGLE_API_URL || 'https://www.googleapis.com'
+  // the desktop and mobile apps' build; the mobile app shows nothing of it (src/cloud/here.ts)
+  if (env.GLADOFFICE_MODELS_URL) {
+    const client = env.GLADOFFICE_GOOGLE_DESKTOP_CLIENT_ID
+    const secret = env.GLADOFFICE_GOOGLE_DESKTOP_CLIENT_SECRET
+    if (!client || !secret) return null
+    return {
+      app: { api, desktop: { client, secret, tokens: 'https://oauth2.googleapis.com/token' } },
+    }
+  }
   const { GLADOFFICE_GOOGLE_CLIENT_ID: client, GLADOFFICE_GOOGLE_PICKER_KEY: key } = env
-  if (!client || !key || env.GLADOFFICE_MODELS_URL) return null
+  if (!client || !key) return null
   const site = new URL(siteUrl)
   const own = `${site.protocol}//drive.${site.host}/`
   const helper = new URL(env.GLADOFFICE_DRIVE_HELPER_URL || own).href
   return {
-    app: {
-      app: site.origin,
-      helper,
-      api: env.GLADOFFICE_GOOGLE_API_URL || 'https://www.googleapis.com',
-    },
+    app: { api, site: { app: site.origin, helper } },
     helper: {
       client,
       key,
@@ -55,7 +62,7 @@ const workerHeaders = ({ app }: CloudStorageSetup): string => `
   Content-Security-Policy: connect-src ${new URL(app.api).origin}
 `
 
-function helperHeaders({ helper }: CloudStorageSetup): string {
+function helperHeaders(helper: HelperConfig): string {
   const policy = [
     "default-src 'none'",
     `script-src 'self' ${new URL(helper.picker).origin}`,
@@ -111,14 +118,14 @@ export function writeCloudStorage(
   setup: CloudStorageSetup | null,
 ): void {
   rmSync(helperDir, { recursive: true, force: true })
-  if (!setup) return
+  if (!setup?.helper) return
   mkdirSync(helperDir, { recursive: true })
   writeFileSync(resolve(helperDir, 'index.html'), page('/drive.js'))
   writeFileSync(
     resolve(helperDir, 'drive.js'),
     bundle('helper', { __HELPER__: JSON.stringify(setup.helper) }),
   )
-  writeFileSync(resolve(helperDir, '_headers'), helperHeaders(setup))
+  writeFileSync(resolve(helperDir, '_headers'), helperHeaders(setup.helper))
   writeFileSync(resolve(dist, RETURN_PAGE), page('cloud-return.js'))
   writeFileSync(resolve(dist, 'cloud-return.js'), bundle('return'))
   appendFileSync(resolve(dist, '_headers'), workerHeaders(setup))
@@ -131,7 +138,7 @@ export const cloudStorage = (...where: Parameters<typeof writeCloudStorage>): Pl
   // Vite writes a worker as soon as a module naming it is read, before dead code goes
   load: (id) =>
     !where[2] && /\/src\/cloud\/(?:host|shell)\.ts$/.test(id) ? 'export {}' : undefined,
-  closeBundle() {
-    writeCloudStorage(...where)
+  closeBundle(error) {
+    if (!error) writeCloudStorage(...where)
   },
 })

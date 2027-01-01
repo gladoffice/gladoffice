@@ -1,0 +1,47 @@
+{
+  "title": "Soubor GLADAUDIO: formát zvukového projektu GladOffice | GladOffice",
+  "description": "Soubor .gladaudio je zvukový projekt se stopami, klipy, značkami a původními nahrávkami. Podívejte se, co je uvnitř, otevřete ho v prohlížeči a uložte mix jako WAV nebo MP3.",
+  "h1": "GLADAUDIO",
+  "name": "Zvukový projekt GladOffice",
+  "lead": "GLADAUDIO uchovává zvukový projekt, abyste v něm mohli pokračovat: stopy, klipy na nich, značky a každý zvuk, který klipy přehrávají.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.gladaudio`, soubor ZIP nebo složka se stejnými soubory"
+    },
+    {
+      "label": "Typ média",
+      "value": "`application/vnd.gladoffice.audio+zip`"
+    },
+    {
+      "label": "Autor",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Jeden soubor JSON s projektem a složka `media` se zvuky"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je uvnitř",
+      "paragraphs": [
+        "Klip je část zvuku: který soubor, odkud, jak dlouhý a kde na časové ose stojí. Řezání, přesouvání a prolínání mění jen tato čísla, takže nahrávka se nikdy znovu nekóduje a zůstane souborem, který jste importovali.",
+        "Projekt může obsahovat také skladby jako `.gladmusic` a syntetizované zvuky jako `.gladsound`, které se vykreslí při otevření, a křivky hlasitosti a panoramy stopy."
+      ]
+    },
+    {
+      "h2": "Co vědět před sdílením",
+      "paragraphs": [
+        "Projekt obsahuje každý svůj zvuk celý, i části, které jste vystřihli. Chcete-li předat jen to, co je slyšet, uložte mix jako WAV, FLAC, MP3, M4A nebo Ogg Opus."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Otevírá a ukládá projekt jako soubor nebo složku a zapisuje mix v běžných zvukových formátech."
+    }
+  ],
+  "related": ["formats/wav", "formats/flac", "formats/gladmusic", "formats/gladsound"]
+}

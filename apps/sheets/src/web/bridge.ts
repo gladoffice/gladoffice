@@ -568,21 +568,19 @@ export async function createSheetsBridge(
         import('@gladoffice/sheets-core/number-format-ids'),
       ])
       const source = await browserEntrySource(client, s.file.bytes)
-      const pivotXml = await source.readText(request.path)
-      // Edit PivotTable keeps a data field's format (sheets-agent.md, Pivot number format)
+      const parts = [await source.readText(request.path), await source.readText(request.cachePath)]
+      const [pivotXml, cacheXml] = parts as [string, string]
+      // the formats of data fields (sheets-agent.md, Pivot number format) and of members
       const styles =
-        /<dataField\b[^>]*\bnumFmtId="[1-9]/.test(pivotXml) && (await source.has('xl/styles.xml'))
+        /\bnumFmtId="[1-9]/.test(parts.join('')) && (await source.has('xl/styles.xml'))
           ? ids.stylesNumberFormats(await source.readText('xl/styles.xml'))
           : new Map<number, string>()
-      return parsePivotDefinition(
-        pivotXml,
-        await source.readText(request.cachePath),
-        (id) => styles.get(id) ?? ids.builtinNumberFormat(id),
-      )
+      const format = (id: number) => styles.get(id) ?? ids.builtinNumberFormat(id)
+      return parsePivotDefinition(pivotXml, cacheXml, format, s.metadata.date1904 === true)
     },
-    readSheetCopyProblems: async (id: string) => {
+    readSaveProblems: async (id: string) => {
       const { file, sheetNames, officeInput } = sessionFor(id)
-      return runApart<Map<string, string>>('copyProblems', [
+      return runApart('saveProblems', [
         client.hold(file.bytes),
         [...sheetNames],
         officeInput === null,

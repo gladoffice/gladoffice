@@ -344,7 +344,7 @@ export default {
   'export.saved': '저장한 파일 이름: {name}',
   'export.saveFailed': '파일을 저장할 수 없습니다.',
   'export.tooManyFrames':
-    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
+    '프레임이 너무 많아 하나씩 저장할 수 없습니다. 애니메이션 길이를 줄이거나 프레임 속도를 낮추세요.',
   'export.untitledSvg': '제목 없는 SVG',
   'export.animationNeeded': '비디오나 GIF로 내보내려면 애니메이션을 추가하세요.',
   'export.preparing': '준비 중…',
@@ -572,15 +572,14 @@ export default {
   'io.svg.scriptPreserved':
     '루트 수준 <script> 요소를 문서 헤더에 유지했습니다. 편집기에서는 실행되지 않습니다.',
   'io.svg.scriptSaved': '파일 자체의 스크립트가 함께 저장됩니다.',
-  'io.dragonbones.imported': 'DragonBones skeleton imported.',
+  'io.dragonbones.imported': 'DragonBones 스켈레톤을 가져왔습니다.',
   'io.dragonbones.pictures':
-    'Pictures that were not found were left out: choose a .zip with the skeleton, its texture file and its pictures.',
+    '찾을 수 없는 이미지는 제외했습니다. 스켈레톤, 텍스처 파일, 이미지가 들어 있는 .zip 파일을 선택하세요.',
   'io.dragonbones.scale':
-    'Bone scales across a bone, scales passed on to other bones and skewing were left out.',
-  'io.dragonbones.other':
-    'Meshes, nested skeletons, colour changes, drawing order changes and deformations were left out.',
+    '본의 가로 방향 크기 조정, 다른 본으로 전달되는 크기 조정, 기울이기는 제외했습니다.',
+  'io.dragonbones.other': '메시, 중첩 스켈레톤, 색상 변경, 그리기 순서 변경, 변형은 제외했습니다.',
   'io.dragonbones.animations':
-    'The animation “{name}” was imported; {count} other animation(s) were left out.',
+    '“{name}” 애니메이션을 가져왔습니다. 나머지 애니메이션 {count}개는 제외했습니다.',
   'io.lottie.imported': 'Lottie 애니메이션을 가져왔습니다.',
   'io.lottie.previewOriginal': '원본 애니메이션 미리 보기',
 
@@ -669,10 +668,10 @@ export default {
   'bones.treeLabel': '본 트리',
   'bones.empty':
     '아직 본이 없습니다. 디자인 모드에서 본 도구(B)를 선택하고 관절에서 끝점까지 드래그하세요.',
-  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRig': '레이어 이름으로 리깅',
   'bones.autoRigHint':
-    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
-  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
+    'head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l 및 -l 대신 -r을 쓴 오른쪽 레이어 이름을 기준으로 캐릭터의 본과 IK를 생성',
+  'bones.autoRigMissing': '리깅에 필요한 레이어가 없습니다: {names}',
   'bones.kind': '본',
   'bones.section': '본',
   'bones.name': '본 이름',
@@ -700,9 +699,9 @@ export default {
   'timeline.property.ikBend': 'IK 굽힘 방향',
   'bones.attachField': '본',
   'bones.none': '없음',
-  'bones.bendWith': 'Bends with',
+  'bones.bendWith': '함께 변형할 본',
   'bones.bendWithHint':
-    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
+    '경로는 이 본의 움직임에도 따라 휘어집니다. 각 점은 가장 가까운 본을 따라 움직입니다. 본을 선택해 추가하거나 제거하세요(디자인 모드)',
   'bones.attachTo': '본에 연결',
   'bones.detach': '본에서 분리',
   'bones.attachedTo': '{name}에 연결됨',
@@ -817,7 +816,6 @@ export default {
   'props.marker.bar': '막대',
   'io.lottie.markersIgnored': '이 Lottie 내보내기는 선 끝 마커를 지원하지 않아 제외했습니다.',
   'shortcuts.regions': '상단 표시줄과 편집기 사이에서 포커스 이동',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'mode.code': '코드 모드',
   'menu.view.codeMode': '코드 모드',
   'code.region': '코드',
@@ -866,17 +864,17 @@ export default {
     '파일이 너무 커서 그라디언트, 혼합 모드 및 소프트 마스크를 읽을 수 없습니다. 해당 효과 없이 그려집니다.',
   'io.vector.picture': '읽을 수 없는 이미지를 제외했습니다.',
   'io.vector.rotated': '파일 안에서는 페이지가 회전되어 있지만 회전을 적용하지 않고 가져왔습니다.',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'io.vector.text': '가져올 수 없는 일부 텍스트를 제외했습니다.',
   'io.vector.simplified': '일부 효과는 정확하게 가져올 수 없어 단순하게 그려집니다.',
-  'export.area': 'Area',
-  'export.area.drawing': 'Whole drawing',
-  'export.area.selection': 'Selection',
-  'export.area.selectionHint': 'Only the selected layers, cropped to what they draw.',
-  'export.area.artboards': 'All artboards',
-  'export.area.artboardsHint': 'One file for each artboard, named after it, in a ZIP ({count}).',
-  'export.area.empty': 'The selected layers draw nothing.',
-  'artboards.make': 'Make artboards',
-  'artboards.artboard': 'Artboard',
-  'artboards.hint': 'A part of the drawing that exports as a file of its own.',
+  'export.area': '영역',
+  'export.area.drawing': '전체 그림',
+  'export.area.selection': '선택 영역',
+  'export.area.selectionHint': '선택한 레이어만 내보내고, 내용이 있는 범위에 맞춰 자릅니다.',
+  'export.area.artboards': '모든 아트보드',
+  'export.area.artboardsHint':
+    '아트보드마다 같은 이름의 파일을 하나씩 만들고 ZIP으로 묶습니다({count}개).',
+  'export.area.empty': '선택한 레이어에 그려진 내용이 없습니다.',
+  'artboards.make': '아트보드 만들기',
+  'artboards.artboard': '아트보드',
+  'artboards.hint': '별도 파일로 내보낼 수 있는 그림 영역입니다.',
 } satisfies Record<EnglishKey, string>

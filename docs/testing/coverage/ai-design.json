@@ -936,6 +936,17 @@
       "note": "the CASES row setTableStyle of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
     },
     {
+      "id": "op.tableToInfographic",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/table-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it",
+        "packages/artboard/src/agent/table-infographic.test.ts › a layout that would lose text is refused, naming those that suit"
+      ],
+      "status": "covered",
+      "note": "the CASES row tableToInfographic of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
       "id": "op.addComment",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/comment-ops.ts",
@@ -969,6 +980,16 @@
       "tests": [
         "packages/artboard/src/agent/more-ops.test.ts › the comment ops add, reply, resolve and delete comments, and undo run restores them",
         "packages/artboard/src/components/panels/CommentsPanel.test.ts › deleting a thread's first comment deletes its replies"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.addPhotos",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/photo-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/photo-ops.test.ts › addPhotos makes a film cut on the piece's beat",
+        "packages/cli/tests/design-photos.test.ts › design apply makes a film of photo files and a sound file"
       ],
       "status": "covered"
     },
@@ -2381,6 +2402,15 @@
       "status": "covered"
     },
     {
+      "id": "tool.sound_search",
+      "surface": "ai-tool",
+      "defined": "packages/artboard/src/agent/surface.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface.test.ts › sound_search gives the ids a slide or a clip plays"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "tool.set_slide_notes",
       "surface": "ai-tool",
       "defined": "packages/artboard/src/agent/surface.ts",
@@ -2405,7 +2435,8 @@
       "defined": "packages/artboard/src/agent/surface.ts",
       "tests": [
         "packages/artboard/src/agent/svg-assets-tools.test.ts › svg_asset_insert places an asset as one undo step",
-        "packages/artboard/src/agent/svg-assets-tools.test.ts › svg_asset_insert puts an asset into an image element"
+        "packages/artboard/src/agent/svg-assets-tools.test.ts › svg_asset_insert puts an asset into an image element",
+        "packages/artboard/src/agent/svg-assets-tools.test.ts › svg_asset_insert with a motion inserts moving parts"
       ],
       "status": "covered"
     },
@@ -2593,6 +2624,28 @@
         "packages/artboard/src/agent/video-media.test.ts › addBlurredBackdrop puts a muted, blurred, covering copy behind the clip"
       ],
       "status": "covered"
+    },
+    {
+      "id": "op.textToOutlines",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/outline-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/outline-ops.test.ts › textToOutlines replaces the text, and refuses one changed in the same batch",
+        "packages/cli/tests/design-outlines.test.ts › the CLI turns a text into shapes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.zoomPath",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/video-zoom.ts",
+      "tests": [
+        "packages/artboard/src/agent/video-zoom.test.ts › zoomPath zooms in on each place and replaces what it wrote before",
+        "packages/artboard/src/agent/video-zoom.test.ts › zoomPath without stops takes them from what the host saw in the clip",
+        "packages/artboard/src/agent/video-zoom.test.ts › zoomPath refuses places that overlap or leave the scene"
+      ],
+      "status": "covered",
+      "note": "registered only for a video document (registerVideoOps)"
     }
   ]
 }

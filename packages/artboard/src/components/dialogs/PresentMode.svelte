@@ -5,11 +5,13 @@
   import { wrapTab } from '@gladoffice/ui/dialog-tab'
   import { menuAt } from '@gladoffice/ui/menu-position'
   import { menuRowsKey } from '@gladoffice/ui/svelte/menu'
-  import { ChevronLeft, ChevronRight, Volume2, VolumeOff, X } from 'lucide'
+  import { ChevronLeft, ChevronRight, Smartphone, Volume2, VolumeOff, X } from 'lucide'
+  import { hasPhoneRemote } from '@gladoffice/platform/phone-remote'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import {
     hiddenNext,
+    isPortraitSlide,
     nextShown,
     pageHeight,
     showEnd,
@@ -41,6 +43,7 @@
   import ShowGrid from '../show/ShowGrid.svelte'
   import TalkCamera from '../show/TalkCamera.svelte'
   import TalkMark from '../show/TalkMark.svelte'
+  import { PresentPhone } from '../show/present-phone.svelte'
   import { ShowTools, showMove } from '../show/tools.svelte'
   import { ShowWheel } from '../show/wheel'
   import { keepAwake } from '../show/wake-lock'
@@ -58,9 +61,11 @@
   } from '../show/stage'
   import ShowToolButtons from '../show/ShowToolButtons.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import LazyPart from '../LazyPart.svelte'
+  import { lazyParts } from '../lazy-parts'
   import { ui } from '../uiState.svelte'
   import { choiceDialog } from '../overlays.svelte'
-  import { focusShow, startPresenter } from '../actions'
+  import { focusShow, showFullScreen, startPresenter } from '../actions'
 
   /**
    * Full-screen presenter: one page at a time, scaled to fit.
@@ -92,6 +97,8 @@
   let player: ReturnType<typeof artboardPlayer> | null = null
   let hideTimer: ReturnType<typeof setTimeout> | undefined
   const tools = new ShowTools()
+  const startedAt = Date.now()
+  const phone = new PresentPhone(() => focusShow(root))
 
   const doc = $derived(editor.doc)
   const count = $derived(doc.pages.length)
@@ -177,6 +184,7 @@
           { id: 'keep', label: t('Keep'), primary: true },
           { id: 'discard', label: t("Don't keep") },
         ],
+        unasked: 'keep',
       }).then((answer) => {
         if (answer === 'keep') editor.setPageTimings(times)
         return keepInk(tools.ink)
@@ -314,7 +322,10 @@
     // the show's menu and its slide grid take the wheel themselves
     if (menu || grid) return
     const step = wheel.step(e, root)
-    if (!step) return
+    if (step) stepTo(step)
+  }
+  /** a step of the wheel or of the phone */
+  const stepTo = (step: 'next' | 'previous') => {
     typed = ''
     // any key brings a blanked screen back; so does a step
     if (tools.screen !== 'none') tools.screen = 'none'
@@ -330,7 +341,7 @@
   $effect(() => {
     // Reading View plays in the window; the show takes the screen: the whole page, so that
     // Alt+F5 hands it to presenter view without asking again (presentation.md, Presenter view)
-    if (!ui.reading) document.documentElement.requestFullscreen?.()?.catch(() => undefined)
+    if (!ui.reading) showFullScreen(document.documentElement)
     // the keys are the show's, not the field the editor had focused
     focusShow(root)
     poke()
@@ -349,7 +360,8 @@
       escLock.unlock()
       escWaiting = false
       const active = document.activeElement
-      const inInput = active instanceof HTMLElement && !!active.closest('[data-show-input]')
+      const inInput =
+        active instanceof HTMLElement && !!active.closest('[data-show-input], [data-phone-remote]')
       const left = fullScreenLeft(locked, inInput)
       if (left === 'leave-input') (active as HTMLElement).blur()
       else if (left === 'end') exit()
@@ -368,7 +380,7 @@
       // never on to the editor behind the show; an open menu has its own Tab
       if (!menu && root) wrapTab(root, e)
       // a key typed into a number input on the slide is the input's
-      if (fieldKey(e)) return
+      if (fieldKey(e) || phone.key(e)) return
       if (menu || grid) {
         if (e.key === 'Escape') {
           menu = null
@@ -705,6 +717,7 @@
     tabindex="-1"
     class="toolbar"
     class:chrome
+    class:beside={isPortraitSlide(doc, page)}
     onclick={(e) => e.stopPropagation()}
     onkeydown={(e) => e.stopPropagation()}
   >
@@ -744,6 +757,18 @@
     >
       <Icon icon={muted ? VolumeOff : Volume2} size={16} />
     </button>
+    {#if hasPhoneRemote()}
+      <button
+        type="button"
+        data-show-phone
+        aria-label={t('Phone remote')}
+        title={t('Phone remote')}
+        aria-expanded={phone.shown}
+        onclick={phone.toggle}
+        class="round-btn show-mute"
+        class:pressed={phone.running}><Icon icon={Smartphone} size={16} /></button
+      >
+    {/if}
     <button
       type="button"
       aria-label={t('Exit presentation')}
@@ -754,6 +779,14 @@
       <Icon icon={X} size={16} />
     </button>
   </div>
+
+  {#if phone.running}
+    <LazyPart
+      part={lazyParts.presentPhone}
+      onfail={phone.close}
+      {...{ phone, startedAt, doc, index, ended, tools, step: stepTo, go }}
+    />
+  {/if}
 
   {#if menu}
     <div
@@ -886,6 +919,14 @@
 
   .chrome {
     opacity: 100%;
+  }
+
+  /* a portrait slide shown whole leaves room at its side, so the toolbar covers none of it */
+  @media (min-aspect-ratio: 3/2) {
+    .beside {
+      left: 1.25rem;
+      translate: none;
+    }
   }
 
   /* the toolbar's round buttons; ShowToolButtons gets the same classes */

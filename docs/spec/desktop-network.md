@@ -63,12 +63,14 @@ identifier beyond the app's version in the User-Agent.
   timestamp authority the user names (the PDF editor's `Platform.fetch`, passed to
   `signDocument` as `fetch`); and for GET requests without a body, Test connection's
   model list (a custom endpoint's `/models`, and a fixed provider's model, whose answer
-  Test connection lets go so the app closes the request). Any other method, a POST without
+  Test connection lets go so the app closes the request); and for Google Drive
+  ([cloud-storage.md](cloud-storage.md), 7), whose uploads are PATCH and PUT requests, a PUT without a
+  body asking how much of one arrived. Any other method, a POST or PATCH without
   a body, a GET with one, and a `Request` object (whose own method, headers and body only
   `init` would give) are refused before anything is sent.
 - **The wire.** `fetch_send` takes the body as the raw invoke body (empty for a GET) and
-  `{ id, url, method, headers }` as a percent-encoded JSON header (`method` `GET` or
-  `POST`, POST when it is missing), sends the request and answers
+  `{ id, url, method, headers }` as a percent-encoded JSON header (`method` `GET`,
+  `POST`, `PUT` or `PATCH`, POST when it is missing), sends the request and answers
   status and headers; `fetch_read` answers the next piece of the response body (empty at
   the end); `fetch_cancel` aborts a request being sent or read (the request's abort
   signal). A page load cancels the page's open requests.
@@ -125,11 +127,13 @@ Rust (`cargo test` in `apps/desktop/native`):
 `a_response_streams_back_in_pieces_and_its_request_is_closed_at_the_end`,
 `a_redirect_is_answered_not_followed`, `canceling_ends_a_body_that_is_still_streaming`,
 `refused_urls_and_ids_send_nothing`,
-`a_get_without_a_body_lists_a_custom_endpoints_models_and_other_methods_are_refused`.
+`a_get_without_a_body_lists_a_custom_endpoints_models_and_other_methods_are_refused`,
+`put_and_patch_are_sent_and_an_unfinished_upload_is_answered`.
 
 Platform (`packages/platform/tests/desktop-ai.test.ts`):
 `sends the request through the app and streams the body piece by piece`,
 `sends a GET without a body, as Test connection lists a custom endpoint’s models`,
+`sends the PUT and PATCH of an upload to Google Drive, a Blob and an empty PUT too`,
 `refuses a Request object rather than send it without its method, headers or body`,
 `sends a byte body as it is, as a PDF timestamp request needs`,
 `cancels in the app when the signal aborts, before or while the body streams`,

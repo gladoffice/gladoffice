@@ -34,6 +34,9 @@
     },
     {
       "text": "Název, autoři a jazyk ve vlastnostech dokumentu PDF."
+    },
+    {
+      "text": "Záložky z obsahu a odkazy, na které lze klikat."
     }
   ],
   "changes": [
@@ -45,9 +48,6 @@
     },
     {
       "text": "Každá stránka se uloží jako obrázek přibližně 192 dpi s textem nad ním, takže PDF je mnohem větší než MOBI."
-    },
-    {
-      "text": "Žádné záložky PDF ani klikací odkazy."
     }
   ],
   "faq": [

@@ -1,0 +1,45 @@
+{
+  "title": "Ubah lirik LRC ke subtitel SRT gratis | GladOffice",
+  "description": "Ubah lirik .lrc yang tersinkron menjadi subtitel .srt untuk video musik atau karaoke. Gratis, di browser, tanpa unggah. Lihat cara akhir tiap baris ditentukan.",
+  "h1": "Ubah LRC ke SRT",
+  "lead": "Ubah lirik lagu yang tersinkron menjadi subtitel, agar pemutar video atau editor video dapat menampilkannya.",
+  "app": "subtitles",
+  "why": {
+    "h2": "Mengapa mengubah LRC ke SRT",
+    "text": "LRC dibuat untuk pemutar musik. Pemutar video dan editor video membaca subtitel, kebanyakan SRT."
+  },
+  "steps": [
+    {
+      "title": "Buka liriknya",
+      "text": "Tekan **Buka Editor subtitel** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.lrc`."
+    },
+    {
+      "title": "Periksa waktu selesai",
+      "text": "LRC tidak punya waktu selesai, sehingga satu baris bertahan sampai baris berikutnya mulai. Pendekkan baris sebelum bagian instrumental, dan tetapkan akhir baris terakhir, yang mendapat lima detik."
+    },
+    {
+      "title": "Simpan sebagai SRT",
+      "text": "Pilih File › Simpan Sebagai…, lalu **Subtitel SubRip (.srt)**."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap baris pada waktunya. Nilai `[offset:]` dalam berkas ikut diperhitungkan."
+    },
+    {
+      "text": "Baris dengan beberapa waktu, seperti refrein, menjadi satu subtitel untuk tiap waktu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Setiap baris mendapat waktu selesai."
+    },
+    {
+      "text": "Tag judul, artis, dan album tidak disertakan."
+    },
+    {
+      "text": "Waktu per kata, yang ada di sebagian berkas LRC, tidak disertakan."
+    }
+  ],
+  "related": ["convert/srt-to-vtt", "formats/lrc", "formats/srt", "apps/subtitles", "apps/movie"]
+}

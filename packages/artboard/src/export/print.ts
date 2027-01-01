@@ -136,10 +136,11 @@ export function sheetsOf(doc: ArtboardDocument, pages: number[], o: PrintOptions
   return out
 }
 
-/** Columns and rows of a handout sheet. */
+/** Columns and rows of a handout sheet; `tall`: of portrait slides. */
 export function handoutGrid(
   per: PerSheet,
   orientation: Orientation,
+  tall = false,
 ): { cols: number; rows: number } {
   const portrait: Record<PerSheet, [number, number]> = {
     1: [1, 1],
@@ -150,7 +151,9 @@ export function handoutGrid(
     9: [3, 3],
   }
   const [c, r] = portrait[per]
-  return orientation === 'portrait' || per === 3 ? { cols: c, rows: r } : { cols: r, rows: c }
+  return (orientation === 'portrait' && !tall) || per === 3
+    ? { cols: c, rows: r }
+    : { cols: r, rows: c }
 }
 
 /** A sheet's size in inches: the slide itself, or the paper in its orientation. */

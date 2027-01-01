@@ -11,7 +11,14 @@
  */
 import type { TemplateLibrary } from './catalog-types'
 import type { EffectContext, MotionEffect } from '../animation/registry'
-import type { ArtboardDocument, ChartElement, ElementAnimation } from '../types'
+import type { SavedPptx } from '../pptx/pptxSaver'
+import type {
+  ArtboardDocument,
+  ChartElement,
+  ElementAnimation,
+  MediaElement,
+  TalkCameraLook,
+} from '../types'
 
 /** `@gladoffice/templates` */
 export interface TemplatesModule {
@@ -58,7 +65,7 @@ export interface SlideNarration {
     box: { x: number; y: number; width: number; height: number }
     /** what is cut off at each side, as a share of the picture */
     crop: { x: number; y: number }
-    round: boolean
+    shape: NonNullable<TalkCameraLook['shape']>
   }[]
   /** the laser's trails: [ms, x, y] */
   laser: [at: number, x: number, y: number][][]
@@ -82,11 +89,13 @@ export interface PptxModule {
     leftOut: PptxLeftOut[]
     settings: string[]
   }
-  savePptxOnto(
-    doc: ArtboardDocument,
+  /** the saves of one open deck, each onto the file as it was opened */
+  saverOnto(
     base: PptxBase,
-    options?: { loadImage?: PptxLoadImage; copied?: ReadonlyMap<string, string> },
-  ): Promise<{ bytes: Uint8Array; notice: unknown[]; source: unknown }>
+  ): (
+    doc: ArtboardDocument,
+    options: { loadImage?: PptxLoadImage; copied?: ReadonlyMap<string, string> },
+  ) => Promise<SavedPptx>
   writeNarration(bytes: Uint8Array, talk: readonly SlideNarration[]): Promise<Uint8Array>
 }
 
@@ -110,7 +119,7 @@ export interface PptxOpenModule {
       compat: { code: string; slide: number }[]
       items: { code: string; severity: 'info' | 'approx' | 'lost'; slide: number; count: number }[]
     }
-    source: unknown
+    source: { living?: Record<string, MediaElement> }
     fonts: PptxEmbeddedFont[]
   }>
   /** the worker that saves a deck onto its .pptx; null where there are no workers */
@@ -136,7 +145,9 @@ export interface PptxPlayerModule {
     a: { effect: string } & Partial<Pick<ElementAnimation, 'pptxPreset' | 'params' | 'duration'>>,
   ):
     | (Required<Pick<MotionEffect, 'keyframes'>> &
-        Pick<MotionEffect, 'members'> & {
+        Pick<MotionEffect, 'members' | 'runtime'> & {
+          /** ms it plays on an element with this text: letter by letter, longer than its duration */
+          lasts(text: string | undefined): number
           holds(ctx: EffectContext): boolean
           /** false for an element without the colour it changes: its own effect plays */
           plays(ctx: EffectContext): boolean
@@ -160,6 +171,11 @@ export interface SvgAsset {
   category?: string
   /** a library asset's pack (svg-asset-library.md, 13 Provenance), when the build knows it */
   pack?: string
+  /** a library asset's rig and view, which name its rig's motions (svg-asset-library.md, 10) */
+  rig?: string
+  view?: string
+  /** a `parts` asset's own ready motions */
+  motions?: string[]
   /** a library asset (not a sample) */
   library?: boolean
   /** a library asset's English name, when its name is another language's */
@@ -178,6 +194,10 @@ export interface SvgSamplesModule {
   ): SvgAsset[]
   /** builds, in slices, the names index `searchSvgAssets` orders the list by */
   prepareSvgNames(assets: readonly SvgAsset[]): Promise<void>
+  /** the library asset `id` for `fetchSvgAsset`, with its own motions, without the index */
+  svgLibraryAsset(
+    id: string,
+  ): (Pick<SvgAsset, 'id' | 'name' | 'url'> & { motions: string[] }) | null
   fetchSvgAsset(
     asset: Pick<SvgAsset, 'id' | 'name' | 'url'>,
     fetcher?: typeof fetch,
@@ -208,12 +228,15 @@ export interface ImageEditorModule {
     signal?: AbortSignal
     target?: HTMLElement
     openInTab?: string
+    selection?: boolean
   }): Promise<{
     blob: Blob
     width: number
     height: number
     newTab?: boolean
     unsaved?: boolean
+    selection?: Uint8Array | null
+    same?: boolean
   } | null>
   /**
    * the one-click cut-out without a dialog (the AI's removeBackground): the picture with its

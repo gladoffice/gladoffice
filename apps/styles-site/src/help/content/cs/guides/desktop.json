@@ -27,7 +27,7 @@
       ],
       "list": [
         {
-          "text": "Další balíčky pro Linux, `.rpm` a Flatpak, přijdou ve verzi Beta. Do té doby AppImage funguje na Fedoře i jiných systémech.",
+          "text": "Další balíčky pro Linux, `.rpm` a Flatpak, se chystají. Do té doby AppImage funguje na Fedoře i jiných systémech.",
           "coming": true
         }
       ]
@@ -39,7 +39,7 @@
           "text": "Vše, co dokument potřebuje k otevření, převodu a uložení, je přímo v aplikaci: převodník dokumentů, rozpoznávání textu ve všech 21 jazycích a **Odstranit pozadí**. Nic z toho se nestahuje při prvním použití."
         },
         {
-          "text": "**Chytré odšumění** v editoru obrázků si ale při prvním použití stáhne model z webu GladOffice."
+          "text": "**Chytré odšumění** v editoru obrázků a rozpoznávání řeči (**Přepsat řeč…**, **Diktovat**) si ale při prvním použití stáhnou model z webu GladOffice."
         },
         {
           "text": "Šablony, obrázky z knihovny a písma GladOffice se při prvním použití stále stahují z webů GladOffice a zůstávají v mezipaměti aplikace. Dokument, který používá jen písma vašeho systému a žádné obrázky z knihovny, funguje zcela bez připojení."
@@ -60,7 +60,16 @@
           "text": "Spustíte-li GladOffice, když už běží, soubory se předají otevřenému oknu."
         },
         {
-          "text": "Řada karet je záhlavím okna s vlastními tlačítky pro minimalizaci, maximalizaci a zavření."
+          "text": "Řádek karet je záhlavím okna a obsahuje tlačítka pro minimalizaci, maximalizaci a zavření. Ve Windows 11 ukažte na tlačítko maximalizace a zvolte rozložení přichycení."
+        },
+        {
+          "text": "**Panel rychlých příkazů** převádí a otevírá soubory z kteréhokoli programu: stiskněte Ctrl+Alt+mezerník (na Macu ⌃⌥⌘mezerník), když GladOffice běží, a napište, co chcete, nebo přetáhněte soubor. Nový soubor se zapíše vedle starého. Nastavení › **Panel rychlých příkazů** zkratku změní nebo vypne."
+        },
+        {
+          "text": "**Převést pomocí GladOffice…** je v místní nabídce souborů ve Windows (ve Windows 11 pod **Zobrazit další možnosti**) a s balíčkem `.deb` ve správcích souborů prostředí KDE a Cinnamon."
+        },
+        {
+          "text": "Při promítání udělá **Ovládání telefonem** z telefonu ve stejné síti dálkové ovládání s vašimi poznámkami a laserovým ukazovátkem ([Prezentace](apps/slides))."
         }
       ]
     },

@@ -114,6 +114,20 @@ describe('the show keys', () => {
     }
   })
 
+  it('Enter and Space on a focused button press it and do not turn the slide', () => {
+    present(3)
+    const exit = button('Exit presentation')
+    exit.focus()
+    for (const k of ['Enter', ' ']) {
+      const press = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })
+      exit.dispatchEvent(press)
+      flushSync()
+      // the browser presses the button unless the show took the key
+      expect(press.defaultPrevented, k).toBe(false)
+      expect(shown(), k).toBe('1 / 3')
+    }
+  })
+
   it('Ctrl+L shows the laser dot where the pointer is, and no ink', () => {
     present(2)
     key('l', { ctrlKey: true })
@@ -729,6 +743,32 @@ describe('the show and the page', () => {
     expect(full).toHaveBeenCalledTimes(1)
     expect(exit).not.toHaveBeenCalled()
     expect(open).toHaveBeenCalledTimes(1)
+  })
+
+  it('a show ended before the browser put it full screen leaves full screen when it comes', async () => {
+    let arrive = () => {}
+    document.documentElement.requestFullscreen = () =>
+      new Promise<void>((resolve) => (arrive = resolve))
+    const exit = vi.fn(() => Promise.resolve())
+    document.exitFullscreen = exit
+    const land = async () => {
+      arrive()
+      for (let i = 0; i < 5; i++) await Promise.resolve()
+    }
+    present(3)
+    await land()
+    expect(exit).not.toHaveBeenCalled()
+    key('Escape')
+    present(3)
+    key('Escape')
+    expect(ui.presenting).toBe(false)
+    expect(exit).not.toHaveBeenCalled()
+    Object.defineProperty(document, 'fullscreenElement', {
+      configurable: true,
+      value: document.documentElement,
+    })
+    await land()
+    expect(exit).toHaveBeenCalledTimes(1)
   })
 
   it('the show takes the keys from a field that had the focus', () => {

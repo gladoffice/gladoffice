@@ -44,7 +44,7 @@
       "text": "DOC nejprve čte LibreOffice, takže stará pole, kreslené objekty či neobvyklá rozložení mohou vypadat trochu jinak než ve Word."
     },
     {
-      "text": "Písma, která nejsou na zařízení, se vykreslí podobným písmem a aplikace je po exportu uvede."
+      "text": "Písma, která nejsou na zařízení, se vykreslí podobným písmem a aplikace je vyjmenuje dřív, než PDF zapíše."
     },
     {
       "text": "Každá stránka obsahuje pod textem obrázek 192 dpi, takže PDF může být větší než z Word."

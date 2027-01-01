@@ -3,11 +3,11 @@
 import type { zh } from './zh'
 
 export const es = {
-  appChartVideo: 'Chart video',
-  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
+  appChartVideo: 'Gráfico en vídeo',
+  appChartVideoNeedsTable: 'Selecciona primero una tabla con encabezados y números.',
   appRemoveBackground: 'Quitar fondo',
-  appPlaceInCell: 'Place in Cell',
-  appPlaceOverCells: 'Place over Cells',
+  appPlaceInCell: 'Colocar en celda',
+  appPlaceOverCells: 'Colocar sobre celdas',
   appEditPicture: 'Editar imagen',
   appDelimitedSaveTitle: '¿Guardar como {format}?',
   appDelimitedSaveBody:
@@ -317,24 +317,24 @@ export const es = {
   appPivotSheetNoStructural:
     'Una tabla dinámica de esta hoja no se movería con sus celdas — aquí no se pueden insertar ni eliminar filas y columnas, ni combinar celdas. Haz el cambio en una hoja sin tabla dinámica, por ejemplo en una copia de los datos.',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'Una tabla dinámica toma sus datos de esta hoja. Debes conservar la fila de encabezado, una fila de datos y una columna de datos. No puedes insertar celdas ni subtotales. Inserta o elimina filas y columnas completas, o trabaja con una copia en otra hoja.',
   appPivotFieldGoesAsk:
-    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
-  appPivotFieldGoes: 'Delete column',
+    '{pivot} usa {fields}. Al eliminar la columna, la tabla dinámica conservará sus valores, pero no podrás actualizarla hasta que quites ese campo de la tabla.',
+  appPivotFieldGoes: 'Eliminar columna',
   appSaveErrPivotSourceShift:
     'Una tabla dinámica lee sus datos de una hoja en la que se insertaron o eliminaron filas o columnas — esto no se puede guardar. Deshaz esos cambios y luego guarda.',
   appSaveSerializeFailed: 'No se pudo guardar el libro; tus cambios siguen en el documento abierto',
   appIconSetUnsupported:
     'Esta combinación de iconos no se puede guardar en xlsx — elige otro conjunto de iconos.',
   appNeedFullLoadSort:
-    'Ordenar, filtrar, mover rangos y dividir texto en columnas requieren el modo de carga completa — este libro es demasiado grande y se carga parcialmente de forma progresiva.',
-  appFullLoadFilterTitle: 'El filtrado requiere la carga completa',
+    'Este libro es grande y contiene fórmulas. Sus celdas no se pueden ordenar, mover, dividir ni quitar como duplicados.',
+  appFullLoadFilterTitle: 'Este comando necesita el libro completo',
   appFullLoadFilterBody:
-    'Este libro es grande y solo se ha cargado parcialmente de forma progresiva. El filtrado (incluido el recuento de valores) necesita los datos completos. ¿Cargar todo el libro ahora?',
+    'Este libro es grande y solo se ha cargado una parte. Este comando necesita todos los datos para ser correcto. ¿Cargar ahora todo el libro y elegir después el comando otra vez?',
   appFullLoadStart: 'Cargar todo',
-  appFullLoadRunning: 'Cargando el libro completo: el filtrado estará disponible al terminar…',
+  appFullLoadRunning: 'Cargando el libro completo…',
   appFullLoadTooLarge:
-    'Este libro es demasiado grande para cargarlo por completo en memoria; el filtrado no está disponible para este archivo.',
+    'Este libro es demasiado grande para cargarlo por completo en memoria, así que este comando no está disponible para este archivo.',
   appDialogCancel: 'Cancelar',
   appPivotSheetNoMove: 'Esta hoja contiene una tabla dinámica — mover rangos aún no se admite.',
   appMergeOverTable:
@@ -399,6 +399,8 @@ export const es = {
   appPictureTooLarge: 'No se admiten imágenes de más de 20 MB.',
   appPictureBadType: 'Solo se admiten imágenes PNG, JPEG o GIF.',
   appPictureInserted: 'Imagen insertada — se escribe en el archivo al guardar (⌘S).',
+  appSheetTooLargeForLines:
+    'Esta hoja es demasiado grande para guardarla después de insertar, eliminar, mover, ordenar o combinar filas, columnas o celdas. Las ediciones de celdas sí se pueden guardar. Haz este cambio en Excel o en un archivo más pequeño.',
   appTableNeedsRows: 'Una tabla necesita una fila de encabezado más al menos una fila de datos.',
   appTableTotalsRow: 'La fila de totales de una tabla no se puede eliminar ni mover.',
   appTableMoveAcrossSheets:
@@ -558,6 +560,8 @@ export const es = {
     'Guardar como .xls o .ods requiere el convertidor de documentos, que no está disponible aquí.',
   appOpened: 'Se abrió {name} — las ediciones de celdas se vuelven a guardar con ⌘S.',
   appOpenFailed: 'No se puede abrir el libro.',
+  appOpenedUnsavable:
+    'GladOffice no puede guardar celdas modificadas en este libro porque su archivo está dañado o construido de forma poco habitual. Ábrelo en Excel, guárdalo como una copia nueva y trabaja en esa copia.',
   appCsvCut:
     'Solo se abrió parte de este archivo: una hoja admite como máximo 1.048.576 filas y 16.384 columnas.',
   appGladsheetInvalid: 'No se puede leer este libro de GladOffice: {details}',
@@ -1199,13 +1203,12 @@ export const es = {
   appGroupProofing: 'Revisión',
   appWorkbookStatsLabel: 'Estadísticas del libro',
   appSheetsCellsFormulas: 'Hojas, celdas, fórmulas',
-  appCheckAccessibility: 'Check Accessibility',
-  appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+  appCheckAccessibility: 'Comprobar accesibilidad',
+  appCheckAccessibilityDetail: 'Encuentra lo que deja fuera a quienes escuchan el libro o ven poco',
   appTranslate: 'Traducir',
   appGroupLanguage: 'Idioma',
   appTranslateTitle: 'Traducir la selección con IA',
-  appTranslateDocument: 'Translate document…',
+  appTranslateDocument: 'Traducir documento…',
   appNewCommentDetail: 'Agregar o editar',
   appDeleteLabel: 'Eliminar',
   appNoteAtSelection: 'Nota en la selección',

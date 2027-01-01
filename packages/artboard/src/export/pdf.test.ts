@@ -28,9 +28,8 @@ const JPEG = Uint8Array.from(
   ),
   (c) => c.charCodeAt(0),
 )
-vi.mock('./rasterize', () => ({
-  withRenderedPage: vi.fn(async () => ({ words: [], jpeg: JPEG, links: [] })),
-}))
+const EMPTY = { words: [], jpeg: JPEG, links: [], tags: { runs: [], runOf: [], links: new Map() } }
+vi.mock('./rasterize', () => ({ withRenderedPage: vi.fn(async () => EMPTY) }))
 vi.mock('../fonts/pdf-faces', () => ({
   pdfFonts: async () => ({
     choose: () => [{ url: 'test:font', bold: false, italic: false }],
@@ -96,6 +95,33 @@ describe('print marks', () => {
     expect(marked.getTrimBox()).toEqual(plain.getMediaBox())
     expect(marked.getMediaBox().x).toBeLessThan(0)
   })
+})
+
+it('a PDF of pages names its language and its title', async () => {
+  const doc = createDocument({ width: 400, height: 300 })
+  doc.name = 'Jahresbericht'
+  doc.pages[0]!.elements = [
+    createText({
+      id: 'a',
+      text: 'Die Kosten sind in diesem Jahr nicht gestiegen, und das ist gut.',
+    }),
+  ]
+  const exported = async () =>
+    PDFDocument.load(await (await exportPdf(doc)).arrayBuffer(), { updateMetadata: false })
+  const lang = (pdf: PDFDocument) =>
+    pdf.catalog.lookup(PDFName.of('Lang'), PDFHexString).decodeText()
+  const pdf = await exported()
+  expect(pdf.getTitle()).toBe('Jahresbericht')
+  expect(lang(pdf)).toBe('de')
+  // a hidden page is not in the file, so it does not name its language
+  const [german] = doc.pages
+  const english = createText({ id: 'b', text: 'The costs of the year.' })
+  doc.pages = [
+    { ...german!, hidden: true },
+    { ...german!, id: 'de', hidden: true },
+    { ...german!, id: 'en', elements: [english] },
+  ]
+  expect(lang(await exported())).toBe('en')
 })
 
 describe('coveredLeaves', () => {
@@ -231,8 +257,12 @@ describe('exportPdf', () => {
     const words: Awaited<ReturnType<typeof readWords>> =
       await vi.mocked(readWords).mock.results[0]!.value
     expect(words.map((word) => word.text)).toEqual(['Uncovered'])
-    expect(ops.match(/ Do\b/g)).toHaveLength(1)
+    // the picture, and once more over the covered text: its place in the structure
+    expect(ops.match(/ Do\b/g)).toHaveLength(2)
     expect(ops.match(/\bBT\b/g)).toHaveLength(1)
+    expect(ops.match(/\bBDC\b/g)).toHaveLength(2)
+    expect(ops.match(/\/Artifact BMC/g)).toHaveLength(1)
+    expect(pdf.catalog.has(PDFName.of('StructTreeRoot'))).toBe(true)
   })
 
   /** the PDF's page sizes in points, rounded to 0.01 */
@@ -371,6 +401,12 @@ describe('exportPdf', () => {
       linked(200, 100, { url: 'mailto:team@example.com' }),
       linked(250, 200, { url: 'javascript:alert(1)' }),
       linked(20, 200, { page: 'gone' }),
+      createText({ x: -900, text: 'Off the page', link: { url: 'https://example.com/off' } }),
+      createText({
+        ...{ x: 0, y: 0, width: 100, height: 50, opacity: 0 },
+        text: 'Confidential draft',
+        link: { url: 'https://example.com/area' },
+      }),
       {
         id: 'group',
         type: 'group',
@@ -400,9 +436,14 @@ describe('exportPdf', () => {
         (annot.get(PDFName.of('A')) as PDFDict).get(PDFName.of('URI')) as PDFHexString
       ).decodeText(),
     }))
+    // a transparent text is not told
+    expect((annots.at(-2)!.get(PDFName.of('Contents')) as PDFHexString).decodeText()).toBe(
+      'https://example.com/area',
+    )
     expect(links).toEqual([
       { subtype: '/Link', rect: [10, 110, 60, 135], url: 'https://example.com/%E6%9D%B1%E4%BA%AC' },
       { subtype: '/Link', rect: [100, 75, 150, 100], url: 'mailto:team@example.com' },
+      { subtype: '/Link', rect: [0, 125, 50, 150], url: 'https://example.com/area' },
       { subtype: '/Link', rect: [70, 15, 120, 40], url: 'http://example.com/search?q=1)' },
     ])
     vi.unstubAllGlobals()
@@ -412,13 +453,18 @@ describe('exportPdf', () => {
     const doc = { ...createDocument({ width: 400, height: 300 }), kind: 'deck' as const }
     doc.pages = ['one', 'two'].map((id) => ({ ...structuredClone(doc.pages[0]!), id }))
     const box = (x: number, y: number) => new DOMRect(x, y, 100, 20)
+    doc.pages[0]!.elements = [createText({ id: 'b' }), createText({ id: 'c', opacity: 0 })]
+    Range.prototype.getClientRects = () => [box(200, 100)] as unknown as DOMRectList
+    const whole = new DOMRect(0, 0, 400, 300)
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(whole)
     vi.mocked(withRenderedPage).mockImplementation(async (page, _w, _h, capture) => {
-      const node = document.createElement('div')
+      // a style is computed only in the document
+      const node = document.body.appendChild(document.createElement('div'))
       if (page.id === 'one')
         node.innerHTML =
-          '<div data-el-id="a" data-link-page="two"></div><div data-el-id="b"><span data-link-url="tel:+31104653995">two lines</span></div>'
-      node.getBoundingClientRect = () => new DOMRect(0, 0, 400, 300)
-      const [slide, words] = node.querySelectorAll('[data-link-page],[data-link-url]')
+          '<div data-el-id="a" data-link-page="two"></div><div data-el-id="b"><span data-link-url="tel:+31104653995">two lines</span></div><div data-el-id="c" style="opacity:0"><span data-link-url="https://example.com/">unseen</span></div>'
+      const [slide, words, unseen] = node.querySelectorAll('[data-link-page],[data-link-url]')
+      if (unseen) unseen.getClientRects = () => [box(0, 0)] as unknown as DOMRectList
       if (slide) slide.getBoundingClientRect = () => box(20, 40)
       if (words)
         words.getClientRects = () => [box(200, 100), box(20, 120)] as unknown as DOMRectList
@@ -442,7 +488,7 @@ describe('exportPdf', () => {
   it("each PDF page's progress paints before the next page is drawn", async () => {
     vi.mocked(withRenderedPage).mockImplementation(async () => {
       steps.push('draw')
-      return { words: [], jpeg: JPEG, links: [] }
+      return EMPTY
     })
     steps.length = 0
     const doc = createDocument({ width: 800, height: 600 })

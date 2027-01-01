@@ -4,8 +4,8 @@
 
 Remove Background for every editor's pictures: the shared dialog, the colour method
 (clear a picked background colour) and the one-click subject cut-out (U²-Net small in
-onnxruntime-web, in a worker). Also the image editor's Smart Upscale & Enhance (Real-ESRGAN
-general x4v3: 2×, 4× or Enhance at the same size), in the same worker and runtime.
+onnxruntime-web, in a worker). Also Smart Upscale & Enhance for the image editor, Design and Slides
+(Real-ESRGAN general x4v3: 2×, 4× or Enhance at the same size), in the same worker and runtime.
 Everything loads on first use. An editor opens a dialog and applies the returned picture
 through its own undoable change; this package changes no document. The image editor
 (`@gladoffice/image-editor`) uses the same dialogs on a layer.
@@ -34,6 +34,9 @@ through its own undoable change; this package changes no document. The image edi
   the same dialog for Smart Denoise; resolves with `{ keepGrain, estimateMs }`, or `null`.
   `openColorize({ pixels, lang, target?, signal? })`, the same dialog for Colorize; resolves
   with `{ strength, ab }` (the model's one run), or `null`.
+- `./larger`, `./LargerModel.svelte`: the larger models of the desktop app (`LARGER_MODELS`) and the
+  line that offers to download one (docs/spec/desktop.md, Larger AI models). Their files are the
+  `larger` pack in `larger/`.
 - `./colorize`: `colorizeAb(pixels, { onDownload?, signal? })` runs Colorize's model (DDColor
   tiny) once on the picture's 512 × 512 grey (made on the page) and resolves with its a*b* at
   512 × 512 and `ms`; `colorizeMerge(pixels, ab, strength, signal?)` gives the coloured picture
@@ -81,9 +84,7 @@ through its own undoable change; this package changes no document. The image edi
 `tests/upscale-model.test.ts` runs the real upscale model in onnxruntime-web's WebAssembly
 build under Node; `tests/denoise-model.test.ts` the denoise model, when its pack is fetched.
 
-E2E: `e2e/web/remove-background.spec.ts`, `e2e/web/image-editor-upscale.spec.ts`. Note: the
-root `test:all` and `typecheck:all` do not run this package; `test` and `typecheck` at the
-root do.
+E2E: `e2e/web/remove-background.spec.ts`, `e2e/web/image-editor-upscale.spec.ts`.
 
 ## Rules
 

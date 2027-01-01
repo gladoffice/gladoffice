@@ -1,0 +1,58 @@
+{
+  "title": "LRC-Datei: synchrone Liedtexte und wie man sie bearbeitet | GladOffice",
+  "description": ".lrc enthält den Liedtext eines Songs mit der Zeit jeder Zeile. Sehen Sie, was darin steckt, korrigieren Sie Zeilen und Zeiten und wandeln Sie LRC in SRT oder VTT um.",
+  "h1": "LRC",
+  "name": "Synchroner LRC-Liedtext",
+  "lead": "Eine LRC-Datei ist eine Textdatei mit dem Liedtext eines Songs und dem Zeitpunkt, zu dem jede Zeile gesungen wird. Musikplayer zeigen die Zeilen, während der Song läuft.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.lrc`"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Reiner Text, vor jeder Zeile eine Zeit in eckigen Klammern"
+    },
+    {
+      "label": "Zeitschritt",
+      "value": "Eine Hundertstelsekunde"
+    },
+    {
+      "label": "Standard",
+      "value": "Keiner; die Player folgen derselben Konvention"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was darin steckt",
+      "paragraphs": [
+        "Eine Zeile lautet `[01:23.45]Wörter des Songs`. Mehrere Zeiten vor einer Zeile wiederholen sie, etwa für einen Refrain. Tags wie `[ti:]`, `[ar:]` und `[al:]` nennen Titel, Interpret und Album, und `[offset:]` verschiebt alle Zeiten gemeinsam.",
+        "LRC hat für jede Zeile einen Anfang und kein Ende: Eine Zeile bleibt, bis die nächste beginnt oder bis zu einer Zeit ohne Wörter."
+      ]
+    },
+    {
+      "h2": "Was der Untertitel-Editor mit LRC macht",
+      "list": [
+        {
+          "text": "Zeigt jede Zeile als Untertitel mit Anfang und Ende. Die letzte Zeile erhält fünf Sekunden, bis Sie ihr Ende setzen."
+        },
+        {
+          "text": "Behält eine Zeile mit mehreren Zeiten als eine Zeile in der Datei, solange Sie keinen ihrer Untertitel bearbeiten."
+        },
+        {
+          "text": "Verknüpft den Song, sodass Sie den Anfang jeder Zeile mit der Taste `[` setzen können, während er läuft."
+        },
+        {
+          "text": "Warnt, wenn etwas, das Sie hinzugefügt haben, nicht in LRC passt, etwa ein Zeilenumbruch in einem Untertitel oder zwei überlappende Zeilen."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "subtitles",
+      "text": "Bearbeitet die Zeilen und ihre Zeiten und speichert sie als LRC oder als Untertitel für ein Video."
+    }
+  ],
+  "related": ["formats/srt", "formats/ass", "formats/mp3"]
+}

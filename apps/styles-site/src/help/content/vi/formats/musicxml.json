@@ -52,7 +52,7 @@
       "h2": "GladOffice đọc thế nào",
       "paragraphs": [
         "Ứng dụng Âm nhạc và bản nhạc đọc MusicXML 3.x và 4.0 không yêu cầu mạng, chuyển thành bản nhạc riêng. Giữ nốt, bè, nối, chùm nốt, nốt láy, nhắc lại, khung kết, cường độ, luyến, hoa mỹ, ký hiệu pedal và lời.",
-        "Bỏ bố trí trang, ngắt hệ khuông, hướng thân nốt, nhóm móc, phông và màu: ứng dụng tự dàn lại cho màn hình, PDF. Ngón bấm và glissando được giữ để xuất MusicXML."
+        "Bỏ bố trí trang, ngắt hệ khuông, hướng thân nốt, nhóm móc, phông và màu: ứng dụng tự dàn lại bản nhạc cho màn hình và PDF. Ngón bấm và glissando được giữ để xuất MusicXML. Tablature guitar trở thành tablature dưới khuông nhạc của nó."
       ]
     }
   ],
@@ -98,7 +98,7 @@
     },
     {
       "q": "Tôi có thể mở tệp MuseScore không?",
-      "a": "Chưa: sắp có mở `.mscz`. Trước đó, xuất MusicXML từ MuseScore rồi mở tệp đó."
+      "a": "Được, tệp của MuseScore 3 hoặc 4: xem [MSCZ](formats/mscz). GladOffice không ghi tệp MuseScore; MusicXML là đường quay lại."
     }
   ],
   "related": ["formats/mxl", "formats/mid", "formats/abc", "formats/gladmusic"]

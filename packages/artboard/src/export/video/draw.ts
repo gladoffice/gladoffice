@@ -10,12 +10,14 @@ import type { MaskPlan } from '../../animation/pieces'
 import { canvasBlend } from '../../animation/clip-shape'
 import {
   IDENTITY,
+  boxOf,
   clipOf,
   filtersOf,
   invert,
   motionMatrix,
   mul,
   parseOrigin,
+  scaleOf,
   type ClipShape,
   type DrawOp,
   type FilterFn,
@@ -26,7 +28,9 @@ import {
   type SoftMask,
 } from './scene'
 import { slides } from './blur'
+import { filterReach, shared } from './nest'
 import { vectorPicture } from './stroke-draw'
+import { tinted } from './tint'
 import { imageFilterCss } from '../../utils/image-filters'
 
 export type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
@@ -35,6 +39,8 @@ export type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 export interface Picture {
   image: CanvasImageSource
   rect: { x: number; y: number; w: number; h: number }
+  /** only so many px of the image, from its top left corner (a group's canvas) */
+  part?: [number, number]
 }
 
 /** a layer's pictures: its own, a boil's frames and its element's colours (LayerMeta.tints) */
@@ -64,14 +70,34 @@ export interface DrawnPage {
 }
 
 /**
- * canvases of the frame's size for the work between layers: `page`, `layer`, `mask`, `run`,
- * `blur` (a motion-blurred run and its copies) and `film`
- * (the frame before its grade, look.ts)
+ * canvases of the frame's size, or of `w` × `h` where that is larger, for the work between
+ * layers: `page`, `layer`, `mask`, `run`, `blur` (a motion-blurred run and its copies),
+ * and `film` (the frame before its grade, look.ts). `group-n` (a group drawn as one, n groups
+ * deep) is only `w` × `h` or a little more; `run-small` and `blur-small` are SMALL px a side
  */
-export type Scratch = (name: 'page' | 'layer' | 'mask' | 'blur' | 'run' | 'film') => {
+export type Scratch = (
+  name:
+    | 'page'
+    | 'layer'
+    | 'mask'
+    | 'blur'
+    | 'run'
+    | 'film'
+    | 'run-small'
+    | 'blur-small'
+    | `group-${number}`,
+  w?: number,
+  h?: number,
+) => {
   canvas: CanvasImageSource
   ctx: Ctx2D
 }
+
+/**
+ * The side of the canvases a small run is blurred on: drawing from a canvas and then on it
+ * again copies all of it, which cost each small mover 4 ms at 1080p, whatever its size
+ */
+export const SMALL = 512
 
 const placed = (p: Placement, shake?: [number, number]): Mat => [
   p.scale,
@@ -116,8 +142,16 @@ export function filterString(filters: readonly FilterFn[], scale: number): strin
     .join(' ')
 }
 
-/** a matrix's average scale (filter lengths follow the element's own scale, as in CSS) */
-const scaleOf = (m: Mat) => Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2]))
+/**
+ * Keeps what is drawn next to an output px box: a filter's work covers the whole canvas
+ * otherwise (30 ms at 1080p for the smallest picture)
+ */
+function clipTo(ctx: Ctx2D, x: number, y: number, w: number, h: number) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.beginPath()
+  ctx.rect(x, y, w, h)
+  ctx.clip()
+}
 
 /** generated mask frames, by plan and frame (each computed once) */
 const maskFrames = new Map<string, CanvasImageSource>()
@@ -176,24 +210,38 @@ function paintMask(ctx: Ctx2D, m: SoftMask, at: Mat) {
 }
 
 /**
- * the picture a draw op shows: a sample, its shape stroked as far as it is drawn, a boil
- * frame, or its own
+ * the picture a draw op shows: a sample, its shape stroked as far as it is drawn or painted
+ * in its colour, a boil frame, or its own
  */
 function pictureOf(op: DrawOp, page: DrawnPage): Picture | null | undefined {
   const layer = page.layers[op.layer]
   if (op.sample !== undefined || op.glyphs !== undefined) return page.samples?.get(op.layer)
   const rest = op.deep !== undefined ? page.samples?.get(op.layer) : layer?.picture
-  const vector = op.vector && page.meta.layers[op.layer]?.vector
+  const meta = page.meta.layers[op.layer]
+  const vector = op.vector ? meta?.vector : op.tint && meta?.recolour
   const box = vector && page.meta.targets[vector.id]?.box
-  if (vector && box && rest) return vectorPicture(vector, box, rest, op.vector!)
+  if (vector && box && rest)
+    return vectorPicture(
+      op.tint ? tinted(vector, op.tint) : vector,
+      box,
+      rest,
+      op.vector ?? { draw: [] },
+    )
   if (op.deep !== undefined) return rest
   if (op.boil !== undefined && layer?.boil?.has(op.boil)) return layer.boil.get(op.boil)
   if (op.tint !== undefined && layer?.tints?.has(op.tint)) return layer.tints.get(op.tint)
   return layer?.picture
 }
 
-/** the layer itself: clips, filters, then its picture or its clip's frame */
-function paintLayer(ctx: Ctx2D, op: DrawOp, page: DrawnPage, at: Mat, alpha: number) {
+/** the layer itself: clips, filters, then its picture (`group`: a group's) or its clip's frame */
+function paintLayer(
+  ctx: Ctx2D,
+  op: DrawOp,
+  page: DrawnPage,
+  at: Mat,
+  alpha: number,
+  group?: Picture,
+) {
   const meta = page.meta.layers[op.layer]
   ctx.save()
   ctx.globalAlpha = Math.min(1, Math.max(0, alpha))
@@ -203,8 +251,7 @@ function paintLayer(ctx: Ctx2D, op: DrawOp, page: DrawnPage, at: Mat, alpha: num
     ctx.setTransform(...mul(at, c.matrix))
     clipPath(ctx, c.shape)
   }
-  if (op.filters?.length)
-    ctx.filter = filterString(op.filters, page.placement.scale * scaleOf(op.matrix))
+  if (op.filters?.length) ctx.filter = filterString(op.filters, page.placement.scale)
   const frame = meta?.media ? page.clips?.get(meta.media) : undefined
   if (op.clip !== undefined && op.clipBox && frame) {
     // the clip's own picture, contained in its box as the show's player shows it, or
@@ -214,7 +261,7 @@ function paintLayer(ctx: Ctx2D, op: DrawOp, page: DrawnPage, at: Mat, alpha: num
     const crop = meta?.frame ?? { scale: 1, x: 0.5, y: 0.5 }
     const s = (cover ? Math.max : Math.min)(w / frame.width, h / frame.height) * crop.scale
     ctx.setTransform(...mul(at, op.clipBox.matrix))
-    if (cover || crop.scale > 1) {
+    if (cover || meta?.frame) {
       ctx.beginPath()
       ctx.rect(0, 0, w, h)
       ctx.clip()
@@ -224,7 +271,7 @@ function paintLayer(ctx: Ctx2D, op: DrawOp, page: DrawnPage, at: Mat, alpha: num
     if (look) {
       const k = page.placement.scale * scaleOf(op.clipBox.matrix)
       const css = imageFilterCss({ ...look, blur: look.blur * k })
-      if (css) ctx.filter = ctx.filter && ctx.filter !== 'none' ? `${ctx.filter} ${css}` : css
+      if (css) ctx.filter = ctx.filter && ctx.filter !== 'none' ? `${css} ${ctx.filter}` : css
     }
     ctx.drawImage(
       frame,
@@ -234,11 +281,18 @@ function paintLayer(ctx: Ctx2D, op: DrawOp, page: DrawnPage, at: Mat, alpha: num
       frame.height * s,
     )
   } else {
-    const picture = pictureOf(op, page)
+    const picture = group ?? pictureOf(op, page)
     if (picture) {
-      ctx.setTransform(...mul(at, op.matrix))
+      const m = mul(at, op.matrix)
       const { x, y, w, h } = picture.rect
-      ctx.drawImage(picture.image, x, y, w, h)
+      if (op.filters?.length) {
+        const reach = filterReach(op.filters) * page.placement.scale
+        const [x0, y0, x1, y1] = boxOf(picture.rect, [m], reach + 2).map(Math.round)
+        clipTo(ctx, x0!, y0!, x1! - x0!, y1! - y0!)
+      }
+      ctx.setTransform(...m)
+      if (picture.part) ctx.drawImage(picture.image, 0, 0, ...picture.part, x, y, w, h)
+      else ctx.drawImage(picture.image, x, y, w, h)
     }
   }
   ctx.restore()
@@ -313,14 +367,22 @@ function drawRun(
   trail: NonNullable<DrawOp['trail']>,
   page: DrawnPage,
   scratch: Scratch,
-  shake?: [number, number],
+  shake: [number, number] | undefined,
+  depth: number,
 ) {
-  const at = placed(page.placement, shake)
-  const r = scratch('run')
-  const { width, height } = r.ctx.canvas
-  const box = runBox(ops, trail, page, at, width, height)
+  const { width, height } = ctx.canvas
+  const box = opsBox(ops, depth, endsOf(trail), 2 + (trail.smear ?? 0) * 3, page, shake, [
+    width,
+    height,
+  ])
   if (!box) return
-  const [x, y, w, h] = box
+  const [left, top, w, h] = box
+  // a small run in the corner of canvases of its own, the page moved under them
+  const small = Math.max(w, h) <= SMALL && width * height > 2 * SMALL * SMALL
+  const [x, y] = small ? [0, 0] : [left, top]
+  if (small) page = movedPage(page, -left, -top)
+  const at = placed(page.placement, shake)
+  const r = small ? scratch('run-small') : scratch('run', width, height)
   const reset = (c: Ctx2D) => {
     c.setTransform(1, 0, 0, 1, 0, 0)
     c.globalAlpha = 1
@@ -329,8 +391,8 @@ function drawRun(
     c.clearRect(x, y, w, h)
   }
   reset(r.ctx)
-  for (const op of ops) drawOp(r.ctx, op, page, scratch, shake)
-  const b = scratch('blur')
+  drawOps(r.ctx, ops, page, scratch, shake, depth, false)
+  const b = small ? scratch('blur-small') : scratch('blur', width, height)
   reset(b.ctx)
   b.ctx.globalCompositeOperation = 'lighter'
   b.ctx.globalAlpha = 1 / trail.moves.length
@@ -349,56 +411,138 @@ function drawRun(
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   ctx.globalAlpha = 1
   ctx.globalCompositeOperation = 'source-over'
-  if (trail.smear) ctx.filter = `blur(${num(trail.smear)}px)`
-  ctx.drawImage(b.canvas, x, y, w, h, x, y, w, h)
+  if (trail.smear) {
+    clipTo(ctx, left, top, w, h)
+    ctx.filter = `blur(${num(trail.smear)}px)`
+  }
+  ctx.drawImage(b.canvas, x, y, w, h, left, top, w, h)
   ctx.restore()
 }
 
+const endsOf = ({ moves }: NonNullable<DrawOp['trail']>) => [IDENTITY, moves[0]!, moves.at(-1)!]
+
+/** the page moved by output px, to be drawn on a canvas that shows another part of it */
+const movedPage = (page: DrawnPage, x: number, y: number): DrawnPage => ({
+  ...page,
+  placement: { ...page.placement, x: page.placement.x + x, y: page.placement.y + y },
+})
+
 /**
- * The output px box a run's copies cover, with room for its smear, inside the frame; null
- * when it lies wholly outside. A filter (a shadow, a glow) may draw past a layer's picture:
- * such a run takes the whole frame.
+ * The output px box `ops` cover under each of `moves`, with room for what their filters (a
+ * shadow, a glow) and those of their groups from `depth` on draw past their pictures and
+ * `pad` px more, inside the canvas grown by `past`; null when it lies wholly outside. Ops
+ * with pieces, which fly anywhere, take all of it. With `trails`, a motion-blurred run
+ * inside covers what its copies do.
  */
-function runBox(
+function opsBox(
   ops: DrawOp[],
-  trail: NonNullable<DrawOp['trail']>,
+  depth: number,
+  moves: Mat[],
+  pad: number,
   page: DrawnPage,
-  at: Mat,
-  width: number,
-  height: number,
+  shake: [number, number] | undefined,
+  [width, height]: [number, number],
+  past = 0,
+  trails = false,
 ): [number, number, number, number] | null {
-  let x0 = Infinity
-  let y0 = Infinity
-  let x1 = -Infinity
-  let y1 = -Infinity
-  const ends = [IDENTITY, trail.moves[0]!, trail.moves.at(-1)!]
+  let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity]
+  const at = placed(page.placement, shake)
+  const rest = { moves, pad }
+  let run = 0
   for (const op of ops) {
-    const r = page.meta.layers[op.layer]?.rect
-    if (!r || op.filters?.length || op.pieces?.length) return [0, 0, width, height]
-    for (const move of ends) {
-      const m = mul(mul(at, move), op.matrix)
-      for (const [px, py] of [
-        [r.x, r.y],
-        [r.x + r.w, r.y],
-        [r.x, r.y + r.h],
-        [r.x + r.w, r.y + r.h],
-      ] as const) {
-        const ox = m[0] * px + m[2] * py + m[4]
-        const oy = m[1] * px + m[3] * py + m[5]
-        x0 = Math.min(x0, ox)
-        y0 = Math.min(y0, oy)
-        x1 = Math.max(x1, ox)
-        y1 = Math.max(y1, oy)
-      }
+    if (trails && op.trail) {
+      moves = endsOf(op.trail)
+      pad = rest.pad + (op.trail.smear ?? 0) * 3
+      run = op.trail.count
+    } else if (--run <= 0) ({ moves, pad } = rest)
+    // letters fly out of the box their text rests in
+    const taken = op.sample !== undefined || op.glyphs !== undefined
+    const r = (taken ? page.samples?.get(op.layer) : page.meta.layers[op.layer])?.rect
+    if (!r || op.pieces?.length) return [-past, -past, width + 2 * past, height + 2 * past]
+    const looks = [op, ...(op.groups?.slice(depth) ?? [])]
+    const reach = looks.reduce((sum, l) => sum + filterReach(l.filters), 0) * page.placement.scale
+    const of = (rect: Picture['rect'], m: Mat) =>
+      boxOf(
+        rect,
+        moves.map((move) => mul(mul(at, move), m)),
+        pad + reach,
+      )
+    const boxes = [of(r, op.matrix)]
+    // a clip's frame may fill more of its box than its poster did
+    if (op.clipBox)
+      boxes.push(of({ x: 0, y: 0, w: op.clipBox.w, h: op.clipBox.h }, op.clipBox.matrix))
+    for (const b of boxes) {
+      x0 = Math.min(x0, b[0])
+      y0 = Math.min(y0, b[1])
+      x1 = Math.max(x1, b[2])
+      y1 = Math.max(y1, b[3])
     }
   }
-  const pad = 2 + (trail.smear ?? 0) * 3
-  const left = Math.max(0, Math.floor(x0 - pad))
-  const top = Math.max(0, Math.floor(y0 - pad))
-  const right = Math.min(width, Math.ceil(x1 + pad))
-  const bottom = Math.min(height, Math.ceil(y1 + pad))
+  const left = Math.max(-past, Math.floor(x0))
+  const top = Math.max(-past, Math.floor(y0))
+  const right = Math.min(width + past, Math.ceil(x1))
+  const bottom = Math.min(height + past, Math.ceil(y1))
   if (right <= left || bottom <= top) return null
   return [left, top, right - left, bottom - top]
+}
+
+/**
+ * The ops of one group (nest.ts) drawn on a canvas of their own, and that picture put on
+ * `ctx` with the group's filters, clips, masks, opacity and blend, as CSS does
+ */
+function drawGroup(
+  ctx: Ctx2D,
+  ops: DrawOp[],
+  page: DrawnPage,
+  scratch: Scratch,
+  shake: [number, number] | undefined,
+  depth: number,
+  trails: boolean,
+) {
+  const look = ops[0]!.groups![depth]!
+  if (look.alpha <= 0) return
+  const { width, height } = ctx.canvas
+  // what lies so far outside the canvas is blurred into it; never more than its own size
+  const past = Math.min(
+    Math.ceil(filterReach(look.filters) * page.placement.scale),
+    Math.max(width, height),
+  )
+  const size: [number, number] = [width, height]
+  const box = opsBox(ops, depth + 1, [IDENTITY], 2, page, shake, size, past, trails)
+  if (!box) return
+  const [x, y, w, h] = box
+  const { canvas, ctx: own } = scratch(`group-${depth}`, w, h)
+  own.setTransform(1, 0, 0, 1, 0, 0)
+  own.clearRect(0, 0, w, h)
+  drawOps(own, ops, movedPage(page, -x, -y), scratch, shake, depth + 1, trails)
+  // the picture is in output px already
+  const op = { ...look, layer: -1, matrix: invert(placed(page.placement, shake)) }
+  drawOp(ctx, op, page, scratch, shake, { image: canvas, rect: { x, y, w, h }, part: [w, h] })
+}
+
+/** draw ops in order: a motion-blurred run, a group or a layer at a time */
+function drawOps(
+  ctx: Ctx2D,
+  ops: DrawOp[],
+  page: DrawnPage,
+  scratch: Scratch,
+  shake?: [number, number],
+  depth = 0,
+  trails = true,
+) {
+  for (let i = 0; i < ops.length;) {
+    const op = ops[i]!
+    // the ops in its group at this depth
+    let n = 0
+    while (op.groups?.[depth] && shared(op, ops[i + n]) > depth) n++
+    const trail = trails ? op.trail : undefined
+    const count = trail && trail.count >= n ? trail.count : n || 1
+    const part = ops.slice(i, i + count)
+    if (trail && trail.count >= n) drawRun(ctx, part, trail, page, scratch, shake, depth)
+    else if (n) drawGroup(ctx, part, page, scratch, shake, depth, trails)
+    else drawOp(ctx, op, page, scratch, shake)
+    i += count
+  }
 }
 
 function drawOp(
@@ -407,6 +551,7 @@ function drawOp(
   page: DrawnPage,
   scratch: Scratch,
   shake?: [number, number],
+  group?: Picture,
 ) {
   const at = placed(page.placement, shake)
   // a blend mixes the layer with what is drawn below it (motion/masks-blend.md 10.5)
@@ -415,17 +560,17 @@ function drawOp(
     if (!op.masks?.length) {
       ctx.save()
       ctx.globalCompositeOperation = blend
-      paintLayer(ctx, op, page, at, op.alpha)
+      paintLayer(ctx, op, page, at, op.alpha, group)
       ctx.restore()
     } else {
       // masked: the layer on its own canvas, each mask cut out of it, then on the frame
-      const layer = scratch('layer')
-      const mask = scratch('mask')
+      const layer = scratch('layer', ctx.canvas.width, ctx.canvas.height)
+      const mask = scratch('mask', ctx.canvas.width, ctx.canvas.height)
       const { width, height } = layer.ctx.canvas
       layer.ctx.setTransform(1, 0, 0, 1, 0, 0)
       layer.ctx.globalCompositeOperation = 'source-over'
       layer.ctx.clearRect(0, 0, width, height)
-      paintLayer(layer.ctx, op, page, at, 1)
+      paintLayer(layer.ctx, op, page, at, 1, group)
       for (const m of op.masks) {
         paintMask(mask.ctx, m, at)
         layer.ctx.save()
@@ -460,16 +605,7 @@ function drawPage(
   ctx.beginPath()
   ctx.rect(0, 0, page.meta.width, page.meta.height)
   ctx.clip()
-  for (let i = 0; i < draw.ops.length;) {
-    const op = draw.ops[i]!
-    if (op.trail) {
-      drawRun(ctx, draw.ops.slice(i, i + op.trail.count), op.trail, page, scratch, draw.shake)
-      i += op.trail.count
-    } else {
-      drawOp(ctx, op, page, scratch, draw.shake)
-      i++
-    }
-  }
+  drawOps(ctx, draw.ops, page, scratch, draw.shake)
   ctx.restore()
 }
 

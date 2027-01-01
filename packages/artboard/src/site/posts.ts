@@ -9,6 +9,11 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/
 const text = (v: unknown) =>
   typeof v === 'string' && v.trim() ? v.trim().replace(/\s+/g, ' ') : undefined
 
+/** an address of an article: small letters of any script, digits (not alone: `blog/2/` is the
+ * list's second page) and hyphens */
+const isPostSlug = (v: string) =>
+  /^(?!\d+$)(?!-+$)[\p{L}\p{N}\p{M}-]{1,80}$/u.test(v) && v === v.normalize('NFC').toLowerCase()
+
 /** `raw` as post metadata: each field well-formed or gone; undefined without a valid date */
 export function cleanPost(raw: unknown): PagePost | undefined {
   if (!raw || typeof raw !== 'object') return undefined
@@ -25,6 +30,7 @@ export function cleanPost(raw: unknown): PagePost | undefined {
     if (tags.length) out.tags = tags
   }
   if (r.draft === true) out.draft = true
+  if (typeof r.slug === 'string') out.slug = isPostSlug(r.slug) ? r.slug : ''
   return out
 }
 

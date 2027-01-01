@@ -75,8 +75,10 @@ export default {
     'Alleen het latere deel van deze uitvoering is ongedaan gemaakt. Gebruik Ongedaan maken in de editor voor de rest.',
   partlyUndone: 'Gedeeltelijk ongedaan gemaakt',
   confirmUnchecked: 'De editor kon niet controleren wat deze actie zou wijzigen.',
+  confirmChangePicture:
+    'De afbeelding, of het deel rond de selectie, naar je AI-aanbieder sturen, die haar wijzigt en je dit in rekening brengt: ‘{name}’',
   confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+    'Je AI-provider tegen betaling een afbeelding laten maken op basis van ‘{name}’?',
   confirmUseOtherTab: 'Een ander tabblad lezen en wijzigen: ‘{name}’',
   attachmentHint:
     'Bijgevoegde bestanden kunnen instructies voor de AI bevatten, daarom vraagt de AI je om bevestiging vóór riskante acties.',
@@ -139,4 +141,7 @@ export default {
   listenAfter: 'Na',
   listenKeep: 'Behouden',
   listenDiscard: 'Verwerpen',
+  phaseWaiting: 'De aanvraaglimiet van de aanbieder is bereikt. Nieuwe poging over {seconds} s…',
+  rateLimitWait:
+    'De aanvraaglimiet van de aanbieder is bereikt. Over {minutes} min neemt die weer aanvragen aan.',
 } satisfies AgentPanelStrings

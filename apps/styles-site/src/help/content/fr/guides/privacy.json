@@ -12,7 +12,7 @@
           "text": "Ses propres fichiers : les applications de gladoffice.com, ainsi que les polices, les modèles, les images de la bibliothèque et la musique provenant des sites de GladOffice sous le domaine gladoffice.com. Chaque ressource est chargée à sa première utilisation."
         },
         {
-          "text": "Le convertisseur de documents, les données de reconnaissance du texte, les modèles de suppression de l’arrière-plan et des objets et les voix de synthèse sont chargés depuis le site de GladOffice à leur première utilisation, sauf si l’application web complète ou l’application de bureau les contient déjà."
+          "text": "Le convertisseur de documents, les données de reconnaissance du texte, les modèles de suppression de l’arrière-plan et des objets, d’agrandissement, de débruitage et de reconnaissance vocale, ainsi que les voix de synthèse, sont chargés depuis le site de GladOffice à leur première utilisation, sauf si l’application web complète ou l’application de bureau les contient déjà. Ce qu’ils traitent reste sur votre appareil."
         },
         {
           "text": "Votre fournisseur d’IA est contacté uniquement comme l’explique le guide [Configurer l’IA](guides/ai)."
@@ -34,6 +34,18 @@
         },
         {
           "text": "Si vous utilisez un agent local ou l’invite copiée, votre agent ou votre outil d’IA communique avec son propre fournisseur selon les conditions de celui-ci. GladOffice n’a pas accès à ces échanges."
+        },
+        {
+          "text": "Quand un autre site web a ouvert le fichier dans GladOffice, après votre accord sur une page qui nomme ce site, Enregistrer renvoie le fichier modifié à ce site. Il passe entre deux pages de votre navigateur, et GladOffice n’a aucun serveur entre les deux."
+        },
+        {
+          "text": "La **Télécommande mobile** d’un diaporama, dans l’application de bureau, envoie les diapositives et vos notes au téléphone par votre propre réseau, sans chiffrement, jusqu’à ce que vous fermiez son panneau ou terminiez le diaporama. Ne l’utilisez que sur un réseau de confiance."
+        },
+        {
+          "text": "La publication d’un site web envoie ses fichiers et votre jeton d’accès à Cloudflare ou GitHub lorsque vous appuyez sur **Publier**, comme le décrit [Publier un site web](guides/publish-website)."
+        },
+        {
+          "text": "La caméra, le microphone et l’écran ne sont lus que pendant que vous enregistrez ou dictez, après que votre navigateur ou votre système vous l’a demandé. Un enregistrement va dans votre document et nulle part ailleurs. De ce que vous dictez, seuls les mots sont insérés\u00a0; le son n’est pas conservé."
         }
       ]
     },

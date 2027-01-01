@@ -9,7 +9,7 @@
       "h2": "Vytvoření nebo otevření dokumentu",
       "list": [
         {
-          "text": "Každá karta na domovské stránce vytvoří nový dokument v příslušné aplikaci. Totéž udělá adresa jako `gladoffice.com/new/doc`, když ji otevřete ze záložky nebo odkazu. Stejně fungují `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text` a `music`."
+          "text": "Každá karta na domovské stránce vytvoří nový dokument v příslušné aplikaci. Totéž udělá adresa jako `gladoffice.com/new/doc`, když ji otevřete ze záložky nebo odkazu. Stejně fungují `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text`, `music`, `image`, `svg`, `audio` a `subtitles`."
         },
         {
           "text": "V adrese fungují i názvy formátů. Adresy `/new/docx`, `/new/xlsx` a `/new/pptx` vytvoří dokument, u kterého se při prvním uložení nabídne daný formát. Adresa `/new/md` vytvoří soubor Markdown v aplikaci Kód a text."
@@ -21,16 +21,25 @@
           "text": "Klávesy Ctrl+K (⌘K) otevřou nabídku **Příkazy**. Můžete v ní vytvořit nový dokument jakéhokoli typu, spustit hromadný převod, otevřít nebo uložit soubor, přepnout kartu, změnit motiv nebo jazyk. V aplikacích Dokument a Tabulka vloží Ctrl+K odkaz, v aplikaci Design otevře její vlastní nabídku příkazů."
         },
         {
-          "text": "**Hromadný převod**, poslední karta na domovské stránce, převádí více souborů najednou. Můžete zvolit společný formát pro všechny nebo odlišný formát pro každý typ souboru."
+          "text": "**Hromadný převod**, poslední karta na domovské stránce, převádí více souborů najednou, buď do jednoho formátu pro všechny, nebo do formátu podle typu. **Použít recept** na nich místo toho spustí váš vlastní seznam kroků: rozpoznání textu, kompresi, vodoznak nebo vyčištění PDF; změnu velikosti, vodoznak, kompresi nebo vyčištění obrázků; nebo nahrazení textu, kompresi obrázků a odebrání osobních údajů v souborech Word, Excel a PowerPoint a vodoznak v souborech Word. Jeden recept zpracuje jeden z těchto druhů souborů."
         },
         {
-          "text": "Položka **Další prohlížeče souborů** na domovské stránce nabízí deset prohlížečů a nástroj **Hex**. Ten zobrazí bajty libovolného souboru bez ohledu na jeho typ (**Otevřít soubor v šestnáctkové soustavě**)."
+          "text": "Vodoznakem receptu je text nebo vaše logo. Na PDF a obrázcích stojí na jednom z devíti míst nebo se opakuje po celé ploše, s nastavenou velikostí, úhlem a krytím. V souboru Word nahradí vodoznak, který tam byl. Soubory Excel a PowerPoint ho dostat nemohou."
+        },
+        {
+          "text": "U souborů Word, Excel a PowerPoint nechá krok receptu **Najít a nahradit text** vzorce, čísla, pole a adresy odkazů beze změny a poznámka uvede, na kolika místech starý text stále je. **Komprimovat obrázky v souboru** změní JPEG nebo PNG jen tehdy, když se tím zmenší. **Odebrat vlastnosti a osobní údaje** odstraní vlastnosti, jména autorů a metadata obrázků. Jakákoli změna zruší digitální podpis, o čemž vás informuje poznámka, a soubor, k jehož otevření je třeba heslo, je odmítnut."
+        },
+        {
+          "text": "Položka **Další prohlížeče/editory** na domovské stránce nabízí **Editor titulků**, deset prohlížečů a **Hex editor**. Ten zobrazí bajty libovolného souboru bez ohledu na jeho typ a umožní je přepisovat (**Otevřít soubor jako hex**)."
         },
         {
           "text": "Knihovna šablon řadí nejvýš šablony, které bude nejspíš chtít nejvíce lidí. Šablony pro určitou příležitost se posouvají výš s blížícím se termínem: šest týdnů před největšími svátky, jako jsou Vánoce, čínský Nový rok, Black Friday nebo Diwali, dva týdny před většinou ostatních příležitostí a týden před mezinárodními a osvětovými dny. Šablony pro události slavené jen v některých oblastech se jinde posouvají méně; aplikace vhodnost posuzuje podle jazyka prohlížeče. Pořadí se vypočítá v prohlížeči a nic se neodesílá."
         },
         {
           "text": "Pokud nezadáte vyhledávaná slova, knihovna obrázků, knihovna grafiky SVG a knihovna zvukových efektů zobrazí obsah po kategoriích. V každé kategorii se nejprve ukážou položky, které používá nejvíce šablon, poté nejnovější položky. Při vyhledávání se nejlepší shody zobrazí jako první."
+        },
+        {
+          "text": "Soubor může GladOffice předat i jiný web. Stránka na adrese `gladoffice.com/open` pak pojmenuje web a soubor a nic se neotevře, dokud nestisknete **Otevřít**. Uložit pošle upravený soubor zpět na tento web; tuto první kartu nechte otevřenou, dokud neskončíte. Uložit jako místo toho soubor ponechá ve vašem zařízení."
         }
       ]
     },
@@ -75,7 +84,7 @@
           "text": "Každou kartu a část domovské stránky můžete skrýt nebo přesunout. Skryté položky najdete v nabídce **Skryté**. Volba Nastavení › **Obnovit výchozí rozložení domovské stránky** vrátí rozložení z první návštěvy."
         },
         {
-          "text": "Tlačítko **Nastavení** s ozubeným kolem na horní liště nabízí volby, které se projeví okamžitě: **Vaše jméno**, používané v anotacích PDF i komentářích v aplikacích Design a Prezentace; **Pohyb** (podle systému, plný, omezený nebo vypnutý); zobrazení nadpisu domovské stránky a popisů karet a v prohlížeči také otevírání odkazů na nové kartě prostředním tlačítkem."
+          "text": "Tlačítko **Nastavení** s ozubeným kolem na horní liště nabízí volby, které se projeví okamžitě: **Jméno u komentářů**, používané v anotacích PDF i komentářích v aplikacích Design a Prezentace; **Oblast**, která určuje zápis data a čísel a zda mají nové stránky formát A4, nebo Letter; **Animace** (podle systému, plné, omezené nebo žádné); zobrazení nadpisu domovské stránky a popisů karet a v prohlížeči také otevírání odkazů na nové kartě prostředním tlačítkem."
         },
         {
           "text": "V nabídce Nastavení › **Zálohování** uloží příkaz **Exportovat nastavení** do souboru vaše volby, rozložení domovské stránky, motiv, jazyk a předvolby jednotlivých editorů. Příkaz **Importovat nastavení…** je obnoví zde nebo na jiném zařízení. Klíče poskytovatelů AI se nikdy neexportují. V prohlížeči lze do exportu zahrnout i dokumenty uložené v tomto prohlížeči."

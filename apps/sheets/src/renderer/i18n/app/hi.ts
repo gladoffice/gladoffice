@@ -3,11 +3,11 @@
 import type { zh } from './zh'
 
 export const hi = {
-  appChartVideo: 'Chart video',
-  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
+  appChartVideo: 'चार्ट वीडियो',
+  appChartVideoNeedsTable: 'पहले शीर्षकों और संख्याओं वाली तालिका चुनें.',
   appRemoveBackground: 'बैकग्राउंड हटाएँ',
-  appPlaceInCell: 'Place in Cell',
-  appPlaceOverCells: 'Place over Cells',
+  appPlaceInCell: 'सेल में रखें',
+  appPlaceOverCells: 'सेलों के ऊपर रखें',
   appEditPicture: 'इमेज संपादित करें',
   appDelimitedSaveTitle: '{format} के रूप में सहेजें?',
   appDelimitedSaveBody:
@@ -302,10 +302,10 @@ export const hi = {
   appPivotSheetNoStructural:
     'इस शीट की पिवट टेबल अपने सेल के साथ नहीं खिसकेगी — यहाँ पंक्तियाँ और स्तंभ सम्मिलित या हटाए नहीं जा सकते, और सेल मर्ज भी नहीं किए जा सकते। बदलाव बिना पिवट टेबल वाली शीट पर करें, जैसे डेटा की किसी प्रति में।',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'एक PivotTable इस शीट से डेटा लेती है. शीर्षलेख की पंक्ति और डेटा की कम से कम एक पंक्ति और एक स्तंभ रखने होंगे. सेल या उप-योग सम्मिलित नहीं किए जा सकते. पूरी पंक्तियाँ या पूरे स्तंभ सम्मिलित करें या हटाएँ, या दूसरी शीट पर प्रतिलिपि बनाकर काम करें.',
   appPivotFieldGoesAsk:
-    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
-  appPivotFieldGoes: 'Delete column',
+    '{pivot} में {fields} का उपयोग होता है. स्तंभ हटाने के बाद PivotTable में मौजूदा मान बने रहेंगे. उसे रीफ़्रेश करने के लिए पहले उसे संपादित करके यह फ़ील्ड हटाएँ.',
+  appPivotFieldGoes: 'स्तंभ हटाएँ',
   appSaveErrPivotSourceShift:
     'पिवट टेबल अपना डेटा ऐसी शीट से पढ़ती है जिसमें पंक्तियाँ या स्तंभ सम्मिलित किए या हटाए गए हैं — इसे सहेजा नहीं जा सकता। उन बदलावों को पूर्ववत करें, फिर सहेजें।',
   appSaveSerializeFailed:
@@ -313,14 +313,14 @@ export const hi = {
   appIconSetUnsupported:
     'यह आइकन संयोजन xlsx में सहेजा नहीं जा सकता — कृपया कोई अन्य आइकन सेट चुनें।',
   appNeedFullLoadSort:
-    'क्रमबद्ध करने, फ़िल्टर करने, रेंज स्थानांतरित करने और पाठ विभाजित करने के लिए पूर्ण-लोड मोड चाहिए — यह कार्यपुस्तिका बहुत बड़ी है और आंशिक रूप से स्ट्रीम होती है।',
-  appFullLoadFilterTitle: 'फ़िल्टर के लिए पूर्ण लोड आवश्यक है',
+    'यह कार्यपुस्तिका बड़ी है और इसमें सूत्र हैं। इसके सेल क्रमबद्ध, स्थानांतरित, विभाजित या डुप्लिकेट के रूप में हटाए नहीं जा सकते।',
+  appFullLoadFilterTitle: 'इस कमांड के लिए पूरी कार्यपुस्तिका चाहिए',
   appFullLoadFilterBody:
-    'यह कार्यपुस्तिका बड़ी है और अभी केवल आंशिक रूप से स्ट्रीम हुई है। फ़िल्टर (मान गिनती सहित) के सही होने के लिए पूरा डेटा चाहिए। अभी पूरी कार्यपुस्तिका लोड करें?',
+    'यह कार्यपुस्तिका बड़ी है और इसका केवल कुछ हिस्सा लोड हुआ है। इस कमांड के सही होने के लिए पूरा डेटा चाहिए। अभी पूरी कार्यपुस्तिका लोड करें और फिर कमांड दोबारा चुनें?',
   appFullLoadStart: 'सब लोड करें',
-  appFullLoadRunning: 'पूरी कार्यपुस्तिका लोड हो रही है — पूरा होते ही फ़िल्टर उपलब्ध होगा…',
+  appFullLoadRunning: 'पूरी कार्यपुस्तिका लोड हो रही है…',
   appFullLoadTooLarge:
-    'यह कार्यपुस्तिका मेमोरी में पूरी तरह लोड करने के लिए बहुत बड़ी है; इस फ़ाइल पर फ़िल्टर उपलब्ध नहीं है।',
+    'यह कार्यपुस्तिका मेमोरी में पूरी तरह लोड करने के लिए बहुत बड़ी है, इसलिए इस फ़ाइल पर यह कमांड उपलब्ध नहीं है।',
   appDialogCancel: 'रद्द करें',
   appPivotSheetNoMove: 'इस शीट में पिवट टेबल है — रेंज स्थानांतरित करना अभी समर्थित नहीं है।',
   appMergeOverTable:
@@ -380,6 +380,8 @@ export const hi = {
   appPictureTooLarge: '20MB से बड़ी इमेज समर्थित नहीं हैं।',
   appPictureBadType: 'केवल PNG, JPEG या GIF इमेज समर्थित हैं।',
   appPictureInserted: 'इमेज सम्मिलित की गई — सहेजने पर फ़ाइल में लिखी जाती है (⌘S)।',
+  appSheetTooLargeForLines:
+    'पंक्तियाँ, कॉलम या सेल डालने, हटाने, खिसकाने, क्रमित करने या मर्ज करने के बाद यह शीट सहेजने के लिए बहुत बड़ी है। सेल के संपादन सहेजे जा सकते हैं। यह बदलाव Excel में या किसी छोटी फ़ाइल में करें।',
   appTableNeedsRows: 'तालिका के लिए एक शीर्ष पंक्ति और कम से कम एक डेटा पंक्ति चाहिए।',
   appTableTotalsRow: 'तालिका की कुल पंक्ति को हटाया या खिसकाया नहीं जा सकता।',
   appTableMoveAcrossSheets:
@@ -527,6 +529,8 @@ export const hi = {
     '.xls या .ods के रूप में सहेजने के लिए दस्तावेज़ कनवर्टर चाहिए, जो यहाँ उपलब्ध नहीं है।',
   appOpened: '{name} खोला गया — सेल संपादन ⌘S से फ़ाइल में वापस सहेजे जाते हैं।',
   appOpenFailed: 'कार्यपुस्तिका खोली नहीं जा सकी।',
+  appOpenedUnsavable:
+    'GladOffice इस वर्कबुक के बदले गए सेल नहीं सहेज सकता, क्योंकि इसकी फ़ाइल क्षतिग्रस्त है या असामान्य ढंग से बनी है। इसे Excel में खोलें, नई कॉपी के रूप में सहेजें और उस कॉपी में काम करें।',
   appCsvCut:
     'इस फ़ाइल का केवल एक हिस्सा खोला गया: एक शीट में अधिकतम 10,48,576 पंक्तियाँ और 16,384 स्तंभ हो सकते हैं।',
   appGladsheetInvalid: 'यह GladOffice स्प्रेडशीट पढ़ी नहीं जा सकी: {details}',
@@ -1163,13 +1167,13 @@ export const hi = {
   appGroupProofing: 'प्रूफ़िंग',
   appWorkbookStatsLabel: 'कार्यपुस्तिका सांख्यिकी',
   appSheetsCellsFormulas: 'शीट, सेल, सूत्र',
-  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibility: 'पहुँच क्षमता जाँचें',
   appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+    'वे चीज़ें खोजें जो वर्कबुक सुनने वालों या उसे कम देख पाने वालों के लिए रुकावट हैं',
   appTranslate: 'अनुवाद करें',
   appGroupLanguage: 'भाषा',
   appTranslateTitle: 'चयन का AI से अनुवाद करें',
-  appTranslateDocument: 'Translate document…',
+  appTranslateDocument: 'दस्तावेज़ का अनुवाद करें…',
   appNewCommentDetail: 'जोड़ें या संपादित करें',
   appDeleteLabel: 'हटाएँ',
   appNoteAtSelection: 'चयन पर नोट',

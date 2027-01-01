@@ -11,6 +11,7 @@ import {
   app,
   dialog,
   ipcMain,
+  nativeTheme,
   protocol,
   screen,
   session,
@@ -21,7 +22,7 @@ import {
 } from 'electron'
 import { autoUpdater } from 'electron-updater'
 import { getAppCacheDir } from 'electron-updater/out/AppAdapter'
-import { loadAddon, nativeFiles, type Addon } from './addon'
+import { loadAddon, nativeFiles, type Addon, type Confirmation } from './addon'
 import type { ComputeStart } from './compute'
 import { ComputeHost } from './compute-host'
 import { CloseGuard, FALLBACK_MS } from './close-guard'
@@ -30,6 +31,8 @@ import { choose, confirmAgents, dialogCommands } from './dialogs'
 import { answer, makeGate, type Caller } from './gate'
 import { asksToClose, debuggingSwitch, launchArgv } from './launch'
 import { MenuPaste } from './menu-paste'
+import { ContentEditor } from './content'
+import { Publisher } from './publish'
 import { quickBarLaunch } from './quickbar'
 import { startQuickBar } from './quickbar-window'
 import { desktopCsp, serveApp, serveContent } from './serve'
@@ -43,16 +46,22 @@ import {
   mayLeave,
   ownOrigins,
   permissionAllowed,
+  publishMayReach,
+  signInMayReach,
   updaterMayReach,
   updateTrust,
 } from './policy'
 import { OFFLINE_SCHEME, OfflineStore, offlineUrl, type Tier } from './offline'
 import { NO_PINS, readPins, type Pins } from './offline-pins'
+import type { ScreenShare } from './screen-share'
+import { shareScreen } from './screen-share-menu'
 import { spellCommands, spellingNetwork, withoutSpelling } from './spell'
 import { Updates, packageKind, releaseWithFeed, type Fetch, type Updater } from './updates'
 import { PageRestarts } from './page-restarts'
-import { PhoneRemote, type PhoneState, type PhoneWords } from './phone-remote'
+import { PhoneRemote, type PhoneSlide, type PhoneState, type PhoneWords } from './phone-remote'
+import { CloudSignIn, type SignInAsked } from './cloud-sign-in'
 import { PresenterWindow } from './presenter-window'
+import { followBarColor, windowFrame } from './window-buttons'
 import { placeOn, readWindowState, writeWindowState } from './window-state'
 import { words } from './words'
 
@@ -156,7 +165,10 @@ let lastInput = 0
 const embeds = new EmbedPreview()
 const menuPaste = new MenuPaste()
 let agents: ReturnType<typeof guardedCommands> | undefined
+let publisher: Publisher | undefined
+let content: ContentEditor | undefined
 let quickbar: ReturnType<typeof startQuickBar> | undefined
+let share: ScreenShare<Electron.DesktopCapturerSource> | undefined
 // a recent file the quick bar opens waits until the page asks for it (quickbar_recent)
 let recent: { waiting: string | null; heard: boolean } = { waiting: null, heard: false }
 const guard = new CloseGuard()
@@ -175,6 +187,7 @@ const phone = new PhoneRemote({
   send: (event) => send('phone-remote', event),
   addresses: phoneAddress ? () => [{ name: 'test', address: phoneAddress }] : undefined,
 })
+const cloudSignIn = new CloudSignIn((address) => shell.openExternal(address))
 /** the main process ends the remote; the page's own stop needs no word */
 const endPhone = () => {
   if (phone.stop()) send('phone-remote', 'stopped')
@@ -238,9 +251,8 @@ function createWindow(): void {
     minWidth: 720,
     minHeight: 480,
     title: 'GladOffice',
-    // the page draws the title bar and, but on macOS, its buttons (docs/spec/desktop.md,
-    // window frame); macOS keeps its traffic lights over the bar
-    ...(process.platform === 'darwin' ? { titleBarStyle: 'hidden' as const } : { frame: false }),
+    // the page draws the title bar
+    ...windowFrame(process.platform, nativeTheme),
     show: false,
     webPreferences: {
       preload: join(__dirname, 'preload.cjs'),
@@ -257,6 +269,7 @@ function createWindow(): void {
   window.webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp')
   const current = window
   presenter = new PresenterWindow(current, screen, endPhone)
+  followBarColor(current, process.platform, nativeTheme)
   if (state.maximized) current.maximize()
   if (state.fullScreen) current.setFullScreen(true)
   current.once('ready-to-show', () => current.show())
@@ -290,6 +303,8 @@ function createWindow(): void {
   current.on('closed', () => {
     window = null
     endPhone()
+    publisher?.cancel()
+    content?.close()
     // a hidden quick bar would keep the app running with no window to show
     quickbar?.destroy()
   })
@@ -298,9 +313,13 @@ function createWindow(): void {
     recent.heard = false
     guard.pageLoading()
     embeds.end()
+    share?.stop()
     menuPaste.pageLoading()
     addon?.pageLoading()
     agents?.pageLoading()
+    // its progress and its answer would reach no one
+    publisher?.cancel()
+    content?.close()
     compute.pageLoading()
     endPhone()
     presenter?.close()
@@ -529,6 +548,31 @@ function startUpdates(native: Addon): Updates {
   return started
 }
 
+/** Publish and the content of what was published: one session, one token for GitHub */
+function startPublisher(native: Addon): { publisher: Publisher; content: ContentEditor } {
+  const network = withoutSpelling(session.fromPartition('publish-site', { cache: false }))
+  const shared = {
+    fetch: ((url: string, init?: RequestInit) => network.fetch(url, init)) as typeof fetch,
+    noNetwork: () => !!offline?.noNetwork,
+    confirm: (text: Confirmation) => confirmAgents(dialog, window, text),
+    language: () => app.getLocale(),
+  }
+  const publisher = new Publisher({
+    ...shared,
+    addon: native as unknown as ConstructorParameters<typeof Publisher>[0]['addon'],
+    progress: (sent) => send('publish-progress', sent),
+    open: (address) => shell.openExternal(address),
+  })
+  const { signIns } = publisher
+  const content = new ContentEditor({ ...shared, tokens: signIns.keeper })
+  publisher.onForget = () => content.close()
+  network.webRequest.onBeforeRequest((details, callback) => {
+    const allowed = publishMayReach(details, publisher, content) || signInMayReach(details, signIns)
+    callback({ cancel: !allowed })
+  })
+  return { publisher, content }
+}
+
 function deliver(opened: unknown): void {
   if (opened) send('open-files', opened)
 }
@@ -577,12 +621,15 @@ function serveCommands(
     language: () => app.getLocale(),
     lastInput: () => lastInput,
   }))
+  ;({ publisher, content } = startPublisher(native))
   const electron = {
     ...dialogCommands(dialog, native, mainWindow, {
       home: optionalPath('home'),
       refusal: words(app.getLocale())('projectFolder'),
     }),
     ...guarded.commands,
+    ...publisher.commands(),
+    ...content.commands(),
     ...spelling,
     close_guard_arm: () => guard.arm(),
     // the page is asking about unsaved changes, for as long as the user takes
@@ -612,6 +659,8 @@ function serveCommands(
       if (on) {
         guarded.stopAgents()
         endPhone()
+        publisher?.cancel()
+        content?.cancel()
       }
       spellingNetwork(session.defaultSession, !on)
       await offline?.setNoNetwork(on).catch((error: unknown) => {
@@ -627,6 +676,7 @@ function serveCommands(
     clear_app_data: async () => {
       quickbar?.forget()
       recent.waiting = null
+      await publisher?.forgetAll()
       await native.clear_app_data()
       await session.defaultSession.clearStorageData()
       await session.defaultSession.clearCache()
@@ -643,13 +693,28 @@ function serveCommands(
       recent = { waiting: null, heard: true }
       return waiting
     },
-    phone_remote_start: (words: PhoneWords, state: PhoneState, address: string | null) => {
+    phone_remote_start: (
+      words: PhoneWords,
+      slides: PhoneSlide[],
+      state: PhoneState,
+      address: string | null,
+    ) => {
       if (offline?.noNetwork) throw new Error('offline')
-      if (!presenter?.pressed()) throw new Error('Refused: the phone remote follows a press.')
-      return phone.start(words, state, address)
+      // in presenter view's window, or in this one for Present
+      if (!presenter?.pressed() && Date.now() - lastInput > 5_000)
+        throw new Error('Refused: the phone remote follows a press.')
+      return phone.start(words, slides, state, address)
     },
     phone_remote_show: (state: PhoneState) => phone.show(state),
+    phone_remote_picture: (slide: number, jpeg: Uint8Array) => phone.picture(slide, jpeg),
     phone_remote_stop: () => void phone.stop(),
+    cloud_sign_in: (...asked: SignInAsked) => {
+      if (offline?.noNetwork) throw new Error('offline')
+      return cloudSignIn.start(...asked)
+    },
+    cloud_sign_in_cancel: (challenge: string) => cloudSignIn.cancel(challenge),
+    screen_pointer_start: () => share?.start() ?? false,
+    screen_pointer_stop: () => share?.stop() ?? [],
   }
   const gate = makeGate({ origin: APP_ORIGIN, addon: native, electron })
   ipcMain.handle('gladoffice:invoke', (event, command: unknown, args: unknown, body: unknown) =>
@@ -719,7 +784,14 @@ if (!app.requestSingleInstanceLock() || asksToClose(process.argv)) {
   app.on('quit', (_, exitCode) => {
     if (exitCode === 0) updates?.quitting()
   })
-  app.on('will-quit', () => {
+  let waited = false
+  app.on('will-quit', (event) => {
+    const written = waited ? undefined : publisher?.signIns.writing()
+    if (written) {
+      waited = true
+      event.preventDefault()
+      return void written.then(() => app.quit())
+    }
     phone.stop()
     quickbar?.stop()
     compute.stop()
@@ -741,6 +813,7 @@ if (!app.requestSingleInstanceLock() || asksToClose(process.argv)) {
       await kept.store.switchRead
       spellingNetwork(session.defaultSession, !kept.store.noNetwork)
       protect(kept)
+      share = shareScreen(session.defaultSession, mainWindow)
       // a dictionary that arrives after the tabs asked: their answers were "accepted"
       session.defaultSession.on('spellcheck-dictionary-initialized', () =>
         send('spelling-changed', null),

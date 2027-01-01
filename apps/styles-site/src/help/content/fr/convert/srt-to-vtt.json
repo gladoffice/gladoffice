@@ -3,7 +3,7 @@
   "description": "Transformez des sous-titres SubRip .srt en WebVTT .vtt pour la vidéo HTML5. Gratuit, sans envoi. Horodatages, italique et sauts de ligne conservés.",
   "h1": "Convertir SRT en VTT",
   "lead": "Transformez les sous-titres SubRip en WebVTT, le format de sous-titres que les navigateurs lisent avec l’élément HTML `<track>`. Le minutage et le texte restent identiques.",
-  "app": "text",
+  "app": "subtitles",
   "why": {
     "h2": "Pourquoi convertir SRT en VTT",
     "text": "SRT est le fichier de sous-titres le plus courant, mais les navigateurs ne le lisent pas dans une page web. L’élément HTML `<track>` lit WebVTT : une vidéo sur un site a donc besoin de sous-titres en `.vtt`."
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Ouvrez votre fichier SRT",
-      "text": "Appuyez sur **Ouvrir Code et texte** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.srt`, ou déposez-le dans la fenêtre."
+      "text": "Appuyez sur **Ouvrir Éditeur de sous-titres** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.srt`, ou déposez-le dans la fenêtre."
     },
     {
       "title": "Enregistrez en VTT",
-      "text": "Choisissez Fichier › Enregistrer sous…, puis **Sous-titres WebVTT (.vtt)** dans la liste Type de fichier."
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **Sous-titres WebVTT (.vtt)**. Quand le nouveau format ne peut pas contenir quelque chose, l’application le nomme d’abord."
     },
     {
       "title": "Choisissez où l’enregistrer",
@@ -63,7 +63,7 @@
     {
       "h2": "Anciens SRT dans d’autres encodages",
       "paragraphs": [
-        "De nombreux SRT ont été enregistrés avec un ancien encodage comme Windows-1252, GB18030 ou Big5. L’application Code et texte détecte l’encodage à l’ouverture et l’affiche dans la barre d’état. Si les lettres sont incorrectes, utilisez le sélecteur d’encodage de cette barre pour rouvrir le fichier avec le bon encodage avant la conversion. Le VTT est toujours en UTF-8, l’encodage attendu par les navigateurs."
+        "De nombreux fichiers SRT ont été enregistrés avec un ancien encodage comme Windows-1252, GB18030 ou Big5. L’Éditeur de sous-titres affiche dans la ligne d’état l’encodage utilisé. Si les lettres semblent fausses, choisissez-y le bon avant de modifier ou de convertir. Le fichier VTT est toujours en UTF-8, ce qu’attendent les navigateurs."
       ]
     }
   ],
@@ -74,7 +74,7 @@
     },
     {
       "q": "Que se passe-t-il si mon SRT contient un sous-titre incorrect ?",
-      "a": "Un bloc sans ligne de minutage valide ou dont la fin ne suit pas le début est ignoré. Les autres sous-titres sont convertis."
+      "a": "Un sous-titre dont le temps est illisible est laissé de côté, et l’application le signale avant d’enregistrer. Un sous-titre qui se termine avant de commencer est signalé dans le tableau\u00a0; corrigez-le avant de convertir, car il est écrit tel quel."
     }
   ],
   "related": [
@@ -83,6 +83,6 @@
     "formats/vtt",
     "formats/mp4",
     "apps/video",
-    "apps/text"
+    "apps/subtitles"
   ]
 }

@@ -31,16 +31,16 @@
       ]
     },
     {
-      "h2": "Qué hace Código y texto con SRT",
+      "h2": "Qué hace el Editor de subtítulos con SRT",
       "list": [
         {
-          "text": "Abre como texto para corregir erratas, cambiar tiempos o dividir líneas. Buscar y reemplazar con expresiones regulares ayuda a modificar muchos bloques a la vez."
+          "text": "Muestra los subtítulos en una tabla para corregir el texto, dividir y combinar líneas, y desplazar, estirar o sincronizar los tiempos junto al vídeo vinculado."
         },
         {
-          "text": "Lee UTF-8, UTF-16 y codificaciones antiguas como GBK, Big5 o Windows-1252, habituales en subtítulos antiguos, y guarda como UTF-8 por defecto."
+          "text": "Lee archivos en UTF-8, UTF-16 y codificaciones antiguas como GBK, Big5 o Windows-1252, habituales en subtítulos antiguos, y guarda un archivo editado con la codificación que tenía."
         },
         {
-          "text": "Archivo › Guardar como… › Subtítulos WebVTT (.vtt) convierte el archivo. Los tiempos pasan a usar `.` antes de milisegundos; se eliminan los números y se conservan `<i>`, `<b>` y `<u>`, pero se descartan otras etiquetas como `<font>`."
+          "text": "Archivo › Guardar como… › Subtítulos WebVTT (.vtt) convierte el archivo, y ASS, SBV, TTML y LRC están en la misma lista. Los tiempos pasan a usar `.` antes de los milisegundos, se eliminan los números de los subtítulos y se conservan `<i>`, `<b>` y `<u>`; otras etiquetas como `<font>` se descartan."
         }
       ]
     },
@@ -54,7 +54,7 @@
       "h2": "Límites",
       "list": [
         {
-          "text": "Sin línea de tiempo ni vista previa de vídeo: editas los tiempos como texto."
+          "text": "Los colores y las posiciones en etiquetas como `<font>` o `{\\an8}` se conservan en el archivo, pero no se muestran sobre la imagen."
         },
         {
           "text": "El reproductor de la [aplicación Vídeo](apps/video) no carga archivos de subtítulos situados junto a un vídeo."
@@ -64,8 +64,12 @@
   ],
   "apps": [
     {
+      "app": "subtitles",
+      "text": "Edita, sincroniza y revisa los subtítulos junto a su vídeo, y los guarda en siete formatos de subtítulos."
+    },
+    {
       "app": "text",
-      "text": "Lo abre y guarda como texto y convierte a WebVTT con Archivo › Guardar como…."
+      "text": "Muestra el archivo como texto sin formato mediante Archivo › Abrir con, para ver los subtítulos en bruto."
     }
   ],
   "compare": {
@@ -92,12 +96,12 @@
   "faq": [
     {
       "q": "¿Por qué mis subtítulos muestran caracteres extraños?",
-      "a": "Probablemente se guardaron con una codificación regional antigua. Pulsa la codificación en la barra de estado, elige Reabrir con codificación y selecciona la correcta; después guarda como UTF-8."
+      "a": "Probablemente el archivo se guardó con una codificación regional antigua. Antes de editar nada, haz clic en la codificación de la línea de estado y elige la correcta."
     },
     {
       "q": "¿Puedo desplazar todos los tiempos a la vez?",
-      "a": "No hay comando para desplazar o estirar tiempos. Puedes cambiarlos uno a uno o con Buscar y reemplazar."
+      "a": "Sí. En el Editor de subtítulos, Sincronización › **Desplazar tiempos…** mueve todos los subtítulos, o el seleccionado y todos los siguientes. **Cambiar velocidad…** los estira para otra frecuencia de fotogramas."
     }
   ],
-  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
+  "related": ["formats/vtt", "formats/ass", "formats/mp4", "formats/txt"]
 }

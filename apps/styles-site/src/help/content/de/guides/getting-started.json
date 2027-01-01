@@ -9,7 +9,7 @@
       "h2": "Dokument erstellen oder öffnen",
       "list": [
         {
-          "text": "Jede Karte auf der Startseite erstellt ein neues Dokument in der zugehörigen App. Wenn Sie eine Adresse wie `gladoffice.com/new/doc` über ein Lesezeichen oder einen Link öffnen, passiert dasselbe. `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text` und `music` funktionieren genauso."
+          "text": "Jede Karte auf der Startseite erstellt ein neues Dokument in der zugehörigen App. Wenn Sie eine Adresse wie `gladoffice.com/new/doc` über ein Lesezeichen oder einen Link öffnen, passiert dasselbe. `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text`, `music`, `image`, `svg`, `audio` und `subtitles` funktionieren genauso."
         },
         {
           "text": "Auch Formatnamen sind in der Adresse möglich. `/new/docx`, `/new/xlsx` und `/new/pptx` erstellen ein Dokument, für das beim ersten Speichern das jeweilige Format vorgeschlagen wird. `/new/md` erstellt eine Markdown-Datei in Code und Text."
@@ -21,16 +21,25 @@
           "text": "Strg+K (⌘K) öffnet **Befehle**. Dort können Sie ein neues Dokument jedes Typs erstellen, die Stapelkonvertierung nutzen, öffnen oder speichern und Tab, Design oder Sprache wechseln. In den Apps Dokument und Tabellenkalkulation fügt Strg+K einen Link ein. In der Design-App öffnet es die Befehle dieser App."
         },
         {
-          "text": "**Stapelkonvertierung**, die letzte Karte auf der Startseite, konvertiert mehrere Dateien gleichzeitig. Sie können ein Zielformat für alle oder ein eigenes Format je Dateityp wählen."
+          "text": "**Stapelkonvertierung**, die letzte Karte auf der Startseite, konvertiert mehrere Dateien gleichzeitig. Sie können ein Zielformat für alle oder ein eigenes Format je Dateityp wählen. **Rezept verwenden** führt stattdessen Ihre eigene Liste von Schritten darauf aus: Text erkennen, PDFs komprimieren, mit Wasserzeichen versehen oder bereinigen; Bilder skalieren, mit Wasserzeichen versehen, komprimieren oder bereinigen; oder in Word-, Excel- und PowerPoint-Dateien Text ersetzen, Bilder komprimieren und persönliche Daten entfernen sowie Word-Dateien mit Wasserzeichen versehen. Ein Rezept verarbeitet eine dieser Dateiarten."
         },
         {
-          "text": "**Weitere Viewer** auf der Startseite listet die zehn Viewer und **Hex** auf. Damit können Sie die Bytes jeder Datei unabhängig vom Dateityp ansehen (**Datei als Hex öffnen**)."
+          "text": "Das Wasserzeichen eines Rezepts ist ein Text oder Ihr Logo. Auf PDFs und Bildern steht es an einer von neun Stellen oder wiederholt sich über die ganze Fläche, mit der Größe, dem Winkel und der Deckkraft, die Sie festlegen. In einer Word-Datei ersetzt es das vorhandene Wasserzeichen. Excel- und PowerPoint-Dateien können keines erhalten."
+        },
+        {
+          "text": "Bei Word-, Excel- und PowerPoint-Dateien lässt **Text suchen und ersetzen** eines Rezepts Formeln, Zahlen, Felder und Linkadressen unverändert, und ein Hinweis sagt, an wie vielen Stellen der alte Text noch steht. **Bilder in der Datei komprimieren** ändert ein JPEG oder PNG nur, wenn es dadurch kleiner wird. **Eigenschaften und persönliche Daten entfernen** nimmt die Eigenschaften, die Namen der Autoren und die Metadaten der Bilder heraus. Jede Änderung beendet eine digitale Signatur, worauf ein Hinweis aufmerksam macht, und eine Datei, die zum Öffnen ein Kennwort verlangt, wird abgelehnt."
+        },
+        {
+          "text": "**Weitere Viewer/Editoren** auf der Startseite enthält den **Untertitel-Editor**, die zehn Viewer und den **Hex-Editor**. Mit diesem können Sie die Bytes jeder Datei unabhängig vom Dateityp ansehen und überschreiben (**Datei als Hex öffnen**)."
         },
         {
           "text": "Die Vorlagenbibliothek zeigt zuerst die Vorlagen, die voraussichtlich den meisten Menschen nützen. Vorlagen für einen bestimmten Anlass rücken nach oben, wenn der Termin näher kommt: sechs Wochen vorher bei großen Anlässen wie Weihnachten, dem chinesischen Neujahrsfest, Black Friday oder Diwali, zwei Wochen vorher bei den meisten anderen Anlässen und eine Woche vorher bei internationalen Tagen und Aktionstagen. Anlässe, die nur in bestimmten Regionen begangen werden, rücken anderswo weniger weit nach oben. Maßgeblich ist die Sprache Ihres Browsers. Der Browser bestimmt die Reihenfolge, ohne etwas zu senden."
         },
         {
           "text": "Ohne Suche zeigen die Bildbibliothek, die Bibliothek für SVG-Assets und die Soundeffektbibliothek alle Einträge nach Kategorien. Innerhalb einer Kategorie stehen zuerst die Einträge, die in den meisten Vorlagen verwendet werden, danach die neuesten. Bei einer Suche stehen die besten Treffer zuerst."
+        },
+        {
+          "text": "Eine andere Website kann GladOffice eine Datei übergeben. Eine Seite unter `gladoffice.com/open` nennt dann die Website und die Datei, und nichts wird geöffnet, bevor Sie **Öffnen** drücken. „Speichern“ sendet die bearbeitete Datei an diese Website zurück; lassen Sie den ersten Tab offen, bis Sie fertig sind. „Speichern unter“ behält die Datei stattdessen auf Ihrem Gerät."
         }
       ]
     },
@@ -75,7 +84,7 @@
           "text": "Auf der Startseite können Sie jede Karte und jeden Abschnitt ausblenden oder verschieben. Ausgeblendete Elemente finden Sie im Menü **Ausgeblendet**. Einstellungen › **Standardlayout der Startseite wiederherstellen** stellt die Anordnung vom ersten Besuch wieder her."
         },
         {
-          "text": "Über **Einstellungen**, das Zahnrad in der oberen Leiste, ändern Sie Optionen, die sofort gelten: **Ihr Name** für Ihre PDF-Anmerkungen und Kommentare in Design und Präsentation; **Bewegung** (Systemeinstellung, vollständig, reduziert oder keine); die Überschrift und Kartenbeschreibungen auf der Startseite; und im Browser die Option, Links per Mittelklick in einem neuen Browser-Tab zu öffnen."
+          "text": "Über **Einstellungen**, das Zahnrad in der oberen Leiste, ändern Sie Optionen, die sofort gelten: **Anzeigename in Kommentaren** für Ihre PDF-Anmerkungen und Kommentare in Design und Präsentation; **Region**, die bestimmt, wie Datum und Zahlen geschrieben werden und ob neue Seiten A4 oder Letter sind; **Animationen** (Systemeinstellung, vollständig, reduziert oder keine); ob die Startseite ihre Überschrift und die Kartenbeschreibungen zeigt; und im Browser, ob ein Mittelklick Links in einem neuen Browser-Tab öffnet."
         },
         {
           "text": "Unter Einstellungen › **Sicherung** speichert **Einstellungen exportieren** Ihre Auswahl, das Layout der Startseite, das Design, die Sprache und die Einstellungen jedes Editors in einer Datei. **Einstellungen importieren…** stellt sie hier oder auf einem anderen Gerät wieder her. Schlüssel von KI-Anbietern werden nie exportiert. Im Browser kann der Export auch die in diesem Browser gespeicherten Dokumente enthalten."

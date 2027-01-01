@@ -71,9 +71,8 @@ export default {
   action_audio: 'صوت جديد',
   description_audio: 'تسجيل الصوت وقصه وتنظيفه ومزجه، مع المؤثرات والمسارات',
   untitled_audio: 'صوت بلا عنوان',
-  label_subtitles: 'ترجمات',
+  label_subtitles: 'محرر الترجمات',
   action_subtitles: 'ترجمات جديدة',
-  description_subtitles: 'حرّر الترجمات واضبط توقيتها وتحقق منها وحوّلها بجانب الفيديو الخاص بها',
   untitled_subtitles: 'ترجمات بلا عنوان',
   label_scene3d: 'ثلاثي الأبعاد',
   action_scene3d: 'مشهد ثلاثي الأبعاد جديد',
@@ -87,13 +86,13 @@ export default {
   label_notebook: 'دفتر ملاحظات',
   label_video: 'فيديو',
   label_model: 'نموذج ثلاثي الأبعاد',
-  label_hex: 'Hex',
+  label_hex: 'محرر Hex',
   label_paged: 'DjVu وXPS',
   label_cad: 'رسم CAD',
   looksLike: 'يبدو أن {name} ملف {format}؛ فُتح باستخدام {app}',
-  label_viewers: 'عارضات أخرى',
+  label_viewers: 'عارضات/محررات أخرى',
   description_viewers:
-    'الكتب الإلكترونية والأرشيف والخطوط والبريد والتقويم ودفاتر الملاحظات والفيديو والنماذج ثلاثية الأبعاد وأي ملف بصيغة Hex',
+    'الترجمات والكتب الإلكترونية والأرشيف والخطوط والبريد والتقويم ودفاتر الملاحظات والفيديو والنماذج ثلاثية الأبعاد وأي ملف بصيغة Hex',
   backToHome: 'العودة إلى الرئيسية',
   viewersOpenAsHex: 'فتح ملف بالنظام السداسي عشري',
   label_convert: 'تحويل دفعي',
@@ -106,8 +105,9 @@ export default {
   convertTo: 'تحويل إلى',
   convertOneForAll: 'تنسيق واحد للجميع',
   convertPerType: 'تنسيق لكل نوع',
-  convertUseRecipe: 'Use a recipe',
+  convertUseRecipe: 'استخدام وصفة',
   convertPictures: 'صور',
+  convertSubtitles: 'ترجمات',
   convertQuality: 'الجودة',
   convertResize: 'تغيير الحجم',
   convertResizeNone: 'بلا',
@@ -279,7 +279,7 @@ export default {
   downloadingEditor: 'جارٍ تنزيل المحرر ({name})…',
   editorFrameTitle: 'محرر {kind}: {name}',
   editorOpensSlowly:
-    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
+    'مرّت أكثر من 3 دقائق على بدء فتح الملف. قد يكون تالفًا أو كبيرًا جدًا. إذا فُتح، فسيظهر هنا.',
   editorLoadFailed:
     'تعذّر تحميل المحرر. تحقق من اتصالك وحاول مرة أخرى. يجب تحميل المحرر مرة واحدة أثناء الاتصال قبل أن يمكن فتحه دون اتصال.',
   couldNotOpenTitle: 'تعذّر فتح {name}',
@@ -332,12 +332,13 @@ export default {
   convertReasonNotOffered: 'التنسيق {format} غير متاح لهذا الملف',
   convertReasonTooLong: 'استغرق التحويل وقتًا طويلًا',
   convertSvgAsPicture:
-    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
+    'حُفظ الرسم في ملف PDF كصورة لأنه يتضمن تأثيرًا أو قناعًا أو خطًا لن يظهر بالشكل نفسه في الرسم المتجه.',
   convertReasonNoVideo: 'لا يدعم هذا المتصفح تصدير الفيديو',
   storageUnavailable: 'تخزين المتصفح غير متاح: {error}',
   errorDiskFull:
     'القرص ممتلئ. حرّر مساحة وأعد المحاولة، أو احفظ مستندًا مفتوحًا في مكان آخر باستخدام «حفظ باسم».',
-  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
+  errorFileTooLarge:
+    'حجم الملف يتجاوز {limit} MB، وهو الحد الأقصى لحجم الملفات التي يمكن فتحها هنا.',
   languageSaveFailed: 'لا يسمح هذا المتصفح بحفظ اختيار اللغة.',
   recoveryAvailable: 'تتوفر نسخة استرداد محلية من «{name}».',
   recoveryAvailableMany: 'أعمال غير محفوظة من جلسة سابقة. عدد المستندات: {n}.',
@@ -423,7 +424,7 @@ export default {
   fontNoticeSimilarFont: 'خط مشابه',
   fontsReplacedAsk: 'هذه الخطوط غير متاحة هنا وسيتم استبدالها: {fonts}',
   fontsReplacedContinue: 'متابعة',
-  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
+  missingFontsShown: 'تُعرض الخطوط غير المتاحة على هذا الجهاز بخطوط مشابهة: {fonts}',
   editorChoiceLabel: 'محرر هذا الملف',
   openWithEditor: 'فتح باستخدام {editor}',
   markdownAsSource: 'تحرير مصدر Markdown.',
@@ -620,9 +621,10 @@ export default {
   appUpdatesMode_auto: 'التحقق والتثبيت تلقائيًا',
   appUpdatesMode_notify: 'التحقق وإعلامي',
   appUpdatesMode_off: 'عدم التحقق',
-  appUpdatesDebApt: 'مثبّت من حزمة ‎.deb‎: يثبّت مُحدِّث البرامج في نظامك الإصدارات الجديدة.',
-  appUpdatesDebManual:
-    'مثبّت من حزمة ‎.deb‎: يخبرك GladOffice بوجود إصدار جديد ويوفّر رابط تنزيله.',
+  appUpdatesPackageSystem:
+    'مثبّت من حزمة ‎{package}‎: يثبّت مُحدِّث البرامج في نظامك الإصدارات الجديدة.',
+  appUpdatesPackageManual:
+    'مثبّت من حزمة ‎{package}‎: يخبرك GladOffice بوجود إصدار جديد ويوفّر رابط تنزيله.',
   appUpdatesDmgManual: 'مثبّت من ملف ‎.dmg‎: يخبرك GladOffice بوجود إصدار جديد ويوفّر رابط تنزيله.',
   updateSettingTitle: 'كيف تريد تحديث GladOffice؟',
   updateSettingMode_auto: 'التحقق والتثبيت تلقائيًا (موصى به)',
@@ -640,7 +642,7 @@ export default {
     'مسح القوالب والخطوط والصور والموسيقى المخزّنة مؤقتًا (نحو {size})',
   appUninstall_nsis:
     'Windows‎: الإعدادات › التطبيقات › التطبيقات المثبتة، ثم GladOffice › إلغاء التثبيت.',
-  appUninstall_deb: 'Linux (.deb)‎: نفّذ {command} في الطرفية.',
+  appUninstall_command: 'Linux ({package})‎: نفّذ {command} في الطرفية.',
   appUninstall_appimage: 'Linux (AppImage)‎: احذف ملف AppImage.',
   appUninstall_dmg: 'macOS‎: أنهِ GladOffice، ثم انقله من مجلد التطبيقات إلى سلة المهملات.',
   guideTitle_chrome: 'Chrome على الكمبيوتر',
@@ -693,14 +695,16 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'تدوين ABC (.abc)',
   saveFormat_glad: 'تصميم GladOffice (.glad)',
-  saveFormat_site: 'Website Design (.glad)',
-  saveFormat_video: 'Video Design (.glad)',
+  saveFormat_site: 'تصميم موقع ويب (.glad)',
+  saveFormat_video: 'تصميم فيديو (.glad)',
+  saveFormat_deck: 'تصميم عرض تقديمي (.glad)',
   saveFormat_gladdoc: 'مستند GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'مجلد مستند GladOffice (.gladdoc)',
   saveFormat_gladsheet: 'جدول بيانات GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'مجلد جدول بيانات GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'مجلد تصميم GladOffice (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
+  saveFormat_gladsound: 'صوت GladOffice (.gladsound)',
   saveFormat_gladaudio: 'مشروع صوتي من GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'مجلد مشروع صوتي من GladOffice (.gladaudio)',
   saveFormat_gladimage: 'صورة GladOffice بطبقات (.gladimage)',
@@ -726,6 +730,7 @@ export default {
   saveFormat_hyperframes: 'تركيبة HyperFrames (.zip)',
   saveFormat_remotion: 'مشروع Remotion (.zip)',
   saveFormat_astro: 'مشروع Astro (.zip)',
+  saveFormat_hugo: 'مشروع Hugo (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'مرتبط بـ {document}',
   linkedPictureUpdated: 'تم تحديث الصورة من علامة تبويب تحريرها',
@@ -787,7 +792,7 @@ export default {
   libraryPictures: 'مكتبة الصور',
   librarySvgAssets: 'مكتبة موارد SVG',
   librarySounds: 'مكتبة الأصوات',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: 'عند اختيار عنصر',
   libraryModeNew: 'ملف جديد',
   libraryModeInsert: 'إدراج في {name}',
@@ -800,8 +805,8 @@ export default {
   versionHistory: 'محفوظات الإصدارات',
   versionHistoryMenu: 'محفوظات الإصدارات…',
   openFolderMenu: 'فتح مجلد…',
-  openFromCloudMenu: 'Open from Google Drive…',
-  saveToCloudMenu: 'Save to Google Drive…',
+  openFromCloudMenu: 'فتح من Google Drive…',
+  saveToCloudMenu: 'حفظ في Google Drive…',
   versionsNone:
     'لا توجد إصدارات بعد. في كل مرة تحفظ فيها هذا المستند، يُحتفظ بإصدار منه على هذا الجهاز.',
   versionPreview: 'معاينة',
@@ -811,16 +816,16 @@ export default {
   versionsLoadFailed: 'تعذّر تحميل محفوظات الإصدارات: {error}',
   versionKeepFailed: 'تعذّر الاحتفاظ بإصدار من «{name}» في محفوظات الإصدارات: {error}',
   versionMissing: 'لم يعد هذا الإصدار محفوظًا على هذا الجهاز.',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: 'الاحتفاظ بالمحفوظات في مجلد…',
   gitFolderPickHolder: 'اختر المجلد الذي يحتوي على {name}، أو أحد المجلدات الأعلى منه.',
   gitFolderLarge:
     'يحتوي «{name}» على ملف كبير ({size}). تحتفظ المحفوظات بنسخة كاملة عند كل تغيير، فيزداد حجم المجلد بهذا القدر كل مرة.',
   gitIgnoresDocument:
     'يتجاهل Git الملف «{path}»، لذا يُحتفظ بإصدارات «{name}» على هذا الجهاز وليس في محفوظات المجلد.',
-  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
+  gitFolderNowFolder: 'أصبح {name} مجلدًا، لذا يعرض سجله التغييرات التي طرأت على محتوياته.',
   gitVersionKeptHere:
-    'This version of {name} is kept on this device, not in the folder’s history: {error}',
+    'تعذّر حفظ هذا الإصدار من {name} في محفوظات المجلد، فحُفظ على هذا الجهاز: {error}',
   saveWithNoteMenu: 'حفظ مع ملاحظة…',
   saveWithNote: 'حفظ مع ملاحظة',
   saveNote: 'ملاحظة',
@@ -861,7 +866,7 @@ export default {
   hiddenDataRemoved:
     'أُزيلت البيانات المخفية. أُعيد فتح المستند، ويمكن التراجع عن التغييرات الجديدة فقط.',
   hiddenDataPivots:
-    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
+    'قد تظل هذه الجداول المحورية تحتوي على قيم من الصفوف والأعمدة المُزالة: {names}. راجعها قبل مشاركة الملف.',
   hiddenDataFailed: 'تعذّر فحص المستند: {error}',
   hiddenDataChanged: 'تغيّر المستند أثناء إزالة البيانات المخفية، فلم يُزَل أي شيء. حاول مرة أخرى.',
   hiddenDataProperties: 'خصائص المستند',
@@ -901,7 +906,7 @@ export default {
   openElsewhereEditHere: 'تحرير هنا',
   openElsewhereSaveBlocked:
     'الملف «{name}» مفتوح في نافذة أخرى، لذلك لم يُحفظ هنا. اختر «تحرير هنا» أولًا.',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: 'يتطلب {name} إصدارًا أحدث من GladOffice',
   newerFile: 'أُنشئ هذا الملف بإصدار أحدث من GladOffice. حدّث GladOffice لفتحه.',
   newerFileGet: 'احصل على أحدث إصدار من GladOffice',

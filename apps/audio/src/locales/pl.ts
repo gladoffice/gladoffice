@@ -40,9 +40,22 @@ export default {
   mute: 'Wycisz',
   solo: 'Solo',
   ducking: 'Ducking',
-  trackCurves: 'Volume and pan over time',
+  trackCurves: 'Głośność i panorama w czasie',
   editScore: 'Edytuj w edytorze muzyki',
-  pan: 'Pan',
+  soundLayers: 'Warstwy dźwięku',
+  layerStart: 'Początek',
+  layerLevel: 'Poziom (dB)',
+  layerPitch: 'Wysokość (Hz)',
+  layerEndPitch: 'Końcowa wysokość (Hz)',
+  addLayer: 'Dodaj warstwę',
+  removeLayer: 'Usuń warstwę',
+  recipeTone: 'Ton',
+  recipeNoise: 'Szum',
+  recipePluck: 'Szarpnięcie',
+  recipeBell: 'Dzwonek',
+  recipeImpact: 'Uderzenie',
+  recipeTick: 'Tyknięcie',
+  pan: 'Panorama',
   duckAmount: 'Wielkość (dB)',
   duckAttack: 'Czas ataku',
   duckRelease: 'Czas powrotu',
@@ -160,7 +173,7 @@ export default {
     '{count, plural, one {Wyeksportowano # zakres etykiety.} few {Wyeksportowano # zakresy etykiet.} many {Wyeksportowano # zakresów etykiet.} other {Wyeksportowano # zakresu etykiety.}}',
   labelsNotKept:
     'Etykiet w obecnym stanie nie ma w tym pliku. Aby je zachować, zapisz go jako WAV, FLAC lub projekt .gladaudio.',
-  // English until translated (docs/spec/audio.md, Project file)
+  // docs/spec/audio.md, Project file
   projectUnusedSources:
     '{count, plural, one {W projekcie jest # dźwięk, którego nie odtwarza żaden klip. Zostanie pominięty przy następnym zapisie.} few {W projekcie są # dźwięki, których nie odtwarza żaden klip. Zostaną pominięte przy następnym zapisie.} many {W projekcie jest # dźwięków, których nie odtwarza żaden klip. Zostaną pominięte przy następnym zapisie.} other {Liczba dźwięków w projekcie, których nie odtwarza żaden klip: #. Zostaną pominięte przy następnym zapisie.}}',
   projectUnknownEntries:

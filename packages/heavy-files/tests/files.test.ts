@@ -31,6 +31,7 @@ describe('heavy file folders', () => {
   it('a model downloaded on its own sits at a URL of its content, each piece with its size and SHA-256', () => {
     const large = join(dir, 'large.onnx')
     const bytes = new Uint8Array(21 * 1024 * 1024).fill(7)
+    bytes.fill(8, 20 * 1024 * 1024)
     writeFileSync(large, bytes)
     const models = modelFiles(() => ({ 'large.onnx': large }))
     const sha = createHash('sha256').update(bytes).digest('hex')
@@ -40,17 +41,22 @@ describe('heavy file folders', () => {
       `models/${sha.slice(0, 16)}/large.1.onnx`,
     ])
     expect(list.map((p) => p.size)).toEqual([20 * 1024 * 1024, 1024 * 1024])
-    expect(list[1]!.sha256).toBe(
-      createHash('sha256')
-        .update(bytes.subarray(20 * 1024 * 1024))
-        .digest('hex'),
-    )
+    const shaOf = (part: Uint8Array) => createHash('sha256').update(part).digest('hex')
+    expect(list.map((p) => p.sha256)).toEqual([
+      shaOf(bytes.subarray(0, 20 * 1024 * 1024)),
+      shaOf(bytes.subarray(20 * 1024 * 1024)),
+    ])
     const out = join(dir, 'site')
     expect(models.write(out)).toBe(2)
     expect(readdirSync(join(out, 'models', sha.slice(0, 16))).sort()).toEqual([
       'large.0.onnx',
       'large.1.onnx',
     ])
+    const dev = models.dev.served()
+    for (const { url, sha256 } of list) {
+      expect(shaOf(readFileSync(join(out, url)))).toBe(sha256)
+      expect(shaOf(dev.get(url.split('/').pop()!)!)).toBe(sha256)
+    }
     // the list goes into a folder of the build, which it names by its content too
     const folder = heavyFolder('cutout', () => ({}), {
       extra: () => ({ 'downloads.json': models.json() }),
@@ -67,9 +73,20 @@ describe('heavy file folders', () => {
       return join(dir, name)
     })
     const models = modelFiles(() => ({ 'stt/base/a.onnx': base!, 'stt/small/a.onnx': small! }))
-    expect(String(models.dev.served().get('stt/base/a.onnx'))).toBe('base')
-    expect(String(models.dev.served().get('stt/small/a.onnx'))).toBe('small')
-    expect(models.dev.served().get('a.onnx')).toBeUndefined()
+    const served = models.dev.served()
+    expect(String(served.get('stt/base/a.onnx'))).toBe('base')
+    expect(String(served.get('stt/small/a.onnx'))).toBe('small')
+    expect(served.get('stt/a.onnx')).toBeUndefined()
+  })
+
+  it("the models' bytes are read when they are written, not kept from the list on", () => {
+    const file = join(dir, 'kept.onnx')
+    writeFileSync(file, 'first')
+    const models = modelFiles(() => ({ 'kept.onnx': file }))
+    const { url } = models.list()['kept.onnx']![0]!
+    writeFileSync(file, 'again')
+    models.write(join(dir, 'kept'))
+    expect(readFileSync(join(dir, 'kept', url), 'utf8')).toBe('again')
   })
 
   it('a folder with nothing to serve is empty and writes nothing', () => {

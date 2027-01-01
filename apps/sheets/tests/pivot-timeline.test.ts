@@ -41,6 +41,13 @@ describe('timelineDomainOf', () => {
     expect(domain?.maxMonth).toBe(2024 * 12 + 2)
   })
 
+  it('reads the serials of a workbook that counts from 1904', () => {
+    // 43830 days after 1904-01-01 is 2024-01-01
+    expect(timelineDomainOf([43830], [item(0)], true)?.members).toEqual([
+      { member: 0, monthKey: 2024 * 12 },
+    ])
+  })
+
   it('skips blank members but rejects fields with non-date values', () => {
     expect(timelineDomainOf(['2024-01-01', ''], [item(0), item(1)])).not.toBeNull()
     expect(timelineDomainOf(['2024-01-01', 'West'], [item(0), item(1)])).toBeNull()

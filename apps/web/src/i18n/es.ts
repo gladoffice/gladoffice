@@ -71,9 +71,8 @@ export default {
   action_audio: 'Nuevo audio',
   description_audio: 'Grabar, cortar, limpiar y mezclar sonido, con efectos y pistas',
   untitled_audio: 'Audio sin título',
-  label_subtitles: 'Subtítulos',
+  label_subtitles: 'Editor de subtítulos',
   action_subtitles: 'Nuevos subtítulos',
-  description_subtitles: 'Editar, sincronizar, revisar y convertir subtítulos junto a su vídeo',
   untitled_subtitles: 'Subtítulos sin título',
   label_scene3d: '3D',
   action_scene3d: 'Nueva escena 3D',
@@ -87,13 +86,13 @@ export default {
   label_notebook: 'Cuaderno',
   label_video: 'Vídeo',
   label_model: 'Modelo 3D',
-  label_hex: 'Hex',
+  label_hex: 'Editor hexadecimal',
   label_paged: 'DjVu y XPS',
   label_cad: 'Dibujo CAD',
   looksLike: '{name} parece un archivo {format}; abierto con {app}',
-  label_viewers: 'Otros visores',
+  label_viewers: 'Otros visores/editores',
   description_viewers:
-    'E-books, archivos comprimidos, fuentes, correo, calendarios, cuadernos, vídeo, modelos 3D y archivos en hex',
+    'Subtítulos, e-books, archivos comprimidos, fuentes, correo, calendarios, cuadernos, vídeo, modelos 3D y archivos en hex',
   backToHome: 'Volver al inicio',
   viewersOpenAsHex: 'Abrir un archivo en hexadecimal',
   label_convert: 'Conversión por lotes',
@@ -107,8 +106,9 @@ export default {
   convertTo: 'Convertir a',
   convertOneForAll: 'Un formato para todos',
   convertPerType: 'Un formato por tipo',
-  convertUseRecipe: 'Use a recipe',
+  convertUseRecipe: 'Usar una receta',
   convertPictures: 'Imágenes',
+  convertSubtitles: 'Subtítulos',
   convertQuality: 'Calidad',
   convertResize: 'Cambiar tamaño',
   convertResizeNone: 'Ninguno',
@@ -283,7 +283,7 @@ export default {
   downloadingEditor: 'Descargando el editor de {name}…',
   editorFrameTitle: 'Editor de {kind}: {name}',
   editorOpensSlowly:
-    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
+    'El archivo lleva más de 3 minutos intentando abrirse. Puede estar dañado o ser muy grande. Si se abre, aparecerá aquí.',
   editorLoadFailed:
     'No se pudo cargar el editor. Revisa tu conexión e inténtalo de nuevo. Un editor debe cargarse una vez con conexión antes de poder abrirse sin conexión.',
   couldNotOpenTitle: 'No se pudo abrir {name}',
@@ -342,12 +342,12 @@ export default {
   convertReasonNotOffered: '{format} no está disponible para este archivo',
   convertReasonTooLong: 'La conversión tardó demasiado',
   convertSvgAsPicture:
-    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
+    'El PDF guarda el dibujo como imagen porque contiene un efecto, una máscara o una fuente que se vería de otra forma en formato vectorial.',
   convertReasonNoVideo: 'Este navegador no puede exportar vídeo',
   storageUnavailable: 'El almacenamiento del navegador no está disponible: {error}',
   errorDiskFull:
     'El disco está lleno. Libera espacio e inténtalo de nuevo, o guarda un documento abierto en otro lugar con «Guardar como».',
-  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
+  errorFileTooLarge: 'El tamaño del archivo supera el límite de {limit} MB para abrirlo aquí.',
   languageSaveFailed: 'Este navegador no permite guardar la elección de idioma.',
   recoveryAvailable: 'Hay una copia de recuperación local de «{name}».',
   recoveryAvailableMany: 'Trabajo sin guardar de una sesión anterior: {n} documentos.',
@@ -438,7 +438,8 @@ export default {
   fontNoticeSimilarFont: 'una fuente similar',
   fontsReplacedAsk: 'Estas fuentes no están disponibles aquí y se sustituirán: {fonts}',
   fontsReplacedContinue: 'Continuar',
-  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
+  missingFontsShown:
+    'Las fuentes no disponibles en este dispositivo se muestran con fuentes similares: {fonts}',
   editorChoiceLabel: 'Editor de este archivo',
   openWithEditor: 'Abrir con {editor}',
   markdownAsSource: 'Editando el código fuente de Markdown.',
@@ -646,10 +647,10 @@ export default {
   appUpdatesMode_auto: 'Buscar e instalar automáticamente',
   appUpdatesMode_notify: 'Buscar y avisarme',
   appUpdatesMode_off: 'No buscar',
-  appUpdatesDebApt:
-    'Instalado desde el paquete .deb: el actualizador de software de tu sistema instala las versiones nuevas.',
-  appUpdatesDebManual:
-    'Instalado desde el paquete .deb: GladOffice te avisa de una versión nueva y enlaza su descarga.',
+  appUpdatesPackageSystem:
+    'Instalado desde el paquete {package}: el actualizador de software de tu sistema instala las versiones nuevas.',
+  appUpdatesPackageManual:
+    'Instalado desde el paquete {package}: GladOffice te avisa de una versión nueva y enlaza su descarga.',
   appUpdatesDmgManual:
     'Instalado desde el archivo .dmg: GladOffice te avisa de una versión nueva y enlaza su descarga.',
   updateSettingTitle: '¿Cómo se debe actualizar GladOffice?',
@@ -670,7 +671,7 @@ export default {
     'Borrar plantillas, fuentes, imágenes y música en caché (unos {size})',
   appUninstall_nsis:
     'Windows: Configuración › Aplicaciones › Aplicaciones instaladas y, después, GladOffice › Desinstalar.',
-  appUninstall_deb: 'Linux (.deb): ejecuta {command} en un terminal.',
+  appUninstall_command: 'Linux ({package}): ejecuta {command} en un terminal.',
   appUninstall_appimage: 'Linux (AppImage): elimina el archivo AppImage.',
   appUninstall_dmg: 'macOS: sal de GladOffice y muévelo de la carpeta Aplicaciones a la Papelera.',
   guideTitle_chrome: 'Chrome en un ordenador',
@@ -724,14 +725,16 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'Notación ABC (.abc)',
   saveFormat_glad: 'Diseño de GladOffice (.glad)',
-  saveFormat_site: 'Website Design (.glad)',
-  saveFormat_video: 'Video Design (.glad)',
+  saveFormat_site: 'Diseño de sitio web (.glad)',
+  saveFormat_video: 'Diseño de vídeo (.glad)',
+  saveFormat_deck: 'Diseño de presentación (.glad)',
   saveFormat_gladdoc: 'Documento de GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'Carpeta de documento de GladOffice (.gladdoc)',
   saveFormat_gladsheet: 'Libro de GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Carpeta de libro de GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Carpeta de diseño de GladOffice (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
+  saveFormat_gladsound: 'Sonido de GladOffice (.gladsound)',
   saveFormat_gladaudio: 'Proyecto de audio de GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Carpeta de proyecto de audio de GladOffice (.gladaudio)',
   saveFormat_gladimage: 'Imagen de GladOffice con capas (.gladimage)',
@@ -759,6 +762,7 @@ export default {
   saveFormat_hyperframes: 'Composición HyperFrames (.zip)',
   saveFormat_remotion: 'Proyecto Remotion (.zip)',
   saveFormat_astro: 'Proyecto Astro (.zip)',
+  saveFormat_hugo: 'Proyecto Hugo (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Vinculado a {document}',
   linkedPictureUpdated: 'Imagen actualizada desde su pestaña de edición',
@@ -819,7 +823,7 @@ export default {
   libraryPictures: 'Biblioteca de imágenes',
   librarySvgAssets: 'Biblioteca de recursos SVG',
   librarySounds: 'Biblioteca de sonidos',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: 'Al elegir un elemento',
   libraryModeNew: 'Nuevo archivo',
   libraryModeInsert: 'Insertar en {name}',
@@ -832,8 +836,8 @@ export default {
   versionHistory: 'Historial de versiones',
   versionHistoryMenu: 'Historial de versiones…',
   openFolderMenu: 'Abrir carpeta…',
-  openFromCloudMenu: 'Open from Google Drive…',
-  saveToCloudMenu: 'Save to Google Drive…',
+  openFromCloudMenu: 'Abrir desde Google Drive…',
+  saveToCloudMenu: 'Guardar en Google Drive…',
   versionsNone:
     'Aún no hay versiones. Cada vez que se guarda este documento, se conserva una versión en este dispositivo.',
   versionPreview: 'Vista previa',
@@ -843,16 +847,17 @@ export default {
   versionsLoadFailed: 'No se pudo cargar el historial de versiones: {error}',
   versionKeepFailed: 'No se pudo conservar una versión de «{name}» en el historial: {error}',
   versionMissing: 'Esta versión ya no está guardada en este dispositivo.',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: 'Conservar el historial en una carpeta…',
   gitFolderPickHolder: 'Elijan la carpeta que contiene «{name}» o una carpeta superior.',
   gitFolderLarge:
     '«{name}» contiene un archivo grande ({size}). El historial guarda una copia completa con cada cambio, así que la carpeta crece en esa misma medida cada vez.',
   gitIgnoresDocument:
     'Git ignora «{path}», así que las versiones de «{name}» se conservan en este dispositivo y no en el historial de la carpeta.',
-  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
+  gitFolderNowFolder:
+    '{name} ahora es una carpeta. Su historial muestra los cambios que se hicieron dentro.',
   gitVersionKeptHere:
-    'This version of {name} is kept on this device, not in the folder’s history: {error}',
+    'Esta versión de {name} se guardó en este dispositivo porque no se pudo añadir al historial de la carpeta: {error}',
   saveWithNoteMenu: 'Guardar con nota…',
   saveWithNote: 'Guardar con nota',
   saveNote: 'Nota',
@@ -894,7 +899,7 @@ export default {
   hiddenDataRemoved:
     'Se quitaron los datos ocultos. Se volvió a abrir el documento y se reinició el historial de Deshacer.',
   hiddenDataPivots:
-    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
+    'Estas tablas dinámicas pueden conservar valores de las filas y columnas eliminadas: {names}. Revísalas antes de compartir el archivo.',
   hiddenDataFailed: 'No se pudo inspeccionar el documento: {error}',
   hiddenDataChanged:
     'El documento cambió mientras se quitaban los datos ocultos, así que no se quitó nada. Inténtalo de nuevo.',
@@ -935,7 +940,7 @@ export default {
   openElsewhereEditHere: 'Editar aquí',
   openElsewhereSaveBlocked:
     '«{name}» está abierto en otra ventana, por lo que no se ha guardado aquí. Selecciona primero «Editar aquí».',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: '{name} necesita una versión más reciente de GladOffice',
   newerFile:
     'Este archivo se creó con una versión más reciente de GladOffice. Actualiza GladOffice para abrirlo.',

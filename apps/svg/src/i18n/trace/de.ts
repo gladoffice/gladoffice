@@ -60,5 +60,11 @@ export default {
   'trace.decimals': 'Dezimalstellen',
   'trace.nodeWarning': 'Warnung ab (Knoten)',
   'trace.keepOriginal': 'Original sichtbar lassen',
+  'trace.keepText': 'Text als Text beibehalten',
+  'trace.readingText': 'Text wird gelesen … {percent}',
+  'trace.noText':
+    'Kein Text hier passt genau genug zu einer Schriftart von GladOffice. Die Buchstaben werden zu Formen.',
+  'trace.textFailed':
+    'Der Text konnte nicht gelesen werden. Prüfe die Verbindung und wähle dann erneut „Text als Text beibehalten“.',
   'trace.groupName': 'Nachgezeichnetes Bild',
 } satisfies Record<TraceKey, string>

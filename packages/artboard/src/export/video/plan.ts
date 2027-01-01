@@ -42,6 +42,8 @@ export interface PlannedPage {
   start: number
   /** ms until the next page appears */
   duration: number
+  /** ms the page lasts, of which this plan plays only a part (`planPart`) */
+  whole?: number
   /** when each click group starts, ms on the page's clock */
   clicks: number[]
   /** where the page's clock stands while the video's goes on (`pageClock`) */
@@ -186,6 +188,21 @@ export function planVideo(doc: ArtboardDocument, settings: VideoSettings): Video
   }
   return { pages, duration: start, notes: [...notes], ...(flyThrough ? { flyThrough } : {}) }
 }
+
+/** only `from` to `to` (ms on its clock) of a one-page plan: its clock runs already when the video starts */
+export const planPart = (
+  plan: VideoPlan,
+  { from, to }: { from: number; to: number },
+): VideoPlan => ({
+  ...plan,
+  pages: plan.pages.map((page) => ({
+    ...page,
+    start: -from,
+    duration: to,
+    whole: page.duration,
+  })),
+  duration: to - from,
+})
 
 /** frames in a video of `plan` at `fps` (at least one) */
 export const frameCount = (plan: Pick<VideoPlan, 'duration'>, fps: number) =>

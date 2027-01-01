@@ -13,6 +13,7 @@ import { describe, expect, it } from 'vitest'
 import { CACHE, REPO } from '../src/lib/paths.mjs'
 import { previewCacheFile, previewOutFile } from '../src/lib/preview.mjs'
 import { SITE_LANGS, type SiteData } from '../src/lib/types'
+import { auditFolders } from '../../../tools/site-head-audit.mjs'
 
 const ROOT = join(REPO, 'dist-styles')
 const OUT = join(ROOT, 'styles')
@@ -140,25 +141,15 @@ describe.skipIf(!full)('the built style site', () => {
     }
   })
 
-  it('every page has a title, a description, a canonical link and complete hreflang alternates', () => {
+  it('every page passes the head audit', () => {
+    const { pages, errors } = auditFolders({ styles: ROOT })
+    expect(pages.length).toBeGreaterThan(data!.styles.length * SITE_LANGS.length)
+    expect(errors).toEqual([])
     for (const lang of SITE_LANGS)
-      for (const style of [undefined, ...sample().map((s) => s.id)]) {
-        const html = read(pageFile(lang, style))
-        const where = `${lang} ${style ?? 'home'}`
-        expect(html, where).toMatch(/<title>[^<]{3,}<\/title>/)
-        expect(html, where).toMatch(/<meta name="description" content="[^"]{20,}"/)
-        const path = style
-          ? `${lang === 'en' ? '' : `${lang}/`}${style}`
-          : lang === 'en'
-            ? ''
-            : `${lang}/`
-        expect(html, where).toContain(`<link rel="canonical" href="${prod(path)}"`)
-        for (const other of SITE_LANGS)
-          expect(html, `${where} → ${other}`).toContain(`hreflang="${hreflang(other)}"`)
-        expect(html, where).toContain('hreflang="x-default"')
-        expect(html, where).toContain(`<html lang="${hreflang(lang)}"`)
-      }
-  })
+      expect(read(pageFile(lang)).match(/<link rel="alternate" hreflang=/g), lang).toHaveLength(
+        SITE_LANGS.length + 1,
+      )
+  }, 900_000)
 
   it('the language switch links the same page in every language', () => {
     const style = sample()[2]!.id
@@ -799,7 +790,7 @@ describe.skipIf(!built)("today's style in the build", () => {
         const inHead = html.slice(0, html.indexOf('<body'))
         const script = [...inHead.matchAll(/<script>([\s\S]*?)<\/script>/g)]
           .map((m) => m[1]!)
-          .find((text) => text.includes('pickToday'))
+          .find((text) => text.includes('gladofficeToday'))
         expect(script, file).toBeTruthy()
         // the same table on every page, at most 4 KB compressed
         head ||= script!

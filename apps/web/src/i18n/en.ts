@@ -76,9 +76,8 @@ export const en = {
   action_audio: 'New Audio',
   description_audio: 'Record, cut, clean up and mix sound, with effects and tracks',
   untitled_audio: 'Untitled audio',
-  label_subtitles: 'Subtitles',
+  label_subtitles: 'Subtitle editor',
   action_subtitles: 'New Subtitles',
-  description_subtitles: 'Edit, time, check and convert subtitles, beside their video',
   untitled_subtitles: 'Untitled subtitles',
   label_scene3d: '3D',
   action_scene3d: 'New 3D scene',
@@ -92,13 +91,13 @@ export const en = {
   label_notebook: 'Notebook',
   label_video: 'Video',
   label_model: '3D Model',
-  label_hex: 'Hex',
+  label_hex: 'Hex editor',
   label_paged: 'DjVu & XPS',
   label_cad: 'CAD drawing',
   looksLike: '{name} looks like a {format} file; opened with {app}',
-  label_viewers: 'Other viewers',
+  label_viewers: 'Other viewers/editors',
   description_viewers:
-    'E-books, archives, fonts, email, calendars, notebooks, video, 3D models and any file as hex',
+    'Subtitles, e-books, archives, fonts, email, calendars, notebooks, video, 3D models and any file as hex',
   label_convert: 'Batch convert',
   description_convert: 'Convert many files at once: documents, sheets, images, sound and more',
   musicLibrary: 'Music library',
@@ -460,6 +459,7 @@ export const en = {
   saveFormat_gladsheet: 'GladOffice Spreadsheet (.gladsheet)',
   saveFormat_gladsheet_folder: 'GladOffice Spreadsheet Folder (.gladsheet)',
   saveFormat_glad_folder: 'GladOffice Design Folder (.glad)',
+  saveFormat_gladsound: 'GladOffice Sound (.gladsound)',
   saveFormat_gladaudio: 'GladOffice Audio Project (.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOffice Audio Project Folder (.gladaudio)',
   saveFormat_gladimage: 'GladOffice Layered Image (.gladimage)',
@@ -473,9 +473,11 @@ export const en = {
   'saveFormat_svg_animated-webp': 'Animated WebP (.webp)',
   saveFormat_site: 'Website Design (.glad)',
   saveFormat_video: 'Video Design (.glad)',
+  saveFormat_deck: 'Presentation Design (.glad)',
   saveFormat_hyperframes: 'HyperFrames Composition (.zip)',
   saveFormat_remotion: 'Remotion Project (.zip)',
   saveFormat_astro: 'Astro Project (.zip)',
+  saveFormat_hugo: 'Hugo Project (.zip)',
   linkedCloseAnyway: 'Close anyway',
   // the SVG assets (docs/spec/svg-editor.md, SVG assets)
   assetCount: '{n} assets',
@@ -485,7 +487,7 @@ export const en = {
   imageCount: '{n} images',
   openImageLibrary: 'Open the image library',
   // Home's Audio card count: the sound library's sounds (docs/spec/shell.md, Library count
-  // buttons); the same word as the library's own count ("101 sounds")
+  // buttons); the same word as the library's own count (over 1,000 sounds)
   soundEffectCount: '{n} sounds',
   openSoundEffects: 'Open the sound library',
   // the libraries (docs/spec/libraries.md)

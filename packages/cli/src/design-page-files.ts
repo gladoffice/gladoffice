@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Export dialog's file exports on the CLI's design page (docs/spec/conversions.md,
 // Headless exports): PDF, page pictures, PowerPoint, HTML, SVG, Word, Slides' handouts, the
-// Astro project and the Remotion project, each the app's own
+// Astro and Hugo projects and the Remotion project, each the app's own
 // function (packages/artboard/src/export/), run by exports/design.ts through the headless
 // export (design-page-export.ts, formats/headless-export.ts).
 import type { ArtboardDocument } from '@gladoffice/artboard/types'
@@ -11,10 +11,11 @@ import { exportHandouts } from '@gladoffice/artboard/export/handouts'
 import { exportRemotion } from '@gladoffice/artboard/export/remotion/index'
 import { shownPages } from '@gladoffice/artboard/export/print'
 import {
-  astroExport,
   htmlExport,
   pagesZip,
+  projectExport,
   svgExport,
+  type Framework,
 } from '@gladoffice/artboard/export/dialog-exports'
 import { pptxDocument } from '@gladoffice/artboard/export/pptx-pages'
 import { toPptx } from '@gladoffice/artboard/export/pptx-file'
@@ -73,10 +74,13 @@ async function exportPictures(
 }
 
 /** The dialog's PowerPoint: one slide size; what the file leaves out and plays otherwise. */
-async function exportPptxFile(doc: ArtboardDocument) {
+async function exportPptxFile(doc: ArtboardDocument, o: { exact?: boolean } = {}) {
   begin()
   exportProgress(0, 1)
-  const deck = pptxDocument(doc)
+  const { clipSlides, withSlideClips } = await import('@gladoffice/artboard/export/pptx-clips')
+  const beyond = clipSlides(doc)
+  const clips = o.exact ? beyond : []
+  const deck = await withSlideClips(pptxDocument(doc), clips, { onProgress: exportProgress })
   const made = await toPptx(deck)
   const { bytes, ...losses } = doc.recording
     ? await (await import('@gladoffice/artboard/talk/narration')).withNarration(made, deck)
@@ -85,6 +89,9 @@ async function exportPptxFile(doc: ArtboardDocument) {
   return {
     bytes: keepExport(bytes),
     slides: doc.pages.length,
+    /** the numbers of the slides written as video clips, and of those only `exact` carries whole */
+    clips: clips.map((i) => i + 1),
+    beyondClicks: o.exact ? [] : beyond.map((i) => i + 1),
     ...losses,
   }
 }
@@ -139,13 +146,13 @@ async function exportHandoutsFile(doc: ArtboardDocument) {
   return { bytes: await keep(blob), pages: count(doc, {}) }
 }
 
-/** A website or app as an Astro project (a ZIP); the fonts it does not carry. */
-async function exportAstroFile(doc: ArtboardDocument, o: { name: string }) {
+/** A website or app as an Astro or Hugo project (a ZIP); the fonts it does not carry. */
+async function exportProjectFile(doc: ArtboardDocument, o: { name: string; framework: Framework }) {
   begin()
   exportProgress(0, 1)
   let missing: string[] = []
   const kind = resolveKind(doc)
-  const out = await astroExport(doc, o.name, kind, {
+  const out = await projectExport(o.framework, doc, o.name, kind, {
     uiLang: 'en',
     onMissingFonts: (families) => (missing = families),
   })
@@ -168,7 +175,7 @@ async function exportRemotionFile(doc: ArtboardDocument) {
 
 Object.assign(globalThis, {
   gladofficeExportHandouts: exportHandoutsFile,
-  gladofficeExportAstro: exportAstroFile,
+  gladofficeExportProject: exportProjectFile,
   gladofficeExportRemotion: exportRemotionFile,
   gladofficeExportPdf: exportPdfFile,
   gladofficeExportPictures: exportPictures,

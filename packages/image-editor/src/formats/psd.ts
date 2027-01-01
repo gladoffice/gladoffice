@@ -19,7 +19,8 @@ import type { LayerData } from '../codec'
 import { hueRanges } from '../adjust/maps'
 import { layersScale } from '../size/fit-editor'
 import { maskValue } from '../layers/mask-value'
-import { blank, type BlendMode, type Pixels } from '../pixels'
+import { blank, resting, type BlendMode, type Pixels } from '../pixels'
+import { atRest } from '../rest'
 import { splitWhole, wholeLayer } from '../whole'
 import { ownParts, type OwnParts } from './carry'
 import type { Loss } from './losses'
@@ -294,9 +295,17 @@ export function decodePsd(file: Uint8Array): {
             )
             data.pixels = split.pixels
             if (split.outside) data.outside = split.outside
-          } else data.pixels = place(image, left, top, width, height)
+          } else if (image.width === width && image.height === height)
+            data.pixels = place(image, left, top, width, height)
+          // the layer keeps the file's own box, and none of the picture round it
+          else
+            data.pixels = atRest(width, height, left, top, {
+              width: image.width,
+              height: image.height,
+              data: bytes(image.data),
+            })
         } else if (!layer.vectorMask) {
-          data.pixels = blank(width, height)
+          data.pixels = atRest(width, height, 0, 0, blank(0, 0))
           empty++
         }
         if (blend && blend !== 'normal' && blend !== 'passThrough') data.blend = blend
@@ -454,9 +463,13 @@ export function encodePsd(
         if (layer.psd) out.adjustment = layer.psd as NonNullable<PsdLayer['adjustment']>
       } else {
         // a layer's pixels outside the canvas go with it: its rectangle reaches past the canvas
+        const rest = resting.get(layer.pixels)
         const whole = layer.outside
           ? wholeLayer({ pixels: layer.pixels, outside: layer.outside })
-          : { x: 0, y: 0, pixels: layer.pixels }
+          : rest
+            ? // a pixel at least: a layer with none reads as one that lost its pixels
+              { ...rest, pixels: rest.pixels.width ? rest.pixels : blank(1, 1) }
+            : { x: 0, y: 0, pixels: layer.pixels }
         Object.assign(out, { top: whole.y, left: whole.x, imageData: whole.pixels })
         if (layer.text)
           out.text = text ? textOverPsd(layer.text, layer, text) : textToPsd(layer.text, layer)

@@ -58,6 +58,62 @@ the first section's width in about one open in three).
 
 - `Docs pagination measures the whole document as soon as a streamed open settles`
 
+Long documents. The streamed open lays out the first pages at once and the rest behind them, but each
+pass still reads the whole mounted document. What a pass writes is kept to the pages that changed: the
+headers, footers, floating header pictures and notes between two pages (`PageGapSpec.hfEls`, `notes`)
+are functions, called only where the gap is drawn anew; a gap whose key stayed the same keeps its
+elements. Page breaks do not depend on it.
+
+- `a pass makes no header, footer or notes again for the pages that stay as they were`
+  (`apps/docs/tests/pagination-controller.test.ts`)
+
+An edit costs its own paragraph, not the document:
+
+- No stylesheet rule may restyle every paragraph or text run when a block is inserted. In Chromium a
+  `+` or `~` rule whose left side names tags only (`p + p`, `input:checked + span`) does that, whether
+  it matches or not; a class, an id or an attribute on the left side prevents it.
+  `no sibling rule restyles every paragraph or text run when a block is inserted`
+  (`apps/docs/tests/insert-restyle.test.ts`)
+- Tab stops are measured again only in a paragraph whose text, box or attributes changed. New styles,
+  another default tab stop, a font that arrived and another markup view measure them all again. Known
+  limit: a change inside the paragraph that alters none of these (spaces narrowed to justify a line)
+  leaves its tabs until the paragraph is edited.
+  `typing measures the tabs of the edited paragraph only`, `a paragraph below the edit keeps its tabs
+where they were`, `new styles, another markup view and another list number measure them again`
+  (`apps/docs/tests/tab-stop-measure.test.ts`)
+
+Measured 2027-01-01 in Chromium on the development machine, before and after these two. "Plain" has
+5,000 paragraphs on 383 pages; "mixed" has 387 pages with 150 tables, 84 pictures, 300 footnotes,
+headers and footers; "heavy" is a real file of 397 pages with 31,190 paragraphs, 661 tables and 354
+pictures. The heavy file's "after" comes from the dev server, which is slower than a build.
+
+| Until painted                     | Plain        | Mixed           | Heavy          |
+| --------------------------------- | ------------ | --------------- | -------------- |
+| First page shown, all laid out    | 1.0 s, 2.6 s | 1.5 s, 4 to 7 s | 10 s, 70 s     |
+| Letter in the middle (median)     | 24 ms        | 32 ms           | 1.1 s → 0.26 s |
+| Enter at the start                | 88 → 40 ms   | 165 → 80 ms     | 2.6 → 2.0 s    |
+| The pass after Enter at the start | 199 → 146 ms | 435 → 397 ms    | 3.7 → 2.2 s    |
+| Scrolling, one frame              | 17 ms        | 17 ms           | 28 ms          |
+| Memory of the page's process      | 0.5 GB       | 0.7 GB          | 2.1 GB         |
+
+Page breaks were compared before and after on the pagination corpus, and breaks and every tab's width
+again after typing in it, in 23 files with many tabs and in the heavy file: all the same. The mixed file is no measure
+for this: some of its breaks differ by about 20 pixels between two openings of the same build.
+
+Not built, because ordinary long documents type and scroll smoothly without it: reading the document
+in idle slices, and leaving the pages out of view undrawn. What is left is the heavy file: a style
+recalculation of 1.4 s at Enter, of which no single rule is the cause, and about 1.5 s of the pass in
+the first layout after it writes (`tableGapFills`). Limits for a design, at most 250 lines:
+
+- Slices may only read. Gaps, bands and strips are written in one go at the end, and an edit or a font
+  that arrives in between throws the slices away; otherwise two halves come from different layouts.
+- Blocks are read in their natural layout (`.measuring-natural`), which must never be painted, so each
+  slice sets and clears it, at the cost of two layouts of the document.
+- `content-visibility: auto` is no way to leave pages undrawn: its containment changes margins, floats
+  and clipping, and a skipped block reports a remembered height, so page breaks could differ.
+- Save, print, PDF, page numbers and the table of contents go on waiting for the whole layout
+  (`data-layout-pending`, `waitForFullContent`).
+
 Behind another tab or Home the document has no size (shell.md, Background tabs rest). Its zoom
 is left alone there, and a pagination pass that falls due (a font that arrived, the rest of a
 file, an edit by an agent) waits for the tab, which then lays the pages out once. So the tab

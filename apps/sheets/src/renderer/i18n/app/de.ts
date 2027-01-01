@@ -3,11 +3,11 @@
 import type { zh } from './zh'
 
 export const de = {
-  appChartVideo: 'Chart video',
-  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
+  appChartVideo: 'Diagrammvideo',
+  appChartVideoNeedsTable: 'Wählen Sie zuerst eine Tabelle mit Überschriften und Zahlen aus.',
   appRemoveBackground: 'Hintergrund entfernen',
-  appPlaceInCell: 'Place in Cell',
-  appPlaceOverCells: 'Place over Cells',
+  appPlaceInCell: 'In Zelle platzieren',
+  appPlaceOverCells: 'Über Zellen platzieren',
   appEditPicture: 'Bild bearbeiten',
   appDelimitedSaveTitle: 'Als {format} speichern?',
   appDelimitedSaveBody:
@@ -318,10 +318,10 @@ export const de = {
   appPivotSheetNoStructural:
     'Eine PivotTable auf diesem Blatt würde nicht mit ihren Zellen mitwandern — hier können keine Zeilen und Spalten eingefügt oder gelöscht und keine Zellen verbunden werden. Nehmen Sie die Änderung auf einem Blatt ohne PivotTable vor, zum Beispiel in einer Kopie der Daten.',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'Dieses Blatt dient als Datenquelle für eine PivotTable. Die Kopfzeile sowie mindestens eine Datenzeile und eine Datenspalte müssen erhalten bleiben. Einzelne Zellen und Teilergebnisse lassen sich nicht einfügen. Fügen Sie ganze Zeilen oder Spalten ein, löschen Sie diese oder arbeiten Sie mit einer Kopie auf einem anderen Blatt.',
   appPivotFieldGoesAsk:
-    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
-  appPivotFieldGoes: 'Delete column',
+    '{pivot} verwendet {fields}. Nach dem Löschen der Spalte behält die PivotTable ihre Werte. Sie lässt sich erst wieder aktualisieren, wenn Sie das Feld aus der PivotTable entfernen.',
+  appPivotFieldGoes: 'Spalte löschen',
   appSaveErrPivotSourceShift:
     'Eine PivotTable liest ihre Daten aus einem Blatt, in dem Zeilen oder Spalten eingefügt oder gelöscht wurden — das lässt sich nicht speichern. Machen Sie diese Änderungen rückgängig und speichern Sie dann.',
   appSaveSerializeFailed:
@@ -329,14 +329,14 @@ export const de = {
   appIconSetUnsupported:
     'Diese Symbolkombination kann nicht als xlsx gespeichert werden — bitte wählen Sie einen anderen Symbolsatz.',
   appNeedFullLoadSort:
-    'Sortieren, Filtern, Verschieben von Bereichen und Text in Spalten erfordern den Volllademodus — diese Arbeitsmappe ist zu groß und wird teilweise per Streaming geladen.',
-  appFullLoadFilterTitle: 'Filtern erfordert vollständiges Laden',
+    'Diese Arbeitsmappe ist groß und enthält Formeln. Ihre Zellen können nicht sortiert, verschoben, aufgeteilt oder als Duplikate entfernt werden.',
+  appFullLoadFilterTitle: 'Dieser Befehl benötigt die vollständige Arbeitsmappe',
   appFullLoadFilterBody:
-    'Diese Arbeitsmappe ist groß und bisher nur teilweise geladen. Filtern (einschließlich Wertezählung) braucht die vollständigen Daten. Jetzt die gesamte Arbeitsmappe laden?',
+    'Diese Arbeitsmappe ist groß und nur teilweise geladen. Dieser Befehl braucht alle Daten, um korrekt zu sein. Jetzt die gesamte Arbeitsmappe laden und dann den Befehl erneut wählen?',
   appFullLoadStart: 'Alles laden',
-  appFullLoadRunning: 'Die gesamte Arbeitsmappe wird geladen — Filtern ist danach verfügbar…',
+  appFullLoadRunning: 'Die gesamte Arbeitsmappe wird geladen…',
   appFullLoadTooLarge:
-    'Diese Arbeitsmappe ist zu groß, um vollständig geladen zu werden; Filtern ist für diese Datei nicht verfügbar.',
+    'Diese Arbeitsmappe ist zu groß, um vollständig in den Speicher geladen zu werden. Daher ist dieser Befehl für diese Datei nicht verfügbar.',
   appDialogCancel: 'Abbrechen',
   appPivotSheetNoMove:
     'Dieses Blatt enthält eine PivotTable — das Verschieben von Bereichen wird noch nicht unterstützt.',
@@ -404,6 +404,8 @@ export const de = {
   appPictureTooLarge: 'Bilder über 20 MB werden nicht unterstützt.',
   appPictureBadType: 'Nur PNG-, JPEG- oder GIF-Bilder werden unterstützt.',
   appPictureInserted: 'Bild eingefügt — wird beim Speichern in die Datei geschrieben (⌘S).',
+  appSheetTooLargeForLines:
+    'Dieses Blatt ist zu groß, um es zu speichern, nachdem Zeilen, Spalten oder Zellen eingefügt, gelöscht, verschoben, sortiert oder verbunden wurden. Änderungen am Zellinhalt lassen sich speichern. Nehmen Sie diese Änderung in Excel oder in einer kleineren Datei vor.',
   appTableNeedsRows: 'Eine Tabelle benötigt eine Kopfzeile plus mindestens eine Datenzeile.',
   appTableTotalsRow: 'Die Ergebniszeile einer Tabelle kann nicht gelöscht oder verschoben werden.',
   appTableMoveAcrossSheets:
@@ -565,6 +567,8 @@ export const de = {
     'Zum Speichern als .xls oder .ods wird der Dokumentkonverter benötigt, der hier nicht verfügbar ist.',
   appOpened: '{name} geöffnet — Zellbearbeitungen werden mit ⌘S zurückgespeichert.',
   appOpenFailed: 'Die Arbeitsmappe kann nicht geöffnet werden.',
+  appOpenedUnsavable:
+    'GladOffice kann geänderte Zellen in dieser Arbeitsmappe nicht speichern, weil ihre Datei beschädigt oder ungewöhnlich aufgebaut ist. Öffnen Sie sie in Excel, speichern Sie sie als neue Kopie und arbeiten Sie mit dieser Kopie.',
   appCsvCut:
     'Nur ein Teil dieser Datei wurde geöffnet: Ein Blatt fasst höchstens 1.048.576 Zeilen und 16.384 Spalten.',
   appGladsheetInvalid: 'Diese GladOffice-Arbeitsmappe kann nicht gelesen werden: {details}',
@@ -1209,13 +1213,13 @@ export const de = {
   appGroupProofing: 'Rechtschreibung',
   appWorkbookStatsLabel: 'Arbeitsmappenstatistiken',
   appSheetsCellsFormulas: 'Blätter, Zellen, Formeln',
-  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibility: 'Barrierefreiheit prüfen',
   appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+    'Finden, was Leser behindert, die die Arbeitsmappe nur hören oder wenig davon sehen',
   appTranslate: 'Übersetzen',
   appGroupLanguage: 'Sprache',
   appTranslateTitle: 'Auswahl mit KI übersetzen',
-  appTranslateDocument: 'Translate document…',
+  appTranslateDocument: 'Dokument übersetzen…',
   appNewCommentDetail: 'Hinzufügen oder bearbeiten',
   appDeleteLabel: 'Löschen',
   appNoteAtSelection: 'Notiz an der Auswahl',

@@ -1,0 +1,58 @@
+{
+  "title": "Tệp LRC: lời bài hát đồng bộ và cách sửa | GladOffice",
+  "description": "Tệp .lrc chứa lời bài hát kèm thời điểm của từng dòng. Xem bên trong có gì, sửa lời và thời gian trong trình duyệt, rồi chuyển LRC sang SRT hoặc VTT.",
+  "h1": "LRC",
+  "name": "Lời bài hát đồng bộ LRC",
+  "lead": "Tệp LRC là tệp văn bản chứa lời bài hát và thời điểm mỗi dòng được hát. Trình phát nhạc hiển thị các dòng khi bài hát phát.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.lrc`"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Văn bản thuần, mỗi dòng có thời gian trong ngoặc vuông ở trước"
+    },
+    {
+      "label": "Bước thời gian",
+      "value": "Một phần trăm giây"
+    },
+    {
+      "label": "Tiêu chuẩn",
+      "value": "Không có; các trình phát theo cùng một quy ước"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Bên trong có gì",
+      "paragraphs": [
+        "Một dòng có dạng `[01:23.45]Words of the song`. Nhiều mốc thời gian trước một dòng sẽ lặp lại dòng đó, như điệp khúc. Các thẻ như `[ti:]`, `[ar:]` và `[al:]` nêu tên bài, nghệ sĩ và album, còn `[offset:]` dịch mọi mốc thời gian cùng lúc.",
+        "LRC có điểm bắt đầu cho mỗi dòng mà không có điểm kết thúc: dòng hiện cho đến khi dòng kế bắt đầu, hoặc đến một mốc thời gian không có chữ."
+      ]
+    },
+    {
+      "h2": "Trình chỉnh sửa phụ đề xử lý LRC như thế nào",
+      "list": [
+        {
+          "text": "Hiển thị mỗi dòng thành một đoạn có điểm bắt đầu và kết thúc. Dòng cuối được năm giây cho đến khi bạn đặt điểm kết thúc."
+        },
+        {
+          "text": "Giữ dòng có nhiều mốc thời gian thành một dòng trong tệp miễn là bạn không sửa đoạn nào của nó."
+        },
+        {
+          "text": "Liên kết bài hát, để bạn đặt điểm bắt đầu cho từng dòng bằng phím `[` trong khi bài đang phát."
+        },
+        {
+          "text": "Cảnh báo khi thứ bạn thêm vào không hợp với LRC, chẳng hạn chỗ xuống dòng bên trong một đoạn hoặc hai dòng chồng nhau."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "subtitles",
+      "text": "Sửa các dòng và thời gian của chúng, rồi lưu thành LRC hoặc phụ đề cho video."
+    }
+  ],
+  "related": ["formats/srt", "formats/ass", "formats/mp3"]
+}

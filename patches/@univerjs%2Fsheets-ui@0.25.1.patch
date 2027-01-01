@@ -1,5 +1,5 @@
 diff --git a/lib/es/index.js b/lib/es/index.js
-index f7987c3..9f48d3f 100644
+index f7987c3..5932b4c 100644
 --- a/lib/es/index.js
 +++ b/lib/es/index.js
 @@ -888,7 +888,8 @@ var BaseSelectionRenderService = class extends Disposable {
@@ -29,7 +29,24 @@ index f7987c3..9f48d3f 100644
  	sanitizeParsedHtml(fragment, { strippedSelector: "script, iframe, object, embed" });
  	cleanTextNodes(fragment);
  	doc.body.append(fragment);
-@@ -3931,13 +3936,13 @@ function discreteRangeContainsRange(discrete, range) {
+@@ -3839,10 +3844,12 @@ function mergeCellValues(...cellValues) {
+ 	const newMatrix = new ObjectMatrix();
+ 	cellValues.forEach((cellValue) => {
+ 		if (cellValue) new ObjectMatrix(cellValue).forValue((row, col, value) => {
+-			newMatrix.setValue(row, col, {
+-				...newMatrix.getValue(row, col),
+-				...value
+-			});
++			const before = newMatrix.getValue(row, col);
++			const cell = { ...before, ...value };
++			// Modified by GladOffice: a style changes the one before it, as when the mutations run one by
++			// one; the Undo of a paste over a formula forgot which formats the paste had brought
++			if (before?.s instanceof Object && value?.s instanceof Object) cell.s = { ...before.s, ...value.s, ...before.s.bd && value.s.bd && { bd: { ...before.s.bd, ...value.s.bd } } };
++			newMatrix.setValue(row, col, cell);
+ 		});
+ 	});
+ 	return newMatrix.getMatrix();
+@@ -3931,13 +3938,13 @@ function discreteRangeContainsRange(discrete, range) {
  	return true;
  }
  function convertTextToTable(text) {
@@ -45,7 +62,7 @@ index f7987c3..9f48d3f 100644
  		});
  		html += "</tr>";
  	});
-@@ -4110,8 +4115,7 @@ let SheetClipboardService = class SheetClipboardService extends Disposable {
+@@ -4110,8 +4117,7 @@ let SheetClipboardService = class SheetClipboardService extends Disposable {
  		const isFromExcel = htmlIsFromExcel(html !== null && html !== void 0 ? html : "");
  		if (files && !isFromExcel) return this._pasteFiles(files, PREDEFINED_HOOK_NAME_PASTE.DEFAULT_PASTE);
  		else if (html) return this._pasteHTML(html, PREDEFINED_HOOK_NAME_PASTE.DEFAULT_PASTE);
@@ -55,7 +72,7 @@ index f7987c3..9f48d3f 100644
  		else return this._pasteUnrecognized();
  	}
  	rePasteWithPasteType(type) {
-@@ -4243,7 +4247,7 @@ let SheetClipboardService = class SheetClipboardService extends Disposable {
+@@ -4243,7 +4249,7 @@ let SheetClipboardService = class SheetClipboardService extends Disposable {
  			});
  			return false;
  		}
@@ -64,7 +81,7 @@ index f7987c3..9f48d3f 100644
  		const undoMutationsInfo = [];
  		enabledHooks.forEach((h) => {
  			const contentReturn = generateMutations(h, {
-@@ -4256,12 +4260,16 @@ let SheetClipboardService = class SheetClipboardService extends Disposable {
+@@ -4256,12 +4262,16 @@ let SheetClipboardService = class SheetClipboardService extends Disposable {
  				undoMutationsInfo.push(...contentReturn.undos);
  			}
  		});
@@ -81,7 +98,7 @@ index f7987c3..9f48d3f 100644
  		return result;
  	}
  	async _pasteFiles(files, pasteType) {
-@@ -4271,6 +4279,7 @@ let SheetClipboardService = class SheetClipboardService extends Disposable {
+@@ -4271,6 +4281,7 @@ let SheetClipboardService = class SheetClipboardService extends Disposable {
  		});
  	}
  	async _pastePlainText(text, pasteType) {
@@ -89,7 +106,7 @@ index f7987c3..9f48d3f 100644
  		return this._executePaste((h, payload) => {
  			var _h$onPastePlainText;
  			return (_h$onPastePlainText = h.onPastePlainText) === null || _h$onPastePlainText === void 0 ? void 0 : _h$onPastePlainText.call(h, payload, text, { pasteType });
-@@ -4458,6 +4467,8 @@ let SheetClipboardService = class SheetClipboardService extends Disposable {
+@@ -4458,6 +4469,8 @@ let SheetClipboardService = class SheetClipboardService extends Disposable {
  			if (setSelectionOperation) redoMutationsInfo.push(setSelectionOperation);
  		}
  		redoMutationsInfo = mergeSetRangeValues(redoMutationsInfo);
@@ -98,7 +115,7 @@ index f7987c3..9f48d3f 100644
  		undoMutationsInfo = mergeSetRangeValues(undoMutationsInfo);
  		redoMutationsInfo = redoMutationsInfo.flatMap((mutation) => spilitLargeSetRangeValuesMutations(mutation, {
  			threshold: 2e4,
-@@ -4926,6 +4937,9 @@ const SheetPasteCommand = {
+@@ -4926,6 +4939,9 @@ const SheetPasteCommand = {
  		if (clipboardInterfaceService.supportClipboard) {
  			const clipboardItems = await clipboardInterfaceService.read();
  			if (clipboardItems.length !== 0) return sheetClipboardService.paste(clipboardItems[0], params === null || params === void 0 ? void 0 : params.value);
@@ -108,7 +125,7 @@ index f7987c3..9f48d3f 100644
  		}
  		const lastCopyId = sheetClipboardService.copyContentCache().getLastCopyId();
  		if (lastCopyId) {
-@@ -10683,13 +10697,15 @@ let EditingRenderController = class EditingRenderController extends Disposable {
+@@ -10683,13 +10699,15 @@ let EditingRenderController = class EditingRenderController extends Disposable {
  		if (finalCellCleaned === null || finalCellCleaned === void 0 ? void 0 : finalCellCleaned.s) finalCellCleaned.s = workbook.getStyles().get(finalCellCleaned.s);
  		const rawCellCleaned = cleanCellDataObject(worksheet.getCellRaw(row, column));
  		if (rawCellCleaned === null || rawCellCleaned === void 0 ? void 0 : rawCellCleaned.s) rawCellCleaned.s = workbook.getStyles().get(rawCellCleaned.s);
@@ -125,7 +142,7 @@ index f7987c3..9f48d3f 100644
  		const redoUndoId = generateRandomId(6);
  		if (this._commandService.syncExecuteCommand(SetRangeValuesCommand.id, {
  			subUnitId: sheetId,
-@@ -21031,6 +21047,9 @@ const EditorContainer = () => {
+@@ -21031,6 +21049,9 @@ const EditorContainer = () => {
  		let focusRetryFrame = 0;
  		let finalFocusRetryFrame = 0;
  		const focusEditor = () => {
@@ -135,7 +152,7 @@ index f7987c3..9f48d3f 100644
  			const editor = editorService.getEditor(DOCS_NORMAL_EDITOR_UNIT_ID_KEY);
  			const docSelectionRenderService = editor === null || editor === void 0 ? void 0 : editor.render.with(DocSelectionRenderService);
  			if (!(docSelectionRenderService === null || docSelectionRenderService === void 0 ? void 0 : docSelectionRenderService.isFocusing)) docSelectionRenderService === null || docSelectionRenderService === void 0 || docSelectionRenderService.focus();
-@@ -21577,7 +21596,11 @@ function FormulaBar(props) {
+@@ -21577,7 +21598,11 @@ function FormulaBar(props) {
  	const editorActivationDisable = editDisable || workbookEditDisable;
  	const disabled = editDisable || imageDisable;
  	const shouldSkipFocus = useRef(false);
@@ -147,7 +164,7 @@ index f7987c3..9f48d3f 100644
  		try {
  			if (editorBridgeService.isVisible().visible === false) {
  				if (editorActivationDisable) {
-@@ -21600,6 +21623,9 @@ function FormulaBar(props) {
+@@ -21600,6 +21625,9 @@ function FormulaBar(props) {
  			throw e;
  		}
  	};
@@ -157,7 +174,7 @@ index f7987c3..9f48d3f 100644
  	const handlePointerUp = () => {
  		if (shouldSkipFocus.current) setTimeout(() => {
  			editorService.blur(true);
-@@ -22348,7 +22374,11 @@ var SlideTabBar = class SlideTabBar {
+@@ -22348,7 +22376,11 @@ var SlideTabBar = class SlideTabBar {
  			const diffTime = current - lastTime <= SlideTabBar.DoubleClickDelay;
  			const diffPageX = Math.abs(pageX - lastPageX) < 10;
  			const diffPageY = Math.abs(pageY - lastPageY) < 10;
@@ -170,7 +187,7 @@ index f7987c3..9f48d3f 100644
  			lastPageX = pageX;
  			lastPageY = pageY;
  			lastTime = current;
-@@ -24802,10 +24832,14 @@ let EditorDataSyncController = class EditorDataSyncController extends Disposable
+@@ -24802,10 +24834,14 @@ let EditorDataSyncController = class EditorDataSyncController extends Disposable
  			}
  		}));
  		const needUpdateFormulaEditorContentCommandList = [SetRangeValuesMutation.id, MoveRangeMutation.id];
@@ -186,7 +203,7 @@ index f7987c3..9f48d3f 100644
  			const { row, column } = editCellState;
  			if (this._shouldRefreshCurrentEditCell(command, row, column))
   /**
-@@ -29336,7 +29370,8 @@ function SelectList(props) {
+@@ -29336,7 +29372,8 @@ function SelectList(props) {
  					const selected = value.indexOf(item.value) > -1;
  					const handleClick = () => {
  						let set;
@@ -196,7 +213,7 @@ index f7987c3..9f48d3f 100644
  						else set = new Set(multiple ? [...value, item.value] : [item.value]);
  						const newValue = [];
  						options.forEach((opt) => {
-@@ -30701,7 +30736,7 @@ let SheetSelectionRenderService = class SheetSelectionRenderService extends Base
+@@ -30701,7 +30738,7 @@ let SheetSelectionRenderService = class SheetSelectionRenderService extends Base
  		this._checkClearPreviousControls(evt);
  		const currentCell = activeSelectionControl === null || activeSelectionControl === void 0 ? void 0 : activeSelectionControl.model.currentCell;
  		const expandByShiftKey = evt.shiftKey && currentCell;

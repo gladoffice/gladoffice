@@ -40,9 +40,22 @@ export default {
   mute: 'השתקה',
   solo: 'סולו',
   ducking: 'הנמכה אוטומטית',
-  trackCurves: 'Volume and pan over time',
+  trackCurves: 'עוצמת קול וצידוד לאורך זמן',
   editScore: 'עריכה בעורך המוזיקה',
-  pan: 'Pan',
+  soundLayers: 'שכבות צליל',
+  layerStart: 'התחלה',
+  layerLevel: 'עוצמה (dB)',
+  layerPitch: 'גובה צליל (Hz)',
+  layerEndPitch: 'גובה צליל סופי (Hz)',
+  addLayer: 'הוספת שכבה',
+  removeLayer: 'הסרת שכבה',
+  recipeTone: 'טון',
+  recipeNoise: 'רעש',
+  recipePluck: 'פריטה',
+  recipeBell: 'פעמון',
+  recipeImpact: 'חבטה',
+  recipeTick: 'תקתוק',
+  pan: 'צידוד',
   duckAmount: 'כמות (dB)',
   duckAttack: 'זמן התקף',
   duckRelease: 'זמן שחרור',
@@ -158,7 +171,7 @@ export default {
     '{count, plural, one {מספר הטווחים המתויגים שיוצאו: #.} two {יוצאו # טווחים מתויגים.} other {יוצאו # טווחים מתויגים.}}',
   labelsNotKept:
     'התוויות במצבן הנוכחי אינן בקובץ הזה. כדי לשמור אותן, יש לשמור אותו כ-WAV, כ-FLAC או כפרויקט .gladaudio.',
-  // English until translated (docs/spec/audio.md, Project file)
+  // docs/spec/audio.md, Project file
   projectUnusedSources:
     '{count, plural, one {יש בפרויקט # מקור שמע ששום קליפ לא משמיע. הוא לא ייכלל בשמירה הבאה.} two {יש בפרויקט # מקורות שמע ששום קליפ לא משמיע. הם לא ייכללו בשמירה הבאה.} other {יש בפרויקט # מקורות שמע ששום קליפ לא משמיע. הם לא ייכללו בשמירה הבאה.}}',
   projectUnknownEntries:

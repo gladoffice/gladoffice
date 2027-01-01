@@ -3,11 +3,11 @@
 import type { zh } from './zh'
 
 export const cs = {
-  appChartVideo: 'Chart video',
-  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
+  appChartVideo: 'Video grafu',
+  appChartVideoNeedsTable: 'Nejprve vyberte tabulku se záhlavími a čísly.',
   appRemoveBackground: 'Odstranit pozadí',
-  appPlaceInCell: 'Place in Cell',
-  appPlaceOverCells: 'Place over Cells',
+  appPlaceInCell: 'Umístit do buňky',
+  appPlaceOverCells: 'Umístit nad buňky',
   appEditPicture: 'Upravit obrázek',
   appDelimitedSaveTitle: 'Uložit jako {format}?',
   appDelimitedSaveBody:
@@ -303,24 +303,24 @@ export const cs = {
   appPivotSheetNoStructural:
     'Kontingenční tabulka na tomto listu by se neposunula spolu se svými buňkami — řádky a sloupce zde nelze vkládat ani odstraňovat a buňky nelze slučovat. Změnu proveďte na listu bez kontingenční tabulky, například v kopii dat.',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'Kontingenční tabulka čerpá data z tohoto listu. Musí v něm zůstat řádek záhlaví a alespoň jeden řádek a jeden sloupec dat. Jednotlivé buňky ani mezisoučty nelze vkládat. Vkládejte či odstraňujte celé řádky a sloupce nebo pracujte s kopií na jiném listu.',
   appPivotFieldGoesAsk:
-    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
-  appPivotFieldGoes: 'Delete column',
+    '{pivot} používá pole {fields}. Po odstranění sloupce zůstanou hodnoty v kontingenční tabulce, ale tabulku nepůjde aktualizovat, dokud z ní toto pole neodeberete.',
+  appPivotFieldGoes: 'Odstranit sloupec',
   appSaveErrPivotSourceShift:
     'Kontingenční tabulka čte data z listu, ve kterém byly vloženy nebo odstraněny řádky či sloupce — to nelze uložit. Vraťte tyto změny zpět a poté uložte.',
   appSaveSerializeFailed: 'Sešit nelze uložit; vaše úpravy zůstávají v otevřeném dokumentu',
   appIconSetUnsupported:
     'Tuto kombinaci ikon nelze uložit do xlsx — zvolte prosím jinou sadu ikon.',
   appNeedFullLoadSort:
-    'Řazení, filtrování, přesouvání oblastí a rozdělování textu vyžadují režim úplného načtení — tento sešit je příliš velký a načítá se po částech.',
-  appFullLoadFilterTitle: 'Filtrování vyžaduje celý sešit',
+    'Tento sešit je velký a obsahuje vzorce. Jeho buňky nelze řadit, přesouvat, rozdělovat ani odebírat jako duplicity.',
+  appFullLoadFilterTitle: 'Tento příkaz vyžaduje celý sešit',
   appFullLoadFilterBody:
-    'Tento sešit je velký a byl načten jen částečně. Filtrování (včetně počtů hodnot) vyžaduje ke správnému výsledku kompletní data. Načíst nyní celý sešit?',
+    'Tento sešit je velký a je načtena jen jeho část. Aby byl výsledek tohoto příkazu správný, potřebuje všechna data. Načíst nyní celý sešit a poté příkaz zvolit znovu?',
   appFullLoadStart: 'Načíst vše',
-  appFullLoadRunning: 'Načítá se celý sešit — filtrování se odemkne po dokončení…',
+  appFullLoadRunning: 'Načítá se celý sešit…',
   appFullLoadTooLarge:
-    'Tento sešit je příliš velký na úplné načtení do paměti; filtrování není pro tento soubor k dispozici.',
+    'Tento sešit je příliš velký na úplné načtení do paměti, takže tento příkaz není pro tento soubor k dispozici.',
   appDialogCancel: 'Zrušit',
   appPivotSheetNoMove:
     'Tento list obsahuje kontingenční tabulku — přesouvání oblastí zatím není podporováno.',
@@ -382,6 +382,8 @@ export const cs = {
   appPictureTooLarge: 'Obrázky větší než 20 MB nejsou podporovány.',
   appPictureBadType: 'Podporovány jsou pouze obrázky PNG, JPEG nebo GIF.',
   appPictureInserted: 'Obrázek vložen — do souboru se zapíše při uložení (⌘S).',
+  appSheetTooLargeForLines:
+    'Tento list je příliš velký na uložení po vložení, odstranění, přesunutí, seřazení nebo sloučení řádků, sloupců či buněk. Úpravy buněk uložit lze. Proveďte tuto změnu v Excelu nebo v menším souboru.',
   appTableNeedsRows: 'Tabulka potřebuje řádek záhlaví a alespoň jeden datový řádek.',
   appTableTotalsRow: 'Řádek souhrnů tabulky nelze odstranit ani přesunout.',
   appTableMoveAcrossSheets:
@@ -533,6 +535,8 @@ export const cs = {
     'Uložení ve formátu .xls nebo .ods vyžaduje převodník dokumentů, který zde není k dispozici.',
   appOpened: 'Otevřeno {name} — úpravy buněk se uloží zpět pomocí ⌘S.',
   appOpenFailed: 'Sešit nelze otevřít.',
+  appOpenedUnsavable:
+    'GladOffice nemůže uložit změněné buňky v tomto sešitu, protože jeho soubor je poškozený nebo neobvykle sestavený. Otevřete ho v Excelu, uložte jako novou kopii a pracujte v ní.',
   appCsvCut:
     'Otevřena byla pouze část tohoto souboru: list pojme nejvýše 1 048 576 řádků a 16 384 sloupců.',
   appGladsheetInvalid: 'Tento sešit GladOffice nelze přečíst: {details}',
@@ -1165,13 +1169,13 @@ export const cs = {
   appGroupProofing: 'Kontrola pravopisu',
   appWorkbookStatsLabel: 'Statistika sešitu',
   appSheetsCellsFormulas: 'Listy, buňky, vzorce',
-  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibility: 'Zkontrolovat přístupnost',
   appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+    'Najde, co překáží čtenářům, kteří sešit poslouchají nebo z něj vidí jen málo',
   appTranslate: 'Přeložit',
   appGroupLanguage: 'Jazyk',
   appTranslateTitle: 'Přeložit výběr pomocí AI',
-  appTranslateDocument: 'Translate document…',
+  appTranslateDocument: 'Přeložit dokument…',
   appNewCommentDetail: 'Přidat nebo upravit',
   appDeleteLabel: 'Odstranit',
   appNoteAtSelection: 'Poznámka u výběru',

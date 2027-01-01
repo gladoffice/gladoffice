@@ -52,6 +52,7 @@ export default {
     'filter gambar, koreksi foto, kecerahan, kontras, saturasi, buram, sepia, hitam putih',
   'toolbar.image.Crop to shape':
     'pangkas sesuai bentuk, potong foto bulat, masker bentuk, pangkas lingkaran',
+  'toolbar.image.Smart Upscale': 'tingkatkan kualitas, resolusi super, pertajam, perbesar gambar',
   'toolbar.image.Remove background':
     'hapus latar belakang, buang latar belakang, latar transparan, pisahkan subjek',
   'toolbar.image.Radius': 'bulatkan sudut, sudut membulat, radius sudut',
@@ -130,4 +131,5 @@ export default {
   'panel.status.fly-through':
     'gerak kamera, kamera terbang, model 3D, latar slide, jalan perspektif, game platformer',
   'export.astro': 'Astro, situs web statis, proyek web, kode sumber situs',
+  'export.hugo': 'Hugo, situs web statis, proyek web, kode sumber situs',
 }

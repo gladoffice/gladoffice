@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  title: '辅助功能',
+  none: '未发现问题。',
+  missing_alt_text: '缺少替代文字',
+  empty_heading: '空白标题',
+  heading_skip: '标题级别不连续',
+  fake_heading: '外观像标题的正文',
+  no_slide_title: '无标题的幻灯片',
+  duplicate_title: '与前面幻灯片重复的标题',
+  table_header: '表格缺少标题行',
+  sheet_name: '未自行命名的工作表',
+  merged_header: '标题行中的合并单元格',
+  low_contrast: '文字与背景对比度不足',
+  red_negatives: '仅用红色标示的负数',
+  link_text: '链接文字未说明去向',
+  reading_order: '读取顺序与排版位置不一致',
+  no_language: '未设置文档语言',
+  no_title: '未设置文档标题',
+  picture: '图片',
+  altText: '描述图片内容',
+  save: '保存',
+  decorative: '标记为装饰性',
+  makeParagraph: '改为正文段落',
+  makeHeading: '改为标题{level}',
+  repeatRow: '在每页重复首行',
+  setLanguage: '设为{language}',
+  setTitle: '使用“{title}”',
+} satisfies Record<keyof typeof en, string>

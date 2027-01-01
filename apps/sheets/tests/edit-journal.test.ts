@@ -77,6 +77,33 @@ describe('Undo of the first value a cell got', () => {
     expect(toSaveEdits(journal)).toEqual([])
   })
 
+  it('keeps the styles from before only for what Undo or Redo can still reach', () => {
+    const journal = createEditJournal()
+    const kept = () => {
+      const found: number[] = []
+      let one = journal.cells.get('s')!.get('2:1')!.reset
+      for (; one; one = one.reset) found.push(one.by)
+      return found
+    }
+    const typed = {}
+    record(journal, { v: 'x' }, typed)
+    for (let again = 0; again < 200; again++) {
+      const bold = {}
+      record(journal, { s: { bl: 1 } }, bold)
+      record(journal, { s: { bl: 0 } }, {}, [bold])
+      record(journal, { s: { bl: 1 } }, bold)
+      record(journal, { s: { bl: 0 } }, {}, [bold])
+    }
+    expect(kept()).toHaveLength(2)
+    const steps = Array.from({ length: 200 }, () => ({}))
+    for (const [at, params] of steps.entries()) {
+      const oldest = mutationNumber(steps[Math.max(0, at - 100)]!)
+      journal.step = { mutation: mutationNumber(params), undone: [], oldest }
+      recordSetRangeValues(journal, 's', { 2: { 1: { s: { fs: 10 + at } } } })
+    }
+    expect(kept()).toEqual(steps.slice(99).map(mutationNumber).reverse())
+  })
+
   it('of a later value, or of one a save has written, is an edit', () => {
     const [first, second] = [{}, {}]
     const journal = createEditJournal()
@@ -826,6 +853,15 @@ describe('recordStructuralOp', () => {
     recordStructuralOp(journal, 'sheet-1', { kind: 'insert-rows', index: 5, count: 2 })
     recordStructuralOp(journal, 'sheet-1', { kind: 'remove-rows', index: 3, count: 2 })
     expect(journal.structuralOps.get('sheet-1')).toHaveLength(2)
+  })
+
+  it('a row moved as soon as it is inserted stays inserted', () => {
+    const journal = createEditJournal()
+    const inserted = { kind: 'insert-rows', index: 3, count: 1 } as const
+    const moved = { kind: 'move-rows', index: 3, count: 1, before: 0 } as const
+    recordStructuralOp(journal, 'sheet-1', inserted)
+    recordStructuralOp(journal, 'sheet-1', moved)
+    expect(journal.structuralOps.get('sheet-1')).toEqual([inserted, moved])
   })
 
   it('records sizing and visibility ops without shifting cell entries', () => {

@@ -192,6 +192,7 @@ heading and its acceptance test names; the anchors below keep old links to this 
   - <a id="937-text-stream-2026-11-21"></a>[9.37 Text stream (2026-11-21)](motion/build-policy-and-hovers.md#937-text-stream-2026-11-21)
   - <a id="938-the-families-last-effects-2026-12-31"></a>[9.38 The families' last effects (2026-12-31)](motion/build-policy-and-hovers.md#938-the-families-last-effects-2026-12-31)
   - <a id="939-a-texts-exit-by-line-word-or-letter-2026-12-31"></a>[9.39 A text's exit by line, word or letter (2026-12-31)](motion/build-policy-and-hovers.md#939-a-texts-exit-by-line-word-or-letter-2026-12-31)
+  - <a id="940-words-of-a-right-to-left-line-2026-12-31"></a>[9.40 Words of a right-to-left line (2026-12-31)](motion/build-policy-and-hovers.md#940-words-of-a-right-to-left-line-2026-12-31)
 - [Motion: the motion-quality checker](motion/checker.md): what a video's document shows of its
   pacing, camera, cuts, type and photos; four fails gate video templates (2026-11-15)
 - [Motion: element masks and blend modes](motion/masks-blend.md)

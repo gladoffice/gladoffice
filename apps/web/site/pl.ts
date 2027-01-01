@@ -19,7 +19,7 @@ export default {
   // About
   aboutTitle: 'O {brand}',
   aboutDescription:
-    'Prywatność i otwarty kod: biuro w przeglądarce i na PC, m.in. dokumenty, arkusze, prezentacje, PDF, projekty, wideo, obrazy i muzyka bez rejestracji i śledzenia',
+    'Czym jest ta aplikacja i co robi, która wersja jest w sieci, gdzie są jej kod źródłowy i licencje oraz jak się z nami skontaktować.',
   aboutIntro:
     '{brand} to bezpłatny pakiet biurowy o otwartym kodzie, dostępny w przeglądarce i na komputerze.',
   aboutApps:
@@ -113,8 +113,7 @@ export default {
     'Real-ESRGAN (powiększanie obrazów; autorzy wytrenowali model na zbiorach obrazów DF2K i OST, a zestaw DIV2K, wchodzący w skład DF2K, „udostępniono wyłącznie na potrzeby badań naukowych”);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba i pypinyin (synteza mowy offline; dane treningowe chińskich głosów Kokoro uzyskano na licencji od LongMaoData).',
-  builtOnSpeechToText:
-    'Whisper, Silero VAD i OpenCC (zamiana mowy na tekst w trybie offline; firma OpenAI wytrenowała model Whisper na 680 000 godzin nagrań i transkrypcji zebranych z internetu, których nie opublikowała);',
+  builtOnSpeechToText: 'Whisper, Silero VAD i OpenCC (zamiana mowy na tekst w trybie offline);',
   enginesText:
     'Ich licencje i informacje o autorach znajdują się w dokumencie „{notices}”; dalsze podziękowania zawiera dokument „{notice}”.',
   mtxText:
@@ -169,13 +168,20 @@ export default {
     'Żadnych zewnętrznych zasobów. Szablony i inne pliki są hostowane w naszej własnej domenie; nie stosujemy bezpośrednich odwołań do zasobów innych witryn ani nie osadzamy ich treści.',
   documentsHeading: 'Twoje dokumenty',
   documentsText:
-    'Dokumenty, które otwierasz, tworzysz i edytujesz, nigdy nie opuszczają twojego urządzenia. Lista ostatnich plików i kopie chroniące niezapisane zmiany znajdują się w pamięci przeglądarki (IndexedDB). Pamięć podręczna trybu offline zawiera tylko aplikację i pliki pobrane z naszych witryn: szablony, obrazy, muzykę i czcionki oraz, po pierwszym użyciu odpowiednich funkcji, konwerter, dane do rozpoznawania tekstu, modele AI i głosy. Twoje dokumenty nigdy tam nie trafiają.',
+    'Dokumenty, które otwierasz, tworzysz i edytujesz, nigdy nie opuszczają twojego urządzenia. Poza tym, co trafia do dostawcy AI (poniżej), są trzy wyjątki i wszystkie uruchamiasz samodzielnie. Gdy inna witryna wysyła plik do GladOffice, a ty zgodzisz się go otworzyć, przy zapisie edytowany plik wraca do tej witryny. Funkcja „Telefon jako pilot” w aplikacji na komputer wysyła slajdy i twoje notatki prelegenta do telefonu przez sieć lokalną bez szyfrowania. Gdy publikujesz witrynę, jej pliki trafiają do wybranej przez ciebie usługi (poniżej).Lista ostatnich plików i kopie chroniące niezapisane zmiany znajdują się w pamięci przeglądarki (IndexedDB). Pamięć podręczna trybu offline zawiera tylko aplikację i pliki pobrane z naszych witryn (szablony, obrazy, muzykę i czcionki oraz, po pierwszym użyciu odpowiednich funkcji, konwerter, dane do rozpoznawania tekstu, modele AI i głosy), nigdy twoje dokumenty.',
   aiHeading: 'AI',
   aiText:
-    'AI jest domyślnie wyłączona. Dopiero gdy skonfigurujesz własnego dostawcę AI i klikniesz Wyślij, treść trafi prosto z przeglądarki do tego dostawcy. Obowiązuje jego polityka prywatności. Żaden nasz serwer nie pośredniczy w transmisji, a klucze pozostają na twoim urządzeniu. Rozpoznawanie tekstu, usuwanie tła, usuwanie obiektów za pomocą AI i synteza mowy nie wymagają dostawcy. Funkcje te działają na twoim urządzeniu, a przy pierwszym użyciu pobierają modele i dane z naszej witryny. Przetwarzana treść nie opuszcza urządzenia.',
+    'AI jest domyślnie wyłączona. Po skonfigurowaniu własnego dostawcy AI treść trafia do niego prosto z przeglądarki tylko wtedy, gdy klikniesz „Wyślij” lub uruchomisz polecenie AI, takie jak „Przetłumacz dokument”, „Sprawdź pisownię” czy „Wygeneruj obraz”. „Przetestuj połączenie” i „Użyj tych ustawień” wysyłają krótki test. Żaden nasz serwer nie pośredniczy w transmisji, a klucze pozostają na twoim urządzeniu. Rozpoznawanie tekstu, rozpoznawanie mowy, usuwanie tła, usuwanie obiektów za pomocą AI, Inteligentne powiększanie i ulepszanie, Inteligentne odszumianie i synteza mowy nie wymagają dostawcy: działają na twoim urządzeniu, przy pierwszym użyciu pobierają modele i dane z naszej witryny, a przetwarzana treść nie opuszcza urządzenia.',
   externalHeading: 'Zewnętrzne treści w dokumentach',
   externalText:
     'Obrazy, do których dokument odsyła w innych witrynach, nie są wczytywane. GladOffice pokazuje zamiast nich symbol zastępczy lub link, więc samo otwarcie dokumentu nigdy nie powoduje połączenia z inną witryną. Treści osadzone przez ciebie w Design, Website & App i Slides, takie jak wideo lub mapa, wczytują się ze źródłowej witryny dopiero po kliknięciu Podgląd. Wyeksportowana witryna wczytuje je jak zwykle. Gdy opatrujesz podpis dokumentu znacznikiem czasu, do wskazanego serwera znakowania czasem trafia wyłącznie odcisk cyfrowy podpisu.',
+  publishHeading: 'Publikowanie witryny',
+  publishText:
+    'Gdy klikniesz „Opublikuj”, GladOffice wysyła pliki witryny i Twój token dostępu lub dane logowania prosto z Twojego urządzenia do wybranej usługi, Cloudflare lub GitHub, i do nikogo więcej. Także gdy klikniesz „Zaloguj się” albo otwierasz lub zapisujesz artykuły opublikowanej witryny, GladOffice komunikuje się bezpośrednio z tą usługą. Poza tym nic nie jest wysyłane, dopóki nie klikniesz „Opublikuj”. Opublikowaną witrynę może otworzyć każdy, a pliki publicznego repozytorium widzą wszyscy.',
+  publishToken:
+    'Token ani dane logowania nigdy nie są częścią dokumentu ani kopii zapasowej ustawień. W aplikacji komputerowej są przechowywane w pęku kluczy systemu, a jeśli go nie ma, tylko do zamknięcia aplikacji; wiersz poleceń przechowuje swoje dane logowania w pliku, który możesz odczytać tylko Ty. W aplikacji internetowej, która publikuje tylko w GitHub, token pozostaje w pamięci do zamknięcia lub ponownego wczytania strony albo, jeśli zdecydujesz się go zapamiętać, jest przechowywany bez szyfrowania w tej przeglądarce do czasu wyczyszczenia danych witryny. „Zapomnij token” lub „Wyloguj się” usuwa je w dowolnej chwili.',
+  publishKept:
+    'Dokument pamięta, gdzie jest witryna: w przypadku Cloudflare konto, nazwę i adres, w przypadku GitHub repozytorium, gałąź i folder. W repozytorium znajdują się też wewnętrzny identyfikator dokumentu i lista plików witryny.',
   logsHeading: 'Dzienniki serwera',
   logsText:
     'Witryna składa się ze statycznych stron hostowanych w Cloudflare; nie prowadzimy własnego serwera ani nie przechowujemy dzienników dostępu. Aby dostarczać strony i blokować ataki, Cloudflare przetwarza szczegóły techniczne każdej wizyty (takie jak adres IP i dane przeglądarki, a w razie potrzeby także plik cookie związany z bezpieczeństwem) zgodnie z {cloudflarePolicy}, bez naszej kontroli. Wyłączyliśmy wszystkie opcjonalne funkcje statystyczne Cloudflare (takie jak Web Analytics i dane o wydajności przeglądarki), a nasze strony nie zawierają żadnego skryptu analitycznego; panel pokazuje wyłącznie zbiorcze liczniki wbudowane w platformę, nigdy poszczególnych odwiedzających.',
@@ -193,7 +199,7 @@ export default {
     'Wykorzystywanie informacji przez GladOffice Bridge jest zgodne z zasadami Chrome Web Store dotyczącymi danych użytkownika, w tym z wymogami ograniczonego użycia (Limited Use).',
   desktopHeading: 'Aplikacje komputerowe i mobilne, wiersz poleceń',
   desktopText:
-    'Aplikacje komputerowe i mobilne oraz narzędzie wiersza poleceń nie zbierają żadnych danych. W aplikacjach AI działa tak, jak opisano powyżej, z tym że żądania są wysyłane z aplikacji, a nie z przeglądarki. Klucze, które zechcesz zapamiętać, są przechowywane w bezpiecznym magazynie systemu. Mniej więcej raz dziennie aplikacja komputerowa sprawdza, czy na GitHub, gdzie publikowane są jej wydania, pojawiła się nowsza wersja. Przesyła przy tym tylko swój numer wersji, bez innych identyfikatorów. W sekcji Aktualizacje i pamięć możesz włączyć powiadomienie przed sprawdzeniem albo całkowicie z niego zrezygnować. Narzędzie wiersza poleceń nie wysyła samodzielnie żądań sieciowych.',
+    'Aplikacje komputerowe i mobilne oraz narzędzie wiersza poleceń nie zbierają żadnych danych. W aplikacjach AI działa tak, jak opisano powyżej, z tym że żądania są wysyłane z aplikacji, a nie z przeglądarki. Klucze, które zechcesz zapamiętać, są przechowywane w bezpiecznym magazynie systemu. Mniej więcej raz dziennie aplikacja komputerowa sprawdza, czy na GitHub, gdzie publikowane są jej wydania, pojawiła się nowsza wersja. Przesyła przy tym tylko swój numer wersji, bez innych identyfikatorów. W sekcji Aktualizacje i pamięć możesz włączyć powiadomienie przed sprawdzeniem albo całkowicie z niego zrezygnować. Narzędzie wiersza poleceń pobiera tylko obrazy, których adres mu podasz, oraz szablony, muzykę, obrazy i pliki do rozpoznawania tekstu z naszych własnych witryn, gdy wymaga ich jakieś polecenie; jego polecenie verify-site odczytuje też wskazaną przez Ciebie witrynę i listę wydań na GitHub. Jego polecenia publish i content po uruchomieniu łączą się z Cloudflare lub GitHub przy użyciu Twojego tokenu dostępu, aby opublikować witrynę albo odczytywać i zapisywać jej artykuły.',
   changesHeading: 'Zmiany',
   changesText: 'Gdy ta strona się zmienia, aktualizujemy datę na jej końcu.',
   questionsHeading: 'Sugestie i pytania',

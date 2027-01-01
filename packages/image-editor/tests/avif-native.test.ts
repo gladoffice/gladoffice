@@ -83,4 +83,48 @@ describe('AVIF encoding, native or WASM', () => {
     expect(bridge.invoke).not.toHaveBeenCalled()
     expect(bridge.warn).not.toHaveBeenCalled()
   })
+
+  /** `smooth` of every 100 pixels are like their left neighbour, the others far from it */
+  function mixed(width: number, height: number, smooth: number, alpha = 255) {
+    const data = new Uint8ClampedArray(width * height * 4)
+    for (let i = 0, v = 0; i < width * height; i++) {
+      v = i % 100 < smooth ? v ^ 1 : (v + 90) % 250
+      data.set([v, v, v, alpha], i * 4)
+    }
+    return { width, height, data }
+  }
+
+  it('a graphic or screenshot encodes with WASM, a photo natively', async () => {
+    bridge.caps = { ...CAPS, imageEncode: ['avif'] }
+    bridge.invoke.mockResolvedValue(NATIVE)
+    expect(await encodeAvif(mixed(400, 600, 80), 60, async () => WASM)).toBe(WASM)
+    expect(bridge.invoke).not.toHaveBeenCalled()
+    expect(await encodeAvif(mixed(400, 600, 60), 60, async () => WASM)).toBe(NATIVE)
+    expect(bridge.warn).not.toHaveBeenCalled()
+  })
+
+  it('a graphic encodes natively when the WASM encoder is missing or fails', async () => {
+    bridge.caps = { ...CAPS, imageEncode: ['avif'] }
+    const missing = async () => {
+      throw new Error('avif_enc.wasm is missing')
+    }
+    bridge.invoke.mockResolvedValue(NATIVE)
+    expect(await encodeAvif(mixed(400, 600, 80), 60, missing)).toBe(NATIVE)
+    bridge.invoke.mockRejectedValue(new Error('no such command'))
+    await expect(encodeAvif(mixed(400, 600, 80), 60, missing)).rejects.toThrow('is missing')
+  })
+
+  it('pixels nobody sees count as smooth, whatever their colour', async () => {
+    bridge.caps = { ...CAPS, imageEncode: ['avif'] }
+    expect(await encodeAvif(mixed(400, 600, 0, 0), 60, async () => WASM)).toBe(WASM)
+    expect(bridge.invoke).not.toHaveBeenCalled()
+  })
+
+  it('a graphic over 2 megapixels encodes natively, as WASM would take too long', async () => {
+    bridge.caps = { ...CAPS, imageEncode: ['avif'] }
+    bridge.invoke.mockResolvedValue(NATIVE)
+    const [width, height] = [2048, 1025]
+    const flat = { width, height, data: new Uint8ClampedArray(width * height * 4) }
+    expect(await encodeAvif(flat, 60, async () => WASM)).toBe(NATIVE)
+  })
 })

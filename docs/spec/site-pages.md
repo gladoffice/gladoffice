@@ -143,7 +143,9 @@ The app's own routes are hash routes, so they never reach it.
   has a pointer cursor. A native `details`/`summary` contains real links to the same
   page in every page language, in the app's language order and each language's own
   script. The existing canonical and `hreflang` alternates stay unchanged. Language
-  links include `.html` so local files work too. On 404 they are root-absolute;
+  links include `.html` so local files work too, without a script as well. The host redirects
+  such an address, so on the web the inline script gives each link the address the site serves
+  (`data-web-href`). On 404 the links are root-absolute;
   the inline script changes them to relative paths when opened through `file://`.
   The small inline script adds Home's mouse-hover, tap, keyboard-focus, arrow-key,
   Home/End, Escape and outside-dismiss behaviour, without fetching anything.
@@ -173,19 +175,24 @@ The app's own routes are hash routes, so they never reach it.
   name as the brand wordmark (shell.md, Brand wordmark; owner, 2026-11-14): `aboutTitle` and
   `aboutIntro` have `{brand}` in every language, the `<title>` and the description fill it
   with the plain name, and the inline style sheet carries the two font subsets as data URLs.
-  The page's description (`aboutDescription`) is the app's description, which the app page
-  carries in English (architecture.md, Site metadata › Head tags; owner decision, 2026-12-16).
+  The page's description (`aboutDescription`) says what the page tells; the app's own
+  description is the app page's (architecture.md, Site metadata › Head tags; 2026-12-31).
 - **Privacy** (the owner's outline in `TODO.md`): what we don't have (analytics, ad and
   social tracking, accounts, cookies or similar sent to a server, external fonts,
   external resources; what stays in the browser: settings, including the name given for
   comments, recent files and recovery copies; the settings export and import, optionally with
   the browser's documents, never with AI provider keys, shell.md › Settings › Back up); documents (the offline cache holds the app and
-  the files of our own sites, never documents); AI (the user's own provider, and the tools
-  that run on the device with files downloaded from our own origin on first use: text
-  recognition, background removal, AI fill, text to speech); external content in documents
+  the files of our own sites, never documents; a file another website sent goes back to it on a
+  save, [open-api.md](open-api.md); the desktop app's Phone remote sends slides and notes over the
+  local network without encryption, [phone-remote.md](phone-remote.md)); AI (the user's own provider,
+  on Send or an AI command, with a short test on Test connection and Use these settings; and the tools
+  that run on the device with files downloaded from our own origin on first use: text and speech
+  recognition, background removal, AI fill, Smart Upscale & Enhance, Smart Denoise, text to speech); external content in documents
   (linked images are not loaded, embeds the user added load after Preview
   ([design-objects.md](editors/design-objects.md#embeds-design-website--app-slides-owner-decision-2026-11-03)),
-  a PDF timestamp sends only the signature's hash to the server the user names); server logs (the
+  a PDF timestamp sends only the signature's hash to the server the user names); publishing a website
+  (what goes to Cloudflare or GitHub and when, where the token stays, what the document and the
+  repository keep, [publish-site.md](publish-site.md)); server logs (the
   owner's text, naming the template, font, image, style-picture and apt sites and the converter
   files); the browser extension and AI tools on the user's computer (the bridge,
   `docs/spec/browser-bridge.md`); desktop and mobile apps and command line (the desktop
@@ -232,8 +239,8 @@ purpose, including commercial use, without attribution or licence notices. Fonts
 third-party components retain their own licences; the permission covers users' works.
 
 The music section distinguishes CC0 score data (`.gladmusic`, notes, rhythm and
-instrument choice) from the Apache-2.0 synthesizer code, instrument parameter files and the
-101 slide sound recipes (the first 22 and the SFX1 set; sound-effects.md). No recordings ship; instrument models and five sound
+instrument choice) from the Apache-2.0 synthesizer code, instrument parameter files and
+over 1,000 sound effect recipes (sound-effects.md). No recordings ship; instrument models and five sound
 recipes were analysed from references kept outside the repository. Thank the score
 sources (OpenScore, PDMX, Mutopia and those in NOTICE.md). Exported MP3, WAV, FLAC, M4A,
 PDF/PNG/SVG scores and videos fall under the additional permission.
@@ -318,6 +325,7 @@ Unit (`apps/web/tests/site-pages.test.ts`):
 - `every page language has every English key with the same placeholders`
 - `new site translations preserve product, project, company and licence names`
 - `site pages ship in all 21 languages in app menu order`
+- `every static page, 404 included, starts with a skip link to its content in the page language`
 - `each page is written once per page language at its clean URL`
 - `each page has a canonical link and hreflang alternates for every page language`
 - `pages link only to official credit destinations and existing site contacts without loading third-party resources`
@@ -327,6 +335,7 @@ Unit (`apps/web/tests/site-pages.test.ts`):
 - `pages need no external script and reserve upstream attribution for Licences`
 - `the site language dropdown uses Home's icon and links to the same page in every page language`
 - `the site language dropdown opens by hover and keyboard and dismisses like Home`
+- `the language links name the files, and on the web the addresses the host serves`
 - `the 404 language dropdown resolves local files without changing deployed root links`
 - `the site language dropdown supports all app languages and both text directions`
 - `the site CSP allows the exact theme and language scripts without arbitrary inline scripts`
@@ -340,6 +349,7 @@ Unit (`apps/web/tests/site-pages.test.ts`):
 - `all static page external links open safely in a new tab`
 - `static page external text links have a decorative icon and all external links have a localized new-tab hint`
 - `external-link decoration preserves same-origin and mailto navigation`
+- `the privacy page says what publishing a website sends and where its token stays`
 - `the privacy page ends with its date in the page language`
 - `the About page isolates the version as left-to-right text in every page language`
 - `the privacy page names no decision service in any page language`

@@ -31,16 +31,16 @@
       ]
     },
     {
-      "h2": "Cara Kod & Teks mengendalikan SRT",
+      "h2": "Perkara yang dilakukan oleh Editor sari kata dengan SRT",
       "list": [
         {
-          "text": "Membuka fail sebagai teks biasa supaya anda boleh membetulkan kesilapan taip, mengubah masa atau memisahkan baris. Cari dan Ganti dengan ungkapan nalar membantu mengendalikan banyak kiu serentak."
+          "text": "Memaparkan sari kata dalam jadual supaya anda boleh membetulkan teks, memisahkan dan menggabungkan baris, serta menganjak, meregangkan atau menyegerakkan masa di sebelah video yang dipautkan."
         },
         {
-          "text": "Membaca fail dalam UTF-8, UTF-16 dan pengekodan lama seperti GBK, Big5 atau Windows-1252, yang sering digunakan oleh fail sari kata lama, serta menyimpannya sebagai UTF-8 secara lalai."
+          "text": "Membaca fail dalam UTF-8, UTF-16 dan pengekodan lama seperti GBK, Big5 atau Windows-1252, yang sering digunakan oleh fail sari kata lama, serta menyimpan fail yang disunting dalam pengekodan asalnya."
         },
         {
-          "text": "Fail › Simpan Sebagai… › Sari Kata WebVTT (.vtt) menukar fail. Masa mendapat `.` sebelum milisaat, nombor kiu dibuang, dan `<i>`, `<b>` serta `<u>` dikekalkan; tag lain seperti `<font>` dibuang."
+          "text": "Fail › Simpan Sebagai… › Sari Kata WebVTT (.vtt) menukar fail, dan ASS, SBV, TTML serta LRC ada dalam senarai yang sama. Masa mendapat `.` sebelum milisaat, nombor sari kata dibuang, dan `<i>`, `<b>` serta `<u>` dikekalkan; tag lain seperti `<font>` dibuang."
         }
       ]
     },
@@ -54,7 +54,7 @@
       "h2": "Had",
       "list": [
         {
-          "text": "Tiada garis masa atau pratonton video: anda menyunting masa sebagai teks."
+          "text": "Warna dan kedudukan dalam tag seperti `<font>` atau `{\\an8}` dikekalkan dalam fail tetapi tidak dipaparkan pada gambar video."
         },
         {
           "text": "Pemain [apl Video](apps/video) tidak memuatkan fail sari kata yang berada di sebelah video."
@@ -64,8 +64,12 @@
   ],
   "apps": [
     {
+      "app": "subtitles",
+      "text": "Menyunting, menetapkan masa dan menyemak sari kata di sebelah videonya, serta menyimpannya dalam tujuh format sari kata."
+    },
+    {
       "app": "text",
-      "text": "Membuka dan menyimpannya sebagai teks, serta menukarnya kepada WebVTT melalui Fail › Simpan Sebagai…."
+      "text": "Memaparkan fail sebagai teks biasa melalui Fail › Buka dengan, untuk melihat sari kata mentahnya."
     }
   ],
   "compare": {
@@ -92,12 +96,12 @@
   "faq": [
     {
       "q": "Mengapakah sari kata saya memaparkan aksara pelik?",
-      "a": "Fail mungkin disimpan dalam pengekodan serantau lama. Klik pengekodan dalam bar status, pilih Buka semula dengan pengekodan dan pilih yang betul, kemudian simpan; fail ditulis sebagai UTF-8."
+      "a": "Fail itu mungkin disimpan dalam pengekodan serantau yang lama. Sebelum anda menyunting apa-apa, klik pengekodan pada baris status dan pilih yang betul."
     },
     {
       "q": "Bolehkah saya mengalihkan semua masa sari kata serentak?",
-      "a": "Tidak, tiada arahan untuk mengalih atau meregangkan masa. Anda boleh mengubah masa satu demi satu atau menggunakan Cari dan Ganti."
+      "a": "Boleh. Dalam Editor sari kata, Pemasaan › **Anjak masa…** mengalihkan semua sari kata, atau sari kata yang dipilih dan semua selepasnya. **Tukar kelajuan…** meregangkannya untuk kadar bingkai yang lain."
     }
   ],
-  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
+  "related": ["formats/vtt", "formats/ass", "formats/mp4", "formats/txt"]
 }

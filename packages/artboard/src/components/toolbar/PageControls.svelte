@@ -19,10 +19,12 @@
   import IconBtn from '../ui/IconBtn.svelte'
   import Popover from '../ui/Popover.svelte'
   import ToolbarDivider from '../ui/ToolbarDivider.svelte'
+  import LazyPart from '../LazyPart.svelte'
+  import { lazyParts } from '../lazy-parts'
   import { ui } from '../uiState.svelte'
   import RecolorPanel from './RecolorPanel.svelte'
   import BackgroundPanel from './BackgroundPanel.svelte'
-  import { annotate } from '../../annotate/state.svelte'
+  import { annotate } from '@gladoffice/annotate/state'
   import { translatesHere } from '@gladoffice/platform/ai-mode'
   import { recordUncaughtError } from '@gladoffice/platform/error-report'
   import LayoutGrid from '../pickers/LayoutGrid.svelte'
@@ -103,6 +105,9 @@
       </button>
     {/snippet}
     {#snippet children(close)}
+      {#if editor.doc.template}
+        <LazyPart part={lazyParts.suggestedLayouts} onPick={close} />
+      {/if}
       <LayoutGrid
         builtIn={!editor.doc.layouts?.length}
         layouts={layoutsOf(editor.doc)}

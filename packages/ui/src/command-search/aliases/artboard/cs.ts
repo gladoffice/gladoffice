@@ -49,6 +49,7 @@ export default {
   'toolbar.image.Crop': 'oříznout obrázek, odříznout okraje, výřez obrázku',
   'toolbar.image.Filters': 'úpravy obrázku, jas, kontrast, sytost, rozostření, sépie, černobíle',
   'toolbar.image.Crop to shape': 'maska tvaru, oříznout do kruhu, kruhový výřez, kulatá fotka',
+  'toolbar.image.Smart Upscale': 'vylepšit kvalitu, super rozlišení, doostřit, zvětšit obrázek',
   'toolbar.image.Remove background':
     'vymazat pozadí, průhledné pozadí, výřez objektu, odstranit pozadí',
   'toolbar.image.Radius': 'zaoblit rohy, zaoblené rohy, poloměr rohu',
@@ -122,4 +123,5 @@ export default {
   'panel.status.fly-through':
     'pohyb kamery, průlet scénou, 3D model, plošinovka, silnice v perspektivě, scéna za snímky, souvislá scéna',
   'export.astro': 'Astro, export do Astro, statický web, projekt webu, pro vývojáře',
+  'export.hugo': 'Hugo, export do Hugo, statický web, projekt webu, pro vývojáře',
 }

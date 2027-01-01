@@ -18,6 +18,7 @@
   import type { AiInfoAccess } from '@gladoffice/docs-core/ai/info-tool'
   import { loadMoreOps } from '@gladoffice/docs-core/ai/more-op-catalog'
   import { executeOps, type Op } from '@gladoffice/docs-core/ai/ops'
+  import { exportedText } from '@gladoffice/docs-core/editor/headings'
   import { translate } from '@gladoffice/docs-core/i18n/locale'
   import { accessibilityText } from '@gladoffice/ui/svelte/accessibility-strings'
   import AccessibilityFindings, {
@@ -67,7 +68,7 @@
         title: values.title,
         languages: values.language,
         pageColor,
-        textLanguage: documentLanguage(doc.textContent, lang).lang,
+        textLanguage: documentLanguage(exportedText(doc), lang).lang,
       }).map((finding) => {
         const at = (finding.from !== undefined && doc.nodeAt(finding.from)) || doc
         if (!nodeIds.has(at)) nodeIds.set(at, ++lastId)

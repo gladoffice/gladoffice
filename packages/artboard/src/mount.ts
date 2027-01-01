@@ -35,8 +35,8 @@ import {
   withMacrosCaution,
 } from '@gladoffice/platform/compound-file'
 import { storedMimetype } from '@gladoffice/platform/zip-head'
-import { annotate } from './annotate/state.svelte'
-import { toggleAnnotate, watchAnnotate } from './annotate/report.svelte'
+import { annotate } from '@gladoffice/annotate/state'
+import { toggleAnnotate, watchAnnotate } from '@gladoffice/annotate/report'
 import { withFontsAndInfo } from './export/pptx-write'
 import { fillDeco } from './utils/deco'
 import type { GladMediaCache } from './export/glad-package'
@@ -383,6 +383,9 @@ async function openDesign(
   return { doc }
 }
 
+/** Slide Master view takes no marks for the AI: an AI is sent the slides. */
+const takesMarks = () => !editor.masterView
+
 /**
  * Mount the editor into `container`. One artboard editor can be mounted at a time
  * (its store is a module singleton): mounting again disposes the previous one.
@@ -530,6 +533,7 @@ export async function mountEditor(
             lastModified: Date.now(),
           })
       : undefined,
+    confirm: context.platform?.dialogs?.confirm,
     storage: context.platform?.settings,
     desktop: context.platform?.app === 'desktop',
     onTitle: (title) => {
@@ -593,7 +597,7 @@ export async function mountEditor(
   // and controls its clips (shell.md, Playback control on the tab)
   const sound = watchSound(container, context.onPlaying?.bind(context))
   // the dock's Annotate follows whether the editor offers it and whether it is on (ai.md)
-  const annotating = watchAnnotate(context.onAnnotate?.bind(context))
+  const annotating = watchAnnotate(context.onAnnotate?.bind(context), takesMarks)
   // whether the tab is in front (docs/spec/shell.md, Background tabs rest)
   ui.front = context.front?.front ?? true
   const unwatchFront = context.front?.watch((front) => (ui.front = front))
@@ -682,9 +686,9 @@ export async function mountEditor(
         const { bytes, skipped, effects, workbooks, pictures, settings, recordingLosses } =
           await savePptx!(format === 'ppt' || format === 'odp' ? silent : deck, unembedded)
         const stem = fileName!.replace(/\.\w+$/, '')
-        // a recovery capture writes onto the file too, and the next save's notice no longer
-        // has what it wrote: kept until a save the user sees
-        unsaid.skipped = Math.max(unsaid.skipped, skipped)
+        // the saver names each loss once, to a recovery capture too: kept until a save the user
+        // sees
+        unsaid.skipped += skipped
         for (const e of effects ?? []) unsaid.effects.add(e)
         for (const s of settings ?? []) unsaid.settings.add(s)
         unsaid.workbooks += workbooks ?? 0
@@ -798,6 +802,7 @@ export async function mountEditor(
       // the Export dialog's own code (export/dialog-exports.ts), loaded on use
       const dialog = () => import('./export/dialog-exports')
       const settings = options?.settings
+      if (['html', 'astro', 'hugo'].includes(format)) await editor.standard.namePosts()
       const doc = editor.documentNow
       const pages =
         settings?.pages === undefined
@@ -807,15 +812,14 @@ export async function mountEditor(
       const name = exportStem(doc, editor)
       let blob: Blob
       let file = `${name}.${format}`
-      // asked by an AI or a batch: no font choice, the fallback fonts and a notice
-      // (conversions.md 10.3)
+      // asked by an AI or a batch: the fallback fonts and a notice (conversions.md 10.3)
       const failedFonts = [
         ...['pdf', 'png', 'zip', 'handouts', 'jpeg'],
         ...['mp4', 'webm', 'gif', 'apng', 'webp'],
       ].includes(format)
         ? await retryDocumentFonts(doc)
         : []
-      // the fonts an SVG, HTML or Astro export could not embed (the dialog's notice)
+      // the fonts an SVG, HTML, Astro or Hugo export could not embed (the dialog's notice)
       let notEmbedded: string[] = []
       const onMissingFonts = (families: string[]) => (notEmbedded = families)
       // what the file keeps still, scales, changes or leaves out (the dialog's toast)
@@ -857,10 +861,10 @@ export async function mountEditor(
           onMissingFonts,
           loadScheme: () => editor.loadScheme(),
         }))
-      else if (format === 'astro' && (kind === 'site' || kind === 'app'))
+      else if ((format === 'astro' || format === 'hugo') && (kind === 'site' || kind === 'app'))
         ({ blob, file } = await (
           await dialog()
-        ).astroExport(doc, name, kind, {
+        ).projectExport(format, doc, name, kind, {
           uiLang: htmlLang(locale.current),
           onMissingFonts,
           loadScheme: () => editor.loadScheme(),
@@ -991,6 +995,6 @@ export async function mountEditor(
     // goes through `askAi`; annotate mode follows whether an AI is reachable
     setAi: (available, pictures) => annotate.setApp(available, pictures),
     setOutsideAi: (names) => annotate.setOutside(names),
-    annotate: toggleAnnotate,
+    annotate: () => toggleAnnotate(takesMarks),
   }
 }

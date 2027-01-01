@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-left-right",
       "title": "Conversion de données et sous-titres",
-      "text": "Fichier › Enregistrer sous… convertit JSON, YAML, TOML et XML entre eux (XML vers JSON ou YAML uniquement), écrit du CSV depuis JSON ou YAML, lit CSV et TSV en JSON, YAML ou XML, et convertit SRT en WebVTT ou inversement. Un fichier non analysable n’est pas écrit ; la ligne d’état explique pourquoi. Voir [CSV vers JSON](convert/csv-to-json) et [XML vers YAML](convert/xml-to-yaml)."
+      "text": "Fichier › Enregistrer sous… convertit JSON, YAML, TOML et XML entre eux (XML vers JSON ou YAML uniquement), écrit du CSV depuis JSON ou YAML, lit CSV et TSV en JSON, YAML ou XML, et convertit des sous-titres SRT en WebVTT ou inversement. Les fichiers de sous-titres s’ouvrent d’abord dans l’[Éditeur de sous-titres](apps/subtitles), qui écrit davantage de formats. Un fichier non analysable n’est pas écrit, et la ligne d’état explique pourquoi. Voir [CSV vers JSON](convert/csv-to-json) et [XML vers YAML](convert/xml-to-yaml)."
     },
     {
       "glyph": "languages",
@@ -79,6 +79,11 @@
       "glyph": "sparkles",
       "title": "L’IA lit et modifie le fichier",
       "text": "Après l’ajout de la clé de votre fournisseur d’IA, l’assistant peut lire et modifier le fichier ouvert. Un agent connecté via MCP ou la ligne de commande le peut également. Leurs modifications s’annulent comme les vôtres."
+    },
+    {
+      "glyph": "folder-tree",
+      "title": "Ouvrez un dossier comme projet",
+      "text": "Le bouton **Projet** de la barre d’outils affiche un dossier de votre ordinateur sous forme d’arborescence. Ouvrez ses fichiers texte dans des onglets, modifiez-les, ajoutez, renommez ou supprimez des fichiers, puis enregistrez-les dans le dossier. Il faut Chrome, Edge ou l’application de bureau\u00a0; `.git` et `node_modules` restent masqués."
     }
   ],
   "sections": [

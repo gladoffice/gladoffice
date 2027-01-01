@@ -118,6 +118,6 @@ export default {
   projectErrorNotText: '„{name}“ není textový soubor, a proto jej zde nelze upravit.',
   projectErrorMissing: '„{name}“ už ve složce není.',
   projectErrorOther: 'Operace se nezdařila: {error}',
-  // English until translated (the shell's errorChangedOnDisk)
+  // the shell's errorChangedOnDisk
   projectChangedOnDisk: 'Soubor „{name}“ od otevření zde změnil na disku jiný program.',
 } satisfies CodeStrings

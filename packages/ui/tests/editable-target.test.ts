@@ -3,7 +3,7 @@
 // The one "does the user type here" check (docs/spec/architecture.md, React-free subpaths
 // of @gladoffice/ui).
 import { afterEach, expect, it } from 'vitest'
-import { isEditableTarget } from '../src/editable-target'
+import { isEditableTarget, isUndoOnSelect } from '../src/editable-target'
 
 afterEach(() => document.body.replaceChildren())
 
@@ -53,6 +53,25 @@ it('the shared Select counts as a select: its trigger takes typed letters', () =
   const root = html('<button role="combobox"><span>Apple</span></button>')
   expect(isEditableTarget(root.firstElementChild)).toBe(true)
   expect(isEditableTarget(root.querySelector('span'))).toBe(true)
+})
+
+it('Undo and Redo keys on a Select are the editor’s, its other keys and those of a field are not', () => {
+  const root = html('<button role="combobox"><b>Apple</b></button><input role="combobox">')
+  const on = (el: Element, init: KeyboardEventInit) => {
+    const event = new KeyboardEvent('keydown', { ctrlKey: true, ...init })
+    Object.defineProperty(event, 'target', { value: el })
+    return isUndoOnSelect(event)
+  }
+  const select = root.querySelector('b')!
+  expect(on(select, { key: 'z' })).toBe(true)
+  expect(on(select, { key: 'Z', shiftKey: true })).toBe(true)
+  expect(on(select, { key: 'y' })).toBe(true)
+  // a Russian layout: the letter by its key's place
+  expect(on(select, { key: 'я', code: 'KeyZ' })).toBe(true)
+  expect(on(select, { key: 'z', ctrlKey: false })).toBe(false)
+  expect(on(select, { key: 'z', altKey: true })).toBe(false)
+  expect(on(select, { key: 'a' })).toBe(false)
+  expect(on(root.querySelector('input')!, { key: 'z' })).toBe(false)
 })
 
 it("an open Select's rows count too: they take type-ahead letters, Space, arrows and Escape", () => {

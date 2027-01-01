@@ -7,6 +7,7 @@ import { openAiSize } from '@gladoffice/ai-web/pictures'
 import { blobToDataUrl } from '@gladoffice/platform/base64'
 import { decode } from './codec'
 import { encodeAs } from './convert'
+import type { PictureDoc } from './doc'
 import type { EditorState } from './editor/state.svelte'
 import { blank, type Pixels } from './pixels'
 import { bounds } from './selection'
@@ -73,19 +74,17 @@ export function fillLayer(
   return layer
 }
 
-/** Asks for a description and adds the fill's layer; run in the editor's turn. */
-export async function generativeFill(ed: EditorState): Promise<void> {
-  const { doc } = ed
+/** The fill of the selection as it is now, for the dialog and the assistant; null without one. */
+export function selectionFill(doc: PictureDoc) {
   const { width, height, selection: mask } = doc
   const box = mask && fillRegion(mask, width, height)
-  if (!box) return
+  if (!box) return null
   const size = openAiSize((box[2] - box[0]) / (box[3] - box[1]))
   const url = async (p: Pixels) => blobToDataUrl(await encodeAs(p, 'png'))
-  const made = await askPicture({
-    lang: ed.code,
+  return {
     aspect: size.width / size.height,
-    signal: ed.lifetime.signal,
-    fill: async () => {
+    /** the picture and masks to send */
+    parts: async () => {
       const masks = fillMasks(mask, width, box, size)
       const [image, transparent, white] = await Promise.all([
         url(resizePixels(doc.flattenBox(box), size.width, size.height)),
@@ -94,14 +93,26 @@ export async function generativeFill(ed: EditorState): Promise<void> {
       ])
       return { image, transparent, white }
     },
+    layer: async (blob: Blob) => fillLayer((await decode(blob)).pixels, mask, width, height, box),
+    /** on top: it was drawn from the whole visible picture */
+    add: (layer: Pixels, name: string) =>
+      void doc.addLayer(layer, name, 'generativeFill', doc.layers.length),
+  }
+}
+
+/** Asks for a description and adds the fill's layer; run in the editor's turn. */
+export async function generativeFill(ed: EditorState): Promise<void> {
+  const fill = selectionFill(ed.doc)
+  if (!fill) return
+  const made = await askPicture({
+    aspect: fill.aspect,
+    signal: ed.lifetime.signal,
+    fill: fill.parts,
   })
   if (!made) return
   try {
-    const { pixels } = await decode(made.blob)
-    if (ed.lifetime.signal.aborted) return
-    const layer = fillLayer(pixels, mask, width, height, box)
-    // on top: it was drawn from the whole visible picture
-    doc.addLayer(layer, ed.t('generativeFill'), 'generativeFill', doc.layers.length)
+    const layer = await fill.layer(made.blob)
+    if (!ed.lifetime.signal.aborted) fill.add(layer, ed.t('generativeFill'))
   } catch {
     ed.notice = ed.t('patchFailed')
   }

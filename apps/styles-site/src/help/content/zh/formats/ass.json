@@ -1,0 +1,81 @@
+{
+  "title": "ASS字幕文件：是什么以及如何编辑 | GladOffice",
+  "description": ".ass文件保存带字体、颜色、位置和卡拉OK效果的字幕。了解其内容，在浏览器中编辑文字和时间，并转换为SRT或VTT。",
+  "h1": "ASS",
+  "name": "Advanced SubStation Alpha字幕",
+  "lead": "ASS是一种带样式的字幕格式：每一行都可以有自己的字体、颜色、画面位置和效果。常见于动画和卡拉OK。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.ass`；旧版本为`.ssa`"
+    },
+    {
+      "label": "开发者",
+      "value": "SubStation Alpha及后来的Aegisub（Windows字幕编辑器）"
+    },
+    {
+      "label": "文件类型",
+      "value": "分节的纯文本"
+    },
+    {
+      "label": "时间精度",
+      "value": "百分之一秒"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "文件内部有什么",
+      "paragraphs": [
+        "`[Script Info]`保存标题以及位置所对应的画面尺寸。`[V4+ Styles]`列出各样式及其字体、颜色和边距。`[Events]`中每条字幕占一行`Dialogue:`，包含时间、样式和文字；`Comment:`行不显示。",
+        "花括号中的代码改变行中的一部分：`{\\i1}`开始斜体，`{\\an8}`把该行移到顶部，`{\\k50}`为卡拉OK的一个音节计时。`\\N`换行。字体可以嵌入文件。"
+      ]
+    },
+    {
+      "h2": "字幕编辑器如何处理ASS",
+      "list": [
+        {
+          "text": "编辑文字和时间。代码保留在文字中可见。"
+        },
+        {
+          "text": "样式、注释和嵌入字体按原样留在文件中。新字幕沿用前一条的样式。"
+        },
+        {
+          "text": "只在同一样式内检查重叠，因为画面说明和对白常常同时出现。"
+        },
+        {
+          "text": "另存为SRT、WebVTT和其他格式时保留斜体、粗体和下划线。样式、位置和效果会在保存前作为将丢失的内容列出。"
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "subtitles",
+      "text": "编辑各行和时间，并转换为SRT、WebVTT、SBV、TTML或LRC。"
+    }
+  ],
+  "compare": {
+    "columns": ["格式", "样式", "位置", "读取工具"],
+    "rows": [
+      {
+        "label": "ASS",
+        "cells": ["字体、颜色、效果", "任意位置", "VLC、mpv等桌面播放器"]
+      },
+      {
+        "label": "SRT",
+        "cells": ["许多播放器支持基本标签", "无", "几乎所有平台"]
+      },
+      {
+        "label": "WebVTT",
+        "cells": ["类和CSS", "字幕定位参数", "网页浏览器"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "GladOffice能显示ASS文件的字体和颜色吗？",
+      "a": "不能。字幕编辑器在文字中显示代码，在画面上显示纯文字。VLC或mpv等播放器会绘出样式，你保存时GladOffice会为它们保留这些样式。"
+    }
+  ],
+  "related": ["formats/srt", "formats/vtt", "formats/lrc", "formats/mp4"]
+}

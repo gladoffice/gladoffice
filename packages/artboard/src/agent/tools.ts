@@ -9,6 +9,7 @@ import { TEMPLATE_SEARCH_INPUT } from './templates'
 import { CRITIC_GUIDE, DESIGN_CHECK_INPUT } from './critic'
 import { fontGuide } from './validate'
 import { SVG_ASSET_SEARCH_TOOL, svgAssetInsertTool } from './svg-asset-tools'
+import { SOUND_SEARCH_TOOL } from '@gladoffice/platform/library-search-tools'
 import { PICTURE_TYPES } from '@gladoffice/platform/picture-mediums.mjs'
 
 export const WEBSITE_SEMANTICS =
@@ -58,7 +59,7 @@ export function artboardGuideTopics(): GuideTopic[] {
   topicsFrom = designOpCatalogBody()
   topics ??= [
     ...designGuideTopics(),
-    { name: 'fonts', summary: 'the self-hosted font families by script', text: fontGuide },
+    { name: 'fonts', summary: 'self-hosted families by script', text: fontGuide },
     { name: 'check', summary: 'issues and fixes', text: () => CRITIC_GUIDE },
   ]
   return topics
@@ -77,11 +78,11 @@ export function artboardTools(): ArtboardTools {
   const opsSchema = {
     type: 'array',
     items: { type: 'object', properties: { op: { type: 'string' } }, required: ['op'] },
-    description: 'design ops, each with "op" and the fields its guide topic lists',
+    description: 'each with "op" and the fields its guide topic lists',
   }
   const pageInput = {
     type: 'integer',
-    description: '0-based page index (default: every page)',
+    description: '0-based (default: every page)',
   }
   const common: AgentToolCapability[] = [
     { tool: guideTool(artboardGuideTopics()), effect: 'read' },
@@ -103,7 +104,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'design_check',
-        'Validator errors and warnings, and layout and type issues of the open design, each with page px, ids and a fix (guide check).',
+        'Validator errors and warnings, and layout and type issues, each with page px, ids and a fix (guide check).',
         DESIGN_CHECK_INPUT,
       ),
       effect: 'read',
@@ -121,7 +122,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'write_design',
-        `Replace all pages with a free-form design (guide elements, addElement); never for local edits. ${WEBSITE_SEMANTICS} Validator errors reject it. One undo step.`,
+        `Replace all pages with a free-form design (guide elements, addElement); never for local edits. ${WEBSITE_SEMANTICS} Validator errors reject it.`,
         {
           type: 'object',
           properties: { document: GENERATED_DESIGN_SCHEMA },
@@ -133,7 +134,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'restyle_design',
-        'Use items for document-wide colours/fonts/lines/shapes, one requested item at a time (item to option id; design_read shows recorded items; unknown options return choices). Also accepts palette (whole: backgrounds and text too, kept readable; accents: accent colors) and a self-hosted font family for all text. One undo step.',
+        'Use items for document-wide colours/fonts/lines/shapes, one requested item at a time (item to option id; design_read shows recorded items; unknown options return choices). Also accepts palette (whole: backgrounds and text too, kept readable; accents: accent colors) and a self-hosted font for all text.',
         {
           type: 'object',
           properties: {
@@ -204,13 +205,14 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'generate_picture',
-        "Have the user's own AI provider draw one picture from prompt, which costs the user money and asks them first: only when they ask for a generated picture, or no library picture fits. Into the image element id in its frame's shape, else a new picture on the current page. One undo step.",
+        "Have the user's own AI provider draw one picture from prompt, which costs the user money and asks them first: only when they ask for a generated picture, or no library picture fits. Into the image element id in its frame's shape, else a new picture on the current page; with change, the picture in id is sent and comes back changed as prompt says. One undo step.",
         {
           type: 'object',
           properties: {
             prompt: { type: 'string', maxLength: 4000, description: 'subject, setting, style' },
             id: { type: 'string' },
             shape: { enum: ['landscape', 'square', 'portrait'], description: 'without id' },
+            change: { type: 'boolean', description: 'with id' },
           },
           required: ['prompt'],
         },
@@ -221,9 +223,10 @@ export function artboardTools(): ArtboardTools {
   const svgAssets: AgentToolCapability[] = [
     SVG_ASSET_SEARCH_TOOL,
     svgAssetInsertTool(
-      'Insert an SVG asset (id from svg_asset_search): into the image element id (cropped to its frame), else as a new picture on the current page: width px (default 40 % of the page), top left at x, y (default centred). One undo step.',
+      'Insert an SVG asset (id from svg_asset_search): into the image element id (cropped to its frame), else as a new picture on the current page: width px (default 40 % of the page), top left at x, y (default centred). motion (not with id): its parts as native groups that play it; travel: px/s to move a walker by.',
       {
         id: { type: 'string' },
+        motion: { type: 'string' },
         width: { type: 'number' },
         x: { type: 'number' },
         y: { type: 'number' },
@@ -231,30 +234,23 @@ export function artboardTools(): ArtboardTools {
     ),
   ]
   const slides: AgentToolCapability[] = [
+    SOUND_SEARCH_TOOL,
     {
-      tool: tool(
-        'add_slide',
-        'Add a slide made from a layout (its empty placeholders) after a slide. One undo step.',
-        {
-          type: 'object',
-          properties: {
-            layout: { type: 'string', description: 'layout id or name (design_read)' },
-            after: { type: 'integer', description: '0-based (default: the last)' },
-          },
+      tool: tool('add_slide', 'Add a slide from a layout (its empty placeholders).', {
+        type: 'object',
+        properties: {
+          layout: { type: 'string', description: 'layout id or name (design_read)' },
+          after: { type: 'integer', description: '0-based (default: the last)' },
         },
-      ),
+      }),
       effect: 'edit',
     },
     {
-      tool: tool(
-        'set_slide_notes',
-        'Replace the speaker notes of a slide ("" removes them). One undo step.',
-        {
-          type: 'object',
-          properties: { page: { type: 'integer' }, text: { type: 'string' } },
-          required: ['page', 'text'],
-        },
-      ),
+      tool: tool('set_slide_notes', 'Replace the speaker notes of a slide ("" removes them).', {
+        type: 'object',
+        properties: { page: { type: 'integer' }, text: { type: 'string' } },
+        required: ['page', 'text'],
+      }),
       effect: 'edit',
     },
   ]
@@ -262,7 +258,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'template_search',
-        'Search the GladOffice template catalogue (any language): ids with name, category, size, page count, description and tags, page roles of the first hits, and the recommended hit. category or kind narrows it; the video categories belong to kind video alone.',
+        'Search the template catalogue (any language): ids with name, category, size, page count, description and tags, page roles of the first hits and the entries each page is made for (pageEntries), and the recommended hit.',
         TEMPLATE_SEARCH_INPUT,
       ),
       effect: 'read',
@@ -270,7 +266,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'apply_template',
-        'Apply a template from template_search. sampleContent: true, an empty document or a video takes it whole with its sample text; a document with content is refused (restyle_design changes its colours and fonts, write_content with a template lays its content out again). templatePage (from 1): adds it after page (default: current; replaces an empty page), or with layout lays page out with it. One undo step.',
+        'Apply a template from template_search. sampleContent: true, an empty document or a video takes it whole with its sample text; a document with content is refused (use restyle_design, or write_content with a template). templatePage (from 1): adds it after page (default: current; replaces an empty page), or with layout lays page out with it (default: the best fit).',
         {
           type: 'object',
           properties: {
@@ -288,7 +284,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'write_content',
-        'Write new content or restart; never for local edits. Outline only the requested sections/modules, then write one entry per page with its role and real text, never layout or filler. Uses template (a same-kind id from template_search), else the open design, else one picked for topic. Replaces every page; one undo step.',
+        'Write new content or restart; never for local edits. Outline only the requested sections/modules, then write one entry per page with its role and real text, never layout or filler. Uses template (a same-kind id from template_search), else the open design, else one picked for topic. Replaces every page.',
         WRITE_CONTENT_INPUT,
       ),
       effect: 'edit',
@@ -313,6 +309,7 @@ export function artboardTools(): ArtboardTools {
     },
   ]
   const video: AgentToolCapability[] = [
+    SOUND_SEARCH_TOOL,
     {
       tool: tool(
         'export_video',

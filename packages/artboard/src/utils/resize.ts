@@ -18,6 +18,7 @@ import { resolveKind } from '../export/html/kind'
 import { elementAabb } from './geometry'
 import { uid } from './id'
 import { scalePath } from './pathCommands'
+import { plainCopy } from './plain-copy'
 import { copyId } from './sample'
 import { remapCtaBar, remapPageLinks, remapSync } from './pages'
 import { scaleRunSizes } from '../text/runs'
@@ -393,9 +394,11 @@ export function clonePageMappingIds(
   ids: Map<string, string>,
   idOf: (of: Page | CanvasElement) => string = copyId,
 ): Page {
-  const copy: Page = JSON.parse(JSON.stringify(page))
+  const copy = plainCopy(page)
   copy.id = idOf(copy)
   copiedIds.set(copy.id, page.id)
+  // a copy is an article of its own (website-app.md, Posts)
+  if (copy.post) copy.post.slug = ''
   const visit = (els: CanvasElement[]) => {
     for (const e of els) {
       const id = idOf(e)

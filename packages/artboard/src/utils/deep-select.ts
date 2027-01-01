@@ -4,7 +4,7 @@
  * The entered group is not stored: it is the common parent of the selection.
  */
 import { isGraphLayout } from '@gladoffice/diagram-core'
-import { graphNodeOf, isDiagram } from '../smartart/find'
+import { graphNodeOf, isDiagram, isHiddenCount } from '../smartart/find'
 import type { CanvasElement, GroupElement, Page } from '../types'
 
 /** the elements from the top level down to `id` (empty when it is not on the page) */
@@ -85,7 +85,8 @@ export function doubleClick(
   if (el.type !== 'group') return { kind: 'open', id }
   const raw = path[path.length - 1]
   const selectedAround = path.some((g, i) => i <= at && g.type === 'group' && before.includes(g.id))
-  if (editable(raw) && selectedAround) return { kind: 'edit', id: rawId }
+  const count = isHiddenCount(path.at(-2) as GroupElement | undefined, rawId)
+  if (editable(raw) && selectedAround && !count) return { kind: 'edit', id: rawId }
   const next = path[at + 1]
   return next ? { kind: 'select', id: next.id } : null
 }

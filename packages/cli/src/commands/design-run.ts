@@ -87,6 +87,9 @@ import { outsideApp } from '../surface'
 import { designFieldFailure } from '../formats/design-batch'
 import { designCutouts } from '../formats/design-cutouts'
 import { designLogos } from '../formats/design-logos'
+import { designOutlines } from '../formats/design-outlines'
+import { designPhotos } from '../formats/design-photos'
+import { watchedClips } from '../formats/design-zooms'
 import { fillMediaLengths, opMediaLengths } from '@gladoffice/artboard/media/probe'
 import { isDocInfoOp } from '../formats/doc-info'
 import { cleanDocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
@@ -194,7 +197,11 @@ async function read(
         info: cleanDocInfo(doc.info ?? {}),
       },
     }
-  return { summary: [head, ...outline(summary.pages), ...videoOutline(summary)].join('\n') }
+  const { used } = summary
+  const uses = used ? ['  what the pages use:', ...used.pages.map((line) => `    ${line}`)] : []
+  return {
+    summary: [head, ...outline(summary.pages), ...videoOutline(summary), ...uses].join('\n'),
+  }
 }
 
 /** `read --masters`: a deck's master and layout pages (docs/spec/agent-editors.md, Slide masters and layouts) */
@@ -347,14 +354,22 @@ async function attemptDesignOps(doc: ArtboardDocument, ops: unknown[], ctx: Comm
     const flyThroughPresets = await prepareFlyThroughPresets(ops, readSvgAsset)
     const pictures = await designCutouts(ops, doc, ctx)
     if ('failure' in pictures) return { failure: pictures.failure }
+    const outlines = await designOutlines(ops, doc, ctx.env)
     const logos = await designLogos(ops, ctx)
     if ('failure' in logos) return { failure: logos.failure }
+    const photos = await designPhotos(ops, ctx)
+    if ('failure' in photos) return { failure: photos.failure }
+    const zooms = await watchedClips(ops, doc, ctx.env)
+    if ('failure' in zooms) return { failure: zooms.failure }
     // the maps' data, read from the checkout's geo pack (docs/spec/map-element.md, 5)
     const map = await mapContext(ops, doc, geoReader(ctx.env))
     const mediaLengths = await opMediaLengths(ops)
     const r = applyDesignOps(doc, ops, {
       ...pictures,
+      ...outlines,
       ...logos,
+      ...photos,
+      ...zooms,
       ...map,
       audio,
       mediaLengths,
@@ -370,7 +385,7 @@ async function attemptDesignOps(doc: ArtboardDocument, ops: unknown[], ctx: Comm
   } catch (err) {
     if (err instanceof PictureSourceError) return missing(err.index, err.op, err.message)
     if (err instanceof SubtitleSourceError) return missing(err.index, 'setCaptions', err.message)
-    if (err instanceof AudioSourceError) return missing(err.index, 'addAudioClip', err.message)
+    if (err instanceof AudioSourceError) return missing(err.index, err.op, err.message)
     const failure = pinnedFailure(err)
     if (failure) return { failure }
     throw err
@@ -380,6 +395,8 @@ async function attemptDesignOps(doc: ArtboardDocument, ops: unknown[], ctx: Comm
 function designSuggestion(f: OpFailure): string {
   if (f.code !== 'file_not_found') return opSuggestion(f, 'design')
   if (f.op === 'setCaptions') return `give the path of an .srt or .vtt file, or cues, ${RESEND}`
+  if (f.op === 'addPhotos')
+    return `give the path of an image or sound file, or a library picture or music piece id, ${RESEND}`
   if (f.op === 'addAudioClip')
     return `give the path of an audio file, a piece id from \`gladoffice music search\`, or a built-in sound, ${RESEND}`
   return `give the path of an image file, or an id from \`gladoffice design pictures\`, ${RESEND}`
@@ -703,6 +720,15 @@ function checkOutcome(errors: number, detail: Record<string, unknown>) {
     : { status: 'ok' as const, note: '' }
 }
 
+/** a page of a hit by its role and what it is made for: "content(3 items)" */
+const pageText = (role: string | null, entries: object | null | undefined) =>
+  (role ?? '-') +
+  (entries
+    ? `(${Object.entries(entries)
+        .map(([kind, n]) => `${n} ${kind}`)
+        .join(', ')})`
+    : '')
+
 async function search(
   query: string | undefined,
   args: ParsedArgs,
@@ -726,7 +752,7 @@ async function search(
           `${hits.length} template(s):`,
           ...hits.map(
             (h) =>
-              `  ${h.id}  "${h.name}" ${h.category} ${h.width}x${h.height}, ${h.pages} page(s)${h.pageRoles ? `: ${h.pageRoles.map((r) => r ?? '-').join(' ')}` : ''}`,
+              `  ${h.id}  "${h.name}" ${h.category} ${h.width}x${h.height}, ${h.pages} page(s)${h.pageRoles ? `: ${h.pageRoles.map((r, i) => pageText(r, h.pageEntries?.[i])).join(' ')}` : ''}`,
           ),
         ].join('\n')
       : 'no template matched: try fewer or other words',
@@ -848,18 +874,17 @@ async function applyTemplate(
     })
   const templatePage = flagString(args, 'template-page')
   const page = flagString(args, 'page')
-  // one page's flags without the page never apply the whole template instead
-  if (templatePage === undefined && (page !== undefined || flagBool(args, 'layout')))
-    throw new CliError(EXIT.usage, '--page and --layout need --template-page <n>', undefined, {
+  const layout = flagBool(args, 'layout')
+  // a page named without what to do with it never applies the whole template instead
+  if (templatePage === undefined && page !== undefined && !layout)
+    throw new CliError(EXIT.usage, '--page needs --template-page <n> or --layout', undefined, {
       reason: 'missing_argument',
     })
   const result = applyTemplateTo(
     doc,
     template,
     flagBool(args, 'sample-content'),
-    templatePage === undefined
-      ? undefined
-      : { templatePage, page, layout: flagBool(args, 'layout') },
+    templatePage === undefined && !layout ? undefined : { templatePage, page, layout },
   )
   warnMissingImages(result.detail, ctx)
   await withTemplateMusic(result.doc, result.music ?? [], result.detail, ctx)

@@ -1,0 +1,45 @@
+{
+  "title": "Převod textů písní LRC na titulky SRT zdarma | GladOffice",
+  "description": "Převeďte synchronizované texty .lrc na titulky .srt pro hudební video nebo karaoke klip. Zdarma v prohlížeči, bez nahrávání. Podívejte se, jak se určí konec každého řádku.",
+  "h1": "Převod LRC na SRT",
+  "lead": "Udělejte ze synchronizovaného textu písně titulky, které zobrazí video přehrávač nebo editor videa.",
+  "app": "subtitles",
+  "why": {
+    "h2": "Proč převádět LRC na SRT",
+    "text": "LRC je určen pro hudební přehrávače. Video přehrávače a editory videa čtou titulky, většina z nich SRT."
+  },
+  "steps": [
+    {
+      "title": "Otevřete text písně",
+      "text": "Na této stránce stiskněte **Otevřít Editor titulků**, zvolte Soubor › Otevřít… a vyberte soubor `.lrc`."
+    },
+    {
+      "title": "Zkontrolujte konce",
+      "text": "LRC nemá koncové časy, takže řádek trvá, dokud nezačne další. Zkraťte řádky před instrumentální částí a nastavte konec posledního, který dostane pět sekund."
+    },
+    {
+      "title": "Uložte jako SRT",
+      "text": "Zvolte Soubor › Uložit jako… a pak **Titulky SubRip (.srt)**."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každý řádek ve svém čase. Značka `[offset:]` ze souboru se započítá."
+    },
+    {
+      "text": "Z řádku s několika časy, například refrénu, vznikne pro každý čas samostatný titulek."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Každý řádek dostane koncový čas."
+    },
+    {
+      "text": "Značky názvu, interpreta a alba se vynechají."
+    },
+    {
+      "text": "Časy jednotlivých slov, které některé soubory LRC mají, se vynechají."
+    }
+  ],
+  "related": ["convert/srt-to-vtt", "formats/lrc", "formats/srt", "apps/subtitles", "apps/movie"]
+}

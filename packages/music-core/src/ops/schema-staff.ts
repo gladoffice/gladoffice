@@ -3,6 +3,8 @@
 // Tracks and Respelling).
 import { z } from 'zod'
 import { TRACK_CLEFS, VOICE_NUMBERS } from '../model'
+import { stringsSchema, tabSchema } from '../tab-schema'
+import { MAX_CAPO, TAB_TUNING_NAMES } from '../tab'
 import { MAX_TRANSPOSE } from '../written-key'
 
 export const setTrackClefSchema = z
@@ -47,6 +49,36 @@ export const respellNotesSchema = z
   })
   .describe(
     'Name the notes outside the key from the notes and the chord symbol around them (C# before D in D minor, Db in F minor), in place of the names they had; no pitch changes',
+  )
+
+export const setTrackTabSchema = z
+  .strictObject({
+    op: z.literal('setTrackTab'),
+    track: z.string().min(1),
+    strings: z
+      .union([z.enum(TAB_TUNING_NAMES), tabSchema.shape.strings])
+      .nullable()
+      .describe(
+        "a tuning's name, or the open strings' MIDI pitches from string 1 (the top line, the thinnest) down; null removes the tablature",
+      ),
+    capo: z
+      .number()
+      .int()
+      .min(0)
+      .max(MAX_CAPO)
+      .optional()
+      .describe('the fret the capo is on (default 0: none); the frets written count from it'),
+  })
+  .describe(
+    "Tablature under a notes track's staff, linked to its notes: each gets a string and fret by a playable rule, or the string chosen for the note; no pitch or sound changes",
+  )
+
+/** `setNote`'s own field, here for the size of schemas.ts. */
+export const noteStrings = stringsSchema
+  .nullable()
+  .optional()
+  .describe(
+    "tablature: the string of each pitch, the note's own first, then its chord upwards; 0: chosen for you; null: all chosen",
   )
 
 export const setTrackTransposeSchema = z

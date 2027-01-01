@@ -1,0 +1,54 @@
+{
+  "title": "Chuyển ASS sang SRT miễn phí, không tải lên | GladOffice",
+  "description": "Chuyển phụ đề .ass có kiểu thành .srt thuần cho TV, điện thoại và trang video. Miễn phí, trong trình duyệt, không tải lên. Xem gì được giữ và kiểu nào bị mất.",
+  "h1": "Chuyển ASS sang SRT",
+  "lead": "Chuyển phụ đề Advanced SubStation Alpha thành SubRip. Lời thoại, thời gian và nhấn mạnh cơ bản được giữ; phông, màu và vị trí thì không.",
+  "app": "subtitles",
+  "why": {
+    "h2": "Vì sao nên chuyển ASS sang SRT",
+    "text": "Trình phát trên máy tính hiển thị ASS tốt, nhưng nhiều TV, điện thoại, trình sửa video và biểu mẫu tải lên chỉ nhận `.srt`."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp ASS",
+      "text": "Nhấn **Mở Trình chỉnh sửa phụ đề** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.ass`."
+    },
+    {
+      "title": "Bỏ những gì không phải lời thoại",
+      "text": "Chữ biển hiệu và dòng karaoke trở thành phụ đề thường trong SRT. Hãy xóa những dòng bạn không muốn."
+    },
+    {
+      "title": "Lưu dưới dạng SRT",
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi **Phụ đề SubRip (.srt)**. Ứng dụng nêu những gì SRT không chứa được; hãy tiếp tục và chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi dòng cùng thời điểm bắt đầu, kết thúc và chỗ xuống dòng."
+    },
+    {
+      "text": "Chữ nghiêng, đậm và gạch chân, viết thành `<i>`, `<b>` và `<u>`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Phông, màu, cỡ và vị trí bị bỏ, nên chữ biển hiệu ở đầu hình sẽ hiện ở cuối hình."
+    },
+    {
+      "text": "Hiệu ứng karaoke, mờ dần và di chuyển bị bỏ; chữ vẫn còn."
+    },
+    {
+      "text": "Tên người nói, dòng chú thích, thông tin kịch bản và phông nhúng không được đưa vào."
+    },
+    {
+      "text": "Tệp được ghi bằng UTF-8."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tệp .ssa có dùng được không?",
+      "a": "Có. Mở tệp `.ssa` theo cùng cách; đó là phiên bản cũ hơn của cùng định dạng."
+    }
+  ],
+  "related": ["convert/srt-to-vtt", "formats/ass", "formats/srt", "apps/subtitles"]
+}

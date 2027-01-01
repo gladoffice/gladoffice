@@ -40,9 +40,22 @@ export default {
   mute: 'Stumm',
   solo: 'Solo',
   ducking: 'Ducking',
-  trackCurves: 'Volume and pan over time',
+  trackCurves: 'Lautstärke und Pan im Zeitverlauf',
   editScore: 'Im Musik-Editor bearbeiten',
-  pan: 'Pan',
+  soundLayers: 'Klangschichten',
+  layerStart: 'Start',
+  layerLevel: 'Pegel (dB)',
+  layerPitch: 'Tonhöhe (Hz)',
+  layerEndPitch: 'Endtonhöhe (Hz)',
+  addLayer: 'Schicht hinzufügen',
+  removeLayer: 'Schicht entfernen',
+  recipeTone: 'Ton',
+  recipeNoise: 'Rauschen',
+  recipePluck: 'Zupfen',
+  recipeBell: 'Glocke',
+  recipeImpact: 'Schlag',
+  recipeTick: 'Klick',
+  pan: 'Panorama',
   duckAmount: 'Stärke (dB)',
   duckAttack: 'Ansprechzeit',
   duckRelease: 'Rücklaufzeit',
@@ -160,7 +173,7 @@ export default {
     '{count, plural, one {# markierter Bereich exportiert.} other {# markierte Bereiche exportiert.}}',
   labelsNotKept:
     'Die Marken im jetzigen Stand sind nicht in dieser Datei. Um sie zu behalten, speichern Sie sie als WAV, FLAC oder .gladaudio-Projekt.',
-  // English until translated (docs/spec/audio.md, Project file)
+  // docs/spec/audio.md, Project file
   projectUnusedSources:
     '{count, plural, one {# Klang im Projekt wird von keinem Clip verwendet und beim nächsten Speichern weggelassen.} other {# Klänge im Projekt werden von keinem Clip verwendet und beim nächsten Speichern weggelassen.}}',
   projectUnknownEntries:

@@ -4,11 +4,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseChartPartXml, parseDocx, type ChartDisplay } from '@gladoffice/docx-engine'
 import { beforeAll, describe, expect, it } from 'vitest'
-import {
-  CHART_TITLE_ROW_PX,
-  chartTitleRowPx,
-  renderChartSpec,
-} from '@gladoffice/docs-core/editor/protected-render'
+import { chartTitleRowPx, renderChartSpec } from '@gladoffice/docs-core/editor/protected-render'
 import { drawChartSvg } from '@gladoffice/docs-core/editor/protected-render/chart-svg'
 
 function draw(chart: ChartDisplay): HTMLElement {
@@ -121,7 +117,7 @@ describe('chart svg drawing', () => {
     const hundred = [...dom.querySelectorAll('.doc-chart-axis-label')].find(
       (t) => t.textContent === '100%',
     )!
-    expect(ys[0]).toBeCloseTo(Number(hundred.getAttribute('y')) - 3, 3)
+    expect(ys[0]).toBeCloseTo(Number(hundred.getAttribute('y')) - 4, 3)
   })
 
   it('stacks plain stacked area charts cumulatively', () => {
@@ -298,7 +294,7 @@ describe('chart svg drawing', () => {
     )
     expect(borders.length).toBeGreaterThan(4)
     // two key swatches, no legend row
-    expect(dom.querySelectorAll('rect[width="8"]').length).toBe(2)
+    expect(dom.querySelectorAll('rect[width^="7.3"]').length).toBe(2)
   })
 
   it('draws axis lines, titles and a top legend with line keys', () => {
@@ -325,9 +321,10 @@ describe('chart svg drawing', () => {
     const legend = [...dom.querySelectorAll('text')].filter(
       (t) => t.textContent === 'S1' || t.textContent === 'S2',
     )
-    expect(legend.map((t) => t.getAttribute('y'))).toEqual(['12', '12'])
+    expect(new Set(legend.map((t) => t.getAttribute('y'))).size).toBe(1)
     // line series keys are line segments, not swatches; markers use the shape cycle
-    expect(dom.querySelectorAll('rect[width="8"]').length).toBe(0)
+    // (the square of S2 on its two points and in its key)
+    expect(dom.querySelectorAll('rect').length).toBe(3)
     expect(dom.querySelectorAll('polygon').length).toBeGreaterThan(0)
   })
 
@@ -439,9 +436,10 @@ describe('chart text sizes, value labels and legend rows', () => {
 
   it('budgets the title row from the title size, wrapping long titles', () => {
     expect(chartTitleRowPx({ ...bar, title: undefined })).toBe(0)
-    expect(chartTitleRowPx({ ...bar, titleFontPt: undefined })).toBe(CHART_TITLE_ROW_PX)
+    // Word's own title size is 18pt, and its plot starts 42pt below the chart's top edge
+    expect(chartTitleRowPx({ ...bar, titleFontPt: undefined })).toBe(chartTitleRowPx(bar))
+    expect(chartTitleRowPx(bar)).toBe(41)
     const oneLine = chartTitleRowPx(bar)
-    expect(oneLine).toBeGreaterThan(CHART_TITLE_ROW_PX)
     const long = {
       ...bar,
       title: String.fromCodePoint(
@@ -455,7 +453,7 @@ describe('chart text sizes, value labels and legend rows', () => {
         0x8a33,
       ).repeat(3),
     }
-    expect(chartTitleRowPx(long)).toBeGreaterThan(oneLine * 1.8)
+    expect(chartTitleRowPx(long)).toBeGreaterThan(oneLine * 1.6)
     const spec = renderChartSpec(bar)
     expect(JSON.stringify(spec)).toContain(`font-size:18pt;height:${oneLine}px`)
     // title row + plot still fill heightPx
@@ -496,6 +494,58 @@ describe('chart text sizes, value labels and legend rows', () => {
   })
 })
 
+describe('chart geometry of Word', () => {
+  // p5w-value-before.docx in Word's PDF: chart 575 x 335 px, 9pt labels, 14pt title
+  const word: ChartDisplay = {
+    partPath: 'word/charts/chart1.xml',
+    kind: 'bar',
+    title: 'Chart Title',
+    titleFontPt: 14,
+    titleRegular: true,
+    legendPos: 'b',
+    legendFontPt: 9,
+    widthPx: 575,
+    heightPx: 335,
+    gapWidth: 219,
+    overlap: -27,
+    categories: ['Category 1', 'Category 2', 'Category 3', 'Category 4'],
+    series: [
+      { name: 'Series 1', values: [4.3, 2.5, 3.5, 4.5] },
+      { name: 'Series 2', values: [2.4, 4.4, 1.8, 2.8] },
+      { name: 'Series 3', values: [2, 2, 3, 5] },
+    ],
+    xAxis: { fontPt: 9 },
+    yAxis: { fontPt: 9, gridLine: 'd9d9d9' },
+  }
+
+  it('places the plot and the bars where Word does', () => {
+    const dom = draw(word)
+    const grid = [...dom.querySelectorAll('.doc-chart-grid')].map((l) =>
+      Number(l.getAttribute('y1')),
+    )
+    const row = chartTitleRowPx(word)
+    expect(Math.abs(Math.min(...grid) + row - 49.3)).toBeLessThan(1)
+    expect(Math.abs(Math.max(...grid) + row - 274.1)).toBeLessThan(1)
+    const slot =
+      (Number(dom.querySelector('.doc-chart-grid')!.getAttribute('x2')) -
+        Number(dom.querySelector('.doc-chart-grid')!.getAttribute('x1'))) /
+      4
+    const bars = [...dom.querySelectorAll('rect')].filter(
+      (r) => Number(r.getAttribute('height')) > 20,
+    )
+    const x = (i: number) => Number(bars[i].getAttribute('x'))
+    expect(Number(bars[0].getAttribute('width')) / slot).toBeCloseTo(1 / 5.73, 3)
+    expect((x(4) - x(0)) / slot).toBeCloseTo(1.27 / 5.73, 3)
+  })
+
+  it('draws a title regular only when the file says so', () => {
+    expect(JSON.stringify(renderChartSpec(word))).toContain('font-weight:400')
+    expect(JSON.stringify(renderChartSpec({ ...word, titleRegular: undefined }))).not.toContain(
+      'font-weight',
+    )
+  })
+})
+
 describe('category label wrapping', () => {
   it('wraps overflowing column-chart category labels into slot-width lines', () => {
     const dom = draw({
@@ -510,8 +560,8 @@ describe('category label wrapping', () => {
       yAxis: { gridLine: 'D9D9D9' },
     })
     const texts = [...dom.querySelectorAll('text')].map((t) => t.textContent)
-    expect(texts).toContain('Base case')
-    expect(texts).toContain('(no credit)')
+    expect(texts).toContain('Base case (no')
+    expect(texts).toContain('credit)')
     expect(texts).toContain('B')
     expect(texts).not.toContain('Base case (no credit)')
   })

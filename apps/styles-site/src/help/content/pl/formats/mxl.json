@@ -57,7 +57,7 @@
       },
       {
         "label": "MSCZ",
-        "cells": ["Własny format ZIP MuseScore", "Mały", "Wkrótce"]
+        "cells": ["Własny format ZIP MuseScore", "Mały", "Otwiera"]
       }
     ]
   },

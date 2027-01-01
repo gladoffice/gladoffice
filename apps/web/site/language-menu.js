@@ -85,10 +85,10 @@
   })
 
   // A deployed 404 can be served at any depth; local files have a known parent.
-  if (window.location.protocol === 'file:') {
-    for (const link of document.querySelectorAll('[data-file-href]')) {
-      link.setAttribute('href', link.dataset.fileHref)
-    }
+  // The language links name the files; the site's host would redirect those.
+  const own = window.location.protocol === 'file:' ? 'file' : 'web'
+  for (const link of document.querySelectorAll(`[data-${own}-href]`)) {
+    link.setAttribute('href', link.getAttribute(`data-${own}-href`))
   }
 
   function show() {

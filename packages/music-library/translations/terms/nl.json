@@ -145,6 +145,15 @@
   "barok",
   "klavecimbel"
  ],
+ "style_birthday-party": [
+  "verjaardag",
+  "jarig",
+  "kinderfeestje"
+ ],
+ "style_boogie-woogie": [
+  "boogie",
+  "barrelhouse"
+ ],
  "style_c-pop": [
   "cpop",
   "Chinese pop"
@@ -166,6 +175,18 @@
   "filmmuziek",
   "orkestmuziek"
  ],
+ "style_classroom-calm": [
+  "klaslokaal",
+  "school",
+  "stil werken",
+  "leesmoment"
+ ],
+ "style_contemporary-rnb": [
+  "rnb",
+  "r and b",
+  "rhythm and blues",
+  "slow jam"
+ ],
  "style_corporate": [
   "bedrijfsmuziek",
   "zakelijke presentatie"
@@ -175,13 +196,27 @@
   "bluegrass",
   "western"
  ],
+ "style_disco": [
+  "jaren 70",
+  "seventies dance"
+ ],
  "style_documentary": [
   "documentairemuziek",
   "natuurfilmmuziek",
   "wetenschapsdocumentaire"
  ],
+ "style_drum-and-bass": [
+  "drum n bass",
+  "dnb",
+  "jungle",
+  "breakbeat"
+ ],
  "style_east-asian": [
   "Oost-Aziatische muziek"
+ ],
+ "style_electro-swing": [
+  "electro swing",
+  "elektroswing"
  ],
  "style_game-adventure": [
   "fantasyavontuur",
@@ -237,6 +272,13 @@
   "kerkmuziek",
   "lofzang"
  ],
+ "style_graduation-march": [
+  "afstuderen",
+  "diploma-uitreiking",
+  "buluitreiking",
+  "optocht",
+  "processie"
+ ],
  "style_hip-hop": [
   "hiphop",
   "rap",
@@ -249,6 +291,12 @@
  "style_house": [
   "edm",
   "dancemuziek"
+ ],
+ "style_indie-rock": [
+  "indie",
+  "indie rock",
+  "indiegitaar",
+  "alternatieve rock"
  ],
  "style_inspirational": [
   "motiverende muziek",
@@ -279,6 +327,23 @@
   "lofi",
   "lofi hiphop"
  ],
+ "style_logo-ident": [
+  "geluidslogo",
+  "sonic logo",
+  "jingle",
+  "tune"
+ ],
+ "style_lullaby": [
+  "wiegenlied",
+  "bedtijd",
+  "welterusten",
+  "slaapmuziek"
+ ],
+ "style_medieval-renaissance": [
+  "middeleeuws",
+  "oude muziek",
+  "minstreel"
+ ],
  "style_meditation": [
   "meditatiemuziek",
   "zen"
@@ -291,9 +356,23 @@
   "soul",
   "rnb"
  ],
+ "style_news-bed": [
+  "nieuws",
+  "journaal",
+  "nieuwsbulletin",
+  "nieuwsoverzicht",
+  "koppen"
+ ],
  "style_pastoral": [
   "folk",
   "plattelandsmuziek"
+ ],
+ "style_podcast-intro": [
+  "podcast",
+  "podcastopener",
+  "leader",
+  "begintune",
+  "herkenningsmelodie"
  ],
  "style_polka-waltz": [
   "Weense wals",
@@ -304,17 +383,74 @@
   "achtergrond voor voice-over",
   "muziek voor lezingen"
  ],
+ "style_punk-pop": [
+  "punk",
+  "punkrock",
+  "punk pop",
+  "skatepunk"
+ ],
+ "style_quiz-show": [
+  "quiz",
+  "spelshow",
+  "spelprogramma",
+  "trivia"
+ ],
+ "style_ragtime": [
+  "rag"
+ ],
+ "style_ramadan-evening": [
+  "ramadan",
+  "iftar"
+ ],
  "style_reggaeton": [
   "latin urban",
   "perreo"
+ ],
+ "style_remembrance": [
+  "uitvaart",
+  "begrafenis",
+  "afscheid",
+  "eerbetoon",
+  "in memoriam",
+  "crematie"
  ],
  "style_rock-indie": [
   "indierock",
   "poprock"
  ],
+ "style_sea-shanty": [
+  "zeemanslied",
+  "sea shanty",
+  "zeemansliedje",
+  "piraten"
+ ],
+ "style_soft-rock": [
+  "power ballad",
+  "powerballad",
+  "easy rock",
+  "rockballad"
+ ],
  "style_solo-keys": [
   "solopiano",
   "piano solo"
+ ],
+ "style_spooky-halloween": [
+  "halloween",
+  "eng",
+  "spookhuis",
+  "trick or treat"
+ ],
+ "style_sports-anthem": [
+  "sport",
+  "stadion",
+  "voetbal",
+  "wedstrijddag",
+  "sportlied"
+ ],
+ "style_surf-rock": [
+  "surf",
+  "surfmuziek",
+  "surfgitaar"
  ],
  "style_suspense": [
   "mysterie",
@@ -328,6 +464,18 @@
   "retrowave",
   "jaren 80"
  ],
+ "style_techno": [
+  "rave",
+  "club"
+ ],
+ "style_trance": [
+  "psytrance",
+  "psy trance"
+ ],
+ "style_trap-beat": [
+  "trap",
+  "808"
+ ],
  "style_tropical-house": [
   "tropische house",
   "summer house"
@@ -337,9 +485,22 @@
   "zonnige popmuziek",
   "feelgoodpop"
  ],
+ "style_waltz-orchestra": [
+  "wals",
+  "ballroom",
+  "Weense wals",
+  "Weens"
+ ],
  "style_warm-acoustic": [
   "akoestische gitaar",
   "folkpop"
+ ],
+ "style_wedding": [
+  "huwelijk",
+  "trouwen",
+  "trouwceremonie",
+  "openingsdans",
+  "eerste dans"
  ],
  "tag_arcade": [
   "Speelhal",

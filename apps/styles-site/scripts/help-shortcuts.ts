@@ -15,6 +15,7 @@ import { shortcutList as svg } from '@gladoffice/svg/shortcut-list'
 import { shortcutList as music } from '@gladoffice/music/shortcut-list'
 import { shortcutList as text } from '@gladoffice/code/shortcut-list'
 import { shortcutList as audio } from '@gladoffice/audio/shortcut-list'
+import { shortcutList as subtitles } from '@gladoffice/subtitles/shortcut-list'
 import type { ListGroup, ShortcutApp } from '../src/help/lib/shortcuts'
 import { SITE_LANGS } from '../src/lib/types'
 
@@ -31,6 +32,7 @@ const LISTS: Record<ShortcutApp, (lang: Lang) => Promise<ListGroup[]>> = {
   text,
   music,
   audio,
+  subtitles,
 }
 
 const out: {

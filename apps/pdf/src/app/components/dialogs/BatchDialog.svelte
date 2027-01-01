@@ -9,6 +9,7 @@
     type BatchResult,
     type BatchStep,
   } from '@/engine/batch';
+  import { decorated } from '@/app/document/decoration-actions';
   import { encodeJpegInBrowser } from '@/engine/text/util/jpegEncoder';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
@@ -91,6 +92,10 @@
         files.map((f, i) => ({ name: f.name, bytes: f.bytes, password: passwords[i] })),
         steps,
         {
+          mark: (bytes, password, edit) => {
+            const { signal } = controller;
+            return decorated(bytes, password, edit, () => signal.throwIfAborted(), signal);
+          },
           signal: controller.signal,
           allowSigned,
           encodeJpeg: encodeJpegInBrowser,

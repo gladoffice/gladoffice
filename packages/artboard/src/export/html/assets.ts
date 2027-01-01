@@ -6,6 +6,8 @@ import type { ArtboardDocument, CanvasElement } from '../../types'
 import type {} from '../../site/standard'
 import { fromBase64 } from '@gladoffice/platform/base64'
 import { safeFlyThroughSvg } from '../../fly-through/sanitize'
+import { plainCopy } from '../../utils/plain-copy'
+import { livingMasks } from './living'
 
 const EXT: Record<string, string> = {
   'image/png': 'png',
@@ -67,7 +69,7 @@ export function extractAssets(doc: ArtboardDocument): {
   files: Map<string, Uint8Array>
   fileFor: (url: string) => string
 } {
-  const out = structuredClone(doc)
+  const out = plainCopy(doc)
   const files = new Map<string, Uint8Array>()
   const byUrl = new Map<string, string>()
   /** the file a data URL is stored in (the URL itself when it is not one) */
@@ -93,6 +95,9 @@ export function extractAssets(doc: ArtboardDocument): {
     for (const el of els) {
       if (el.type === 'group') visit(el.children)
       if (el.type === 'image') el.src = file(el.src)
+      // the masks stay in the model as they are; the page's markup names the file (living.ts)
+      const masks = livingMasks(el)
+      if (masks) file(masks)
       if (el.type === 'media') {
         el.src = file(el.src)
         if (el.poster) el.poster = file(el.poster)
@@ -115,8 +120,12 @@ export function slugify(name: string): string {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 48)
-  return /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/.test(slug) ? `${slug}-page` : slug
+  return reservedName(slug)
 }
+
+/** Windows has no file of these names */
+export const reservedName = (slug: string): string =>
+  /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/.test(slug) ? `${slug}-page` : slug
 
 /** Reserve a slug, adding a numeric suffix if it is already taken. */
 export function uniqueSlug(base: string, used: Set<string>): string {
@@ -164,12 +173,13 @@ export function pageSlugs(
   const posts = new Set<string>()
   if (site)
     for (const page of doc.pages) {
-      const slug = /^blog\/([^/]+)$/.exec(page.generated ?? '')?.[1]
+      const slug = page.post?.slug ?? /^blog\/([^/]+)$/.exec(page.generated ?? '')?.[1]
       if (slug) posts.add(slug)
     }
   return doc.pages.map((page, i) => {
     if (i === 0 && firstIsIndex) return uniqueSlug('index', used)
     if (site && page.generated) return page.generated === '404' ? '404' : `${page.generated}/index`
+    if (site && page.role === 'article' && page.post?.slug) return `blog/${page.post.slug}/index`
     // each slugified in turn: a CJK or Arabic name or label has no ASCII slug, its role does
     const base =
       slugify(page.name ?? '') ||

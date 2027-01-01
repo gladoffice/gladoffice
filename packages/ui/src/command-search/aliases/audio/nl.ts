@@ -12,6 +12,7 @@ export default {
   'toolbar.silence': 'selectie dempen, geluid weghalen, stil maken',
   'toolbar.addLabel': 'markering plaatsen, tijdmarkering, cue, gebied markeren',
   'toolbar.exportLabels': 'markeringen opslaan, tijdmarkeringen exporteren, cue sheet',
+  'edit.transcribe': 'spraak naar tekst, transcript, ondertitels',
   'insert.speech': 'tekst naar spraak, spraaksynthese, voorlezen, TTS',
   'toolbar.record': 'microfoon opnemen, stem opnemen, geluidsopname',
   'toolbar.addTrack': 'nieuw spoor, audiospoor toevoegen, meerdere sporen',

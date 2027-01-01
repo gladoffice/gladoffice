@@ -24,26 +24,31 @@ import { sharedLibraryChunk } from './config/shared-library-chunk'
 import { workspaceAliases } from './config/workspace-aliases'
 import { ownLucideIcons } from './config/own-lucide-icons'
 import { fluentIconsWithoutSizes } from './config/fluent-icons-without-sizes'
+import { phosphorWeights } from './config/phosphor-weights'
 import { mediabunnyWithoutNode } from './config/mediabunny-without-node'
 import { svelteInWorkers } from './config/svelte-in-workers'
 import { dracoGltfOnly } from './config/draco-gltf-only'
 import { webBoundary } from './config/web-boundary'
 import { captureWorkerGraph } from './config/capture-worker-graph'
 import { selfContainedWorkers, FLY_THROUGH_RUNTIMES } from './config/self-contained-workers'
+import { workerBuildsInTurn } from './config/worker-builds-in-turn'
 import { workerEntryAlone } from './config/worker-entry-alone'
 import { retireServiceWorkerInDev } from './config/retire-service-worker-in-dev'
 import { productionPreviewHeaders } from './config/production-preview-headers'
 import { relativeHeadHash } from './config/svelte-head-hash'
 import { staticOutput } from './config/static-output'
+import { afterBuild } from './config/after-build'
 import { DESKTOP_APP_ORIGINS, contentSite, productionAppOrigins } from './config/usercontent'
 import { devContentPages, usercontentSite } from './config/usercontent-site'
 import { cloudStorage, cloudStorageSetup } from './config/cloud-storage'
+import { openPage } from './config/open-page'
 import {
   appRoot,
   feature3d,
   featureSvg,
   featureVideo,
   featureLiving,
+  featureOpenUrl,
   fontsUrls,
   cardPictures,
   imagesUrls,
@@ -57,7 +62,7 @@ import {
   svgLibrary,
   templatesUrl,
 } from './config/build-env'
-import { svgLibraryCount, svgLibraryPacks } from './config/music-library'
+import { svgLibraryCount, svgLibraryMotions, svgLibraryPacks } from './config/music-library'
 // Template text translation shards, zh-TW generated (docs/spec/template-semantics.md)
 import { translationsPlugin } from '../../packages/templates/scripts/build-translations.mjs'
 // The PDF editor brings its own engine resolution and OCR language files.
@@ -106,6 +111,7 @@ export default defineConfig(({ command }) => ({
     dracoGltfOnly(),
     ownLucideIcons(),
     fluentIconsWithoutSizes(),
+    phosphorWeights(),
     webBoundary(),
     precomputedCjkRegex(),
     noLanguageDetection(),
@@ -123,11 +129,12 @@ export default defineConfig(({ command }) => ({
     usercontentSite(resolve(repoRoot, 'dist-usercontent'), siteUrl),
     // before staticOutput, which lists what is in dist
     cloudStorage(outDir, resolve(repoRoot, 'dist-drive'), cloud),
+    openPage(outDir, !process.env.GLADOFFICE_MODELS_URL, featureOpenUrl),
     // JSON-LD, sitemap.xml and the .glad JSON Schema (docs/spec/architecture.md, Site metadata)
     siteMeta({
       siteUrl: templateSiteBase(process.env.GLADOFFICE_SITE_URL ?? DEFAULT_SITE_URL),
     }),
-    staticOutput(),
+    afterBuild(staticOutput()),
     productionPreviewHeaders(),
     retireServiceWorkerInDev(),
     styleData,
@@ -217,8 +224,17 @@ export default defineConfig(({ command }) => ({
     'import.meta.env.GLADOFFICE_SVG_LIBRARY_PACKS': JSON.stringify(
       JSON.stringify(svgLibraryPacks(repoRoot)),
     ),
+    // the assets with motions of their own, for the Motion menu (svg-asset-library.md, 10)
+    'import.meta.env.GLADOFFICE_SVG_LIBRARY_MOTIONS': JSON.stringify(
+      JSON.stringify(svgLibraryMotions(svgLibrary)),
+    ),
   },
-  esbuild: { jsx: 'automatic' },
+  esbuild: {
+    jsx: 'automatic',
+    // Rollup keeps every file's source map to the end of a build, which writes none
+    // (docs/spec/architecture.md, Build memory)
+    ...(command === 'build' ? { sourcemap: false } : {}),
+  },
   optimizeDeps: {
     include: ['buffer'],
     // three's decoder loaders find their files by `new URL(…, import.meta.url)`, which
@@ -231,6 +247,7 @@ export default defineConfig(({ command }) => ({
   worker: {
     format: 'es',
     plugins: () => [
+      workerBuildsInTurn(),
       pdfResolve(),
       mediabunnyWithoutNode(),
       webBoundary(),

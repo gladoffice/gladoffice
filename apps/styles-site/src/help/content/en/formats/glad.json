@@ -47,13 +47,14 @@
       "h2": "What a GLAD file is",
       "paragraphs": [
         "A `.glad` file is the lossless format of the GladOffice canvas apps. It keeps everything the editor can do: every page, element, text style, animation, transition, speaker note and setting. PowerPoint, PNG or HTML are exports from it; the `.glad` file is the one you keep editing.",
-        "Its `kind` says what the document is, and that decides where it opens: `deck` opens in the [Presentation app](apps/slides), and `design`, `site` and `app` open in the [Design app](apps/design), where websites and app screens are [Website & App](apps/site)."
+        "Its `kind` says what the document is, and that decides where it opens: `deck` opens in the [Presentation app](apps/slides), `design` in the [Design app](apps/design), `site` and `app` in [Website & App](apps/site), and `video` in the [Video app](apps/movie)."
       ],
       "src": [
         "docs/spec/editors.md › Design › Storage",
         "docs/spec/pptx-mapping.md (.glad stays the lossless format)",
         "apps/web/src/file-kind.ts gladKind, kindForFile",
-        "packages/artboard/src/export/glad-schema.ts GLAD_DOC_KINDS"
+        "packages/artboard/src/export/glad-schema.ts GLAD_DOC_KINDS",
+        "docs/format/glad.md (kind)"
       ]
     },
     {
@@ -128,10 +129,7 @@
   "compare": {
     "columns": ["Format", "Keeps everything", "Opens in", "Best for"],
     "rows": [
-      {
-        "label": "GLAD",
-        "cells": ["Yes", "GladOffice", "Your working file"]
-      },
+      { "label": "GLAD", "cells": ["Yes", "GladOffice", "Your working file"] },
       {
         "label": "PPTX",
         "cells": ["Most of a deck", "PowerPoint and most slide apps", "Sharing a deck to edit"]

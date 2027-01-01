@@ -1,10 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
-import { leftInEnglish, placeholders, scan, untranslatedHelpPages } from '../i18n-untranslated.mjs'
+import {
+  leftInEnglish,
+  newFileText,
+  placeholders,
+  scan,
+  untranslatedHelpPages,
+} from '../i18n-untranslated.mjs'
 
 test('a |context key counts as left in English when its value is the words before the |', () => {
   // the artboard's natural keys: the English value is the key itself, `|context` included
@@ -44,9 +50,23 @@ test('every dictionary has every English key with the same placeholders', () => 
 })
 
 test('a missing language file is a problem, except where a language may lack one', () => {
-  const { problems, untranslated } = scan((file) => !/[-/]de\.(?:ts|json)$/.test(file))
+  const { problems, untranslated } = scan(
+    (file) =>
+      existsSync(new URL(`../../${file}`, import.meta.url)) && !/[-/]de\.(?:ts|json)$/.test(file),
+  )
   assert.ok(problems.includes('apps/web/src/i18n/de.ts: the file is missing'), problems.join('\n'))
   assert.ok(untranslated.some(({ lang, set }) => lang === 'de' && set.newFile))
+})
+
+test('a new language file quotes the keys that are no identifiers', () => {
+  const english = new Map([
+    ['name', { value: 'Name' }],
+    ['step export', { value: 'Convert to' }],
+  ])
+  assert.equal(
+    newFileText({ newFile: { head: 'export default ', tail: '' } }, english),
+    "export default {\n  name: 'Name',\n  'step export': 'Convert to',\n}",
+  )
 })
 
 test('the untranslated listing names every English Help page without a translation', () => {

@@ -1,0 +1,77 @@
+{
+  "title": "Convert ASS to SRT subtitles free, no upload | GladOffice",
+  "description": "Turn styled .ass subtitles into plain .srt for TVs, phones and video sites. Free, in your browser, no upload. See what is kept and which styles are lost.",
+  "h1": "Convert ASS to SRT",
+  "lead": "Turn Advanced SubStation Alpha subtitles into SubRip. The words, the times and basic emphasis stay; fonts, colours and positions do not.",
+  "app": "subtitles",
+  "why": {
+    "h2": "Why convert ASS to SRT",
+    "text": "Desktop players draw ASS well, but many televisions, phones, video editors and upload forms take only `.srt`.",
+    "src": ["general: subtitle format support of players and video sites"]
+  },
+  "steps": [
+    {
+      "title": "Open your ASS file",
+      "text": "Press **Open Subtitle editor** on this page, then choose File › Open… and pick the `.ass` file.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/shell-registry.ts kindRegistry subtitles"
+      ]
+    },
+    {
+      "title": "Take out what is not speech",
+      "text": "Signs and karaoke lines become ordinary subtitles in SRT. Delete the ones you do not want.",
+      "src": [
+        "docs/spec/subtitles.md › 3. Another format",
+        "docs/spec/subtitles.md › 9. The editor (Edit)"
+      ]
+    },
+    {
+      "title": "Save as SRT",
+      "text": "Choose File › Save As…, then **SubRip Subtitles (.srt)**. The app names what SRT cannot hold; go on and choose where to save.",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_srt",
+        "docs/spec/subtitles.md › 9. The editor (Save)"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every line with its start and end time, and its line breaks.",
+      "src": [
+        "docs/spec/subtitles.md › 1. The document",
+        "docs/spec/subtitles.md › 3. Another format"
+      ]
+    },
+    {
+      "text": "Italics, bold and underline, written as `<i>`, `<b>` and `<u>`.",
+      "src": ["docs/spec/subtitles.md › 3. Another format"]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Fonts, colours, sizes and positions are dropped, so a sign at the top of the picture shows at the bottom.",
+      "src": ["docs/spec/subtitles.md › 4. What a format cannot hold (styles, positions)"]
+    },
+    {
+      "text": "Karaoke, fades and moves are dropped; the words stay.",
+      "src": ["docs/spec/subtitles.md › 4. What a format cannot hold (effects, wordTimes)"]
+    },
+    {
+      "text": "Speaker names, comment lines, the script details and embedded fonts are left out.",
+      "src": ["docs/spec/subtitles.md › 4. What a format cannot hold (speakers, notes, metadata)"]
+    },
+    {
+      "text": "The file is written in UTF-8.",
+      "src": ["docs/spec/subtitles.md › 9. The editor (Save)"]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Does it work for .ssa files too?",
+      "a": "Yes. Open the `.ssa` file the same way; it is the older version of the same format.",
+      "src": ["docs/spec/subtitles.md › 1. The document"]
+    }
+  ],
+  "related": ["convert/srt-to-vtt", "formats/ass", "formats/srt", "apps/subtitles"]
+}

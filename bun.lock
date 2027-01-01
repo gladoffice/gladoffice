@@ -149,7 +149,9 @@
       "version": "1.0.0-alpha.0.dev.9",
       "dependencies": {
         "@gladoffice/bridge-protocol": "*",
+        "@gladoffice/cloud-storage": "*",
         "@gladoffice/platform": "*",
+        "@gladoffice/site-content": "*",
         "@gladoffice/web": "*",
         "electron-updater": "6.8.11",
       },
@@ -268,6 +270,8 @@
       "dependencies": {
         "@embedpdf/pdfium": "^2.15.1",
         "@gladoffice/ai-web": "*",
+        "@gladoffice/annotate": "*",
+        "@gladoffice/artboard": "*",
         "@gladoffice/cutout": "*",
         "@gladoffice/fonts": "*",
         "@gladoffice/gladformat": "*",
@@ -427,6 +431,7 @@
         "@gladoffice/platform": "*",
         "@gladoffice/sheets": "*",
         "@gladoffice/stylepick": "*",
+        "@gladoffice/subtitles": "*",
         "@gladoffice/svg": "*",
         "@gladoffice/templates": "*",
         "@gladoffice/ui": "*",
@@ -484,8 +489,8 @@
         "@gladoffice/fonts": "*",
         "@gladoffice/gladformat": "*",
         "@gladoffice/i18n": "*",
+        "@gladoffice/image-editor": "*",
         "@gladoffice/ooxml-repair": "*",
-        "@gladoffice/pdf-text": "*",
         "@gladoffice/pdf-vector": "*",
         "@gladoffice/pdf2docx": "*",
         "@gladoffice/platform": "*",
@@ -523,6 +528,7 @@
         "@gladoffice/bridge-protocol": "*",
         "@gladoffice/cloud-storage": "*",
         "@gladoffice/code": "*",
+        "@gladoffice/cutout": "*",
         "@gladoffice/docs-core": "*",
         "@gladoffice/ebook": "*",
         "@gladoffice/fonts": "*",
@@ -531,6 +537,7 @@
         "@gladoffice/html2docx": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/image-editor": "*",
+        "@gladoffice/markdown-docx": "*",
         "@gladoffice/model-library": "*",
         "@gladoffice/music": "*",
         "@gladoffice/music-core": "*",
@@ -542,6 +549,7 @@
         "@gladoffice/pptx-artboard": "*",
         "@gladoffice/pptx-engine": "*",
         "@gladoffice/scene3d": "*",
+        "@gladoffice/site-content": "*",
         "@gladoffice/stylepick": "*",
         "@gladoffice/subtitles": "*",
         "@gladoffice/svg": "*",
@@ -560,11 +568,13 @@
         "@gladoffice/zip-gate": "*",
         "fflate": "^0.8.3",
         "html2canvas": "1.4.1",
+        "lucide": "^1.48.0",
         "svelte": "^5.61.1",
       },
       "devDependencies": {
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
         "@testing-library/dom": "^10.4.2",
+        "@tiptap/core": "3.31.0",
         "@types/jsdom": "^30.0.0",
         "ajv": "8.20.0",
         "buffer": "^6.0.3",
@@ -615,13 +625,31 @@
         "vitest": "^4.1.12",
       },
     },
+    "packages/annotate": {
+      "name": "@gladoffice/annotate",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/i18n": "*",
+        "@gladoffice/platform": "*",
+        "@gladoffice/ui": "*",
+        "lucide": "^1.48.0",
+        "svelte": "^5.61.1",
+      },
+      "devDependencies": {
+        "svelte-check": "^4.7.6",
+        "typescript": "~6.0.3",
+        "vite": "^7.3.7",
+      },
+    },
     "packages/artboard": {
       "name": "@gladoffice/artboard",
       "version": "0.1.0",
       "dependencies": {
         "@chenglou/pretext": "1.0.0",
         "@gladoffice/ai-web": "*",
+        "@gladoffice/annotate": "*",
         "@gladoffice/audio-core": "*",
+        "@gladoffice/cloud-storage": "*",
         "@gladoffice/cutout": "*",
         "@gladoffice/diagram-core": "*",
         "@gladoffice/docx-engine": "*",
@@ -671,6 +699,7 @@
         "@testing-library/svelte": "^5.4.2",
         "@types/three": "0.187.0",
         "ajv": "8.20.0",
+        "astro": "7.4.7",
         "jsdom": "^28.1.0",
         "postcss": "^8.5.6",
         "svelte-check": "^4.7.6",
@@ -720,6 +749,7 @@
         "@gladoffice/audio": "*",
         "@gladoffice/audio-core": "*",
         "@gladoffice/bridge-protocol": "*",
+        "@gladoffice/cloud-storage": "*",
         "@gladoffice/code": "*",
         "@gladoffice/cutout": "*",
         "@gladoffice/djvu": "*",
@@ -753,6 +783,7 @@
         "@gladoffice/pptx-render": "*",
         "@gladoffice/scene3d-core": "*",
         "@gladoffice/sheets-core": "*",
+        "@gladoffice/site-content": "*",
         "@gladoffice/stt": "*",
         "@gladoffice/stylepick": "*",
         "@gladoffice/subtitles": "*",
@@ -801,6 +832,7 @@
       },
       "devDependencies": {
         "@types/node": "^24.10.1",
+        "fflate": "^0.8.3",
         "typescript": "~6.0.3",
         "vitest": "^4.1.12",
       },
@@ -811,6 +843,7 @@
       "dependencies": {
         "@gladoffice/heavy-files": "*",
         "@gladoffice/i18n": "*",
+        "@gladoffice/platform": "*",
         "@gladoffice/ui": "*",
         "svelte": "^5.61.1",
       },
@@ -863,6 +896,7 @@
         "@gladoffice/pptx-render": "*",
         "@gladoffice/scene3d-core": "*",
         "@gladoffice/ui": "*",
+        "@gladoffice/xlsx-gateway": "*",
         "@gladoffice/zip-gate": "*",
         "@noble/hashes": "^2.0.1",
         "@tiptap/core": "3.31.0",
@@ -1090,6 +1124,7 @@
         "@gladoffice/gladformat": "*",
         "@gladoffice/heavy-files": "*",
         "@gladoffice/i18n": "*",
+        "@gladoffice/living-photo": "*",
         "@gladoffice/ocr": "*",
         "@gladoffice/ooxml-repair": "*",
         "@gladoffice/platform": "*",
@@ -1230,6 +1265,9 @@
       "name": "@gladoffice/ocr",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/cutout": "*",
+        "@gladoffice/heavy-files": "*",
+        "@gladoffice/i18n": "*",
         "@gladoffice/platform": "*",
         "tesseract.js": "^7.0.0",
         "tesseract.js-core": "^7.0.0",
@@ -1377,6 +1415,7 @@
       "dependencies": {
         "@gladoffice/agent-core": "*",
         "@gladoffice/ooxml-repair": "*",
+        "@gladoffice/platform": "*",
         "@gladoffice/zip-gate": "*",
         "@noble/hashes": "^2.0.1",
         "buffer": "^6.0.3",
@@ -1459,6 +1498,26 @@
       },
       "devDependencies": {
         "@types/node": "^24.10.1",
+        "typescript": "~6.0.3",
+        "vitest": "^4.1.12",
+      },
+    },
+    "packages/site-content": {
+      "name": "@gladoffice/site-content",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/cloud-storage": "*",
+        "@gladoffice/markdown-docx": "*",
+        "@gladoffice/platform": "*",
+        "@tiptap/core": "3.31.0",
+        "marked": "^17.0.6",
+        "smol-toml": "1.9.1",
+        "yaml": "^2.9.1",
+      },
+      "devDependencies": {
+        "@gladoffice/viewer-email": "*",
+        "@types/node": "^24.10.1",
+        "jsdom": "^28.1.0",
         "typescript": "~6.0.3",
         "vitest": "^4.1.12",
       },
@@ -1574,6 +1633,7 @@
       "dependencies": {
         "@gladoffice/audio-core": "*",
         "@gladoffice/heavy-files": "*",
+        "@gladoffice/music-core": "*",
         "onnxruntime-web": "1.31.1",
       },
       "devDependencies": {
@@ -1587,6 +1647,7 @@
       "name": "@gladoffice/tts-ui",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/cutout": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/stt": "*",
@@ -1687,6 +1748,7 @@
       "dependencies": {
         "@gladoffice/i18n": "*",
         "@gladoffice/platform": "*",
+        "@gladoffice/ui": "*",
         "@gladoffice/viewer-kit": "*",
         "fflate": "^0.8.3",
         "svelte": "^5.61.1",
@@ -2279,6 +2341,8 @@
 
     "@gladoffice/ai-web": ["@gladoffice/ai-web@workspace:packages/ai-web"],
 
+    "@gladoffice/annotate": ["@gladoffice/annotate@workspace:packages/annotate"],
+
     "@gladoffice/artboard": ["@gladoffice/artboard@workspace:packages/artboard"],
 
     "@gladoffice/audio": ["@gladoffice/audio@workspace:apps/audio"],
@@ -2378,6 +2442,8 @@
     "@gladoffice/sheets": ["@gladoffice/sheets@workspace:apps/sheets"],
 
     "@gladoffice/sheets-core": ["@gladoffice/sheets-core@workspace:packages/sheets-core"],
+
+    "@gladoffice/site-content": ["@gladoffice/site-content@workspace:packages/site-content"],
 
     "@gladoffice/stt": ["@gladoffice/stt@workspace:packages/stt"],
 

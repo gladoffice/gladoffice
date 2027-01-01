@@ -35,10 +35,10 @@
       ]
     },
     {
-      "h2": "Ce que Code et texte fait avec WebVTT",
+      "h2": "Ce que fait l’Éditeur de sous-titres avec le WebVTT",
       "list": [
         {
-          "text": "Ouvre le fichier comme texte brut pour corriger texte et horaires, avec Rechercher et remplacer et expressions régulières."
+          "text": "Affiche les sous-titres dans un tableau pour corriger les mots et les temps à côté de la vidéo liée. Les identifiants, réglages de sous-titres, notes et styles restent dans le fichier à l’enregistrement."
         },
         {
           "text": "Fichier › Enregistrer sous… › Sous-titres SubRip (.srt) convertit le fichier. Les sous-titres sont numérotés, les horaires reçoivent une `,` avant les millisecondes et affichent toujours les heures, et `&amp;`, `&lt;`, `&gt;` et `&nbsp;` deviennent des caractères."
@@ -57,8 +57,12 @@
   ],
   "apps": [
     {
+      "app": "subtitles",
+      "text": "Modifie les sous-titres et leurs temps, et les enregistre en WebVTT, SRT ou un autre format de sous-titres."
+    },
+    {
       "app": "text",
-      "text": "L’ouvre et l’enregistre comme texte, et le convertit en SRT via Fichier › Enregistrer sous…."
+      "text": "Ouvre le fichier en texte brut avec Fichier › Ouvrir avec, pour modifier à la main son en-tête, ses notes et ses styles."
     }
   ],
   "compare": {

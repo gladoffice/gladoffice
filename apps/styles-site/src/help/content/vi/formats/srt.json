@@ -31,16 +31,16 @@
       ]
     },
     {
-      "h2": "Mã và văn bản xử lý SRT như thế nào",
+      "h2": "Trình chỉnh sửa phụ đề xử lý SRT như thế nào",
       "list": [
         {
-          "text": "Mở tệp dưới dạng văn bản thuần để bạn sửa lỗi gõ, đổi thời gian hoặc tách dòng. Tìm và thay thế bằng biểu thức chính quy giúp xử lý nhiều đoạn cùng lúc."
+          "text": "Hiển thị các đoạn phụ đề trong bảng để sửa nội dung, tách và gộp dòng, dịch, co giãn hoặc đồng bộ thời gian bên cạnh video đã liên kết."
         },
         {
-          "text": "Đọc tệp UTF-8, UTF-16 và các bảng mã cũ như GBK, Big5 hoặc Windows-1252 thường gặp trong phụ đề cũ, rồi mặc định lưu thành UTF-8."
+          "text": "Đọc tệp UTF-8, UTF-16 và các bảng mã cũ như GBK, Big5 hoặc Windows-1252 thường gặp trong phụ đề cũ, rồi lưu tệp đã sửa bằng chính bảng mã ban đầu."
         },
         {
-          "text": "Tệp › Lưu dưới dạng… › Phụ đề WebVTT (.vtt) chuyển đổi tệp. Thời gian dùng dấu `.` trước mili giây, số thứ tự đoạn bị bỏ, còn `<i>`, `<b>` và `<u>` được giữ; thẻ khác như `<font>` bị loại bỏ."
+          "text": "Tệp › Lưu dưới dạng… › Phụ đề WebVTT (.vtt) chuyển đổi tệp; ASS, SBV, TTML và LRC cũng nằm trong cùng danh sách. Thời gian dùng dấu `.` trước mili giây, số thứ tự đoạn bị bỏ, còn `<i>`, `<b>` và `<u>` được giữ; thẻ khác như `<font>` bị loại bỏ."
         }
       ]
     },
@@ -54,7 +54,7 @@
       "h2": "Giới hạn",
       "list": [
         {
-          "text": "Không có dòng thời gian hoặc xem trước video: bạn sửa thời gian dưới dạng văn bản."
+          "text": "Màu sắc và vị trí trong các thẻ như `<font>` hay `{\\an8}` được giữ trong tệp nhưng không hiển thị trên hình."
         },
         {
           "text": "Trình phát trong [ứng dụng Video](apps/video) không tải tệp phụ đề nằm cạnh video."
@@ -64,8 +64,12 @@
   ],
   "apps": [
     {
+      "app": "subtitles",
+      "text": "Sửa, căn thời gian và kiểm tra các đoạn phụ đề bên cạnh video, rồi lưu thành bảy định dạng phụ đề."
+    },
+    {
       "app": "text",
-      "text": "Mở và lưu dưới dạng văn bản, chuyển sang WebVTT qua Tệp › Lưu dưới dạng…."
+      "text": "Hiển thị tệp dưới dạng văn bản thuần qua Tệp › Mở bằng, để xem các đoạn ở dạng thô."
     }
   ],
   "compare": {
@@ -92,12 +96,12 @@
   "faq": [
     {
       "q": "Vì sao phụ đề hiện ký tự lạ?",
-      "a": "Có thể tệp đã được lưu bằng bảng mã khu vực cũ. Bấm bảng mã trên thanh trạng thái, chọn Mở lại với bảng mã rồi chọn bảng mã phù hợp và lưu; tệp được ghi thành UTF-8."
+      "a": "Có thể tệp đã được lưu bằng bảng mã khu vực cũ. Trước khi sửa bất cứ gì, hãy nhấp vào bảng mã ở dòng trạng thái và chọn đúng bảng mã."
     },
     {
       "q": "Tôi có thể dịch chuyển thời gian toàn bộ phụ đề cùng lúc không?",
-      "a": "Không, chưa có lệnh dịch chuyển hoặc co giãn thời gian. Bạn có thể sửa từng mốc hoặc dùng Tìm và thay thế."
+      "a": "Có. Trong Trình chỉnh sửa phụ đề, Thời gian › **Dịch thời gian…** dịch tất cả các đoạn, hoặc đoạn đang chọn và mọi đoạn phía sau. **Đổi tốc độ…** co giãn chúng theo tốc độ khung hình khác."
     }
   ],
-  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
+  "related": ["formats/vtt", "formats/ass", "formats/mp4", "formats/txt"]
 }

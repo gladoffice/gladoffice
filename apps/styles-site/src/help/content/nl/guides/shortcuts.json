@@ -21,7 +21,7 @@
           "text": "Esc sluit het geopende menu, zwevende venster of dialoogvenster, te beginnen met het binnenste. De focus gaat terug naar het bedieningselement waarmee je het opende."
         },
         {
-          "text": "De linttabbladen van [Document](apps/doc) en [PDF](apps/pdf), de inspectortabbladen van [SVG-vector](apps/svg) en de paneeltabbladen van [Muziek en bladmuziek](apps/music) vormen per groep één stop voor Tab. Gebruik de pijltjestoetsen links en rechts om tussen de tabbladen te bewegen (andersom in talen die van rechts naar links worden geschreven). Home en End gaan naar het eerste en laatste tabblad. Met Enter of de spatiebalk open je het tabblad."
+          "text": "De linttabbladen van [Document](apps/doc) en [PDF](apps/pdf), de inspectortabbladen van [SVG-vector](apps/svg) en de paneeltabbladen van [Muziek en partituren](apps/music) vormen per groep één stop voor Tab. Gebruik de pijltjestoetsen links en rechts om tussen de tabbladen te bewegen (andersom in talen die van rechts naar links worden geschreven). Home en End gaan naar het eerste en laatste tabblad. Met Enter of de spatiebalk open je het tabblad."
         },
         {
           "text": "Rijen waarop je kunt klikken, zijn ook met het toetsenbord te bedienen: de naam van een laag in SVG-vector en de titel van een bladwijzer of een opmerking in de PDF-app. Met Enter of de spatiebalk selecteer je de rij (een bladwijzer brengt je naar de bijbehorende pagina). Met F2 kun je de rij hernoemen of bewerken, net als met dubbelklikken."
@@ -32,10 +32,10 @@
       "h2": "Sneltoetsen die in elke app werken",
       "list": [
         {
-          "text": "In de editors met een sneltoetsenlijst (Document, Spreadsheet, Presentatie, PDF, Ontwerp, Website en app, Video, Afbeelding, SVG-vector, Code en tekst, Muziek en bladmuziek en Audio) staat de knop **Sneltoetsen** in de onderbalk, vlak voor de zoomknoppen. In Audio staat de knop op de werkbalk, vóór Uitzoomen; in Code en tekst staat hij aan het einde van de statusbalk. Als er een sneltoets is om de lijst te openen, staat die in de knopinfo: `?`, of Ctrl+/ (⌘/) in de app Document."
+          "text": "In de editors met een sneltoetsenlijst (Document, Spreadsheet, Presentatie, PDF, Ontwerp, Website en app, Video, Afbeelding, SVG-vector, Code en tekst, Muziek en partituren, Audio en de Ondertiteleditor) staat de knop **Sneltoetsen** in de onderbalk, vlak voor de zoomknoppen. In Audio en de Ondertiteleditor staat de knop op de werkbalk; in Code en tekst staat hij aan het einde van de statusbalk. Als er een sneltoets is om de lijst te openen, staat die in de knopinfo: `?`, of Ctrl+/ (⌘/) in de app Document."
         },
         {
-          "text": "De zoomtoetsen zijn hetzelfde in de PDF-app en de canvaseditors (Presentatie, Ontwerp, Website en app, Video, Afbeelding, SVG-vector en Muziek en bladmuziek): Ctrl+= zoomt in, Ctrl+− zoomt uit, Ctrl+0 past de volledige pagina of het volledige canvas in (in Muziek en bladmuziek past het de breedte in tot maximaal 100 %), Ctrl+Alt+0 past aan de breedte aan en Ctrl+Alt+1 toont 100 %. Ctrl met het muiswiel, of knijpen op een trackpad, zoomt ook. Gebruik op een Mac ⌘ in plaats van Ctrl."
+          "text": "De zoomtoetsen zijn hetzelfde in de PDF-app en de canvaseditors (Presentatie, Ontwerp, Website en app, Video, Afbeelding, SVG-vector en Muziek en partituren): Ctrl+= zoomt in, Ctrl+− zoomt uit, Ctrl+0 past de volledige pagina of het volledige canvas in (in Muziek en partituren past het de breedte in tot maximaal 100 %), Ctrl+Alt+0 past aan de breedte aan en Ctrl+Alt+1 toont 100 %. Ctrl met het muiswiel, of knijpen op een trackpad, zoomt ook. Gebruik op een Mac ⌘ in plaats van Ctrl."
         },
         {
           "text": "In een browsertabblad zijn Ctrl+N, Ctrl+W, Ctrl+T, Ctrl+Page Down en Ctrl+Page Up sneltoetsen van de browser. Daarom staan ze niet in de sneltoetsenlijsten van de apps. In de app Spreadsheet wissel je daar van werkblad met Alt+Page Down en Alt+Page Up. In de desktopapp maak je met Ctrl+N een nieuw document en wissel je met Ctrl+Page Down en Ctrl+Page Up van werkblad."

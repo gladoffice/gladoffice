@@ -27,8 +27,9 @@ dnf install -y util-linux shadow-utils libstdc++ libatomic
 useradd --create-home --home-dir /srv/check check
 runuser -u check -- env HOME=/srv/check "$node" "$(dirname "$0")/launch-check.mjs" /usr/bin/gladoffice
 
-# as an update does, this runs the old copy's removal script after the new one's install step
-rpm -U --replacepkgs "$rpm"
+# as an update does, this runs the old copy's removal script after the new one's install step;
+# rpm itself refuses an unsigned package since rpm 6, while dnf takes a file the user names
+rpm -U --replacepkgs --nosignature "$rpm"
 [ -x /usr/bin/gladoffice ]
 
 dnf remove -y gladoffice

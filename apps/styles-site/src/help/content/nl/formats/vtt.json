@@ -35,10 +35,10 @@
       ]
     },
     {
-      "h2": "Wat Code en tekst met WebVTT doet",
+      "h2": "Wat de Ondertiteleditor met WebVTT doet",
       "list": [
         {
-          "text": "Opent het bestand als platte tekst om tekst en tijden te corrigeren, met Zoeken en vervangen en reguliere expressies."
+          "text": "Toont de ondertitels in een tabel om woorden en tijden te corrigeren naast de gekoppelde video. Identificaties, ondertitelinstellingen, notities en stijlen blijven in het bestand wanneer je opslaat."
         },
         {
           "text": "Bestand › Opslaan als… › SubRip-ondertitels (.srt) zet het bestand om. Ondertitels worden genummerd, tijden krijgen een `,` voor de milliseconden en tonen altijd uren; `&amp;`, `&lt;`, `&gt;` en `&nbsp;` worden tekens."
@@ -57,8 +57,12 @@
   ],
   "apps": [
     {
+      "app": "subtitles",
+      "text": "Bewerkt de ondertitels en hun tijden en slaat ze op als WebVTT, SRT of een ander ondertitelformaat."
+    },
+    {
       "app": "text",
-      "text": "Opent en bewaart het als tekst en zet het om naar SRT via Bestand › Opslaan als…."
+      "text": "Opent het bestand als platte tekst via Bestand › Openen met, om de header, notities en stijlen met de hand te bewerken."
     }
   ],
   "compare": {

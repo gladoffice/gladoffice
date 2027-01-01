@@ -21,6 +21,7 @@ import {
   hidesGraphics,
   mastersForExport,
 } from '@gladoffice/artboard/model'
+import { readySounds } from '@gladoffice/artboard/sound/sounds'
 import { forEachElement } from '@gladoffice/artboard/utils/pages'
 import {
   addElement,
@@ -105,6 +106,7 @@ import {
   withOpacity,
 } from './export-paint'
 import { withAlt } from './alt-text'
+import { markLiving } from './living'
 import { type PlaceholderSlot, engineRunLink, paragraphs, text } from './export-text'
 import {
   addEffects,
@@ -193,6 +195,7 @@ async function picture(
   if (el.opacity < 1) setPictureOpacity(slide, added.id, el.opacity)
   // an SVG's PNG is the fallback; PowerPoint 2016 and later draw the SVG itself
   addSvgBlip(opened, slide, added, el.src)
+  await markLiving(opened, slide, added, el, load)
   return true
 }
 
@@ -323,6 +326,14 @@ export async function writeElements(
             ...(el.name ? { name: el.name } : {}),
           })
         if (!added) notice.push({ page: index, kind: 'media', element: name })
+        else {
+          const slide = opened.deck.slides[index]!
+          const clip = slide.elements.at(-1)!
+          clip.anchor.originalXml = withAlt(clip.anchor.originalXml, el)
+          // without them a save keeps the clip it would replace, whose photo is nowhere else
+          if (!(await markLiving(opened, slide, clip, el, load, bytes)))
+            notice.push({ page: index, kind: 'image-source', element: name })
+        }
       } else if (el.type === 'model3d') {
         // PowerPoint 365's 3D model with the poster as its picture (scene3d-embed.md)
         // the writer loads only for a deck with a 3D model (scene3d-embed.md, Budgets)
@@ -546,6 +557,7 @@ async function exportDeck(
   options: { loadImage?: LoadImage },
 ): Promise<{ bytes: Uint8Array; notice: ExportNotice[]; source: PptxSource }> {
   const load = options.loadImage ?? loadDataUrl
+  await readySounds(doc)
   const notice: ExportNotice[] = []
   const source: PptxSource = { pages: {} }
   // a deck with masters, its own or derived from its design, gets them as real parts and

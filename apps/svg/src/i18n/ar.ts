@@ -344,7 +344,7 @@ export default {
   'export.saved': 'تم الحفظ باسم {name}.',
   'export.saveFailed': 'تعذّر حفظ الملف.',
   'export.tooManyFrames':
-    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
+    'تحتوي الرسوم المتحركة على إطارات أكثر مما يمكن حفظه إطارًا بإطار. قلّل مدتها أو خفّض معدل الإطارات.',
   'export.untitledSvg': 'SVG بلا عنوان',
   'export.animationNeeded': 'أضف تحريكًا لتصدير فيديو أو GIF.',
   'export.preparing': 'جارٍ التحضير…',
@@ -565,15 +565,14 @@ export default {
   'io.svg.scriptPreserved':
     'تم الاحتفاظ بعنصر <script> في المستوى الجذري داخل ترويسة المستند؛ ولا يُنفَّذ في المحرر.',
   'io.svg.scriptSaved': 'يُحفظ النص البرمجي الخاص بالملف معه.',
-  'io.dragonbones.imported': 'DragonBones skeleton imported.',
+  'io.dragonbones.imported': 'تم استيراد هيكل DragonBones العظمي.',
   'io.dragonbones.pictures':
-    'Pictures that were not found were left out: choose a .zip with the skeleton, its texture file and its pictures.',
+    'استُبعدت الصور التي تعذّر العثور عليها. اختر ملف .zip يحتوي على الهيكل العظمي وملف الخامات والصور.',
   'io.dragonbones.scale':
-    'Bone scales across a bone, scales passed on to other bones and skewing were left out.',
+    'لم تُستورد تغييرات مقياس العظام عرضيًا ولا تغييرات المقياس التي تنتقل إلى عظام أخرى ولا الإمالة.',
   'io.dragonbones.other':
-    'Meshes, nested skeletons, colour changes, drawing order changes and deformations were left out.',
-  'io.dragonbones.animations':
-    'The animation “{name}” was imported; {count} other animation(s) were left out.',
+    'لم تُستورد الشبكات والهياكل العظمية المتداخلة وتغييرات الألوان وتغييرات ترتيب الرسم والتشوّهات.',
+  'io.dragonbones.animations': 'تم استيراد الحركة «{name}». عدد الحركات الأخرى المستبعدة: {count}.',
   'io.lottie.imported': 'تم استيراد رسوم Lottie المتحركة.',
   'io.lottie.previewOriginal': 'معاينة الرسوم المتحركة الأصلية',
 
@@ -655,10 +654,10 @@ export default {
   'bones.poseNotSaved': 'الإطار الرئيسي التلقائي معطّل: لا يتم حفظ هذه الوضعية.',
   'bones.treeLabel': 'شجرة العظام',
   'bones.empty': 'لا توجد عظام بعد. في وضع التصميم، اختر أداة العظمة (B) واسحب من مفصل إلى طرف.',
-  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRig': 'بناء هيكل بأسماء الطبقات',
   'bones.autoRigHint':
-    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
-  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
+    'ينشئ عظام الشخصية وحركياتها العكسية (IK) باستخدام طبقات بأسماء head وchest وupper-arm-l وforearm-l وhand-l وthigh-l وshin-l وfoot-l، وما يقابلها باللاحقة -r',
+  'bones.autoRigMissing': 'طبقات ناقصة لبناء الهيكل: {names}',
   'bones.kind': 'عظمة',
   'bones.section': 'عظمة',
   'bones.name': 'اسم العظمة',
@@ -686,9 +685,9 @@ export default {
   'timeline.property.ikBend': 'IK: الانحناء',
   'bones.attachField': 'العظمة',
   'bones.none': 'بلا',
-  'bones.bendWith': 'Bends with',
+  'bones.bendWith': 'ينحني مع',
   'bones.bendWithHint':
-    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
+    'ينحني المسار مع هذه العظام أيضًا، وتتبع كل نقطة العظام الأقرب إليها. اختر عظمة لإضافتها أو إزالتها (وضع التصميم)',
   'bones.attachTo': 'ربط بالعظمة',
   'bones.detach': 'فصل عن العظمة',
   'bones.attachedTo': 'مرتبط بـ{name}',
@@ -803,7 +802,6 @@ export default {
   'io.lottie.markersIgnored':
     'لا تدعم مجموعة ميزات Lottie المستخدمة هنا علامات أطراف الخطوط، لذا استُبعدت من التصدير.',
   'shortcuts.regions': 'التنقّل بين الشريط العلوي والمحرر',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'mode.code': 'وضع الكود',
   'menu.view.codeMode': 'وضع الكود',
   'code.region': 'الكود',
@@ -851,17 +849,16 @@ export default {
     'الملف كبير جدًا بحيث لا يمكن قراءة تدرجاته وأوضاع المزج والأقنعة الناعمة فيه، لذا يُرسم المحتوى دون هذه التأثيرات.',
   'io.vector.picture': 'تم استبعاد صورة تعذّرت قراءتها.',
   'io.vector.rotated': 'الصفحة مدوّرة في الملف، لكن تم استيرادها دون تدوير.',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'io.vector.text': 'تعذّر استيراد بعض النص فتم استبعاده.',
   'io.vector.simplified': 'تعذّر استيراد بعض التأثيرات بدقة، لذا تُرسم بشكل مبسّط.',
-  'export.area': 'Area',
-  'export.area.drawing': 'Whole drawing',
-  'export.area.selection': 'Selection',
-  'export.area.selectionHint': 'Only the selected layers, cropped to what they draw.',
-  'export.area.artboards': 'All artboards',
-  'export.area.artboardsHint': 'One file for each artboard, named after it, in a ZIP ({count}).',
-  'export.area.empty': 'The selected layers draw nothing.',
-  'artboards.make': 'Make artboards',
-  'artboards.artboard': 'Artboard',
-  'artboards.hint': 'A part of the drawing that exports as a file of its own.',
+  'export.area': 'النطاق',
+  'export.area.drawing': 'الرسم بالكامل',
+  'export.area.selection': 'التحديد',
+  'export.area.selectionHint': 'تُصدّر الطبقات المحددة فقط، مع الاقتصاص على حدود محتواها.',
+  'export.area.artboards': 'كل لوحات الرسم',
+  'export.area.artboardsHint': 'ملف باسم كل لوحة رسم ضمن أرشيف ZIP ({count}).',
+  'export.area.empty': 'لا يوجد محتوى مرئي في الطبقات المحددة.',
+  'artboards.make': 'إنشاء لوحات رسم',
+  'artboards.artboard': 'لوحة رسم',
+  'artboards.hint': 'جزء من الرسم يُصدّر في ملف مستقل.',
 } satisfies Record<EnglishKey, string>

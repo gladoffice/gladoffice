@@ -4,6 +4,8 @@
 
 `@gladoffice/platform` is the browser-only operating-system boundary. Importing it opens no database, makes no network request, requests no permission, and loads no editor or WASM engine. Production code uses native browser APIs; no runtime dependencies, Electron, filesystem paths, `Buffer`, Node built-ins or remote services are required.
 
+Many subpaths load on their own, without the root; the ones that matter are described below, and `package.json` lists them all.
+
 ## Editor integration
 
 Import `platform`, `EditorContext`, `EditorHandle`, `OfficeFile` and `EditorKind` from the package root. Editors export `mountEditor(container, context)`. Keep editor IDs stable across serialization, notify `context.onDirty`, and return serialized bytes from `EditorHandle.save()`; the shell decides when to persist or download them. Exports (a PNG, a PDF, a copy in another format) go through `context.exportFile`, which the shell always provides; editors never call `platform.files.export` themselves. Do not pretend that an unsupported desktop capability succeeded. Use `UnsupportedCapabilityError` for explicit errors and remove or disable irrelevant UI.
@@ -46,7 +48,7 @@ document's language, else the Region's, Gregorian, with Latin digits (docs/spec/
 `./wall-time` (`wallTime`, `wordNow`, `wordDate`) is for times a file keeps without their zone:
 Word's `w:date`, a ZIP entry's date (docs/spec/docs-review-ui.md, docs/spec/viewers.md).
 
-`./text-direction` (`firstStrongDir`, `RTL_CHAR`) is which letters are written right to left, for
+`./text-direction` (`firstStrongDir`, `rtlParagraphs`, `RTL_CHAR`) is which letters are written right to left, for
 every editor and engine (docs/spec/docs-direction-controls-ui.md, Runs by script).
 
 `./json-lines` (`formatJsonLines`) writes JSON laid out for git's line diffs: keys in a fixed
@@ -97,6 +99,21 @@ searches, `picture_search` (`pictureSearchTool(then)`) and `svg_asset_search`
 load on the first call (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and
 PDF).
 
+## Publishing and cloud files
+
+What a page says to the parts that publish a website or keep a file in a cloud account; the
+requests themselves are `@gladoffice/cloud-storage`. `./publish-site` and `./sign-in`: the Publish
+dialog's and the content manager's way to the desktop app's main process (docs/spec/publish-site.md,
+docs/spec/publish-sign-in.md), with `./github-place`, `./github-token`, `./known-sites`,
+`./site-place`, `./site-handle`, `./site-worker` and `./web-file-type` for what is kept and shown of a
+published site (docs/spec/site-content.md). `./cloud-build`, `./cloud-file` and `./cloud-handle`: a
+Drive file as a file handle (docs/spec/cloud-storage.md; not switched on).
+
+## Accessibility
+
+`./accessibility` and `./contrast`: what the accessibility checkers of the editors and the CLI share
+(docs/spec/document-accessibility.md).
+
 ## Conversions and format categories
 
 `./conversions` reads the generated conversion table (docs/spec/conversions.md, 10.1).
@@ -142,6 +159,10 @@ share it; each loads it only when it writes one.
 editor's indexed PNG use it. The APNG writer keeps its own small copy because it loads without
 fflate, and so does the PDF editor's PNG: it is in that editor's first open and uses
 CompressionStream.
+
+`./png16` reads and writes PNG of 16 bits a channel a row at a time (`readPng16`, `writePng16`),
+as no browser does; the picture editor keeps a 16-bit file's depth with it
+(docs/spec/image-editor.md, 16 bits a channel).
 
 ## Batches on several cores
 

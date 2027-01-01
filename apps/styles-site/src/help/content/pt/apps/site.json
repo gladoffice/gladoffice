@@ -72,6 +72,11 @@
       "glyph": "globe",
       "title": "Vídeos, mapas e posts incorporados",
       "text": "Cole um código de incorporação de vídeo, mapa ou post. Ele só carrega do site de origem quando você pressiona Visualização e no site exportado."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Assistente de IA",
+      "text": "Com o seu provedor de IA conectado, o assistente pode criar e alterar páginas, e **Anotar para a IA** permite desenhar em uma página para mostrar o que você quer. **Gerar imagem…** pede uma imagem à OpenAI, ao Google Gemini ou ao OpenRouter, com o custo cobrado por eles."
     }
   ],
   "sections": [
@@ -80,8 +85,9 @@
       "paragraphs": [
         "A pasta do site é um ZIP com `index.html`, as outras páginas, CSS e JavaScript compartilhados, tokens de design e as imagens e fontes que ela pode incluir. Os links entre arquivos são relativos, então o site funciona depois de extraído. Um README descreve as páginas para um desenvolvedor ou agente de IA.",
         "O HTML único inclui os estilos, scripts, imagens e fontes que pode incorporar. Talvez seja preciso instalar algumas fontes. Cada página vira uma seção, e os links entre páginas viram links internos.",
-        "A opção **Projeto Astro** (em Para desenvolvedores) exporta o mesmo site como um projeto Astro: há uma página `.astro` por página do site, os textos de cada página ficam em um arquivo JSON editável, o CSS em `src/styles/` e as imagens, fontes e scripts em `public/`. Execute `npm install` e `npm run dev` para trabalhar no projeto e `npm run build` para gerar um site estático.",
-        "Uma página exportada é dimensionada por CSS desde a primeira renderização, para que nunca salte quando um script roda. Páginas com layout automático se reorganizam; as demais são escaladas para a janela. Marque **Layout exato** para exportar cada página pixel por pixel."
+        "A opção **Projeto Astro** (em Para desenvolvedores) exporta o mesmo site como um projeto Astro: há uma página `.astro` por página do site, os textos de cada página ficam em um arquivo JSON editável, o CSS em `src/styles/` e as imagens, fontes e scripts em `public/`. Execute `npm install` e `npm run dev` para trabalhar no projeto e `npm run build` para gerar um site estático. O **Projeto Hugo** é o mesmo site para o [Hugo](https://gohugo.io): os textos de cada página ficam em `content/`, a marcação em `layouts/` e todo o resto em `static/`; execute `hugo server` para trabalhar no projeto e `hugo` para gerar um site estático. **Publicar…** pode colocar qualquer um dos dois no seu repositório do GitHub, onde você pode editar os artigos do blog mais tarde, por exemplo com o [Pages CMS](https://pagescms.org). Quando você publica de novo, os artigos alterados, adicionados ou removidos lá ficam como estão; as páginas e os textos do próprio design são gravados de novo.",
+        "Uma página exportada é dimensionada por CSS desde a primeira renderização, para que nunca salte quando um script roda. Páginas com layout automático se reorganizam; as demais são escaladas para a janela. Marque **Layout exato** para exportar cada página pixel por pixel.",
+        "Uma imagem com **Foto animada** se move no site exportado. Visitantes cujo dispositivo pede menos movimento veem a foto. O mesmo acontece com você ao abrir as páginas da pasta do site direto do disco; em um servidor web, e no arquivo HTML único, a imagem se move."
       ]
     }
   ],

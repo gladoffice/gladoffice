@@ -40,9 +40,22 @@ export default {
   mute: '음소거',
   solo: '솔로',
   ducking: '더킹',
-  trackCurves: 'Volume and pan over time',
+  trackCurves: '시간에 따른 볼륨과 팬',
   editScore: '음악 편집기에서 편집',
-  pan: 'Pan',
+  soundLayers: '사운드 레이어',
+  layerStart: '시작',
+  layerLevel: '레벨(dB)',
+  layerPitch: '음높이(Hz)',
+  layerEndPitch: '끝 음높이(Hz)',
+  addLayer: '레이어 추가',
+  removeLayer: '레이어 제거',
+  recipeTone: '순음',
+  recipeNoise: '노이즈',
+  recipePluck: '뜯는 소리',
+  recipeBell: '종소리',
+  recipeImpact: '타격음',
+  recipeTick: '틱 소리',
+  pan: '팬',
   duckAmount: '감쇠량(dB)',
   duckAttack: '어택',
   duckRelease: '릴리스',
@@ -156,7 +169,7 @@ export default {
   labelsExported: '레이블 구간 {count, plural, other {#개}}를 내보냈습니다.',
   labelsNotKept:
     '현재 상태의 레이블은 이 파일에 없습니다. 레이블을 유지하려면 WAV, FLAC 또는 .gladaudio 프로젝트로 저장하세요.',
-  // English until translated (docs/spec/audio.md, Project file)
+  // docs/spec/audio.md, Project file
   projectUnusedSources:
     '{count, plural, other {프로젝트에 어떤 클립에서도 사용하지 않는 오디오가 #개 있습니다. 다음에 저장할 때 제외됩니다.}}',
   projectUnknownEntries:

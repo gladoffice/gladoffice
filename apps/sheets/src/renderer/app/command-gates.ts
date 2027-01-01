@@ -12,11 +12,16 @@ import {
   type UniverRuntime,
   type LazyWorkbookState,
 } from '../univer-state'
-import { filterAreaFor, structuralFailure, tableOverlapping } from '../sheet-gates'
+import {
+  filterAreaFor,
+  largeSheetFailure,
+  structuralFailure,
+  tableOverlapping,
+} from '../sheet-gates'
 import { bringForCommand, filterModelOf } from '../univer-sync/grid-filters'
 import { lostPivotFields, changesPivotCells, pivotAreas, pivotMoveRefusal } from '../sheet-pivots'
 import type { SheetsChrome } from '../../chrome/store.svelte'
-import { CanceledError, LocaleService, type IRange } from '@univerjs/core'
+import { CanceledError, LocaleService, type IMutationInfo, type IRange } from '@univerjs/core'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { IAutoFillService } from '@univerjs/sheets'
 import { ISheetClipboardService } from '@univerjs/sheets-ui'
@@ -29,7 +34,9 @@ import {
   REMOVE_SHEET_COMMAND,
   SHEET_LIFECYCLE_MUTATIONS,
   DV_MUTATIONS,
+  MERGE_MUTATIONS,
   MOVE_RANGE_MUTATION,
+  ROW_COLUMN_MUTATIONS,
   SET_RANGE_VALUES_COMMAND,
   STRUCTURAL_EDIT_COMMAND_PATTERN,
   CF_RULE_COMMAND_PATTERN,
@@ -47,12 +54,12 @@ import {
   STRUCTURE_LOCK_COMMANDS,
   BLOCKED_COMMAND_PATTERN,
 } from '../app-constants'
-import { afterFullLoad, isTooLargeToLoad } from '../after-full-load'
+import { afterFullLoad, offerFullLoad } from '../after-full-load'
 import { holdsArrayResults } from '../held-formulas'
 import { commandLines, partedTable, tableMoveRefusal } from '../line-moves'
 import { t } from '../i18n/locale'
 import { watchKeptState } from '../undo-batch'
-import { netAxisDelta } from '../view-transform'
+import { lazySheetScreenExtent } from '../file-cells'
 import { runningCommand } from './running-command'
 
 interface StructuralListenerDeps {
@@ -70,9 +77,31 @@ function refused(deps: StructuralListenerDeps, sheetId: string, cells: unknown) 
   return !!reason
 }
 
+/** A paste past the grid's end adds lines, one of merged cells merges and one of cut cells moves them,
+ *  all by mutations, which the command gates do not see. */
+function refusedPaste(
+  deps: StructuralListenerDeps,
+  sheetId: string,
+  changes: readonly IMutationInfo[],
+) {
+  const state = deps.lazyWorkbookRef.current
+  const rearranged = changes.flatMap(({ id, params }) => {
+    if (id === MOVE_RANGE_MUTATION) {
+      const { from, to } = params as Record<'from' | 'to', { subUnitId: string }>
+      return [from.subUnitId, to.subUnitId]
+    }
+    return ROW_COLUMN_MUTATIONS[id] || MERGE_MUTATIONS[id] ? [sheetId] : []
+  })
+  if (state && rearranged.some((id) => largeSheetFailure(state, id))) {
+    deps.setMessage(t('appSheetTooLargeForLines'))
+    return true
+  }
+  return refused(deps, sheetId, changes)
+}
+
 export function installFormulaGates(deps: StructuralListenerDeps) {
   const injector = deps.runtime.univer.__getInjector()
-  const hook = { id: 'gladoffice.formula-limits', refusePaste: refused.bind(null, deps) }
+  const hook = { id: 'gladoffice.formula-limits', refusePaste: refusedPaste.bind(null, deps) }
   injector.get(ISheetClipboardService).addClipboardHook(hook)
   injector.get(IAutoFillService).addHook({
     id: hook.id,
@@ -236,13 +265,16 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         event.cancel = true
         // A silent footer note read as "filtering is broken" — raise an
         // explicit offer to fully load instead.
-        if (state.flags.preloadRunning || state.formulaMode) {
-          // formula-mode workbooks preload automatically at open — the
-          // gate only holds during that brief window
-          setMessage(t('appFullLoadRunning'))
-        } else {
-          chrome.openDialog({ kind: 'full-load', tooLarge: isTooLargeToLoad(state) })
-        }
+        offerFullLoad(state, (dialog) => chrome.openDialog(dialog), setMessage, false)
+        return
+      }
+      const large =
+        !isFilter && !event.id.endsWith('.split-text-to-columns')
+          ? largeSheetFailure(state, subUnitId ?? '')
+          : null
+      if (large) {
+        event.cancel = true
+        setMessage(t(large.messageKey!))
         return
       }
       // Sorting and range moves read/rewrite model content: partially
@@ -251,7 +283,7 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       // sidecar-held formulas — those stay gated on formula mode.
       if (!isFilter && !isWholeInGrid(state, subUnitId ?? '')) {
         event.cancel = true
-        setMessage(t('appNeedFullLoadSort'))
+        offerFullLoad(state, (dialog) => chrome.openDialog(dialog), setMessage)
         return
       }
       const { unitId, range } = (event.params ?? {}) as { unitId?: string; range?: IRange }
@@ -307,12 +339,10 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       const subUnitId =
         (event.params as { subUnitId?: string } | undefined)?.subUnitId ??
         runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
-      const sheet = state.file.sheets.find((candidate) => candidate.id === subUnitId)
       const loaded = subUnitId === undefined ? undefined : state.loadedRanges.get(subUnitId)
-      const ops =
-        subUnitId === undefined ? [] : (state.editJournal.structuralOps.get(subUnitId) ?? [])
-      const beyondRow = sheet === undefined ? 0 : sheet.rowCount + netAxisDelta(ops, 'row')
-      const beyondColumn = sheet === undefined ? 0 : sheet.columnCount + netAxisDelta(ops, 'column')
+      const extent = subUnitId === undefined ? null : lazySheetScreenExtent(state, subUnitId)
+      const beyondRow = extent?.rows ?? 0
+      const beyondColumn = extent?.columns ?? 0
       const covered =
         target !== undefined &&
         (target.startRow >= beyondRow ||

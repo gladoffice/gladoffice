@@ -1,5 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { createContext, disposeContext, runJson, type McpContext } from '../src/mcp/run'
@@ -163,6 +170,11 @@ describe('deck tools build native charts and tables', () => {
     }
     const p1 = await runDeckTool(tool('deck_page'), { dir: deck, index: 1, page: tablePage }, ctx)
     expect(p1.error, JSON.stringify(p1.error)).toBeUndefined()
+    // what the pages written so far use (docs/spec/agent-editors.md, What the pages use)
+    const { used } = p1.ok!.detail as { used: { pages: string[] } }
+    expect(used.pages).toHaveLength(2)
+    expect(used.pages[0]).toMatch(/^0: title .*chart/)
+    expect(used.pages[1]).toMatch(/^1: title .*table/)
 
     const built = await runDeckTool(tool('deck_build'), { dir: deck }, ctx)
     expect(built.error, JSON.stringify(built.error)).toBeUndefined()
@@ -172,5 +184,18 @@ describe('deck tools build native charts and tables', () => {
     expect(kinds[0]).toContain('chart')
     expect(kinds[1]).toContain('table')
     expect(JSON.stringify(pages[1])).toContain('Basic')
+
+    // page 100 comes after page 11
+    const folder = join(deck, 'pages')
+    copyFileSync(join(folder, '02.json'), join(folder, '100.json'))
+    copyFileSync(join(folder, '01.json'), join(folder, '11.json'))
+    const again = await runDeckTool(
+      tool('deck_page'),
+      { dir: deck, index: 1, page: tablePage },
+      ctx,
+    )
+    const late = (again.ok!.detail as { used: { pages: string[] } }).used.pages
+    expect(late[2]).toMatch(/chart/)
+    expect(late[3]).toMatch(/table/)
   }, 60_000)
 })

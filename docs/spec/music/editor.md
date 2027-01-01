@@ -227,6 +227,20 @@ composer field edits the composer authors and keeps the others`; key, time signa
   draggable; Play resumes from that cursor. Stop returns to the song's start, or the
   active loop's start, and leaves the cursor visible and draggable there too.
   Pause, Stop and disposal cancel Play even while it awaits audio activation or the first render.
+  Audio activation may take 5 s (a Bluetooth speaker wakes); after that Play stops and the
+  status line says "The browser could not open a sound output. Connect speakers or headphones
+  and try again." until the next Play. The wait (`openSound`, `@gladoffice/platform/sound-output`)
+  and the words (`@gladoffice/ui/sound-output`, a lazy dictionary loaded on the failure) are
+  shared with the Music library's preview and the Audio editor. Firefox without an output device never ends that wait by itself
+  (measured 2027-01-01: `resume()` stays pending). Record of the MIDI keyboard ends its take with
+  the same words, and Record melody says them in its dialog and releases the
+  microphone. Tests: `music player says when the browser opens no sound output, and plays once
+it does`, `a paused Play says nothing of a sound output that never opened`, `a failed Play's late
+words are dropped once another Play was pressed`
+  (`apps/music/tests/player.test.ts`), `a Play that fails says why, until the next Play`
+  (`editor.test.ts`), `ends and says so when the browser opens no sound output`
+  (`midi-in.test.ts`), `Record melody says when the browser opens no sound output, and releases
+the microphone` (`hum-take.test.ts`).
   Tests (`apps/music/tests/editor.test.ts`): `Play/Pause, Stop and Loop are icon-only
 square buttons named by their state`, `the Play button shows a spinner while sound is
 preparing`; (`apps/music/tests/player-progressive.test.ts`): `music player pauses at its
@@ -314,28 +328,53 @@ whole piece before the first sample played. Now:
 - **Preloading.** The player asks the Worker for the data files of the score's presets
   (`loadDataFor`) as soon as the score opens and as soon as a preset changes, before the
   render's debounce and before Play.
-- **Quick or progressive.** The Worker renders at once (`MusicRenderer.update`) when
-  that is little work: at most 20 s of new segments, and a patch of the last render or a
-  piece of at most 20 s. Anything bigger renders progressively
+- **Quick or progressive.** An edit names the finished render the page holds (`have`), and
+  the Worker sends only the spans that differ from it (`patch`), when they take at most 60 s
+  of rendering with their warm-ups. Anything bigger, such as a score just opened, a mute
+  over the whole piece or a new master setting, renders progressively
   (`MusicRenderer.progressive`): chunks in time order, the first one 1 s long, doubling
   up to 8 s, each posted as soon as it is ready. The Worker takes up newer requests
   between chunks, so an edit or a seek does not wait for a whole render.
-- **Exact chunks.** A progressive render from the start adds the segments in the same
-  order as the full rebuild (by start, then track order), runs the reverb on from its
-  state and the compressor on from its detector state, so every chunk equals the same
-  slice of `update`'s output to the bit. After its last chunk the renderer holds the
-  same state as after `update`, so later edits patch it (Incremental rendering).
+- **Exact chunks.** A progressive render from the start equals the whole render to the bit,
+  whatever its chunks (synthesizer.md, Incremental rendering).
+- **What the page keeps.** The player holds the one copy of the finished sound: 32-bit samples,
+  or 16-bit ones for a piece over ten minutes (`PackedSound`: each 1,024 samples scaled by
+  their own peak, so a sample is off by at most 1/65,534 of the loudest one among them, and by
+  as much again for each later edit in the same 1,024). A patch is written into it, and so is a new
+  render of the same length. An export gets a copy.
 - **From the play position.** When playback wants sound later in the piece (Play after
   a seek, an edit while playing), the Worker first renders from there: the reverb and
   the compressor start at rest 1.5 × the reverb's tail plus 1 s earlier, which matches
-  the full render to below −90 dB, like an incremental edit. It then renders the whole
-  piece exactly from the start, which replaces those samples; WAV and the other exports
-  always wait for the exact render. Within that warm-up of the start, it renders from the
-  start.
+  the full render to below −90 dB, like an incremental edit. The exact render from the
+  start waits meanwhile, then goes on where it was and replaces those samples; of a piece
+  over ten minutes it renders only what is before that place, as the segments after it are no
+  longer held. WAV and the other exports always wait for that. A place the exact render
+  reaches within such a warm-up is left to it.
 - **Playing chunks.** The player plays as soon as the render covers 0.5 s from the play
-  position (with a loop: the whole loop), one node per chunk, scheduled back to back on
+  position (with a loop: the whole loop), in nodes scheduled back to back on
   the context's sample clock (the `AudioContext` runs at the render's 44.1 kHz, so they
-  join sample for sample). A finished render plays from one buffer. A new render takes
+  join sample for sample). Filling a node's buffer can take a slow machine longer than the 30 ms
+  it is scheduled ahead: a start of its own (Play, a seek) then begins once the buffer is there,
+  and a node that joins what already sounds goes in where its sound is by then, so it never
+  sounds into the node after it. The finished render of a piece of at most a minute plays from one
+  buffer. A longer one plays in nodes of at most 30 s: when one ends, the next is scheduled
+  up to a minute ahead, so a background tab or a busy page does not interrupt it. A loop of at
+  most a minute is one looped node over the loop's own sound, silent where the loop goes on past
+  the piece's last sound. A longer loop plays in the same parts as a long piece, round after round:
+  a part ends on the loop's last sample and the next begins on its first. It holds at most a
+  minute and a half of sound beside the piece (2027-01-01; one node for the whole of a 24-minute
+  piece held 512 MB). While a new render of the whole piece is made, such a loop goes on from the
+  old one, which is kept beside it until then.
+  Tests (`apps/music/tests/player-progressive.test.ts`): `a long loop`, with `of a piece of 300 s,
+from 20.00003 to 170.5 s, plays from parts that join sample by sample, round after round`, `keeps
+the sound it has until a new render of the whole is there` and `goes on in the loop after a page
+that slept through its parts`; `a loop of a piece of 635 s from 664 to
+672 s is silent past its end`, `a machine that fills a buffer slowly still hears one part after
+the other`, `a long count-in leaves no gap after the first node, and a node
+copies its samples once`, `an edit that keeps the length of the sound takes the new speed`, `music
+player schedules at most a minute of a piece of 1500 seconds ahead`, `music player puts an edit
+into the render it has, and plays on`; (`packed-sound.test.ts`) `packed sound is within a
+16-bit step of the loudest sample around it, however it is written`. A new render takes
   over from the old audio at the same place once it covers the playhead; until then the
   old audio plays on. The place is the same second after an edit, and the same bar and beat
   after Undo and Redo, the person's own as well as the dock's Before and After (ai.md, Hear an
@@ -395,7 +434,7 @@ undoable step in the history the agent shares (`apps/music/src/entry.ts` builds 
 batches; each op is tried on a scratch copy so the next op addresses what the previous
 one left).
 
-- **Note palette**: a strip under the toolbar, always visible : the voice (1 or 2), whole, half, quarter, eighth and 16th notes, a small
+- **Note palette**: a strip under the toolbar, always visible: the voice (1 to 4), whole, half, quarter, eighth and 16th notes, a small
   overflow menu with the 32nd and the 64th, the dot, the rest, the tie, the triplet and
   a speaker toggle for play on entry. Every button has a translated name and a tooltip
   with its key, and sharp and flat buttons. The palette holds the **input value** (a
@@ -480,7 +519,7 @@ with a message`.
   | 0, Delete, Backspace             | rests of the same length; with one chord note selected, only that pitch goes                                                                                                             |
   | T                                | tie to the next note (a rest there takes the pitch; a different pitch is refused); again unties                                                                                          |
   | Ctrl/⌘+3, R                      | triplet from the selected event, as in MuseScore; inside a triplet, back to plain notes. Browsers may keep Ctrl+3 for their tabs, so R does the same                                     |
-  | V                                | switch the voice (1 / 2)                                                                                                                                                                 |
+  | V                                | the next voice, 1 to 4 and round; Shift+V the one before                                                                                                                                 |
   | L                                | write lyrics from the selected note (Lyrics entry)                                                                                                                                       |
   | K                                | add or edit the chord symbol at the selected beat (MuseScore: Ctrl/⌘+K, which browsers keep; C, the app's old key, is now a note name)                                                   |
   | S, <, >                          | slur, crescendo, diminuendo (Editing marks)                                                                                                                                              |
@@ -554,9 +593,29 @@ was left out`. These shortcuts reach the native clipboard in Chromium,
   then helps too. Test (`apps/music/tests/paste-musicxml.test.ts`): `pastes the last copy, but
 never one that may be older than the clipboard`. Test (`apps/music/tests/editor.test.ts`): `paste as new bars
 inserts the clip after the selected bar instead of overwriting`.
-- **Second voice**: the palette's voice toggle (and V) edits voice 2 of the staff. A
-  bar without voice 2 offers a full-bar rest there to write into; clicking a note of the
-  other voice switches to it.
+- **Voices 2 to 4** (2 from the start, 3 and 4 since 2026-12-31): the palette's voice buttons,
+  V (the next, 4 then 1) and Shift+V (the one before) choose the voice that clicks, taps and keys
+  write into, in the staff and the piano roll; a selected note gives way to what the other voice
+  has at its time. A bar without the voice offers a full-bar rest there to write into. A click on
+  a note of any voice, an imported staff's 5 to 8 too, switches to it. Writing, moving, values,
+  ties, triplets, chords, marks and the clipboard are voice 1's, through the same ops with
+  `voice`, one undo step each; the assistant, the CLI and MCP have them already.
+  - Under the pointer the nearest head counts, then the nearest stem; where two voices meet at one
+    place (a unison, a shared stem) it is the edited voice's. A band takes the edited voice's
+    notes when it touches any, else those of the first voice it touches.
+  - Where another voice's head is in the way of a click, the letter keys write the note.
+  - Delete, Backspace, 0 or the Rest button on rests of a voice above 1 that holds only plain rests
+    in that bar takes the voice out of the bar (`deleteVoice`), else its rests would stay in the
+    score for good. A voice with a note or a mark there stays, and voice 1 always does.
+  - No new op, format field or string. Moving notes from one voice to another is not part of this.
+    Size budget: 100 source lines more; no first-open budget rises.
+  - Tests: (`apps/music/tests/voices.test.ts`) `two taps write into voice 3 of a bar without it,
+and a drag moves its note alone`, `a band over several voices selects the notes of the edited
+one`, `the note under the pointer`; (`apps/music/tests/entry.test.ts`) `writes, moves, lengthens
+and deletes in voices 2 to 4 and leaves the others alone`, `V goes round the four voices, and back
+with Shift`, `a voice of only rests leaves its bar, never voice 1 or one with a note or a mark`;
+    (`apps/music/tests/commands.test.ts`) `music voices 2 to 4`; (`e2e/web/music-entry.spec.ts`)
+    `voice 3 is written, moved and taken out of a bar with the mouse, voice 1 kept`.
 - **Play on entry**: a written, chorded, dragged or moved note sounds for 0.6 s with the
   track's instrument (rendered in a separate render Worker from a one-beat score). The
   speaker toggle turns it off; the choice is kept per browser in
@@ -826,6 +885,21 @@ takes it back`, `the drum grid is one Tab stop with arrow keys`.
   (`setTrackTranspose`; format-ops.md, Tracks › Written key): **As it sounds**, the usual
   transposing instruments by the note their written C sounds and the semitones, as "B♭ (−2)",
   and an imported part's own. The staff's key signature and notes move at once; nothing else does.
+- **Tablature** (decision 2026-12-31; format-ops.md, Tracks › Tablature): under Written for, a
+  select puts tablature under the staff: **None**, guitar, guitar in drop D and DADGAD, bass, bass
+  with 5 strings, ukulele, mandolin (`setTrackTab`); a file's own tuning shows as its strings.
+  **Capo (fret)** stands under it while it is on. Its lines stand under the staff's words, pedals
+  and dynamics, 12 px apart, with TAB at each line's start and the fret numbers under their notes;
+  a held note has none. Rhythm is read from the staff. PDF, PNG, SVG and the score video draw the
+  same. A click on a number selects that note (of a chord: that note alone), as a click on its head
+  does; it is not dragged, and a click beside the numbers selects the bar, for no pitch can be read
+  there. The Marks tab has **String** for the one selected note: Automatic (the rule's) or a string
+  that plays it, with its fret (`setNote` `strings`). It loads with the panel's late parts.
+  Tests (`apps/music/tests/tab.test.ts`, `music tablature on the score`): `numbers stand under
+their notes on their strings, a held note has none`, `the tablature is below the lyrics and moves
+the next staff down`, `a click on a number is its note, beside it the bar`, `Tablature, Capo and
+String are one undo step each`; `apps/music/tests/score-export.test.ts`: `the PDF shows the
+tablature's numbers`.
 - **Clef** (owner decision #5, 2026-11-14): a notes track's settings have a **Clef**
   choice under its Name: Automatic (chosen from the notes or the instrument,
   Tracks › Clef), Treble, Bass, Alto and Tenor (`setTrackClef`, one undo step). A
@@ -1433,6 +1507,21 @@ name stands clear of the chord symbols in every system`);
     staves never overlap. The system's height follows (`SystemSpec.staffTops` and
     `height`, which print spacing already uses). Print spacing (Score PDF and image) keeps
     its measured second drawing; the editor's estimate is its first drawing.
+- **Long scores**: systems are drawn one per frame, and a score of more than 60 draws only
+  those within 1,500 px of the view, as they come near, and takes the drawing away as they
+  leave. The others have their height, bars and staff lines from the layout, without notes or
+  staff names, so the page's length, the bar numbers, the chord symbols, the selection of bars
+  and the view that follows the music work in the whole score; a selected note's system is
+  scrolled to, drawn, and then shows it. Clicks wait for the drawing. Print and the exports draw
+  for themselves. With every system drawn once, the 242 of Beethoven's Ninth (fourth movement)
+  made a million elements, 24 s of long tasks and 2.5 GB in the first minute; now 1.2 s and up
+  to 1.5 GB (development server, 2027-01-01). Tests (`apps/music/tests/near-systems.test.ts`): `a
+long score draws the systems near the view only, and places the bars of all`, `an edit of a long
+score draws what is near, one system a frame`, `a shorter score keeps every system drawn`;
+  (`near-systems-view.test.ts`) `bar numbers, the selection and the cursor reach the systems of a
+long score not drawn yet`. The layout of the whole score, which each edit makes anew, is not
+  kept (`near-systems-memory.test.ts`: `an edit of a long score does not keep the layout it was
+drawn from`). A score is laid out once as it opens, at its fit zoom.
 - **Zoom**: the score zooms from 50 % to 200 %. Zooming scales the drawn music (CSS
   `zoom` on the page, so the notation, its overlays and the lyrics field scale together
   and pointer positions are divided by the zoom) and lays the systems out again for the

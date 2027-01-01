@@ -40,6 +40,7 @@ export default {
   'home.shading': 'alineaarcering, achtergrondkleur van alinea, alineavulling',
   'home.borders': 'alinearand, alinea omlijnen, kader om alinea',
   'home.styles-pane': 'stijlenvenster, kopstijlen, lijst met stijlen',
+  'home.dictate': 'spraakinvoer, spraak naar tekst, microfoon',
   'home.find': 'tekst zoeken, woord opzoeken, inhoud vinden',
   'home.replace': 'zoeken en vervangen, tekst vervangen, treffers wijzigen',
   'home.select-all': 'alles selecteren, heel document selecteren',

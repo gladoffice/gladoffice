@@ -98,6 +98,8 @@ packages/templates/.render/
 /packages/cutout/colorize/
 # the picture editor's Smart Denoise model, packed the same way (docs/spec/image-editor.md, Smart Denoise)
 /packages/cutout/denoise/
+# the desktop app's larger models, packed the same way (docs/spec/desktop.md, Larger AI models)
+/packages/cutout/larger/
 # the video templates' posters and hover clips, packed the same way (architecture.md, Motion previews)
 /packages/templates/assets/motion/
 # the classical MusicXML scores, packed the same way (music-library.md, MusicXML pack)
@@ -123,8 +125,12 @@ packages/templates/.render/
 /apps/code/src/i18n/zh-TW.ts
 /apps/web/src/settings/locales/zh-TW.ts
 /apps/web/src/cloud/locales/zh-TW.ts
+/apps/web/src/open-api/locales/zh-TW.ts
+/apps/web/src/content/locales/zh-TW.ts
+/apps/web/src/convert/recipe-locales/zh-TW.ts
 /apps/music/src/i18n/zh-TW.ts
 /apps/scene3d/src/locales/zh-TW.ts
+/apps/subtitles/src/locales/zh-TW.ts
 /apps/svg/src/i18n/zh-TW.ts
 /apps/svg/src/i18n/optimize/zh-TW.ts
 /apps/svg/src/i18n/trace/zh-TW.ts
@@ -132,6 +138,8 @@ packages/templates/.render/
 /packages/ui/src/accessibility-strings/locales/zh-TW.ts
 /packages/ui/src/doc-info-strings/locales/zh-TW.ts
 /packages/ui/src/open-errors/zh-TW.ts
+/packages/ui/src/sign-in-strings/locales/zh-TW.ts
+/packages/ui/src/sound-output/zh-TW.ts
 /packages/ui/src/ai-mark-locales/zh-TW.ts
 /packages/ui/src/latex-errors/locales/zh-TW.ts
 /packages/ui/src/file-menu-locales/zh-TW.ts
@@ -165,6 +173,8 @@ packages/templates/.render/
 /packages/ai-web/src/picture-locales/zh-TW.ts
 /packages/ai-web/src/translate-document-locales/zh-TW.ts
 /packages/artboard/src/i18n/locales/zh-TW.ts
+/packages/artboard/src/sound/locales/zh-TW.ts
+/packages/artboard/src/publish/locales/zh-TW.ts
 /packages/artboard/src/fly-through/space/city-names/zh-TW.ts
 /packages/artboard/src/fly-through/space/place-names/zh-TW.ts
 /packages/cutout/src/locales/zh-TW.ts

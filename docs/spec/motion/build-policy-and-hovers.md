@@ -664,8 +664,12 @@ fade`.
 one), `line`, `word` or `grapheme`, and `stagger` (ms between segments, 0–500, default 40; it
 shrinks so that every segment keeps at least half of the step). Each segment leaves as the whole
 text does: the same way, distance and easing. Text boxes only: on anything else, on WordArt's
-warped text and with an unknown value, the element leaves as one. A stop-motion easing
-(`on-twos`, `on-threes`) does not step the segments, as in the text entrances.
+warped text and with an unknown value, the element leaves as one. Under a stop-motion easing
+(`on-twos`, `on-threes`) each segment holds its frames from its own start, over the effect's own
+easing, as in text rise, text focus and text pop: its run is whole frames, so the text may be done
+up to a frame early. The run of lines, which are counted only when the text plays, is that of two
+lines or of the text's own line breaks (`animation/effects/text-params.test.ts`: `on-twos and
+on-threes hold each segment for whole frames over its own easing`).
 
 - `split` is a parameter, not the step's own `split` field, which these effects never read, so no
   existing document changes.
@@ -675,13 +679,29 @@ warped text and with an unknown value, the element leaves as one. A stop-motion 
   end the text is hidden as after any exit. The video export draws the segments from the text's
   pictures, as an entrance's.
 - Reduced motion: the text fades as one. PowerPoint: the exit of the whole text, without the
-  segments; its export does not list this yet.
+  segments; the export notice names the effect, as it does a split entrance's.
 - The Animate panel shows Split and Stagger for these exits when only text boxes are selected.
   `addAnimation` and `setAnimation` take both in `params` (`guide effects`).
 
 Acceptance (`animation/effects/exit-split.test.ts`): `an exit split by word moves each word as
-the whole text leaves, in turn`, `an exit without a split, or on a shape, leaves as one`,
+the whole text leaves, in turn`, `a text's exit by word is the whole text's in PowerPoint,
+and the notice names it` (`pptx-artboard/tests/motion.test.ts`), `an exit without a split, or on a shape, leaves as one`,
 `reduced: a split exit fades as one`, `a split exit on warped text leaves as one: its
 letters are the picture's`, `an entrance that ends during a split exit leaves the exit's words`, `a split exit leaves the entrance's segments alone until it
 starts (sampler)`, `mounts when it starts, not over the entrance's segments, and hides the text at
 its end`.
+
+### 9.40 Words of a right-to-left line (2026-12-31)
+
+A text effect puts each word or letter into a box of its own, and the browser orders boxes as
+signs without a direction: the words of an Arabic or Hebrew line stood left to right while they
+moved and jumped at the end. In text with a right-to-left word or paragraph each word therefore
+stands between two marks of its own direction (U+200F, U+200E) while the effect plays; a number
+takes the direction of the word before it, and a number in pieces (10:30, 31/12/2026) stays in
+one left-to-right piece. The text itself never changes. Other text is wrapped as before.
+
+Known: played letter by letter, brackets around a number inside a right-to-left line stand the
+other way round until the end.
+
+Acceptance (`animation/batch1b.test.ts`): `the words of a right-to-left line keep their places:
+marks around each, a number in one piece`.

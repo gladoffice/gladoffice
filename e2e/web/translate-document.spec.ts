@@ -7,7 +7,7 @@ import { configureProvider } from './agent-helpers'
 import { openRibbonTab, revealRibbonControl } from './docs-ribbon-helpers'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 import { cell } from './sheets-helpers'
-import { fill, newSheet, ribbonControl } from './sheets-nightly-helpers'
+import { fill, ribbonControl } from './sheets-nightly-helpers'
 
 test.use({ serviceWorkers: 'block' })
 test.slow()
@@ -89,7 +89,9 @@ test('Sheets: a workbook is translated in place, what is compared stays, and one
   page,
 }) => {
   await capitalsProvider(page)
-  const frame = await newSheet(page)
+  // not newSheet, whose reload loses the key, kept in memory only
+  await page.locator('.create-card.sheets').click()
+  const frame = await editor(page, 'sheets')
   await fill(frame, 'A1', [
     ['Task', 'State'],
     ['Paint', 'open'],

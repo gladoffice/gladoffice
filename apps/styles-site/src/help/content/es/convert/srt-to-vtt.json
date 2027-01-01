@@ -3,7 +3,7 @@
   "description": "Convierte subtítulos SubRip .srt a WebVTT .vtt para reproductores HTML5. Gratis, en tu navegador, sin subir archivos. Conserva tiempos, cursiva y saltos.",
   "h1": "Convertir SRT a VTT",
   "lead": "Convierte SubRip a WebVTT, el formato de subtítulos que los navegadores reproducen con el elemento HTML `<track>`. Tiempos y texto siguen iguales.",
-  "app": "text",
+  "app": "subtitles",
   "why": {
     "h2": "Por qué convertir SRT a VTT",
     "text": "SRT es el archivo de subtítulos más habitual, pero los navegadores no lo reproducen en una web. El elemento HTML `<track>` lee WebVTT, así que un vídeo web necesita subtítulos `.vtt`."
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Abre tu archivo SRT",
-      "text": "Pulsa **Abrir Código y texto** en esta página, elige Archivo › Abrir… y selecciona el `.srt`, o suéltalo en la ventana."
+      "text": "Pulsa **Abrir Editor de subtítulos** en esta página, elige Archivo › Abrir… y selecciona el `.srt`, o suéltalo en la ventana."
     },
     {
       "title": "Guarda como VTT",
-      "text": "Elige Archivo › Guardar como… y **Subtítulos WebVTT (.vtt)** en la lista Guardar como tipo."
+      "text": "Elige Archivo › Guardar como… y **Subtítulos WebVTT (.vtt)**. Cuando el nuevo formato no puede conservar algo, la aplicación lo indica antes."
     },
     {
       "title": "Elige dónde guardarlo",
@@ -63,7 +63,7 @@
     {
       "h2": "SRT antiguos con otras codificaciones",
       "paragraphs": [
-        "Muchos SRT se guardaron con una codificación antigua, como Windows-1252, GB18030 o Big5. Código y texto detecta la codificación al abrir y la barra de estado la muestra. Si las letras se ven mal, usa el selector de codificación de la barra para reabrir con la correcta antes de convertir. El VTT siempre es UTF-8, como esperan los navegadores."
+        "Muchos SRT se guardaron con una codificación antigua, como Windows-1252, GB18030 o Big5. El Editor de subtítulos muestra en la línea de estado la codificación que ha usado. Si las letras se ven mal, elige allí la correcta antes de editar o convertir. El VTT siempre es UTF-8, como esperan los navegadores."
       ]
     }
   ],
@@ -74,7 +74,7 @@
     },
     {
       "q": "¿Y si mi SRT tiene un segmento incorrecto?",
-      "a": "Se omite cualquier bloque que no tenga una línea de tiempos válida o cuya hora final no sea posterior a la inicial. Los demás segmentos sí se convierten."
+      "a": "Un subtítulo cuyo tiempo no se puede leer se omite, y la aplicación lo indica antes de guardar. Un subtítulo que termina antes de empezar aparece marcado en la tabla; corrígelo antes de convertir, porque se escribe tal como está."
     }
   ],
   "related": [
@@ -83,6 +83,6 @@
     "formats/vtt",
     "formats/mp4",
     "apps/video",
-    "apps/text"
+    "apps/subtitles"
   ]
 }

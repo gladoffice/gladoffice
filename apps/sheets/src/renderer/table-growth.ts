@@ -13,6 +13,8 @@ import {
   TableColumnDataTypeEnum,
 } from '@univerjs/preset-sheets-table'
 import { takeColumnName } from '@gladoffice/xlsx-gateway/glad/excel-limits'
+import { moveFormula } from '@gladoffice/xlsx-gateway/glad/move-references'
+import { moveOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { lazyRangeEditable } from './univer-sync/lazy-window'
 import { lastOperation } from './edit-journal-moves'
 import { parseFormulaReferences } from './formula-closure'
@@ -27,6 +29,7 @@ import { RESTRIPE } from './table-stripes'
 import type { RuleStep } from './moved-file-state'
 import type { ruleMutations } from './line-moves'
 import { calculatedCells } from './calculated-columns'
+import { dataOf, referenceGrowth } from './reference-growth'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 
 export function tableColumn(displayName: string) {
@@ -123,7 +126,15 @@ export function edgeGrowth(
           if (headers && title !== text) (cellValue[startRow] ??= {})[c] = { v: title }
         }
       }
-      const rules = rulesFor(injector, unitId, sheet, steps)
+      const op = down
+        ? ({ kind: 'grow', area: dataOf(area, headers), headers, rows: [appendRows] } as const)
+        : undefined
+      const grow = op && referenceGrowth(runtime, rulesFor, sheetId, op, steps)
+      const move = op && moveOf(op, sheet.getName())!
+      if (move)
+        for (const row of Object.values(cellValue))
+          for (const cell of Object.values(row))
+            if (cell.f) cell.f = moveFormula(cell.f, sheet.getName(), move)
       const write = { ...at, cellValue }
       const restore = injector.invoke(SetRangeValuesUndoMutationFactory, write)
       const journal = state.editJournal
@@ -135,6 +146,7 @@ export function edgeGrowth(
       const paint = (undo: boolean) =>
         commands.syncExecuteCommand(RESTRIPE, { ...at, move: { kind: 'edge', area: strip, undo } })
       const apply = (undo: boolean) => {
+        if (undo) grow?.(true)
         if (undo && !isNew) paint(true)
         const range = undo ? area : next
         if (original)
@@ -169,8 +181,7 @@ export function edgeGrowth(
           filterModelOf(runtime, sheetId)?.setRange({ ...range, endRow: range.endRow - totals })
         if (Object.keys(cellValue).length)
           commands.syncExecuteCommand(SetRangeValuesMutation.id, undo ? restore : write)
-        for (const { id, params } of undo ? rules.undos : rules.redos)
-          commands.syncExecuteCommand(id, params)
+        if (!undo) grow?.(false)
         if (!undo && !isNew) paint(false)
       }
       apply(false)

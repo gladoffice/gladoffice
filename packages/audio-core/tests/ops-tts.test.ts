@@ -82,5 +82,5 @@ it('tts on a document without tracks makes a Speech track', async () => {
   const voice = (body: ReturnType<typeof audioOpCatalogBody>) =>
     body.ops.find((e) => e.op === 'tts')!.schema!.properties!.voice!
   expect(voice(audioOpCatalogBody()).enum).toBeUndefined()
-  expect(voice(audioOpCatalogBody([], ['zf_001'])).enum).toEqual(['zf_001'])
+  expect(voice(audioOpCatalogBody(['zf_001'])).enum).toEqual(['zf_001'])
 })

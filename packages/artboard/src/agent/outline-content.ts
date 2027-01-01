@@ -320,26 +320,24 @@ export function outlineContent(
 }
 
 /** the text sizes tried on a plain slide, the largest that fits kept */
-const SCALES = [1.8, 1.5, 1.25, 1]
+const SCALES = [1.8, 1.5, 1.25, 1, 0.85, 0.7]
 
 const bottomOf = (page: Page) => Math.max(0, ...page.elements.map((el) => el.y + el.height))
 
 /** The slides as a plain deck; a template chosen in Slides then keeps their text. */
-export function outlineDeck({ slides }: OutlineContent): ArtboardDocument {
+export function outlineDeck({ slides }: OutlineContent, size = DECK_SIZE): ArtboardDocument {
   const roles = slideRoles(slides)
-  const tried = SCALES.map((k) => contentDeck(slides, roles, DECK_SIZE, 'deck', new Set(), k).pages)
+  const tried = SCALES.map((k) => contentDeck(slides, roles, size, 'deck', new Set(), k).pages)
   const pages = slides.map((slide, i) => {
-    const page = (tried.find((t) => bottomOf(t[i]!) <= DECK_SIZE.height * 0.94) ?? tried.at(-1)!)[
-      i
-    ]!
+    const page = (tried.find((t) => bottomOf(t[i]!) <= size.height * 0.94) ?? tried.at(-1)!)[i]!
     // an opening or a quote stands in the middle
     if (i === 0 || slide.quote) {
       const top = Math.min(...page.elements.map((el) => el.y))
-      const down = Math.max(0, (DECK_SIZE.height - bottomOf(page) - top) / 2)
+      const down = Math.max(0, (size.height - bottomOf(page) - top) / 2)
       for (const el of page.elements) el.y += down
     }
     return page
   })
   fitScriptFonts(pages)
-  return { ...createDocument({ name: slides[0]!.title, ...DECK_SIZE }), kind: 'deck', pages }
+  return { ...createDocument({ name: slides[0]!.title, ...size }), kind: 'deck', pages }
 }

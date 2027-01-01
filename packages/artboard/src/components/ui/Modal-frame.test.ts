@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/shell.md, UI consistency: One dialog frame. The artboard island does not load
 // packages/ui/src/dialog-frame.css (Slides' first-open CSS has a byte budget), so its dialog
-// wrappers (Modal.svelte, OverlayHost's choice dialog) state the same values themselves.
+// wrappers (Modal.svelte, ChoiceDialog.svelte) state the same values themselves.
 import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { expect, it } from 'vitest'
@@ -148,8 +148,11 @@ it('the artboard dialogs put their primary last in the shared actions row and dr
     const source = read(`../${file}`)
     const markup = source.slice(0, source.indexOf('<style>'))
     for (const at of markup.matchAll(/gladoffice-dialog-primary/g)) {
-      // no other button between the primary and the end of its row
-      const rest = markup.slice(at.index!)
+      // no other button between the primary and the end of its row; the other branches of
+      // its {#if} are never shown beside it
+      const rest = markup
+        .slice(at.index!)
+        .replace(/^((?:(?!\{[#:/])[^])*)\{:else[^]*?\{\/if\}/, '$1')
       expect(rest.slice(0, rest.indexOf('</div>')), file).not.toContain('<button')
       expect(
         markup.slice(0, at.index!).lastIndexOf('gladoffice-dialog-actions'),
@@ -166,7 +169,7 @@ it('the artboard dialogs put their primary last in the shared actions row and dr
 })
 
 it('the choice dialog states the shared frame and title', () => {
-  const overlay = rules(style(read('../OverlayHost.svelte')), '.artboard-choice')
+  const overlay = rules(style(read('../dialogs/ChoiceDialog.svelte')), '.artboard-choice')
   same(overlay, '.artboard-choice', '.gladoffice-dialog', [
     'padding',
     'border',
@@ -181,7 +184,7 @@ it('the choice dialog states the shared frame and title', () => {
   ])
   same(overlay, '.choice-head', '.gladoffice-dialog-header', ['display', 'align-items', 'gap'])
   // the close is the editor's 28px icon button (no CSS of its own in the first-open bundle)
-  expect(read('../OverlayHost.svelte')).toMatch(
+  expect(read('../dialogs/ChoiceDialog.svelte')).toMatch(
     /<IconBtn\s+small\s+class="gladoffice-dialog-close"/,
   )
   same(overlay, '.choices', '.gladoffice-dialog-actions', [

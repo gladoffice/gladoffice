@@ -31,16 +31,16 @@
       ]
     },
     {
-      "h2": "Ce que Code et texte fait avec SRT",
+      "h2": "Ce que fait l’Éditeur de sous-titres avec le SRT",
       "list": [
         {
-          "text": "Ouvre le fichier comme texte brut pour corriger une faute, changer un horaire ou diviser une ligne. Rechercher et remplacer avec expressions régulières aide à traiter plusieurs sous-titres à la fois."
+          "text": "Affiche les sous-titres dans un tableau pour corriger le texte, scinder et fusionner des lignes, et décaler, étirer ou synchroniser les temps à côté de la vidéo liée."
         },
         {
-          "text": "Lit UTF-8, UTF-16 et anciens encodages comme GBK, Big5 ou Windows-1252, fréquents dans les anciens sous-titres, et enregistre par défaut en UTF-8."
+          "text": "Lit les fichiers en UTF-8, UTF-16 et dans d’anciens encodages comme GBK, Big5 ou Windows-1252, fréquents dans les anciens sous-titres, et enregistre un fichier modifié dans son encodage d’origine."
         },
         {
-          "text": "Fichier › Enregistrer sous… › Sous-titres WebVTT (.vtt) convertit le fichier. Les horaires reçoivent un `.` avant les millisecondes, les numéros sont supprimés et `<i>`, `<b>` et `<u>` sont gardés ; les autres balises comme `<font>` sont supprimées."
+          "text": "Fichier › Enregistrer sous… › Sous-titres WebVTT (.vtt) convertit le fichier, et ASS, SBV, TTML et LRC figurent dans la même liste. Les temps reçoivent un `.` avant les millisecondes, les numéros sont supprimés et `<i>`, `<b>` et `<u>` sont conservés\u00a0; les autres balises comme `<font>` sont supprimées."
         }
       ]
     },
@@ -54,7 +54,7 @@
       "h2": "Limites",
       "list": [
         {
-          "text": "Il n’y a ni chronologie ni aperçu vidéo : vous modifiez les horaires comme texte."
+          "text": "Les couleurs et positions des balises comme `<font>` ou `{\\an8}` sont conservées dans le fichier mais ne s’affichent pas sur l’image."
         },
         {
           "text": "Le lecteur de l’[application Vidéo](apps/video) ne charge pas les fichiers de sous-titres placés à côté d’une vidéo."
@@ -64,8 +64,12 @@
   ],
   "apps": [
     {
+      "app": "subtitles",
+      "text": "Modifie, cale et vérifie les sous-titres à côté de leur vidéo, et les enregistre dans sept formats de sous-titres."
+    },
+    {
       "app": "text",
-      "text": "L’ouvre et l’enregistre comme texte, et le convertit en WebVTT via Fichier › Enregistrer sous…."
+      "text": "Affiche le fichier en texte brut avec Fichier › Ouvrir avec, pour voir les sous-titres bruts."
     }
   ],
   "compare": {
@@ -92,12 +96,12 @@
   "faq": [
     {
       "q": "Pourquoi mes sous-titres affichent-ils des caractères étranges ?",
-      "a": "Le fichier a probablement été enregistré dans un ancien encodage régional. Cliquez sur l’encodage de la barre d’état, choisissez Rouvrir avec l’encodage puis le bon encodage, et enregistrez ; le fichier est écrit en UTF-8."
+      "a": "Le fichier a probablement été enregistré dans un ancien encodage régional. Avant de modifier quoi que ce soit, cliquez sur l’encodage dans la ligne d’état et choisissez le bon."
     },
     {
       "q": "Puis-je décaler tous les sous-titres d’un coup ?",
-      "a": "Non, aucune commande ne décale ni n’étire le minutage. Modifiez les horaires un à un ou avec Rechercher et remplacer."
+      "a": "Oui. Dans l’Éditeur de sous-titres, Minutage › **Décaler les temps…** déplace tous les sous-titres, ou celui sélectionné et tous les suivants. **Modifier la vitesse…** les étire pour une autre cadence d’images."
     }
   ],
-  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
+  "related": ["formats/vtt", "formats/ass", "formats/mp4", "formats/txt"]
 }

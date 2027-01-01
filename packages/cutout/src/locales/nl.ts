@@ -57,4 +57,13 @@ export default {
   colorizeHelp:
     'Kleurt een zwart-witfoto in. De kleuren zijn een schatting en worden zachter als je de intensiteit verlaagt.',
   colorizeFailed: 'Inkleuren werkt niet op dit apparaat.',
+  recognizeText: 'Tekst herkennen',
+  speechToText: 'Spraak naar tekst',
+  largerName: 'Groter AI-model voor {tool} ({size})',
+  largerOffer: 'Een groter model geeft betere resultaten. Je downloadt eenmalig {size}.',
+  largerDownload: 'Downloaden',
+  largerLater: 'Niet nu',
+  largerRemove: 'Verwijderen',
+  largerFell:
+    'Het grotere model kon hier niet worden uitgevoerd, dus het standaardmodel heeft het werk gedaan.',
 } satisfies Record<keyof typeof en, string>
