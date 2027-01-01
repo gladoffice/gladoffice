@@ -17,6 +17,7 @@ import {
   type PDFImage,
   type PDFPage,
   type PDFRef,
+  PDFString,
   clip,
   concatTransformationMatrix,
   drawObject,
@@ -152,6 +153,7 @@ export class PdfTags {
   /** Writes the tree; nothing is added after it. */
   finish({ lang, title }: { lang?: string | undefined; title?: string | undefined }): void {
     const { context, catalog } = this.pdf
+    const notes: PDFObject[] = []
     for (const [tag, { ref, kids, page }] of this.elements) {
       const dict = context.obj({
         S: tag?.role ?? 'Document',
@@ -164,6 +166,12 @@ export class PdfTags {
       text('Alt', tag?.alt)
       text('ActualText', tag?.actualText)
       text('Lang', tag?.lang)
+      if (tag?.role === 'Note') {
+        // in the order of the strings, as a name tree needs them
+        const id = PDFString.of(`note-${String(notes.length / 2 + 1).padStart(6, '0')}`)
+        dict.set(PDFName.of('ID'), id)
+        notes.push(id, ref)
+      }
       const { header, colSpan = 1, rowSpan = 1 } = tag ?? {}
       if (header || colSpan > 1 || rowSpan > 1)
         dict.set(
@@ -185,6 +193,7 @@ export class PdfTags {
         K: this.elements.get(null)!.ref,
         ParentTree: context.register(context.obj({ Nums: nums })),
         ParentTreeNextKey: this.parents.length,
+        ...(notes.length && { IDTree: context.register(context.obj({ Names: notes })) }),
       }),
     )
     catalog.set(PDFName.of('StructTreeRoot'), this.root)

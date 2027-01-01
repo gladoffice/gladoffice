@@ -1,6 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/document-accessibility.md, Part B: the structure tree over drawn words.
-import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFNumber, PDFRef } from 'pdf-lib'
+import {
+  PDFArray,
+  PDFDict,
+  PDFDocument,
+  PDFHexString,
+  PDFName,
+  PDFNumber,
+  PDFRef,
+  PDFString,
+} from 'pdf-lib'
 import { expect, it } from 'vitest'
 import { asArtifact, type PageRun, PdfTags, type PdfTag } from '../src/tags'
 import { addPdfLink, drawWords, embedFaces, loadFontkit, type Word } from '../src'
@@ -111,6 +120,41 @@ it('a paragraph over two pages is one element, in the order of the runs, and the
   const annotation = page.Annots()!.lookup(0, PDFDict)
   expect(role(at(annotation.lookup(name('StructParent'), PDFNumber).asNumber()))).toBe('/Link')
   expect(annotation.lookup(name('Contents'), PDFHexString).decodeText()).toBe('here')
+})
+
+/** a PDF of one page whose structure has an element for each of `tags`, in their order */
+async function tagged(tags: PdfTag[], says: Parameters<PdfTags['finish']>[0], link?: PdfTag) {
+  const pdf = await PDFDocument.create({ updateMetadata: false })
+  const tree = new PdfTags(pdf)
+  const page = pdf.addPage([300, 300])
+  tree.page(
+    page,
+    tags.map((tag) => ({ tag })),
+  )
+  const annotation = addPdfLink(page, 'https://example.org/', [1, 2, 3, 4])!
+  if (link) tree.link(page, annotation, link, 'here')
+  else page.node.delete(name('Annots'))
+  tree.finish(says)
+  const read = await PDFDocument.load(await pdf.save())
+  return { read }
+}
+
+it('each note has an ID of its own, which leads back to it', async () => {
+  const notes = Array.from({ length: 11 }, (): PdfTag => ({ role: 'Note' }))
+  const { read } = await tagged([{ role: 'P' }, ...notes], {})
+  const names = read.catalog
+    .lookup(name('StructTreeRoot'), PDFDict)
+    .lookup(name('IDTree'), PDFDict)
+    .lookup(name('Names'), PDFArray)
+  const ids = notes.map((_, i) => names.lookup(2 * i, PDFString).asString())
+  expect(new Set(ids).size).toBe(11)
+  // a name tree is searched by halves
+  expect([...ids].sort()).toEqual(ids)
+  ids.forEach((id, i) => {
+    const note = names.lookup(2 * i + 1, PDFDict)
+    expect(note.get(name('S'))).toBe(name('Note'))
+    expect(note.lookup(name('ID'), PDFString).asString()).toBe(id)
+  })
 })
 
 it('words drawn without tags are written as before, with no marked content', async () => {
