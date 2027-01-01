@@ -8,7 +8,8 @@ import { LIMITS } from '../export/glad-limits'
 import { newImageSource } from '../media/slot'
 import { ELEMENT_ROLES, SECTION_KINDS, type ElementRole } from '../roles'
 import { NUMBER_STYLES } from '../text/list'
-import { setParagraphs, setPlainText } from '../text/runs'
+import { setParagraphs, setPlainText, textParagraphs } from '../text/runs'
+import { turnTyped } from '../text/typed-direction'
 import { setAutofit } from '../components/canvas/textResize'
 import {
   NEUTRAL_FILTERS,
@@ -455,6 +456,11 @@ export function newElementOf(
     }
   }
   if (runs && el.type === 'text') setParagraphs(el, runs)
+  // Arabic and Hebrew stand as when typed on the canvas, unless the fields say how
+  if (el.type === 'text' && !plain.align && !runs?.some((p) => p.align || p.rtl !== undefined)) {
+    const typed = [...textParagraphs(el)]
+    if (turnTyped('', typed, el)) setParagraphs(el, typed)
+  }
   if (id !== undefined) el.id = id
   if (el.type === 'image' && el.src) newImageSource(el) // a video src: a video (video.md 11)
   const refused = living && writeLiving(el, living)

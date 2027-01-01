@@ -1,6 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest'
+import { newElementOf } from '../agent/design-element-fields'
 import { turnTyped } from './typed-direction'
+
+it('an Arabic text box the AI adds without an alignment reads from the right', () => {
+  const box = { type: 'text', x: 0, y: 0, width: 300, height: 60 }
+  const arabic = newElementOf({ ...box, text: 'أهلا وسهلا\n12:30' })
+  expect(arabic).toMatchObject({
+    text: 'أهلا وسهلا\n12:30',
+    paragraphs: [{ rtl: true, align: 'right' }, {}],
+  })
+  expect(newElementOf({ ...box, text: 'أهلا', align: 'center' })).not.toHaveProperty('paragraphs')
+  expect(newElementOf({ ...box, text: 'Hello' })).not.toHaveProperty('paragraphs')
+})
 
 /** the directions after `before` became `lines` (one that starts with '<' was right to left) */
 function typed(before: string, ...lines: string[]) {
