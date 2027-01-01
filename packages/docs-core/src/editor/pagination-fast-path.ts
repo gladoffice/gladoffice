@@ -66,13 +66,12 @@ function textOnly(content: { forEach(f: (node: { isText: boolean }) => void): vo
   return ok
 }
 
-/** true when a page boundary falls strictly inside the block */
+/** true when a page or a column of one begins strictly inside the block */
 export function crossesPage(block: BlockBox, slices: PageSlice[]): boolean {
   const top = block.top + 0.5
   const bottom = block.top + block.height - 0.5
-  if (bottom <= top) return false
-  for (const s of slices) if (s.start > top && s.start < bottom) return true
-  return false
+  const inside = ({ start }: { start: number }) => start > top && start < bottom
+  return slices.some((s) => inside(s) || s.regions?.some((r) => r.columns.some(inside)))
 }
 
 export interface FastPassBlock {

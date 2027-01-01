@@ -288,29 +288,41 @@ function crossCut(view: EditorView, event: KeyboardEvent): boolean {
     return vertical ? { along: y, across: x } : { along: x, across: y }
   }
   type Glyph = ReturnType<typeof glyph>
-  const reversed = () => up !== (firstStrongDir(range.toString()) === 'rtl')
+  const isHidden = ({ across }: Glyph) => across.from === across.to
+  /** the first character from `pos` on that is shown, and its place */
+  const shown = (pos: number, step: -1 | 1): [number, Glyph] => {
+    let at = glyph(pos)
+    while (pos > start && pos < end - 1 && isHidden(at)) at = glyph((pos += step))
+    return [pos, at]
+  }
+  // a space has the direction of the letters before it
+  const reversed = (pos: number) => {
+    const text = doc.textBetween(Math.max(start, pos - 40), pos + 1)
+    return up !== (firstStrongDir([...text].reverse().join('')) === 'rtl')
+  }
   const last = head === end
-  const caret = glyph(last ? head - 1 : head)
-  const edge = reversed() !== last ? caret.along.to : caret.along.from
+  const [beside, caret] = shown(last ? head - 1 : head, last ? -1 : 1)
+  const edge = reversed(beside) !== last ? caret.along.to : caret.along.from
   const sameLine = ({ across: a }: Glyph, { across: b }: Glyph) =>
     Math.min(a.to, b.to) - Math.max(a.from, b.from) > Math.min(a.to - a.from, b.to - b.from) / 2
-  if (head !== near && !sameLine(caret, glyph(near))) return false
+  if (head !== near && !sameLine(caret, shown(near, back ? 1 : -1)[1])) return false
   const shiftOf = (part?: (typeof tails)[number]) =>
     part ? (vertical ? part.spec.dy : part.spec.dx) : 0
   const goal = edge + (shiftOf(next) - shiftOf(here)) * zoomOf(block)
-  const first = glyph(far)
-  let pos = far
+  const [begin, first] = shown(far, back ? -1 : 1)
+  let pos = begin
   let best = Infinity
   const stop = back ? (next?.from ?? start) - 1 : next!.to
-  for (let i = far; i !== stop; i += back ? -1 : 1) {
-    const r = i === far ? first : glyph(i)
+  for (let i = begin; back ? i > stop : i < stop; i += back ? -1 : 1) {
+    const r = i === begin ? first : glyph(i)
+    if (isHidden(r)) continue
     if (!sameLine(first, r)) break
     const { from, to } = r.along
     const off = goal - (from + to) / 2
     const distance = Math.abs(off) - (to - from) / 2
     if (distance < best) {
       best = distance
-      pos = i + Number(reversed() ? off < 0 : off > 0)
+      pos = i + Number(reversed(i) ? off < 0 : off > 0)
     }
     if (distance <= 0) break
   }

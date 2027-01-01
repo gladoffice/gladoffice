@@ -277,6 +277,11 @@ export function columnPlaces(slice: PageSlice, sections: SectionInfo[]): ColumnP
   })
 }
 
+/** How far from the left edge of its paragraph the narrower part of right-to-left text stands:
+ *  the float of the split is on that side. */
+export const splitIndent = (split: ColumnSplitShape | undefined, part: 'head' | 'tail') =>
+  split?.rtl && split.insetPx > 0 === (part === 'tail') ? split.floatPx : 0
+
 /**
  * Mixed-column canvas placements: for every block on a regioned page, the
  * column width plus the translate of its column (columnPlaces). Blocks are
@@ -336,7 +341,7 @@ export function columnLayoutSpecs(
         specs.push({
           el: b.el,
           widthPx: blockColumnWidth(b.el, w),
-          dx: col.dx,
+          dx: col.dx - splitIndent(shape, 'head'),
           dy: col.dy,
           split: shape,
         })

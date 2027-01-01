@@ -173,6 +173,19 @@ export interface LineAnchor {
   dy?: number
 }
 
+/** whether `mark`, which comes right before the anchor in `el`, stands on the anchor's line */
+export function isOnLine(mark: Element, { node, charOffset }: LineAnchor, el: HTMLElement) {
+  const range = charRange()
+  if (node instanceof Element) range.selectNode(node)
+  else {
+    range.setStart(node, charOffset)
+    range.setEnd(node, Math.min(charOffset + 1, node.length))
+  }
+  const turn = linesDown(el)
+  const { top } = turn(range.getBoundingClientRect())
+  return inFlowWithin(mark, el) && turn(mark.getBoundingClientRect()).bottom > top + 1
+}
+
 /** Element an anchor hangs off (the element itself, or the text node's parent). */
 export function anchorElement(a: LineAnchor): Element | null {
   return a.node instanceof Element ? a.node : a.node.parentElement
