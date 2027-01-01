@@ -47,7 +47,7 @@ const REVIEWED = {
   // MPL-2.0 is file-level copyleft: only changes to its own files must be published, and we
   // make none. One unmodified copy serves the video export of Slides and Design, the Video
   // viewer and Music's M4A export; source offered in NOTICE.md (owner decision, 2026-11-12).
-  'mediabunny@1.65.2': 'MPL-2.0',
+  'mediabunny@1.61.6': 'MPL-2.0',
 }
 
 /** Minimal SPDX expression check: OR passes if any branch is allowed,
