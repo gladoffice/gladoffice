@@ -101,8 +101,8 @@ function aliased(change, next) {
 // The snapshot reads a unit from description words, so an enum's unit is a word that named
 // something else ("chart-grow (bars rise)"); an enum's values bind a caller, not that word.
 // So was "in" on a whole number ("0-11 in PowerPoint's order"): no field counts whole inches.
-// A plain text field binds no unit either ("s" from "an http(s) URL"); arrays, objects and
-// choices can hold numbers, so their units stay.
+// A plain text or yes/no field binds no unit either ("s" from "an http(s) URL"); arrays, objects
+// and choices can hold numbers, so their units stay.
 function wordUnit(change, prev) {
   if (!change.path.endsWith('.unit')) return false
   const field = change.path
@@ -112,20 +112,31 @@ function wordUnit(change, prev) {
   return (
     Array.isArray(field?.enum) ||
     (field?.type === 'integer' && field.unit === 'in') ||
-    (field?.type !== undefined && [field.type].flat().every((t) => t === 'string' || t === 'null'))
+    (field?.type !== undefined &&
+      [field.type].flat().every((t) => ['string', 'null', 'boolean'].includes(t)))
   )
 }
 
 /** an input's bounds: dropping one loosens the input (additive), adding one tightens it (breaking) */
 const BOUNDS = new Set(['minimum', 'maximum', 'minItems', 'maxItems'])
 
-/** whether an op's field lost its list of values or choices as a whole and now takes any of a type */
-function opened(change, next) {
+const typeOf = (value) =>
+  value === null ? 'null' : Number.isInteger(value) ? 'integer' : typeof value
+/** the types a field takes; a list of values without a type has those of its values */
+const typesOf = (field) =>
+  field.anyOf?.flatMap(typesOf) ?? [field.type ?? (field.enum ?? [field.const]).map(typeOf)].flat()
+
+/** whether an op's field lost its list of values or choices as a whole and now takes any of their types */
+function opened(change, prev, next) {
   const path = change.path.split('.')
   const leaf = path.pop()
   if ((leaf !== 'enum' && leaf !== 'anyOf') || !FIELD.test(path.join('.'))) return false
-  const field = path.reduce((node, key) => node?.[key], next)
-  return field?.type !== undefined && !field.enum && !field.anyOf
+  const [was, field] = [prev, next].map((from) => path.reduce((node, key) => node?.[key], from))
+  if (field?.type === undefined || field.enum || field.anyOf) return false
+  const types = typesOf(field)
+  return typesOf(was).every(
+    (type) => types.includes(type) || (type === 'integer' && types.includes('number')),
+  )
 }
 
 /**
@@ -143,7 +154,7 @@ export function classify(prev, next) {
     // an input no longer required, or an op that no longer needs the app, is an addition
     else if (change.kind === 'removed')
       kind =
-        leaf === 'required' || leaf === 'needs' || BOUNDS.has(leaf) || opened(change, next)
+        leaf === 'required' || leaf === 'needs' || BOUNDS.has(leaf) || opened(change, prev, next)
           ? 'additive'
           : aliased(change, next) || wordUnit(change, prev)
             ? 'neutral'
