@@ -10,7 +10,7 @@ import {
   withoutSpans,
   xmlElements,
 } from '@gladoffice/ooxml-repair/opc'
-import { relsPathFor } from '../gateway/xlsx-drawing-add'
+import { relsPathFor, type MutablePackage } from '../gateway/xlsx-drawing-add'
 import { applySlicerState, parseSlicerState, SLICER_CACHE_REL_TYPE } from '../gateway/xlsx-slicer'
 import { unbindPivotCharts } from './pivot-charts'
 import {
@@ -37,7 +37,7 @@ const FILTER_NAMESPACES = [
 
 /** As in Excel, a slicer goes with the last PivotTable it filters, and lets go of one of several. */
 async function releaseSlicers(
-  pkg: SavePackage,
+  pkg: SavePackage & MutablePackage,
   sheetName: string,
   name: string,
   workbookXml: string,
@@ -75,7 +75,7 @@ async function releaseSlicers(
 
 /** Runs before rows, columns and sheets change, which a PivotTable would refuse. */
 export async function removePivots(
-  pkg: SavePackage,
+  pkg: SavePackage & MutablePackage,
   removals: readonly SheetPivotRemoval[],
   touched: Set<string>,
 ): Promise<void> {

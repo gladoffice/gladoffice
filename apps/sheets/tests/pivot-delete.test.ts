@@ -150,7 +150,7 @@ it('the assistant deletes by cell or name, and is told when there is none', asyn
     const context = { ...f.executorContext(), pivotContext }
     return applyChangePlan(planFromOps([op], f.workbook, 'Delete'), context, { userFacing: true })
   }
-  const [{ name }] = sheetPivots(f.state, 'data') as [{ name: string }]
+  const name = sheetPivots(f.state, 'data')[0]!.name!
   expect((await run({ cell: 'A1' })).ok).toBe(false)
   expect((await run({ name: 'Other' })).ok).toBe(false)
   expect((await run({ cell: 'G3' })).ok).toBe(true)

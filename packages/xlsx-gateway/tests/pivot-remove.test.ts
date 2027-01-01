@@ -2,7 +2,6 @@
 // docs/spec/sheets-agent.md, deletePivot: the slicers of a PivotTable that goes.
 import { expect, it } from 'vitest'
 import { removePivots } from '../src/glad/pivot-remove'
-import type { SavePackage } from '../src/glad/save-parts'
 
 const OFFICE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
@@ -73,7 +72,7 @@ function book(filters: string, timeline = false) {
     write: (path: string, text: string) => void files.set(path, text),
     add: (path: string, text: string) => void files.set(path, text),
     remove: (path: string) => void files.delete(path),
-  } as unknown as SavePackage
+  } as unknown as Parameters<typeof removePivots>[0]
   const remove = async (...names: string[]) => {
     const removals = names.map((name) => ({ sheetName: 'Data', name }))
     await removePivots(pkg, removals, new Set())
