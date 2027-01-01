@@ -688,6 +688,8 @@ export const en = {
     'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
   Microphone: 'Microphone',
   'Zoom in where things happen': 'Zoom in where things happen',
+  'The recording stopped because it reached 380 MB.':
+    'The recording stopped because it reached 380 MB.',
   'This browser could not record the screen.': 'This browser could not record the screen.',
   'Nothing to zoom in on was found in the recording.':
     'Nothing to zoom in on was found in the recording.',

@@ -24,7 +24,7 @@ import { createDocument } from '../utils/factory'
 import { uid } from '../utils/id'
 import { forEachElement } from '../utils/pages'
 import { clonePageWithNewIds } from '../utils/resize'
-import { autoplays, SCENE_DEFAULT, SCENE_MAX, SCENE_MIN, sceneParts } from '../video/model'
+import { autoplays, SCENE_DEFAULT, SCENE_MAX, SCENE_MIN } from '../video/model'
 
 /** a slide on show from `from` to `to`, ms on the recording's clock */
 interface Visit {
@@ -294,7 +294,10 @@ export function talkScenes(
     const travel = move?.duration ?? 0
     const times = from.timeline && slideTimes(from.timeline, visit.slide, visit.from + travel)
     const steps = playedSteps(source, from, visit, travel, times, triggers)
-    for (const { from: start, to: end } of sceneParts(visit.from, visit.to)) {
+    for (let start = visit.from, end; start < visit.to; start = end) {
+      end = Math.min(visit.to, start + SCENE_MAX)
+      // the rest must be long enough for a scene
+      if (visit.to - end < SCENE_MIN && end < visit.to) end = visit.to - SCENE_MIN
       let page: Page = JSON.parse(JSON.stringify(from))
       animate(page, steps, start, end, times)
       if (times) elementTimes(page, times, start, end)

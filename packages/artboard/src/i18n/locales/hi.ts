@@ -3559,6 +3559,8 @@ export default {
     'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
   Microphone: 'माइक्रोफ़ोन',
   'Zoom in where things happen': 'जहाँ गतिविधि हो वहाँ ज़ूम करें',
+  'The recording stopped because it reached 380 MB.':
+    'The recording stopped because it reached 380 MB.',
   'This browser could not record the screen.': 'यह ब्राउज़र स्क्रीन रिकॉर्ड नहीं कर सका।',
   'Nothing to zoom in on was found in the recording.':
     'रिकॉर्डिंग में ज़ूम करने लायक कुछ नहीं मिला।',

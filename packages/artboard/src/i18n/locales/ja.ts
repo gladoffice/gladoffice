@@ -3547,6 +3547,8 @@ export default {
     'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
   Microphone: 'マイク',
   'Zoom in where things happen': '操作した箇所をズーム',
+  'The recording stopped because it reached 380 MB.':
+    'The recording stopped because it reached 380 MB.',
   'This browser could not record the screen.': 'このブラウザーでは画面を録画できませんでした。',
   'Nothing to zoom in on was found in the recording.':
     '録画内にズームする箇所は見つかりませんでした。',

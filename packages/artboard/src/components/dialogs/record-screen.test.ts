@@ -12,6 +12,7 @@ import { editor } from '../../store/editorStore.svelte'
 import { FakeRecorder, fakeRecorder, fakeStream } from '../../talk/fake-recorder'
 import { Takes } from '../../talk/takes'
 import { createPage, createShape } from '../../utils/factory'
+import type { TalkClip } from '../../types-show'
 import type { ActionMark } from '../../video/action-zooms'
 import { closeEditor, openEditor, stubBrowser } from '../test-editor'
 import { ui } from '../uiState.svelte'
@@ -40,6 +41,16 @@ vi.mock('../../media/import', async (original) => ({
   },
 }))
 vi.mock('../../video/watch-clip', () => ({ watchClip: async () => clip.marks }))
+// the recorder's file is no video: cut at every tenth minute (video/split-recording.test.ts)
+vi.mock('../../video/split-recording', () => ({
+  splitRecording: async (file: Blob, length: number, camera: TalkClip[], voice: TalkClip[]) =>
+    Array.from({ length: Math.ceil(length / 600_000) }, (_, k) => {
+      const [from, to] = [k * 600_000, Math.min(length, (k + 1) * 600_000)]
+      const cut = (clips: TalkClip[]) =>
+        clips.map((clip) => ({ ...clip, at: from, duration: to - from, offset: 200 }))
+      return { from, to, offset: 200, file, camera: cut(camera), voice: cut(voice) }
+    }),
+}))
 
 let asked: string[] = []
 let opened: ReturnType<typeof fakeStream>[] = []
@@ -171,13 +182,31 @@ it('a recording of 25 minutes is three scenes, taken back by one undo after its 
   expect(editor.doc.pages.map((page) => page.advanceAfter)).toEqual([600_000, 600_000, 300_000])
   expect(editor.pageIndex).toBe(0)
   expect(elements()).toHaveLength(6)
-  expect(editor.doc.audio).toHaveLength(1)
+  expect(editor.doc.audio).toHaveLength(3)
   editor.undo()
   expect(zooms()).toEqual([0, 0, 0])
   editor.undo()
   expect(editor.doc.pages).toHaveLength(1)
   expect(elements()).toHaveLength(0)
   expect(editor.doc.audio ?? []).toHaveLength(0)
+})
+
+it('screen, voice and camera together stop at 380 MB, with a message, and land', async () => {
+  await openEditor([], { kind: 'video', width: 1920, height: 1080 })
+  await record({ voice: true })
+  await find('[data-recording-stop]')
+  const [screen, voice] = FakeRecorder.made
+  now = 5000
+  const piece = (megabytes: number) => ({
+    data: Object.defineProperty(new Blob(['x']), 'size', { value: megabytes * 1024 * 1024 }),
+  })
+  voice!.ondataavailable(piece(10))
+  screen!.ondataavailable(piece(369))
+  expect(screen!.state).toBe('recording')
+  screen!.ondataavailable(piece(1))
+  expect(screen!.state).toBe('inactive')
+  expect(lastToast()?.text).toBe('The recording stopped because it reached 380 MB.')
+  await vi.waitFor(() => expect(elements()).toHaveLength(1))
 })
 
 it('a recording past the 30 minutes of the video is offered as a file', async () => {

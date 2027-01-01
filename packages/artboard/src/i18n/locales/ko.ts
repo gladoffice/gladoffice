@@ -3541,6 +3541,8 @@ export default {
     'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
   Microphone: '마이크',
   'Zoom in where things happen': '작업이 있는 곳 확대',
+  'The recording stopped because it reached 380 MB.':
+    'The recording stopped because it reached 380 MB.',
   'This browser could not record the screen.': '이 브라우저에서 화면을 녹화할 수 없습니다.',
   'Nothing to zoom in on was found in the recording.': '녹화에서 확대할 부분을 찾지 못했습니다.',
   'Zooms were added where things happen in the recording.':

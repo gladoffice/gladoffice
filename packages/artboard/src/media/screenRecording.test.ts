@@ -63,7 +63,7 @@ describe('screen recording', () => {
     expect(recorder.state).toBe('inactive')
     expect(await done).not.toBeNull()
 
-    recordScreen(stream as unknown as MediaStream, { maxBytes: 12 })
+    recordScreen(stream as unknown as MediaStream, { full: (bytes) => bytes >= 12 })
     recorder.ondataavailable!(piece)
     expect(recorder.state).toBe('recording')
     recorder.ondataavailable!(piece)

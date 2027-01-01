@@ -9,21 +9,25 @@ import type { TalkClip } from '../types-show'
 import { createPage } from '../utils/factory'
 import { uid } from '../utils/id'
 import { pageHeight } from '../utils/pages'
-import { SCENE_MIN, TIME_MIN, VIDEO_MAX, clampTime, sceneParts, videoLength } from './model'
+import { VIDEO_MAX, clampSceneLength, clampTime, videoLength } from './model'
 
-interface ScreenTake {
-  screen: MediaElement
-  /** ms */
-  duration: number
-  /** on the recording's clock */
-  camera: readonly TalkClip[]
-  voice: readonly TalkClip[]
+/** a clip of a recording; `offset`: ms at its file's start that are not played */
+export type RecordedClip = TalkClip & { offset?: number }
+
+/** a scene of a recording, with files of its own; all in ms on the recording's clock */
+export interface RecordedPart {
+  from: number
+  to: number
+  /** as a clip's, of the screen's file */
+  offset: number
+  camera: readonly RecordedClip[]
+  voice: readonly RecordedClip[]
 }
 
-/** a scene of the recording: the page, its element and what it shows, ms on the recording's clock */
+/** where a part landed: the page and its element */
 export interface ScreenPart {
   page: string
-  id: string
+  el: MediaElement
   from: number
   to: number
 }
@@ -34,74 +38,69 @@ export const screenRoom = (doc: ArtboardDocument, pageId: string): number =>
   videoLength({ pages: doc.pages.filter((page) => page.id !== pageId || page.elements.length) })
 
 /**
- * Puts `take` on page `pageId` of `doc` when that is empty, else on a new one after it, and what
- * is longer than a scene on the pages after that: every part plays the same file from its place.
+ * Puts the first part on page `pageId` of `doc` when that is empty, else on a new one after it,
+ * and the others on new pages after that.
  */
 export function addScreenScenes(
   doc: ArtboardDocument,
   pageId: string,
-  { screen, duration, camera, voice }: ScreenTake,
+  parts: readonly (RecordedPart & { screen: MediaElement })[],
 ): ScreenPart[] {
   const found = doc.pages.findIndex(({ id }) => id === pageId)
   let at = found < 0 ? doc.pages.length - 1 : found
+  let page = doc.pages[at]!
   // a hidden scene would hide the recording
-  const taken = doc.pages[at]!.elements.length > 0 || !!doc.pages[at]!.hidden
-  if (taken) at++
-  const start = videoLength({ pages: doc.pages.slice(0, at) })
-  const parts = sceneParts(0, Math.max(duration, SCENE_MIN)).map(({ from, to }, k): ScreenPart => {
-    if (k || taken) {
-      const added = createPage()
-      newBackground(doc, added, doc.pages[at + k - 1]!, undefined)
-      doc.pages.splice(at + k, 0, added)
+  let taken = page.elements.length > 0 || !!page.hidden
+  return parts.map(({ from, to, offset, screen, camera, voice }) => {
+    if (taken) {
+      const before = page
+      page = createPage()
+      newBackground(doc, page, before, undefined)
+      doc.pages.splice(++at, 0, page)
     }
-    const page = doc.pages[at + k]!
-    const scene = to - from
+    taken = true
+    const scene = clampSceneLength(to - from)
     if (page.timeline) page.timeline = withLength(page.timeline, scene)
     else page.advanceAfter = scene
     const size = { width: doc.width, height: pageHeight(doc, page) }
     const fits = Math.min(size.width / screen.width, size.height / screen.height)
     const width = Math.round(screen.width * fits)
     const height = Math.round(screen.height * fits)
-    const id = k ? uid() : screen.id
+    const el: MediaElement = {
+      ...screen,
+      duration: offset + to - from,
+      width,
+      height,
+      x: Math.round((size.width - width) / 2),
+      y: Math.round((size.height - height) / 2),
+      ...(offset ? { clip: { offset } } : {}),
+    }
     page.elements.push(
-      {
-        ...screen,
-        id,
-        duration,
-        width,
-        height,
-        x: Math.round((size.width - width) / 2),
-        y: Math.round((size.height - height) / 2),
-        ...(from ? { clip: { offset: from } } : {}),
-      },
-      ...camera.flatMap((clip) => {
-        const begins = Math.max(clip.at, from)
-        const ends = Math.min(clip.at + clip.duration, to)
-        if (ends - begins < TIME_MIN) return []
-        const time = clampTime({ start: begins - from, end: ends - from }, scene)
-        const picture = cameraPicture(clip.src, clip.duration, {}, size)
-        const offset = begins - clip.at
-        return [
-          {
-            ...picture,
-            ...(offset ? { clip: { ...picture.clip, offset } } : {}),
-            ...(time ? { time } : {}),
-          },
-        ]
+      el,
+      ...camera.map((clip) => {
+        const start = clip.at - from
+        const time = clampTime({ start, end: start + clip.duration }, scene)
+        const picture = cameraPicture(clip.src, (clip.offset ?? 0) + clip.duration, {}, size)
+        return {
+          ...picture,
+          ...(clip.offset ? { clip: { ...picture.clip, offset: clip.offset } } : {}),
+          ...(time ? { time } : {}),
+        }
       }),
     )
-    return { page: page.id, id, from, to }
+    const start = videoLength({ pages: doc.pages.slice(0, at) }) - from
+    if (voice.length)
+      (doc.audio ??= []).push(
+        ...voice.map((clip) => ({
+          id: uid(),
+          track: 'voice' as const,
+          src: clip.src,
+          name: t('Voice recording'),
+          start: start + clip.at,
+          duration: clip.duration,
+          ...(clip.offset ? { offset: clip.offset } : {}),
+        })),
+      )
+    return { page: page.id, el, from, to }
   })
-  if (voice.length)
-    (doc.audio ??= []).push(
-      ...voice.map((clip) => ({
-        id: uid(),
-        track: 'voice' as const,
-        src: clip.src,
-        name: t('Voice recording'),
-        start: start + clip.at,
-        duration: clip.duration,
-      })),
-    )
-  return parts
 }

@@ -3480,12 +3480,13 @@ lines with the desktop part, tests not counted; all of it loads on use.
 - **Record.** The browser asks first what to share, as its question needs the press; then the
   microphone is opened. If that is refused the sharing ends and the dialog says why. The bar with
   the time and Stop recording is the one the other kinds have; the browser's own Stop sharing ends
-  it too, and it ends by itself after 30 minutes (the longest video) or 380 MB, whichever comes
-  first: a clip is a data URL, and a string holds 2^29 characters. That is 13 minutes of a screen
-  in motion all the time; one mostly at rest takes far less. Both limits are counted by the
-  recorder's own pieces, one a second: the page is in the background then, where timers hardly run.
-- **What lands**, in one undo step: the scene the recording was started on when it is empty and not hidden, else
-  a new scene after it, as long as the recording, with
+  it too, and it ends by itself after 30 minutes (the longest video) or when screen, voice and
+  camera together reach 380 MB, which a toast says: the video in one HTML file is one string, and
+  a string holds 2^29 characters. That is 11 minutes of a screen in motion all the time; one
+  mostly at rest takes far less. Both limits are counted by the recorder's own pieces, one a
+  second: the page is in the background then, where timers hardly run.
+- **What lands**, in one undo step: the scene the recording was started on when it is empty and
+  not hidden, else a new scene after it, as long as the recording, with
   - the recording as a video element, as large as the scene takes it, centred;
   - the camera's picture over it, muted, in the corner and shape a recorded talk begins with
     (`talk/camera.ts`);
@@ -3495,13 +3496,20 @@ lines with the desktop part, tests not counted; all of it loads on use.
   longer than what is left of the video's 30 minutes) is offered as files, the voice and the
   camera too.
 
-- **Longer than a scene** (`video/screen-scene.ts`). After every 10 minutes the recording goes on
-  in a scene of its own, right after the one before, with a cut between them; a rest under 500 ms
-  takes what it needs from the scene before. Every scene plays the same clip from its own offset
-  (`clip.offset`), to the ms where the scene before stopped, so no frame is missing or shown
-  twice. The file is not cut: the document's elements share one data URL, and the `.glad` package,
-  the messages to its worker and to the CLI's browser hold it once. The camera's picture is split
-  in the same way; the voice is one clip over all the scenes. It all lands in the one undo step.
+- **Longer than a scene** (`video/split-recording.ts`). After every 10 minutes the recording goes
+  on in a scene of its own, right after the one before, with a cut between them; a rest under
+  500 ms takes what it needs from the scene before. When the recording has stopped it is cut into
+  a file for each scene, the camera and the voice too, so a deleted scene's picture is gone from
+  the document. The packets are copied, nothing is encoded again, and no frame is missing or in
+  two scenes.
+  - A picture is whole only from a key frame on, so a scene ends at the last one before its 10
+    minutes. The recorder is asked for one every 5 seconds (Chrome; others give them as they do).
+    A screen that has not changed since a key frame shows that one again, and the cut is at the
+    mark. A recording without a key frame to cut at is offered as files.
+  - A file may begin a moment before its scene, and the clip's own trim (`offset`) leaves that
+    out: the sound 200 ms, which a decoder needs to come to its level, and the camera, whose key
+    frames are its own, up to a second (longer where the browser gives fewer key frames).
+  - It all lands in the one undo step.
 
 - **Zooms** follow as an undo step of their own, so that undoing them keeps the recording: they
   are looked for once the recording is safe in the document, and a long one takes a while. Each is
@@ -3548,15 +3556,18 @@ a turned page is a change of view`, `the place of a change is where most of it i
 (`video/screen-scene.test.ts`) `a recording fills an empty scene, with the camera over it and the
 voice on its lane`, `a scene that holds something stays, and the recording is the next one`,
 `an empty scene that is hidden stays so, and the recording is the next one`,
-`a recording longer than a scene goes on in the next ones, the camera too, under one voice`, `a
-rest too short for a scene takes some of the one before`, `at the cut no frame is missing or shown
-twice, and the sound goes on`, `the file holds a long recording once, and it opens as it was`,
-`what is left of the 30 minutes counts the empty scene it fills`;
-(`export/glad-off-thread.test.ts`) `a clip several scenes play goes to the .glad worker and back
-once`; (`packages/cli/tests/design-shared-clip.test.ts`) `the browser's page gets a clip that
-several scenes play once, in pieces`;
+`a recording longer than a scene goes on in the next one, the camera and the voice too`, `at the
+cut no frame is missing or shown twice, and the sound goes on`,
+`a deleted scene is not in the exported page`, `what is left of the 30 minutes counts the empty
+scene it fills`;
+(`video/split-recording.test.ts`) `every scene has its own pictures, none missing or in two files,
+from a key frame on`, `a screen that never changed is cut at the mark and shows its picture in both
+scenes`, `a rest too short for a scene takes some of the one before`, `the sound has a moment before
+the cut to come to its level, which the clip trims`, `the camera and the voice are cut where the
+screen is`, `a recording without a key frame to cut at is refused`;
 (`components/dialogs/record-screen.test.ts`) `a recording of 25 minutes is three scenes, taken back
-by one undo after its zooms`, `a recording past the 30 minutes of the video is offered as a file`,
+by one undo after its zooms`, `screen, voice and camera together stop at 380 MB, with a message, and
+land`, `a recording past the 30 minutes of the video is offered as a file`,
 `a scene filled while the recording is read leaves no room for it`, `Record asks for the screen first, then the
 microphone, and only for what was chosen`, `a microphone refused ends the sharing and says so`,
 `the recording lands in one undo step and its zooms in another`, `a recording the video cannot take

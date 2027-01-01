@@ -53,17 +53,6 @@ export const sceneLength = (page: Pick<Page, 'advanceAfter' | 'timeline'>): numb
   return own === undefined ? SCENE_DEFAULT : clampSceneLength(own)
 }
 
-/** `from` to `to` (ms) as the scenes it fills: each as long as one may be, none too short for one */
-export function sceneParts(from: number, to: number): { from: number; to: number }[] {
-  const parts = []
-  for (let start = from, end; start < to; start = end) {
-    end = Math.min(to, start + SCENE_MAX)
-    if (to - end < SCENE_MIN && end < to) end = to - SCENE_MIN
-    parts.push({ from: start, to: end })
-  }
-  return parts
-}
-
 /** the whole video's length, ms: its shown scenes one after the other, at most 30 minutes */
 export function videoLength(doc: Pick<ArtboardDocument, 'pages'>): number {
   let total = 0

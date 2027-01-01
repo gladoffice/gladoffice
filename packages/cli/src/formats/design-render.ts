@@ -303,35 +303,6 @@ export async function designToHyperFrames(
   }
 }
 
-/** characters: a text this long is an embedded file */
-const LONG_TEXT = 1024 * 1024
-/** characters of a file in one message */
-const PIECE = 32 * LONG_TEXT
-
-/**
- * `value`'s JSON with each long text once, beside it: the scenes of a long recording share one,
- * and a string of Node's holds 512 MB at most.
- */
-function jsonAndFiles(value: unknown): { json: string; files: string[] } {
-  const files: string[] = []
-  const json = JSON.stringify(value, (_, item: unknown) => {
-    if (typeof item !== 'string' || item.length < LONG_TEXT) return item
-    const known = files.indexOf(item)
-    return `\0${known < 0 ? files.push(item) - 1 : known}`
-  })
-  return { json, files }
-}
-
-/** The scripts that give the browser's page `doc` as `globalThis.gladofficeDoc`, run in order. */
-export function* documentMessages(doc: object): Generator<string> {
-  const { json, files } = jsonAndFiles(doc)
-  yield 'globalThis.gladofficeFiles = []; 0'
-  for (const [i, text] of files.entries())
-    for (let at = 0; at < text.length; at += PIECE)
-      yield `gladofficeFiles[${i}] = (gladofficeFiles[${i}] ?? '') + ${JSON.stringify(text.slice(at, at + PIECE))}; 0`
-  yield `globalThis.gladofficeDoc = JSON.parse(${JSON.stringify(json)}, (_, item) => typeof item === 'string' && item[0] === '\\0' ? gladofficeFiles[item.slice(1)] : item); delete globalThis.gladofficeFiles; 0`
-}
-
 /**
  * a local browser with the page script and the document loaded, its fonts declared;
  * `secure`: a page with a secure context (WebCodecs, for the MP4 export), which can fetch
@@ -369,7 +340,7 @@ export async function openBrowser(
     )
   })
   try {
-    for (const message of documentMessages(doc)) await browser.evaluate(message)
+    await browser.evaluate(`globalThis.gladofficeDoc = ${JSON.stringify(doc)}; 0`)
     // a 3D model the CLI added has no poster yet: drawn here, as the editor draws it
     const undrawn = hasModel3d(doc)
       ? ((await browser.limit(
@@ -393,7 +364,7 @@ function designFaceRules(doc: Awaited<ReturnType<typeof openDesign>>, env: NodeJ
     ? hostedFaceRules(
         dir,
         designFontFamilies(doc),
-        codePoints(jsonAndFiles([doc.pages, doc.captions]).json),
+        codePoints(JSON.stringify([doc.pages, doc.captions])),
       )
     : { css: '', declared: [] }
 }

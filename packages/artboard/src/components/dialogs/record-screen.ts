@@ -6,29 +6,29 @@ import { electron } from '@gladoffice/platform/desktop-window'
 import { releaseMicrophone as release } from '@gladoffice/platform/microphone'
 import { nextOrder, effectsOf, setEffects } from '../../animation/effects'
 import { t } from '../../i18n'
-import { recordScreen } from '../../media/screenRecording'
+import { keyFramesEvery, recordScreen } from '../../media/screenRecording'
 import { editor, findElement } from '../../store/editorStore.svelte'
 import { CAMERA_BITS } from '../../talk/camera'
 import { Takes } from '../../talk/takes'
 import type { TalkClip } from '../../types-show'
 import { zoomStops, type ActionMark } from '../../video/action-zooms'
-import { VIDEO_MAX } from '../../video/model'
+import { SCENE_MAX, VIDEO_MAX } from '../../video/model'
 import { addScreenScenes, screenRoom, type ScreenPart } from '../../video/screen-scene'
 import { stopsBetween, zoomSteps } from '../../video/zoom-path'
 import { toastWithUndo } from '../actions'
 import type { EditorConfig } from '../config'
 import { importMedia } from '../import-media'
 import { offerRecording } from '../offer-recording'
-import { toast } from '../overlays.svelte'
+import { errorToast, toast } from '../overlays.svelte'
 import { ui } from '../uiState.svelte'
 import { VOICE_TYPES } from '../video/audio/record'
 
 /** small letters stay sharp when zoomed in on; a screen mostly at rest takes far less */
 const SCREEN_BITS = 4_000_000
-/** its data URL still fits in a string, 2^29 characters in Chrome and Node: 13 minutes at full rate */
-const SCREEN_BYTES = 380 * 1024 * 1024
-/** half an hour stays under the 50 MB of an audio clip */
-const VOICE_BITS = 128_000
+/** all of it still fits in one HTML file's string, 2^29 characters: 11 minutes at full rate */
+const MOST_BYTES = 380 * 1024 * 1024
+/** ms: a scene's camera file begins at a key frame, at most this long before the scene does */
+const CAMERA_KEYS = 1000
 
 interface ScreenDevices {
   screen: MediaStream
@@ -56,7 +56,11 @@ export async function recordScene(
   try {
     recording = recordScreen(screen, {
       limit: VIDEO_MAX,
-      maxBytes: SCREEN_BYTES,
+      full(bytes) {
+        if (bytes + (voices?.bytes ?? 0) + (pictures?.bytes ?? 0) < MOST_BYTES) return false
+        toast(t('The recording stopped because it reached 380 MB.'))
+        return true
+      },
       videoBitsPerSecond: SCREEN_BITS,
       onstart() {
         since = performance.now()
@@ -64,7 +68,7 @@ export async function recordScene(
           voice &&
           new Takes(
             voice,
-            { types: VOICE_TYPES, audioBitsPerSecond: VOICE_BITS },
+            { types: VOICE_TYPES },
             clock,
             lost(t('The microphone stopped. What was recorded is kept.')),
           )
@@ -74,6 +78,7 @@ export async function recordScene(
               {
                 types: ['video/webm;codecs=vp9', 'video/webm', 'video/mp4'],
                 videoBitsPerSecond: CAMERA_BITS,
+                ...keyFramesEvery(CAMERA_KEYS),
               },
               clock,
               lost(t('The camera picture stopped. What was recorded is kept.')),
@@ -116,21 +121,48 @@ export async function recordScene(
       takes?.clips(length).catch(() => (toast(message), [])) ?? []
     const sound = await clips(voices, t('The microphone could not be used.'))
     const picture = await clips(pictures, t('The camera could not be used.'))
-    const media = await importMedia(file, editor.doc.width)
+    const parts = await scenesOf(file, length, picture, sound)
     // measured now: the video may have grown while the recording was read
     const fits = length <= screenRoom(editor.doc, page)
-    if (media && !fits) toast(t('A video is at most 30 minutes long.'))
-    if (!media || !fits) return await offerAll(saveExport, file, sound, picture)
-    const take = { screen: media, duration: length, voice: sound, camera: picture }
-    editor.mapApart((doc) => void (landed = addScreenScenes(doc, page, take)))
+    if (parts && !fits) toast(t('A video is at most 30 minutes long.'))
+    if (!parts || !fits) return await offerAll(saveExport, file, sound, picture)
+    editor.mapApart((doc) => void (landed = addScreenScenes(doc, page, parts)))
     if (editor.page.id === page) {
       editor.setPageIndex(editor.doc.pages.findIndex(({ id }) => id === landed[0]!.page))
-      editor.select([media.id])
+      editor.select([landed[0]!.el.id])
     }
   } finally {
     ended?.()
   }
   if (zoom) await addZooms(landed, marks?.length ? marks : await watch(file), length)
+}
+
+/** the recording as its scenes, each with files of its own; null after telling why there are none */
+async function scenesOf(
+  file: File,
+  length: number,
+  camera: readonly TalkClip[],
+  voice: readonly TalkClip[],
+) {
+  try {
+    const parts =
+      length > SCENE_MAX
+        ? await (
+            await import('../../video/split-recording')
+          ).splitRecording(file, length, camera, voice)
+        : [{ from: 0, to: length, offset: 0, file, camera, voice }]
+    const scenes = []
+    for (const part of parts) {
+      const own = new File([part.file], file.name, { type: file.type })
+      const screen = await importMedia(own, editor.doc.width)
+      if (!screen) return null
+      scenes.push({ ...part, screen })
+    }
+    return scenes
+  } catch (error) {
+    errorToast(t('Could not import {name}', { name: file.name }), error)
+    return null
+  }
 }
 
 /** a recording that cannot be decoded has no marks */
@@ -156,12 +188,11 @@ async function offerAll(
 }
 
 /** a part's element, unless it was changed or deleted since it landed */
-function untouched({ page, id, from }: ScreenPart, pages = editor.doc.pages) {
+function untouched({ page, el: { id, clip } }: ScreenPart, pages = editor.doc.pages) {
   const scene = pages.find((p) => p.id === page)
   const el = scene && findElement(scene, id)
   if (el?.type !== 'media' || el.time) return null
-  const { offset = 0, ...changed } = el.clip ?? {}
-  return offset === from && !Object.keys(changed).length ? { scene: scene!, el } : null
+  return JSON.stringify(el.clip) === JSON.stringify(clip) ? { scene: scene!, el } : null
 }
 
 /** the zooms of the recording's parts that nobody touched while they were looked for */

@@ -3427,6 +3427,8 @@ export default {
     'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
   Microphone: '麦克风',
   'Zoom in where things happen': '在操作处放大',
+  'The recording stopped because it reached 380 MB.':
+    'The recording stopped because it reached 380 MB.',
   'This browser could not record the screen.': '此浏览器无法录制屏幕。',
   'Nothing to zoom in on was found in the recording.': '录制内容中没有找到需要放大的地方。',
   'Zooms were added where things happen in the recording.': '已在录制内容的操作处添加缩放。',

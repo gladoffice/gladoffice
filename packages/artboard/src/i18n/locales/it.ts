@@ -3615,6 +3615,8 @@ export default {
     'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
   Microphone: 'Microfono',
   'Zoom in where things happen': 'Ingrandisci dove succede qualcosa',
+  'The recording stopped because it reached 380 MB.':
+    'The recording stopped because it reached 380 MB.',
   'This browser could not record the screen.':
     'Questo browser non è riuscito a registrare lo schermo.',
   'Nothing to zoom in on was found in the recording.':
