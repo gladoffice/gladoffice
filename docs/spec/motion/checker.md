@@ -105,7 +105,12 @@ time, the last scene (the end card) left out, in which two or more texts of diff
 opaque and on screen, overlapping across by at least 30 % of the narrower one or aligned at
 the left within twice the smaller size, one above the other with a gap of at most 1.5× the
 larger size. The showcase pieces that read as motion design show it 0 % of the time, ours
-58 %: a headline over a subline is a slide.
+58 %: a headline over a subline is a slide. Lettering in the picture is not a block of the
+page (decision 2027-01-01): a pair does not count when its texts belong to different camera
+layers (a caption over a label in the filmed world), or when one of them stands in a group
+with a picture, other than a camera layer (the name on a slate somebody carries, a flag in a
+cake). A plate of plain shapes is no such thing: a slide's card stays a slide. All 201 old
+films recorded with this fail still fail.
 
 ## Warnings
 
@@ -362,7 +367,9 @@ exit not shorter than its entrance warns`, `overshoot on text warns`, `text-led 
 against its photo warns, and not with the camera, breathing, as a wipe, on a drawn ground or
 breaking out of its frame`, `a photo zoomed past 1.15x its fitted size warns`, `a large
 picture moving fast without blur warns, and with blur does not`, `a headline stacked over a
-subline warns and over 40 % of the film fails`, `shots without an actor warn`, `shots without
+subline warns and over 40 % of the film fails`, `lettering on a pictured thing or in the filmed
+world is not a block with a caption`, `a headline and subline in one camera layer or on a
+plain plate still fail`, `shots without an actor warn`, `shots without
 a turn warn`, `an end card standing still for over 1.2 s warns`, `landings only and no
 crossing is noted`, `a step starting away from where its element stands warns as a jump`, `the
 same move eased over its run is not a jump, nor is an element appearing at its time`, `a snap

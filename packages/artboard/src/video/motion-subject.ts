@@ -33,6 +33,22 @@ function stacked(a: Box, sa: number, b: Box, sb: number): boolean {
 }
 
 /**
+ * Where a scene's texts stand: the camera layers a text moves with, and whether it is lettering
+ * on a pictured thing (in a group with a picture that is not a camera layer).
+ */
+function places(scene: FilmScene) {
+  const things = new Set(
+    scene.leaves
+      .filter((l) => l.picture)
+      .flatMap((l) => l.groups.filter((g) => !scene.cameras.has(g))),
+  )
+  return scene.leaves.map((l) => ({
+    camera: l.groups.filter((g) => scene.cameras.has(g)).join('/'),
+    lettering: l.groups.some((g) => things.has(g)),
+  }))
+}
+
+/**
  * The share of the film's time, its last scene (the end card) left out, in which two texts of
  * different sizes stand stacked in one block, and when it is first so.
  */
@@ -46,7 +62,8 @@ export function textStack(film: Film): {
   let hits = 0
   let first: { scene: number; at: number; ids: string[] } | undefined
   for (const scene of film.scenes.slice(0, -1)) {
-    const texts = scene.leaves.flatMap((l, j) => (l.text ? [{ l, j }] : []))
+    const at = places(scene)
+    const texts = scene.leaves.flatMap((l, j) => (l.text && !at[j]!.lettering ? [{ l, j }] : []))
     scene.frames.forEach((f, k) => {
       frames++
       const shown = texts.filter(
@@ -55,11 +72,19 @@ export function textStack(film: Film): {
       const sized = shown.map(({ l, j }) => {
         const box = boxAt(scene, k, j)
         const scale = (box[2] - box[0]) / Math.max(1, l.el.width)
-        return { id: l.id, box, size: ((l.el as TextElement).fontSize ?? 16) * scale }
+        return {
+          id: l.id,
+          camera: at[j]!.camera,
+          box,
+          size: ((l.el as TextElement).fontSize ?? 16) * scale,
+        }
       })
       for (let a = 0; a < sized.length; a++)
         for (let b = a + 1; b < sized.length; b++)
-          if (stacked(sized[a]!.box, sized[a]!.size, sized[b]!.box, sized[b]!.size)) {
+          if (
+            sized[a]!.camera === sized[b]!.camera &&
+            stacked(sized[a]!.box, sized[a]!.size, sized[b]!.box, sized[b]!.size)
+          ) {
             hits++
             first ??= { scene: scene.index, at: f.t, ids: [sized[a]!.id, sized[b]!.id] }
             return
