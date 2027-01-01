@@ -5,6 +5,7 @@ import { OpError } from '@gladoffice/platform/op-catalog'
 import { SHAPE_ID_NOTE } from '../data/shape-id-note'
 import { isShapeId, resolveShapeId } from '../data/shapes'
 import { LIMITS } from '../export/glad-limits'
+import { estimateTextHeight } from '../layout/cut'
 import { newImageSource } from '../media/slot'
 import { ELEMENT_ROLES, SECTION_KINDS, type ElementRole } from '../roles'
 import { NUMBER_STYLES } from '../text/list'
@@ -463,6 +464,9 @@ export function newElementOf(
     const typed = [...textParagraphs(el)]
     if (turnTyped('', typed, el)) setParagraphs(el, typed)
   }
+  // until the canvas measures it, layout and arrange ops take the stored height as the text's own
+  if (el.type === 'text' && plain.height === undefined && el.autoHeight !== false && !el.vertical)
+    el.height = estimateTextHeight(el, el.width)
   if (id !== undefined) el.id = id
   if (el.type === 'image' && el.src) newImageSource(el) // a video src: a video (video.md 11)
   const refused = living && writeLiving(el, living)

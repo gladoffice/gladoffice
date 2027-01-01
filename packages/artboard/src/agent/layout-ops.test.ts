@@ -388,6 +388,25 @@ describe('layout ops', () => {
     expect(failure(site('app'), [{ op: 'makePageResponsive', page: 0 }])).toMatch(/websites only/)
   })
 
+  it('a page of texts added without a height can be made responsive; a refusal names the element', () => {
+    const page = (height?: number) => {
+      const text = { type: 'text', x: 80, width: 900, lineHeight: 1.5, height }
+      const bar = { type: 'shape', x: 0, y: 720, width: 1440, height: 180, fill: '#1D2B36' }
+      const lines = 'Coupure Links 120\nMonday to Friday'
+      return [
+        { op: 'addPage' },
+        { ...text, id: 'mail', y: 580, fontSize: 22, text: 'hello@example.com' },
+        { ...bar, id: 'bar' },
+        { ...text, id: 'foot', y: 770, fontSize: 18, text: lines },
+      ].map((e) => ('op' in e ? e : { op: 'addElement', page: 1, element: e }))
+    }
+    const responsive = { op: 'makePageResponsive', page: 1 }
+    const out = run(site(), [...page(), responsive])
+    expect(out.pages[1]!.autoLayout).toBeDefined()
+    expect(find(out, 'mail').height).toBe(33)
+    expect(failure(site(), [...page(50), responsive])).toMatch(/\(element "foot" by 17 px\)/)
+  })
+
   it('layout ops refuse what the Layout popover does not offer, with the reason', () => {
     for (const kind of ['design', 'deck'] as const)
       expect(failure(site(kind), [{ op: 'setSizing', id: 'c1', width: 'fill' }])).toMatch(

@@ -1222,6 +1222,11 @@ font size, 0.5..4)`, `rotation (degrees)`, …), and a refused value names the f
   `lightning`; tick, checkmark → `check`; an OOXML preset name (`roundRect`, `star7`,
   `flowChartDecision`) → the shape that draws it. Any other name is refused with the
   list of names (`an unknown shape name is refused with the valid names`).
+- **A text's height.** A text `addElement` makes without `height` stores the estimated height of
+  its lines (`estimateTextHeight`), not the 50 px of a new box, so the layout ops of the same
+  batch find it where it is drawn. `makePageResponsive` names the element it would move (`a page
+of texts added without a height can be made responsive; a refusal names the element`; agent
+  trial, 2027-01-01).
 - **Your own ids.** `addElement`'s `element.id` names the new element (unique in the
   document, else the op is refused); later ops of the same batch may target it, so a
   batch that adds a card and styles it needs no second call. Each record of a batch
