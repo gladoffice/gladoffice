@@ -743,6 +743,7 @@ function measureWords(
     for (const run of runs) {
       let piece: Piece | null = null
       let clusterRect: DOMRect | undefined
+      let lastFit: Fit | undefined
       for (const { at, char, rect } of line.chars) {
         if (offset + at < run.start || offset + at >= run.end) continue
         const separateSpace = /\s/u.test(char) && !keepSpaces
@@ -753,7 +754,8 @@ function measureWords(
         // a grapheme's code points share one rect: only a new cluster starts a piece
         if (split && rect !== clusterRect) piece = null
         const fit = split ? undefined : fitOf(char, rect.width, square)
-        if (fit !== piece?.fit || fit === 'start' || fit === 'end') piece = null
+        if (fit !== lastFit || fit === 'start' || fit === 'end') piece = null
+        lastFit = fit
         clusterRect = rect
         const left = rect.left - origin.left
         const right = rect.right - origin.left
