@@ -10,6 +10,7 @@ import {
   type InstrumentPreset,
   type KeyInfo,
   type NoteEvent,
+  type TimedEvent,
   type VoiceNo,
 } from '@gladoffice/music-core'
 import type { DrawnSyllable } from './lyric-text'
@@ -69,8 +70,10 @@ export const REST_INK: Record<string, [below: number, above: number]> = {
 }
 /** free room between a moved rest and the nearest notehead, in staff spaces */
 export const REST_CLEARANCE = 0.25
-export const staffVoices = (events: StaffEvent[]): VoiceNo[] =>
-  VOICE_NUMBERS.filter((v) => events.some((e) => (e.voice ?? 1) === v))
+export const staffVoices = (events: StaffEvent[]): readonly VoiceNo[] =>
+  (timingOf(events).voices ??= VOICE_NUMBERS.filter((v) =>
+    events.some((e) => (e.voice ?? 1) === v),
+  ))
 
 /** Where each drum preset sits on a percussion staff (VexFlow keys). */
 const KIT: Partial<Record<InstrumentPreset, string>> = {
@@ -109,14 +112,36 @@ export const drumStroke =
           ...(Array.isArray(e.tie) ? { tie: e.tie.length > 0 || undefined } : {}),
         }
 
+export interface TimedStaffEvent extends Omit<TimedEvent, 'event'> {
+  event: StaffEvent
+}
+/**
+ * The times of a bar's events, worked out once: the layout and the drawing ask for them many
+ * times over, and a bar an edit leaves alone keeps its list (full-score.ts). A list is never
+ * changed once made.
+ */
+interface Timing {
+  voices?: readonly VoiceNo[]
+  staves: (readonly TimedStaffEvent[] | undefined)[]
+  order?: readonly (TimedStaffEvent & { voice: VoiceNo })[]
+}
+const timings = new WeakMap<StaffEvent[], Timing>()
+function timingOf(events: StaffEvent[]): Timing {
+  let timing = timings.get(events)
+  if (!timing) timings.set(events, (timing = { staves: [] }))
+  return timing
+}
+
 /** Placement and indices inside one voice, using the format core's tuplet/grace rules. */
-export function timeStaff(events: StaffEvent[], voice: VoiceNo = 1) {
-  const own = events.filter((e) => (e.voice ?? 1) === voice)
-  return timeVoice(own.map((e) => ({ ...e, pitch: e.pitches?.[0] ?? null }))).map((t) => ({
+export function timeStaff(events: StaffEvent[], voice: VoiceNo = 1): readonly TimedStaffEvent[] {
+  const { staves } = timingOf(events)
+  return (staves[voice] ??= timeVoiceOf(events.filter((e) => (e.voice ?? 1) === voice)))
+}
+const timeVoiceOf = (own: StaffEvent[]): TimedStaffEvent[] =>
+  timeVoice(own.map((e) => ({ ...e, pitch: e.pitches?.[0] ?? null }))).map((t) => ({
     ...t,
     event: own[t.index]!,
   }))
-}
 
 /** A beat's key: tuplet starts are fractions, so one beat in two voices may differ in the last bits. */
 export const beatKey = (start: number) => Math.round(start * 1000) / 1000
@@ -129,9 +154,9 @@ export const overlaps = (
 
 /** Every voice's events in time order (voice order at one start), graces included. */
 export const timeOrder = (events: StaffEvent[]) =>
-  staffVoices(events)
+  (timingOf(events).order ??= staffVoices(events)
     .flatMap((voice) => timeStaff(events, voice).map((t) => ({ ...t, voice })))
-    .sort((a, b) => a.start - b.start || a.voice - b.voice)
+    .sort((a, b) => a.start - b.start || a.voice - b.voice))
 
 /** One line of words under a staff: a verse, or one voice's words of it. */
 export interface LyricRow {

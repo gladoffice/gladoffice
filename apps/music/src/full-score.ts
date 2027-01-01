@@ -17,6 +17,7 @@ import {
   trackTab,
   trackTranspose,
   type ArrangedEvent,
+  type Bar,
   type MusicDoc,
   type TimelineBar,
   type Track,
@@ -27,6 +28,7 @@ import {
   sectionNotation,
   trackBarEvents,
   type FlowBar,
+  type KeptLayout,
   type LaidSystem,
 } from './layout'
 import type { StaffSpec } from './notation'
@@ -253,6 +255,12 @@ export function fullScore(doc: MusicDoc): FullScore {
   return { bars, staves }
 }
 
+/**
+ * Each bar's events as its staves show them, and the setting they were read in. An edit keeps
+ * the bars it does not change (format-ops.md, Op catalog), so only the others are read again.
+ */
+const shownBars = new WeakMap<Bar, { setting: string; events: StaffEvent[][]; kept: KeptLayout }>()
+
 /** The rests of a bar the form never plays. */
 const restBar = (ticks: number): StaffEvent[] =>
   fillTicks(ticks).map((dur) => ({ pitches: null, dur }))
@@ -292,6 +300,27 @@ export function layoutScore(
   const trackOf = (staff: FullStaff) =>
     staff.kind === 'notes' ? doc.tracks.find((t) => t.id === staff.track) : undefined
   const tabs = staves.map((staff) => trackTab(doc, trackOf(staff)))
+  // the accompaniment comes from the whole song, a tablature's strings from the bars before
+  const setting =
+    score || tabs.some((tab) => tab.size)
+      ? undefined
+      : JSON.stringify([
+          doc.lyrics?.default,
+          staves.map(({ track }) => [
+            track,
+            trackTranspose(doc, track),
+            doc.tracks.find((t) => t.id === track)!.instrument.preset,
+          ]),
+        ])
+  const shownBar = (bar: Bar, ticks: number, key: string) => {
+    const at = `${ticks}|${key}|${setting}`
+    let shown = shownBars.get(bar)
+    if (shown?.setting !== at) {
+      const events = staves.map(({ track }) => trackBarEvents(doc, bar, track, ticks, key))
+      shownBars.set(bar, (shown = { setting: at, events, kept: {} }))
+    }
+    return { events: shown.events, kept: shown.kept }
+  }
   let index = 0
   const flow: FlowBar[] = doc.sections.flatMap((section) => {
     const contexts = sectionNotation(doc, section, tempo)
@@ -307,16 +336,20 @@ export function layoutScore(
         sectionName: section.name,
         sectionStart: i === 0,
         bar: i + 1,
-        events: staves.map((staff, k) => {
-          if (staff.kind === 'notes')
-            return trackBarEvents(doc, bar, staff.track, ticks, contexts[i]!.key, tabs[k])
-          if (pass < 0) return restBar(ticks)
-          const events = staff.bars[pass]!
-          const last = events.at(-1)
-          if (tiesOn || !last?.tie) return events
-          const { tie: _tie, ...untied } = last
-          return [...events.slice(0, -1), untied]
-        }),
+        ...(setting !== undefined
+          ? shownBar(bar, ticks, contexts[i]!.key)
+          : {
+              events: staves.map((staff, k) => {
+                if (staff.kind === 'notes')
+                  return trackBarEvents(doc, bar, staff.track, ticks, contexts[i]!.key, tabs[k])
+                if (pass < 0) return restBar(ticks)
+                const events = staff.bars[pass]!
+                const last = events.at(-1)
+                if (tiesOn || !last?.tie) return events
+                const { tie: _tie, ...untied } = last
+                return [...events.slice(0, -1), untied]
+              }),
+            }),
         ...(held
           ? {
               clefs: staves.map(({ kind, track, clef }) =>

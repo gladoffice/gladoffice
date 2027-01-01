@@ -250,7 +250,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
       ottava[s] = lines8.out
       const multi = staffVoices(bar.events[s]!).length > 1
       const voices = staffVoices(bar.events[s]!).flatMap((v) => {
-        const timed = timeStaff(bar.events[s]!, v)
+        const timed = [...timeStaff(bar.events[s]!, v)]
         // A dangling grace is a check warning; it has no main note to attach to.
         while (timed.at(-1)?.event.grace) timed.pop()
         if (!timed.length) return []
