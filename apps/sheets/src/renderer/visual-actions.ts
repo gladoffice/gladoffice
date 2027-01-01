@@ -525,7 +525,7 @@ export async function buildAiChartEdit(
           (n) => t('appSeriesN', { n }),
         )
       : {}
-  const drawn = seriesEdit.seriesSet ? applyChartStateEdit(chart, seriesEdit) : chart
+  const drawn = 'seriesSet' in seriesEdit ? applyChartStateEdit(chart, seriesEdit) : chart
   return {
     ...edit,
     ...seriesEdit,
