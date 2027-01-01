@@ -90,7 +90,7 @@ async function pdfData(args: Args, ctx: Ctx, write: boolean) {
   const { loadPdfium, configurePdfFonts, pdfLoadCliError, engineLoadError } =
     await import('../formats/pdf')
   await loadPdfium()
-  await configurePdfFonts()
+  await configurePdfFonts(ctx)
   const { cleanPdf } = await import('@gladoffice/pdf/headless')
   const { bytes, found } = await cleanPdf(readInput(path)).catch((error) => {
     throw pdfLoadCliError(engineLoadError(error), undefined)

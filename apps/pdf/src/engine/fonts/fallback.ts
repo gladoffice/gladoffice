@@ -287,13 +287,21 @@ async function gunzip(bytes: Uint8Array): Promise<Uint8Array> {
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
+async function fetchProgram(url: string | undefined): Promise<Uint8Array | null> {
+  if (!url) return null;
+  const response = await fetch(url, {
+    signal: AbortSignal.timeout(60_000),
+    credentials: 'omit',
+  });
+  return response.ok ? new Uint8Array(await response.arrayBuffer()) : null;
+}
+
 async function readProgram(source: FallbackFontSource): Promise<Uint8Array | null> {
   if (source.bytes?.length) return source.bytes;
-  if (!source.url) return null;
   const cache = source.cache;
   const validate = (bytes: Uint8Array) =>
     bytes.length > 0 && (!source.sha256 || sha256Hex(bytes) === source.sha256);
-  if (cache) {
+  if (cache && source.url) {
     try {
       const bytes = await cache.get(source.url);
       if (bytes) {
@@ -304,16 +312,12 @@ async function readProgram(source: FallbackFontSource): Promise<Uint8Array | nul
       /* A cache failure must not prevent a network load. */
     }
   }
-  const response = await fetch(source.url, {
-    signal: AbortSignal.timeout(60_000),
-    credentials: 'omit',
-  });
-  if (!response.ok) return null;
-  let bytes: Uint8Array = new Uint8Array(await response.arrayBuffer());
+  let bytes = await (source.load?.() ?? fetchProgram(source.url));
+  if (!bytes) return null;
   // Programs over the hosting size limit are served gzipped (RareHan.ttf.gz).
   if (bytes[0] === 0x1f && bytes[1] === 0x8b) bytes = await gunzip(bytes);
   if (!validate(bytes)) return null;
-  if (cache) {
+  if (cache && source.url) {
     try {
       await cache.put(source.url, bytes);
     } catch {
@@ -341,7 +345,8 @@ export async function loadFontProgram(source: FallbackFontSource): Promise<Uint8
   return entry.pending;
 }
 
-const configured = (source: FallbackFontSource) => !!(source.family || source.bytes || source.url);
+const configured = (source: FallbackFontSource) =>
+  !!(source.family || source.bytes || source.url || source.load);
 
 function fallbackShelves(): Shelf[] {
   return [
@@ -351,13 +356,32 @@ function fallbackShelves(): Shelf[] {
   ].flatMap(([source, family]) => (configured(source) ? [programShelf(source, family)] : []));
 }
 
+const BOX = '□';
+/** Draws the characters of an `optional` program that is not to be had, each as a box. */
+let boxes: FallbackFont | null = null;
+
+/** The characters drawn as boxes since the last reset. */
+export const boxedCharacters = () => String.fromCodePoint(...(boxes?.coverage.keys() ?? []));
+
+async function drawAsBoxes(chars: string): Promise<boolean> {
+  const region = getCjkRegion();
+  await prepare(programShelf(getRegionalFontSource(region), REGIONAL_FAMILIES[region]), BOX);
+  const font = fallbackFontFor(BOX);
+  if (!font) return false;
+  const glyph = font.coverage.get(BOX.codePointAt(0)!)!;
+  const coverage = new Map(boxes?.coverage);
+  for (const ch of chars) coverage.set(ch.codePointAt(0)!, glyph);
+  boxes = { ...font, id: `boxes#${++generation}`, coverage };
+  return true;
+}
+
 /** A prepared fallback program that draws the whole of `text`, never missing glyphs. */
 export function fallbackFontFor(text: string): FallbackFont | null {
   for (const shelf of fallbackShelves()) {
     const font = covering(shelf, text);
     if (font) return font;
   }
-  return null;
+  return boxes && fontCovers(boxes, text) ? boxes : null;
 }
 
 /** A prepared subset of `family` that draws the whole of `text`, or null. */
@@ -402,7 +426,10 @@ export async function ensureFontsForText(text: string): Promise<void> {
   if (!uncovered()) return;
   const rareHan = getRareHanFontSource();
   if (hasCjk(uncovered()) && configured(rareHan)) {
-    if (await prepare(programShelf(rareHan, 'GladOffice Rare Han'), uncovered()))
+    if (
+      (await prepare(programShelf(rareHan, 'GladOffice Rare Han'), uncovered())) &&
+      !(rareHan.optional && (await drawAsBoxes([...uncovered()].filter(hasCjk).join(''))))
+    )
       throw new FallbackFontError('download', uncovered());
   }
   const missing = uncovered();
@@ -462,4 +489,5 @@ export function warmFamilyFont(family: string, text: string): void {
 export function resetFallbackFonts(): void {
   familyShelves.clear();
   programShelves = new WeakMap();
+  boxes = null;
 }

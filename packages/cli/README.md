@@ -691,6 +691,15 @@ folder (`GLADOFFICE_CACHE_DIR`, else `~/.cache/gladoffice`, `~/Library/Caches/gl
 `%LOCALAPPDATA%\gladoffice\Cache`). Offline, set `GLADOFFICE_TESSDATA_DIR` to a folder
 holding the `<lang>.traineddata.gz` files; nothing is downloaded then.
 
+### Rare Chinese characters in a PDF
+
+`pdf apply` embeds the fonts its texts need from the package. For Chinese characters of Unicode's
+extensions B to F (such as 𠀀) it downloads one more font (18 MB) from gladoffice.com the first
+time, says so, checks it as the OCR data above and keeps it in the same cache folder. Without a
+connection the op that needs it is refused, and once downloaded it works offline, as every other
+text does. `GLADOFFICE_LIBRARY_SITE=off` (Libraries, below) allows no such download: the
+characters are drawn as □ and a `font_missing` warning names the font.
+
 ### Libraries
 
 The template and music libraries are not in the package. `design search`, a library id in
@@ -876,7 +885,8 @@ http and https to public hosts (no loopback, private or link-local address, ever
 checked again), at most 50 MB per picture (20 MB in a workbook) and 60 s per download, retries
 included (a host name's lookup keeps the system's own limit); a picture that cannot be downloaded rejects only its op. A web address in a
 `.glad` design stays a reference and is never fetched. The only other requests are the OCR
-language data from gladoffice.com (OCR, above), library templates and music from its sites when
+language data and the font for rare Chinese characters from gladoffice.com (OCR and Rare Chinese
+characters in a PDF, above), library templates and music from its sites when
 a command needs one (Libraries, above), the release list from GitHub and the site you name for
 `verify-site`, Cloudflare's or GitHub's sign-in for `login` and `logout`, their API for
 `publish`, GitHub's for `content`, and, in the MCP server's remote mode, the URLs a client
