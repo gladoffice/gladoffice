@@ -2650,7 +2650,9 @@ TypeScript compiler and no OpenCC`.
     so a stack trace still says where; there are no source maps. The Docs and SVG Vector editors'
     dictionaries beside English are stubs that throw (the CLI speaks English), as is
     node-fetch; lucide's icons, all of which a drawing may name, are there once (its ES build),
-    not a second time as its CommonJS table.
+    not a second time as its CommonJS table. The font for Chinese characters of extensions B
+    to F (18 MB, a quarter of the tarball) is not in the package: the first text that needs it
+    downloads it from gladoffice.com ([fonts.md](fonts.md), PDF editor).
     `packages/cli/tests/dist.test.ts`: `the package carries nothing no command reads`;
     `packages/cli/tests/packed-commands.test.ts` runs every command from the packed tarball in
     an empty folder, and `no command is left out` of it.

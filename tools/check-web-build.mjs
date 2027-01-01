@@ -9,6 +9,7 @@ import {
   musicLibraryErrors,
 } from '../packages/music-library/scripts/budgets.mjs'
 import { misroutedFiles, readSiteWorkers } from '../apps/web/config/site-workers.ts'
+import { RARE_HAN } from '../packages/cli/src/rare-han-pin.ts'
 import { kindsWith } from '../apps/web/src/shell-registry.ts'
 import { decodeSummary } from '../packages/templates/scripts/summary-core.mjs'
 import {
@@ -85,6 +86,7 @@ import {
 import { flyThroughLazyErrors, flyThroughRuntimeChecks } from './check-web-build/fly-through.mjs'
 import { packedCopyErrors, readPins } from './check-web-build/packs.mjs'
 import {
+  cliDownloadErrors,
   converterErrors,
   fontsInSiteErrors,
   fontStylesheetErrors,
@@ -187,6 +189,7 @@ export {
   lazyShellPrecacheErrors,
 } from './check-web-build/viewers.mjs'
 export {
+  cliDownloadErrors,
   hostLimitErrors,
   nearLimitWarnings,
   headerFileErrors,
@@ -497,6 +500,7 @@ async function main() {
   })
   if (pictureSites.length) errors.push(...picturesInSiteErrors('dist', distFiles, 'templates/img/'))
   errors.push(
+    ...cliDownloadErrors(dist, RARE_HAN.path),
     ...trueTypeFaceErrors(
       distFiles
         .filter((file) => file.path.startsWith('assets/') && file.path.endsWith('.css'))

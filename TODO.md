@@ -941,6 +941,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 ### Done
 
+- [x] The font for rare Chinese characters (18 MB) out of the `gladoffice` npm package (2027-01-01): downloaded from gladoffice.com at its first use, checked and kept; boxes and a `font_missing` warning with `GLADOFFICE_LIBRARY_SITE=off` (docs/spec/fonts.md, PDF editor).
 - [x] The `gladoffice` npm package without what no command runs (2027-01-01): minified chunks, no dictionaries beside English, no node-fetch, lucide's icons once instead of twice; `packages/cli/tests/packed-commands.test.ts` runs every command from the packed tarball in an empty folder (docs/spec/architecture.md, The `gladoffice` npm package).
 - [x] Image editor: "My looks", flare and rainbow placed by handles on the canvas, and a look as a group of adjustment layers for the 12 looks made of adjustments alone (2026-12-31) — spec: docs/spec/image-editor.md, Looks › My looks and As adjustment layers; Light and style effects
 - [x] Image editor: six light and style effects (2026-12-30; commit: "Image editor: light leak, halation, halftone, glitch, pencil sketch and comic in the Filter menu") — spec: docs/spec/image-editor.md, Light and style effects

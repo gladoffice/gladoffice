@@ -439,6 +439,7 @@
 
 ### Changed
 
+- The npm package is over a quarter smaller to download. The font for rare Chinese characters (Unicode extensions B to F, 18 MB) is no longer in it: the first `pdf apply` text that needs it downloads it from gladoffice.com, checks it and keeps it in the cache folder; without a connection that op is refused.
 - `convert --to avif` and `image apply` write screenshots and graphics up to 2 megapixels (1920 × 1080) with the WebAssembly encoder where the native one is installed too: the files are about a third smaller and take a few seconds longer. Photos and larger pictures stay native. The WebAssembly encoder writes every graphic with full colour resolution (4:4:4), so thin lines of different colours no longer run together.
 - `sheet apply` (MCP `sheet_apply`): `addTableRow` at the end of a table lengthens the references to a whole column of its data (`SUM(B2:B10)`, names, charts, rules), as Excel does. A running total (`B$2:B10`) stays.
 - OCR of a scanned PDF (`pdf apply` with `pdf_ocr`, `convert`, a recipe's OCR step; MCP `pdf_apply`, `convert`) reads up to four pages at once when cores and free memory allow it (it was two): eight pages in 10 s instead of 15 s.

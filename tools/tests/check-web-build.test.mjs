@@ -12,6 +12,7 @@ import {
   fontStylesheetErrors,
   fontsInSiteErrors,
   trueTypeFaceErrors,
+  cliDownloadErrors,
   rasterFormatErrors,
   headerFileErrors,
   hostLimitErrors,
@@ -933,6 +934,13 @@ test('font files in the main site fail a build with a font site', () => {
     fontsInSiteErrors([{ path: 'assets/0123456789abcdef-Dk3l2Q_x.woff2' }], hosted).join(),
     /hosted font/,
   )
+})
+
+test('a build without the font the command line downloads fails the build check', () => {
+  // docs/spec/fonts.md, PDF editor
+  assert.deepEqual(cliDownloadErrors(import.meta.dirname, 'check-web-build.test.mjs'), [])
+  const [error] = cliDownloadErrors(import.meta.dirname, 'assets/Other-abc.gz')
+  assert.match(error, /rare-han-pin\.ts/)
 })
 
 test('a TrueType file in a built @font-face rule fails the build check', () => {

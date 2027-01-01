@@ -4,8 +4,7 @@
  * our own site, checked against the pins and cached, or from a local folder; the recognizer
  * is `@gladoffice/ocr` through the PDF editor's code (`@gladoffice/pdf/ocr`, its headless ops).
  */
-import { createHash, randomUUID } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { ocrLanguagesWith } from '@gladoffice/i18n/ocr-languages'
 import type { Pixels } from '@gladoffice/image-editor/pixels'
@@ -17,21 +16,17 @@ import { flagString, type ParsedArgs } from '../args'
 import { ocrWorkers } from '../commands/convert-pool'
 import { gladofficeCacheDir } from '../config-dir'
 import { readInput } from '../fs'
+import { pinnedFile, unavailableFile } from '../pinned-download'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT } from '../result'
 import { checkoutTessdataDir, ocrWorkerPath } from '../resources'
 import type { PictureBrowser } from './image-browser'
 import { assertPdfExportable, configurePdfFonts, engineLoadError, loadPdfium } from './pdf'
 
-/** the app's origin: the only host the language data comes from */
-const SITE = 'https://gladoffice.com/'
 const OFFLINE =
   'connect to the internet once, or set GLADOFFICE_TESSDATA_DIR to a folder with the <lang>.traineddata.gz files'
 
 const fileOf = (lang: string) => `${lang}.traineddata.gz`
-const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex')
-const unavailable = (message: string, suggestion = OFFLINE) =>
-  new CliError(EXIT.unavailable, message, undefined, { reason: 'unavailable', suggestion })
 
 /** `--ocr-lang`'s codes, joined by + or ,: at most three of the app's 21; English by default */
 function ocrLanguages(value: string | undefined): string[] {
@@ -77,40 +72,24 @@ export async function tessdataDir(
     const missing = langs.map(fileOf).filter((file) => !existsSync(join(local, file)))
     if (!missing.length) return local
     if (offline)
-      throw unavailable(
+      throw unavailableFile(
         `the OCR language data ${missing.join(', ')} is not in GLADOFFICE_TESSDATA_DIR (${offline})`,
         'copy the files there, or unset GLADOFFICE_TESSDATA_DIR to download them from gladoffice.com',
       )
   }
   const dir = join(gladofficeCacheDir(env), TESSDATA_FOLDER.replace(/^pdf\//, ''))
   for (const lang of langs) {
-    const path = join(dir, fileOf(lang))
-    if (existsSync(path) && sha256(readFileSync(path)) === TESSDATA_SHA256[lang]) continue
-    const url = `${SITE}${TESSDATA_FOLDER}${fileOf(lang)}`
-    source.log?.(`downloading the OCR language data ${fileOf(lang)} from gladoffice.com`)
-    let bytes: Uint8Array
-    try {
-      // a redirect would reach another host before the hash check
-      const response = await source.fetch(url, { redirect: 'error' })
-      if (!response.ok) throw new Error(`HTTP ${response.status}`)
-      bytes = new Uint8Array(await response.arrayBuffer())
-    } catch (err) {
-      throw unavailable(`could not download ${url} (${(err as Error).message})`)
-    }
-    if (sha256(bytes) !== TESSDATA_SHA256[lang])
-      throw unavailable(
-        `${url} does not match its pinned SHA-256: the file was not used or kept`,
+    await pinnedFile({
+      from: `${TESSDATA_FOLDER}${fileOf(lang)}`,
+      sha256: TESSDATA_SHA256[lang]!,
+      path: join(dir, fileOf(lang)),
+      name: `the OCR language data ${fileOf(lang)}`,
+      fetch: source.fetch,
+      ...(source.log ? { log: source.log } : {}),
+      offline: OFFLINE,
+      mismatch:
         'try again later; set GLADOFFICE_TESSDATA_DIR to a folder with checked copies to work offline',
-      )
-    mkdirSync(dir, { recursive: true })
-    // written whole, then renamed: no other process or parallel conversion reads half a file
-    const part = `${path}.${randomUUID()}.part`
-    try {
-      writeFileSync(part, bytes)
-      renameSync(part, path)
-    } finally {
-      rmSync(part, { force: true })
-    }
+    })
   }
   return dir
 }
@@ -243,7 +222,7 @@ export async function ocrForConversion(
   await assertPdfExportable(bytes, password)
   const assets = await nodeOcrAssets(langs, ctx)
   const { prepareOfficePdf } = await import('@gladoffice/pdf/ocr')
-  await configurePdfFonts()
+  await configurePdfFonts(ctx)
   return prepareOfficePdf(bytes, {
     assets,
     langs,

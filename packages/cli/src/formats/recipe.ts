@@ -104,7 +104,7 @@ async function pdfSteps(
 ): Promise<Uint8Array> {
   const { configurePdfFonts, engineLoadError, loadPdfium, pdfLoadCliError } = await import('./pdf')
   await loadPdfium()
-  await configurePdfFonts()
+  await configurePdfFonts(ctx)
   const { runPdfSteps } = await import('@gladoffice/pdf/headless')
   const password = flagString(args, 'password')
   // the engine says only the words of an error; a missing browser or language data keeps its code

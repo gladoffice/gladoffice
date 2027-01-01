@@ -227,7 +227,7 @@ async function apply(
   // the engine's PDFium is configured before the editor's code opens a document
   await loadPdfium()
   const { applyPdfOps } = await import('@gladoffice/pdf/headless')
-  await configurePdfFonts()
+  await configurePdfFonts(ctx)
   const bytes = fresh ? null : readInput(path)
   const pictures = pdfPictures(ctx)
   const author = flagString(args, 'author')
