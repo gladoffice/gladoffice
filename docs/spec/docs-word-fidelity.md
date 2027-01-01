@@ -316,8 +316,21 @@ break before a line that opens with a superscript still gets its page gap`
   was a dashed line without room. It still is where the line that goes on stands in a table within
   the cell, which has no position of its own.
 
+- **Canvas and print turn the page at the same paragraph.** Both measure the text with no page gap in
+  it (`.measuring-natural`): a gap keeps the space after one paragraph and the space before the next
+  from sharing their room, so the canvas measured more than print does, and by where the turns of the
+  pass before had been. `roomAtTurn` then divides the room between the two: what is above the turn
+  ends the page, and may run into the bottom margin as Word lets it; what is below begins the next
+  page. At a turn that is not the start of a section nothing is below it: Word drops the space before
+  of a page's first paragraph (45 of the 49 such turns found in Word's PDFs of files in compatibility
+  mode 15; the other 4 are in files with odd headers). The start of a section keeps it. (16
+  paragraphs of 60 words with 9 and 24 pt between them: 180 of the 960 words stood on another page
+  than in print, and every page was 27 px higher than its paper.)
+
 Tests: `apps/docs/tests/page-gap-full-sheet.test.ts`: `when a page break inside a paragraph ends it
-early`, `when the turn falls in a row whose cells all go on`
+early`, `when it ends between two spaced paragraphs`, `when the turn falls in a row whose cells all
+go on`; `e2e/web/docs-columns.spec.ts`: `the canvas has every word where print has it: kept
+paragraphs with space before and after, in one column`
 
 - **A pagination pass never moves the selection.** Gap and cut decorations change by
   history-free meta transactions that keep the document and the selection, and ProseMirror

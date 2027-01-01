@@ -68,6 +68,16 @@ const CASES: Record<string, () => [body: string, cuts: number]> = {
     ),
     1,
   ],
+  'kept paragraphs with space before and after, in one column': () => [
+    section(
+      paras(Array<number>(16).fill(60), '<w:keepLines/>').replaceAll(
+        'w:before="160" w:after="120"',
+        'w:before="480" w:after="180"',
+      ),
+      '<w:cols w:space="720"/>',
+    ),
+    0,
+  ],
 }
 
 /** the place of each word: its page, and the distance from that paper's left and top edge */
@@ -91,6 +101,17 @@ const onCanvas = (root: Element) => {
       out[word] = [page, ...at]
     }
   return out
+}
+/** how much higher than A4 each page with one after it is */
+const tooHigh = (root: Element) => {
+  let top = root.getBoundingClientRect().top
+  return [...root.querySelectorAll('.page-gap')].map((gap) => {
+    const box = gap.getBoundingClientRect()
+    const band = getComputedStyle(gap, '::before')
+    const height = box.top + parseFloat(band.top) - top
+    top = box.bottom - parseFloat(band.bottom)
+    return Math.round(height - (16838 / 1440) * 96)
+  })
 }
 /** the words outside the margins or over another word */
 const misplaced = (shown: Record<string, number[]>) => {
@@ -369,6 +390,8 @@ for (const [name, make] of Object.entries(CASES))
       .toBe(true)
     expect(Object.keys(shown)).toHaveLength(words)
     expect(misplaced(shown)).toEqual([])
+    const heights = await canvas.evaluate(tooHigh)
+    expect(heights.filter((px) => Math.abs(px) > 2)).toEqual([])
     await canvas.press('ControlOrMeta+p')
     await expect(docs.locator('.pv-page').first()).toBeAttached()
     const off = async () => {

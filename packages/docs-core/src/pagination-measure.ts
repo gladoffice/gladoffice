@@ -375,6 +375,37 @@ export function measureBlocks(
 }
 
 /**
+ * The room a page turn at flow `y` divides, between block `i`, which begins the page, and the last
+ * one before it: what is above `y` ends the page and what is below begins the next, on the canvas
+ * as in print. `keepsSpaceBefore`: a section that begins a page shows its first paragraph's space
+ * before there. `leadPx` only where it is not the block's own space before. Undefined where the two
+ * are not simply one below the other.
+ */
+export function roomAtTurn(
+  blocks: BlockBox[],
+  i: number,
+  y: number,
+  keepsSpaceBefore: boolean,
+): { last: BlockBox; abovePx: number; spaceAfterPx: number; leadPx?: number } | undefined {
+  const lead = blocks[i]
+  let j = i - 1
+  while (j >= 0 && (!blocks[j].el || blocks[j].floated)) j--
+  const last = blocks[j]
+  if (!last || !lead.el || lead.floated) return undefined
+  const end = last.top + last.height - (last.spaceAfterPx ?? 0) - (last.footnoteExtraPx ?? 0)
+  const room = Math.max(0, lead.top - end)
+  const px = (margin: string) => parseFloat(margin) || 0
+  const own = px(getComputedStyle(lead.el).marginTop)
+  const leadPx = keepsSpaceBefore ? Math.min(own, room) : Math.max(0, lead.top - y)
+  return {
+    last,
+    abovePx: Math.max(0, room - leadPx),
+    spaceAfterPx: px(getComputedStyle(last.el!).marginBottom),
+    ...(Math.abs(leadPx - own) > 0.5 ? { leadPx } : {}),
+  }
+}
+
+/**
  * Canvas anchor for the endnote area: display-state bottom (layout px, relative to
  * baseTop) of the last visible in-flow block. Word places endnotes right after the
  * last body line, but the canvas paper is padded to a full page, so the area cannot

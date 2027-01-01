@@ -110,9 +110,6 @@ export type PageGapSpec = {
   repeatHeaderKey?: string
   /** Other cells that continue at an in-row gap share its height. */
   cellPeerPositions?: number[]
-  /** page forced by an explicit break (w:br page / pageBreakBefore): Word drops the
-   *  lead block's space-before, so a node decoration zeroes its margin-top */
-  suppressLeadMt?: boolean
   /** mixed-column page above: pull the gap (and everything below) up over the
    *  vacated stacked-column space (negative margin-top, neutralized while measuring) */
   pullUp?: number
@@ -128,6 +125,11 @@ export type PageGapSpec = {
       /** invisible spacer of this height instead of a page gap: the anchor
        *  paragraph of a split floating table skips the table's in-table gaps */
       carryPx?: number
+      /** the room left above the turn, and what the block above it has of its own (`roomAtTurn`):
+       *  the two blocks' margins would collapse, but not across a gap */
+      room?: { abovePx: number; spaceAfterPx: number }
+      /** the space before that the block shows at the top of its page; absent = its own margin */
+      leadPx?: number
     }
   | { pos: number; kind?: Exclude<GapKind, 'block'> }
   | {
@@ -175,6 +177,13 @@ export function setPageGaps(
     const raisePx = 'after' in gap ? Math.round(gap.raisePx) : 0
     const joinPx = 'after' in gap ? gap.joinPx : 0
     const { metrics, notes, hfEls, repeatHeaderStrip } = gap
+    const pullUp = gap.pullUp ?? 0
+    let topPx = -pullUp
+    if ('el' in gap && gap.room) {
+      // collapses with the margin above it: the wider of the two, or their sum when negative
+      const wanted = gap.room.abovePx - pullUp
+      topPx = wanted < gap.room.spaceAfterPx ? wanted - gap.room.spaceAfterPx : wanted
+    }
     let pos: number
     let kind: GapKind
     if ('el' in gap) {
@@ -205,15 +214,18 @@ export function setPageGaps(
           )
           continue
         }
-        if (gap.suppressLeadMt)
+        if (gap.leadPx !== undefined) {
+          const lead = gap.leadPx.toFixed(1)
+          const attrs = gap.leadPx > 0.5 ? { style: `--page-lead:${lead}px` } : {}
           decos.push(
             Decoration.node(
               pos,
               after,
-              { class: 'page-break-lead' },
-              { key: `page-lead-${ordinal}` },
+              { class: 'page-break-lead', ...attrs },
+              { key: `page-lead-${ordinal}-${lead}` },
             ),
           )
+        }
       } catch {
         continue
       }
@@ -253,7 +265,7 @@ export function setPageGaps(
     }
     // boundaryY in the key: a reused widget must not keep a stale boundary
     // (cols too: a table-structure edit must rebuild the spanning cell)
-    const mKey = `${metrics.marginTop},${metrics.marginBottom},${metrics.marginLeft},${metrics.marginRight},${Math.round(gap.pullUp ?? 0)},${Math.round(gap.boundaryY ?? -1)},${gap.cols ?? 0},${Math.round(metrics.pageLeft ?? -1)},${raisePx},${joinPx}`
+    const mKey = `${metrics.marginTop},${metrics.marginBottom},${metrics.marginLeft},${metrics.marginRight},${Math.round(pullUp)},${topPx.toFixed(1)},${Math.round(gap.boundaryY ?? -1)},${gap.cols ?? 0},${Math.round(metrics.pageLeft ?? -1)},${raisePx},${joinPx}`
     const height =
       metrics.marginBottom + GAP_BAND + metrics.marginTop + (repeatHeaderStrip?.height ?? 0)
     decos.push(
@@ -266,8 +278,10 @@ export function setPageGaps(
           if (joinPx) el.style.marginBottom = `-${joinPx}px`
           // margins don't apply to table-rows and cuts are zero-height markers;
           // tables inside mixed-column regions are out of scope anyway (v1)
-          if (gap.pullUp && kind !== 'cut' && kind !== 'table')
-            el.style.marginTop = `-${gap.pullUp}px`
+          if (kind !== 'cut' && kind !== 'table') {
+            if (topPx) el.style.marginTop = `${topPx}px`
+            if (pullUp) el.dataset.pullUp = String(pullUp)
+          }
           // table-row gaps position their notes and strips inside the absolutely-filled
           // cell (paper coordinates, alignTableGapFills); zero-height cut markers carry none
           const fill =

@@ -50,6 +50,7 @@ import {
 } from '@gladoffice/docs-core/pagination'
 import { hfPhantomSpec, hfLayoutResolved } from './hf-phantom'
 import { hfReservedHeightPx } from '@gladoffice/docs-core/editor/hf-dom'
+import { setMeasuringNatural } from '@gladoffice/docs-core/editor/pagination-gaps'
 import type { HfView } from './doc-state'
 import { paraPaginationMeta, tableBreakBefore } from '@gladoffice/docs-core/editor/para-flags'
 import { createNoteMarks } from './note-marks'
@@ -636,7 +637,16 @@ export function createDocumentLayout(
       const pm = options.root()?.querySelector('.editor-scroll .ProseMirror') as HTMLElement | null
       if (!pm) return null
       const factor = st.zoom / 100
-      const { mBlocks, slices, secs } = measureSingleFlow(pm, () => {
+      const view = editor.view
+      const measureNatural = <T>(fn: () => T): T => {
+        setMeasuringNatural(view, true)
+        try {
+          return measureSingleFlow(pm, fn)
+        } finally {
+          setMeasuringNatural(view, false)
+        }
+      }
+      const { mBlocks, slices, secs } = measureNatural(() => {
         const origin = pm.getBoundingClientRect().top + canvasTop * factor
         const live = hf.hfSections
         const ends = hf.sectionEnds(live.length)

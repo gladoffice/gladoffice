@@ -191,7 +191,7 @@ export function syncFloatShifts(
       at,
       h: r.height,
       // the stacked column space the gap takes back (PageGapSpec.pullUp)
-      pull: -parseFloat(el.style.marginTop) * factor || 0,
+      pull: parseFloat(el.dataset.pullUp ?? '') * factor || 0,
       // only page gaps know their page's header push; float hosts and repeated
       // header rows sit at the same virtual Y and must not clear it
       push: el.dataset.topPush === undefined ? undefined : parseFloat(el.dataset.topPush) || 0,

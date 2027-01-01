@@ -161,8 +161,7 @@ export function mountPagination(context: PaginationContext): () => void {
   /** the page preview waits for the passes still to come */
   const showPending = () =>
     scroller.toggleAttribute('data-layout-pending', timer !== null || hfTimer !== undefined)
-  let suppressSig = ''
-  // passes a pass schedules for itself (widths / suppression applied late);
+  // passes a pass schedules for itself (widths applied late);
   // a document whose column widths never settle must not paginate forever
   let followUps = 0
   let selfScheduled = false
@@ -390,7 +389,8 @@ export function mountPagination(context: PaginationContext): () => void {
     // consecutive anchor-paragraph runs collapse onto their band union before
     // measurement (layout-affecting, idempotent)
     syncAnchorBands(pm, factor, (doc?.parsed.compatibilityMode ?? 0) >= 15)
-    // natural-flow measuring state: in-paragraph gap widgets force a line break
+    // natural-flow measuring state, the one print is measured in: a gap between two
+    // blocks keeps their margins from collapsing, and in-paragraph gap widgets force a line break
     // at the PREVIOUS pass's cut, so measuring with them in layout re-confirms
     // that cut even after decoration-only reflows (justify space-shrink) moved
     // the natural wrap points — a justified page-last line then stayed
@@ -740,12 +740,6 @@ export function mountPagination(context: PaginationContext): () => void {
       )
       stage('sheets+annotations')
       tSetGaps = performance.now() - tSet0
-      // suppression collapses the DOM after this pass sliced; one follow-up remeasure re-syncs (sig goes stable, no loop)
-      const sig = gaps.reduce((s, g, n) => (g.suppressLeadMt ? `${s},${n}` : s), '')
-      if (sig !== suppressSig) {
-        suppressSig = sig
-        followUp('suppress')
-      }
       // freshly applied wrap widths (section widths, unequal column widths,
       // vertical-text line lengths) change line breaks: one follow-up remeasure with them in the DOM
       const wSig = [...secWSpecs, ...colSpecs, ...vertSpecs]

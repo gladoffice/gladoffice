@@ -9,6 +9,7 @@ import {
   setPageGaps,
   type PageGapSpec,
 } from '@gladoffice/docs-core/editor/pagination-gaps'
+import type { BlockBox } from '@gladoffice/docs-core/pagination'
 import { BlockIndex } from '@gladoffice/docs-core/pagination-index'
 import { NO_LAYOUT_FIELDS } from '../src/renderer/layout-fields-pass'
 import { buildPrintPageGaps } from '../src/renderer/pagination-print-gaps'
@@ -41,8 +42,8 @@ const turn = async (
   el: HTMLElement,
   cut: number,
   lines: Map<Element, { offset: number; node: Element }>,
+  blocks: BlockBox[] = [{ el, top: 0, height: 200 }],
 ) => {
-  const blocks = [{ el, top: 0, height: 200 }]
   const gaps: PageGapSpec[] = []
   buildPrintPageGaps({
     doc: {
@@ -111,6 +112,29 @@ describe('a page of the canvas is as tall as its paper', () => {
     const gap = pm.querySelector<HTMLElement>('.page-gap-inline')!
     expect(gap.nextElementSibling).toBe(after)
     expect(gap.style.height).toBe(full(40))
+  })
+
+  // 12 px after the one and 32 before the other are 32 px between them
+  it.each([
+    ['with the room below its last paragraph on it', 60],
+    ['with that room running into the bottom margin', 100],
+  ])('when it ends between two spaced paragraphs, %s', async (_, text) => {
+    const pm = open([para('Above'), para('Below')]).view.dom
+    const [above, below] = Array.from(pm.querySelectorAll('p'))
+    // not inline: the editor draws a paragraph anew when its attributes change
+    document.body.appendChild(document.createElement('style')).textContent =
+      'p:first-child { margin-bottom: 12px } p:last-child { margin-top: 32px }'
+    const cut = text + 32
+    await turn(above, cut, new Map(), [
+      { el: above, top: 0, height: cut, spaceAfterPx: 32 },
+      { el: below, top: cut, height: 200 - cut },
+    ])
+    const gap = pm.querySelector<HTMLElement>('.page-gap')!
+    expect(gap.nextElementSibling).toBe(below)
+    expect(gap.style.height).toBe(full(cut))
+    // it takes up the space after, and the space before stays behind the turn
+    expect(gap.style.marginTop).toBe('32px')
+    expect(below.classList).toContain('page-break-lead')
   })
 
   it('when the turn falls in a row whose cells all go on', async () => {
