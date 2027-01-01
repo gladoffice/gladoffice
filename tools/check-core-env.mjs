@@ -62,6 +62,7 @@ const CORE = [
   'sheets-core',
   'site-content',
   'subtitles-core',
+  'tools-core',
   'cloud-storage',
   ...ENGINES,
 ]
