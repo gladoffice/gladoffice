@@ -23,7 +23,7 @@ every field is checked (`protocol.ts`) and the markup is read as an opened file'
 (svg-editor.md, Import safety). The app's frame is out of sight and goes when it has answered, or
 after 25 s; a recording that takes more than 15 s ends where it is. Neither stops a script that
 never returns where the browser runs the frame in the app's own process (measured 2027-01-01:
-Playwright's Chromium and WebKit; Chrome 158 as installed gives the frame its own process). So the
+Playwright's Chromium, Firefox and WebKit; Chrome 158 as installed gives the frame its own process). So the
 app first keeps every tab's unsaved work, and the script's loops end after 5 s, as for Run script
 preview (svg-editor.md, A script that never returns). On the command line the limit is the CLI's
 own, and closing ends the browser.
