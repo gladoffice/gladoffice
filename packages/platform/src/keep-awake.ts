@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-/** Keeps the screen on while a show runs (a phone dims after seconds). Returns the end. */
+/** Keeps the screen on while a show or a timer runs (a phone dims after seconds). Returns the end. */
 export function keepAwake(): () => void {
   let lock: WakeLockSentinel | null | undefined
   let over = false
