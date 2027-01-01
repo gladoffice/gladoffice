@@ -309,14 +309,14 @@ export const vi = {
   appIconSetUnsupported:
     'Tổ hợp biểu tượng này không thể lưu vào xlsx — vui lòng chọn bộ biểu tượng khác.',
   appNeedFullLoadSort:
-    'Sắp xếp, lọc, di chuyển vùng và tách văn bản cần chế độ tải đầy đủ — sổ làm việc này quá lớn và được tải từng phần theo luồng.',
-  appFullLoadFilterTitle: 'Lọc dữ liệu cần toàn bộ sổ làm việc',
+    'Sổ làm việc này lớn và có chứa công thức. Không thể sắp xếp, di chuyển, tách hoặc xóa các ô của nó dưới dạng trùng lặp.',
+  appFullLoadFilterTitle: 'Lệnh này cần toàn bộ sổ làm việc',
   appFullLoadFilterBody:
-    'Sổ làm việc này lớn và mới chỉ tải một phần theo luồng. Việc lọc (bao gồm đếm giá trị) cần dữ liệu đầy đủ để đảm bảo chính xác. Bạn có muốn tải toàn bộ sổ làm việc ngay bây giờ không?',
+    'Sổ làm việc này lớn và mới chỉ tải một phần. Lệnh này cần toàn bộ dữ liệu để cho kết quả đúng. Tải toàn bộ sổ làm việc ngay bây giờ rồi chọn lại lệnh?',
   appFullLoadStart: 'Tải toàn bộ',
-  appFullLoadRunning: 'Đang tải toàn bộ sổ làm việc — tính năng lọc sẽ mở khóa khi hoàn tất…',
+  appFullLoadRunning: 'Đang tải toàn bộ sổ làm việc…',
   appFullLoadTooLarge:
-    'Sổ làm việc này quá lớn để tải toàn bộ vào bộ nhớ; tính năng lọc không khả dụng cho tệp này.',
+    'Sổ làm việc này quá lớn để tải toàn bộ vào bộ nhớ, nên lệnh này không khả dụng cho tệp này.',
   appDialogCancel: 'Hủy',
   appPivotSheetNoMove: 'Trang tính này chứa PivotTable — chưa hỗ trợ di chuyển vùng.',
   appMergeOverTable:

@@ -324,14 +324,14 @@ export const nl = {
   appIconSetUnsupported:
     'Deze pictogramcombinatie kan niet worden opgeslagen als xlsx — kies een andere pictogramset.',
   appNeedFullLoadSort:
-    'Sorteren, filteren, bereiken verplaatsen en tekst splitsen vereisen de volledig geladen modus — deze werkmap is te groot en wordt gedeeltelijk streamend geladen.',
-  appFullLoadFilterTitle: 'Filteren vereist volledig laden',
+    'Deze werkmap is groot en bevat formules. De cellen kunnen niet worden gesorteerd, verplaatst, gesplitst of als duplicaten verwijderd.',
+  appFullLoadFilterTitle: 'Voor deze opdracht is de volledige werkmap nodig',
   appFullLoadFilterBody:
-    'Deze werkmap is groot en slechts gedeeltelijk gestreamd. Filteren (inclusief waardetellingen) heeft de volledige gegevens nodig. De hele werkmap nu laden?',
+    'Deze werkmap is groot en slechts gedeeltelijk geladen. Deze opdracht heeft alle gegevens nodig om te kloppen. De hele werkmap nu laden en daarna de opdracht opnieuw kiezen?',
   appFullLoadStart: 'Alles laden',
-  appFullLoadRunning: 'De hele werkmap wordt geladen — filteren is beschikbaar zodra dit klaar is…',
+  appFullLoadRunning: 'De hele werkmap wordt geladen…',
   appFullLoadTooLarge:
-    'Deze werkmap is te groot om volledig in het geheugen te laden; filteren is niet beschikbaar voor dit bestand.',
+    'Deze werkmap is te groot om volledig in het geheugen te laden, dus deze opdracht is niet beschikbaar voor dit bestand.',
   appDialogCancel: 'Annuleren',
   appPivotSheetNoMove:
     'Dit werkblad bevat een draaitabel — bereiken verplaatsen wordt nog niet ondersteund.',

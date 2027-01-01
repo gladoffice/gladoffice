@@ -3,7 +3,7 @@
 import type { RefObject, Dispatch, SetStateAction } from 'react'
 import type { UniverRuntime, LazyWorkbookState } from '../univer-state'
 import { t } from '../i18n/locale'
-import { netAxisDelta } from '../view-transform'
+import { lazySheetScreenExtent } from '../file-cells'
 
 export interface PageBreakPreviewDeps {
   readonly pageBreakLayersRef: RefObject<Map<string, { dispose(): void }[]>>
@@ -58,8 +58,6 @@ export function pageBreakPreview(deps: PageBreakPreviewDeps) {
     if (breaks === null) return
     disposePageBreakLayers(sheetId)
     pageBreakIdRef.current += 1
-    const fileSheet = state.file.sheets.find((sheet) => sheet.id === sheetId)
-    const ops = state.editJournal.structuralOps.get(sheetId) ?? []
     pageBreakLayersRef.current.set(
       sheetId,
       preview.installPageBreakPreview(
@@ -67,10 +65,7 @@ export function pageBreakPreview(deps: PageBreakPreviewDeps) {
         worksheet,
         preview.sheetPageSetup(state, sheetId),
         breaks,
-        {
-          rows: (fileSheet?.rowCount ?? 0) + netAxisDelta(ops, 'row'),
-          columns: (fileSheet?.columnCount ?? 0) + netAxisDelta(ops, 'column'),
-        },
+        lazySheetScreenExtent(state, sheetId) ?? { rows: 0, columns: 0 },
         `page-break-${pageBreakIdRef.current}`,
       ),
     )

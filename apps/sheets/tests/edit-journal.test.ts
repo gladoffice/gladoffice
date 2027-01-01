@@ -855,6 +855,15 @@ describe('recordStructuralOp', () => {
     expect(journal.structuralOps.get('sheet-1')).toHaveLength(2)
   })
 
+  it('a row moved as soon as it is inserted stays inserted', () => {
+    const journal = createEditJournal()
+    const inserted = { kind: 'insert-rows', index: 3, count: 1 } as const
+    const moved = { kind: 'move-rows', index: 3, count: 1, before: 0 } as const
+    recordStructuralOp(journal, 'sheet-1', inserted)
+    recordStructuralOp(journal, 'sheet-1', moved)
+    expect(journal.structuralOps.get('sheet-1')).toEqual([inserted, moved])
+  })
+
   it('records sizing and visibility ops without shifting cell entries', () => {
     const journal = createEditJournal()
     recordSetRangeValues(journal, 'sheet-1', { 5: { 2: { v: 'keep' } } })

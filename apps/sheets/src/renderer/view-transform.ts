@@ -106,7 +106,7 @@ export function fileToScreen(
 
 /// Where a line stood before one operation on its axis, or null when the
 /// operation inserted it.
-export function positionBefore(op: RowColumnOp, position: number): number | null {
+function positionBefore(op: RowColumnOp, position: number): number | null {
   if ('before' in op) return swapMap(position, op, false)
   if (position < op.index) return position
   if (!isInsert(op)) return position + op.count

@@ -330,6 +330,7 @@ export function App({
       setMessage,
       setPendingEdits,
       openAdvancedFilter: (columns) => chrome.openDialog({ kind: 'advanced-filter', columns }),
+      openDialog: (dialog) => chrome.openDialog(dialog),
     }
   }
 

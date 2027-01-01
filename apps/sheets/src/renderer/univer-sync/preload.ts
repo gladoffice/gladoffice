@@ -4,13 +4,11 @@ import { keepActiveSheet } from '../sheet-focus'
 import type { IRange } from '@univerjs/core'
 import { parseRange, rangeCellCount } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { t } from '../i18n/locale'
-import {
-  fileRangeToScreenRange,
-  fileRangeToScreenRanges,
-  mapRangeResultToScreen,
-  netAxisDelta,
-} from '../view-transform'
-import { placeByLines } from '../file-cells'
+import { fileRangeToScreenRanges } from '../view-transform'
+import type { WorkbookRangeResult } from '../../shared/desktop-api'
+import { lastOperation } from '../edit-journal-moves'
+import { lazySheetScreenExtent } from '../file-cells'
+import { readSheetRangeMapped, type MappedRangeRead } from './sidecar-read'
 import type { UniverRuntime, LazyWorkbookState } from '../univer-state'
 import { isManualCalculation } from '../calc-options'
 import { requestFullRecalcAfterStream } from '../formula-stream-hold'
@@ -39,7 +37,6 @@ import { installDecorations } from './decorations'
 import { forgetShownRanges, noteShownRange } from './shown-cells'
 import { shareRows } from './grid-filters'
 
-/// Formula mode: pull every sheet block by block and patch cells with their
 /// Record the follower cells of legacy CSE array formulas: every cell
 /// a master's `<f t="array" ref>` covers except the master itself. Masters
 /// sit at the range's top-left, so ascending row-block order sees each master
@@ -49,7 +46,7 @@ import { shareRows } from './grid-filters'
 export function collectArrayFollowers(
   followers: Map<string, boolean>,
   cells: readonly GridCell[],
-  ops: Parameters<typeof fileRangeToScreenRange>[0],
+  ops: Parameters<typeof fileRangeToScreenRanges>[0],
 ): void {
   for (const cell of cells) {
     if (!cell.arrayRef || !(cell.formula || cell.held)) continue
@@ -75,6 +72,23 @@ export function collectArrayFollowers(
   }
 }
 
+/** Whether a name, a rule or a list computes, and does not only point at cells or hold values. */
+const isComputed = (text: string) =>
+  /[-+*/^&<>=(]/.test(text.replace(/'[^']*'|"[^"]*"/g, '').replace(/^=?(-(?=[\d.]+$))?/, ''))
+
+/** Whether anything in this part of a sheet computes. The text a "contains" rule is stored with
+ *  says the same as the rule. */
+const computes = ({ cells, conditionalRules, dataValidations }: WorkbookRangeResult) =>
+  cells.some(({ formula }) => formula) ||
+  [
+    ...conditionalRules.flatMap(({ ruleType, formulas, cfvos }) => [
+      ...(/^(expression|cellIs)$/.test(ruleType) ? formulas : []),
+      ...cfvos.map(({ value = '' }) => value),
+    ]),
+    ...dataValidations.flatMap(({ formulas }) => formulas),
+  ].some(isComputed)
+
+/// Formula mode: pull every sheet block by block and patch cells with their
 /// formulas so Univer's engine recalculates the whole workbook locally.
 export async function preloadEntireWorkbook(
   runtime: UniverRuntime,
@@ -87,7 +101,10 @@ export async function preloadEntireWorkbook(
   forgetShownRanges(state)
   state.flags.preloadRunning = true
   try {
-    await preloadEntireWorkbookInner(runtime, state, workbook, lazyWorkbookRef, setMessage)
+    do {
+      state.flags.loadAgain = state.flags.preloadComplete = false
+      await preloadEntireWorkbookInner(runtime, state, workbook, lazyWorkbookRef, setMessage)
+    } while (state.flags.loadAgain && lazyWorkbookRef.current === state)
   } finally {
     state.flags.preloadRunning = false
   }
@@ -112,40 +129,39 @@ async function preloadEntireWorkbookInner(
   lazyWorkbookRef: { current: LazyWorkbookState | null },
   setMessage: (message: string) => void,
 ): Promise<void> {
+  let isPlain = !state.file.definedNames.some(({ formula }) => isComputed(formula))
+  const before = lastOperation()
+  // the rules come, and cells that moved can be read, once the whole sheet is indexed
+  const isIndexed = ({ raw, fileEndRow }: MappedRangeRead) =>
+    raw.indexingComplete ||
+    (state.formulaMode &&
+      state.editJournal.structuralOps.size === 0 &&
+      (raw.indexedThroughRow ?? -1) >= fileEndRow)
   for (const sheet of state.file.sheets) {
     const worksheet = workbook.getSheetBySheetId(sheet.id)
+    // an Undo may bring the sheet back, and nobody has looked for its formulas
+    isPlain &&= !!worksheet
     if (!worksheet) continue
     const sheetId = sheet.id
-    const rowsPerBlock = Math.max(1, Math.floor(SIDECAR_RANGE_CELL_LIMIT / sheet.columnCount))
+    const extent = lazySheetScreenExtent(state, sheetId)!
+    const rows = Math.min(extent.rows, worksheet.getMaxRows())
+    const columns = Math.min(extent.columns, worksheet.getMaxColumns())
+    const rowsPerBlock = Math.max(1, Math.floor(SIDECAR_RANGE_CELL_LIMIT / columns))
     const arrayFollowers = new Map<string, boolean>()
-    for (let startRow = 0; startRow < sheet.rowCount; startRow += rowsPerBlock) {
+    for (let startRow = 0; startRow < rows; startRow += rowsPerBlock) {
       if (lazyWorkbookRef.current !== state) return
-      const range: IRange = {
+      const screenRange: IRange = {
         startRow,
-        endRow: Math.min(sheet.rowCount - 1, startRow + rowsPerBlock - 1),
+        endRow: Math.min(rows - 1, startRow + rowsPerBlock - 1),
         startColumn: 0,
-        endColumn: sheet.columnCount - 1,
+        endColumn: columns - 1,
       }
-      let result
+      let mapped
       try {
-        result = await window.desktopApi.readWorkbookRange({
-          sessionId: state.file.sessionId,
-          sheetId,
-          range,
-        })
-        let guard = 0
-        while (
-          !result.indexingComplete &&
-          (result.indexedThroughRow === null || result.indexedThroughRow < range.endRow) &&
-          guard < 400
-        ) {
+        mapped = await readSheetRangeMapped(state, sheetId, screenRange, sheet)
+        for (let guard = 0; guard < 400 && mapped && !isIndexed(mapped); guard += 1) {
           await new Promise((resolve) => setTimeout(resolve, 150))
-          guard += 1
-          result = await window.desktopApi.readWorkbookRange({
-            sessionId: state.file.sessionId,
-            sheetId,
-            range,
-          })
+          mapped = await readSheetRangeMapped(state, sheetId, screenRange, sheet)
         }
       } catch (error: unknown) {
         if (lazyWorkbookRef.current === state)
@@ -153,13 +169,11 @@ async function preloadEntireWorkbookInner(
         return
       }
       if (lazyWorkbookRef.current !== state) return
-      // Structural edits made while the preload runs shift screen positions;
-      // install each block through the current mapping.
+      const result = mapped?.raw
+      if (result) isPlain &&= !computes(result) && result.indexingComplete
       const ops = state.editJournal.structuralOps.get(sheetId) ?? []
-      const screenRange = ops.length === 0 ? range : fileRangeToScreenRange(ops, range)
-      if (screenRange === null) continue
-      const place = placeByLines(state, sheetId)
-      const screen = place ? mapRangeResultToScreen(ops, result, place) : result
+      // rows inserted in the session have nothing of the file, only the edits
+      const screen = mapped?.screen ?? { cells: [], rows: [], merges: [], hyperlinks: [] }
       if (state.formulaMode) recordCachedFormulaValues(state, sheetId, screen.cells)
       // Value mode installs cached results (like loadRange): live formulas
       // belong to the sidecar there, and a formula install would detach them
@@ -194,7 +208,7 @@ async function preloadEntireWorkbookInner(
       // value-mode cells install cached results with no `f` in the grid, and
       // after the preload declares full loadedRanges no later viewport load
       // will harvest it.
-      storeFormulaText(state, sheetId, result.cells)
+      if (result) storeFormulaText(state, sheetId, result.cells)
       recordHyperlinks(state, sheetId, screen.hyperlinks)
       keepActiveSheet(worksheet, () => {
         applyRowProperties(runtime, worksheet, state, sheetId, screen.rows)
@@ -212,6 +226,7 @@ async function preloadEntireWorkbookInner(
       )
       measureWrapAutoFitRows(worksheet, qualifying)
       const sheetKey = `file-${state.file.sha256}:${sheetId}`
+      if (!result) continue
       if (result.indexingComplete) {
         const qualifyingWithoutMerges = wrapAutoFitRows(
           screen.cells,
@@ -243,17 +258,16 @@ async function preloadEntireWorkbookInner(
       await installDecorations(runtime, worksheet, state, sheetId, result)
       if (result.indexingComplete) captureSheetFileState(state, sheetId, result)
     }
-    const finalOps = state.editJournal.structuralOps.get(sheet.id) ?? []
-    state.loadedRanges.set(sheetId, {
-      startRow: 0,
-      endRow: sheet.rowCount - 1 + netAxisDelta(finalOps, 'row'),
-      startColumn: 0,
-      endColumn: sheet.columnCount - 1 + netAxisDelta(finalOps, 'column'),
-    })
+    const loaded = { startRow: 0, endRow: rows - 1, startColumn: 0, endColumn: columns - 1 }
+    state.loadedRanges.set(sheetId, loaded)
   }
-  if (lazyWorkbookRef.current === state) {
+  // cells that moved meanwhile may have gone from a block still to read into one already read
+  state.flags.loadAgain ||= lastOperation() !== before
+  if (lazyWorkbookRef.current === state && !state.flags.loadAgain) {
     state.flags.preloadComplete = true
     for (const { id } of state.file.sheets) shareRows(runtime, state, id)
+    // the engine has all there is to calculate, as in a small workbook
+    state.formulaMode ||= isPlain
     if (state.formulaMode && !isManualCalculation(runtime)) requestFullRecalcAfterStream()
     setMessage(t('appFullyLoaded'))
   }

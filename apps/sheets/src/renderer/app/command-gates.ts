@@ -54,12 +54,12 @@ import {
   STRUCTURE_LOCK_COMMANDS,
   BLOCKED_COMMAND_PATTERN,
 } from '../app-constants'
-import { afterFullLoad, isTooLargeToLoad } from '../after-full-load'
+import { afterFullLoad, offerFullLoad } from '../after-full-load'
 import { holdsArrayResults } from '../held-formulas'
 import { commandLines, partedTable, tableMoveRefusal } from '../line-moves'
 import { t } from '../i18n/locale'
 import { watchKeptState } from '../undo-batch'
-import { netAxisDelta } from '../view-transform'
+import { lazySheetScreenExtent } from '../file-cells'
 import { runningCommand } from './running-command'
 
 interface StructuralListenerDeps {
@@ -265,13 +265,7 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         event.cancel = true
         // A silent footer note read as "filtering is broken" — raise an
         // explicit offer to fully load instead.
-        if (state.flags.preloadRunning || state.formulaMode) {
-          // formula-mode workbooks preload automatically at open — the
-          // gate only holds during that brief window
-          setMessage(t('appFullLoadRunning'))
-        } else {
-          chrome.openDialog({ kind: 'full-load', tooLarge: isTooLargeToLoad(state) })
-        }
+        offerFullLoad(state, (dialog) => chrome.openDialog(dialog), setMessage, false)
         return
       }
       const large =
@@ -289,7 +283,7 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       // sidecar-held formulas — those stay gated on formula mode.
       if (!isFilter && !isWholeInGrid(state, subUnitId ?? '')) {
         event.cancel = true
-        setMessage(t('appNeedFullLoadSort'))
+        offerFullLoad(state, (dialog) => chrome.openDialog(dialog), setMessage)
         return
       }
       const { unitId, range } = (event.params ?? {}) as { unitId?: string; range?: IRange }
@@ -345,12 +339,10 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       const subUnitId =
         (event.params as { subUnitId?: string } | undefined)?.subUnitId ??
         runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
-      const sheet = state.file.sheets.find((candidate) => candidate.id === subUnitId)
       const loaded = subUnitId === undefined ? undefined : state.loadedRanges.get(subUnitId)
-      const ops =
-        subUnitId === undefined ? [] : (state.editJournal.structuralOps.get(subUnitId) ?? [])
-      const beyondRow = sheet === undefined ? 0 : sheet.rowCount + netAxisDelta(ops, 'row')
-      const beyondColumn = sheet === undefined ? 0 : sheet.columnCount + netAxisDelta(ops, 'column')
+      const extent = subUnitId === undefined ? null : lazySheetScreenExtent(state, subUnitId)
+      const beyondRow = extent?.rows ?? 0
+      const beyondColumn = extent?.columns ?? 0
       const covered =
         target !== undefined &&
         (target.startRow >= beyondRow ||

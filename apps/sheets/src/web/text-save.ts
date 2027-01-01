@@ -64,13 +64,13 @@ export async function textRequest(
   const file = state?.file
   const workbook = context.univerRef.current?.univerAPI.getActiveWorkbook()
   const sheetId = workbook?.getActiveSheet()?.getSheetId()
+  const from =
+    state && sheetId && sheetId === file?.sheets[0]?.id
+      ? ([state.editJournal, sheetId] as const)
+      : undefined
   const form =
     source !== undefined && file?.textDelimiter
-      ? (await import('../renderer/csv-source')).csvForm(source, file, format, () =>
-          sheetId === file.sheets[0]?.id
-            ? (state?.editJournal.cellMoves.get(sheetId ?? '') ?? [])
-            : undefined,
-        )
+      ? (await import('../renderer/csv-source')).csvForm(source, file, format, from)
       : undefined
   return activeSheetCsvRequest(context, format, form, settleEdits)
 }

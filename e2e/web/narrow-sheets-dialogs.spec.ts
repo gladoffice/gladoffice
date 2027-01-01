@@ -508,7 +508,7 @@ test('Sheets phone full workbook prompt can be cancelled before loading and filt
   await expect(frame.locator('#univer-container canvas').first()).toBeVisible()
   await select(frame, 'A1:B4')
   await ribbon(frame, 'Data', 'Sort & Filter', /^Filter/)
-  const dialog = frame.getByRole('dialog', { name: 'Filtering needs the full workbook' })
+  const dialog = frame.getByRole('dialog', { name: 'This command needs the full workbook' })
   await inspectPhoneDialog(dialog)
   await dismissPhoneDialog(dialog)
   await ribbon(frame, 'Data', 'Sort & Filter', /^Filter/)

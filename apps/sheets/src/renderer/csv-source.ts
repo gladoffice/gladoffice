@@ -9,55 +9,19 @@ import { displayText, valueText } from '@gladoffice/sheets-core/display-text'
 import { regionCsvFormats, regionFormats } from '@gladoffice/sheets-core/region-formats'
 import type { WorkbookFile } from '../shared/desktop-api'
 import { cellField, withoutFormulaView, type DelimitedFormat } from './csv-export'
-import type { CellMove, JournalEntry, StructuralJournalOp } from './edit-journal'
+import type { EditJournal, JournalEntry, StructuralJournalOp } from './edit-journal'
+import { fileCellFinder } from './file-cells'
 import { formulaViewSheets } from './formula-view'
 import { readsPastGrid } from './past-grid'
 import { regionCsvCell } from './region-typing'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 import { constantCell } from './univer-sync/cell-text'
-import { positionBefore } from './view-transform'
 
 /** How a save writes the sheet that a CSV or TSV opened as. */
 export type CsvForm = ReturnType<typeof csvForm>
 
 /** Cells cut and pasted in the sheet. */
 type Block = Extract<StructuralJournalOp, { kind: 'move-range' }>
-
-const holds = (area: Block['from'], row: number, column: number) =>
-  row >= area.startRow &&
-  row <= area.endRow &&
-  column >= area.startColumn &&
-  column <= area.endColumn
-
-/** The row and column a cell opened at; undefined for one inserted since. */
-function openedAt(
-  moves: readonly (CellMove | Block)[],
-  row: number,
-  column: number,
-): [row: number, column: number] | undefined {
-  for (let step = moves.length - 1; step >= 0; step--) {
-    const move = moves[step]!
-    if (move.kind === 'move-range') {
-      const { from, to } = move
-      if (holds(to, row, column)) {
-        row += from.startRow - to.startRow
-        column += from.startColumn - to.startColumn
-      } else if (holds(from, row, column)) return undefined
-      continue
-    }
-    if (move.kind === 'sort') {
-      if (column >= move.range.startColumn && column <= move.range.endColumn)
-        row = move.from[row - move.range.startRow] ?? row
-      continue
-    }
-    const onColumns = move.kind === 'insert-cols' || move.kind === 'remove-cols'
-    const before = positionBefore(move, onColumns ? column : row)
-    if (before === null) return undefined
-    if (onColumns) column = before
-    else row = before
-  }
-  return [row, column]
-}
 
 /** The rows of a file, each field as it is written, quotes included; `end`: its first line end. */
 function rawRows(text: string, delimiter: string) {
@@ -78,16 +42,16 @@ function rawRows(text: string, delimiter: string) {
 }
 
 /**
- * `moves`, what moved in the sheet since it opened (asked for each cell, as a line may be
- * inserted while a save reads), only chooses the field to compare with: a
+ * `from`, the sheet the file opened as and the journal of what moved in it since (asked for each
+ * cell, as a line may be inserted while a save reads), only chooses the field to compare with: a
  * field is written for a cell it opens as, so even a wrong one never writes another value.
- * None for a sheet the file did not open as. Saved in the other format, only the values stay.
+ * None for any other sheet. Saved in the other format, only the values stay.
  */
 export function csvForm(
   text: string,
   file: Pick<WorkbookFile, 'name' | 'textDelimiter' | 'textDecimal'>,
   format: DelimitedFormat,
-  moves: () => readonly (CellMove | Block)[] | undefined,
+  from?: readonly [journal: EditJournal, sheetId: string],
 ) {
   const read = file.textDelimiter ?? ','
   const own = /\.tsv$/i.test(file.name) === (format === 'tsv')
@@ -108,15 +72,13 @@ export function csvForm(
   const allQuoted =
     own && body.includes('"') && rows.every((row) => row.every((raw) => !raw || raw[0] === '"'))
   const needless = (raw = '') => own && raw[0] === '"' && csvField(value(raw), delimiter) !== raw
-  const at = (row: number, column: number, moved = moves()): [row?: number, column?: number] =>
-    (moved && openedAt(moved, row, column)) ?? []
+  const at = (row: number, column: number, lines = false): [row?: number, column?: number] => {
+    if (!from) return []
+    const cell = fileCellFinder(...from, lines)(row, column)
+    return cell?.sheetId === from[1] ? [cell.row, cell.column] : []
+  }
   /** The same by whole lines: cells cut from a row or pasted into it leave its length. */
-  const lineAt = (row: number, column: number) =>
-    at(
-      row,
-      column,
-      moves()?.filter(({ kind }) => kind !== 'move-range'),
-    )
+  const lineAt = (row: number, column: number) => at(row, column, true)
 
   /** The field a cell opened from, while it is still the cell the field opens as. */
   const untouched = (row: number, column: number, cell: ICellData, format: string) => {
@@ -275,7 +237,7 @@ export function editedCsv(
   const spills = model.getArrayFormulaRange()[workbook!.getId()]?.[id] ?? {}
   if (hasFormulas && Object.values(spills).some((row) => Object.keys(row ?? {}).length))
     return undefined
-  const form = csvForm(text, file, format, () => moves)
+  const form = csvForm(text, file, format, [editJournal, id])
   const rows = form.asOpened().map((fields) => [...fields])
   for (const move of moves)
     if (move.kind === 'move-range') moveBlock(rows, move)
@@ -314,5 +276,12 @@ export function editedCsv(
       ),
     )
   }
-  return form.whole(rows.map((fields, row) => form.line(row, fields)).join(''), rows.length)
+  const grid = sheet.getSheet()
+  const lines = rows.map((fields, row) => {
+    const left = fields.map((text, column) =>
+      grid.getCellInfoInMergeData(row, column).isMerged ? form.field(row, column, '') : text,
+    )
+    return form.line(row, left)
+  })
+  return form.whole(lines.join(''), rows.length)
 }

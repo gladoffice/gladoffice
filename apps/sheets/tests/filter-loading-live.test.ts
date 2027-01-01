@@ -55,6 +55,9 @@ it.each([
     expect(wrong(0)).toEqual([])
     await univerAPI.executeCommand('univer.command.redo')
     expect(wrong(down)).toEqual([])
+    // the file is read again under the insert
+    await b.settle(1500)
+    expect(wrong(down)).toEqual([])
   },
 )
 

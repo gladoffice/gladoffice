@@ -215,7 +215,7 @@ describe('lazyGateError', () => {
     const streamed = lazyState({ formulaMode: false, flags: { preloadComplete: true } })
     const gate = lazyGateFailure(streamed, sort as WorkbookOperation)
     expect(gate?.reason).toContain('sort_range needs the whole workbook loaded')
-    expect(gate?.messageKey).toBe('appNeedFullLoadSort')
+    expect(gate?.messageKey).toBe('appFullLoadFilterTitle')
     const loading = lazyState({ flags: { preloadComplete: false } })
     expect(lazyGateError(loading, sort as WorkbookOperation)).toContain('sort_range')
     expect(lazyGateError(lazyState(), sort as WorkbookOperation)).toBeNull()

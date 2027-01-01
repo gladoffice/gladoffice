@@ -341,15 +341,14 @@ export const fr = {
   appIconSetUnsupported:
     "Cette combinaison d'icônes ne peut pas être enregistrée en xlsx — choisissez un autre jeu d'icônes.",
   appNeedFullLoadSort:
-    'Le tri, le filtrage, le déplacement de plages et la conversion en colonnes nécessitent le mode de chargement complet — ce classeur est trop volumineux et est chargé partiellement en flux.',
-  appFullLoadFilterTitle: 'Le filtrage nécessite le chargement complet',
+    'Ce classeur est volumineux et contient des formules. Ses cellules ne peuvent pas être triées, déplacées, fractionnées ni supprimées en tant que doublons.',
+  appFullLoadFilterTitle: 'Cette commande nécessite le classeur complet',
   appFullLoadFilterBody:
-    'Ce classeur est volumineux et seule une partie est chargée en flux. Le filtrage (y compris le comptage des valeurs) nécessite les données complètes. Charger tout le classeur maintenant ?',
+    'Ce classeur est volumineux et seule une partie est chargée. Cette commande a besoin de toutes les données pour être correcte. Charger tout le classeur maintenant, puis choisir à nouveau la commande ?',
   appFullLoadStart: 'Tout charger',
-  appFullLoadRunning:
-    'Chargement complet du classeur en cours — le filtrage sera disponible une fois terminé…',
+  appFullLoadRunning: 'Chargement de tout le classeur…',
   appFullLoadTooLarge:
-    'Ce classeur est trop volumineux pour être chargé entièrement en mémoire ; le filtrage est indisponible pour ce fichier.',
+    'Ce classeur est trop volumineux pour être chargé entièrement en mémoire ; cette commande est donc indisponible pour ce fichier.',
   appDialogCancel: 'Annuler',
   appPivotSheetNoMove:
     "Cette feuille contient un tableau croisé dynamique — le déplacement de plages n'est pas encore pris en charge.",

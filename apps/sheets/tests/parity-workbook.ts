@@ -85,6 +85,9 @@ export function parityWorkbook(
     openAdvancedFilter: () => {
       throw new Error('Unexpected dialog')
     },
+    openDialog: () => {
+      throw new Error('Unexpected dialog')
+    },
   }
   // Null lazy state selects the native facade path for merge and style actions.
   // The imported-file DSL merge branch remains separately covered by DSL tests.

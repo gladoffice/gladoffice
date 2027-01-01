@@ -133,21 +133,6 @@ export function ooxmlTextRotationToUniver(value: number): { a: number; v?: numbe
   return value > 0 ? { a: value } : null
 }
 
-/// What moves the cells of a CSV or TSV (cell-moves.ts).
-export type CellMove =
-  | Extract<StructuralJournalOp, { index: number }>
-  /// a sort: `from` holds, for each row of the range, the row its cells came from
-  | {
-      readonly kind: 'sort'
-      readonly range: {
-        readonly startRow: number
-        readonly endRow: number
-        readonly startColumn: number
-        readonly endColumn: number
-      }
-      readonly from: Int32Array
-    }
-
 export type StructuralJournalOp =
   /// `toSheet` is an id here
   | CellMoveOp
@@ -241,8 +226,6 @@ export interface EditJournal {
   readonly structuralOps: Map<string, StructuralJournalOp[]>
   /// What each insert, delete or move of rows or columns did, by its mutation, for its Undo.
   readonly lineMoves: Map<number, LineMove>
-  /// What moved in a CSV or TSV since it opened, sorts included; never saved (cell-moves.ts).
-  readonly cellMoves: Map<string, CellMove[]>
   /// Keyed by chart part path; successive edits to one chart merge.
   readonly chartEdits: Map<string, Omit<WorkbookChartEdit, 'chartPath'>>
   /// Floating visuals created this session; the save writes each as a new
@@ -393,7 +376,6 @@ export function createEditJournal(): EditJournal {
     bulkConstantFills: new Map(),
     structuralOps: new Map(),
     lineMoves: new Map(),
-    cellMoves: new Map(),
     chartEdits: new Map(),
     visualAdds: [],
     visualEdits: new Map(),

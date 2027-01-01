@@ -11,6 +11,7 @@ import {
 import { columnLabel, formatAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { beginUndoBatch } from '../undo-batch'
+import { offerFullLoad } from '../after-full-load'
 import {
   inferFlashFillTemplate,
   applyFlashFillTemplate,
@@ -520,7 +521,7 @@ export function handleStyleCommand(
         // Same data-dependency gate as sorting: partially streamed rows
         // would dedupe against data the user never saw.
         if (state && !isWholeInGrid(state, sheetId)) {
-          ctx.setMessage(t('appDedupeNeedsFullLoad'))
+          offerFullLoad(state, ctx.openDialog, ctx.setMessage)
           return
         }
         if (name === 'remove-duplicates-open') {

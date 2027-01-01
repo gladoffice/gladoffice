@@ -311,14 +311,14 @@ export const ms = {
     'Buku kerja tidak dapat disimpan; suntingan anda kekal dalam dokumen yang dibuka',
   appIconSetUnsupported: 'Gabungan ikon ini tidak boleh disimpan ke xlsx — pilih set ikon lain.',
   appNeedFullLoadSort:
-    'Mengisih, menapis, mengalihkan julat dan memisahkan teks memerlukan mod muat penuh — buku kerja ini terlalu besar dan distrim sebahagian.',
-  appFullLoadFilterTitle: 'Penapisan memerlukan muatan penuh',
+    'Buku kerja ini besar dan mengandungi formula. Selnya tidak boleh diisih, dialihkan, dipisahkan atau dibuang sebagai pendua.',
+  appFullLoadFilterTitle: 'Perintah ini memerlukan seluruh buku kerja',
   appFullLoadFilterBody:
-    'Buku kerja ini besar dan hanya dimuatkan sebahagian secara penstriman. Penapisan (termasuk kiraan nilai) memerlukan data lengkap. Muatkan seluruh buku kerja sekarang?',
+    'Buku kerja ini besar dan hanya sebahagian dimuatkan. Perintah ini memerlukan semua data supaya hasilnya betul. Muatkan seluruh buku kerja sekarang, kemudian pilih perintah itu sekali lagi?',
   appFullLoadStart: 'Muat semua',
-  appFullLoadRunning: 'Memuatkan seluruh buku kerja — penapisan tersedia selepas selesai…',
+  appFullLoadRunning: 'Memuatkan seluruh buku kerja…',
   appFullLoadTooLarge:
-    'Buku kerja ini terlalu besar untuk dimuatkan sepenuhnya ke ingatan; penapisan tidak tersedia untuk fail ini.',
+    'Buku kerja ini terlalu besar untuk dimuatkan sepenuhnya ke ingatan, jadi perintah ini tidak tersedia untuk fail ini.',
   appDialogCancel: 'Batal',
   appPivotSheetNoMove: 'Helaian ini mengandungi Jadual Pangsi — pengalihan julat belum disokong.',
   appMergeOverTable:

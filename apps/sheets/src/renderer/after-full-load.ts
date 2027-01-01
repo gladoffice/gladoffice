@@ -1,11 +1,34 @@
 // SPDX-License-Identifier: Apache-2.0
+import type { ChromeDialog } from '../chrome/types'
 import { FULL_LOAD_MAX_CELLS } from './app-constants'
+import { t } from './i18n/locale'
 import type { LazyWorkbookState } from './univer-state'
 
 /** Whether the workbook is loaded in full only when the person asks for just that. */
 export const isTooLargeToLoad = ({ file }: Pick<LazyWorkbookState, 'file'>): boolean =>
   file.sheets.reduce((sum, { rowCount, columnCount }) => sum + rowCount * columnCount, 0) >
   FULL_LOAD_MAX_CELLS
+
+/**
+ * For a command that the loaded part of a workbook is not enough for: offers to load the rest.
+ * `moves`: the command moves cells, which a large workbook allows only without formulas
+ * (isWholeInGrid), so loading one that has some would not help.
+ */
+export function offerFullLoad(
+  state: LazyWorkbookState,
+  openDialog: (dialog: ChromeDialog) => void,
+  setMessage: (message: string) => void,
+  moves = true,
+): void {
+  const { preloadComplete, preloadRunning } = state.flags
+  const hasFormulas =
+    !state.formulaMode && [...state.formulaText.values()].some(({ size }) => size > 0)
+  if (!preloadComplete && preloadRunning) return setMessage(t('appFullLoadRunning'))
+  if (moves && (preloadComplete || hasFormulas)) return setMessage(t('appNeedFullLoadSort'))
+  // some commands have said already that they are done
+  setMessage('')
+  openDialog({ kind: 'full-load', tooLarge: isTooLargeToLoad(state) })
+}
 
 /**
  * Runs an export once the workbook's full load ends (docs/spec/editors/spreadsheet.md,

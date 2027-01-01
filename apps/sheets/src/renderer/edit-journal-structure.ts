@@ -294,6 +294,7 @@ function inverseAt(
       : -1
   }
   const [does, axis] = op.kind.split('-')
+  if (does === 'move') return -1
   const inverse = `${does === 'insert' ? 'remove' : 'insert'}-${axis}`
   return past.kind === inverse && past.index === op.index ? at : -1
 }

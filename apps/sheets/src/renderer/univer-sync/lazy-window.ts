@@ -14,7 +14,7 @@ import {
 import { quadraticFormulaError } from '../formula-cost'
 import { t, getLang } from '../i18n/locale'
 import { formatNumber } from '../i18n/numbers'
-import { netAxisDelta, screenToFile } from '../view-transform'
+import { screenToFile } from '../view-transform'
 import {
   type UniverRuntime,
   type LazyWorkbookState,
@@ -89,9 +89,10 @@ export async function loadVisibleRange(
   const sheet = lazySheetMeta(state, sheetId)
   if (!sheet) return
   // Data bounds are screen-space: structural operations shift the extent.
-  const ops = state.editJournal.structuralOps.get(sheetId) ?? []
-  const screenRowCount = sheet.rowCount + netAxisDelta(ops, 'row')
-  const screenColumnCount = sheet.columnCount + netAxisDelta(ops, 'column')
+  const { rows: screenRowCount, columns: screenColumnCount } = lazySheetScreenExtent(
+    state,
+    sheetId,
+  )!
   if (screenRowCount <= 0 || screenColumnCount <= 0) return
   let visible: IRange | null = null
   try {

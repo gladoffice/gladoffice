@@ -1375,6 +1375,44 @@ typing, Ctrl+Enter and Replace All`.
 format it shows`, `Undo takes the format away, Redo brings it again`, `a format somebody chose is
 never replaced`, `Undo of a formula leaves the General chosen before it`, `Clear Formats lasts
 through a calculation, and Undo of it brings the format back`, `a file's own formula nobody edited stays as it is`.
+  - **Moving cells in a large workbook** (2027-01-01). Of a workbook over 50,000 cells
+    (`FORMULA_MODE_MAX_CELLS`) the grid has a part, without live formulas. Sort, a drag of cells,
+    Insert and Delete Cells, a move of rows, Text to Columns, Remove Duplicates and Subtotal need
+    all of it, so they offer Load all as Filter does (`offerFullLoad`), up to 250,000 cells
+    (`FULL_LOAD_MAX_CELLS`). Loaded, a workbook in which nothing computes (no formula in a cell, a
+    defined name, a conditional format or a validation) is one like a small one: `formulaMode`
+    turns on at the end of the load (`preload.ts`), and these commands, PivotTables and Goal Seek
+    work. One with formulas, or with a sheet deleted before the load (Undo may bring formulas
+    back), stays closed to them and says so, without an offer to load where its formulas are known.
+    The assistant meets the same gates (`wholeGridFailure`) and is told how the person loads the
+    workbook. After a load that failed they offer it again.
+    Load all reads every place of the sheet as it stands, rows and columns inserted since the
+    opening too, by the mapping the scrolled view uses (`readSheetRangeMapped`). Empty rows and
+    columns deleted past the file's last ones take none of its own (`lazySheetScreenExtent`).
+    One rule for Undo and Redo, whatever they change, in a workbook of any size: a step made while
+    the grid had a part of the workbook knows only that part. So an Undo or Redo of one in the
+    whole grid, and of any step while a load runs, has Load all read the file again
+    (`sheet-listeners.ts`). The history stays.
+    Measured in Chromium on a development server (2027-01-01; a CSV of 5 columns, the limit lifted
+    for the two larger): 250,000, 500,000 and 1,000,000 cells load in 8.1 (2.6 in a later run), 5.2
+    and 10.8 s and sort in 0.5, 0.5 and 1.3 s (on the screen after 1.0, 0.8 and 2.0 s); the
+    renderer process has at most about 0.8, 1.1 and 1.3 GB. An Undo that reads 250,000 cells again
+    has them after about 2.4 s. A workbook of 5,000 rows with a formula in each sorts in 0.3 s, and
+    scrolls and takes edits after it as before (`fileCellFinder` turns the moves round once).
+    Acceptance (unit, `apps/sheets/tests/large-sort.test.ts`): `a large CSV is sorted after Load
+all, by numbers, dates and texts, and saved with its own fields`, `cells of a large CSV are dragged,
+inserted and deleted, and rows moved, after Load all`, `rows and columns deleted before Load all come
+back whole with Undo after it`, `Undo and Redo of what came before or during a full load never leave
+cells blank`, `a sheet deleted before Load all comes back whole with Undo after it` (and `the sheet of
+a formula deleted before Load all computes again after Undo`), `empty rows and columns deleted
+beside the cells of the file take none of them`, `Load all fills inserted first rows and columns
+with what was cut into them`, `a
+dragged number is saved in full where it lands, and a merge leaves one value`, `a load that fails is
+offered again`, `a sort of a large CSV with a filter keeps every line whole`, `the
+assistant sorts a large CSV once it is loaded, and is told how before`, `a large workbook without
+formulas is sorted after Load all, saved and saved again`, `a large workbook with a formula is not
+sorted, and says why` (and `a name that computes`, `a rule that computes`), `Load all is not offered
+for a sort where formulas are known`.
   - **CSV and TSV Save** (owner decision, 2026-10-27). Opening either keeps its
     id, name and file handle. Save and Ctrl/Command+S write that format through the
     shell, in place wherever XLSX can save in place. Reuse Export CSV/TSV: the active
@@ -1386,11 +1424,11 @@ through a calculation, and Undo of it brings the format back`, `a file's own for
     with the results of formulas (2027-01-01), which are waited for, also while the sheet shows its
     formulas; of `A:A 2:2` only the shared cells have to be in the grid. Cells cut and pasted within
     the sheet take their fields along (2027-01-01); a pasted blank makes no line longer. Sizes,
-    hidden lines and merges do not keep the file from its save. After a cut to or from another
+    hidden lines and merges (the cells they cover are written blank) do not keep the file from its save. After a cut to or from another
     sheet, and with a formula that fills several cells or reads cells the grid does not have
     (`SUM(A:A)`, `#N/A` on the screen), it writes nothing and says that the file is too large. The
-    commands that sort, drag or shift cells never reach this save: they are refused in every
-    workbook of over 50,000 cells (`FORMULA_MODE_MAX_CELLS`, `isWholeInGrid`). Acceptance (unit,
+    commands that sort, drag or shift cells never reach this save: they need the whole file in the
+    grid (Moving cells in a large workbook). Acceptance (unit,
     `apps/sheets/tests/large-csv-moves.test.ts`): `cells cut and pasted in a file too large to load
 in full keep their text`, `a filled area beside cells that were cut keeps its formats`, `a file too
 large to load in full is saved after widths, hidden lines and merges`, `cells cut to another sheet
@@ -1419,12 +1457,12 @@ large to load in full says so, and loads nothing`.
       writer. A cell is untouched exactly when it equals the cell its field opens as (value, type,
       rich text, number format, no formula), made by the load's own `constantCell`
       (`csv-source.ts`), read with the file's decimal.
-      A cell keeps its text where it goes: the edit journal lists the rows and columns inserted,
-      deleted and moved and the rows sorted since the file opened (`cell-moves.ts`), which gives
-      the field to compare with. The list only chooses that field, so an entry it lacks costs the
-      spelling (`1.50` becomes `1.5`), never the value. It lacks cells moved as values: a drag, a
-      cut and paste, Insert or Delete Cells, and the assistant's sort; those are written as edited
-      ones.
+      A cell keeps its text where it goes: the edit journal's list of what moved (rows, columns,
+      sorts, drags, cells cut, inserted and deleted) gives the field to compare with
+      (`fileCellFinder` in `file-cells.ts`). The list only chooses that field, so a move it lacks,
+      the assistant's sort, costs the spelling (`1.50` becomes `1.5`), never the value. Of merged
+      cells only the first is written, by an export too: the text has no merges, so what the others
+      had is gone.
     - Any other cell, and every cell of an export, is written by its number format, never cut to
       the column's width: a General number in full (15 significant digits, whole numbers whole),
       no `####` and no `*x` fill. A number entered over a field, still in the format that field
@@ -4290,8 +4328,9 @@ through Undo and Redo`, `alternates stripes after inserting and deleting rows th
     `a sheet deleted while the workbook loads comes back whole`;
     (`apps/sheets/tests/editor-ops-layout.test.ts`)
     `a sheet is copied, or deleted, once the workbook has loaded`,
-    `a workbook too large to load keeps its sheets from being copied, and one made here not`,
-    `a deleted sheet back in a large workbook is read as it is seen, not taken as loaded`.
+    `a workbook too large to load keeps its sheets from being copied, and one made here not`;
+    (`apps/sheets/tests/large-sort.test.ts`)
+    `a sheet deleted before Load all comes back whole with Undo after it`.
     Acceptance (`apps/sheets/tests/formula-model.test.ts`):
     `a run of edits saves every formula and value where it belongs` (random runs against an
     oracle that shares no code with the app; `SEEDS` and `FROM` run more by hand),

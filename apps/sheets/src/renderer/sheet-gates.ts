@@ -75,8 +75,11 @@ export function largeSheetFailure(state: LazyWorkbookState, sheetId: string): Ga
 
 export function wholeGridFailure(op: string): GateFailure {
   return {
-    reason: `${op} needs the whole workbook loaded with live formulas — retry after loading completes; a workbook too large to load fully cannot do this.`,
-    messageKey: 'appNeedFullLoadSort',
+    reason:
+      `${op} needs the whole workbook loaded — retry after loading completes. Over 50,000 cells the user ` +
+      'starts that with "Load all", which Sort and Filter on the Data tab offer, and the file must hold ' +
+      'no formulas; over 250,000 cells it cannot be done.',
+    messageKey: 'appFullLoadFilterTitle',
   }
 }
 

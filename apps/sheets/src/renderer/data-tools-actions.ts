@@ -47,7 +47,14 @@ import {
   attachVisualUndoToLastStep,
   topUndoElement,
 } from './univer-sync'
-import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'
+import {
+  isWholeInGrid,
+  type LazyWorkbookState,
+  type UniverRuntime,
+  type UniverWorksheet,
+} from './univer-state'
+import type { ChromeDialog } from '../chrome/types'
+import { offerFullLoad } from './after-full-load'
 import type { StringKey } from './i18n/locale'
 import { applyAiTableAdd } from './workbook-ops'
 
@@ -59,6 +66,7 @@ export interface DataToolsContext {
   setPendingEdits: (count: number, place: string) => void
   /// Opens the chrome's Advanced Filter dialog on these column choices.
   openAdvancedFilter: (columns: readonly AdvancedFilterColumn[]) => void
+  openDialog: (dialog: ChromeDialog) => void
 }
 
 /// Matches the paste ceiling in spirit: one setValues command, journaled and
@@ -402,6 +410,10 @@ export function handleCreateSubtotal(
   if (!workbook || !worksheet || !range) return t('appSelectSourceRangeFirst')
   // a refused insert does not stop the total rows, which would go over the data
   const state = ctx.lazyWorkbookRef.current
+  if (state && !isWholeInGrid(state, worksheet.getSheetId())) {
+    offerFullLoad(state, ctx.openDialog, ctx.setMessage)
+    return null
+  }
   const refusal = state && subtotalFailure(state, worksheet.getSheetId())
   if (refusal) return refusal.messageKey ? t(refusal.messageKey) : refusal.reason
   const result = insertSubtotals(
