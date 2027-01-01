@@ -27,7 +27,7 @@
   },
   "devDependencies": {
     "@electron/asar": "3.4.1",
-    "@tauri-apps/cli": "^2.9.0",
+    "@tauri-apps/cli": "^2.13.1",
     "app-builder-lib": "26.18.0",
     "electron": "45.7.0",
     "electron-builder": "26.18.0",
