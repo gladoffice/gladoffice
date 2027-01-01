@@ -99,6 +99,7 @@ export const en = {
   description_viewers:
     'Subtitles, e-books, archives, fonts, email, calendars, notebooks, video, 3D models and any file as hex',
   label_convert: 'Batch convert',
+  description_convert: 'Convert many files at once: documents, sheets, images, sound and more',
   label_tools: 'Tools',
   description_tools: 'Batch convert, calculator, QR codes, calendar, time tools, etc.',
   musicLibrary: 'Music library',
