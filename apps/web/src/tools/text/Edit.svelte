@@ -28,6 +28,7 @@
     try {
       counts = await work.run('count', text)
     } catch (error) {
+      counts = undefined
       failed(error)
     }
   })
@@ -35,6 +36,10 @@
 
   const lang = $derived(htmlLang(currentLang()))
   const number = $derived(new Intl.NumberFormat(lang))
+  const shown = (name: keyof TextCounts, write: (n: number) => string = number.format) => {
+    const n = text ? counts?.[name] : 0
+    return n === undefined ? '–' : write(n)
+  }
   const reading = (seconds: number) =>
     new Intl.NumberFormat(lang, {
       style: 'unit',
@@ -118,17 +123,17 @@
   <dl>
     <div class="first">
       <dt>{t('words')}</dt>
-      <dd data-count="words">{number.format(counts?.words ?? 0)}</dd>
+      <dd data-count="words">{shown('words')}</dd>
     </div>
     {#each figures as figure (figure)}
       <div>
         <dt>{t(figure)}</dt>
-        <dd data-count={figure}>{number.format(counts?.[figure] ?? 0)}</dd>
+        <dd data-count={figure}>{shown(figure)}</dd>
       </div>
     {/each}
     <div>
       <dt>{t('reading')}</dt>
-      <dd data-count="reading">{reading(counts?.readingSeconds ?? 0)}</dd>
+      <dd data-count="reading">{shown('readingSeconds', reading)}</dd>
     </div>
   </dl>
   <div class="all-changes">

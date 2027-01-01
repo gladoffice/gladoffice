@@ -3,6 +3,16 @@
 import type { ComparedRow } from '@gladoffice/tools-core/text'
 import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+const broken = vi.hoisted(() => ({ now: false }))
+vi.mock('../../src/tools/text/job', async (original) => {
+  const job = await original<typeof import('../../src/tools/text/job')>()
+  const runTextJob: typeof job.runTextJob = (given) => {
+    if (broken.now) throw new Error('broken')
+    return job.runTextJob(given)
+  }
+  return { ...job, runTextJob }
+})
 import { forgetKept } from '../../src/tools/kept.svelte'
 import { folded } from '../../src/tools/text/folded'
 import Tool from '../../src/tools/text/Tool.svelte'
@@ -12,6 +22,7 @@ let tool: Record<string, unknown> | undefined
 beforeEach(() => {
   location.hash = '#/tools/text'
   forgetKept()
+  broken.now = false
 })
 afterEach(async () => {
   if (tool) await unmount(tool)
@@ -47,6 +58,17 @@ describe('the Text tool', () => {
     await vi.waitFor(() => expect(text!.value).toBe('a one\nb two\n'))
     $('[data-change="sortUp"]').click()
     await vi.waitFor(() => expect($('[role="status"]').textContent).toBe('Nothing to change'))
+  })
+
+  it('a count that fails leaves no numbers of the text before', async () => {
+    open()
+    const [text] = fields()
+    type(text!, 'one')
+    await vi.waitFor(() => expect(count('words')).toBe('1'))
+    broken.now = true
+    type(text!, 'one two')
+    await vi.waitFor(() => expect($('[role="alert"]').textContent).toContain('broken'))
+    expect([count('words'), count('reading')]).toEqual(['–', '–'])
   })
 
   it('takes each change back and does it again', async () => {

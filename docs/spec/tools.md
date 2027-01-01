@@ -79,7 +79,7 @@ Kong, Macau ([i18n.md](i18n.md), Names of countries and regions; decision 2027-0
   closes there. At most 1,000 characters.
 - **Numbers of the language.** Results have the decimal and group signs of the interface language (`Intl`).
   Reading takes point and comma in every language, because text is pasted from anywhere; only one mark with three
-  digits after it may be either (`1.234`), and there the language decides. Spaces and apostrophes between thousands,
+  digits after it may be either (`1.234`), and there the language decides; the Arabic `٫` is always a decimal sign. Spaces and apostrophes between thousands,
   digits of other scripts, `*`, `x`, `/`, `:` and an equals sign at either end are understood. The numeric keypad's
   decimal key writes the language's sign.
 - **The line and its result.** The result follows what is typed; an operator waiting for its number changes
@@ -251,7 +251,9 @@ Tests: `packages/tools-core/tests/qr/qr.test.ts`, `apps/web/tests/components/too
 - **Counts**, always there beneath the field: words, characters with and without spaces, sentences, paragraphs,
   lines, reading time. The words are those of Docs: one counter for both, `@gladoffice/tools-core/word-count`, by
   Word's rule (each character of Chinese and Japanese, Korean by word, Thai by the engine's dictionary, as it has
-  no spaces). A line break and an emoji are one character each. A paragraph is a line that is not empty. A full
+  no spaces), with one difference: Docs takes `it’s` for two words and `it's` for one, the tool both for one. What is
+  read as one character counts as one, such as a line break, an emoji of several signs or a letter with its accents.
+  Where a count fails, a dash stands in place of the numbers. A paragraph is a line that is not empty. A full
   stop in `3.14`, `example.com`, `e.g.`, `J. Smith`, `Dr.` or the `1.` of a list ends no sentence. Reading time:
   238 words, or 500 characters of Chinese or Japanese, a minute.
 - **Case** by the interface language: Turkish i and İ, the IJ of Dutch; ß becomes SS and a Greek sigma at the end
@@ -270,7 +272,7 @@ Tests: `packages/tools-core/tests/qr/qr.test.ts`, `apps/web/tests/components/too
   The engine is `@gladoffice/platform/lcs`; past 2,000 differing lines it puts those between the first and the last
   difference side by side in turn, if both texts have as many.
 - **Large texts.** All work is done in a worker, one piece at a time and then for the newest text. A megabyte
-  (20,000 lines) takes about 0.2 s to count, 0.1 to 0.9 s to change and 0.1 to 1.2 s to compare. The fields get
+  (20,000 lines) takes 0.2 to 0.6 s to count, 0.1 to 0.9 s to change and 0.1 to 1.2 s to compare. The fields get
   their direction from `unicode-bidi: plaintext`: with `dir="auto"` Chrome takes 5 s to show a megabyte.
 
 Tests: `packages/tools-core/tests/text/text.test.ts`, `apps/web/tests/components/tools-text.test.ts`, and for the
