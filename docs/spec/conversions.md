@@ -1169,7 +1169,8 @@ bitrate?: number }`, the values a Save As dialog would ask for.
 in **One format for all** with that target; `&from=<ext>[,<ext>…]` limits Add files to
 those extensions. `to` and `from` are lower-cased, a leading dot is dropped, `to` takes another name of a
 target as that target (`jpeg` is `jpg`, `tiff` is `tif`, `htm` is `html`, `midi` is `mid`,
-`markdown` is `md`), and an unknown value is ignored. The same query on the address's search (`/?to=pdf#/convert`, as
+`markdown` is `md`), and an unknown value is ignored. Until a file is listed the target is named for the types of
+`from`: WebP for pictures is WebP Image, not the Animated WebP of a presentation. The same query on the address's search (`/?to=pdf#/convert`, as
 a host redirect may leave it) is read the same way and then removed from the address.
 The main site redirects the exact path `/convert` to `/#/convert` with its query, never
 `/convert/*`, where the converter's files live; the Help site's conversion pages are at
@@ -1192,7 +1193,7 @@ to its caller`; `convertOfficeToPdf` keeps its tests (`office-pdf.test.ts`).
 - Component (`apps/web/tests/components/convert-page.test.ts`): `one format for all marks
 the files that cannot be written in it`, `a format per type offers only each category's
 real targets`, `options show only for chosen targets that have them`, `the route's to and
-from preselect the target and the accepted types`; (`apps/web/tests/convert-route.test.ts`) `the convert route takes another name of a target as that target`.
+from preselect the target and the accepted types`, `a target is named for the asked types before a file is there`; (`apps/web/tests/convert-route.test.ts`) `the convert route takes another name of a target as that target`.
 - Editors: `Save As CSV with agent asks nothing` (Sheets), `Save As MP3 takes the given
 bitrate` (Audio), `an export through the workspace control never asks about missing
 fonts` (artboard).

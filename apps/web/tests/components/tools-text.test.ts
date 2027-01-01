@@ -13,6 +13,7 @@ vi.mock('../../src/tools/text/job', async (original) => {
   }
   return { ...job, runTextJob }
 })
+import { setLanguage } from '../../src/i18n/runtime.svelte'
 import { forgetKept } from '../../src/tools/kept.svelte'
 import { folded } from '../../src/tools/text/folded'
 import Tool from '../../src/tools/text/Tool.svelte'
@@ -58,6 +59,15 @@ describe('the Text tool', () => {
     await vi.waitFor(() => expect(text!.value).toBe('a one\nb two\n'))
     $('[data-change="sortUp"]').click()
     await vi.waitFor(() => expect($('[role="status"]').textContent).toBe('Nothing to change'))
+  })
+
+  it('writes its numbers in the digits of every other tool, in Arabic too', async () => {
+    await setLanguage('ar')
+    open()
+    type(fields()[0]!, 'one two')
+    const two = new Intl.NumberFormat('ar').format(2)
+    await vi.waitFor(() => expect(count('words')).toBe(two))
+    await setLanguage('en')
   })
 
   it('a count that fails leaves no numbers of the text before', async () => {

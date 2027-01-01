@@ -200,4 +200,7 @@ test('Loan gives the monthly payment, and says what is wrong with the term or th
   fill(document, '200,000', '-6', '30')
   expect(document.body.textContent).toContain('Enter a rate from 0 to 1,000.')
   expect(one('.tool-result').textContent).toBe('–')
+  fill(document, '-5', '6', '30')
+  expect(document.body.textContent).toContain('Enter a number.')
+  expect(document.body.textContent).not.toContain('Enter a rate')
 })

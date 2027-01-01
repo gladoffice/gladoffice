@@ -130,6 +130,26 @@ describe('the search', () => {
       ),
     ).toEqual(['Mainland China', 'Mainland China', 'Hong Kong', 'Macau', 'Taiwan'])
   })
+  it.each(LANGS)('calls the cities Hong Kong and Macau as the regions in %s', async (lang) => {
+    const places = await loadPlaces(lang)
+    for (const zone of ['Asia/Hong_Kong', 'Asia/Macau'])
+      expect(places.of(zone)?.city).toBe(places.of(zone)?.region)
+    expect(findPlaces(places, 'Macao')[0]?.zone).toBe('Asia/Macau')
+  })
+  it('finds the United States, the United Kingdom and the Emirates by USA, UK and UAE', async () => {
+    expect(await first('en', 'usa')).toEqual(['America/New_York'])
+    expect(await first('de', 'UK')).toEqual(['Europe/London'])
+    const emirates = findPlaces(await loadPlaces('en'), 'UAE')[0]
+    expect(emirates?.region).toBe('United Arab Emirates')
+  })
+  it('a country begins with the city people expect, before cities with its name in theirs', async () => {
+    expect(await first('en', 'india')).toEqual(['New Delhi'])
+    expect(await first('en', 'spain')).toEqual(['Europe/Madrid'])
+    expect(await first('en', 'united states')).toEqual(['America/New_York'])
+    expect(await first('fr', 'Australie')).toEqual(['Australia/Sydney'])
+    expect(await first('zh', '俄罗斯')).toEqual(['Europe/Moscow'])
+    expect(await first('en', 'mexico')).toEqual(['America/Mexico_City'])
+  })
   it('finds nothing for nonsense', async () => {
     expect(await first('en', 'qqqq')).toEqual([])
   })

@@ -35,13 +35,14 @@
   $effect(() => void count(text))
 
   const lang = $derived(htmlLang(currentLang()))
-  const number = $derived(new Intl.NumberFormat(lang))
+  // not `lang`: its ar-SA has other digits than the other tools
+  const number = $derived(new Intl.NumberFormat(currentLang()))
   const shown = (name: keyof TextCounts, write: (n: number) => string = number.format) => {
     const n = text ? counts?.[name] : 0
     return n === undefined ? '–' : write(n)
   }
   const reading = (seconds: number) =>
-    new Intl.NumberFormat(lang, {
+    new Intl.NumberFormat(currentLang(), {
       style: 'unit',
       unit: seconds < 60 ? 'second' : 'minute',
       unitDisplay: 'short',

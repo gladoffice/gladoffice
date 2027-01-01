@@ -32,6 +32,7 @@
   })
   const yearly = $derived(readNumber(typed.rate, lang))
   const money = $derived(readNumber(typed[known], lang))
+  const wrongMoney = $derived(!!money && money.n < 0n)
   const loan = $derived(
     money && yearly && months
       ? (known === 'amount' ? loanFromAmount : loanFromPayment)(money, yearly, months)
@@ -59,13 +60,13 @@
       label={t(names[known])}
       example={known === 'amount' ? '200000' : '1000'}
       bind:value={typed[known]}
-      problem={money && money.n < 0n ? t('notANumber') : ''}
+      problem={wrongMoney ? t('notANumber') : ''}
     />
     <NumberField
       label={t('yearlyRate')}
       example="4"
       bind:value={typed.rate}
-      problem={money && yearly && months && !loan ? t('rateRange') : ''}
+      problem={money && !wrongMoney && yearly && months && !loan ? t('rateRange') : ''}
     />
     <div class="term">
       <NumberField

@@ -20,6 +20,8 @@
   } from '@gladoffice/platform/export-settings'
   import { plainClick } from '@gladoffice/ui/plain-click'
   import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import { ArrowLeft } from 'lucide'
   import MenuSelect from '@gladoffice/ui/svelte/MenuSelect.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { gladExportKind } from '../glad-export-kind'
@@ -197,9 +199,11 @@
   // leaving the page cancels a run after the current file; nothing is exported then
   $effect(() => () => controller?.abort())
 
+  /** stand-ins of the asked types: they name a target until a file is there */
+  const asked = $derived(route.from.map((ext) => listFile(new File([], `file.${ext}`))))
   /** a target's name, as Save as type says it */
-  const targetLabel = (ext: string, listed?: readonly Listed[]) =>
-    targetName(ext, listed ?? files, saveFormatLabel)
+  const targetLabel = (ext: string, listed: readonly Listed[] = files.length ? files : asked) =>
+    targetName(ext, listed, saveFormatLabel)
   /** a format menu's entries (a long list: the shared MenuSelect, shell.md › UI consistency) */
   const formatOptions = (menu: readonly string[], listed?: readonly Listed[]) =>
     menu.map((ext) => ({ value: ext, label: targetLabel(ext, listed) }))
@@ -355,7 +359,9 @@
 
 <div class="convert-panel" data-file-drop ondragover={dragover} ondrop={drop} role="presentation">
   <section class="convert-page gladoffice-form" aria-labelledby="convert-page-title">
-    <a class="convert-back" href="#/tools" onclick={tools}>{t('label_tools')}</a>
+    <a class="convert-back" href="#/tools" onclick={tools}
+      ><Icon icon={ArrowLeft} size={16} mirrors />{t('label_tools')}</a
+    >
     <h1 id="convert-page-title">{t('label_convert')}</h1>
     <details
       class="convert-map-toggle"
@@ -778,12 +784,18 @@
     color: var(--text);
     font-size: 14px;
   }
+  /* as the way back of every tool (tools/tools.css) */
   .convert-back {
-    color: var(--accent);
-    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--text-secondary);
+    font-size: 14px;
+    text-decoration: none;
   }
   .convert-back:hover {
-    color: var(--accent-dark);
+    color: var(--text);
+    text-decoration: underline;
   }
   h1 {
     margin: 0 0 8px;

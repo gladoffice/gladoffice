@@ -460,4 +460,10 @@
       max-width: 150px;
     }
   }
+  @media (max-width: 600px) {
+    /* beside Now and Copy in every language */
+    .date {
+      flex: 1 1 140px;
+    }
+  }
 </style>
