@@ -1,0 +1,29 @@
+{
+  "name": "@gladoffice/tools-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "GladOffice Tools: calculator, units, QR codes, time zones, timer, dates, holidays and text, as pure functions (DOM-free; docs/spec/tools.md)",
+  "exports": {
+    "./calc": "./src/calc/index.ts",
+    "./units": "./src/units/index.ts",
+    "./qr": "./src/qr/index.ts",
+    "./zones": "./src/zones/index.ts",
+    "./timer": "./src/timer/index.ts",
+    "./dates": "./src/dates/index.ts",
+    "./holidays": "./src/holidays/index.ts",
+    "./text": "./src/text/index.ts"
+  },
+  "scripts": {
+    "typecheck": "node ../../tools/tsgo.mjs --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "~6.0.3",
+    "vite": "^7.3.7",
+    "vitest": "^4.1.12"
+  },
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0"
+}

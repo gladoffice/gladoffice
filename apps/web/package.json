@@ -46,6 +46,7 @@
     "@gladoffice/subtitles": "*",
     "@gladoffice/svg": "*",
     "@gladoffice/templates": "*",
+    "@gladoffice/tools-core": "*",
     "@gladoffice/ui": "*",
     "@gladoffice/viewer-archive": "*",
     "@gladoffice/viewer-cad": "*",
