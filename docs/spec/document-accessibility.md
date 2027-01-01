@@ -77,7 +77,8 @@ looks the same to the pixel, and its text, links and bookmarks are those of befo
   order. Roles: `Document`, `H1` to `H6`, `P`, `L`/`LI`/`Lbl`/`LBody`, `Table`/`TR`/`TH`/`TD` (a cell of
   one paragraph holds its text itself), `Figure` with `/Alt`, `Formula`, `Link`, `Note`, `Span` with
   `/Lang` for text in another language. A caption, a quotation and a table of contents are paragraphs.
-  A chart or a diagram is one figure; without alternative text it has its labels. A formula is said in one line
+  A chart or a diagram is one figure; without alternative text the words it shows, its title and
+  labels, are its `/Alt`. A formula is said in one line
   (`(a+b)/2`). An empty cell is an element without contents, so the cells after it keep their columns.
   The balloons of All Markup are notes.
 - A block over several sheets is one element with contents on each: the preview's clones carry the
@@ -108,13 +109,13 @@ carries it exactly when all of this holds; nothing in the interface speaks of it
    read), tables whose first row is all headers and whose cells fill their grid without a hole or an overlap, and
    every link in an element. A link in a
    header or footer is in none, as those are artifacts.
-4. Every font's widths are its own (docs/spec/fonts.md, Shaping): not so for right-to-left and Indic text in a
-   font without an empty zero-width glyph.
+
+Every glyph that shows has the width of its font, in every script (docs/spec/fonts.md, Shaping).
 
 What no program can tell is not told: whether an alternative text is right, or the reading order meant. A
 presentation or design (part F) gets no mark.
 
-`tools/pdf-ua-check.mjs` exports ten documents from a running build and checks them with veraPDF's PDF/UA-1
+`tools/pdf-ua-check.mjs` exports sixteen documents, or the Word files it is given, from a running build and checks them with veraPDF's PDF/UA-1
 profile (development only; GPL/MPL, never shipped).
 
 First run, 2026-12-31, veraPDF 1.30.4: of 106 rules, seven files break one, two break two and one breaks
@@ -133,6 +134,13 @@ Second run, 2027-01-01, with the XMP metadata, the notes' `/ID` and the fonts' o
 has no mark. As they are, only 22-chinese-typesetting names its language and carries the mark; the others get it, or
 not, once their language is named.
 
+Third run, 2027-01-02, on the sixteen documents of today's list and sixteen Word files of the local corpus. Broken and
+mended: 7.3-1 (a chart without an alternative text) and 7.21.5-1 (blank codes in a font without an empty glyph, in
+26-mixed-scripts); the text and the pixels of 25 and 26 stayed the same. Left, and the document's own matter, which
+Check Accessibility names: 7.4.2-1 (headings that skip a level: 01, 26 and one corpus file), 7.3-1 (pictures without
+an alternative text: four corpus files before the mend, three after), and 7.1-8 with 7.1-10 in the fifteen corpus files
+without a title. None that carries the mark breaks a rule.
+
 Measured on ten of `fixtures/docs` (2026-12-30): each page the same at 100 dpi, the text and the links the
 same; 0.6 to 5.5 % larger (5 KB for a document of lists, 1.0 % for 38 pages, 2.9 % for a long table);
 reading the tags takes 1 to 37 ms of an export of 2 to 10 s.
@@ -144,11 +152,12 @@ Tests:
   `the PDF/UA mark is only in a file that keeps the rules we can check`)
 - `apps/docs/tests/docs-pdf-tags.test.ts`: `a shape without words that a sheet shows is content without an element`,
   `what the end of a sheet cuts is missing when its tag is`,
-  `a table that is not tagged as one is missing, in a text box, a header or a footer`
+  `a table that is not tagged as one is missing, in a text box, a header or a footer`,
+  `a chart without an alternative text has its title and labels for one`
 - `packages/docs-core/tests/accessibility.test.ts`:
   `a document may be marked as PDF/UA with nothing found but link texts and low contrast`
 - `packages/fonts/tests/pdf-text-rtl.test.ts`:
-  `the widths a PDF gives a shaped font are those of its glyphs, to one unit`
+  `the widths a PDF gives the glyphs it shows are those of their font, to one unit`
 - `e2e/web/docs-pdf-tags.spec.ts`: `Export PDF tags headings, lists, tables, pictures and links in reading order`;
   its document has a title, a language and a described picture, so the file carries the mark
 

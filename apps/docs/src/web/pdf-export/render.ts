@@ -166,13 +166,7 @@ export async function renderSheets(
     if (name) substituted.add(name)
   }
   addOutline(pdf, headings)
-  const ownWidths = all.every(
-    (word) => faces.get(word.face.url)?.shapes?.get(word)?.ownWidths !== false,
-  )
-  tags?.pdf.finish({
-    ...tagged,
-    complete: !!tagged!.accessible && tags.sheets.complete && ownWidths,
-  })
+  tags?.pdf.finish({ ...tagged, complete: !!tagged!.accessible && tags.sheets.complete })
   return {
     bytes: await pdf.save(),
     substituted: [...substituted],

@@ -193,19 +193,32 @@ export async function drawWords(
       ops.setCharacterSqueeze(shape ? squeeze : Math.min(200, Math.max(50, squeeze))),
     )
     if (spacing) draw.push(ops.setCharacterSpacing(spacing))
+    const { Fill, FillAndOutline, Outline, Invisible } = ops.TextRenderingMode
+    const mode = !lineWidth ? Fill : fills ? FillAndOutline : Outline
     if (lineWidth)
       draw.push(
-        ops.setTextRenderingMode(
-          fills ? ops.TextRenderingMode.FillAndOutline : ops.TextRenderingMode.Outline,
-        ),
+        ops.setTextRenderingMode(mode),
         ops.setLineWidth(lineWidth),
         ops.setStrokingRgbColor(sr, sg, sb),
       )
     if (shape) {
       draw.push(
         ops.setTextMatrix(1, 0, word.fakeItalic ? 0.25 : 0, 1, word.x * pxToPt, height - baseline),
-        ops.PDFOperator.of(ops.PDFOperatorNames.ShowTextAdjusted, [shape.text]),
       )
+      let now = mode
+      let part = ops.PDFArray.withContext(page.doc.context)
+      const show = () =>
+        part.size() && draw.push(ops.PDFOperator.of(ops.PDFOperatorNames.ShowTextAdjusted, [part]))
+      for (const item of shape.text.asArray()) {
+        const wanted = shape.unseen.has(item) ? Invisible : mode
+        if (item instanceof ops.PDFHexString && wanted !== now) {
+          show()
+          draw.push(ops.setTextRenderingMode((now = wanted)))
+          part = ops.PDFArray.withContext(page.doc.context)
+        }
+        part.push(item)
+      }
+      show()
     } else
       draw.push(
         // Chromium's synthetic oblique: x shifts by a quarter of the height above the baseline

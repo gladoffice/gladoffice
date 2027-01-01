@@ -93,6 +93,7 @@ export class SheetTags {
   private readonly lists = new Map<PdfTag | undefined, OpenList[]>()
   private keys = new Map<Element, string>()
   private places = new Map<Element, number>()
+  private shown: ReadonlySet<Text> = new Set()
   private sheet = 0
   /** false once a sheet shows a part of its content that no element stands for */
   complete = true
@@ -108,6 +109,7 @@ export class SheetTags {
     this.keys = new Map()
     this.places = new Map()
     const indexes = new Map(read.map((node, i) => [node, i]))
+    this.shown = new Set([...read, ...pictured])
     const runs: PageRun[] = []
     const runOf: (number | undefined)[] = []
     const range = copy.ownerDocument.createRange()
@@ -231,7 +233,7 @@ export class SheetTags {
     if (element.matches(NOTE)) return { role: 'Note' }
     if (isFigure(element)) {
       const holder = element.closest<HTMLElement>('[data-doc-protected]')
-      const alt = element.getAttribute('alt') || holder?.dataset.alt
+      const alt = element.getAttribute('alt') || holder?.dataset.alt || this.labels(element)
       return { role: 'Figure', parent: parent(), ...(alt && { alt }) }
     }
     const cell = element as HTMLTableCellElement
@@ -252,6 +254,16 @@ export class SheetTags {
       }
     }
     return undefined
+  }
+
+  /** The words a sheet shows in a chart or diagram: PDF/UA wants a text on the figure itself. */
+  private labels(drawing: Element): string {
+    const walker = drawing.ownerDocument.createTreeWalker(drawing, NodeFilter.SHOW_TEXT)
+    const words: string[] = []
+    while (walker.nextNode())
+      if (this.shown.has(walker.currentNode as Text))
+        words.push(walker.currentNode.nodeValue!.replace(/\s+/g, ' ').trim())
+    return words.filter(Boolean).join(', ')
   }
 
   /** A list paragraph's body, in the list it goes on with or in a new one. */

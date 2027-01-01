@@ -5,9 +5,9 @@
  * repository, from https://software.verapdf.org/releases/verapdf-installer.zip.
  *
  *   node tools/pdf-ua-check.mjs --verapdf <folder>/verapdf --url http://127.0.0.1:4174/
- *   node tools/pdf-ua-check.mjs --verapdf <folder>/verapdf a.pdf b.pdf
+ *   node tools/pdf-ua-check.mjs --verapdf <folder>/verapdf a.pdf b.docx
  *
- * Without PDFs it exports the ten documents below from the Docs editor of a running build. The PDFs,
+ * It exports the Word files, or without any file the documents below, from the Docs editor of a running build. The PDFs,
  * veraPDF's own report and summary.md go to ../tmp/pdf-ua/<out>. It fails when a document cannot be exported or
  * checked, and when one that carries the PDF/UA mark breaks a rule; not when another breaks one.
  */
@@ -26,13 +26,19 @@ const DOCUMENTS = [
   '01-styles-headings',
   '02-lists',
   '04-tables-long-header',
+  '05-tables-nested-floating',
   '06-images-inline',
+  '08-textboxes-shapes',
+  '11-headers-footers',
   '12-footnotes-endnotes',
   '15-hyperlinks-bookmarks',
   '16-equations',
   '22-chinese-typesetting',
   '25-rtl-arabic-hebrew',
+  '26-mixed-scripts',
   '28-fields-captions',
+  '29-content-controls-forms',
+  '30-charts',
 ]
 /** Only a file that carries the mark meets it: ours do when they keep the rules we can check. */
 const MARK_CLAUSE = '5'
@@ -51,10 +57,9 @@ if (!verapdf) throw new Error('--verapdf <path of the verapdf command> is needed
 const out = runFolder(args.out, 'pdf-ua')
 mkdirSync(out, { recursive: true })
 
-async function exportPdf(browser, name) {
+async function exportPdf(browser, file) {
   const abort = new AbortController()
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
-  const file = fileURLToPath(new URL(`../fixtures/docs/${name}.docx`, import.meta.url))
   try {
     const work = async () => {
       const open = { url: args.url, signal: abort.signal, timeout: TIMEOUT_MS / 4 }
@@ -67,7 +72,7 @@ async function exportPdf(browser, name) {
       // a document with replaced fonts asks first
       const go = page.getByRole('button', { name: 'Continue', exact: true })
       go.click({ timeout: TIMEOUT_MS / 2 }).catch(() => {})
-      const path = join(out, `${name}.pdf`)
+      const path = join(out, `${basename(file, '.docx')}.pdf`)
       await (await download).saveAs(path)
       return path
     }
@@ -79,15 +84,20 @@ async function exportPdf(browser, name) {
 }
 
 const problems = []
-const files = positionals.map((path) => resolve(path))
-if (!files.length) {
+const fixture = (name) => fileURLToPath(new URL(`../fixtures/docs/${name}.docx`, import.meta.url))
+const given = positionals.length ? positionals.map((path) => resolve(path)) : DOCUMENTS.map(fixture)
+const files = given.filter((path) => !path.endsWith('.docx'))
+const word = given.filter((path) => path.endsWith('.docx'))
+if (word.length) {
   const browser = await chromium.launch()
-  for (const name of DOCUMENTS)
+  for (const file of word)
     try {
-      files.push(await exportPdf(browser, name))
-      console.log(`exported ${name}`)
+      files.push(await exportPdf(browser, file))
+      console.log(`exported ${basename(file)}`)
     } catch (error) {
-      problems.push(`${name}: ${String(/** @type {Error} */ (error).message).split('\n')[0]}`)
+      problems.push(
+        `${basename(file)}: ${String(/** @type {Error} */ (error).message).split('\n')[0]}`,
+      )
     }
   await browser.close()
 }
@@ -118,7 +128,10 @@ if (files.length) {
     }
     const failed = result.details.ruleSummaries.filter((rule) => rule.ruleStatus === 'FAILED')
     const broken = failed.filter((rule) => rule.clause !== MARK_CLAUSE)
-    const marked = broken.length === failed.length
+    // without XMP metadata (7.1-8) there is no place for the mark, and veraPDF does not ask for it
+    const marked =
+      broken.length === failed.length &&
+      !broken.some((rule) => rule.clause === '7.1' && rule.testNumber === 8)
     rows.push(`| ${name} | ${broken.length} | ${marked ? 'yes' : 'no'} |`)
     if (marked && broken.length) problems.push(`${name}: carries the mark and breaks a rule`)
     for (const rule of broken) {
