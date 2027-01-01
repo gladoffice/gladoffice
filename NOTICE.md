@@ -762,6 +762,15 @@ third-party notices. `tools/windows-zones.mjs` extracts the rows; the names are 
 Other components under the Unicode License, such as the Unicode Character Database tables
 inside HarfBuzz, are listed with it in the third-party notices.
 
+### Time zones and their cities
+
+Tools › Time zones (`packages/tools-core/src/zones/places.json` and `cities/*.json`) names the time
+zones, their countries and their cities in the interface languages with data taken from Unicode
+CLDR 49.1 (https://github.com/unicode-org/cldr-json, the packages `cldr-bcp47`, `cldr-core` and
+`cldr-dates-full`), Copyright © 2001–2026 Unicode, Inc., under the Unicode License V3, whose full
+text is in the third-party notices. `packages/tools-core/tools/zone-places.mjs` extracts them; the
+names are unchanged.
+
 ### Microsoft PowerPoint built-in table style XML
 
 Copyright Microsoft Corporation, used under its Open Specifications implementation

@@ -26,6 +26,8 @@ const PERMISSIONS = new Set([
   'local-fonts',
   'media',
   'midi',
+  // the timer's end, once the user turned that on (tools.md, Timer)
+  'notifications',
   'screen-wake-lock',
 ])
 
