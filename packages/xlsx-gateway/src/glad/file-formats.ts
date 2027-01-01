@@ -7,6 +7,7 @@ import { removeX14CfTwins, type CfWireRule, type DxfSink } from '../gateway/xlsx
 import type { SheetCfState } from '../gateway/xlsx-gateway'
 import { applyCfRules } from './cf-rules'
 import { changeBars, type BarChange } from './data-bar'
+import { linkedIds } from './linked-ids'
 import { areaText } from './move-references'
 import { resizeFormats } from './move-sheet'
 
@@ -36,7 +37,7 @@ const attribute = (element: string, name: string) =>
 function editRules(xml: string, edit: (rule: string, sqref: string) => string): string {
   // the reader passes over whole columns and rows
   const counted = (sqref = '') => (/[A-Z]\$?\d/i.test(sqref) ? sqref : '')
-  const named = new Set([...xml.matchAll(/<x14:id>([^<]*)</g)].map(([, id]) => id!.trim()))
+  const named = new Set((xml.match(elementsNamed('cfRule')) ?? []).flatMap(linkedIds))
   return xml
     .replace(elementsNamed('conditionalFormatting'), (block) => {
       const sqref = counted(attribute(block, 'sqref'))
@@ -56,11 +57,12 @@ function editRules(xml: string, edit: (rule: string, sqref: string) => string): 
 /** In the extension list, where only the open tag is read. */
 const isListed = ({ text }: FileRule) => text.startsWith('<x14:')
 
-/** What takes a rule out of the extension list: the id of its part there, or its own. */
+/** What takes a rule out of the extension list: the id of its part there, or its own. A rule without
+ *  one takes nothing: by its range, those of others would go too. */
 const inExtension = (rule: FileRule) =>
   isListed(rule)
     ? [{ ...rule, text: `<x14:id>${attribute(rule.text, 'id')}</x14:id>` }]
-    : /<extLst\b/.test(rule.text)
+    : linkedIds(rule.text).length > 0
       ? [rule]
       : []
 

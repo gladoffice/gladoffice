@@ -539,7 +539,8 @@ grows only its table`).
 - `src/gateway/xlsx-cf.ts`, `src/gateway/xlsx-dv.ts`: upstream rewrites every format of a sheet and
   refuses the save for an extended data bar; ours writes the edited ones only, in place, and the
   formulas for the cell Excel counts from (`src/glad/cf-rules.ts`, `src/glad/file-formats.ts`,
-  `src/glad/format-origin.ts`), and a data bar with its x14 half (`src/glad/data-bar.ts`).
+  `src/glad/format-origin.ts`), and a data bar with its x14 half (`src/glad/data-bar.ts`), found by
+  its id however that is written (`src/glad/linked-ids.ts`).
   Test: `tests/file-formats.test.ts`.
 - `src/gateway/xlsx-dv.ts` exposes its x14 writer so cuts and copies can append validations
   without losing existing entries. Test: `packages/cli/tests/xlsx-moved-cells.test.ts`.
