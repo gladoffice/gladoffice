@@ -164,7 +164,7 @@
       </label>
       <dl class="info">
         <dt class="key">{t('dialogs.properties.file')}</dt>
-        <dd>{file.name}</dd>
+        <dd><bdi>{file.name}</bdi></dd>
         <dt class="key">{t('dialogs.properties.size')}</dt>
         <dd>{fmtSize(file.bytes.length, lang())}</dd>
         <dt class="key">{t('dialogs.properties.pages')}</dt>

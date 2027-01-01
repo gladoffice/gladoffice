@@ -375,7 +375,7 @@
           }}
           onkeydown={(event) => tabKeydown(event, tab)}
           >{@html trustedHtml(fileTile(tileKind(tab.kind, tab.docKind)))}<span class="tab-title"
-            >{tab.title}</span
+            ><bdi>{tab.title}</bdi></span
           >{#if tab.saving}<span class="tab-saving" role="img" aria-label={t('statusSaving')}
             ></span>{:else}<span class="dirty-dot" aria-label={t('unsavedChanges')}
             ></span>{/if}{#if tab.playback}<span class="tab-playback-slot" aria-hidden="true"

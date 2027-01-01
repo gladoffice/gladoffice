@@ -798,7 +798,7 @@
                         alt=""
                         draggable="false"
                       />{:else}{@html trustedHtml(fileTile(tileOf(file)))}{/if}<span
-                      class="recent-file-name">{file.name}</span
+                      class="recent-file-name"><bdi>{file.name}</bdi></span
                     ><span class="recent-file-meta"
                       >{t(`label_${kindOf(file)}`)} · {formatBytes(
                         file.size,
