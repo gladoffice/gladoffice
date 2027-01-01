@@ -197,14 +197,19 @@ a line end stay in the paragraph` (`e2e/web/pdf-edit.spec.ts`).
 space is between them. A space is read where the ink of two objects stands more than 0.2 em apart
 and the pen moved at least 0.1 em from the end of the first to the start of the second, the limit
 of Poppler and PDF.js too: a typed text is one object a letter, and the ink of a `1`, an `l` or a period ends far
-before its width. Slanted and turned text goes by its ink alone. Which objects are one line goes by the ink too, so
+before its width. The letter spacing that the file sets (`Tc`) is taken off the pen's way first, so digits set
+wide, an object each, are one number (2027-01-02). PDFium has no call for it: a letter is written twice into the object
+on a second copy of the page, and what it takes beyond its advance is the spacing (`letterSpacing.ts`). The copy is
+loaded only for a gap that the letters within the two objects do not already show to be wider than their spacing.
+So a digit typed after such a text stays with it too. Left: letters that an edit places one by one have no `Tc` of their
+own. Slanted and turned text goes by its ink alone. Which objects are one line goes by the ink too, so
 that table cells stay apart; farther off, an object still belongs to the line when the pen moved from the last letter by
 no more than one space (0.35 em; spaces drawn at the end of a cell do not count): a typed space is no object in the
 file, only this way of the pen. So a word typed after a `1` in a title of 24 pt and more stays in it. A rule or the side of
 a box in such a wide gap keeps the two apart (a grid drawn as one path is not seen).
 Left: large titles in a monospaced font, whose space is wider (0.6 em), and with wide letter spacing. Tests
 (`apps/pdf/tests/engine/text/typed-digits.test.ts`): `narrow letters typed in … stay one word` in six
-fonts, `a cell that ends in a space stays apart from the next cell`, `a word typed after a 1 in a large … title stays in
+fonts, `digits an object each and … read …`, `a 1 typed after a letter-spaced number stays in it`, `a cell that ends in a space stays apart from the next cell`, `a word typed after a 1 in a large … title stays in
 it`, `large cells with a space drawn in the first stay apart`, `large cells with … between them stay
 apart`, `a slanted text keeps its space after a 1`, `a space drawn after a 1 in a large heading is not read twice`, `digits typed beside … stay with it` for
 Chinese and Hebrew. Compared on 2,125 real PDFs (6,073 pages, 2027-01-01): 356 pages read otherwise, none

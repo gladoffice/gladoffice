@@ -8,6 +8,7 @@ import type { Page } from '@/engine/text/model/Page';
 import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 import { LineGrouper } from '@/engine/text/pdfium/LineGrouper';
 import { ParagraphGrouper } from '@/engine/text/pdfium/ParagraphGrouper';
+import { letterSpacings } from '@/engine/text/pdfium/letterSpacing';
 import { byObject, markSoftStarts } from '@/engine/text/pdfium/lineWords';
 import { PdfiumAnnotationReader } from '@/engine/text/pdfium/PdfiumAnnotationReader';
 import { primeFontGlyphMap } from '@/engine/text/charcode/CmapResolver';
@@ -38,6 +39,7 @@ export class PdfiumTextReader {
     // ONE text page for the whole walk: FPDFText_LoadPage runs full page text
     // extraction, so opening it per text object made population O.
     const textPagePtr = m.FPDFText_LoadPage(pagePtr);
+    const spacings = letterSpacings(m, doc.docPtr, page.index);
     try {
       // Recurse into form xobjects: InDesign/Quark wrap content in
       // FPDF_PAGEOBJ_FORM containers and the real text/images only show up.
@@ -61,12 +63,12 @@ export class PdfiumTextReader {
       );
       // LineGrouper always runs (merges per-glyph/per-word source objects into
       // one line).
-      LineGrouper.apply(page, letters, () =>
+      const readPaths = () =>
         paths.flatMap(({ ptr, transform }) => {
           const box = readBounds(m, ptr);
           return box ? [transformRectAABB(transform, box)] : [];
-        }),
-      );
+        });
+      LineGrouper.apply(page, letters, readPaths, spacings.of);
       if (mode === 'auto') ParagraphGrouper.apply(page);
       // Grouping is done.
       if (geometry) {
@@ -77,6 +79,7 @@ export class PdfiumTextReader {
           if (Math.abs(run.matrix.b) < 1e-3) markSoftStarts(run, letters);
       }
     } finally {
+      spacings.close();
       m.FPDFText_ClosePage(textPagePtr);
     }
     page.loaded = true;

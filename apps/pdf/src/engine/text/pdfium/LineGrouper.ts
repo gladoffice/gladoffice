@@ -5,6 +5,7 @@
 import type { Page } from '@/engine/text/model/Page';
 import type { TextRun } from '@/engine/text/model/TextRun';
 import type { PageRect } from '@/engine/text/types';
+import type { SpacingOf } from '@/engine/text/pdfium/letterSpacing';
 import type { DrawnLetter, LettersByObject } from '@/engine/text/pdfium/lineWords';
 
 /** Cluster adjacent text runs on a page into "line groups". */
@@ -33,12 +34,24 @@ const MAX_ONE_SPACE_RATIO = 0.35;
 
 /**
  * Whether `cur` begins where the pen stood after `prev`: the ink of a 1 or a period ends far before
- * that. Only for upright text: PDFium's boxes of slanted letters are wider than the pen's way.
+ * that. The letter spacing of the file is no space either. Only for upright text: PDFium's boxes of
+ * slanted letters are wider than the pen's way.
  */
-function penGoesOn(prev: TextRun, cur: TextRun, letters: LettersByObject): boolean {
+function penGoesOn(
+  prev: TextRun,
+  cur: TextRun,
+  letters: LettersByObject,
+  spacingOf: SpacingOf,
+): boolean {
   const [before, after] = uprightLetters([prev, cur], letters);
   if (!before || !after) return false;
-  return penGap(before, after) < MIN_PEN_GAP_RATIO * Math.max(prev.fontSize, 4);
+  const over = penGap(before, after) - MIN_PEN_GAP_RATIO * Math.max(prev.fontSize, 4);
+  if (over < 0) return true;
+  // reading the spacing is slow, and letters closer together within an object rule it out
+  const closer = [before, after].some((own) =>
+    own.some(({ x }, i) => i > 0 && x - own[i - 1]!.right <= over),
+  );
+  return !closer && spacingOf(prev, before) > over;
 }
 
 const uprightLetters = (runs: TextRun[], letters: LettersByObject) =>
@@ -75,16 +88,25 @@ function ruleBetween(prev: TextRun, cur: TextRun, paths: PageRect[]): boolean {
   );
 }
 
-function junctionGapRatio(prev: TextRun, cur: TextRun, letters: LettersByObject): number {
-  if (penGoesOn(prev, cur, letters)) return 0;
+function junctionGapRatio(
+  prev: TextRun,
+  cur: TextRun,
+  letters: LettersByObject,
+  spacingOf: SpacingOf,
+): number {
   const fontSize = Math.max(prev.fontSize, 4);
-  return (cur.bounds.x - (prev.bounds.x + prev.bounds.width)) / fontSize;
+  const ink = (cur.bounds.x - (prev.bounds.x + prev.bounds.width)) / fontSize;
+  return ink <= WORD_GAP_MIN_RATIO || penGoesOn(prev, cur, letters, spacingOf) ? 0 : ink;
 }
 
-function lineSpaceUnitRatio(members: TextRun[], letters: LettersByObject): number {
+function lineSpaceUnitRatio(
+  members: TextRun[],
+  letters: LettersByObject,
+  spacingOf: SpacingOf,
+): number {
   const wordGaps: number[] = [];
   for (let i = 1; i < members.length; i++) {
-    const ratio = junctionGapRatio(members[i - 1], members[i], letters);
+    const ratio = junctionGapRatio(members[i - 1], members[i], letters, spacingOf);
     if (ratio > WORD_GAP_MIN_RATIO) wordGaps.push(ratio);
   }
   if (wordGaps.length < 2) return FALLBACK_SPACE_UNIT_RATIO;
@@ -178,6 +200,7 @@ export class LineGrouper {
     page: Page,
     letters: LettersByObject = new Map(),
     readPaths: () => PageRect[] = () => [],
+    spacingOf: SpacingOf = () => 0,
   ): LineGroupInfo[] {
     // read on the first wide gap only: a drawing can have thousands
     let read: PageRect[] | undefined;
@@ -254,14 +277,14 @@ export class LineGrouper {
       const parts: string[] = [memberTexts[0]];
       const memberCharStarts: number[] = [0];
       let cumulativeLen = memberTexts[0].length;
-      const spaceUnitRatio = lineSpaceUnitRatio(group.members, letters);
+      const spaceUnitRatio = lineSpaceUnitRatio(group.members, letters, spacingOf);
       for (let i = 1; i < group.members.length; i++) {
         const prev = group.members[i - 1];
         const cur = group.members[i];
         const prevTail = memberTexts[i - 1].slice(-1);
         const curHead = memberTexts[i].slice(0, 1);
         const extraSpaces = Math.min(
-          spacesForGap(junctionGapRatio(prev, cur, letters), spaceUnitRatio),
+          spacesForGap(junctionGapRatio(prev, cur, letters, spacingOf), spaceUnitRatio),
           oneSpaceBetween(prev, cur, letters) ? 1 : Infinity,
         );
         const prevEndsInSpace = /\s/.test(prevTail);

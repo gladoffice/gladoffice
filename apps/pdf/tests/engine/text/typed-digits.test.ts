@@ -71,9 +71,8 @@ it.each(Object.keys(FONTS))('narrow letters typed in %s stay one word', async (n
   close(typing);
 });
 
-/** What the page drawn by `content` reads as, its boxes from left to right. */
-async function drawn(content: string, font = 'Helvetica') {
-  const pdf = buildClassicPdf(
+const drawing = (content: string, font = 'Helvetica') =>
+  buildClassicPdf(
     [
       { num: 1, body: '<</Type/Catalog/Pages 2 0 R>>' },
       { num: 2, body: '<</Type/Pages/Kids[3 0 R]/Count 1>>' },
@@ -86,11 +85,33 @@ async function drawn(content: string, font = 'Helvetica') {
     ],
     1,
   );
-  const session = await open(pdf);
+
+/** What the page drawn by `content` reads as, its boxes from left to right. */
+async function drawn(content: string, font?: string) {
+  const session = await open(drawing(content, font));
   const read = texts(session).map((text) => text.trim());
   close(session);
   return read;
 }
+
+it.each([
+  ['1.44 Tc', '11 11'],
+  // the same places, by the way of the pen alone
+  ['0 Tc', '1 1 1 1'],
+])('digits an object each and %s read %s', async (spacing, expected) => {
+  // a digit is 6.672 wide, a space 3.336
+  const digits = [50, 58.112, 69.56, 77.672].map((x) => `1 0 0 1 ${x} 700 Tm (1) Tj`);
+  expect(await drawn(`BT /F1 12 Tf ${spacing} ${digits.join(' ')} ET`)).toEqual([expected]);
+});
+
+it('a 1 typed after a letter-spaced number stays in it', async () => {
+  const typing = await open(drawing('BT /F1 12 Tf 1.44 Tc 50 700 Td (Sum 1011) Tj ET'));
+  type(typing, 0, '1');
+  const read = await reopen(typing);
+  expect(texts(read)).toEqual(['Sum 10111']);
+  close(read);
+  close(typing);
+});
 
 it('a cell that ends in a space stays apart from the next cell', async () => {
   const cells = 'BT /F1 12 Tf 50 700 Td (1001 ) Tj 40 0 Td (2002) Tj ET';
