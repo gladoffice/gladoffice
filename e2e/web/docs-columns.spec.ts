@@ -205,6 +205,37 @@ test('a picture that begins the first line of a later column goes with it', asyn
   await expect.poll(() => inColumnTwo(canvas)).toEqual(WHOLE)
 })
 
+test('a column break alone in its paragraph, or behind a picture, moves only what follows it', async ({
+  page,
+}) => {
+  words = 0
+  const BREAK = '<w:br w:type="column"/>'
+  for (const [body, left, right] of [
+    [`${para(9)}<w:p><w:r>${BREAK}</w:r></w:p>${para(9)}`, 'w9', 'w10'],
+    [`<w:p><w:r>${PICTURE}${BREAK}<w:t>w1</w:t></w:r></w:p>`, 'img', 'w1'],
+  ] as const) {
+    const { canvas } = await open(page, section(body, TWO))
+    await expect(canvas).toContainText(right)
+    /** in which column it stands */
+    const column = (what: string) =>
+      canvas.evaluate((root, what) => {
+        const range = document.createRange()
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+        const picture = root.querySelector('img:not(.ProseMirror-separator)')
+        if (what === 'img') range.selectNode(picture!)
+        else
+          while (walker.nextNode()) {
+            const at = walker.currentNode.nodeValue!.search(new RegExp(`${what}(?!\\d)`))
+            if (at >= 0) range.setStart(walker.currentNode, at)
+            if (at >= 0) range.setEnd(walker.currentNode, at + what.length)
+          }
+        const paper = root.getBoundingClientRect()
+        return range.getBoundingClientRect().left < paper.left + paper.width / 2 ? 1 : 2
+      }, what)
+    await expect.poll(async () => [await column(left), await column(right)]).toEqual([1, 2])
+  }
+})
+
 async function open(page: Page, bodyXml: string) {
   await fallbackFileApis(page)
   await page.goto('/')
