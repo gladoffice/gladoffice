@@ -11,6 +11,9 @@ import {
 } from './factory'
 import { resizeDocument, resizePageContent, resizedCopy, copyPages } from './resize'
 import { elementAabb } from './geometry'
+import { editDiagram, syncDiagramText } from '../smartart/element'
+import { isDiagram } from '../smartart/find'
+import { smartArt } from '../smartart/smartart'
 import { styleRange } from '../text/runs'
 import { createChart } from '../chart/data'
 import { createTable } from './table'
@@ -30,6 +33,17 @@ it('the comments of a copied page have ids of their own, replies with their thre
   expect(['c', 'r']).not.toContain(root!.id)
   expect(reply!.id).not.toBe('r')
   expect(reply!.parent).toBe(root!.id)
+})
+
+it('a diagram on a copied page is edited in place, not drawn a second time', () => {
+  const group = smartArt('mind-map', 900, 600, 'Text')
+  const count = group.children.length
+  const [copy] = copyPages({ ...square, pages: [{ ...createPage(), elements: [group] }] })
+  const copied = copy!.elements[0]!
+  if (!isDiagram(copied)) throw new Error('no diagram')
+  editDiagram(copied, { op: 'setText', id: copied.diagram.nodes[0]!.id, text: 'Spring' })
+  expect(copied.children).toHaveLength(count)
+  expect(syncDiagramText(copied).nodes[0]!.text).toBe('Spring')
 })
 
 describe('layout-aware resize', () => {
