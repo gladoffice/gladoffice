@@ -2,9 +2,12 @@
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 
+import { ScrollBar } from '@univerjs/engine-render'
 import {
+  installRtlGridMirror,
   mirrorSpanX,
   RTL_BORDER_TYPE_SWAP,
+  rtlScenes,
   rtlFreezeLayout,
   rtlFreezeXSplit,
   rtlHorizontalScrollState,
@@ -125,6 +128,46 @@ describe('rtlMaxViewportScrollX', () => {
     expect(max + paneWidth).toBe(46 + 60 * 74 - 11 * 74)
     // the stock LTR window [740, 814] would have overshot by the hidden width
     expect(rtlMaxViewportScrollX(sceneWidth, paneWidth, 1, 740, 814) - max).toBe(740)
+  })
+})
+
+describe('the vertical scrollbar', () => {
+  it('stands at the far left of a right-to-left sheet, off the numbers of its first column', () => {
+    installRtlGridMirror()
+    const scene = {}
+    const placed = (name: string) => ({
+      left: -1,
+      visible: true,
+      setProps() {},
+      transformByState(state: { left: number }) {
+        this.left = state.left
+      },
+      name,
+    })
+    const bar = Object.assign(Object.create(ScrollBar.prototype), {
+      _enableVertical: true,
+      _enableHorizontal: true,
+      _trackThickness: 10,
+      _trackBorderThickness: 1,
+      _vThumbMargin: 2,
+      _thumbLengthRatio: 1,
+      _minThumbSizeV: 17,
+      _viewportH: 400,
+      _viewportW: 800,
+      _contentH: 4000,
+      _viewport: { scene, scrollY: 0 },
+      verticalScrollTrack: placed('track'),
+      verticalThumbRect: placed('thumb'),
+    })
+    const place = () => {
+      bar._resizeVertical()
+      return [bar.verticalScrollTrack.left, bar.verticalThumbRect.left]
+    }
+    expect(place()).toEqual([790, 792])
+    rtlScenes.add(scene)
+    expect(place()).toEqual([0, 2])
+    rtlScenes.delete(scene)
+    expect(place()).toEqual([790, 792])
   })
 })
 

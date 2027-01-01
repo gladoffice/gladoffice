@@ -42,6 +42,7 @@ import {
 } from '@univerjs/core'
 import {
   Viewport,
+  ScrollBar,
   SHEET_VIEWPORT_KEY,
   type Scene,
   type SpreadsheetSkeleton,
@@ -62,6 +63,7 @@ import type {
   FreezeLike,
   ViewportProtoLike,
   RtlMainViewport,
+  VerticalBarLike,
   ViewportPrivateLike,
 } from './rtl-grid-mirror-types'
 import {
@@ -200,6 +202,7 @@ export function installRtlGridMirror(): void {
   patchColumnHeader()
   patchRowHeader()
   patchViewportMargin()
+  patchVerticalScrollBar()
   patchFreezeViewportAnchors()
   patchFreezeBars()
   patchRelativeScroll()
@@ -232,6 +235,21 @@ function patchFreezeBars(): void {
       this._columnFreezeMainRect?.translate(boundary)
     }
     return result
+  }
+}
+
+/**
+ * The vertical scrollbar lies over the pane's far edge. In the mirrored grid the pane's right edge
+ * is where its first column starts, and the bar covered the last digit of every number there.
+ */
+function patchVerticalScrollBar(): void {
+  const proto = ScrollBar.prototype as unknown as VerticalBarLike
+  const orig = proto._resizeVertical
+  proto._resizeVertical = function () {
+    orig.call(this)
+    if (!rtlScenes.has(this._viewport.scene)) return
+    this.verticalScrollTrack?.transformByState({ left: 0 })
+    this.verticalThumbRect?.transformByState({ left: this._vThumbMargin })
   }
 }
 
@@ -641,6 +659,8 @@ function patchFreezeViewportAnchors(): void {
           skeleton?.rowHeaderWidthAndMarginLeft ?? 0,
           skeleton?.columnHeaderHeightAndMarginTop ?? 0,
         )
+        // the stock pass placed it while this scene still counted as right-to-left
+        ;(viewMain?.getScrollBar() as unknown as VerticalBarLike | null)?._resizeVertical()
         const corner = scene.getViewport(SHEET_VIEWPORT_KEY.VIEW_LEFT_TOP)
         if (corner) corner.viewportScrollX = 0
         // A right-edge anchor applied while the RTL flag was mid-switch can
