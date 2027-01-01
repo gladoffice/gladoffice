@@ -217,8 +217,8 @@
   --file-tile: var(--text-secondary);
   --file-on: var(--surface);
 }
-/* Batch convert is the logo's red and blue; a border or text takes the blue (shell.md, Kind colours) */
-.convert {
+/* Tools is the logo's red and blue; a border or text takes the blue (shell.md, Kind colours) */
+.tools {
   --file-color: var(--kind-convert-accent);
   --file-tile: var(--kind-convert);
   --file-on: var(--kind-convert-on-accent);
@@ -332,11 +332,11 @@ a.create-card.drop-target {
 }
 /* an SVG fill takes no CSS gradient: the red and blue split is the tile's own background, rounded
    like the rect (rx 4.8 of 24) */
-.file-tile.convert {
+.file-tile.tools {
   background: var(--kind-convert-tile);
   border-radius: 20%;
 }
-.file-tile.convert .file-tile-bg {
+.file-tile.tools .file-tile-bg {
   fill: none;
 }
 .design-tile-bg {

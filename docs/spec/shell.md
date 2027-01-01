@@ -415,9 +415,10 @@ both themes` (`e2e/web/site-pages.spec.ts`).
   | DjVu & XPS    | `#E0ACE3`   | `#8F5194`     | `#7A3D7F`    | `#E0ACE3`    | `#EFC7F0`   |
   | CAD drawing   | `#FEACA1`   | `#A84C43`     | `#913831`    | `#FEACA1`    | `#FFC8BF`   |
   | AI controls   | —           | `#7C4DFF`     | `#6A32E6`    | `#A192FF`    | `#B4ABFE`   |
-  | Batch convert | red / blue  | `#0369A1`     | `#075985`    | `#38BDF8`    | `#7DD3FC`   |
+  | Tools         | red / blue  | `#0369A1`     | `#075985`    | `#38BDF8`    | `#7DD3FC`   |
 
-  **Batch convert is the logo's red and blue** (owner, 2026-11-17): its tile is split
+  **Tools and Batch convert are the logo's red and blue** (owner, 2026-11-17; the card is Tools since
+  2027-01-01, the tokens keep the name `--kind-convert-*`): the tile is split
   diagonally into two triangles, a hard split and no blend, the logo's coral `#FF5A5F` in
   the top-left triangle and its sky `#0EA5E9` in the bottom-right one
   (`--kind-convert-tile`: `linear-gradient(135deg, var(--brand-coral) 50%,
@@ -428,10 +429,7 @@ var(--brand-sky) 50%)`). The tile takes the logo kit's own values (`--brand-cora
   colour is needed (the card's hover border, the accent) it takes the logo blue:
   `--kind-convert` is `--brand-sky` in both themes, and the accents in the table are the
   sky's family, a shade darker in light (`#0369A1`) and the logo's dark-theme ring
-  (`#38BDF8`) in dark, so they read as text. Its glyph is our own (icons.ts,
-  `convertArcs`): two semicircular arcs with a gap at each side, the upper one going over and
-  pointing forward (down on the right), the lower one coming back (up on the left), each
-  with its own arrowhead, so it does not read as a browser reload. Other viewers stays
+  (`#38BDF8`) in dark, so they read as text. Its glyph is a wrench (Lucide). Other viewers stays
   neutral. Test: `Batch convert is split diagonally into the logo red and blue, with a blue
 fallback in both themes`
   (`apps/web/tests/kind-colours.test.ts`).
@@ -2957,7 +2955,7 @@ opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
 - **In the registry.** Its entry of `homePageCards` has `after: 'web'`, its place among the create
   cards, and `needs: 'website'`, its condition. `pageCards()` (`apps/web/src/page-cards.ts`) gives the
   page cards this device has now, each with the address it opens; Home, its hidden items, the
-  layout's card list and the command palette (after the New entries, before Batch convert) read that.
+  layout's card list and the command palette (after the New entries, before Tools) read that.
   A saved layout keeps its order and gets the card after Website & App, wherever that stands.
 - Tests: `a page card that needs a website is there once one is known, after Website & App`,
   `a layout with its own order gets Website content after Website & App`
@@ -2965,28 +2963,37 @@ opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
 website was connected` and `Home shows a website that another browser tab connected`
   (`apps/web/tests/components/home.test.ts`), `the command palette offers Website
 content once a website is known` (`apps/web/tests/components/command-palette.test.ts`), `palette Website
-content and Batch convert leave the editor for their page` (`command-palette-run.test.ts` there); E2E `Home has
+content, Tools, Batch convert and a tool leave the editor for their page` (`command-palette-run.test.ts` there); E2E `Home has
 Website content once a website is known, and it opens its list` (`e2e/web/site-content.spec.ts`).
+
+## Tools card (decision 2027-01-01)
+
+- **The card.** The last create card, after Other viewers/editors: **Tools** (`label_tools`,
+  `description_tools` "Batch convert, calculator, QR codes, calendar, time tools, etc."; a card that
+  is too narrow cuts it off), a link to `#/tools` ([tools.md](tools.md)). Its tile is the **logo's red
+  and blue, split diagonally**, with a wrench (Kind colours, above). No format bubbles, no template
+  count; Hide and Move like the other cards.
+- **It was Batch convert** (until 2027-01-01): a saved layout that names `convert` has Tools in the same
+  place, hidden if Batch convert was (`renamed-kinds.ts`); a layout saved before either existed gets it
+  after Other viewers/editors.
+- **Page cards.** Other viewers/editors, Tools and Website content (above): each is one entry of
+  `homePageCards` in `apps/web/src/home-cards.ts` (`id`, `route`, `icon`), which Home, its hidden-items
+  list, the layout's card list (`home-layout.ts`) and the command palette read; nothing else names them
+  one by one.
+- Tests: `Home ends with Other viewers/editors and Tools, both page cards from the registry`
+  (`apps/web/tests/components/home.test.ts`), `the page cards are registry entries`
+  (`apps/web/tests/shell-registry.test.ts`), `a layout saved with Batch convert has Tools in its place,
+hidden if it was`, `a layout saved before Tools gets it after Other viewers/editors`
+  (`apps/web/tests/home-layout.test.ts`).
 
 ## Batch convert page (owner, 2026-11-16, Alpha)
 
-- **Home card.** The last create card, after Other viewers/editors: **Batch convert** (`label_convert`,
-  `description_convert` "Convert many files at once: documents, sheets, images, sound and
-  more"), a link to `#/convert`. Its colour is the **logo's red and blue, split
-  diagonally**, and its icon two arcs that convert back and forth (owner, 2026-11-17; Kind
-  colours below). No format
-  bubbles, no template count; Hide and Move like the other cards; a layout saved before it
-  existed gets it after Other viewers/editors. Other viewers/editors, Batch convert and Website content
-  (above) are the **page cards**: each is one entry of `homePageCards` in `apps/web/src/shell-registry.ts` (`id`,
-  `route`, `icon`), which Home, its hidden-items list, the layout's card list
-  (`home-layout.ts`) and the command palette read; nothing else names them one by one.
-- **Command palette.** "Batch convert" (`label_convert`) after the New entries goes to
-  `#/convert`. (The command palette list above gains it.)
+- **Reached** from the largest tile of Tools, files dropped there, and "Batch convert"
+  (`label_convert`) in the command palette; until 2027-01-01 it had a card of its own.
 - **The page** (`#/convert`; conversions.md, 10): shown in Home's place like the Other viewers
-  page, with a Back to Home link and the heading "Batch convert"; its component, runner and
-  data load the first time it opens. Its address follows the links-to-routes rule: the card
-  and the palette entry are `<a href="#/convert">` handled in-app only for an unmodified
-  primary click (`plainClick`).
+  page, with a link back to Tools and the heading "Batch convert"; its component, runner and
+  data load the first time it opens. Its address follows the links-to-routes rule: the tile is an
+  `<a href="#/convert">` handled in-app only for an unmodified primary click (`plainClick`).
 - **Prefilled route.** `#/convert?to=<ext>&from=<ext>[,<ext>…]` (conversions.md, 10.4):
   `to` preselects One format for all with that target, `from` limits Add files. Help
   pages link to it.
@@ -3005,11 +3012,9 @@ Website content once a website is known, and it opens its list` (`e2e/web/site-c
   exact-path matching), the deploy check and the service worker's offline navigation do the
   same (`apps/web/STATIC-HOSTING.md`).
 - **Other viewers page.** Its Batch convert images button is gone (viewers.md, Shell).
-- Tests: `Home ends with Other viewers/editors and Batch convert, both page cards from the
-registry` (`apps/web/tests/components/home.test.ts`), `the page cards are registry
-entries` (`apps/web/tests/shell-registry.test.ts`), `a layout saved before Batch convert
-gets it after Other viewers/editors` (`apps/web/tests/home-layout.test.ts`), `the command palette
-offers Batch convert` (`apps/web/tests/components/command-palette.test.ts`), `the convert
+- Tests: `the command palette offers Tools, Batch convert, every tool and every shortcut`
+  (`apps/web/tests/components/command-palette.test.ts`), `the page starts with the files dropped on the
+Tools page, once`, `the way back leads to Tools` (`apps/web/tests/components/convert-page.test.ts`), `the convert
 route reads to and from from the hash or the search` (`apps/web/tests/convert-route.test.ts`),
   `/convert and /viewers redirect to their hash routes with the query, /convert/ files do
 not` (`apps/web/tests/new-link-redirect.test.ts`), `the dev and preview servers redirect
@@ -4253,8 +4258,8 @@ keep their own controls in the top bar.
   (the `storage` event). Names already in documents and exported files stay as they were.
 - **Region** (owner decision, 2026-12-07): the shared Select, named by the section's
   heading, of every region `Intl.DisplayNames` names (the two-letter codes, less groupings
-  such as EU and UN), each by its name in the interface language and sorted by it, so we
-  translate no region name (`gladoffice.ui.region` = the code; `@gladoffice/platform/region`).
+  such as EU and UN), each by its name in the interface language and sorted by it
+  (i18n.md, Names of countries and regions; `gladoffice.ui.region` = the code; `@gladoffice/platform/region`).
   By default nothing is stored and the region follows the system: in the desktop app the
   operating system's regional format (the `system_region` command, read at startup:
   Windows' user locale, macOS's current locale, on Linux `LC_ALL`, `LC_TIME` or `LANG`;
@@ -5498,7 +5503,7 @@ command-search.md, which replaced the design editor's own Commands palette on 20
 the editor's meaning wins, as
 in the desktop suites, and the palette opens from any editor that leaves the key
 unused. It offers: a new document for each of Home's create cards and for the Subtitle editor, in Home's order, with the
-card's name and action, then Website content where a website is known (Website content card, above) and Batch convert (Batch convert page, above) (`homeCategories`, `createNew`: New Website opens a blank website as the
+card's name and action, then Website content where a website is known (Website content card, above), Tools, Batch convert, and each tool and shortcut of the Tools page ([tools.md](tools.md)) (`homeCategories`, `createNew`: New Website opens a blank website as the
 Website & App card does, New Video a blank video; owner decision, 2026-11-14), open file (any, or a PDF), Install
 app (see Install), save and save as (while an editor tab is active), Home, switch tab, theme, language,
 and one AI entry, "Open AI assistant" or "Close AI assistant", which does what the AI button

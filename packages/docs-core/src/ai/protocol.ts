@@ -17,7 +17,7 @@ import {
 import { serializeBlocks } from './protocol/serialize'
 import { withHeadingStyles } from './heading-style'
 import { withTrackRecorder } from '../editor/revisions'
-import { countWords } from '../word-count'
+import { countWords } from '@gladoffice/tools-core/word-count'
 import { blockRangePositions, isTrackedDeleted, liveText } from './doc-utils'
 import { opSignatures } from './ops'
 import { moreOpRecipes } from './more-op-catalog'

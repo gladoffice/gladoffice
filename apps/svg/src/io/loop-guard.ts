@@ -3,6 +3,7 @@
 // frame in the app's process (docs/spec/svg-editor.md, Import safety): each loop of it first
 // calls the page's `__gladLoop` (GUARD, packages/artboard/src/code/page-policy.mjs).
 import { escapeMarkup } from '@gladoffice/platform/escape'
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 
 /** a script element with content, not one closed in its own tag */
 const SCRIPT = /(<script\b(?:[^>]*[^/>])?>)([^]*?)(<\/script\s*>)/gi
@@ -42,7 +43,10 @@ export async function guardLoops(markup: string): Promise<string> {
   let out = ''
   let from = 0
   for (const { index, 0: whole, 1: open, 2: content, 3: close } of markup.matchAll(SCRIPT)) {
-    const read = new DOMParser().parseFromString(`<a>${content}</a>`, 'text/xml').documentElement
+    const read = new DOMParser().parseFromString(
+      trustedHtml(`<a>${content}</a>`),
+      'text/xml',
+    ).documentElement
     const code = read.localName === 'a' ? await withCalls(read.textContent!) : null
     if (code === null) continue
     out += markup.slice(from, index) + open + escapeMarkup(code) + close

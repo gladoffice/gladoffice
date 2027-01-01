@@ -496,16 +496,24 @@ test('the copied HarfBuzz subsetter brings in harfbuzzjs and its native notices'
   assert.match(text, /Unicode Character Database 17.0.0/)
 })
 
-test("the Calendar viewer's Windows time zone names bring in the Unicode License V3", (t) => {
+test('the names of time zones taken from CLDR bring in the Unicode License V3', (t) => {
   const root = fixture(t)
   const without = { modules: { home: ['apps/web/main.ts'] } }
   assert.doesNotMatch(
     readFileSync(generateWebNotices({ root, graph: without }).output, 'utf8'),
     /CLDR/,
   )
-  const graph = { modules: { home: ['packages/viewer-calendar/src/windows-zones.json'] } }
+  const graph = {
+    modules: {
+      home: [
+        'packages/viewer-calendar/src/windows-zones.json',
+        'packages/tools-core/src/zones/places.json',
+      ],
+    },
+  }
   const text = readFileSync(generateWebNotices({ root, graph }).output, 'utf8')
   assert.match(text, /Unicode CLDR 48: Windows time zone names\nLicense: Unicode-3\.0/)
+  assert.match(text, /Unicode CLDR 49\.1: time zones and their cities\nLicense: Unicode-3\.0/)
   assert.ok(
     text.includes(
       readFileSync(join(repo, 'tools/web-notices/licenses/unicode-license-v3.txt'), 'utf8'),

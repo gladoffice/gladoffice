@@ -14,6 +14,10 @@ interface Rule {
 /** not precached: each is stored with its first use */
 const LEFT_OUT: Rule[] = [
   {
+    module: /\/apps\/web\/src\/tools\/|\/packages\/tools-core\/|\/node_modules\/zxing-wasm\//,
+    why: 'the Tools page: the holidays of 247 countries and regions, cities in every language and a code reader; each tool is stored with its first use',
+  },
+  {
     module: /\/apps\/web\/src\/(?:cloud|content)\/|\/packages\/site-content\//,
     why: 'Google Drive and the content of a website at GitHub: nothing of them opens offline',
   },

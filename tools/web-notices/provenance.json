@@ -185,6 +185,38 @@
         "sha256": "3c470608c44791c4b31540d24235012f5a362a3c007e37c7ea00f5e4968788d1"
       }
     ],
+    "zxing-wasm@3.1.9": [
+      {
+        "file": "licenses/zxing-cpp-LICENSE.txt",
+        "source": "https://github.com/zxing-cpp/zxing-cpp/blob/16f1d281f280700abb73ea14b16f6af197a98a09/LICENSE (ZXing-C++ 3.2.2, the commit zxing-wasm names as ZXING_CPP_COMMIT; Git blob 8f71f43fee3f78649d238238cbde51e6d7055c82)",
+        "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08"
+      },
+      {
+        "file": "licenses/emscripten-LICENSE.txt",
+        "source": "https://github.com/emscripten-core/emscripten/blob/6.0.12/LICENSE (zxing-wasm's changelog names Emscripten 6.0.12; byte-identical to the 4.0.13 text)",
+        "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+      },
+      {
+        "file": "licenses/emscripten-6-musl-COPYRIGHT.txt",
+        "source": "https://github.com/emscripten-core/emscripten/blob/6.0.12/system/lib/libc/musl/COPYRIGHT",
+        "sha256": "b870108ec5e7790e9f9919064f1b9421d62d5f9b0e6c230c6adf7ea2da62e97b"
+      },
+      {
+        "file": "licenses/emscripten-libcxx-LICENSE.txt",
+        "source": "https://github.com/emscripten-core/emscripten/blob/6.0.12/system/lib/libcxx/LICENSE.TXT (byte-identical to the 4.0.13 text)",
+        "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b"
+      },
+      {
+        "file": "licenses/emscripten-libcxxabi-LICENSE.txt",
+        "source": "https://github.com/emscripten-core/emscripten/blob/6.0.12/system/lib/libcxxabi/LICENSE.TXT (byte-identical to the 4.0.13 text)",
+        "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c"
+      },
+      {
+        "file": "licenses/emscripten-compiler-rt-LICENSE.txt",
+        "source": "https://github.com/emscripten-core/emscripten/blob/6.0.12/system/lib/compiler-rt/LICENSE.TXT (byte-identical to the 4.0.13 text)",
+        "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+      }
+    ],
     "qrcode-generator@2.0.4": [
       {
         "file": "licenses/qrcode-generator-MIT.txt",

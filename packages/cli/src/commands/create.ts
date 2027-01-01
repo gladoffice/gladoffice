@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { EMBED_FONTS_OPTION } from '../embed-fonts'
 import type { CommandDef } from '../registry'
 
 /** Document types that can be built here. */
@@ -9,7 +10,7 @@ export const createCommand: CommandDef = {
   name: 'create',
   summary: 'Create a new document from structured content.',
   usage:
-    'create --type <pptx|xlsx|docx> (--ops <file|-> | --spec <file|dir|-> [--outline <file>] | --from <file>) [--design-md <DESIGN.md>] --out <path> [--force]',
+    'create --type <pptx|xlsx|docx> (--ops <file|-> | --spec <file|dir|-> [--outline <file>] | --from <file>) [--design-md <DESIGN.md>] [--embed-fonts all|<family>,…] --out <path> [--force]',
   options: [
     { name: 'type', value: 'type', description: `document type: ${TYPES.join(', ')}` },
     {
@@ -53,6 +54,7 @@ export const createCommand: CommandDef = {
       description:
         "pptx, docx: a project's DESIGN.md; its colours and fonts and, for docx, heading sizes become the new file's theme. Only its tokens are read",
     },
+    EMBED_FONTS_OPTION,
     { name: 'out', value: 'path', description: 'output file (required)' },
     { name: 'force', description: 'overwrite the output file' },
     {

@@ -176,6 +176,7 @@ const chart = obj(
     color,
     lineWidth: styleRange('lineWidth'),
     barRadius: styleRange('barRadius'),
+    gapWidthPct: styleRange('gapWidthPct'),
     gridColor: color,
     fontSize: styleRange('fontSize'),
     marker: oneOf(CHART_MARKERS),

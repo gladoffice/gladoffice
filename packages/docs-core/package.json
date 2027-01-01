@@ -25,6 +25,7 @@
     "@gladoffice/platform": "*",
     "@gladoffice/pptx-render": "*",
     "@gladoffice/scene3d-core": "*",
+    "@gladoffice/tools-core": "*",
     "@gladoffice/ui": "*",
     "@gladoffice/xlsx-gateway": "*",
     "@gladoffice/zip-gate": "*",

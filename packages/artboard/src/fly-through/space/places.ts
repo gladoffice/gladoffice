@@ -8,7 +8,7 @@
  * continents' and oceans' extents are set by hand. Loads with the Globe stop panel and the ops.
  */
 import { normalize as normalizeText, rank } from '@gladoffice/i18n/search-rank'
-import { CITIES, type City, type CityNames } from './cities'
+import { CITIES, type City, type CityNames } from '@gladoffice/geo/cities'
 
 export type PlaceType = 'city' | 'region' | 'continent' | 'ocean'
 

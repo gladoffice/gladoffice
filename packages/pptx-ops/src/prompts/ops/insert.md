@@ -168,7 +168,7 @@ Common mistakes
 
 ### addChart
 
-`{kind:"bar"|"barStacked"|"line"|"area"|"pie"|"doughnut"|"scatter"|"radar"|"comboBarLine"|…,categories:[…],series:[{name,values:[…]}],offset,title?,colorScheme?:["#RRGGBB"],holeSizePct?}`
+`{kind:"bar"|"barStacked"|"line"|"area"|"pie"|"doughnut"|"scatter"|"radar"|"comboBarLine"|…,categories:[…],series:[{name,values:[…]}],offset,title?,colors?:["#RRGGBB"],holeSizePct?}`
 
 Inserts a native, PowerPoint-editable chart. Further kinds: `barPercentStacked`,
 `lineStacked`, `linePercentStacked`, `areaStacked`, `areaPercentStacked`,
@@ -198,7 +198,7 @@ later and this app draw (other viewers leave the frame empty).
 | series      | array of `{name, values:number[]}`                | At least one; each `values` length should equal `categories` length                                                                                                                                       |
 | offset      | `{x, y, cx, cy}` EMU                              |                                                                                                                                                                                                           |
 | title       | string                                            | Optional chart title                                                                                                                                                                                      |
-| colorScheme | `"#RRGGBB"[]`                                     | Optional series colors, cycled; omit to follow the theme                                                                                                                                                  |
+| colors      | `"#RRGGBB"[]` / `{"<index>":"#RRGGBB"}`           | Optional: series colors in order, cycled (a pie's slices), or single ones                                                                                                                                 |
 | holeSizePct | number                                            | Doughnut hole size (10..90)                                                                                                                                                                               |
 | barDir      | `"bar"`                                           | Optional: horizontal bars instead of columns                                                                                                                                                              |
 | dataSource  | `"user"` / `"document"` / `"search"` / `"sample"` | Where the numbers came from; checked by apply_ops before the batch runs (not part of the op itself). `"search"` needs a web_search in this conversation; `"sample"` figures must be disclosed to the user |
@@ -225,7 +225,7 @@ later and this app draw (other viewers leave the frame empty).
   "categories": ["Direct", "Partner", "Online"],
   "series": [{ "name": "Share", "values": [45, 30, 25] }],
   "offset": { "x": 2743200, "y": 1371600, "cx": 3657600, "cy": 3657600 },
-  "colorScheme": ["#1A73E8", "#34A853", "#FBBC04"]
+  "colors": ["#1A73E8", "#34A853", "#FBBC04"]
 }
 ```
 

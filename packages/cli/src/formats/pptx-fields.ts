@@ -11,7 +11,7 @@ import { FILE_OPS } from './pptx-file-ops'
 /** Fields a handler reads that its reference does not name (`tests/slides-op-fields.test.ts` keeps this complete). */
 const UNDOCUMENTED: Record<string, readonly string[]> = {
   addBlankSlide: ['layout', 'layoutPath'],
-  addChart: ['gridlines', 'gapWidthPct', 'overlapPct', 'catAxisTickOut'],
+  addChart: ['gridlines', 'overlapPct', 'catAxisTickOut', 'colorScheme'],
   addMedia: ['poster', 'name'],
   addModel3d: ['poster', 'name'],
   addPicture: ['name', 'descr'],

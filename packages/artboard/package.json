@@ -103,6 +103,7 @@
     "@gladoffice/scene3d-core": "*",
     "@gladoffice/stt": "*",
     "@gladoffice/subtitles-core": "*",
+    "@gladoffice/tools-core": "*",
     "@gladoffice/tts-ui": "*",
     "@gladoffice/ui": "*",
     "@gladoffice/zip-gate": "*",
@@ -115,7 +116,6 @@
     "mediabunny": "1.66.8",
     "minisearch": "^7.2.0",
     "modern-screenshot": "^4.7.0",
-    "qrcode-generator": "^2.0.4",
     "svelte": "^5.61.1",
     "three": "0.187.0",
     "zod": "^4.6.7"

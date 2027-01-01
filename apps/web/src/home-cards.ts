@@ -196,7 +196,7 @@ export const homeCardRegistry = [
 ] as const satisfies readonly HomeCardEntry[]
 
 /**
- * Home's page cards (docs/spec/shell.md, Batch convert page): each a link to a page shown in
+ * Home's page cards (docs/spec/shell.md, Tools card): each a link to a page shown in
  * Home's place. Home, its hidden items, the layout's card list (home-layout.ts) and the
  * command palette read this list through `pageCards` (page-cards.ts); nothing else names
  * them. Each has `label_<id>` and `description_<id>`, and its tile is the glyph `icon`
@@ -214,7 +214,7 @@ export const homePageCards = [
     palette: true,
   },
   { id: 'viewers', route: '#/viewers', icon: 'eye' },
-  { id: 'convert', route: '#/convert', icon: 'convert', palette: true },
+  { id: 'tools', route: '#/tools', icon: 'wrench', palette: true },
 ] as const satisfies readonly {
   id: string
   route: `#/${string}`
@@ -225,3 +225,5 @@ export const homePageCards = [
 }[]
 /** a page card's id, which is also its route's name */
 export type HomePageId = (typeof homePageCards)[number]['id']
+/** a page in Home's place: a card's, or Batch convert, which Tools leads to (tools.md) */
+export type PageId = HomePageId | 'convert'

@@ -23,6 +23,20 @@ describe('gladoffice cli', () => {
     expect((await run(['--version'])).stdout).toMatch(/^gladoffice \d/)
   })
 
+  it('option_ignored names the options the call had no use for', async () => {
+    const out = join(tempDir(), 'x.txt')
+    const convert = ['convert', DOCX, '--to', 'txt', '--out', out, '--force', '--fps', '30']
+    const ignored = async (args: string[]) =>
+      ((await run([...args, '--json'])).json().warnings as { code: string; message: string }[])
+        .filter((w) => w.code === 'option_ignored')
+        .map((w) => w.message)
+    expect(await ignored(convert)).toEqual(['--fps had no effect on this convert'])
+    expect((await run(convert)).stderr).toContain('warning: --fps had no effect on this convert')
+    expect(await ignored(convert.slice(0, -2))).toEqual([])
+    // the front door hands the same flags on
+    expect(await ignored(['export', ...convert.slice(1)])).toHaveLength(1)
+  })
+
   it('reports a missing file as exit code 2', async () => {
     const r = await run(['info', '/nonexistent/x.docx', '--json'])
     expect(r.code).toBe(2)

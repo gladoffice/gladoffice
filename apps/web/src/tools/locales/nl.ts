@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  title: 'Hulpmiddelen',
+  failed: 'Het hulpmiddel kon niet worden geopend: {error}',
+  copy: 'Kopiëren',
+  copied: 'Gekopieerd',
+  notCopied: 'De browser stond kopiëren niet toe.',
+  files: 'Bestanden',
+  everyday: 'Dagelijks gebruik',
+  'short_merge-pdf': 'Pdf’s samenvoegen',
+  'short_compress-pictures': 'Afbeeldingen comprimeren',
+  'short_remove-background': 'Achtergrond verwijderen',
+  'short_picture-text': 'Tekst uit een afbeelding',
+  'short_recording-text': 'Tekst uit een opname',
+  tool_calculator: 'Rekenmachine',
+  tool_qr: 'QR-code',
+  tool_zones: 'Tijdzones',
+  tool_timer: 'Timer',
+  tool_dates: 'Datums',
+  tool_units: 'Eenheden',
+  tool_text: 'Tekst',
+  about_calculator: 'Rekenen, percentages en leningen',
+  about_qr: 'Een QR-code maken of lezen',
+  about_zones: 'Hetzelfde moment in meerdere steden',
+  about_timer: 'Aftellen en stopwatch',
+  about_dates: 'Kalender, feestdagen en dagen tellen',
+  about_units: 'Lengte, gewicht, temperatuur en meer',
+  about_text: 'Tellen, sorteren, opschonen en vergelijken',
+} satisfies Record<keyof typeof en, string>

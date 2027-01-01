@@ -185,6 +185,7 @@ function editChartLabel(op: EditChartOperation): string {
       kind === 'none' ? `remove series ${index} trendline` : `series ${index} ${kind} trendline`,
     )
   }
+  if (op.colors) parts.push(`colors ${Object.values(op.colors).join(', ')}`)
   if (op.switchRowColumn) parts.push('switch rows and columns')
   for (const entry of op.seriesData ?? []) {
     const detail = [

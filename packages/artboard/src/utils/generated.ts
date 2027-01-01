@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
-import qrcode from 'qrcode-generator'
+import { qrSvg } from '@gladoffice/tools-core/qr'
 import type { GeneratedIcon, GeneratedImage, GeneratedQr, ImageElement } from '../types'
 import { createImage } from './factory'
 import { iconSrc, svgDataUrl } from './generated-icon'
@@ -13,32 +13,9 @@ export { isViewBox, paintAccent } from './generated-icon'
  * while `generated` keeps the recipe so they stay editable and recolorable.
  */
 
-// encode non-ASCII payloads (URLs with accents, CJK names…) as UTF-8
-// (the package's types still name its `stringToBytesFuncs`, which its ES module lacks)
-qrcode.stringToBytes = (text) => [...new TextEncoder().encode(text)]
-
-/** the most bytes of text a QR code holds at error correction M */
-const QR_BYTES = 2331
-export const fitsQr = (text: string) => qrcode.stringToBytes(text).length <= QR_BYTES
-
-/** QR modules as one SVG path (1 unit per module, 2-module quiet zone) */
-export function qrSrc(g: GeneratedQr): string {
-  const qr = qrcode(0, 'M')
-  qr.addData(g.text || ' ', 'Byte')
-  qr.make()
-  const n = qr.getModuleCount()
-  const q = 2
-  const size = n + q * 2
-  let d = ''
-  for (let row = 0; row < n; row++) {
-    for (let col = 0; col < n; col++) {
-      if (qr.isDark(row, col)) d += `M${col + q} ${row + q}h1v1h-1z`
-    }
-  }
-  return svgDataUrl(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${size * 10}" height="${size * 10}" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges"><rect width="${size}" height="${size}" fill="${g.background}"/><path d="${d}" fill="${g.color}"/></svg>`,
-  )
-}
+/** at level M, with a margin of two modules: the design around it gives the rest */
+export const qrSrc = ({ text, color, background }: GeneratedQr): string =>
+  svgDataUrl(qrSvg(text, { margin: 2, color, background }))
 
 function generatedSrc(g: GeneratedImage): string {
   return g.kind === 'icon' ? iconSrc(g) : qrSrc(g)

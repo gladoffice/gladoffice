@@ -82,7 +82,9 @@ const DESIGN_ALIASES: Partial<
   removePage: { aliases: ['deleteSlide', 'deletePage', 'removeSlide'] },
   setMediaClip: { fieldAliases: { mute: 'muted' } },
   setTransition: { fieldAliases: { kind: 'effect' } },
-  addChart: { fieldAliases: { kind: 'type' } },
+  // `palette` stays: it also names one of the palettes of the toolbar
+  addChart: { fieldAliases: { kind: 'type', colorScheme: 'colors', seriesColors: 'colors' } },
+  setChartData: { fieldAliases: { colorScheme: 'colors', seriesColors: 'colors' } },
   addElement: { fieldAliases: { 'element.bytes': 'src' } },
   updateElement: { fieldAliases: { 'set.bytes': 'src' } },
 }

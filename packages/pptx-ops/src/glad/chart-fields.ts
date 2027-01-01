@@ -5,6 +5,7 @@
  * `dataLabels`, `fontSize` (pt), `color` and `fontFamily` of the chart text, validated
  * here and mapped to the engine's options.
  */
+import { chartColorAt, chartColorValues, type ChartColors } from '@gladoffice/platform/chart-colors'
 import type { NewChartOptions } from '@gladoffice/pptx-engine'
 import { GuidedError, requireHexColor, type Op } from '../ops/registry'
 
@@ -19,6 +20,10 @@ type ChartTextOptions = Pick<
   | 'dataLabels'
   | 'dataLabelFmt'
   | 'valAxisFmt'
+  | 'catAxisHidden'
+  | 'valAxisHidden'
+  | 'catAxisTitle'
+  | 'valAxisTitle'
   | 'defaultTextPt'
   | 'defaultTextColor'
   | 'fontFamily'
@@ -36,11 +41,12 @@ export function chartTextFields(src: Record<string, unknown>, opName: string): C
     }
     out.legendPos = pos
   }
-  if (src.dataLabels !== undefined) {
-    if (typeof src.dataLabels !== 'boolean') {
-      throw new GuidedError(`op "${opName}": "dataLabels" must be true or false.`)
-    }
-    out.dataLabels = src.dataLabels
+  for (const key of ['dataLabels', 'catAxisHidden', 'valAxisHidden'] as const) {
+    const on = src[key]
+    if (on === undefined) continue
+    if (typeof on !== 'boolean')
+      throw new GuidedError(`op "${opName}": "${key}" must be true or false.`)
+    out[key] = on
   }
   for (const key of ['dataLabelFmt', 'valAxisFmt'] as const) {
     const code = src[key]
@@ -48,6 +54,13 @@ export function chartTextFields(src: Record<string, unknown>, opName: string): C
     if (typeof code !== 'string')
       throw new GuidedError(`op "${opName}": "${key}" must be a number format string such as "0%".`)
     out[key] = code
+  }
+  for (const key of ['catAxisTitle', 'valAxisTitle'] as const) {
+    const title = src[key]
+    if (title === undefined) continue
+    if (typeof title !== 'string')
+      throw new GuidedError(`op "${opName}": "${key}" must be a text; "" removes it.`)
+    out[key] = title
   }
   if (src.fontSize !== undefined) {
     const pt = src.fontSize
@@ -71,8 +84,61 @@ export function chartTextFields(src: Record<string, unknown>, opName: string): C
   return out
 }
 
+interface ChartColorOptions {
+  colorScheme?: string[]
+  seriesColors?: Record<string, string>
+  pointColors?: Record<string, Record<string, string | null>>
+}
+
+/**
+ * The colours of an op (or a setChart patch) as the engine's options, under whichever name they
+ * came (docs/spec/agent-editors.md, Chart colours), a series' own `color`, design's way, among them.
+ */
+function chartColorFields(
+  src: Record<string, unknown>,
+  opName: string,
+  kind: unknown,
+): ChartColorOptions {
+  const out: ChartColorOptions = {}
+  const pie = typeof kind === 'string' && /^(?:pie|doughnut)/.test(kind)
+  const own = Array.isArray(src.series)
+    ? src.series.flatMap((s, i) => (s?.color == null || pie ? [] : [[i, s.color]]))
+    : []
+  const given: Record<string, unknown> = {
+    ...src,
+    ...(own.length ? { 'series[].color': Object.fromEntries(own) } : {}),
+  }
+  for (const name of ['colors', 'colorScheme', 'palette', 'seriesColors', 'series[].color']) {
+    const colors = given[name]
+    if (colors === undefined) continue
+    const values = chartColorValues(colors)
+    if (!values)
+      throw new GuidedError(
+        `op "${opName}": "${name}" is a list of "#RRGGBB" for the series in order (a pie's or doughnut's slices), or single ones by 0-based index: {"0":"#RRGGBB"}.`,
+      )
+    for (const c of values) requireHexColor(c, opName, name)
+    if (Array.isArray(colors)) out.colorScheme = colors
+    else if (pie && name !== 'seriesColors')
+      out.pointColors = { 0: colors as Record<string, string> }
+    else out.seriesColors = { ...out.seriesColors, ...(colors as Record<string, string>) }
+  }
+  return out
+}
+
+/** The colours of a new chart as one list with a place for each series or slice. */
+export function newChartColors(op: Record<string, unknown>): (string | undefined)[] | undefined {
+  const { colorScheme, seriesColors, pointColors } = chartColorFields(op, 'addChart', op.kind)
+  if (!seriesColors && !pointColors) return colorScheme
+  const single = { ...seriesColors, ...pointColors?.[0] } as ChartColors
+  return ((pointColors ? op.categories : op.series) as unknown[]).map(
+    (_, i) => chartColorAt(single, i) ?? (colorScheme && chartColorAt(colorScheme, i)),
+  )
+}
+
 /** The setChart patch fields (the table guide documents each). */
 const PATCH_FIELDS = new Set([
+  'colors',
+  'palette',
   'kind',
   'barDir',
   'categories',
@@ -83,6 +149,8 @@ const PATCH_FIELDS = new Set([
   'dataLabels',
   'dataLabelFmt',
   'valAxisFmt',
+  'catAxisHidden',
+  'valAxisHidden',
   'fontSize',
   'color',
   'fontFamily',
@@ -102,7 +170,7 @@ const PATCH_FIELDS = new Set([
 ])
 
 /** A setChart patch checked field by field and mapped to the engine's chart edit. */
-export function chartPatch(op: Op): Record<string, unknown> {
+export function chartPatch(op: Op, chartKind?: string): Record<string, unknown> {
   const patch = op.patch
   if (typeof patch !== 'object' || patch === null || Array.isArray(patch)) {
     throw new GuidedError(
@@ -116,7 +184,16 @@ export function chartPatch(op: Op): Record<string, unknown> {
       `op "setChart": patch field(s) ${unknown.map((k) => `"${k}"`).join(', ')} unknown; the patch takes ${[...PATCH_FIELDS].join(', ')}.`,
     )
   }
-  const { legend: _l, dataLabels: _d, fontSize: _f, color: _c, fontFamily: _ff, ...rest } = src
+  const {
+    legend: _l,
+    dataLabels: _d,
+    fontSize: _f,
+    color: _c,
+    fontFamily: _ff,
+    colors: _cs,
+    palette: _p,
+    ...rest
+  } = src
   if (Array.isArray(rest.series)) {
     const cats = Array.isArray(rest.categories) ? rest.categories.length : undefined
     for (const s of rest.series as Array<{ name?: unknown; values?: unknown }>) {
@@ -136,5 +213,14 @@ export function chartPatch(op: Op): Record<string, unknown> {
       }
     }
   }
-  return { ...rest, ...chartTextFields(src, 'setChart') }
+  const { pointColors: slices, ...colors } = chartColorFields(
+    src,
+    'setChart',
+    src.kind ?? chartKind,
+  )
+  if (slices) {
+    const own = rest.pointColors as ChartColorOptions['pointColors']
+    rest.pointColors = { ...own, 0: { ...slices[0], ...own?.[0] } }
+  }
+  return { ...rest, ...colors, ...chartTextFields(src, 'setChart') }
 }

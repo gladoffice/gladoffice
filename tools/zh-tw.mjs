@@ -46,6 +46,14 @@ export const SOURCES = [
   'apps/web/src/cloud/locales/zh.ts',
   'apps/web/src/open-api/locales/zh.ts',
   'apps/web/src/content/locales/zh.ts',
+  'apps/web/src/tools/locales/zh.ts',
+  'apps/web/src/tools/calculator/locales/zh.ts',
+  'apps/web/src/tools/dates/locales/zh.ts',
+  'apps/web/src/tools/qr/locales/zh.ts',
+  'apps/web/src/tools/text/locales/zh.ts',
+  'apps/web/src/tools/timer/locales/zh.ts',
+  'apps/web/src/tools/units/locales/zh.ts',
+  'apps/web/src/tools/zones/locales/zh.ts',
   'packages/ai-web/src/agent-attachments-locales/zh.ts',
   'packages/ai-web/src/agent-panel-locales/zh.ts',
   'packages/ai-web/src/agent-panel-pdf-preset-locales/zh.ts',
@@ -57,7 +65,7 @@ export const SOURCES = [
   'packages/artboard/src/i18n/locales/zh.ts',
   'packages/music-library/src/sound/locales/zh.ts',
   'packages/artboard/src/publish/locales/zh.ts',
-  'packages/artboard/src/fly-through/space/city-names/zh.ts',
+  'packages/geo/src/city-names/zh.ts',
   'packages/artboard/src/fly-through/space/place-names/zh.ts',
   'packages/cutout/src/locales/zh.ts',
   'packages/tts-ui/src/locales/zh.ts',
@@ -165,7 +173,7 @@ const UI = {
 /** the globe's city and place names (fly-through.md, City stops, Places on the globe) */
 const CITY_NAMES = {
   test: (path) =>
-    path === 'packages/artboard/src/fly-through/space/city-names/zh.ts' ||
+    path === 'packages/geo/src/city-names/zh.ts' ||
     path === 'packages/artboard/src/fly-through/space/place-names/zh.ts',
 }
 
@@ -552,6 +560,19 @@ export const OVERRIDES = [
   ['雅温得', '雅溫德', CITY_NAMES],
   ['埃里温', '葉里溫', CITY_NAMES],
   ['萨格勒布', '札格瑞布', CITY_NAMES],
+  ['艾哈迈达巴德', '阿默達巴德', CITY_NAMES],
+  ['贝洛奥利藏特', '美景市', CITY_NAMES],
+  ['卡尔加里', '卡加利', CITY_NAMES],
+  ['哥德堡', '哥特堡', CITY_NAMES],
+  ['休斯敦', '休士頓', CITY_NAMES],
+  ['伊兹密尔', '伊茲米爾', CITY_NAMES],
+  ['明尼阿波利斯', '明尼亞波利斯', CITY_NAMES],
+  ['那不勒斯', '拿坡里', CITY_NAMES],
+  ['波尔图', '波多', CITY_NAMES],
+  ['阿雷格里港', '愉港', CITY_NAMES],
+  ['浦那', '普恩', CITY_NAMES],
+  ['塞维利亚', '塞維亞', CITY_NAMES],
+  ['都灵', '杜林', CITY_NAMES],
   // Place names as used in Taiwan
   ['澳大利亚', '澳洲', CITY_NAMES],
   ['孟加拉国', '孟加拉', CITY_NAMES],
@@ -585,6 +606,7 @@ export const OVERRIDES = [
   ['特克斯和凯科斯群岛', '土克凱可群島', CITY_NAMES],
   ['阿联酋', '阿聯', CITY_NAMES],
   ['瓦利斯和富图纳', '瓦利斯與富圖那', CITY_NAMES],
+  ['台湾', '台灣', CITY_NAMES], // as packages/i18n/src/region-name.ts names it
   // composers' names where Taiwan's usual transliteration differs (owner, 2026-12-12)
   ['帕赫贝尔', '帕海貝爾', /packages\/music-library\/composers\//],
   // Template text is content, not commands: there the two words above mean an app or a
