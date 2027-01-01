@@ -1079,8 +1079,9 @@ export default {
   'Screen recording': 'Schermopname',
   Recording: 'Opname',
   'Stop recording': 'Opname stoppen',
-  'Looking for places to zoom in on… {percent}%': 'Looking for places to zoom in on… {percent}%',
-  'This browser cannot decode the video.': 'This browser cannot decode the video.',
+  'Looking for places to zoom in on… {percent}%':
+    'Zoeken naar plekken om op in te zoomen… {percent}%',
+  'This browser cannot decode the video.': 'Deze browser kan de video niet decoderen.',
   'Smart Upscale': 'Slim vergroten',
   'Remove background': 'Achtergrond verwijderen',
   'Edit image': 'Afbeelding bewerken',
