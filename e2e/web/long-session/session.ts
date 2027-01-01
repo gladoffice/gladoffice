@@ -249,20 +249,24 @@ export async function runSession(
     last = await shown(root)
   }
   let copy = earlier
-  let still = 0
-  await expect
-    .poll(
-      async () => {
-        const now = await copyOf()
-        still = same(now, copy) && !same(now, earlier) ? still + 1 : 0
-        copy = now
-        return still
-      },
-      { timeout: 120_000, intervals: [5000] },
-    )
-    // a capture may follow within 15 s of the last edit (docs/spec/quality.md, Recovery copies)
-    .toBeGreaterThan(2)
-  await opensAs('the recovery copy', `recovery-${name}`, copy!, last)
+  let unchanged = 0
+  try {
+    await expect
+      .poll(
+        async () => {
+          const now = await copyOf()
+          unchanged = same(now, copy) && !same(now, earlier) ? unchanged + 1 : 0
+          copy = now
+          return unchanged
+        },
+        { timeout: 120_000, intervals: [5000] },
+      )
+      // a capture may follow within 15 s of the last edit (docs/spec/quality.md, Recovery copies)
+      .toBeGreaterThan(2)
+    await opensAs('the recovery copy', `recovery-${name}`, copy!, last)
+  } catch {
+    fault(`no recovery copy of the last edit, which changed: ${difference(before, last)}`)
+  }
   await measure(root)
   return report
 }
