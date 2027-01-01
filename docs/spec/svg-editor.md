@@ -3086,8 +3086,9 @@ tag>": "…" } }`, keys sorted. zh-TW is generated from zh by `tools/zh-tw.mjs` 
 read lists the artboards, and svg export --artboards writes each under its name`.
 
   - `png`, `webp`: one frame at `--time` (default 0) in the animation's pose at that
-    time (`frameSvg`, as the editor's PNG export; drawn as an image, so text, which no
-    sample has, takes the browser's fonts);
+    time (`frameSvg`, as the editor's PNG export; drawn as an image, its text in the GladOffice
+    fonts the CLI has, carried in the frame with the fallbacks of its scripts, else in the
+    browser's; a family the drawing has its own `@font-face` of keeps that one);
     the size is the artboard's times `--scale` (0 < n ≤ 4, default 1), or `--width` or
     `--height` px with the other side in proportion; the background is the project's
     (none: transparent), or `--background`. Drawn in a local Chrome, Chromium or Edge,
