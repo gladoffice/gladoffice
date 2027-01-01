@@ -16,7 +16,7 @@ import {
 import { COMPARED, documentEdits } from '@gladoffice/platform/document-edits'
 import type { OpFailure } from '@gladoffice/platform/op-catalog'
 import { voiceOf } from './entry'
-import { scoreIssues } from './score-issues'
+import { scoreIssues } from './score-read'
 
 /** One event of a notes track: section id, 1-based bar and note. */
 export interface Address {

@@ -4,7 +4,6 @@
   import {
     TICKS_PER_QUARTER,
     TICKS_PER_WHOLE,
-    arrange,
     byline,
     diatonicStep,
     writtenKey,
@@ -20,6 +19,7 @@
   import { layoutScore } from './full-score'
   import { COARSE_HEADER, cursorX, lowerStaves, tickAtX, type LaidSystem } from './layout'
   import { chordTop, nameTop } from './score-labels'
+  import { arrangementOf } from './score-read'
   import { displayBars, inRange, playbackAt, secondsAtBar, type BarRange } from './loop'
   import type { DrawnBar, DrawnStaff } from './notation'
   import { formatIssue, trackName } from './names'
@@ -932,7 +932,7 @@
 
   // The cursor follows the music and stays visible where Play will resume.
   let cursor = $state<{ system: number; x: number; top: number; height: number } | null>(null)
-  const arrangement = $derived(arrange(controller.doc))
+  const arrangement = $derived(arrangementOf(controller.doc))
   /** the cursor being dragged: its system and x, until release seeks there */
   let grab = $state<{ system: number; x: number; pointer: { x: number; y: number } } | null>(null)
   const writtenBars = $derived(displayBars(controller.doc))

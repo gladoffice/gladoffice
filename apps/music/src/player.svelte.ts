@@ -8,7 +8,6 @@
  * with none, the player waits (`waiting`) and starts by itself.
  */
 import {
-  arrange,
   clickSamples,
   metronomeClicks,
   SAMPLE_RATE,
@@ -25,7 +24,7 @@ import { longLoop, samePlace, wrapPosition, wrapSample, type SampleLoop } from '
 import { PackedSound } from './packed-sound'
 import type { RenderReply, WorkerRequest } from './render-worker'
 import { soon, startOnTime } from './schedule'
-import { scoreIssues } from './score-issues'
+import { arrangementOf, scoreIssues } from './score-read'
 import { renderFailed, type MusicMessage } from './strings'
 
 export interface LoopRange {
@@ -865,7 +864,7 @@ export class Player {
     const doc = this.plain
     if (doc && this.clicks.doc !== doc) {
       try {
-        const result = metronomeClicks(arrange(doc), { countIn: 2 })
+        const result = metronomeClicks(arrangementOf(doc), { countIn: 2 })
         this.clicks = { list: result.clicks, countInSeconds: result.countInSeconds, doc }
       } catch {
         this.clicks = { list: [], countInSeconds: 0, doc }

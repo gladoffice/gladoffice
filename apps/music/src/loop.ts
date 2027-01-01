@@ -5,13 +5,13 @@
  * document order (One score).
  */
 import {
-  arrange,
   beatAt,
   secondsAt,
   TICKS_PER_QUARTER,
   type Arrangement,
   type MusicDoc,
 } from '@gladoffice/music-core'
+import { arrangementOf } from './score-read'
 
 /** A bar selection: the bar clicked first and the bar clicked last. */
 export interface BarSelection {
@@ -61,7 +61,7 @@ export function displayBars(doc: MusicDoc): { section: string; bar: number }[] {
  * after that.
  */
 export function loopRange(doc: MusicDoc, range: BarRange | null): TimeRange {
-  const arrangement = arrange(doc)
+  const arrangement = arrangementOf(doc)
   const played = arrangement.bars
   if (!played.length) return { start: 0, end: 0 }
   const end = played.at(-1)!
@@ -119,7 +119,7 @@ export const wrapSample = (at: number, { first, length }: SampleLoop): number =>
 
 /** The written bars a time range covers. */
 export function barsAt(doc: MusicDoc, range: TimeRange): BarRange | null {
-  const arrangement = arrange(doc)
+  const arrangement = arrangementOf(doc)
   const played = arrangement.bars
   const from = beatAt(arrangement, range.start)
   const to = beatAt(arrangement, range.end)
@@ -194,7 +194,7 @@ export function samePlace(from: MusicDoc, to: MusicDoc): (seconds: number) => nu
   let sides: [Arrangement, Arrangement] | undefined
   return (seconds) => {
     if (seconds <= 0) return 0
-    const [here, there] = (sides ??= [arrange(from), arrange(to)])
+    const [here, there] = (sides ??= [arrangementOf(from), arrangementOf(to)])
     const at = playbackAt(here, seconds)
     for (let i = at?.index ?? -1; i >= 0; i--) {
       const own = here.bars[i]!
