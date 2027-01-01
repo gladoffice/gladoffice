@@ -3560,6 +3560,8 @@ export const en = {
   'No problems found': 'No problems found',
   'The design could not be checked': 'The design could not be checked',
   Fix: 'Fix',
+  Error: 'Error',
+  Warning: 'Warning',
   'Text does not fit its box': 'Text does not fit its box',
   'Letters are too far apart': 'Letters are too far apart',
   'Text runs off the page': 'Text runs off the page',
