@@ -14,7 +14,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "docx": "^9.7.1"
+    "docx": "^9.24.0"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
