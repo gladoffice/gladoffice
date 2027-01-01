@@ -17,6 +17,7 @@ import {
   extractPureTextFromCell,
   type ICellData,
   type IMutationInfo,
+  type Worksheet,
 } from '@univerjs/core'
 import {
   IAutoFillService,
@@ -25,6 +26,7 @@ import {
 } from '@univerjs/sheets'
 import { ISheetClipboardService } from '@univerjs/preset-sheets-core'
 
+import { escapeMarkup } from '@gladoffice/platform/escape'
 import { displayText } from '@gladoffice/sheets-core/display-text'
 import { MOVE_RANGE_MUTATION, SET_RANGE_VALUES_MUTATION } from './app-constants'
 import { t } from './i18n/locale'
@@ -203,8 +205,20 @@ export function installCellClipboard(
     id: 'gladoffice-cell-pictures',
     refusePaste: (sheetId: string, changes: IMutationInfo[]) => refuse(pictures(sheetId), changes),
   }
+  let copied: Worksheet | null | undefined
   const hook = clipboardService.addClipboardHook({
     ...gate,
+    onBeforeCopy(workbookId, sheetId) {
+      copied = instanceService.getUniverSheetInstance(workbookId)?.getSheetBySheetId(sheetId)
+    },
+    // another workbook would read such a text as a formula, a number or a date (region-paste.ts)
+    onCopyCellStyle(row, col) {
+      const { v, t: type } = copied?.getCellRaw(row, col) ?? {}
+      if (typeof v !== 'string' || type === CellValueType.NUMBER || type === CellValueType.BOOLEAN)
+        return null
+      if (!/^\s*=|\d|^(true|false)$/i.test(v)) return null
+      return { 'data-sheets-value': escapeMarkup(JSON.stringify({ 1: 2, 2: v })) }
+    },
     priority: -1, // before Univer clears the cells, after it tiles the copy
     onPasteCells(from, _to, data) {
       let skipped = false
