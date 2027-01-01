@@ -19,11 +19,11 @@ import { loadPicture } from './image-file'
 
 async function keepText(picture: Pixels, language: string, ctx: CommandContext) {
   const { loadRecognizer, readPixels } = await import('./ocr-node')
-  // before ocr-lift, which imports it: the drawing's jsdom is installed by now
+  // before liftText's module, which imports it: the drawing's jsdom is installed by now
   await loadRecognizer()
   const [{ liftText }, { takeOut }] = await Promise.all([
-    import('@gladoffice/image-editor/ocr-lift'),
-    import('@gladoffice/image-editor/ocr-take-out'),
+    import('@gladoffice/svg/trace/lift'),
+    import('@gladoffice/svg/trace/take-out'),
   ])
   configureLocalFontFiles()
   const size = downscale(picture, QUALITY_EDGE.high)

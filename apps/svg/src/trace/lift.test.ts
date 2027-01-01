@@ -5,13 +5,25 @@
 import { describe, expect, it, vi } from 'vitest'
 import { boundsOf, fill } from '@gladoffice/fonts/identify/raster'
 import type { FoundFonts } from '@gladoffice/fonts/identify'
-import type { OcrPass, OcrWord } from '@gladoffice/ocr'
-import type { LoadFinder } from '../src/ocr/fonts'
-import { liftText } from '../src/ocr/lift'
-import { TURNS } from '../src/ocr/read'
-import { takeOut } from '../src/ocr/take-out'
-import type { Pixels } from '../src/pixels'
-import { turnPixels } from '../src/size/turn'
+import type { OcrRead } from '@gladoffice/image-editor/agent/ocr'
+import type { LoadFinder } from '@gladoffice/image-editor/ocr-fonts'
+import type { Pixels } from '@gladoffice/image-editor/pixels'
+import { liftText } from './lift'
+import { takeOut } from './take-out'
+
+type OcrPass = Awaited<ReturnType<OcrRead>>
+type OcrWord = OcrPass['words'][number]
+
+/** a quarter turn anticlockwise */
+function turnedLeft({ width, height, data }: Pixels): Pixels {
+  const out = { width: height, height: width, data: new Uint8ClampedArray(data.length) }
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const from = (y * width + x) * 4
+      out.data.set(data.subarray(from, from + 4), ((width - 1 - x) * height + y) * 4)
+    }
+  return out
+}
 
 const SIZE = 40
 const INK = '#142878'
@@ -149,9 +161,7 @@ describe('Keep text as text', () => {
 
   it('a picture read turned gives its text turned', async () => {
     const { picture, words } = drawn([row('Garden Party')])
-    // read a quarter turn clockwise: three more bring it back
-    const turned = [1, 2, 3].reduce((p) => turnPixels(p, TURNS[1]), picture)
-    const lifted = await lift({ picture: turned, words }, finder(), 1)
+    const lifted = await lift({ picture: turnedLeft(picture), words }, finder(), 1)
     expect(lifted!.texts).toMatchObject([{ x: 60, y: 800 - 20, rotation: -90 }])
   })
 

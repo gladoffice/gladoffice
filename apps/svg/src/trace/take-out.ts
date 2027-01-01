@@ -4,12 +4,11 @@
 import { inkMask } from '@gladoffice/fonts/identify/ink'
 import { blur } from '@gladoffice/fonts/identify/match'
 import { boundsOf, fill } from '@gladoffice/fonts/identify/raster'
+import { layOnWhite, seeThrough, type Box } from '@gladoffice/image-editor/ocr-area'
+import { inpaint } from '@gladoffice/image-editor/patchmatch'
+import type { Pixels } from '@gladoffice/image-editor/pixels'
 import type { TracedText } from '@gladoffice/trace-wasm'
 import { parseHexColor } from '@gladoffice/ui/color'
-import type { Progress } from '../patch'
-import { inpaint } from '../patchmatch'
-import type { Pixels } from '../pixels'
-import { layOnWhite, seeThrough, type Box } from './area'
 
 /** a line to take out */
 export interface Candidate {
@@ -36,7 +35,7 @@ const copy = (p: Pixels): Pixels => ({ ...p, data: new Uint8ClampedArray(p.data)
 export function takeOut(
   picture: Pixels,
   lines: readonly Candidate[],
-  progress?: Progress,
+  progress?: (share: number) => void,
 ): TakenOut {
   const white = layOnWhite(copy(picture))
   const inkOf = (of: readonly Candidate[]) => {

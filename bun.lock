@@ -1127,7 +1127,6 @@
         "@gladoffice/ooxml-repair": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/templates": "*",
-        "@gladoffice/trace-wasm": "*",
         "@gladoffice/ui": "*",
         "@jsquash/avif": "2.1.1",
         "ag-psd": "34.1.0",

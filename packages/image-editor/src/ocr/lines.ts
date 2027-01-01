@@ -34,18 +34,6 @@ export function unturn(
   return [x, y]
 }
 
-/** a box of a turned reading back in the unturned image */
-function unturnBox(
-  [x0, y0, x1, y1]: Box,
-  rotation: OcrRotation,
-  width: number,
-  height: number,
-): Box {
-  const [ax, ay] = unturn(x0, y0, rotation, width, height)
-  const [bx, by] = unturn(x1, y1, rotation, width, height)
-  return [Math.min(ax, bx), Math.min(ay, by), Math.max(ax, bx), Math.max(ay, by)]
-}
-
 /** a reading's words line by line, in the order of `linesOf` */
 export function wordsByLine(words: readonly OcrWord[]): OcrWord[][] {
   const byLine = new Map<number, OcrWord[]>()
@@ -65,18 +53,20 @@ export function linesOf(
   offset: readonly [number, number],
 ): OcrLine[] {
   return wordsByLine(words).map((line) => {
-    const read: Box = [
-      Math.min(...line.map((w) => w.x0)),
-      Math.min(...line.map((w) => w.y0)),
-      Math.max(...line.map((w) => w.x1)),
-      Math.max(...line.map((w) => w.y1)),
+    const corners = line.flatMap((w) => [
+      unturn(w.x0, w.y0, rotation, width, height),
+      unturn(w.x1, w.y1, rotation, width, height),
+    ])
+    const [xs, ys] = [0, 1].map((k) => corners.map((c) => c[k]! + offset[k]!)) as [
+      number[],
+      number[],
     ]
-    const [x0, y0, x1, y1] = unturnBox(read, rotation, width, height)
+    const box: Box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
     return {
       text: joinOcrWords(line.map((w) => w.text)),
       block: line[0]!.block,
-      box: [x0 + offset[0], y0 + offset[1], x1 + offset[0], y1 + offset[1]],
-      thickness: read[3] - read[1],
+      box,
+      thickness: rotation % 2 ? box[2] - box[0] : box[3] - box[1],
       confidence:
         line.reduce((sum, w) => sum + w.confidence * w.text.length, 0) /
         line.reduce((sum, w) => sum + w.text.length, 0),
