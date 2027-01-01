@@ -9610,14 +9610,14 @@ tr > .page-gap-cut {
     color var(--transition-fast);
 }
 
-.table-properties-segment input:checked + span {
+.table-properties-segment input[type='radio']:checked + span {
   border-color: var(--border);
   background: var(--surface);
   box-shadow: var(--docs-shadow-chip);
   color: var(--text);
 }
 
-.table-properties-segment input:focus-visible + span {
+.table-properties-segment input[type='radio']:focus-visible + span {
   /* the shared focus ring, drawn on the visible segment */
   outline: 2px solid var(--accent);
   outline-offset: 2px;

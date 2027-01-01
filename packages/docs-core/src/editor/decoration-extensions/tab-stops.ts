@@ -9,6 +9,8 @@ import type { TabStop } from '@gladoffice/docx-engine'
 import { onFontsLoaded } from '@gladoffice/platform/font-loads'
 import { rangeSlot } from '../../dom-range'
 import { PHASED_CONTENT_SETTLED_EVENT, isPhasedContentPending } from '../../phased-content'
+import { SettledParagraphCache } from '../settled-measure'
+import { DOC_CSS_COMMITTED_EVENT } from '../shrink-view'
 
 const alignRange = rangeSlot()
 
@@ -257,6 +259,15 @@ const MEASURE_SIGS_MAX = 8
 
 class TabLayoutView {
   private lastSig = ''
+  // an edit measures its own paragraph: one letter in 400 pages with 1,700 tabs took a second
+  private results = new SettledParagraphCache<MeasuredTab[]>(
+    (tabs, delta) => tabs.map((tab) => ({ ...tab, pos: tab.pos + delta })),
+    undefined,
+    // decorations move a tab without a change of the node: a list number, a width, a style
+    (el) => Array.from(el.attributes, (attribute) => attribute.value).join('|'),
+    Infinity, // the signatures below end a layout that does not converge
+  )
+  private surroundings = ''
   private seenSigs = new Set<string>()
   private frozen = false
   private retryRaf = 0
@@ -273,6 +284,7 @@ class TabLayoutView {
     this.invalidate()
     this.measure()
   }
+  private onDocCss = () => this.results.clear()
 
   constructor(
     private view: EditorView,
@@ -281,6 +293,7 @@ class TabLayoutView {
     this.measure()
     this.stopFonts = onFontsLoaded(this.onFontsLoaded)
     document.addEventListener(PHASED_CONTENT_SETTLED_EVENT, this.onPhasedSettled)
+    document.addEventListener(DOC_CSS_COMMITTED_EVENT, this.onDocCss)
     if (typeof ResizeObserver !== 'undefined') {
       // width-only trigger: height changes on every keystroke
       this.resizeObserver = new ResizeObserver(() => {
@@ -294,15 +307,20 @@ class TabLayoutView {
     }
   }
 
-  /** external layout input changed: start a fresh convergence run */
+  /** external layout input changed: every paragraph is measured again */
   private invalidate() {
+    this.results.clear()
+    this.restartConvergence()
+  }
+
+  private restartConvergence() {
     this.seenSigs.clear()
     this.frozen = false
   }
 
   update(view: EditorView, prevState: EditorState) {
     if (view.state.doc !== prevState.doc) {
-      this.invalidate()
+      this.restartConvergence()
     } else if (
       // selection-only transactions change neither the doc nor tab layout; the
       // plugin-state check keeps the measure→decorate→re-measure convergence alive
@@ -316,6 +334,7 @@ class TabLayoutView {
   destroy() {
     this.stopFonts()
     document.removeEventListener(PHASED_CONTENT_SETTLED_EVENT, this.onPhasedSettled)
+    document.removeEventListener(DOC_CSS_COMMITTED_EVENT, this.onDocCss)
     this.resizeObserver?.disconnect()
     if (this.retryRaf) cancelAnimationFrame(this.retryRaf)
   }
@@ -361,11 +380,19 @@ class TabLayoutView {
     // Chromium lays tabs out in left-aligned space and only then justifies the
     // line (Word order too), so justified paragraphs are measured with their
     // justification suspended: the stretched spaces would otherwise inflate
-    // every later tab's x and segment width and feed back into the targets
-    if (paras.length > 0) view.dom.classList.add('doc-tabs-measuring')
+    // every later tab's x and segment width and feed back into the targets.
+    // Set only once a paragraph is measured: it restyles the document
+    this.noteSurroundings()
+    this.results.beginPass(view)
+    const topLevel = paras.length > 0 ? SettledParagraphCache.topLevelDom(view) : undefined
     try {
       for (const para of paras) {
-        const measured = this.measureParagraph(para.node, para.pos)
+        const measure = (el: HTMLElement) => {
+          view.dom.classList.add('doc-tabs-measuring')
+          return this.measureParagraph(para.node, para.pos, el)
+        }
+        const dom = topLevel?.get(para.node)
+        const measured = this.results.measure(view, para.node, para.pos, measure, dom)
         if (!measured) continue
         measurable = true
         paraRanges.push({ from: para.pos, to: para.pos + para.node.nodeSize })
@@ -418,11 +445,23 @@ class TabLayoutView {
     view.dispatch(view.state.tr.setMeta(tabStopPluginKey, decos).setMeta('addToHistory', false))
   }
 
+  /** what shows or hides text from outside (the markup view, formatting marks) is a class
+   *  around the editor, and no transaction tells of it */
+  private noteSurroundings() {
+    let now = String(this.storage.defaultTabStopTwips)
+    for (let el = this.view.dom.parentElement; el; el = el.parentElement) now += `|${el.className}`
+    if (now !== this.surroundings) this.results.clear()
+    this.surroundings = now
+  }
+
   /** null = paragraph not measurable right now (hidden, not mounted...) */
-  private measureParagraph(node: ProseMirrorNode, pos: number): MeasuredTab[] | null {
+  private measureParagraph(
+    node: ProseMirrorNode,
+    pos: number,
+    el: HTMLElement,
+  ): MeasuredTab[] | null {
     const { view } = this
-    const el = view.nodeDOM(pos)
-    if (!(el instanceof HTMLElement) || el.offsetWidth === 0) return null
+    if (el.offsetWidth === 0) return null
     const rect = el.getBoundingClientRect()
     if (rect.width === 0) return null
     // rects are in screen px (affected by the page zoom transform); widths we
