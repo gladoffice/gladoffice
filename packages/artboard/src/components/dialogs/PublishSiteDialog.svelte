@@ -41,6 +41,7 @@
   let sent = $state.raw<Sent | null>(null)
   let failure = $state<string | null>(null)
   let done = $state.raw<{ address: string; note?: string; said?: string } | null>(null)
+  const online = $derived(done?.said ?? t('Your website is online.'))
   let copied = $state(false)
   $effect(() => (working ? config.onBusy?.(t('Publishing…')) : undefined))
 
@@ -64,7 +65,6 @@
     if (failure) return
     working = true
     stopped = false
-    sent = null
     try {
       await nextPaint()
       await editor.standard.namePosts()
@@ -104,6 +104,7 @@
       failure = t('Publishing failed: {error}', { error: messageOf(error) })
     } finally {
       working = false
+      sent = null
     }
   }
 
@@ -130,14 +131,19 @@
       void publish()
     }}
   >
+    <!-- there before its words, or they are not read; not each file, which would never end -->
+    <p class="sr-only" role="status" data-publish-said>
+      {done ? online : sent ? t('Publishing…') : working ? t('Preparing the files…') : ''}
+    </p>
     {#if done}
-      <p role="status">{done.said ?? t('Your website is online.')}</p>
+      <p aria-hidden="true">{online}</p>
       <p class="address" data-publish-address>{done.address}</p>
       {#if done.note}<p class="note">{done.note}</p>{/if}
       {#if target?.Done}<target.Done target={target as never} />{/if}
     {:else if target}
       {#if targets.length > 1}
         <Segmented
+          label={t('Publish')}
           options={targets.map(({ id, label }) => ({ value: id, label }))}
           value={target.id}
           onChange={(id) => {
@@ -150,7 +156,7 @@
       <target.Fields target={target as never} disabled={working} />
       <p class="note">{t('Anyone on the internet can open the site.')}</p>
       {#if working}
-        <p class="note" role="status" data-publish-progress>
+        <p class="note" data-publish-progress>
           {sent
             ? t('{done} of {total} files sent', { done: sent.done, total: sent.total })
             : t('Preparing the files…')}

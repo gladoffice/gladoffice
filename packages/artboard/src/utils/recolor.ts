@@ -253,9 +253,8 @@ export function paletteMapping(designColors: string[], palette: string[]): Map<s
 
 /**
  * Whole-design mapping: every color — including the paper and ink neutrals and
- * page backgrounds — moves to the palette by lightness rank. The palette is
- * extended with a darker "ink" and a lighter "paper" so both ends still land
- * on believable text and background colors. Pair with `fixTextContrast`.
+ * page backgrounds — moves to the palette by lightness rank, both ends on believable
+ * text and background colors (`extendedPalette`). Pair with `fixTextContrast`.
  */
 export function wholePaletteMapping(
   designColors: string[],
@@ -263,12 +262,7 @@ export function wholePaletteMapping(
 ): Map<string, string> {
   const map = new Map<string, string>()
   if (!designColors.length || !palette.length) return map
-  const sorted = [...palette].sort((a, b) => luminance(a) - luminance(b))
-  const targets = [
-    mixColors(sorted[0], '#000000', 0.6),
-    ...sorted,
-    mixColors(sorted[sorted.length - 1], '#ffffff', 0.85),
-  ]
+  const targets = extendedPalette(palette)
   const colors = [...designColors].sort((a, b) => luminance(a) - luminance(b))
   colors.forEach((c, i) => {
     const t =
@@ -280,14 +274,19 @@ export function wholePaletteMapping(
   return map
 }
 
-/** the extended palette `wholePaletteMapping` uses (text contrast candidates) */
+/** the darkest and lightest greys at these limits, #404040 and #d9d9d9, are 7:1 apart */
+const INK_LUMINANCE = 0.25
+const PAPER_LUMINANCE = 0.85
+
+/** the palette from dark to light, with an ink and a paper colour made where it has none */
 export function extendedPalette(palette: string[]): string[] {
   if (!palette.length) return []
   const sorted = [...palette].sort((a, b) => luminance(a) - luminance(b))
+  const last = sorted[sorted.length - 1]
   return [
-    mixColors(sorted[0], '#000000', 0.6),
+    ...(luminance(sorted[0]) > INK_LUMINANCE ? [mixColors(sorted[0], '#000000', 0.6)] : []),
     ...sorted,
-    mixColors(sorted[sorted.length - 1], '#ffffff', 0.85),
+    ...(luminance(last) < PAPER_LUMINANCE ? [mixColors(last, '#ffffff', 0.85)] : []),
   ]
 }
 

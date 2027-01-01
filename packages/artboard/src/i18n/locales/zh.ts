@@ -3354,6 +3354,8 @@ export default {
   'No problems found': '未发现问题',
   'The design could not be checked': '无法检查设计',
   Fix: '修复',
+  Error: '错误',
+  Warning: '警告',
   'Text does not fit its box': '文字超出文本框',
   'Letters are too far apart': '字间距过大',
   'Text runs off the page': '文字超出页面',

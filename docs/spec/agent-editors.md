@@ -268,7 +268,9 @@ guess`); the image and 3D agents keep `opNamesArray`. The topics are
   prints its typed signatures), and `guide <domain> --json` keeps each op's JSON schema.
   The CLI validates every op server-side as before: an unknown op name is the structured
   `unknown_op` failure with `did_you_mean` and the supported names, never a client-side
-  schema refusal. Where spelling distance finds nothing, a verb synonym (`remove` →
+  schema refusal. An op that the verb's synonym names exactly comes first (`removeTrack` →
+  `deleteTrack`, not `moveTrack`: `closestOp`, in every domain; agent trial, 2027-01-01). Where
+  spelling distance finds nothing, a verb synonym (`remove` →
   `delete`, `copy` → `duplicate`, `new`, `insert` and `create` → `add`, `change` and
   `update` → `set`) and then an op with that verb and the same ending are tried (`addSlide` →
   `addBlankSlide`; second trial, 2026-12-11; `unknown_op suggests an op of the same verb
@@ -1220,6 +1222,11 @@ font size, 0.5..4)`, `rotation (degrees)`, …), and a refused value names the f
   `lightning`; tick, checkmark → `check`; an OOXML preset name (`roundRect`, `star7`,
   `flowChartDecision`) → the shape that draws it. Any other name is refused with the
   list of names (`an unknown shape name is refused with the valid names`).
+- **A text's height.** A text `addElement` makes without `height` stores the estimated height of
+  its lines (`estimateTextHeight`), not the 50 px of a new box, so the layout ops of the same
+  batch find it where it is drawn. `makePageResponsive` names the element it would move (`a page
+of texts added without a height can be made responsive; a refusal names the element`; agent
+  trial, 2027-01-01).
 - **Your own ids.** `addElement`'s `element.id` names the new element (unique in the
   document, else the op is refused); later ops of the same batch may target it, so a
   batch that adds a card and styles it needs no second call. Each record of a batch
@@ -1513,7 +1520,9 @@ refuses one it lacks`, `setCamera sets, keeps and removes a page camera move`).
     diagrams.md), `editSmartArt` (a node op on a diagram; smartart.md,
     Agent, CLI and MCP), `recolorDesign {palette, mode?, font?}` (the Recolor panel: the palette
     and font half of the in-app `restyle_design`, `restyle` in `agent/generate.ts`, so an
-    outside agent can recolour a design; parity recount, 2026-12-09). Fields: text runs take `highlight`, `href` (the `.glad` parser's own
+    outside agent can recolour a design; parity recount, 2026-12-09; an ink and a paper colour
+    are made only for a palette without a dark or a light one: `a palette with its own dark and
+light ends gives exactly its colours`). Fields: text runs take `highlight`, `href` (the `.glad` parser's own
     rule, `isRunHref`) and `textTransform`, paragraphs `rtl` (also `formatParagraphs`), so a
     `design read` paragraph writes back as it is; text boxes `autofit` (`none`, `shrink`,
     `resize`: Text box options' `setAutofit`); charts `threeD`, `axisTitles`, `palette`, `dataLabelFmt`, `valAxisFmt`
@@ -1780,7 +1789,7 @@ another language`); `id` (an image element) ranks them for that frame as
   search (with only `id` it is refused) (`picture_search keeps only pictures of the type`).
   The image editor's `picture_search {query, kinds?, type?, limit?}` takes it too. `picture_replace {id, name}`
   (edit) puts a library picture into an image element as Replace › Suggested does (copied
-  into the document, `picture` recorded, centred crop), one undo step. Nothing is
+  into the document, `picture` recorded, centred crop, `alt` as document-accessibility.md, Part G), one undo step. Nothing is
   generated; outside harnesses that cannot make pictures swap a template's topic-bound
   art this way, and the system prompt says so (`picture_search finds library pictures by
 subject and for a frame`, `picture_replace puts a library picture into a frame`).
@@ -1976,7 +1985,14 @@ errors sent agents to an `edit_chart` tool the CLI and MCP do not have, and that
 ids differed from the ids `slides read` shows. Decisions (agent Alpha pack, 2026-11-18):
 
 - A page's optional `notes` string becomes speaker notes. Unknown page and element fields
-  are named in the page warnings. Acceptance: `deck pages keep speaker notes and name unknown fields`.
+  are named in the page warnings. Acceptance: `deck pages keep speaker notes and name unknown fields`,
+  `says where the words and the size of an element go`.
+- The text box that says the page's `title` is the slide's title placeholder (agent trial,
+  2027-01-01: every built slide was reported without a title). Acceptance: `writes the text box
+that says the page title as the title placeholder`.
+- A shape without text keeps a box that sticks out of the canvas and the audit does not report
+  it; text, pictures, charts and tables are clamped. Acceptance: `a shape without text keeps the
+box that bleeds off the page, one with text is clamped`.
 - Scatter categories are numeric x coordinates. Accept decimal numbers, grouped thousands
   and percentages, and refuse unreadable labels. Full reads use the editable chart kind and
   x values. Acceptance: `scatter coordinates survive the chart and workbook`,
@@ -1995,7 +2011,8 @@ ids differed from the ids `slides read` shows. Decisions (agent Alpha pack, 2026
     false), `sizePt` (chart text size, pt, 6 to 72, default 14; the spec's text size name,
     where the ops say `fontSize`), `color` (chart text
     colour, default the theme's), `font`, `colors` (series colours, `#RRGGBB`, cycled;
-    a pie or doughnut colours its slices) and `holeSizePct` (doughnut, 10 to 90, default 50).
+    a pie or doughnut colours its slices, as `colorScheme` does in the ops: `the scheme colours
+of a pie are its slices, and a later scheme recolours them`) and `holeSizePct` (doughnut, 10 to 90, default 50).
   - `table`: `rows` (1 to 50 rows of 1 to 20 cells, strings or numbers, every row the same
     length), `header` (default true: the first row is bold in `headerColor` on
     `headerFill`), `colWidths` (px, one per column, scaled to fill `w`; default equal),

@@ -17,11 +17,13 @@ import {
 import { presetLayers, type LivingPhoto } from '@gladoffice/living-photo'
 import { blobToDataUrl } from '@gladoffice/platform/base64'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import { tick } from 'svelte'
 import { imageEditor } from '../../../host/capabilities'
 import { locale } from '../../../i18n'
 import type { ImageElement } from '../../../types'
 import { editor, findElement } from '../../../store/editorStore.svelte'
-import { editLiving } from './edit'
+import { boxToPhoto } from './coords'
+import { editLiving, livingPicture } from './edit'
 import { photoPixels, runDetect, type PhotoPixels } from './pixels'
 
 const anyIn = (masks: Masks, offset: number) => {
@@ -300,6 +302,19 @@ class LivingSession {
       this.#work = null
       this.busy = null
     }
+  }
+
+  /** Place sun: a pointer then clicks the picture. A key or a screen reader (a click without a
+   *  pointer has no detail) cannot point, so the sun goes to the middle of what the frame shows,
+   *  and its handle gets the focus for the arrows */
+  async placeSun(e: MouseEvent, id: string) {
+    if (e.detail) return void (this.tool = this.tool === 'sun' ? null : 'sun')
+    const el = livingPicture(id)
+    if (!el) return
+    this.tool = null
+    editLiving(id, (living) => void (living.sun = boxToPhoto(el, el.width / 2, el.height / 2)))
+    await tick()
+    document.querySelector<HTMLElement>('[data-living-sun]')?.focus()
   }
 
   /** the panel closed: the tools go down, the preview and whatever is under way stop */

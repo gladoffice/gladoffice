@@ -18,6 +18,7 @@ the ones that matter follow):
 - `repairDocx`, `repairXlsx`, `repairPptx(parts)`: return only the parts they changed.
 - `officeKind(name)`: `docx`, `xlsx`, `pptx` or `null` from a file name.
 - `browserConvertPicture`, `pictureFormat`: WebP or AVIF media to JPEG or PNG (browser decoder).
+  `officePicture` is both for one picture on its way into a document, with its new media type.
 
 `./hidden-data` (`src/hidden-data/`), loaded on use only: Inspect document in Docs, Sheets
 and Slides and the CLI's `inspect` and `clean`

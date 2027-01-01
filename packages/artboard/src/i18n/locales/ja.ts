@@ -3472,6 +3472,8 @@ export default {
   'No problems found': '問題は見つかりませんでした',
   'The design could not be checked': 'デザインをチェックできませんでした',
   Fix: '修正',
+  Error: 'エラー',
+  Warning: '警告',
   'Text does not fit its box': 'テキストがボックスに収まらない',
   'Letters are too far apart': '文字間隔が広すぎる',
   'Text runs off the page': 'テキストがページからはみ出している',

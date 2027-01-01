@@ -18,6 +18,7 @@ export default {
   generate: 'Tạo',
   cancel: 'Hủy',
   close: 'Đóng',
+  started: 'Đang tạo ảnh…',
   working: 'Đang tạo ảnh… {seconds} giây. {provider} vẫn có thể tính phí nếu bạn hủy.',
   refused: '{provider} từ chối mô tả này theo quy tắc nội dung của họ. Hãy sửa mô tả rồi thử lại.',
   noPicture: '{provider} không gửi ảnh nào. Có thể mô tả đã bị từ chối: hãy sửa rồi thử lại.',

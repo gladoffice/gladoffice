@@ -2,6 +2,7 @@
 // Slots for the user's material (docs/spec/video.md, 11, Slots): a picture frame marked
 // `slot`, empty or holding a sample, filled in place by a picture or a video. Pure, no DOM.
 import type { CanvasElement, ImageElement, MediaElement } from '../types'
+import { setLibraryAlt } from '../template-rules/library-alt.mjs'
 import { dropGeneratedMark } from '../utils/crop'
 
 type SlotKind = NonNullable<ImageElement['slot']>
@@ -60,6 +61,7 @@ export type VideoSource = Pick<MediaElement, 'src' | 'mimeType' | 'poster' | 'du
  * becomes its clip shape; the clip covers its box.
  */
 export function becomeVideo(frame: ImageElement, video: VideoSource): MediaElement {
+  setLibraryAlt(frame)
   const { radius } = frame
   const el = frame as unknown as Record<string, unknown>
   for (const key of PICTURE_ONLY) delete el[key]
@@ -95,6 +97,7 @@ const mediaMime = (src: string): string | null =>
  * element, a sound an audio element.
  */
 export function newImageSource(el: ImageElement): void {
+  setLibraryAlt(el)
   delete el.picture
   delete el.pictureOrigin
   delete el.slot

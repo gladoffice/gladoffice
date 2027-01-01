@@ -79,7 +79,9 @@ describe('pictures dropped on the grid', () => {
       cellAtPoint: () => ({ row: 4, column: 2 }),
       insert,
     })
-    expect(grid.getAttribute('data-file-drop')).toBe('image/png image/jpeg image/gif')
+    expect(grid.getAttribute('data-file-drop')).toBe(
+      'image/png image/jpeg image/gif image/webp image/avif',
+    )
     const drop = (...names: string[]) => {
       const files = names.map((name) => new File(['x'], name, { type: 'image/png' }))
       const event = new Event('drop', { cancelable: true })
@@ -106,11 +108,12 @@ describe('pictureFileProblem', () => {
     expect(pictureFileProblem({ size: 1024, type: 'image/png' })).toBeNull()
     expect(pictureFileProblem({ size: 1024, type: 'image/jpg' })).toBeNull()
     expect(pictureFileProblem({ size: 20 * 1024 * 1024, type: 'image/gif' })).toBeNull()
+    expect(pictureFileProblem({ size: 1024, type: 'image/webp' })).toBeNull()
+    expect(pictureFileProblem({ size: 1024, type: 'image/avif' })).toBeNull()
   })
 
   it('rejects oversize and unsupported files', () => {
     expect(pictureFileProblem({ size: 20 * 1024 * 1024 + 1, type: 'image/png' })).toBe('too-large')
-    expect(pictureFileProblem({ size: 10, type: 'image/webp' })).toBe('bad-type')
     expect(pictureFileProblem({ size: 10, type: 'image/tiff' })).toBe('bad-type')
   })
 })

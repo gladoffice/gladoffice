@@ -208,9 +208,13 @@ it('the pen and the laser are recorded on their slides', async () => {
 
 it('a microphone that goes away keeps what was recorded', async () => {
   await start()
+  // there before its words, or they are not read
+  const mark = await find('.present-mode [data-talk-mark] [role="status"]')
+  expect(mark.textContent).toBe('')
+  expect((await find('[data-talk-mark] .time')).getAttribute('role')).toBe('timer')
   now = 1500
   lose('audio')
-  const mark = await find('.present-mode [data-talk-mark] [role="status"]')
+  flushSync()
   expect(mark.textContent).toContain('What was recorded is kept')
   // the show goes on, the recording does not
   expect(ui.presenting).toBe(true)

@@ -112,6 +112,20 @@ export function browserConvertPicture(): ConvertPicture | null {
   }
 }
 
+/**
+ * A picture the browser draws as the JPEG or PNG an Office file holds (a WebP or AVIF on its way
+ * into a document); null when it cannot be read.
+ */
+export async function officePicture(
+  bytes: Uint8Array,
+  mime: string,
+  format = pictureFormat(bytes),
+  fit?: PixelSize,
+): Promise<{ bytes: Uint8Array; mime: 'image/jpeg' | 'image/png' } | null> {
+  const drawn = await browserConvertPicture()?.(bytes, mime, format, fit)
+  return drawn ? { bytes: drawn, mime: extOf(drawn) === 'jpg' ? 'image/jpeg' : 'image/png' } : null
+}
+
 /** the part a relationship target names, from the .rels part that holds it */
 function targetPart(relsPart: string, target: string): string {
   let t = target.split('#')[0]!

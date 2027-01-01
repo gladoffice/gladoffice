@@ -720,6 +720,8 @@ from formulas saw empty cells and was refused ("needs at least one numeric colum
 now gives every formula cell of the range without a result the engine's result, read from the
 file on disk with the batch's earlier cell edits applied (`chartOverFormulas`,
 `packages/cli/src/formats/xlsx-dsl-expand.ts`), before the data check and the chart's cache.
+With `columns`, only the cells of those columns are read (`addChart over formulas charts only the
+columns it names`).
 A batch that moves rows, columns or sheets before the chart, a workbook with array formulas
 and a formula error in the range are refused, naming the cells, never plotted as 0. The cells
 themselves keep no stored result: the coordinator decision of 2026-12-05 stands (no engine

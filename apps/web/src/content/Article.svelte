@@ -5,6 +5,7 @@
   import { localeOf, primaryField, shownValue } from '@gladoffice/site-content/files'
   import { isArticles } from '@gladoffice/site-content/places'
   import { projectAt } from '@gladoffice/site-content/project'
+  import { keepFocus } from '@gladoffice/ui/keep-focus'
   import { letterKey } from '@gladoffice/ui/letter-key'
   import { inModal } from '@gladoffice/ui/modal'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
@@ -26,7 +27,7 @@
   import FieldInput from './FieldInput.svelte'
   import { Publishing } from './publishing.svelte'
   import { addressOf, failureText, sayFailure, type Site } from './site.svelte'
-  import Steps from './Steps.svelte'
+  import Steps, { stepWords } from './Steps.svelte'
   import { stateNames, t } from './strings'
 
   /**
@@ -368,10 +369,14 @@
   class:alone={!paper}
   class:preview
   bind:this={element}
+  {@attach (node) => keepFocus(node)}
   onclick={(event) => event.target === event.currentTarget && sheet && void openSettings(false)}
   ondragover={(event) => event.dataTransfer?.types.includes('Files') && event.preventDefault()}
   ondrop={(event) => event.dataTransfer?.files.length && event.preventDefault()}
 >
+  <p class="visually-hidden" role="status" data-content-step-said>
+    {publishing ? stepWords(publishing) : ''}
+  </p>
   <header inert={sheet}>
     {#if content.type === 'collection'}
       <a

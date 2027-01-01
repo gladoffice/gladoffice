@@ -165,6 +165,13 @@ it('the dialog opens modally at its address, and a chosen asset opens in a new S
   expect(libraries.view).toBeUndefined()
 })
 
+it('Escape closes the dialog before it leaves the page, so the browser gives the focus back', async () => {
+  const { dialog } = await open()
+  dialog.dispatchEvent(new Event('cancel', { cancelable: true }))
+  expect(libraries.view).toBeUndefined()
+  expect(dialog.open).toBe(false)
+})
+
 it('a choice that fails says so and keeps the dialog open', async () => {
   calls.fail = true
   const { dialog, asset } = await open()

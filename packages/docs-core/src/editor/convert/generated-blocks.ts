@@ -32,6 +32,7 @@ import { parseTextOutlineAttr } from '../text-outline'
 import { parseGlowAttr, parseTextEffectAttr } from '../text-effects'
 import type { PmMark, PmNode } from '../convert'
 import { FLAG_MARKS } from '../revision-fields'
+import { withBoxXml } from './box-xml'
 import { runMarks, WRAPPER_MARKS } from './to-pm-inline'
 import { keptKey, keptLink, keptRun } from './run-kept'
 import { indentSame, normalizedFormat } from './signatures'
@@ -436,7 +437,7 @@ export function inlineToRuns(content: PmNode[]): Run[] {
         runs.push({ text: '', xeTerm: '', rangeMark: { name, bookmark: true } })
     active = names
   }
-  for (const node of content) {
+  for (const node of withBoxXml(content)) {
     const names = node.marks?.find((m) => m.type === 'bookmark')?.attrs?.names as
       string[] | undefined
     if (active.length || names) change(names ?? [])
@@ -547,6 +548,7 @@ export function inlineToRuns(content: PmNode[]): Run[] {
             dataUrl,
             xml,
             ...(newImage ? { newImage } : {}),
+            ...(node.attrs?.retarget ? { retarget: node.attrs.retarget as Run[] } : {}),
             ...(rule ? { rule } : {}),
             ...(node.attrs?.widthPx ? { widthPx: Number(node.attrs.widthPx) } : {}),
             ...(node.attrs?.heightPx ? { heightPx: Number(node.attrs.heightPx) } : {}),

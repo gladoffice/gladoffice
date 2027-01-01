@@ -3537,6 +3537,8 @@ export default {
   'No problems found': 'Nessun problema rilevato',
   'The design could not be checked': 'Impossibile controllare il design',
   Fix: 'Correggi',
+  Error: 'Errore',
+  Warning: 'Avviso',
   'Text does not fit its box': 'Il testo non entra nella casella',
   'Letters are too far apart': 'Le lettere sono troppo distanziate',
   'Text runs off the page': 'Il testo esce dalla pagina',

@@ -65,9 +65,14 @@ export function segmentText(text: string, by: string): TextSegment[] {
   return out
 }
 
-/** the segments an effect animates (spaces left out) */
-export const animatedSegments = (text: string, by: string): TextSegment[] =>
-  segmentText(text, by).filter((s) => s.w >= 0)
+let latest: { text: string; by: string; segs: TextSegment[] } | undefined
+
+/** the segments an effect animates (spaces left out); a timeline asks for a text's several times */
+export function animatedSegments(text: string, by: string): TextSegment[] {
+  if (latest?.text !== text || latest.by !== by)
+    latest = { text, by, segs: segmentText(text, by).filter((s) => s.w >= 0) }
+  return latest.segs
+}
 
 /** the segmenter's source, embedded in exported HTML with the runtime pieces */
 export const SEGMENT_SOURCE = segmentText.toString()

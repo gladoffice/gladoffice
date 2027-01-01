@@ -3433,6 +3433,8 @@ export default {
   'No problems found': 'ไม่พบปัญหา',
   'The design could not be checked': 'ตรวจสอบดีไซน์ไม่สำเร็จ',
   Fix: 'แก้ไข',
+  Error: 'ข้อผิดพลาด',
+  Warning: 'คำเตือน',
   'Text does not fit its box': 'ข้อความไม่พอดีกับกล่อง',
   'Letters are too far apart': 'ตัวอักษรห่างกันเกินไป',
   'Text runs off the page': 'ข้อความล้นออกนอกหน้า',

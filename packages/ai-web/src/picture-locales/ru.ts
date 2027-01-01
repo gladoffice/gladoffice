@@ -18,6 +18,7 @@ export default {
   generate: 'Создать',
   cancel: 'Отмена',
   close: 'Закрыть',
+  started: 'Создание изображения…',
   working:
     'Создание изображения… {seconds} с. {provider} может взять плату, даже если вы отмените.',
   refused:

@@ -8,7 +8,8 @@
 // (./lexicon). Loaded on first use, never with the catalogue index.
 import type { PictureLibrary, PictureOptions, PictureSlot } from '@gladoffice/artboard/model'
 import type { IndexHead, IndexNames, IndexRow, KeywordShard } from '../scripts/picture-records.mjs'
-import { ofPictureType, orientationOf } from '../scripts/picture-records.mjs'
+import { lexiconBucket } from '@gladoffice/artboard/search/lexicon-shards.mjs'
+import { ALT_PARTS, ofPictureType, orientationOf } from '../scripts/picture-records.mjs'
 import { expandQuery as expand } from './lexicon'
 import { filesBase, pictureUrl } from './pictures'
 import { choosePictures, rankPictures, type PictureEntry, type RankSlot } from './picture-rank'
@@ -348,6 +349,29 @@ export async function browsePictures(options: BrowseOptions): Promise<BrowsePage
   }
 }
 
+const altFiles = new Map<string, () => Promise<Record<string, string>>>()
+
+/**
+ * A library picture's text in `lang`, from the one file that holds it; none when it has none
+ * or the file does not load, as a picture never waits for its text in vain.
+ */
+export async function describePicture(name: string, lang: string): Promise<string | undefined> {
+  try {
+    const index = await head()
+    if (!index.altLangs?.includes(lang)) return undefined
+    const file = `alt.${lang}.${lexiconBucket(name, ALT_PARTS)}.json`
+    const key = keyOf(index, file)
+    if (!altFiles.has(key))
+      altFiles.set(
+        key,
+        once(() => readIndexFile(file, index)),
+      )
+    return (await altFiles.get(key)!())[name]
+  } catch {
+    return undefined
+  }
+}
+
 /** The image library over the browser index (`TemplateLibrary.pictures`). */
 export const pictureLibrary: PictureLibrary = {
   async choose(slots, style, options) {
@@ -372,8 +396,11 @@ export const pictureLibrary: PictureLibrary = {
     )
     // a file name (picture_replace checks one) needs no lexicon and no sentences
     const named = all.find((e) => e.name === query.trim())
-    if (named) return searchPictures([named], query, options)
     const lang = options.lang ?? 'en'
+    if (named) {
+      const alt = options.lang && (await describePicture(named.name, lang))
+      return searchPictures([named], query, options).map((hit) => (alt ? { ...hit, alt } : hit))
+    }
     const [{ positions, terms }, sentences] = await Promise.all([
       queryTerms(query, lang),
       allSentences(wide),
@@ -385,4 +412,5 @@ export const pictureLibrary: PictureLibrary = {
     )
   },
   browse: browsePictures,
+  describe: describePicture,
 }

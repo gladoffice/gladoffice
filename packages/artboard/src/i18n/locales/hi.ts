@@ -3482,6 +3482,8 @@ export default {
   'No problems found': 'कोई समस्या नहीं मिली',
   'The design could not be checked': 'डिज़ाइन की जाँच नहीं हो सकी',
   Fix: 'सुधारें',
+  Error: 'त्रुटि',
+  Warning: 'चेतावनी',
   'Text does not fit its box': 'टेक्स्ट बॉक्स में फ़िट नहीं होता',
   'Letters are too far apart': 'अक्षर अंतराल बहुत ज़्यादा है',
   'Text runs off the page': 'टेक्स्ट पेज से बाहर जाता है',

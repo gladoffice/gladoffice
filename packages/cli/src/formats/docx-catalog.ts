@@ -71,7 +71,8 @@ const CONTENT_FIELD_ALIASES: Partial<Record<ContentTool, Record<string, string>>
 }
 
 const CONTENT_NOTES: Record<ContentTool, string> = {
-  insert_content: 'new blocks after an index (-1 = start of document; omitted = end of document)',
+  insert_content:
+    'new blocks after an index (-1 = start of document; omitted = end of document); the tags html may hold: `gladoffice guide docs content`',
   replace_blocks:
     "rewrite a block range; the new blocks inherit the replaced blocks' paragraph and text formatting",
   insert_image:
@@ -136,7 +137,10 @@ const EXAMPLES: Record<string, string[]> = {
     '{"op":"setParagraphFormat","target":{"blockIndexes":[1]},"spaceAfter":"12pt","lineSpacing":1.15,"indentFirstLine":"0.5cm"}',
     '{"op":"setParagraphFormat","target":{"nodeType":"paragraph"},"indentFirstLine":"2ch","spaceBefore":"0.5line"}',
   ],
-  setFont: ['{"op":"setFont","target":{"nodeType":"heading"},"color":"#1F4E79","fontSize":20}'],
+  setFont: [
+    '{"op":"setFont","target":{"nodeType":"heading"},"color":"#1F4E79","fontSize":20}',
+    '{"op":"setFont","target":{"nodeType":"table","cells":{"row":0,"col":0,"colEnd":1}},"bold":true,"color":"#FFFFFF"}',
+  ],
   insertTableRow: ['{"op":"insertTableRow","target":{"nodeType":"table"},"row":0,"count":2}'],
   setTableCell: [
     '{"op":"setTableCell","target":{"nodeType":"table"},"row":0,"col":0,"text":"Zone pilote"}',

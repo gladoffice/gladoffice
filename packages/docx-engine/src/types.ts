@@ -519,6 +519,10 @@ export interface Run {
     xml: string
     /** Pasted picture whose drawing and media relationship are allocated on save. */
     newImage?: NewImage
+    /** the run holds no picture but the paragraph's text box (glad/box-in-text.ts) */
+    box?: TextboxDisplay
+    /** pictures put into that box: xml has a stand-in for each (glad/picture-blocks.ts) */
+    retarget?: Run[]
     /** source crop (a:srcRect) as fractions, on a header/footer picture line (display-only) */
     crop?: { l: number; t: number; r: number; b: number }
     wrap?: ImageWrap

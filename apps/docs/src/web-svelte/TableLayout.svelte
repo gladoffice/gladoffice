@@ -3,18 +3,12 @@
 <script lang="ts">
   import type { Lang } from '@gladoffice/i18n'
   import type { Command } from '@tiptap/pm/state'
-  import {
-    addColumnAfter,
-    addColumnBefore,
-    addRowAfter,
-    addRowBefore,
-    deleteColumn,
-    deleteTable,
-  } from '@tiptap/pm/tables'
+  import { deleteColumn, deleteTable } from '@tiptap/pm/tables'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import {
     deleteRow,
     distributeRowsEvenly,
+    insertRowsOrColumns,
     selectTablePart,
     setCellAlignment,
     setCellTextDirection,
@@ -118,10 +112,10 @@
     ribbon.close()
   }
   const inserts = [
-    ['ribbonInsertAbove', 'RowInsertAbove', addRowBefore],
-    ['ribbonInsertBelow', 'RowInsertBelow', addRowAfter],
-    ['ribbonInsertLeft', 'ColInsertLeft', addColumnBefore],
-    ['ribbonInsertRight', 'ColInsertRight', addColumnAfter],
+    ['ribbonInsertAbove', 'RowInsertAbove', 'above'],
+    ['ribbonInsertBelow', 'RowInsertBelow', 'below'],
+    ['ribbonInsertLeft', 'ColInsertLeft', 'left'],
+    ['ribbonInsertRight', 'ColInsertRight', 'right'],
   ] as const
   const deletes = [
     ['ribbonDeleteColumn', 'ColDelete', deleteColumn],
@@ -203,10 +197,12 @@
       </Menu>
       <div class="table-tool-col">
         <div class="table-tool-grid table-tool-grid-four">
-          {#each inserts as [label, icon, command]}<button
+          {#each inserts as [label, icon, where]}<button
               disabled={!ribbon.editable}
               data-command={`table-layout.${label}`}
-              onclick={() => ribbon.actions.run(command)}><Icon kind={icon} />{t(label)}</button
+              onclick={() =>
+                ribbon.actions.run(insertRowsOrColumns(1, where, sectionContentWidthPx))}
+              ><Icon kind={icon} />{t(label)}</button
             >{/each}
         </div>
         <button

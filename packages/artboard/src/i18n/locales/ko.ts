@@ -3466,6 +3466,8 @@ export default {
   'No problems found': '발견된 문제 없음',
   'The design could not be checked': '디자인을 검사할 수 없습니다',
   Fix: '수정',
+  Error: '오류',
+  Warning: '경고',
   'Text does not fit its box': '텍스트가 상자에 다 들어가지 않음',
   'Letters are too far apart': '자간이 너무 넓음',
   'Text runs off the page': '텍스트가 페이지 밖으로 벗어남',

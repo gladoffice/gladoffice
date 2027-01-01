@@ -5,7 +5,6 @@ import { DOMSerializer, type Node as PmNode } from '@tiptap/pm/model'
 import { NodeSelection, Plugin, type EditorState, type Transaction } from '@tiptap/pm/state'
 import {
   CellSelection,
-  addRowAfter,
   columnResizing,
   columnResizingPluginKey,
   deleteTable,
@@ -31,6 +30,7 @@ import {
 import { cellSpacingGridSharesTwips } from '../convert'
 import { countOpenText } from '../active-editor'
 import { cellTexts, withoutPictures } from '../convert/pm-table-model'
+import { insertRowsOrColumns } from '../table-ops'
 import { constrainTableWidthAtCell } from '../table-sizing'
 import { tableColumnDrag } from '../table-column-drag'
 import { cellBoxesSpec, renderTableSpec } from '../protected-render'
@@ -941,7 +941,7 @@ export const NativeTableSupport = Extension.create({
         if (goToNextCell(1)(this.editor.state, view.dispatch)) return true
         // last cell: Word appends a row and moves into its first cell
         if (!isInTable(this.editor.state)) return false
-        if (!addRowAfter(this.editor.state, view.dispatch)) return false
+        if (!insertRowsOrColumns(1, 'below', 0)(this.editor.state, view.dispatch)) return false
         return goToNextCell(1)(this.editor.state, view.dispatch)
       },
       'Shift-Tab': () => goToNextCell(-1)(this.editor.state, this.editor.view.dispatch),

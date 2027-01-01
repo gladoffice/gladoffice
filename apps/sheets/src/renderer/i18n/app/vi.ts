@@ -810,7 +810,7 @@ export const vi = {
   appRealExcelTable: 'Bảng Excel chuẩn',
   appGroupIllustrations: 'Hình minh họa',
   appPictures: 'Hình ảnh',
-  appPictureTypes: 'PNG, JPEG, GIF',
+  appPictureTypes: 'PNG, JPEG, GIF, WebP, AVIF',
   appShapes: 'Hình dạng',
   appInsertShapeTitle: 'Chèn một hình dạng tại vùng chọn',
   ribbonShapeGroupLines: 'Đường thẳng',

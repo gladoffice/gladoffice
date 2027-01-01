@@ -18,6 +18,7 @@ export default {
   generate: 'Genereren',
   cancel: 'Annuleren',
   close: 'Sluiten',
+  started: 'Afbeelding genereren…',
   working:
     'Afbeelding genereren… {seconds} s. {provider} kan ook kosten in rekening brengen als je annuleert.',
   refused:

@@ -52,6 +52,13 @@
   let copied = $state(false)
   let failure = $state<string>()
   let gone = false
+  const who = $derived(
+    status?.as === undefined
+      ? undefined
+      : status.as
+        ? signInText(lang, 'signedInAs', { name: status.as })
+        : text('signedIn'),
+  )
 
   const say = (failed: PublishFailure) => (failure = signInFailure(lang, service, failed))
   const wrong = (error: unknown) => say({ failed: 'refused', detail: String(error) })
@@ -91,11 +98,15 @@
   })
 </script>
 
+<!-- there before its words, or they are not read; what is seen of them is hidden from a screen
+     reader, which would find them twice -->
+<p class="said" role="status">
+  {who ??
+    (step ? `${step.code ? `${text('enterCode')} ${step.code} ` : ''}${text('waiting')}` : '')}
+</p>
 {#if status?.as !== undefined}
   <div class="row" data-sign-in="done">
-    <span data-sign-in-name
-      >{status.as ? signInText(lang, 'signedInAs', { name: status.as }) : text('signedIn')}</span
-    >
+    <span aria-hidden="true" data-sign-in-name>{who}</span>
     <button type="button" disabled={disabled || busy} onclick={signOut} data-sign-out
       >{text('signOut')}</button
     >
@@ -105,9 +116,9 @@
   {#if step}
     <div class="wait" data-sign-in="waiting">
       {#if step.code}
-        <p>{text('enterCode')}</p>
+        <p aria-hidden="true">{text('enterCode')}</p>
         <div class="row">
-          <output class="code" data-sign-in-code>{step.code}</output>
+          <span class="code" aria-hidden="true" data-sign-in-code>{step.code}</span>
           <button
             type="button"
             onclick={async () => (copied = await copyText(step!.code!))}
@@ -115,7 +126,7 @@
           >
         </div>
       {/if}
-      <p class="note" role="status">{text('waiting')}</p>
+      <p class="note" aria-hidden="true">{text('waiting')}</p>
       <div class="row">
         <a
           class:primary={step.code}
@@ -165,6 +176,14 @@
   p {
     margin: 0;
     font-size: 0.875rem;
+  }
+
+  .said {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .note {

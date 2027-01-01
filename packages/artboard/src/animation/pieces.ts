@@ -113,6 +113,14 @@ export interface PieceStep {
 }
 
 export type Pieces = {
+  /** cuts a text as a step does: the spans of each segment, in order */
+  wrap(
+    el: HTMLElement,
+    by: string,
+    clip: boolean,
+    undos: (() => void)[],
+    inline?: boolean,
+  ): HTMLElement[][]
   /** what a step needs beyond the element's own animation, `local` ms into the step */
   mount(el: HTMLElement, s: PieceStep, local: number): Animation[]
   /** put an element back as it was */
@@ -225,8 +233,28 @@ export function artboardPieces(
     return words
   }
 
-  /** wrap the text in segment spans; the spans of each animated segment, in order */
-  function wrap(el: HTMLElement, by: string, clip: boolean, undos: (() => void)[]) {
+  /**
+   * wrap the text in segment spans; the spans of each animated segment, in order: one a style
+   * the segment has. `inline`: they stay in their line, each with the space after it (an
+   * underline runs on)
+   */
+  function wrap(
+    el: HTMLElement,
+    by: string,
+    clip: boolean,
+    undos: (() => void)[],
+    inline?: boolean,
+  ) {
+    /**
+     * where the style changes inside a joined Arabic word its two boxes keep their letters'
+     * forms (alef, dal, reh, waw and their like do not join the next letter)
+     */
+    const joiner = (at: number) =>
+      /[\u0626\u0628\u062a-\u062e\u0633-\u0647\u0649\u064a\u0678-\u0687\u069a-\u06bf\u06c1\u06cc][\u064b-\u0655]*\0[\u0620-\u06d3]/.test(
+        joined.slice(0, at) + '\0' + joined.slice(at),
+      )
+        ? '\u200d'
+        : ''
     const texts = textNodes(el)
     // paragraphs drawn as blocks have no line break between them: one parts their words
     const block = (t: Text) => t.parentElement && t.parentElement.closest('[data-para-index]')
@@ -241,13 +269,14 @@ export function artboardPieces(
     const units: HTMLElement[][] = []
     const turns = wordTurns(segs, texts)
     let at = 0
-    let i = 0
     const ranges = segs.map((s) => {
-      const r = { a: at, b: at + s.s.length, w: s.w, i: s.w >= 0 ? i++ : -1 }
-      at = r.b
-      return r
+      // a space that begins a run goes with the letter before it
+      if (s.w >= 0) units.push([])
+      return { a: at, b: (at += s.s.length), w: s.w, unit: units[units.length - 1] }
     })
     texts.forEach((t, k) => {
+      // the space between the page's own boxes is no text
+      if (inline && t.parentNode === el && !/\S/.test(t.data)) return
       const base = starts[k]!
       const end = base + t.data.length
       const made: ChildNode[] = []
@@ -256,14 +285,19 @@ export function artboardPieces(
       for (const r of ranges) {
         if (r.b <= base || r.a >= end) continue
         const piece = t.data.slice(Math.max(r.a, base) - base, Math.min(r.b, end) - base)
-        if (r.i < 0) {
-          made.push(document.createTextNode(piece))
+        if (r.w < 0 && (!inline || made.length)) {
+          if (inline) made[made.length - 1]!.textContent += piece
+          else made.push(document.createTextNode(piece))
           word = null
-          wordOf = -2
           continue
         }
         const span = document.createElement('span')
-        span.textContent = piece
+        span.textContent = (r.a < base ? joiner(base) : '') + piece + (r.b > end ? joiner(end) : '')
+        r.unit?.push(span)
+        if (inline) {
+          made.push(span)
+          continue
+        }
         span.style.display = 'inline-block'
         let outer = span
         if (clip) {
@@ -295,11 +329,10 @@ export function artboardPieces(
           }
           word.appendChild(outer)
         } else made.push(outer)
-        ;(units[r.i] = units[r.i] || []).push(span)
       }
       swap(t, made, undos)
     })
-    return units.filter(Boolean)
+    return units
   }
 
   /** puts `made` in a text's place, until it is undone */
@@ -309,28 +342,6 @@ export function artboardPieces(
       made[0]!.before(t)
       for (const n of made) n.remove()
     })
-  }
-
-  /** each letter in an inline span, the space after it with it (an underline runs on) */
-  function inline(el: HTMLElement, undos: (() => void)[]) {
-    const units: Element[][] = []
-    for (const t of textNodes(el)) {
-      // the space between the page's own boxes is no text
-      if (t.parentNode === el && !/\S/.test(t.data)) continue
-      const made: HTMLElement[] = []
-      for (const g of segment(t.data, 'grapheme')) {
-        let span = made[made.length - 1]
-        if (g.w >= 0 || !span) {
-          made.push((span = document.createElement('span')))
-          // a space that begins a run goes with the letter before it
-          if (g.w >= 0) units.push([span])
-          else units[units.length - 1]?.push(span)
-        }
-        span.textContent += g.s
-      }
-      swap(t, made, undos)
-    }
-    return units
   }
 
   /** the element's parts: a group's children, else an inline SVG's drawn children */
@@ -542,9 +553,7 @@ export function artboardPieces(
       let units: Element[][] =
         by === 'parts'
           ? parts(el).map((p) => [p])
-          : nested
-            ? inline(el, undos)
-            : wrap(el, by === 'line' ? 'word' : by, !!seg.c, undos)
+          : wrap(el, by === 'line' ? 'word' : by, !!seg.c, undos, nested)
       if (by === 'line' && units.length) {
         // the words of each line rise together: lines found once, before anything moves
         const lines: Element[][] = []
@@ -737,6 +746,7 @@ export function artboardPieces(
   }
 
   return {
+    wrap,
     mount,
     restore,
     restoreAll() {

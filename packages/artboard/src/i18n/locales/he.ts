@@ -3405,6 +3405,8 @@ export default {
   'No problems found': 'לא נמצאו בעיות',
   'The design could not be checked': 'לא ניתן היה לבדוק את העיצוב',
   Fix: 'תיקון',
+  Error: 'שגיאה',
+  Warning: 'אזהרה',
   'Text does not fit its box': 'הטקסט לא נכנס בתיבה',
   'Letters are too far apart': 'מרווח האותיות גדול מדי',
   'Text runs off the page': 'הטקסט חורג מגבולות העמוד',

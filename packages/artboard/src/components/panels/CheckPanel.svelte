@@ -15,6 +15,7 @@
    * Check design (docs/spec/editors/design-editing.md, Check design): the design critic's
    * errors and warnings, page by page, each with the fix the critic tried out.
    */
+  const uid = $props.id()
   const critic = followCritic((issue) => !!CHECK_TITLES[issue.check])
   const doc = $derived(editor.doc)
   const lists = $derived(
@@ -56,16 +57,22 @@
       </h3>
       <ul>
         {#each issues as issue (issue.n)}
+          {@const id = `${uid}-${page.id}-${issue.n}`}
           <li data-check={issue.check}>
-            <button type="button" class="finding" onclick={() => show(index, issue)}>
+            <button type="button" class="finding" {id} onclick={() => show(index, issue)}>
               <span class="title">
                 <span class="dot" class:error={issue.severity === 'error'}></span>
                 {t(CHECK_TITLES[issue.check]!)}
               </span>
               <span class="muted">{nameOf(page, issue)}</span>
+              <span class="sr-only">{issue.severity === 'error' ? t('Error') : t('Warning')}</span>
             </button>
             {#if issue.ops && !editor.masterView}
-              <button type="button" class="fix" onclick={() => fix(index, issue)}>{t('Fix')}</button
+              <button
+                type="button"
+                class="fix"
+                aria-describedby={id}
+                onclick={() => fix(index, issue)}>{t('Fix')}</button
               >
             {/if}
           </li>
@@ -139,7 +146,9 @@
     background-color: var(--color-warning);
   }
 
+  /* square: the colour alone does not say it */
   .dot.error {
+    border-radius: 1px;
     background-color: var(--color-danger);
   }
 

@@ -1023,7 +1023,9 @@ region`, `typed full-width digits and marks are read as their half-width forms, 
     too, stays text in the cell's own format; their Text format (`data-sheets-numberformat` 1,
     `sdnum` with `@`) comes along as Excel's does. A cell or column formatted as Text keeps
     the text, Paste Values keeps the cell's own format, and one
-    Undo restores everything. Cells copied inside GladOffice keep their values and types;
+    Undo restores everything. Cells copied inside GladOffice keep their values and types, also into
+    another workbook: a text that would be read as something else is copied with Google Sheets' mark
+    (`a text copied into another workbook stays text, whatever it looks like`, `table-paste.test.ts`);
   - the fields of Text to Columns, on the ribbon and in the agent's op;
   - a text that Find and Replace leaves, in loaded and unloaded cells (these by the format of
     this session, else the file's, else the row's or column's); a number stays a number;
@@ -2398,7 +2400,10 @@ user's reach the print, but not with fit to pages`.
       Charts and PivotCharts also stop if the workbook closes during the data read
       (`a chart read that outlives its workbook adds nothing`,
       `a PivotChart read that outlives its workbook adds nothing`).
-      Unit: `a pasted picture keeps its sheet and cell while decoding`,
+      A WebP or AVIF becomes a PNG or JPEG on its way in (architecture.md, Office compatibility
+      on save, pictures).
+      Unit: `a WebP picture goes into the workbook as a PNG, and one that cannot be drawn is refused`,
+      `a pasted picture keeps its sheet and cell while decoding`,
       `a screenshot keeps the cell chosen before capture`.
   - Acceptance (E2E, `e2e/web/sheets-output.spec.ts`):
     `File › Export CSV saves the active sheet as <stem>.csv`,
@@ -3445,6 +3450,8 @@ it where the cell is` in `undo-delete-save.test.ts`.
   sheet shows those of its source and reads its own cells, including sparklines added before
   the copy. Copy and Rename use the same rule to rewrite the sheet name in those sources.
   Acceptance: `a copied sheet reads its added sparklines from its own cells`.
+  A click on such a drawing is a click on its cell (`leaves the clicks on a picture to its cell`,
+  `cell-image-placement.test.ts`).
   A person puts a picture in a cell and takes it out again with the names Excel has: Place in Cell in
   the picture's menu, into the cell under its upper left corner in place of that cell's content, and
   Place over Cells in the menu of a cell with a picture, there only then. Each is one step for Undo.

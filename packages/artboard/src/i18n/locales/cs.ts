@@ -3482,6 +3482,8 @@ export default {
   'No problems found': 'Žádné problémy nenalezeny',
   'The design could not be checked': 'Návrh se nepodařilo zkontrolovat',
   Fix: 'Opravit',
+  Error: 'Chyba',
+  Warning: 'Varování',
   'Text does not fit its box': 'Text se nevejde do pole',
   'Letters are too far apart': 'Mezery mezi znaky jsou příliš velké',
   'Text runs off the page': 'Text přesahuje okraj stránky',

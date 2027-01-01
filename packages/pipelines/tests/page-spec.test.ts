@@ -82,6 +82,61 @@ describe('parsePageSpec', () => {
     expect((r.spec.elements[1] as { fill?: string }).fill).toBe('#FFFFFF')
   })
 
+  it('a shape without text keeps the box that bleeds off the page, one with text is clamped', () => {
+    const disc = {
+      type: 'shape',
+      shape: 'ellipse',
+      x: 760,
+      y: -60,
+      w: 600,
+      h: 600,
+      fill: '#123456',
+    }
+    const r = parsePageSpec(
+      JSON.stringify({ elements: [disc, { ...disc, paragraphs: textSpec('Hello').paragraphs }] }),
+    )
+    if (!r.ok) throw new Error(r.error)
+    expect(r.spec.elements[0]).toMatchObject({ x: 760, y: -60, w: 600, h: 600 })
+    expect(r.spec.elements[1]).toMatchObject({ x: 760, y: 0, w: 520, h: 540 })
+  })
+
+  it('takes the text written as the title is for the title before one that differs in signs', async () => {
+    const r = parsePageSpec(
+      JSON.stringify({ title: 'C++', elements: [textSpec('C'), textSpec('C++')] }),
+    )
+    if (!r.ok) throw new Error(r.error)
+    const built = await buildPagePptx(r.spec, { fetchImage: async () => null })
+    const boxes = (await openPptx(built.bytes)).deck.slides[0]!.elements
+    expect(boxes.map((e) => e.anchor.originalXml.includes('<p:ph type="title"/>'))).toEqual([
+      false,
+      true,
+    ])
+  })
+
+  it('says where the words and the size of an element go', () => {
+    const label = { type: 'text', x: 0, y: 0, w: 100, h: 50, width: 100, text: 'Hello' }
+    const r = parsePageSpec(JSON.stringify({ elements: [label, textSpec('Body')] }))
+    const said = r.ok ? r.warnings.join('\n') : r.error
+    expect(said).toContain('"text" ignored (the spec calls it paragraphs: [{ runs: [{ text }] }])')
+    expect(said).toContain('"width" ignored (the spec calls it w)')
+  })
+
+  it('writes the text box that says the page title as the title placeholder', async () => {
+    const r = parsePageSpec(
+      JSON.stringify({
+        title: 'Where the margin went',
+        elements: [textSpec('Chapter 2'), textSpec('Where the margin went.'), textSpec('Body')],
+      }),
+    )
+    if (!r.ok) throw new Error(r.error)
+    const built = await buildPagePptx(r.spec, { fetchImage: async () => null })
+    const opened = await openPptx(built.bytes)
+    const boxes = opened.deck.slides[0]!.elements
+    const title = '<p:nvPr><p:ph type="title"/></p:nvPr>'
+    expect(boxes.map((e) => e.anchor.originalXml.includes(title))).toEqual([false, true, false])
+    expect(boxes[1]!.anchor.originalXml).toContain('algn="l"')
+  })
+
   it('falls back to rect for unknown shapes and drops invisible ones', () => {
     const r = parsePageSpec(
       JSON.stringify({

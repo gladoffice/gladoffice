@@ -33,7 +33,7 @@ import { runPicturePlugin } from './run-picture-plugin'
 import {
   buildProtectedDom,
   pasteIntoField,
-  EDITABLE_PROTECTED_SELECTOR,
+  keepsEvent,
   wireProtectedInteractionMode,
   wireTableEditing,
   wireFieldEditing,
@@ -362,25 +362,7 @@ export const DocProtected = Node.create({
         stopEvent: (event: Event) => {
           const target = event.target as HTMLElement | null
           if (target?.closest?.('.doc-formula-edit')) return true
-          // Let ProseMirror plugins receive handle presses; floating-object
-          // dragging is implemented at the editor-view level.
-          if (target?.closest?.('.doc-move-handle')) return false
-          // Shape bodies (prst textboxes) drag-to-move on a plain press (Word
-          // parity); a double-click still reaches the inner editor for the caret
-          if (
-            event.type === 'mousedown' &&
-            (event as MouseEvent).detail < 2 &&
-            target?.closest?.('.doc-textbox') &&
-            !dom.classList.contains('doc-content-editing') &&
-            (currentNode.attrs.textboxes as TextboxDisplay[] | null)?.[0]?.prst
-          ) {
-            return false
-          }
-          const contentTarget = target?.closest?.(EDITABLE_PROTECTED_SELECTOR)
-          return (
-            !!contentTarget &&
-            (event.type === 'mousedown' || dom.classList.contains('doc-content-editing'))
-          )
+          return keepsEvent(dom, event, currentNode.attrs.textboxes as TextboxDisplay[] | null)
         },
         destroy: () => cleanups.forEach((c) => c?.()),
       }

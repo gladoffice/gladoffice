@@ -26,6 +26,7 @@
     onUnsaved?: (count: number) => void
   } = $props()
 
+  const uid = $props.id()
   const t = (key: CodeKey, params?: Params) => translate(strings, key, params)
 
   let project = $state.raw<ProjectFiles | null>(null)
@@ -127,6 +128,27 @@
     treeElement?.querySelector<HTMLElement>(`[data-project-path="${CSS.escape(path)}"]`)?.focus()
   }
 
+  /** whether what had the focus is gone; a slow folder leaves time to go on elsewhere */
+  const focusLost = () => document.activeElement === document.body
+
+  /** the name field, a row or a tab is gone: the focus goes to the tree's tab stop */
+  async function focusTree() {
+    await tick()
+    if (focusLost()) treeElement?.querySelector<HTMLElement>('[tabindex="0"]')?.focus()
+  }
+
+  async function tabKeydown(event: KeyboardEvent, file: OpenFile) {
+    if (event.key !== 'Delete' || !project) return
+    event.preventDefault()
+    // a held key would close every tab, then reach the files
+    if (event.repeat) return
+    const tabs = (event.currentTarget as HTMLElement).closest('[role="tablist"]')
+    await project.close(file)
+    await tick()
+    if (focusLost()) tabs?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus()
+    await focusTree()
+  }
+
   function treeKeydown(event: KeyboardEvent) {
     if (naming) return
     const command = treeKey(visible, selected, event.key)
@@ -137,7 +159,7 @@
     else if (command.do === 'expand' || command.do === 'collapse' || command.do === 'activate') {
       if (row) toggle(row)
     } else if (command.do === 'rename') startRename()
-    else void remove()
+    else if (!event.repeat) void remove()
   }
 
   function toggle(row: TreeRow) {
@@ -188,18 +210,24 @@
         await relist()
       }
     })
+    await focusTree()
   }
 
   async function remove() {
     const path = selected
     const row = visible.find((r) => r.entry.path === path)
     if (!path || row?.entry.kind !== 'file') return
+    const index = visible.indexOf(row)
     if (!(await platform.dialogs.confirm(t('projectConfirmDelete', { name: nameOf(path) })))) return
     await run(async () => {
       await project!.remove(path)
       selected = null
       await relist()
     }, path)
+    if (selected) return
+    // the row that took its place
+    selected = (visible[index] ?? visible.at(-1))?.entry.path ?? null
+    await focusTree()
   }
 
   const hiddenCount = (folder: string) => tree.listings.get(folder)?.hidden ?? 0
@@ -252,7 +280,11 @@
           aria-label={t('projectNamePrompt')}
           bind:value={nameValue}
           autofocus
-          onkeydown={(e) => e.key === 'Escape' && (naming = null)}
+          onkeydown={(e) => {
+            if (e.key !== 'Escape') return
+            naming = null
+            void focusTree()
+          }}
         />
       </form>
     {/if}
@@ -278,9 +310,12 @@
             aria-selected={selected === row.entry.path}
             aria-expanded={row.entry.kind === 'directory' ? row.expanded : undefined}
             style:padding-inline-start="{row.depth * 12 + 4}px"
+            onfocus={() => (selected = row.entry.path)}
             onclick={() => toggle(row)}
           >
-            {row.entry.kind === 'directory' ? (row.expanded ? '▾ ' : '▸ ') : ''}{row.entry.name}
+            {#if row.entry.kind === 'directory'}<span aria-hidden="true"
+                >{row.expanded ? '▾ ' : '▸ '}</span
+              >{/if}{row.entry.name}
           </li>
           {#if row.expanded && hiddenCount(row.entry.path)}
             <li role="none" class="code-project-more">
@@ -305,33 +340,47 @@
         aria-label={t('projectPanel')}
         {@attach tabList}
       >
-        {#each files.open as tab (tab)}
+        {#each files.open as tab, i (tab)}
           <div class="code-project-tab" class:active={tab === files.active}>
             <button
               type="button"
               role="tab"
+              id="{uid}-tab-{i}"
+              aria-controls="{uid}-pane-{i}"
               aria-selected={tab === files.active}
+              aria-keyshortcuts="Delete"
               title={tab.path}
               data-project-tab={tab.path}
+              onkeydown={(event) => void tabKeydown(event, tab)}
               onclick={() => (files.active = tab)}
             >
               {nameOf(tab.path)}{#if tab.edited}<span
                   class="code-project-dot"
+                  role="img"
                   aria-label={t('projectUnsaved')}
                   title={t('projectUnsaved')}>●</span
                 >{/if}
             </button>
+            <!-- a tab list holds tabs only: this is for the pointer, Delete for the keys -->
             <button
               type="button"
               class="code-project-close"
-              aria-label={t('projectCloseTab', { name: nameOf(tab.path) })}
+              tabindex="-1"
+              aria-hidden="true"
+              title={t('projectCloseTab', { name: nameOf(tab.path) })}
               onclick={() => files.close(tab)}>×</button
             >
           </div>
         {/each}
       </div>
-      {#each files.open as tab (tab)}
-        <div class="code-project-pane" hidden={tab !== files.active}>
+      {#each files.open as tab, i (tab)}
+        <div
+          class="code-project-pane"
+          role="tabpanel"
+          id="{uid}-pane-{i}"
+          aria-labelledby="{uid}-tab-{i}"
+          hidden={tab !== files.active}
+        >
           <ProjectText file={tab} onSave={() => void save(tab)} />
         </div>
       {/each}

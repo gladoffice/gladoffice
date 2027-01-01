@@ -29,9 +29,22 @@
   let stopped = $state('')
   const size = (bytes: number) => formatBytes(bytes, htmlLang(currentLang()))
 
+  const progress = ({ received, missing }: Status) =>
+    s('settingsOfflineProgress', { received: size(received), missing: size(missing) })
+  const keptOf = ({ kept, bytes }: Status[Tier]) =>
+    s('settingsOfflineSize', { kept: size(kept), size: size(bytes) })
+  /** what a screen reader hears: where a download begins and ends, not each file */
+  let said = $state('')
+  function show(next: Status) {
+    const before = status?.running ?? null
+    if (next.running !== before)
+      said = next.running ? progress(next) : before ? keptOf(next[before]) : ''
+    status = next
+  }
+
   $effect(() => {
-    void appCommand<Status>('offline_status').then((answer) => (status = answer))
-    return onOfflineStatus((answer) => (status = answer as Status))
+    void appCommand<Status>('offline_status').then(show)
+    return onOfflineStatus((answer) => show(answer as Status))
   })
 
   async function download(tier: Tier): Promise<void> {
@@ -53,14 +66,7 @@
     <p class="settings-note">{s('settingsOfflineNote')}</p>
     {#each TIERS as tier (tier)}
       <div class="offline-tier" data-tier={tier}>
-        <span
-          >{s(LABELS[tier])}<br /><small
-            >{s('settingsOfflineSize', {
-              kept: size(status[tier].kept),
-              size: size(status[tier].bytes),
-            })}</small
-          ></span
-        >
+        <span>{s(LABELS[tier])}<br /><small>{keptOf(status[tier])}</small></span>
         <button
           type="button"
           class="quiet-button"
@@ -69,16 +75,12 @@
         >
       </div>
     {/each}
+    <p class="visually-hidden" role="status">{said}</p>
     {#if status.running}
-      <div class="offline-progress" aria-live="polite">
+      <div class="offline-progress">
         <progress max={status.missing} value={status.received} aria-labelledby="settings-offline"
         ></progress>
-        <span
-          >{s('settingsOfflineProgress', {
-            received: size(status.received),
-            missing: size(status.missing),
-          })}</span
-        >
+        <span>{progress(status)}</span>
         <button type="button" class="quiet-button" onclick={() => void appCommand('offline_pause')}
           >{s('settingsOfflinePause')}</button
         >

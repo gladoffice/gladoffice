@@ -3516,6 +3516,8 @@ export default {
   'No problems found': 'Geen problemen gevonden',
   'The design could not be checked': 'Het ontwerp kon niet worden gecontroleerd',
   Fix: 'Los op',
+  Error: 'Fout',
+  Warning: 'Waarschuwing',
   'Text does not fit its box': 'Tekst past niet in het tekstvak',
   'Letters are too far apart': 'Letterafstand is te groot',
   'Text runs off the page': 'Tekst valt buiten de pagina',

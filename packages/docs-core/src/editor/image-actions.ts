@@ -3,6 +3,7 @@
 import type { PickImageResult } from '../shared/ipc'
 import { withPlace } from './paste-source'
 import type { NewImage } from '@gladoffice/docx-engine'
+import type { officePicture as OfficePicture } from '@gladoffice/ooxml-repair'
 import type { Editor, JSONContent } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { blobToDataUrl, fromBase64, toBase64 } from '@gladoffice/platform/base64'
@@ -112,18 +113,13 @@ export function loadImage(dataUrl: string): Promise<HTMLImageElement> {
   })
 }
 
-/** A WebP or AVIF picture as a PNG or JPEG data URL; null when it cannot be decoded. */
-async function officeDataUrl(base64: string, mime: 'image/webp' | 'image/avif') {
-  const { browserConvertPicture, pictureFormat } = await import('@gladoffice/ooxml-repair')
-  const bytes = fromBase64(base64)
-  return drawnPicture(await browserConvertPicture()?.(bytes, mime, pictureFormat(bytes)))
-}
-
-function drawnPicture(out: Uint8Array | null | undefined) {
-  if (!out) return null
-  const type = out[0] === 0xff ? 'image/jpeg' : 'image/png'
-  const encoded = toBase64(out)
-  return { mime: type, base64: encoded, dataUrl: `data:${type};base64,${encoded}` }
+/** A picture drawn as a PNG or JPEG data URL (officePicture); null when it cannot be decoded. */
+async function officeDataUrl(...picture: Parameters<typeof OfficePicture>) {
+  const { officePicture } = await import('@gladoffice/ooxml-repair')
+  const drawn = await officePicture(...picture)
+  if (!drawn) return null
+  const base64 = toBase64(drawn.bytes)
+  return { mime: drawn.mime, base64, dataUrl: `data:${drawn.mime};base64,${base64}` }
 }
 
 /**
@@ -135,8 +131,7 @@ async function uprightJpeg(base64: string, natural: { width: number; height: num
   const bytes = fromBase64(base64)
   const { jpegOrientation } = await import('@gladoffice/ooxml-repair/jpeg')
   if (jpegOrientation(bytes) <= 1) return null
-  const { browserConvertPicture } = await import('@gladoffice/ooxml-repair')
-  return drawnPicture(await browserConvertPicture()?.(bytes, 'image/jpeg', 'scan', natural))
+  return officeDataUrl(bytes, 'image/jpeg', 'scan', natural)
 }
 
 /** an unreadable picture pastes nothing */
@@ -219,7 +214,7 @@ export async function rasterPictureAttrs(
   const jpeg = mime === 'image/jpeg'
   if (mime === 'image/webp' || mime === 'image/avif') {
     // Word files hold PNG or JPEG (docs/spec/architecture.md, Office compatibility on save)
-    const converted = await officeDataUrl(base64, mime)
+    const converted = await officeDataUrl(fromBase64(base64), mime)
     if (!converted) return null
     ;({ dataUrl, mime, base64 } = converted)
   }

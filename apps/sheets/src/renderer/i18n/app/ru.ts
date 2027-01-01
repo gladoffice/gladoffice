@@ -837,7 +837,7 @@ export const ru = {
   appRealExcelTable: 'Настоящая таблица Excel',
   appGroupIllustrations: 'Иллюстрации',
   appPictures: 'Изображения',
-  appPictureTypes: 'PNG, JPEG, GIF',
+  appPictureTypes: 'PNG, JPEG, GIF, WebP, AVIF',
   appShapes: 'Фигуры',
   appInsertShapeTitle: 'Вставить фигуру в текущее выделение',
   ribbonShapeGroupLines: 'Линии',
