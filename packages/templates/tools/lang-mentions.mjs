@@ -266,6 +266,12 @@ export const LANGUAGE_SUBJECTS = new Set([
   'certificate-greek-meander',
   'website-one-word-closer-g33507',
   'website-listening-courtyard-brno-g32416',
+  'worksheet-ten-characters-a-day-g45052',
+  'video-small-hook-apostrophes-speech-marks-g44117',
+  'video-garderobe-der-die-das-g44067',
+  'video-sonnet-fourteen-drawers-g44154',
+  'video-babelboot-pont-de-mots-g44221',
+  'mobile-video-sprakcafe-sockerbitar-g44234',
 ])
 export function isLanguageSubject(t) {
   return LANGUAGE_SUBJECTS.has(t.id) || t.tags.some((tag) => LEARNING.test(tag))
