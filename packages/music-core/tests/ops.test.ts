@@ -4,6 +4,8 @@ import {
   applyMusicOps,
   arrange,
   barTicks,
+  checkScore,
+  chordSpans,
   exportMidi,
   importMidi,
   durationTicks,
@@ -148,6 +150,17 @@ describe('music ops', () => {
       { beat: 1, symbol: 'A' },
       { beat: 3, symbol: 'Cmaj7/E' },
     ])
+  })
+
+  it('N.C. is a chord symbol: setChord writes it, the check passes it, the accompaniment rests', () => {
+    for (const symbol of ['N.C.', 'n.c.', 'NC']) {
+      const set = ok(sample(), [{ op: 'setChord', section: 'a', bar: 1, symbol }])
+      expect(set.sections[1]!.bars[0]!.chords?.[0]).toEqual({ beat: 1, symbol: 'N.C.' })
+      expect(checkScore(set).filter((i) => i.code === 'unknown-chord')).toEqual([])
+      const { bars } = arrange(set)
+      const bar = bars.find((b) => b.section.id === 'a')!
+      expect(chordSpans(set, bars).find((s) => s.start === bar.start)?.chord).toBeNull()
+    }
   })
 
   it('setChord writes the root and the bass in upper case', () => {

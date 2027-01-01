@@ -532,7 +532,10 @@ A chord symbol typed in lower case is kept with its root and its slash bass in u
 case (`normalizeChordSymbol`: "am" → "Am", "bbm7/f" → "Bbm7/F"; owner decision #38,
 2026-11-14), so the score never shows "am" beside "Am". Test
 (`packages/music-core/tests/ops.test.ts`): `setChord writes the root and the bass in
-upper case`.
+upper case`. "N.C." (no chord; also typed "nc" or "n.c.") is a symbol too: the accompaniment rests
+from there to the next chord, and the check passes it, as imported lead sheets hold it. Test
+(same file): `N.C. is a chord symbol: setChord writes it, the check passes it, the accompaniment
+rests`.
 
 Addresses: `section` is a section id, `bar` and `note` are 1-based. `track` defaults to the
 first notes track; `voice` (1 or 2) to 1, and `note` counts the events of that voice
