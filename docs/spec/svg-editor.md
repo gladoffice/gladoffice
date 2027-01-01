@@ -1844,10 +1844,11 @@ its colours with Gradients on`).
   place, turn and colour, above the colour groups; their ink is taken out of the picture first
   and the rest is traced. All other letters are traced as before.
   - It is the Image editor's Recognize text core (image-editor.md, Recognize text; fonts.md,
-    Identify a font), `liftText` in `@gladoffice/image-editor/ocr-lift`, used by the dialog, the
-    op and the command line. The ground is repaired by Content-aware fill's patch search (never by
-    the AI model), or stays transparent where the picture is.
-  - **The proof** (`takeOut` in `ocr/take-out.ts`, in a worker in the app): each line's text is drawn
+    Identify a font) with `liftText` over it (`apps/svg/src/trace/lift.ts`: the image editor does
+    not use it), for the dialog, the op and the command line. The ground is repaired by
+    Content-aware fill's patch search (never by the AI model), or stays transparent where the
+    picture is.
+  - **The proof** (`takeOut` in `trace/take-out.ts`, in a worker in the app): each line's text is drawn
     over the repaired ground, in its font, colour, size and place, and compared with the picture's
     own pixels, alpha included. The difference is taken where it is largest, in a stretch of half
     the line's height, as a share of the ink there; over 0.25 the line stays shapes. The best
@@ -2008,7 +2009,7 @@ to go on, and a stop ends it` (`packages/trace-wasm/tests/texts.test.ts`)
 ground leaves it transparent, and half-transparent letters stay`, `slanted letters and those read
 unsurely stay in the picture`, `a picture read turned gives its text turned`, `the work on the
 pixels is done in a worker, and a stop ends it`, `a picture without text gives nothing and loads no
-font` (`packages/image-editor/tests/ocr-lift.test.ts`)
+font` (`apps/svg/src/trace/lift.test.ts`)
 - `Keep text as text turns a line into a text layer, as one undo step` (E2E): only our own origin
   is asked, and nothing of the recognizer before the choice
 - `a strict palette keeps its first 254 colours` (the dialog; the engine: `a strict palette keeps its first 254 colours, so no colour becomes a hole`; the op schema refuses more)

@@ -17,12 +17,6 @@ interface OcrArea {
   selection: boolean
 }
 
-/** the selection's box, or the whole picture when there is no selection (or it is empty) */
-function areaBox(doc: PictureDoc): { box: Box; selection: boolean } {
-  const box = doc.selection && bounds(doc.selection, doc.width, doc.height)
-  return box ? { box, selection: true } : { box: [0, 0, doc.width, doc.height], selection: false }
-}
-
 /** whether the picture is mostly transparent somewhere in `box` */
 export function seeThrough({ data, width, height }: Pixels, [x0, y0, x1, y1]: Box): boolean {
   for (let y = Math.max(0, Math.floor(y0)); y < Math.min(height, y1); y++)
@@ -31,26 +25,27 @@ export function seeThrough({ data, width, height }: Pixels, [x0, y0, x1, y1]: Bo
   return false
 }
 
-/** lays `pixels` on white, in place; `shown` gives the share of a pixel that counts, 0–1 */
-export function layOnWhite(pixels: Pixels, shown?: (x: number, y: number) => number): Pixels {
+/** lays `pixels` on white, in place */
+export function layOnWhite(pixels: Pixels): Pixels {
   const d = pixels.data
-  for (let y = 0, i = 0; y < pixels.height; y++)
-    for (let x = 0; x < pixels.width; x++, i += 4) {
-      const a = (d[i + 3]! / 255) * (shown ? shown(x, y) : 1)
-      for (let c = 0; c < 3; c++) d[i + c] = Math.round(d[i + c]! * a + 255 * (1 - a))
-      d[i + 3] = 255
-    }
+  for (let i = 0; i < d.length; i += 4) {
+    const a = d[i + 3]! / 255
+    for (let c = 0; c < 3; c++) d[i + c] = Math.round(d[i + c]! * a + 255 * (1 - a))
+    d[i + 3] = 255
+  }
   return pixels
 }
 
 /** the area to read, as the canvas shows it, on white */
 export function ocrArea(doc: PictureDoc): OcrArea {
-  const { box, selection } = areaBox(doc)
-  const mask = selection ? doc.selection : null
-  const [x0, y0] = box
-  const pixels = layOnWhite(
-    doc.flattenBox(box),
-    mask ? (x, y) => mask[(y0 + y) * doc.width + x0 + x]! / 255 : undefined,
-  )
-  return { box, pixels, selection }
+  const mask = doc.selection
+  // an empty selection has no box
+  const selected = mask && bounds(mask, doc.width, doc.height)
+  const box: Box = selected ?? [0, 0, doc.width, doc.height]
+  const pixels = doc.flattenBox(box)
+  if (selected)
+    for (let y = box[1], i = 3; y < box[3]; y++)
+      for (let x = box[0]; x < box[2]; x++, i += 4)
+        pixels.data[i]! *= mask[y * doc.width + x]! / 255
+  return { box, pixels: layOnWhite(pixels), selection: !!selected }
 }

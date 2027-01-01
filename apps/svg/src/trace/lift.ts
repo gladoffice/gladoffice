@@ -4,14 +4,18 @@
 // the fonts are Recognize text's; loaded on use, in the app and on the command line.
 import { fontInfo } from '@gladoffice/fonts'
 import { runWorkerTask } from '@gladoffice/platform/worker-task'
+import type { OcrRead } from '@gladoffice/image-editor/agent/ocr'
+import { layOnWhite } from '@gladoffice/image-editor/ocr-area'
+import {
+  lineFonts,
+  loadFinder,
+  toPicture,
+  type LoadFinder,
+} from '@gladoffice/image-editor/ocr-fonts'
+import { FONT_LINES, linesOf, SURE } from '@gladoffice/image-editor/ocr-lines'
+import type { Pixels } from '@gladoffice/image-editor/pixels'
+import { applied, compose } from '@gladoffice/image-editor/text/affine'
 import type { TracedText } from '@gladoffice/trace-wasm'
-import type { OcrRead } from '../agent/ocr'
-import type { Progress } from '../patch'
-import type { Pixels } from '../pixels'
-import { applied, compose } from '../text/affine'
-import { layOnWhite } from './area'
-import { lineFonts, loadFinder, toPicture, type LoadFinder } from './fonts'
-import { FONT_LINES, linesOf, SURE } from './lines'
 import type { Candidate, takeOut, TakenOut } from './take-out'
 
 export interface LiftWith {
@@ -23,7 +27,7 @@ export interface LiftWith {
   take?: typeof takeOut
   signal?: AbortSignal
   /** hears the share of the lines compared, then of the ground repaired, 0–1 */
-  progress?: Progress
+  progress?: (share: number) => void
 }
 
 /**
