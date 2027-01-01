@@ -355,9 +355,17 @@ whole piece before the first sample played. Now:
   the context's sample clock (the `AudioContext` runs at the render's 44.1 kHz, so they
   join sample for sample). The finished render of a piece of at most a minute plays from one
   buffer. A longer one plays in nodes of at most 30 s: when one ends, the next is scheduled
-  up to a minute ahead, so a background tab or a busy page does not interrupt it. A loop is one
-  node over the loop's own sound, silent where the loop goes on past the piece's last sound.
-  Tests (`apps/music/tests/player-progressive.test.ts`): `a loop of a piece of 635 s from 664 to
+  up to a minute ahead, so a background tab or a busy page does not interrupt it. A loop of at
+  most a minute is one looped node over the loop's own sound, silent where the loop goes on past
+  the piece's last sound. A longer loop plays in the same parts as a long piece, round after round:
+  a part ends on the loop's last sample and the next begins on its first. It holds at most a
+  minute and a half of sound beside the piece (2027-01-01; one node for the whole of a 24-minute
+  piece held 512 MB). While a new render of the whole piece is made, such a loop goes on from the
+  old one, which is kept beside it until then.
+  Tests (`apps/music/tests/player-progressive.test.ts`): `a long loop`, with `of a piece of 300 s,
+from 20.00003 to 170.5 s, plays from parts that join sample by sample, round after round`, `keeps
+the sound it has until a new render of the whole is there` and `goes on in the loop after a page
+that slept through its parts`; `a loop of a piece of 635 s from 664 to
 672 s is silent past its end`, `a long count-in leaves no gap after the first node, and a node
 copies its samples once`, `an edit that keeps the length of the sound takes the new speed`, `music
 player schedules at most a minute of a piece of 1500 seconds ahead`, `music player puts an edit
