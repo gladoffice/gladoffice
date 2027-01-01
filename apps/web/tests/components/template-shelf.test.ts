@@ -40,8 +40,9 @@ vi.mock('../../src/style-service', () => ({ stylePickerService: async () => unde
 const { default: TemplateShelf } = await import('../../src/components/TemplateShelf.svelte')
 const { setLanguage } = await import('../../src/i18n/runtime.svelte')
 const { setLang, textIn } = await import('../../../../packages/artboard/src/i18n')
-const { templateLibrary, SHELF_CATEGORIES, SHELF_VIDEO, withShelfVideo } =
-  await import('@gladoffice/templates')
+const { templateLibrary } = await import('@gladoffice/templates')
+const { SHELF_CATEGORIES, SHELF_VIDEO, withShelfVideo } =
+  await import('@gladoffice/templates/shelf')
 const { homeChips } = await import('../../src/template-counts')
 
 let component: ReturnType<typeof mount> | undefined

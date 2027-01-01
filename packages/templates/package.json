@@ -7,6 +7,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./shelf": "./src/shelf.ts",
     "./pictures": "./src/pictures.ts",
     "./counts": "./src/counts.json",
     "./picture-library": "./src/picture-library.ts",
