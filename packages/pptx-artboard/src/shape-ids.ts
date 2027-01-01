@@ -22,26 +22,6 @@ const LABELS = new RegExp(
 /** the largest shape id PowerPoint opens without a repair */
 const MAX_ID = 0x7fffffff
 
-/** The shape `xml` for `slide`, with other ids when a shape there has one of its own; the
- * connectors in it stay on its shapes. `now`: the new ids by the old. */
-export function renumbered(slide: Slide, xml: string): { xml: string; now: Map<number, number> } {
-  const idsOf = (text: string) => [...text.matchAll(TOKENS)].flatMap((m) => (m[3] ? [+m[3]] : []))
-  const taken = new Set(slide.elements.flatMap((e) => idsOf(e.anchor.originalXml)))
-  const own = idsOf(xml)
-  if (!own.some((id) => taken.has(id))) return { xml, now: new Map() }
-  let last = Math.max(1, ...taken, ...own)
-  const now = new Map([...new Set(own)].map((id) => [id, ++last]))
-  const text = xml
-    .replace(TOKENS, (token, _close, head?: string, id?: string) =>
-      head ? head + now.get(Number(id)) : token,
-    )
-    .replace(
-      /(<a:(?:st|end)Cxn\b[^>]*?\bid=["'])(\d+)/g,
-      (_, head: string, id: string) => head + (now.get(Number(id)) ?? id),
-    )
-  return { xml: text, now }
-}
-
 /**
  * Gives every shape of `slide` whose id an earlier one has an id of its own, in document order:
  * import and save find a shape by its id, and so agree on which it is. The first keeps the id,

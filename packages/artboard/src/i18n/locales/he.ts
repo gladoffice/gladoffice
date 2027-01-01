@@ -3405,6 +3405,8 @@ export default {
   'No problems found': 'לא נמצאו בעיות',
   'The design could not be checked': 'לא ניתן היה לבדוק את העיצוב',
   Fix: 'תיקון',
+  Error: 'שגיאה',
+  Warning: 'אזהרה',
   'Text does not fit its box': 'הטקסט לא נכנס בתיבה',
   'Letters are too far apart': 'מרווח האותיות גדול מדי',
   'Text runs off the page': 'הטקסט חורג מגבולות העמוד',
@@ -3513,4 +3515,6 @@ export default {
   'Choose at most {count} photos at a time.': 'אפשר לבחור עד {count} תמונות בכל פעם.',
   'No steady beat was heard in the music, so the photos change at even times.':
     'לא זוהה במוזיקה קצב יציב, ולכן התמונות מתחלפות בזמנים שווים.',
+  'This browser cannot draw some of the blurs, shadows and color changes in a video, so they are missing. Chrome, Edge and Firefox can.':
+    'הדפדפן הזה אינו יכול לצייר חלק מהטשטושים, הצללים ושינויי הצבע בסרטון, ולכן הם חסרים. Chrome, ‏Edge ו־Firefox יכולים.',
 } satisfies Record<keyof typeof en, string>

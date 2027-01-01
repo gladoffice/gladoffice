@@ -175,10 +175,15 @@ for (const { subject, path, javaScriptEnabled } of [
       expect(exit.middle.display).toBe('grid')
       expect(exit.middle.scale).toBeLessThan(0.8)
       expect(exit.middle.pointerEvents).toBe('none')
-      await popup
+      await expect(button).toBeFocused()
+      const took = await popup
         .locator('button, a')
         .first()
-        .evaluate((item: HTMLElement) => item.focus())
+        .evaluate((item: HTMLElement) => {
+          item.focus()
+          return document.activeElement === item
+        })
+      expect(took, 'a closing item takes no focus').toBe(false)
       await expect(button).toBeFocused()
       if (path !== '/') expect(exit.content).toBe('visible')
       await motion.evaluate((m) => m.finish())

@@ -2,14 +2,7 @@
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import { NodeSelection, TextSelection, type Command } from '@tiptap/pm/state'
-import {
-  addColumnAfter,
-  addColumnBefore,
-  addRowAfter,
-  addRowBefore,
-  deleteColumn,
-  deleteTable,
-} from '@tiptap/pm/tables'
+import { deleteColumn, deleteTable } from '@tiptap/pm/tables'
 import type { Lang, Params } from '@gladoffice/i18n'
 import type { TextboxDisplay } from '@gladoffice/docx-engine'
 import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
@@ -30,6 +23,7 @@ import {
   deleteRow,
   distributeRowsEvenly,
   inTableOrSelected,
+  insertRowsOrColumns,
   selectTablePart,
   setCellAlignment,
   setCellTextDirection,
@@ -40,7 +34,7 @@ import {
   type TableSelectKind,
 } from '@gladoffice/docs-core/editor/table-ops'
 import { linkRangeAt, linkTarget, removeLink } from '@gladoffice/docs-core/editor/link-actions'
-import { isEditableRunPicture } from '@gladoffice/docs-core/editor/run-picture'
+import { isBoxInText, isEditableRunPicture } from '@gladoffice/docs-core/editor/run-picture'
 import { fieldRangeAt, toggleFieldCodes } from '@gladoffice/docs-core/editor/field-codes'
 import { TRANSLATE_LANGS, appLangKey } from '@gladoffice/docs-core/ai/translate-langs'
 import { WRAP_OPTIONS } from './wrap-options'
@@ -163,6 +157,7 @@ function selectedReadOnlyRunPicture(editor: Editor): boolean {
   return (
     selection instanceof NodeSelection &&
     selection.node.type.name === 'docInlineImage' &&
+    !isBoxInText(selection.node) &&
     !isEditableRunPicture(selection.node)
   )
 }
@@ -238,11 +233,13 @@ export function contextMenuItems(
     const disabled = menu.nestedTable !== undefined
     const tableAction = (id: string, key: StringKey, command: Command) =>
       edit(id, key, { disabled, run: () => runTable(command) })
+    const add = (where: 'above' | 'below' | 'left' | 'right') =>
+      insertRowsOrColumns(1, where, props.sectionContentWidthPx ?? 624)
     const insert: ContextMenuItem[] = [
-      tableAction('insertAbove', 'ribbonInsertAbove', addRowBefore),
-      tableAction('insertBelow', 'ribbonInsertBelow', addRowAfter),
-      tableAction('insertLeft', 'ribbonInsertLeft', addColumnBefore),
-      tableAction('insertRight', 'ribbonInsertRight', addColumnAfter),
+      tableAction('insertAbove', 'ribbonInsertAbove', add('above')),
+      tableAction('insertBelow', 'ribbonInsertBelow', add('below')),
+      tableAction('insertLeft', 'ribbonInsertLeft', add('left')),
+      tableAction('insertRight', 'ribbonInsertRight', add('right')),
     ]
     const deletion: ContextMenuItem[] = [
       tableAction('deleteRow', 'ribbonDeleteRow', deleteRow),

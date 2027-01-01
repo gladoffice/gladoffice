@@ -49,6 +49,19 @@ it('findReplace wholeWord replaces only whole words', () => {
   editor.destroy()
 })
 
+it('whole words find Chinese and Japanese, which write no spaces between words', () => {
+  const editor = editorWith('<p>使用中文版，日本語のテスト。Word文档 Words 한국어는 한국어</p>')
+  for (const [find, replace] of [
+    ['中文', '英文'],
+    ['日本語', '中国語'],
+    ['Word', 'PDF'],
+    ['한국어', '영어'],
+  ] as const)
+    executeOps(editor, [{ op: 'findReplace', find, replace, wholeWord: true }])
+  expect(texts(editor)).toEqual(['使用英文版，中国語のテスト。PDF文档 Words 한국어는 영어'])
+  editor.destroy()
+})
+
 it('findReplace keeps a comment that starts inside its match', () => {
   for (const [replace, commented] of [
     ['dog', 'dog sat'],

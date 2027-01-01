@@ -821,7 +821,7 @@ export const hi = {
   appRealExcelTable: 'वास्तविक Excel तालिका',
   appGroupIllustrations: 'चित्रांकन',
   appPictures: 'इमेज',
-  appPictureTypes: 'PNG, JPEG, GIF',
+  appPictureTypes: 'PNG, JPEG, GIF, WebP, AVIF',
   appShapes: 'आकृतियाँ',
   appInsertShapeTitle: 'चयन पर एक आकृति सम्मिलित करें',
   ribbonShapeGroupLines: 'रेखाएँ',

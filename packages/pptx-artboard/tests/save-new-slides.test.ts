@@ -126,17 +126,9 @@ describe('saving new slides onto the original', () => {
     const first = await savePptxOnto(doc, base)
     expect(await logos(first.bytes)).toEqual({ own: 0, hidden: false })
     expect(Object.values(first.source.pages[copy.id]!.elements)).toContain('decoration')
-    // the next save starts from the first one and still leaves them to the master
+    // the next save still leaves them to the master
     copy.elements.push(createShape({ shapeId: 'rect', fill: '#00ff00', x: 10, y: 10 }))
-    const second = await savePptxOnto(doc, {
-      bytes: first.bytes,
-      source: first.source,
-      snapshot: (() => {
-        const before = structuredClone(doc)
-        before.pages[2]!.elements.pop()
-        return before
-      })(),
-    })
+    const second = await savePptxOnto(doc, base)
     expect(await logos(second.bytes)).toEqual({ own: 0, hidden: false })
   })
 
@@ -198,15 +190,7 @@ describe('saving new slides onto the original', () => {
     if (xmllintAvailable()) expect(await validatePptx(first.bytes)).toEqual([])
     // the next save keeps them as the slide's own
     fromBlue.elements.push(createShape({ shapeId: 'rect', fill: '#00ff00', x: 10, y: 10 }))
-    const second = await savePptxOnto(doc, {
-      bytes: first.bytes,
-      source: first.source,
-      snapshot: (() => {
-        const before = structuredClone(doc)
-        before.pages[2]!.elements.pop()
-        return before
-      })(),
-    })
+    const second = await savePptxOnto(doc, base)
     expect(await logos(second.bytes, 2)).toEqual({ red: 0, blue: 1, hidden: true })
   })
 

@@ -3482,6 +3482,8 @@ export default {
   'No problems found': 'कोई समस्या नहीं मिली',
   'The design could not be checked': 'डिज़ाइन की जाँच नहीं हो सकी',
   Fix: 'सुधारें',
+  Error: 'त्रुटि',
+  Warning: 'चेतावनी',
   'Text does not fit its box': 'टेक्स्ट बॉक्स में फ़िट नहीं होता',
   'Letters are too far apart': 'अक्षर अंतराल बहुत ज़्यादा है',
   'Text runs off the page': 'टेक्स्ट पेज से बाहर जाता है',
@@ -3594,4 +3596,6 @@ export default {
   'Choose at most {count} photos at a time.': 'एक बार में अधिकतम {count} फ़ोटो चुनें।',
   'No steady beat was heard in the music, so the photos change at even times.':
     'संगीत में कोई स्थिर ताल नहीं सुनाई दी, इसलिए फ़ोटो बराबर अंतराल पर बदलती हैं।',
+  'This browser cannot draw some of the blurs, shadows and color changes in a video, so they are missing. Chrome, Edge and Firefox can.':
+    'यह ब्राउज़र वीडियो के कुछ ब्लर, छायाएँ और रंग बदलाव नहीं बना सकता, इसलिए वे मौजूद नहीं हैं। Chrome, Edge और Firefox बना सकते हैं।',
 } satisfies Record<keyof typeof en, string>

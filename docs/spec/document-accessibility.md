@@ -90,9 +90,32 @@ looks the same to the pixel, and its text, links and bookmarks are those of befo
 - The language is Info's, else the styles', else the one the text is in; the title is Info's only. A
   file without a title shows its name.
 
-**No PDF/UA mark.** `pdfuaid:part` in the XMP data is a claim, and the files do not meet every rule of the
-standard yet. The interface never claims it either. `tools/pdf-ua-check.mjs` exports ten documents from a
-running build and checks them with veraPDF's PDF/UA-1 profile (development only; GPL/MPL, never shipped).
+- A file with a title has it in XMP metadata too, uncompressed, so that every reader finds it. A file without
+  one has no XMP: PDF/UA asks for the title in it, so it would say nothing.
+- Each `Note` has an `/ID`, and `/IDTree` leads from it back to the note.
+
+**The PDF/UA mark.** `pdfuaid:part` 1 in the XMP data is a claim, and a wrong one is worse than none. A file
+carries it exactly when all of this holds; nothing in the interface speaks of it:
+
+1. Check Accessibility (part A) finds nothing, `low_contrast` and `link_text` aside, for which PDF/UA has no rule
+   (`meetsPdfUa`). So there is a title in Info, a language that the document names, an alternative text or the
+   decorative mark on every picture, no fake heading and no table with an unmarked header row.
+2. Nothing that a sheet shows, were it a corner, is left without an element (`SheetTags.complete`): a shape without
+   words of its own is in the page picture only, described or not, unless it is decorative. A table in a text box, a
+   header or a footer is drawn without table tags, so it withholds the mark.
+3. The structure as it is written (`PdfTags`) has a title and a well-formed language, headings that begin at
+   level 1 and skip none, an alternative text on each figure and formula (notes too, which the checker does not
+   read), tables whose first row is all headers and whose cells fill their grid without a hole or an overlap, and
+   every link in an element. A link in a
+   header or footer is in none, as those are artifacts.
+4. Every font's widths are its own (docs/spec/fonts.md, Shaping): not so for right-to-left and Indic text in a
+   font without an empty zero-width glyph.
+
+What no program can tell is not told: whether an alternative text is right, or the reading order meant. A
+presentation or design (part F) gets no mark.
+
+`tools/pdf-ua-check.mjs` exports ten documents from a running build and checks them with veraPDF's PDF/UA-1
+profile (development only; GPL/MPL, never shipped).
 
 First run, 2026-12-31, veraPDF 1.30.4: of 106 rules, seven files break one, two break two and one breaks
 three. Pictures, tables, lists, links, formulas and languages break none.
@@ -105,6 +128,11 @@ three. Pictures, tables, lists, links, formulas and languages break none.
 | 7.21.5-1   | 25-rtl-arabic-hebrew  | The blank code that carries a mark or a further letter of a ligature is 1 unit wide, not the font's width: PDF.js drops half a ligature at width 0 (`shaped-font.ts`)                                                  |
 | 7.21.3.1-1 | 25-rtl-arabic-hebrew  | The encoding of a shaped font did not name its characters, which ISO 32000-1 requires too. Mended the same day (`a shaped font's encoding names itself and its characters as the font does`); a sample passes the rule |
 
+Second run, 2027-01-01, with the XMP metadata, the notes' `/ID` and the fonts' own widths: of the same ten files only
+01-styles-headings breaks a rule of its content (7.4.2-1, as above). The other nine break none, save 5-1 where the file
+has no mark. As they are, only 22-chinese-typesetting names its language and carries the mark; the others get it, or
+not, once their language is named.
+
 Measured on ten of `fixtures/docs` (2026-12-30): each page the same at 100 dpi, the text and the links the
 same; 0.6 to 5.5 % larger (5 KB for a document of lists, 1.0 % for 38 pages, 2.9 % for a long table);
 reading the tags takes 1 to 37 ms of an export of 2 to 10 s.
@@ -112,7 +140,17 @@ reading the tags takes 1 to 37 ms of an export of 2 to 10 s.
 Tests:
 
 - `packages/pdf-text/tests/tags.test.ts`: the tree, its contents and links in the file
-- `e2e/web/docs-pdf-tags.spec.ts`: `Export PDF tags headings, lists, tables, pictures and links in reading order`
+  (`each note has an ID of its own, which leads back to it`, `the title is in the XMP data as it is in the Info`,
+  `the PDF/UA mark is only in a file that keeps the rules we can check`)
+- `apps/docs/tests/docs-pdf-tags.test.ts`: `a shape without words that a sheet shows is content without an element`,
+  `what the end of a sheet cuts is missing when its tag is`,
+  `a table that is not tagged as one is missing, in a text box, a header or a footer`
+- `packages/docs-core/tests/accessibility.test.ts`:
+  `a document may be marked as PDF/UA with nothing found but link texts and low contrast`
+- `packages/fonts/tests/pdf-text-rtl.test.ts`:
+  `the widths a PDF gives a shaped font are those of its glyphs, to one unit`
+- `e2e/web/docs-pdf-tags.spec.ts`: `Export PDF tags headings, lists, tables, pictures and links in reading order`;
+  its document has a title, a language and a described picture, so the file carries the mark
 
 Left: one listening each with NVDA and VoiceOver by a person.
 
@@ -313,7 +351,8 @@ alike: all call `exportPdf`. `PdfTags` (part B) writes the tags; `DesignTags` in
 - **Text that is in the page picture only** (partly covered, turned, on a curve, no font bytes) is a `Span` with its
   words as `/ActualText` over its place in the picture: one for the words of a line, with their spaces, and its own
   for a link's.
-- The language is that of the exported pages, the title the document's name. No PDF/UA mark, as in part B.
+- The language is that of the exported pages, the title the document's name, in the XMP metadata too. No PDF/UA mark
+  (part B says when a document's file has it): what the page picture alone shows is not looked for here.
 
 Measured 2027-01-01 on ten template decks in eight languages (Arabic, Hebrew, Hindi and Japanese among them; one
 with a table, five with lists), exported by the CLI before and after: every page the same at 72 dpi, 2.0 to 13.9 KB
@@ -321,7 +360,7 @@ larger (0.10 to 0.36 %); the tags of a page are read in under 3 ms. On these and
 posters, a résumé) every word is in the structure or an artifact, and the PDF editor's report finds them tagged, with
 language, title and Tab order. veraPDF's PDF/UA-1 profile finds three rules broken: figures without alternative text
 (7.3-1; the templates have none), and two known from part B, no XMP metadata (7.1-8) and the width of a shaped font's
-blank code (7.21.5-1).
+blank code (7.21.5-1), both mended since in the code they share.
 
 Tests: `packages/artboard/src/export/pdf-tags.test.ts`, `packages/artboard/src/export/pdf.test.ts`
 (`covered text stays in the PDF picture …`).
@@ -350,6 +389,43 @@ Tests: `packages/artboard/src/export/html/described.test.ts`, `packages/artboard
 Known limits: `no_language` is settled in Info, not in Word's own proofing language (`w:lang`), since a language
 there can change the line rules of East Asian text. Text on a picture that stands behind it in a Word document
 is measured on the page's colour.
+
+## Part G: the texts of the templates' pictures
+
+Counted 2027-01-01: the pictures of websites have a text (`alt`), nearly all others have none, 13,820 of
+14,304 in presentations. One table gives them one, a picture's file name to its text, a table a language;
+no template file holds a copy.
+
+- **English** is made by rule from the picture's `subjectSentence` in `assets/library.json` (`altText`,
+  `packages/templates/scripts/picture-alts.mjs`): what the picture shows, at most 125 characters, first letter
+  large, no full stop (it is a phrase), without the words that were meant for the maker of the picture (original,
+  unbranded, no text, quiet left side) and without "a drawing of". A sentence that names no subject gives no text.
+- **The other languages** are `translations/picture-alts.<lang>.json` of the template data, file name to text, for
+  the pictures that templates show. Traditional Chinese is made from Simplified Chinese. A missing file or
+  entry gives no text: a wrong language is read out worse than none.
+- **Served** as part of the picture index: `library/alt.<lang>.<n>.json` in 48 parts by the name's hash, its
+  languages in the head (`altLangs`). English has every library picture with a sentence.
+- **A template** gets its texts where the template files are written: the build puts the one of its own language
+  beside each picture in the shards, and those of a translation into the translation's `texts`
+  (`<page>/<element>#alt`). Opening one costs no request and no code. The CLI and MCP do it when they
+  read a template of the checkout. A dev server shows the templates as authored.
+- **Left alone:** a picture with an `alt` of its own (websites, and `""`), and decoration (`isDecorative`).
+- **A library picture put in** by Suggested pictures or the assistant's `picture_replace` brings its text in
+  the language of the document, read from the part that holds it.
+- **Another picture, or a video, put in the place of a library picture** takes away the text that the library
+  gave, and no other. That text is marked: the element's `extensions` hold it a second time under
+  `"com.gladoffice.library-alt"` (`library-alt.mjs`), and only an `alt` equal to it is the library's. So an
+  edit by any path makes the text the user's, nothing has to record it, and a lost mark only leaves a sentence too
+  many. An assistant's `alt` takes the mark off, even in the same words. It is not a field of the format, as a
+  new one would close the file to released versions. An AI change of the same picture keeps the text. Decoration
+  (`""`) stays decoration.
+- **A translation** writes the library's texts of its own language or none; the source's never stay.
+- **Not built:** texts for pictures without a `subjectSentence`; for page backgrounds and picture fills, which no
+  format of ours reads out; for templates in a language that the interface does not have.
+
+Tests: `packages/templates/src/picture-alts.test.ts`, `packages/artboard/src/utils/picture-alt.test.ts`,
+`apps/web/tests/template-site.test.ts` (`a template's pictures get the texts of its language`),
+`packages/cli/tests/design-picture-alts.test.ts`.
 
 ## Order and total
 

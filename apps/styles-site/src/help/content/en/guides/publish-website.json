@@ -95,11 +95,12 @@
       ],
       "paragraphs": [
         "From then on every Publish updates the website.",
-        "Instead of step 5 you can turn on Options › **Publish with GitHub Actions** and add the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to the repository. The token then also needs Workflows, Read and write. Options › **Publish as** chooses what goes into the repository: the website's files, an Astro project or a Hugo project. With a project, Cloudflare builds the website with the build command the dialog shows (`npm run build` or `hugo`), and you can edit the articles in the repository. If you change from one project to the other, your articles move along."
+        "Instead of step 5 you can turn on Options › **Publish with GitHub Actions** and add the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to the repository. The token then also needs Workflows, Read and write. Options › **Publish as** chooses what goes into the repository: the website's files, an Astro project or a Hugo project. With a project, Cloudflare builds the website with the build command the dialog shows (`npm run build` or `hugo`), and you can edit the articles: **Edit articles…** in the Publish dialog opens them in GladOffice, and each save goes to the repository. If you change from one project to the other, your articles move along."
       ],
       "src": [
         "docs/spec/publish-site.md › 7. A GitHub repository (The dialog, The token)",
-        "packages/artboard/src/publish/GithubDone.svelte"
+        "packages/artboard/src/publish/GithubDone.svelte",
+        "docs/spec/site-content.md › 1. The screens"
       ]
     }
   ],

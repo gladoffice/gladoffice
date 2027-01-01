@@ -93,6 +93,17 @@
     padding-top: 0.375rem;
   }
 
+  /* The longest whole word sets the width: WebKit counts the caption's as already hyphenated. */
+  .large::after {
+    content: attr(data-tip);
+    visibility: hidden;
+    overflow: hidden;
+    height: 0;
+    margin-top: -0.25rem;
+    font-size: 11px;
+    letter-spacing: -0.025em;
+  }
+
   /* A pressed button keeps the base border and text colour; only its background changes. */
   .active {
     background-color: var(--accent-soft);

@@ -32,6 +32,7 @@ import { SvelteSet } from 'svelte/reactivity'
 import { formatBytes } from '../file-kind'
 import { currentLang } from '../i18n/runtime.svelte'
 import { notify } from '../lib/notices.svelte'
+import type { Adding } from './add-files.svelte'
 import { t } from './strings'
 
 interface Place {
@@ -48,9 +49,17 @@ export interface View extends Place {
   from?: string | undefined
   /** which draft a new one is: several may wait on this device */
   draft?: string | undefined
+  /** files become articles */
+  add?: string | undefined
 }
 
-const NAMES = ['repository', 'branch', 'at', 'entry', 'from', 'draft'] as const
+const NAMES = ['repository', 'branch', 'at', 'entry', 'from', 'draft', 'add'] as const
+
+/** what becomes an article, and the pictures of Markdown files (docs/spec/site-content.md, 12) */
+export const ARTICLE_FILES = [
+  '.docx,.docm,.dotx,.dotm,.gladdoc,.doc,.odt,.rtf,.html,.htm,.md,.markdown',
+  'image/*',
+]
 
 export function viewIn(query: string): View {
   const params = new URLSearchParams(query)
@@ -151,16 +160,33 @@ export class Site {
   readonly saves = new Map<string, Promise<string | undefined>>()
   /** its path, where the list goes back to */
   left: string | undefined
+  /** the list that was shown last, and what of it */
+  list:
+    | {
+        name: string
+        query: string
+        only: 'all' | 'live' | 'draft' | 'changed'
+        by: string | undefined
+        descending: boolean
+      }
+    | undefined
   /** the token reads no builds: nobody asks for them again in this visit */
   blind = false
+  /** the files that become articles, until they are saved */
+  adding: Adding | undefined
+  /** those that were picked or dropped in the list, on their way there */
+  chosen: File[] = []
 
   constructor(
     private readonly store: Awaited<ReturnType<typeof contentOf>>,
     readonly config: SiteConfig,
     readonly website: Website,
     readonly token: string | undefined,
-    /** the name it was opened by: GitHub answers a renamed repository's old one too */
-    readonly asked: string,
+    /**
+     * what it was opened by: GitHub answers a renamed repository's old name too, and has a branch of
+     * its own choice for none
+     */
+    readonly asked: Place,
   ) {
     this.drafts = draftsOf(
       new IndexedDbStorage('gladoffice-content-v1'),
@@ -203,6 +229,14 @@ export class Site {
     this.drafted.delete(draft)
     void this.drafts.remove(draft).catch(() => {})
   }
+  /** a newer one that another tab wrote stays */
+  forgetOwn(draft: string): void {
+    this.drafted.delete(draft)
+    void this.drafts.removeOwn(draft).then(
+      (gone) => gone || this.drafted.add(draft),
+      () => {},
+    )
+  }
   /** the drafts of an entry go along with its new name, and those of its copies */
   async rename(from: string, to: string): Promise<void> {
     // a path is all of a line of their names
@@ -216,7 +250,7 @@ export class Site {
       this.drafted.add(entry)
     }
     await this.drafts.flush()
-    for (const key of keys) this.forget(key)
+    for (const key of keys) this.forgetOwn(key)
   }
 
   get place(): Place {
@@ -281,7 +315,7 @@ export class Site {
         const extension = file.name.split('.').pop()!
         notify(
           path.refused === 'type' ? t('refusedType', { extension }) : t('refusedSize', { size }),
-          true,
+          { input: true },
         )
         return undefined
       }
@@ -307,9 +341,9 @@ let opened: Site | undefined
 export function siteAt({ repository, branch }: Place): Site | undefined {
   if (!opened || opened.token !== githubToken()) return undefined
   const { place, asked } = opened
-  const names = [place.repository, asked].map((name) => name.toLowerCase())
+  const names = [place, asked].map((each) => each.repository.toLowerCase())
   const same = names.includes(repository.toLowerCase())
-  return same && (!branch || branch === place.branch) ? opened : undefined
+  return same && [place.branch, asked.branch].includes(branch) ? opened : undefined
 }
 
 /** what is kept for GitHub: here, or by the desktop app's main process, which never shows it */
@@ -360,7 +394,7 @@ export async function openSite({ repository, branch }: Place): Promise<Site | Un
     if (!config) return undefined
     const website = await websiteOf(store, contentsOf(config.items))
     const token = desktop ? undefined : githubToken()
-    opened = new Site(store, config, website, token, repository)
+    opened = new Site(store, config, website, token, { repository, branch })
     rememberSite({ ...opened.place, name: website.name, address: website.address })
     return opened
   }
@@ -383,11 +417,23 @@ export async function openSite({ repository, branch }: Place): Promise<Site | Un
   }
 }
 
+/** for `notify`: what a person can mend or wait for offers no report on GitHub */
+export const blame = (error: unknown) => ({
+  input:
+    error instanceof ContentConflict ||
+    error instanceof DataError ||
+    (error instanceof PublishError && error.reason !== 'refused'),
+})
+
 /** says what went wrong with a change; a conflict here is a file that another person changed */
-export function sayFailure(error: unknown): void {
+export function sayFailure(error: unknown, title?: string): void {
   const text =
-    error instanceof ContentConflict ? t('failed', { error: error.message }) : failureText(error)
+    error instanceof ContentConflict
+      ? t(error.sha ? 'othersChanged' : 'othersDeleted', {
+          title: title ?? error.path.split('/').pop()!,
+        })
+      : failureText(error)
   if (isTokenFailure(error) && opened)
     opened.refused = { said: text, signedOut: error.reason === 'signed-out' }
-  else if (text) notify(text, true)
+  else if (text) notify(text, blame(error))
 }

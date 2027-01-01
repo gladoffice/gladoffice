@@ -6,6 +6,7 @@ import type { DocumentProperties } from './doc-properties'
 import type { EffectivePPr, EffectiveRPr } from './resolve-props'
 import type { MathPr } from './math-pr'
 import type { DrawingRelSize } from './relative-size'
+import type { PagePicture } from './glad/page-picture'
 
 /** Picture watermark found in a header part (VML picture frame behind the body). */
 export interface PictureWatermarkInfo {
@@ -518,6 +519,10 @@ export interface Run {
     xml: string
     /** Pasted picture whose drawing and media relationship are allocated on save. */
     newImage?: NewImage
+    /** the run holds no picture but the paragraph's text box (glad/box-in-text.ts) */
+    box?: TextboxDisplay
+    /** pictures put into that box: xml has a stand-in for each (glad/picture-blocks.ts) */
+    retarget?: Run[]
     /** source crop (a:srcRect) as fractions, on a header/footer picture line (display-only) */
     crop?: { l: number; t: number; r: number; b: number }
     wrap?: ImageWrap
@@ -3438,6 +3443,8 @@ export interface ParsedDoc {
   watermarkText?: string | null
   /** picture watermark (VML picture frame) in the default header, null when none */
   watermarkPicture?: PictureWatermarkInfo | null
+  /** picture or texture behind every page, until a page colour replaces it */
+  pagePicture?: PagePicture
   /** plain text of the default page footer (PAGE fields appear as PAGE_MARK) */
   footerText?: string | null
   /** the default footer contains an automatic page number field */

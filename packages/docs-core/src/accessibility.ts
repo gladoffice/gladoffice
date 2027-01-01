@@ -19,7 +19,7 @@ import { isTrackedDeleted } from './ai/doc-utils'
 import type { Op } from './ai/ops'
 import { exportedText, headingLevelOf, visibleText } from './editor/headings'
 import { highlightCss } from './editor/marks'
-import { runPicturesIn } from './editor/run-picture'
+import { isBoxInText, runPicturesIn } from './editor/run-picture'
 import { hexColor } from './editor/text-color'
 
 export const ACCESSIBILITY_RULES = [
@@ -107,6 +107,11 @@ export function checkAccessibility(input: AccessibilityInput): AccessibilityFind
         out.push({ rule: 'missing_alt_text', message, ...whole, text: beside(doc, block) })
       return
     }
+    node.forEach((run, offset) => {
+      const message = isBoxInText(run) && isWordless(run) && altProblem(run)
+      const from = pos + 1 + offset
+      if (message) out.push({ rule: 'missing_alt_text', message, block, from, to: from + 1, text })
+    })
     runPicturesIn(node, pos).forEach((run, picture) => {
       const message = altProblem(run.node)
       if (message)
@@ -251,6 +256,10 @@ export function checkEditor(
     return { ...f, fix: { ...f.fix, target } }
   })
 }
+
+/** Whether a PDF of the document may carry the PDF/UA mark, which has no rule for these two findings. */
+export const meetsPdfUa = (found: readonly AccessibilityFinding[]): boolean =>
+  found.every(({ rule }) => rule === 'low_contrast' || rule === 'link_text')
 
 /** Selects a finding's place and shows it; its positions must be of the document as it is now. */
 export function selectFinding({ state, view }: Editor, { from, to }: AccessibilityFinding): void {

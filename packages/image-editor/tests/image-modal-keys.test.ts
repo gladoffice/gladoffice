@@ -46,6 +46,9 @@ it('Escape in a dialog opened inside Edit image closes that dialog, not the moda
     expect(onDone).not.toHaveBeenCalled()
     // once it is gone, Escape is the modal's again
     inner.remove()
+    // but for one that cancels an input method's conversion
+    await fireEvent.keyDown(root, { key: 'Escape', isComposing: true })
+    expect(onDone).not.toHaveBeenCalled()
     await fireEvent.keyDown(root, { key: 'Escape' })
     expect(onDone).toHaveBeenCalledWith(null)
   } finally {

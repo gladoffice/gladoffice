@@ -19,6 +19,7 @@ import { isBoldFamily, isItalicFamily, isStandardFontName } from '@/engine/text/
 
 /** PDFium page-object type constants - mirrors `public/fpdf_edit.h`. */
 const FPDF_PAGEOBJ_TEXT = 1;
+const FPDF_PAGEOBJ_PATH = 2;
 const FPDF_PAGEOBJ_IMAGE = 3;
 const FPDF_PAGEOBJ_FORM = 5;
 
@@ -32,6 +33,7 @@ export class PdfiumTextReader {
 
     const runs: TextRun[] = [];
     const images: ImageObject[] = [];
+    const paths: DrawnPath[] = [];
 
     // ONE text page for the whole walk: FPDFText_LoadPage runs full page text
     // extraction, so opening it per text object made population O.
@@ -39,7 +41,7 @@ export class PdfiumTextReader {
     try {
       // Recurse into form xobjects: InDesign/Quark wrap content in
       // FPDF_PAGEOBJ_FORM containers and the real text/images only show up.
-      walkObjects(m, pagePtr, count, runs, images, doc, page, [], 0, IDENTITY, textPagePtr);
+      walkObjects(m, pagePtr, count, runs, images, paths, doc, page, [], 0, IDENTITY, textPagePtr);
 
       page.setRuns(runs);
       page.setImages(images);
@@ -59,7 +61,12 @@ export class PdfiumTextReader {
       );
       // LineGrouper always runs (merges per-glyph/per-word source objects into
       // one line).
-      LineGrouper.apply(page, letters);
+      LineGrouper.apply(page, letters, () =>
+        paths.flatMap(({ ptr, transform }) => {
+          const box = readBounds(m, ptr);
+          return box ? [transformRectAABB(transform, box)] : [];
+        }),
+      );
       if (mode === 'auto') ParagraphGrouper.apply(page);
       // Grouping is done.
       if (geometry) {
@@ -348,12 +355,19 @@ type PdfiumWithForms = WrappedPdfiumModule & {
   FPDFFormObj_GetObject: (formObj: number, index: number) => number;
 };
 
+/** A rule, box or shape of the page, and where its container puts it. */
+interface DrawnPath {
+  ptr: number;
+  transform: Affine;
+}
+
 function walkObjects(
   m: WrappedPdfiumModule,
   pagePtr: number,
   count: number,
   runs: TextRun[],
   images: ImageObject[],
+  paths: DrawnPath[],
   doc: EditorDocument,
   page: Page,
   path: number[],
@@ -389,6 +403,8 @@ function walkObjects(
       const indexId = [...path, i].join('-');
       const img = readImage(m, page, objPtr, indexId, transform, containerPtr);
       if (img) images.push(img);
+    } else if (type === FPDF_PAGEOBJ_PATH) {
+      paths.push({ ptr: objPtr, transform });
     } else if (type === FPDF_PAGEOBJ_FORM && depth < MAX_DEPTH) {
       let formCount: number;
       try {
@@ -406,6 +422,7 @@ function walkObjects(
           formCount,
           runs,
           images,
+          paths,
           doc,
           page,
           [...path, i],

@@ -63,9 +63,9 @@ export function snapshotPages(pm: HTMLElement, zoom: number): ThumbSnapshot | nu
       height: r.height / zoom,
     })
   }
-  const vars = (docZoom.getAttribute('style') ?? '')
-    .split(';')
-    .filter((d) => d.trim().startsWith('--'))
+  const vars = Array.from(docZoom.style)
+    .filter((name) => name.startsWith('--'))
+    .map((name) => `${name}:${docZoom.style.getPropertyValue(name)}`)
     .join(';')
   return { pageW, pages, blocks, vars }
 }

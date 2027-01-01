@@ -42,7 +42,7 @@
           "text": "La **Télécommande mobile** d’un diaporama, dans l’application de bureau, envoie les diapositives et vos notes au téléphone par votre propre réseau, sans chiffrement, jusqu’à ce que vous fermiez son panneau ou terminiez le diaporama. Ne l’utilisez que sur un réseau de confiance."
         },
         {
-          "text": "La publication d’un site web envoie ses fichiers et votre jeton d’accès à Cloudflare ou GitHub lorsque vous appuyez sur **Publier**, comme le décrit [Publier un site web](guides/publish-website)."
+          "text": "La publication d’un site web envoie ses fichiers et votre jeton d’accès ou votre connexion à Cloudflare ou GitHub lorsque vous appuyez sur **Publier**, comme le décrit [Publier un site web](guides/publish-website). La connexion, ainsi que l’ouverture ou l’enregistrement des articles d’un site publié, contactent aussi ce service."
         },
         {
           "text": "La caméra, le microphone et l’écran ne sont lus que pendant que vous enregistrez ou dictez, après que votre navigateur ou votre système vous l’a demandé. Un enregistrement va dans votre document et nulle part ailleurs. De ce que vous dictez, seuls les mots sont insérés\u00a0; le son n’est pas conservé."

@@ -8,6 +8,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fontFaceRule } from '@gladoffice/fonts/face-rule'
 import type { HostedFaces, HostedFamily } from '@gladoffice/fonts/hosted'
+import { metricCompatible } from '@gladoffice/fonts/metric-compatible'
 import {
   documentFallbacks,
   documentFamilies,
@@ -15,6 +16,7 @@ import {
 } from '@gladoffice/artboard/fonts/loader'
 import { captionFontPage } from '@gladoffice/artboard/export/hyperframes/captions'
 import type { ArtboardDocument } from '@gladoffice/artboard/types'
+import { officeFacesDir } from '../resources'
 import type { Warning } from '../result'
 
 /** The family a missing one is drawn in without a substitute (`fontStack`'s last resort). */
@@ -100,6 +102,28 @@ export function hostedFaceRules(
     if (any) declared.push(family)
   }
   return { css: rules.join('\n'), declared }
+}
+
+const CUTS = [
+  ['Regular', 400, false],
+  ['Bold', 700, false],
+  ['Italic', 400, true],
+  ['BoldItalic', 700, true],
+] as const
+
+/** The rules that draw Office families in their metric-compatible faces, as the app does (artboard fonts/office.ts). */
+export function officeFaceRules(families: string[]): string {
+  return families
+    .flatMap((family) => {
+      const face = metricCompatible(family)?.replace(/ /g, '')
+      if (!face) return []
+      return CUTS.map(([cut, weight, italic]) => {
+        const file = readFileSync(join(officeFacesDir(), `${face}-${cut}.woff2`))
+        const url = `data:font/woff2;base64,${file.toString('base64')}`
+        return fontFaceRule(family, { weight: [weight, weight], italic }, [], url)
+      })
+    })
+    .join('\n')
 }
 
 /** What `render` says about a design's fonts (`detail.fonts`). */

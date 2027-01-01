@@ -5,7 +5,7 @@
 import { SHRINK_STEPS, fitted } from '../text/autofit'
 import { fontStack } from '@gladoffice/fonts/fallback'
 import { hostedWidth } from '@gladoffice/fonts/hosted'
-import { resolveStyle, textParagraphs, type ResolvedRunStyle } from '../text/runs'
+import { laidParagraphs, resolveStyle, textParagraphs, type ResolvedRunStyle } from '../text/runs'
 import type { TextElement } from '../types'
 
 /** a run as a canvas measures it */
@@ -85,7 +85,7 @@ export function textLayout(
   let height = ins.t + ins.b
   let count = 0
   let natural = 0
-  for (const p of textParagraphs(f)) {
+  for (const p of laidParagraphs(f)) {
     const runs = p.runs
       .filter((r) => r.text)
       .map((r) => {

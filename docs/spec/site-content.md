@@ -30,14 +30,14 @@ preview, drafts and desktop side 350; the desktop app's main process 200; the sc
 CSS, without the dictionary (2,940 before the new design, which may take a third more); `gladoffice
 content` 350. For a website without `.pages.yml` (11): `detect.ts` and `detect-fields.ts` 640 (480
 until the media folder and the forms of dates of real websites came in), `toml-edit.ts` 260, its component 170,
-the command 70.
+the command 70. Files as articles (12): `import.ts` and `word.ts` 500, the screen with its CSS 720, the command 200.
 
 ## 1. The screens
 
 **Where it is opened.** One entry, in the Publish dialog of a website for GitHub: **Edit articles…**,
 shown once the document was published as an Astro or a Hugo project (`site.publish.github.astro`, `hugo`), also right after
 publishing. And one address of its own, `#/content?repository=<owner/name>&branch=<name>`, which can be
-kept as a bookmark; without a repository it asks for one. No Home card, no menu entry.
+kept as a bookmark; without a repository it asks for one, and without a branch it is the repository's default one, whichever was open. No Home card, no menu entry.
 
 It is a page of the shell in Home's place, as Batch convert is, loaded on first use
 (`apps/web/src/content/`). It has four views, each with its own address, so the browser's Back returns to the
@@ -73,8 +73,8 @@ In the desktop app there are two steps. The first, "Connect to GitHub", is one b
 GladOffice may use, in place of the list of 3.
 
 **B. The list.** At the side the website: its name, its address, its collections and single files by label, its
-media, "All websites", "Back to Home". Beside it the collection: its label, "New article", search, "Show" (all,
-published, drafts, changes not published), the order, and rows or a table (kept on this device).
+media, "All websites", "Back to Home". Beside it the collection: its label, "New article", "Add from files…" (12),
+search, "Show" (all, published, drafts, changes not published), the order, and rows or a table (kept on this device).
 
 - A row has the cover, the title, the date, the languages, the state and a menu ("Open", "Duplicate",
   "Rename…", "Delete…", "Open on GitHub"). The whole row opens the article. A cover is read when its row comes
@@ -86,6 +86,7 @@ published, drafts, changes not published), the order, and rows or a table (kept 
 - What is not read yet is a grey shape of a row, never a file name. A file that could not be read has its name and
   the state "Could not be read", never "Published".
 - Empty: "Write your first article" with one sentence; with a search or a filter "Nothing found." and "Show all".
+- Back from an article finds the search, what is shown and the order as they were; after another list, a single file or the pictures it begins anew.
 
 **C. The article.** The writing stands in the middle, as on a page: a large title, the cover with "Change" and
 "Remove" and its description, then the text, 680 px wide, 18 px. The toolbar of the text stays in view; it has
@@ -146,7 +147,12 @@ With languages, tabs with their names stand above the title; one without a file 
 - hidden fields are not shown.
 
 A list of words is one field: Enter or a comma ends a word, Backspace takes the last one back, the arrow keys on
-a word's "Remove" move it. A word that still stands in the field when the entry is saved counts.
+a word's "Remove" move it. A word that still stands in the field when the entry is saved counts. What was pasted with
+commas between is several words, also with the commas of Chinese, Japanese and Arabic.
+
+**A link's address** is taken as it was meant: `bakery.example` goes to `https://bakery.example`, a mail address to
+`mailto:`, and a place on the own website (`/about`, `#prices`, `prices.html`) stays as it is. Where no words are
+marked, the address is the link's text.
 
 A picture that is dropped or pasted into the text goes into the library with the next save, as "Upload" does.
 
@@ -193,7 +199,8 @@ what the form is compared with moves on (the file's text and git's name of it), 
 typed or added meanwhile is "Changes not published" and goes with the next save. This is the same when the entry
 was left: its draft goes, or stays with what is newer, and only an entry that is still open changes the
 address. A new entry keeps its form and the focus after its first save. An entry that is opened again while
-its save runs waits for it; a new one is then the saved one. A new entry whose name another person took meanwhile gets the next free one.
+its save runs waits for it; a new one is then the saved one. A new entry whose name another person took meanwhile gets the next free one,
+with what was in the form when Save was pressed. A picture that was added goes with a save when its whole address stands in the text.
 
 A text the visual editor cannot write as Markdown is never saved as an empty or an older one: the save is refused
 with "This text cannot be written as Markdown. Undo the last step, or switch to Markdown, which has the text from
@@ -240,15 +247,21 @@ entry of another project has no link: the address of that website is not read.
 | upload `type`, `size`        | "This library does not take {extension} files." / "The file is larger than {size}."     |
 | no connection                | "GitHub could not be reached. Your draft is kept on this device."                       |
 
+A delete or a rename of an entry another person changed meanwhile is not done, nor that of a picture, also when the change came in while the question stood: "Somebody else changed “{title}”". What
+a person can mend or wait for offers no "Report on GitHub". The notice of a save without a connection stands once, and
+goes with the next save that arrives.
+
 A save with problems is not sent: the first one gets the focus, and "{n} fields need attention" is said.
 
 **Accessibility.** Everything works with the keyboard: Ctrl+S or ⌘S saves, Escape closes a dialog, list
 items move with their buttons (no drag alone). Each input has its label; problems are tied to it with
 `aria-describedby`, also one that comes later, and announced once. A number box with something that is no number says so and is
 never saved as empty. The list is a table with `aria-sort`. Focus goes to the heading
-of a view that opens and returns to the row that was left. Both themes.
+of a view that opens and returns to the row that was left. It is never lost: after a save it is where it was, or on the
+heading when the button went off; after a delete on the next row, after a rename on the row; after a token on the first
+website, or on the token's field when GitHub did not take it. Both themes.
 
-**Narrow windows.** Under 1,000 px Settings is a sheet from below, opened by a button in the bar. Under 760 px
+**Narrow windows.** Under 1,000 px Settings is a sheet from below, opened by a button in the bar; Escape closes an open calendar or list in it first. Under 760 px
 the content is a menu above the list, there are rows only, "Save draft" and Preview are in the bar's menu, and
 every target is 44 px high, as on any touch screen. Preview takes the place of the writing.
 
@@ -267,7 +280,7 @@ every target is 44 px high, as on any touch screen. Preview takes the place of t
 
 Formats: `yaml-frontmatter`, `toml-frontmatter`, `yaml`, `json`, and files without fields as plain text. A field or format of
 another kind is `other`: shown, never changed, and saved as it was. So is a file whose whole content is
-`localized`.
+`localized`, and a `localized` `body` below front matter in one file for all languages, which has room for one.
 
 Not read: `actions`, `settings`, `icon`, `commit`, `large`, `view.layout`. A part with a mistake is left out
 and named in `problems`; the rest works. A path that leaves the repository is a mistake.
@@ -344,7 +357,7 @@ columns of a left-to-right text are at its left in a right-to-left app, and the 
 `files.ts`. A collection's entries are the files below its path with the extension of its `filename`,
 without hidden and excluded ones. A new entry is named by the template (default
 `{year}-{month}-{day}-{primary}.md`); letters of every script stay, and a name that is taken, in either
-case, gets `-2`. An entry that is renamed may take its own name in another letter case. A picture goes into the library's `input` and is written with its `output`.
+case and in any language, gets `-2` before the language's mark (`hello-2.en.md`). An entry that is renamed may take its own name in another letter case. A picture goes into the library's `input` and is written with its `output`.
 
 ## 6. The list
 
@@ -369,13 +382,13 @@ and needs the token always. A folder of 500 posts costs:
 | 500 texts, a hundred at a time (GraphQL) | 5        |
 | **the list with its titles**             | **10**   |
 | an entry that is opened                  | 0        |
-| a save (3 to read again, 3 to commit)    | 6        |
+| a save (4 to read again, 3 to commit)    | 7        |
 | each new picture of a save               | 1        |
 | the repositories a token opens           | 1        |
 | a look at the build of a save            | 1 or 2   |
 
 GitHub allows 5,000 REST requests an hour, and 5,000 points of GraphQL counted apart. Texts are kept by
-git's name of their content. A list reads the files' names again each time it opens (3 requests more, the first time too), and asks only
+git's name of their content. A list reads the files' names again each time it opens (4 requests more, the first time too), and asks only
 for the texts that changed. The titles come in parts of a hundred; until then a row is a grey shape.
 
 - GitHub cuts long texts in GraphQL and mends broken ones. A text counts only when git's hash of it is the
@@ -387,6 +400,13 @@ for the texts that changed. The titles come in parts of a hundred; until then a 
 **A save** is one commit with the entry, its pictures and, for a rename, the old file's removal. The branch
 is read again first. Commits of others stay. If one of them touched a file of this save, nothing is sent,
 and `ContentConflict` has the text that is there now; the person decides (1). A branch is never forced.
+A save whose answer was lost may be sent again: a file that is there as it should be is no conflict, and one
+that should go and is gone is none only when everything else of the save is there too. Else another person
+took it away or renamed it.
+
+An opened repository is that of GitHub's number. The number is asked for again with each later look at the branch, so before each save
+(one request); when another repository has the name by now, nothing is read or saved (`repository`), and what was typed stays. In the
+desktop app the agreement to save goes by the number too.
 
 **The token** is Publish's: in the web app memory, or with Remember the browser's storage.
 
@@ -415,7 +435,7 @@ works over a `ContentStore` (`store.ts`): in the web app and the CLI `githubStor
 values as text in the markup of the export's post page, the Markdown as HTML through the sanitiser of the
 Email viewer (`@gladoffice/viewer-email/sanitize`), and the repository's `tokens.css`, `site.css` and
 `article.css` as text without what they load. Its policy loads nothing. Pictures come from the repository as
-`data:` addresses, once each; one that was just added comes from the draft, and one of another site is left
+`data:` addresses, once each until the file is another one; one that was just added comes from the draft, and one of another site is left
 out. The site's fonts are not loaded: a font this device does not have is replaced.
 
 It is offered where the project of the collection (`projectAt`) has `src/styles/article.css` (Astro) or
@@ -433,6 +453,10 @@ now, not the one the draft began from.
 
 The repository goes by GitHub's number of it (`id`), which stays when it is renamed or moves to another account; by
 its name only where GitHub gives none.
+
+Two tabs may have the same entry open, and the draft is that of the tab that wrote last. A save, Discard and a rename
+remove only what their own tab wrote or opened last (`removeOwn`): a newer draft of another tab stays, and
+opens as a conflict.
 
 A rename takes along the drafts of the entry, those of a language that has no file yet, and those of new entries that
 are a copy of it. The list marks the first two, and has every other draft of the collection as a row of its own: those of new entries,
@@ -452,19 +476,25 @@ Drafts are of this device; the `draft` field of an article is the site's own mar
 `GITHUB_TOKEN` or the sign-in as `publish --github` has it, and `--branch`:
 
 - `list <owner/name>`: the collections and files with their fields; with `--collection <name>` its
-  entries, in the order the configuration gives, and with `--search` only those that have the words.
+  entries, in the order the configuration gives, and with `--search` only those that have the words. `--search` without a collection is refused.
 - `read <owner/name> <path>`: the file as it is; `--json` adds its values and `sha`, git's name of it.
 - `write <owner/name> [<path>] --values <file|->`: JSON with the fields to change. A field left out
   stays, `null` takes it away, `body` is the text below the front matter; a file that is a list takes the
   whole list. Without a path, `--collection` names the new entry. It is checked as in 3, and a
   field no one knows, a read-only one or one of another kind is refused. `--base <sha>` refuses a file that
   changed since it was read (`stale`), `--message` is the commit's, `--dry-run` prints the file only.
+  All of this holds at every depth (`withGiven`, `given.ts`): a field of a group and a language of a field are
+  changed alone, and a read-only value inside a group stays or is refused. A list is given as a whole: its items
+  have their read-only values as `read --json` shows them, in any order, and an item that leaves them out while
+  they are in no other item is refused. A value that is as in the file is never refused.
 
 - `init <owner/name>`: the proposal of 11 for a repository without `.pages.yml`, and the commit of it.
   `--collection posts,authors` names what is taken, else what the screen has ticked; `--dry-run` prints the
   file only. One that has a `.pages.yml` is refused.
 
-It has no deletion, rename or upload yet. No MCP tool: that list is at its cap.
+- `add <owner/name> <files…>`: files as new articles (12).
+
+It has no deletion or rename yet. No MCP tool: that list is at its cap.
 
 ## 11. A website without `.pages.yml`
 
@@ -515,7 +545,8 @@ the choice.
 would otherwise take out the keys that are not named. `{{ }}` and `{% %}` are named in `options.preserve` for its editor.
 
 **Media**: the pictures the samples name are looked for among the files; the pair of folder and address that most
-of them have is `input` and `output` (`src/assets` and `../../assets` too). Without any, a folder such as `images` in
+of them have is `input` and `output` (`src/assets` and `../../assets` too). Where the repository has several Astro or
+Hugo projects, an article's pictures are looked for in its own (`projectAt`) alone; of two that fit as well, the one nearer to the article counts. Without any such picture, a folder such as `images` in
 `public`, `static` or the root.
 
 **The names of new files** follow most of the old ones: a date before the name, a folder with `index.md`, folders
@@ -525,6 +556,83 @@ A tree GitHub cuts short is refused as everywhere (`too-many`).
 
 **Tried on 2026-12-31** with the public archives of 16 websites: see the list in the test `detect.test.ts` for the forms
 they brought. Each article was read and written back the same, and with one field changed only its line differed.
+
+## 12. Files and documents as articles
+
+Files of the user's own become articles, several at once, and so does a document that is open in Docs (decision
+2027-01-01). The core is `import.ts` (`articleFrom`, a file's text and what is known of it as the values of an entry) and
+`word.ts` (`wordFacts`, what a Word file says of itself and what Markdown has no form for). The
+app and the command line only make the Markdown, each with the converter it has: Docs' Save As (conversions.md) in
+the app, `convert --to md` in the command line. No AI.
+
+**Which files.** `.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf .html .htm .md .markdown`; the command line takes those
+it converts itself, without `.doc`, `.odt` and `.rtf`. In the app each but Markdown goes by way of Word, so
+there is one way for all. Pictures a Markdown file names by a path are taken from the files that were added with it
+(by their names), in the command line from beside the file.
+
+**Which collections.** One that takes new entries and has a rich text (`placesOf`); others do not show the button.
+
+**What becomes what.** A field is filled only where the collection has it and a person may change it.
+
+| Of the article | From                                                                                                                              |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| title          | front matter, the title in the document's properties, its paragraph in the style Title, a heading it begins with, the file's name |
+| date           | front matter, the day the document was created; today for a document handed over from Docs                                        |
+| description    | front matter, the description in the properties                                                                                   |
+| author         | front matter, the authors in the properties                                                                                       |
+| language       | front matter, else the language of the text, where the collection has languages or such a field                                   |
+| slug           | the title, as a part of an address                                                                                                |
+| draft          | true, where the collection has a draft mark                                                                                       |
+| others         | front matter of the same name whose value fits the field                                                                          |
+
+- A heading or a Title paragraph at the start that says the title leaves the text, as the website shows the title
+  above it. A heading after other text is a part of the text and no title.
+- The other headings move together, so that the highest is of level 2. Without a title field they stay.
+- A picture goes into the library of the text, called after the title with a number, without its camera
+  data, once however often it is shown, with its alternative text. One of a kind the library or a browser does
+  not take is written as WebP, PNG or JPEG, whichever the library takes first; where that is not possible its
+  alternative text stands in its place and it is named.
+- What else such a heading holds (a picture, a link, a footnote) stays at the start of the text. The title of a Word file is
+  what a reader sees once its tracked changes are accepted. Front matter called as the field of the text is a detail.
+- Pictures go into the commit when the final text and fields show them (`articleText`), and no others.
+- A date with an offset stays the same moment where the field has a time; a day alone stays the day that was written.
+- In a collection of `.mdx` files `{` and `<` outside of code are escaped, which would break the website's build; only
+  plain tags that a text from Word has (`<u>`, `<sub>`, `<br/>`…) stay, and pictures in HTML become Markdown.
+- Nothing is invented: a required field that is empty is asked for.
+
+**What is left out is named**, for each file, before anything is saved: comments, page headers and footers, hidden
+text, text colors, columns, text boxes (their text stays), tracked changes (the text is as if they were
+accepted), formulas (they stay as LaTeX), pictures that could not be taken, and front matter the collection has no field for.
+
+**The name of the file** is that of a new entry (5). Where it is taken, both are kept unless the person chooses to
+replace the one that is there. Replacing keeps every field the new file says nothing of, and the date, the slug and
+the draft mark: an article that is on the website stays there, at its address and its place in the order. What the file
+does not say itself (a default, today's date, a title made from the file's name) replaces nothing. The leave to replace
+holds for one article as it was: another title, or a change by somebody else, asks again, and no save is tried
+a second time by itself.
+
+**The screen** (`AddFiles.svelte`, address `add=1`; loaded when it is opened, and the converter with the first file).
+"Add from files…" stands beside "New article", and files may be dropped on the list. Each file is a row: its title and date as
+fields, its language where there are several, the file's name and its folder, what is left out, every required
+field that is empty, and "Keep both" or "Replace it" where the name is taken. "Open" shows it as any other article;
+Back returns to the list. Each is a draft of this device (9) from the moment it was read, so
+nothing is lost when the tab closes.
+
+- Files are read one after the other, and the row says so. One that cannot be read says why, and the others go on.
+- "Save {n} drafts" and "Publish {n} articles" save all that are complete as one commit, with their pictures; where the
+  collection has no draft mark there is only the second. One that lacks a field stays in the list.
+- Afterwards the list of articles is shown, with a notice. A save that failed leaves everything as it was.
+
+**From Docs.** File › "Publish as article…" (`data-command="file.publish-article"`, the shell's row as Inspect document…,
+office-hidden-data.md, Editors) hands the document as it is now, saved or not, to the start of the
+content manager, which says which document it is: the person chooses the website, then the collection where several
+take articles, and is at the same screen. The row is always there; without a website the start has the steps to connect one. The
+document itself is not changed.
+
+**The command line.** `gladoffice content add <owner/name> <files…>`, with `--collection` where more than one takes articles.
+`--values` gives fields for all files, `--publish` saves no drafts, `--replace` writes over an entry of the same name,
+`--dry-run` says what would be written. A file that cannot be read or lacks a required field is named in `skipped`, and
+the others are saved in one commit; the exit code is an error when none was. No MCP tool: that list is at its cap.
 
 ## Tests
 
@@ -585,6 +693,7 @@ they brought. Each article was read and written back the same, and with one fiel
 - `MDX with components and HTML are edited as text`
 - `what cannot be edited is named with the reason`
 - `the media folder is found from the addresses in the articles`
+- `the media folder is that of the articles’ own project among several`
 - `one request for at most 40 texts`
 - `the file is read back without a problem, and has the chosen names`
 
@@ -615,8 +724,11 @@ they brought. Each article was read and written back the same, and with one fiel
 - `a new entry is named by the template, in every script, and never takes a name that is there`
 - `no new article of a Hugo project is called index or a number alone`
 - `a path that would hide other articles of a Hugo project gets another name`
+- `a name that is taken in any language gets its number before the language`
 - `a translation lies where the configuration says, and is read back`
+- `languages in folders beside the entry are found in a collection at the root too`
 - `a picture’s address and its file are found from each other`
+- `a file is used where its whole address stands`
 - `a new picture gets a free name, and one the library does not take is refused`
 - `a name keeps the letters of its script and fits a file system`
 
@@ -635,6 +747,8 @@ they brought. Each article was read and written back the same, and with one fiel
 - `a rename is one commit, and a deleted entry is gone`
 - `another person’s change of another entry stays, and of the same one stops the save`
 - `an entry deleted meanwhile, and a new one whose name was taken, are conflicts too`
+- `a rename of an entry another person renamed meanwhile is a conflict, and one sent twice is none`
+- `a repository that took the name of the opened one gets nothing`
 - `a slow look at the repository during a save hides no change of another person`
 - `a list that is read again during a save does not forget what was saved`
 - `a file that is no text is not taken for a missing one`
@@ -644,6 +758,7 @@ they brought. Each article was read and written back the same, and with one fiel
 
 - `a draft survives closing the tab, and a save removes it`
 - `closing the page writes what still waits, and a save forgets it`
+- `a save leaves the newer draft of another tab, and removes what its own tab wrote`
 - `each branch and repository has its own drafts`
 - `a draft that cannot be kept is said`
 
@@ -664,6 +779,7 @@ they brought. Each article was read and written back the same, and with one fiel
 
 - `the desktop app saves through its main process, and the page never gets the token`
 - `a person agrees to the first save to a repository, once until the app closes`
+- `a repository that took the name of an agreed one is asked about, and gets nothing of the open one`
 - `a conflict reaches the page with the text that is there`
 - `a new .pages.yml is saved, and one that is there is never written over`
 - `what the page may not ask is refused, and offline nothing leaves`
@@ -674,6 +790,48 @@ they brought. Each article was read and written back the same, and with one fiel
 `apps/desktop/electron/policy.test.ts`: `GraphQL is reached for queries alone, while a call for content is
 served`.
 
+`import.test.ts`:
+
+- `what stands beside the title in its heading stays`
+- `front matter called as the field of the text does not take its place`
+- `in MDX nothing outside of code begins a component or an expression`
+- `a date with an offset stays the same moment`
+- `an entry that is replaced gets only what the file itself names`
+- `only pictures that the final text shows go with it`
+- `the number of a name that is taken stands before the language`
+- `the title of a Word file is the text that is seen and accepted`
+- `the title is the property, the Title paragraph, the heading at the start or the file’s name`
+- `date, description, authors, slug, language and the draft mark go where the collection has them`
+- `front matter fills fields of its name, and what fits none is named`
+- `pictures go into the library once, with a safe name and their alternative text`
+- `a picture the library does not take is written in a format it takes, or named`
+- `a Markdown file’s pictures are taken from beside it`
+- `a text for MDX has no sign that would be code`
+- `tables, lists, footnotes, links and code stay as they are`
+- `an entry that is replaced keeps what the file says nothing of, and its draft mark`
+- `what is saved is a draft or not, and an entry that is replaced stays what it is`
+- `a name that is taken gets a number, and the entry that has it is said`
+- `a collection takes files when new entries and a rich text are possible`
+- `a Word file says its title, authors and day, and what Markdown has no form for`
+
+`packages/cli/tests/content-add.test.ts`:
+
+- `content add makes drafts of Word and Markdown files with their pictures, in one commit`
+- `--replace keeps the date and the state of the entry, --publish saves no draft`
+- `--values changes one field of a group in an entry that is replaced, and not what is read-only`
+- `a picture that --values takes out of the text is not committed`
+- `a dry run says what would be written, and a file that fails does not stop the others`
+
+`apps/web/tests/components/content-files.test.ts`:
+
+- `files dropped on the list become drafts, all saved with their pictures as one commit`
+- `a name that is taken is asked about, and replacing keeps the date and the state`
+- `leave to replace holds for one article as it was, and is asked for again after any change`
+- `an article that is replaced is asked for the required field it lacks itself`
+- `a required field that is empty is asked for, and the others are saved without it`
+- `an article of the list opens as any other, and what was changed there is saved`
+- `a document of Docs waits for the website, and goes where articles are`
+
 `packages/cli/tests/content.test.ts`:
 
 - `gladoffice content lists, reads and writes entries`
@@ -681,6 +839,7 @@ served`.
 - `a path that Hugo takes for the whole folder is refused, with the one to use`
 - `--dry-run shows the file and commits nothing`
 - `what cannot be written is refused, and nothing is committed`
+- `a field inside a group is changed alone, and what cannot be changed stays at every depth`
 - `a repository without .pages.yml, and no token, are named`
 - `init shows what it found, writes it once, and never over a .pages.yml`
 
@@ -703,7 +862,16 @@ served`.
 - `a draft whose file was deleted on GitHub stands in the list and opens`
 - `an article that could not be read says so`
 - `Back from an article far down goes to its row`
+- `Back from an article finds the search, the filter and the order as they were`
+- `an entry another person changed is not deleted, and its title says so`
+- `what another person changed while a question is open is neither deleted nor renamed`
+- `a picture another person replaced is shown anew, and not deleted unseen`
+- `an address without a branch opens the default one, not the one that was open`
+- `a link goes to the website or the mailbox that was typed, and without marked words its address is the text`
+- `a save without a connection is said once, offers no report, and is unsaid by the next one`
 - `a draft another tab wrote meanwhile stays when this tab only looked`
+- `a save leaves the newer draft another tab wrote of the same article`
+- `a save to a repository that took the name of the open one is refused, and nothing typed is lost`
 - `a file that is a list stays one, whatever its fields are called`
 - `a new entry keeps the file name that was typed, and opens as the saved one while its save runs`
 - `a draft mark that is required is said for an article that is published at once`
@@ -741,6 +909,9 @@ served`.
 - `the drafts are there again after the repository was renamed on GitHub`
 - `a duplicate and a new entry have drafts of their own`
 - `a new entry takes the next name when another person has its own`
+- `the next name gets what was published, not what was typed since`
+- `a picture that was replaced by one with a longer name is not saved`
+- `a text that should be in several languages in one file is shown and not changed`
 - `a text file keeps its Windows line ends`
 - `a token that may not write is asked for anew, and what was typed is there again`
 - `a repository that was renamed on GitHub opens once`
@@ -769,5 +940,7 @@ served`.
 - `an article is written with a picture and saved as one commit`
 - `the content manager works with the keyboard and at phone width`
 - `every target of the content manager is 44 px high` (on a tablet)
+- `what was typed right before the page is loaded anew is kept`
+- `a form keeps its fields in their frames and its heading apart, and says a problem in red`
 - `a source block is cut, copied and dragged whole, however new the selection is`
 - `a website without .pages.yml opens with what was found`

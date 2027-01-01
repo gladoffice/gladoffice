@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // The SmartArt layout gallery and node panel Slides and Docs share (docs/spec/smartart.md).
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { createRawSnippet, flushSync, mount, unmount } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import { DIAGRAM_LAYOUTS, type DiagramAction } from '@gladoffice/diagram-core'
@@ -13,6 +15,16 @@ afterEach(async () => {
   if (host) await unmount(host)
   host = undefined
   document.body.replaceChildren()
+})
+
+it("the layout gallery's buttons do not take the browser's own look where the app has no reset", () => {
+  const source = readFileSync(
+    resolve(__dirname, '../src/svelte/DiagramLayoutGallery.svelte'),
+    'utf8',
+  )
+  const rule = /\.diagram-layout \{[^}]*\}/.exec(source)![0]
+  expect(rule).toContain('border: 0;')
+  expect(rule).toContain('background: none;')
 })
 
 it('the layout gallery draws every layout and picks one', () => {

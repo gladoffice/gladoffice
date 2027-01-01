@@ -87,7 +87,7 @@
     {
       "glyph": "image-plus",
       "title": "Inserisci immagini",
-      "text": "File › Inserisci immagine…, un'immagine trascinata o incollata aggiunge una PNG, JPEG, WebP, GIF o SVG. Viene conservata dentro il disegno, così il file resta unico."
+      "text": "File › Inserisci immagine…, un'immagine trascinata o incollata aggiunge una PNG, JPEG, WebP, GIF o SVG. Viene conservata dentro il disegno, così il file resta unico. Modifica › **Ricalco immagine…** trasforma un’immagine inserita in forme, un gruppo per colore, e può mantenerne il testo come testo in un font corrispondente."
     },
     {
       "glyph": "layout-grid",

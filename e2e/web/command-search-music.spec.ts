@@ -109,8 +109,9 @@ test('music: Run executes a command, Undo reverts it, value pickers have no Run'
 }) => {
   const root = await open(page)
   const bars = root.locator('.music-bar-number')
-  await expect(bars.first()).toBeVisible({ timeout: 60_000 })
-  const count = await bars.count()
+  // a new song's eight bars: the staff draws a system at a time, so a first look counts fewer
+  const count = 8
+  await expect(bars).toHaveCount(count, { timeout: 60_000 })
   // a bar is selected, so Add bar can run
   await bars.first().click()
   const field = root.locator(

@@ -54,6 +54,7 @@ import {
 } from './compare-ppr'
 import { splitContentControlHalves } from './content-control'
 import { NEW_PICTURE_TOKEN_PREFIX, paraMarkRevisionXml, setParaMarkRevision } from './generate'
+import { asLockedBox } from './glad/box-in-text'
 import { NOTE_PART_PATH, type NoteKind } from './notes'
 import { parseRels, resolveMainDocumentPath, resolveRelationshipTargetPath } from './parse-package'
 import {
@@ -1196,7 +1197,7 @@ export function diffTrackedText(
 /** the comparable units of a document, in body order */
 function unitsOf(parsed: ParsedDocFull, markup: boolean, keepDeleted: boolean): Unit[] {
   const out: Unit[] = []
-  parsed.blocks.forEach((block, index) => {
+  parsed.blocks.map(asLockedBox).forEach((block, index) => {
     if (block.hidden || (!keepDeleted && block.blockRevision?.kind === 'del')) return
     const textual = Array.isArray(block.runs)
     out.push({ index, block, textual, text: contentSignature(block, markup) })

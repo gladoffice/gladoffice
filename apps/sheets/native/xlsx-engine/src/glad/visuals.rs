@@ -50,6 +50,27 @@ pub(crate) fn data_table(chart: Option<Node<'_, '_>>) -> Option<ChartDataTable> 
     })
 }
 
+/// What a line or stock plot draws across its own series at each category.
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ChartRangeMarks {
+    pub high_low: bool,
+    pub up_down: bool,
+    /// The same number for the series of one plot: two line plots have two axes.
+    pub plot: usize,
+}
+
+pub(crate) fn range_marks(series: Node<'_, '_>) -> Option<ChartRangeMarks> {
+    let plot = series.parent()?;
+    let has = |name| plot.children().any(|node| node.has_tag_name(name));
+    let (high_low, up_down) = (has("hiLowLines"), has("upDownBars"));
+    (high_low || up_down).then(|| ChartRangeMarks {
+        high_low,
+        up_down,
+        plot: plot.prev_siblings().count(),
+    })
+}
+
 /// A flag of a series' trendline (`dispEq`, `dispRSqr`).
 pub(crate) fn trendline_flag(series: Node<'_, '_>, name: &str) -> Option<bool> {
     series

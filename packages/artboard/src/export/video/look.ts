@@ -24,7 +24,7 @@ export const gradedCanvas = (film: Film | undefined, scratch: Scratch) =>
   film && gradeFilter(film) ? scratch('film') : null
 
 /** a canvas of `w` × `h` with its 2D context, on the page or in a worker */
-export function canvasOf(w: number, h: number) {
+function canvasOf(w: number, h: number) {
   const canvas =
     typeof OffscreenCanvas !== 'undefined'
       ? new OffscreenCanvas(w, h)

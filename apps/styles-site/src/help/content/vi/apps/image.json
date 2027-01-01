@@ -50,7 +50,7 @@
     {
       "glyph": "bandage",
       "title": "Chỉnh sửa và xóa vật thể",
-      "text": "Có Cọ nhân bản, Cọ chữa lành, Cọ chữa lành điểm, Vá và Tô theo nội dung. Chọn một vùng để Tô theo nội dung tái tạo vùng đó dựa trên kết cấu xung quanh, ở độ phân giải đầy đủ."
+      "text": "Có Cọ nhân bản, Cọ chữa lành, Cọ chữa lành điểm, Vá và Tô theo nội dung. Chọn một vùng để Tô theo nội dung tái tạo vùng đó dựa trên kết cấu xung quanh, ở độ phân giải đầy đủ. Trong menu Bộ lọc, **Làm mịn da…** làm đều màu da và giữ nguyên lỗ chân lông, còn **Thay bầu trời…** đưa vào một trong bốn bầu trời hoặc một ảnh của bạn. Cả hai đều chạy không cần AI."
     },
     {
       "glyph": "sparkles",
@@ -189,7 +189,7 @@
       "h2": "Giới hạn",
       "list": [
         {
-          "text": "Trình chỉnh sửa hiển thị và vẽ ở 8 bit mỗi kênh màu. PNG hoặc TIFF 16 bit vẫn được lưu ở 16 bit khi thay đổi duy nhất của bạn là lớp điều chỉnh Độ sáng/Tương phản, Mức, Đường cong, Đảo màu hoặc Nhiệt độ và sắc thái; mọi chỉnh sửa khác cho 8 bit, và một thông báo cho biết điều đó khi mở tệp. PSD 16 bit được mở ở 8 bit."
+          "text": "Trình chỉnh sửa hiển thị và vẽ ở 8 bit mỗi kênh màu. PNG hoặc TIFF 16 bit vẫn được lưu ở 16 bit khi thay đổi duy nhất của bạn là các lớp điều chỉnh, có hoặc không có mặt nạ, trừ Ngưỡng và Bản đồ chuyển màu; menu Ảnh thêm các điều chỉnh của nó vào ảnh như vậy dưới dạng lớp. Mọi chỉnh sửa khác cho 8 bit, và một thông báo cho biết điều đó khi mở tệp. PSD 16 bit được mở ở 8 bit."
         },
         {
           "text": "Ảnh JPEG, PNG, WebP hoặc PSD đã thay đổi vẫn giữ dữ liệu máy ảnh và vị trí, kể cả khi bạn lưu thành một định dạng khác trong số này. Để tạo bản sao không có chúng, dùng Tệp › Chuyển đổi hàng loạt…. Màu được chuyển sang sRGB; chỉ tệp PSD và TIFF giữ cấu hình màu. Ảnh chưa thay đổi được lưu như tệp gốc."

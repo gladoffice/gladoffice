@@ -854,7 +854,7 @@ export const nl = {
   appRealExcelTable: 'Echte Excel-tabel',
   appGroupIllustrations: 'Illustraties',
   appPictures: 'Afbeeldingen',
-  appPictureTypes: 'PNG, JPEG, GIF',
+  appPictureTypes: 'PNG, JPEG, GIF, WebP, AVIF',
   appShapes: 'Vormen',
   appInsertShapeTitle: 'Een vorm invoegen bij de selectie',
   ribbonShapeGroupLines: 'Lijnen',

@@ -117,7 +117,7 @@
           "text": "Afdrukken en PDF exporteren verwerken maximaal 50.000 cellen tegelijk; stel voor grotere werkbladen een Afdrukbereik in."
         },
         {
-          "text": "Een tekstbestand van meer dan 250.000 cellen bewaart je getypte waarden en ingevoegde of verwijderde rijen en kolommen. Na een formule, een doorgevoerd bereik of verplaatste cellen sla je het op als `.xlsx`."
+          "text": "Om te sorteren, cellen te verplaatsen en duplicaten te verwijderen in een werkmap van meer dan 50.000 cellen moet die helemaal geladen zijn, wat de app tot 250.000 cellen aanbiedt. Een werkmap van die grootte met formules kan zo niet worden herschikt, en de app zegt dat. Een tekstbestand van meer dan 250.000 cellen bewaart getypte waarden, doorgevoerde gebieden, de resultaten van formules, binnen het blad verplaatste cellen en ingevoegde of verwijderde rijen en kolommen. Na knippen naar of van een ander blad, of bij een formule die meerdere cellen vult of hele kolommen leest, sla je het op als `.xlsx`."
         },
         {
           "text": "Rijen invoegen, verwijderen of sorteren kan niet worden opgeslagen in een werkblad waarvan de gegevens uitgepakt groter zijn dan 64 MiB. De app zegt dat en laat het bestand zoals het was."

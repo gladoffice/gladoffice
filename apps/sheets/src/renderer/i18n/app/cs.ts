@@ -822,7 +822,7 @@ export const cs = {
   appRealExcelTable: 'Skutečná tabulka Excelu',
   appGroupIllustrations: 'Ilustrace',
   appPictures: 'Obrázky',
-  appPictureTypes: 'PNG, JPEG, GIF',
+  appPictureTypes: 'PNG, JPEG, GIF, WebP, AVIF',
   appShapes: 'Tvary',
   appInsertShapeTitle: 'Vložit tvar u výběru',
   ribbonShapeGroupLines: 'Čáry',

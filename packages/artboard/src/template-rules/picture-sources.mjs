@@ -7,6 +7,8 @@
  * validator, the picture records, the render tools, the loaders and the extraction tool
  * share it.
  */
+import { isDecorative } from './decorative.mjs'
+import { hasLibraryAlt, setLibraryAlt } from './library-alt.mjs'
 
 /**
  * @typedef {{
@@ -38,6 +40,33 @@ export function forEachPictureSource(template, fn) {
       fn({ field: 'background', holder: p.backgroundImage, page })
     visit(p.elements, page)
   })
+}
+
+/**
+ * Gives each picture that shows something and has no `alt` of its own the library's text that
+ * `altOf` has for it, or none; returns them with their `texts` keys
+ * (docs/spec/document-accessibility.md, Part G).
+ * @param {{ pages?: { id?: string, elements?: any[] }[] }} template
+ * @param {(name: string, key: string) => string | undefined} altOf
+ */
+export function describePictures(template, altOf) {
+  /** @type {{ key: string, name: string }[]} */
+  const wanted = []
+  const visit = (elements, page) => {
+    for (const el of elements ?? []) {
+      if (isDecorative(el)) continue
+      if (el.type === 'group') visit(el.children, page)
+      if (el.type !== 'image' || !(el.alt === undefined || hasLibraryAlt(el))) continue
+      // a template in the editor has its pictures' addresses already, and their names beside them
+      const name = assetName(el.src) ?? el.picture ?? ''
+      if (!name && !el.alt) continue
+      const key = `${page}/${el.id}#alt`
+      wanted.push({ key, name })
+      setLibraryAlt(el, altOf(name, key))
+    }
+  }
+  for (const page of template.pages ?? []) visit(page.elements, page.id)
+  return wanted
 }
 
 /** The file name in an `asset:<file>` source, else undefined. */

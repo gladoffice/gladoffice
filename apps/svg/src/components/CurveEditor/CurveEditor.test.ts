@@ -105,6 +105,8 @@ describe('curve editor', () => {
       [...view.container.querySelectorAll('.curve-editor-legend li')].map((li) => li.textContent),
     ).toEqual(['a Opacity', 'a Position X'])
     expect(key('fade1').getAttribute('aria-label')).toBe('a Opacity key at 1000 ms')
+    // without a range a screen reader makes a percentage of the number
+    expect(key('move1').getAttribute('aria-valuetext')).toBe('110')
     // one segment per track: its two handles, none after the last key
     expect(view.container.querySelectorAll('.curve-editor-handle')).toHaveLength(4)
     expect(handle('fade0', 'p1')).not.toBeNull()

@@ -2,8 +2,17 @@
 // The Docs PDF's tags, what a screen reader walks (docs/spec/document-accessibility.md, Part B).
 import { expect, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
-import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFRef } from 'pdf-lib'
+import {
+  PDFArray,
+  PDFDict,
+  PDFDocument,
+  PDFHexString,
+  PDFName,
+  type PDFRawStream,
+  PDFRef,
+} from 'pdf-lib'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
+import { writeDocInfo } from '../../packages/ooxml-repair/src/doc-info-write'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 
 const p = (text: string, props = '') =>
@@ -44,7 +53,7 @@ test('Export PDF tags headings, lists, tables, pictures and links in reading ord
   test.slow()
   await fallbackFileApis(page)
   await page.goto('/')
-  const bytes = await buildDocx({
+  const plain = await buildDocx({
     headerXml: p('Page header'),
     withNumbering: true,
     withImage: true,
@@ -68,6 +77,8 @@ test('Export PDF tags headings, lists, tables, pictures and links in reading ord
     extraRels:
       '<Relationship Id="costs" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.org/costs" TargetMode="External"/>',
   })
+  const info = { title: 'Costs & prices', language: ['en-GB'] }
+  const bytes = await writeDocInfo(new Uint8Array(plain), 'docx', info, true)
   await dropFile(
     page,
     'Tagged.docx',
@@ -120,5 +131,10 @@ test('Export PDF tags headings, lists, tables, pictures and links in reading ord
     '   TD',
     ' P',
   ])
-  expect(pdf.catalog.lookup(name('Lang'), PDFHexString).decodeText()).toBe('en')
+  expect(pdf.catalog.lookup(name('Lang'), PDFHexString).decodeText()).toBe('en-GB')
+  // nothing is missing, so the file says that it keeps PDF/UA
+  const metadata = pdf.catalog.lookup(name('Metadata')) as PDFRawStream
+  const said = new TextDecoder().decode(metadata.contents)
+  expect(said).toContain('>Costs &amp; prices</rdf:li>')
+  expect(said).toContain('<pdfuaid:part>1</pdfuaid:part>')
 })

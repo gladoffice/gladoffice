@@ -56,7 +56,7 @@ function pageLeft(paper: Element, para: Element, zoom: number) {
 export function syncIndents(view: EditorView, opened = false): void {
   let wrote = false
   for (const img of view.dom.querySelectorAll<HTMLElement>(
-    '[class*=doc-inline-img--wrap-],.doc-inline-img-anchor>img',
+    '[class*=doc-inline-img--wrap-],.doc-inline-img-anchor>img,.doc-box-in-text',
   )) {
     const para = img.closest<HTMLElement>(PARAGRAPH)
     if (!para) continue
@@ -66,7 +66,7 @@ export function syncIndents(view: EditorView, opened = false): void {
     const left =
       n(cs.marginLeft) +
       n(cs.borderLeftWidth) +
-      (img.matches('.doc-inline-img-anchor>img') ? 0 : n(cs.paddingLeft))
+      (img.matches('.doc-inline-img-anchor>img,.doc-box-in-text--over') ? 0 : n(cs.paddingLeft))
     const box = img.closest<HTMLElement>('.doc-inline-img-band') ?? img
     const paper = img.closest('.page-wrap')
     const zoom = zoomOf(img)

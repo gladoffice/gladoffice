@@ -32,7 +32,7 @@ const FIRST = 'xl/worksheets/sheet1.xml'
 
 const block = (ranges: string, rule: string) =>
   `<conditionalFormatting sqref="${ranges}">${rule}</conditionalFormatting>`
-// what the grid cannot show: a date rule, "contains" without its text, the borders of the style
+// what the grid cannot show: "contains" without its text, the borders of the style
 const FORMATS =
   block(
     'A2:A9 C2:C9',
@@ -552,6 +552,17 @@ describe('the rules of the file', () => {
       .sort(([, , a], [, , b]) => Number(a) - Number(b))
       .map(([, type]) => type)
     expect(order).toEqual(['cellIs', 'expression', 'timePeriod', 'containsText', 'dataBar'])
+  }, 60_000)
+
+  it('a date rule is shown by its own formula and saved as it was', async () => {
+    const live = await open()
+    const shown = gridRules(live, SHEET).map(({ rule }) => (rule as { value?: unknown }).value)
+    expect(shown).toContain('=FLOOR(A2,1)=TODAY()')
+    make(live)
+    const dated = (xml: string) => fileRules(xml).filter((rule) => rule.includes('timePeriod'))
+    expect(dated(xmlOf(await live.save()))).toEqual(
+      (await moved([])).filter((rule) => rule.includes('timePeriod')),
+    )
   }, 60_000)
 
   it('move with inserted and deleted lines, also those the grid does not show', async () => {

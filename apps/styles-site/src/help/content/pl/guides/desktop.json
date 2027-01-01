@@ -10,7 +10,7 @@
       "steps": [
         {
           "title": "Pobierz ją",
-          "text": "Kliknij **Pobieranie i pamięć** na górnym pasku. Kolumna aplikacji komputerowej zawiera instalator dla systemu Windows i dwa pliki dla systemu Linux, `.deb` dla systemów Debian i Ubuntu oraz AppImage dla pozostałych, przy czym Twój system jest na początku."
+          "text": "Kliknij **Pobieranie i pamięć** na górnym pasku. Kolumna aplikacji komputerowej zawiera instalator dla systemu Windows, obraz dysku dla komputerów Mac z układem Apple i dwa pliki dla systemu Linux, `.deb` dla systemów Debian i Ubuntu oraz AppImage dla pozostałych, przy czym Twój system jest na początku."
         },
         {
           "title": "W systemie Windows",
@@ -22,7 +22,7 @@
         },
         {
           "title": "W systemie macOS",
-          "text": "Aplikacja dla systemu macOS to wersja testowa dla komputerów Mac z układem Apple i systemem macOS 13 lub nowszym. Pobierz `GladOffice-macos-arm64.dmg` z wydań GladOffice w serwisie GitHub, otwórz go i przeciągnij GladOffice do folderu Aplikacje. Aplikacja nie jest jeszcze podpisana ani poświadczona notarialnie przez Apple, więc za pierwszym razem system macOS ją blokuje: otwórz ją raz i zamknij ostrzeżenie przyciskiem **Gotowe**, a nie **Przenieś do Kosza**. Następnie w ciągu około godziny przejdź do Ustawienia systemowe › Prywatność i ochrona, wybierz **Otwórz mimo to** i potwierdź."
+          "text": "Aplikacja dla systemu macOS to wersja testowa dla komputerów Mac z układem Apple i systemem macOS 13 lub nowszym. Otwórz pobrany plik `GladOffice-macos-arm64.dmg` i przeciągnij GladOffice do folderu Aplikacje. Aplikacja nie jest jeszcze podpisana ani poświadczona notarialnie przez Apple, więc za pierwszym razem system macOS ją blokuje: otwórz ją raz i zamknij ostrzeżenie przyciskiem **Gotowe**, a nie **Przenieś do Kosza**. Następnie w ciągu około godziny przejdź do Ustawienia systemowe › Prywatność i ochrona, wybierz **Otwórz mimo to** i potwierdź."
         }
       ],
       "list": [
@@ -39,7 +39,7 @@
           "text": "Wszystko, czego potrzeba do otwarcia, konwersji i zapisania dokumentu, znajduje się w aplikacji: konwerter dokumentów, rozpoznawanie tekstu we wszystkich 21 językach i **Usuń tło**. Nic z tego nie jest pobierane przy pierwszym użyciu."
         },
         {
-          "text": "Natomiast **Inteligentne odszumianie** w edytorze obrazów i rozpoznawanie mowy (**Transkrybuj mowę…**, **Dyktuj**) przy pierwszym użyciu pobierają swój model ze strony GladOffice."
+          "text": "Natomiast **Inteligentne odszumianie** w edytorze obrazów i rozpoznawanie mowy (**Transkrybuj mowę…**, **Dyktuj**) przy pierwszym użyciu pobierają swój model ze strony GladOffice. Do rozpoznawania tekstu i mowy aplikacja oferuje na komputerze z wystarczającą ilością wolnej pamięci większy model, który robi mniej błędów. Narzędzie pokazuje jego rozmiar i niczego nie pobiera, dopóki się nie zgodzisz; możesz go potem usunąć w Ustawieniach."
         },
         {
           "text": "Szablony, obrazy z biblioteki i czcionki GladOffice nadal są pobierane z witryn GladOffice przy pierwszym użyciu i zostają w pamięci podręcznej aplikacji. Dokument, który używa tylko czcionek Twojego systemu i żadnych obrazów z biblioteki, działa w pełni bez połączenia."

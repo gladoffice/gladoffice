@@ -77,7 +77,7 @@
     {
       "glyph": "monitor-down",
       "title": "Ghi màn hình",
-      "text": "Phần tử › Video và âm thanh › **Ghi màn hình** ghi màn hình, một cửa sổ hoặc một thẻ tối đa 10 phút thành một cảnh riêng, kèm micrô và camera nếu bạn chọn. **Phóng to nơi có thao tác** thêm các đoạn phóng to vào những chỗ có nhiều hoạt động, bạn có thể di chuyển hoặc xóa chúng trên dòng thời gian."
+      "text": "Phần tử › Video và âm thanh › **Ghi màn hình** ghi màn hình, một cửa sổ hoặc một thẻ thành một cảnh riêng, kèm micrô và camera nếu bạn chọn. Cứ sau 10 phút, bản ghi tiếp tục sang một cảnh mới, tối đa bằng 30 phút của video. **Phóng to nơi có thao tác** thêm các đoạn phóng to vào những chỗ có nhiều hoạt động, bạn có thể di chuyển hoặc xóa chúng trên dòng thời gian; với bản ghi màn hình làm ở nơi khác, tính năng này nằm trong menu của đoạn đó."
     },
     {
       "glyph": "chart-column",

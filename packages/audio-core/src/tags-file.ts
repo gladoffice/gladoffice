@@ -23,6 +23,7 @@ import { CHAPTER_COMMENT, commentChapters, id3Frame, type Chapter } from './chap
 import { oggCrc } from './encoders/ogg-mux'
 import { LIMITS } from './project-fields'
 import { cleanProjectMeta, type ProjectMeta } from './project-meta'
+import { isGladsoundBytes, isScoreBytes } from './score-bytes'
 import { ascii, concat, plainBytes, TAG_IDS, tagItems, type FlacBlock, type Kind } from './tags'
 
 /**
@@ -740,6 +741,8 @@ export function readSoundTags(given: Uint8Array): SoundTagsRead {
     if (head === 'OggS') return done(oggRead(bytes), 'vorbis')
     if (ascii(bytes, 0, 3) === 'ID3' || isMpegFrame(bytes)) return done(id3Read(bytes), 'id3')
     if (ascii(bytes, 4) === 'ftyp') return done(m4aRead(bytes), 'mp4')
+    // our own documents have their Info and no tags beside it
+    if (isGladsoundBytes(bytes) || isScoreBytes(bytes)) return done(emptyRead(), 'vorbis')
     return fail('the tags of this file type are not read')
   } catch (err) {
     return { unreadable: err instanceof TagError ? err.message : 'its tags are damaged' }

@@ -220,7 +220,7 @@ const reactCore =
   /\/node_modules\/react\/(?:index|jsx-runtime|cjs\/react(?:-jsx-runtime)?\.production)\.js/
 const shellLanguage = /\/packages\/i18n\/src\/(?:index|key-names)\.ts$/
 const offThread =
-  /\/packages\/markdown-docx\/src\/(?:off-thread|markup-jobs|diagrams-core)\.ts$|\/packages\/platform\/src\/(?:timed-worker|content-digest-off-page|content-digest-job)\.ts$|\/node_modules\/w3c-keyname\//
+  /\/packages\/markdown-docx\/src\/(?:off-thread|markup-jobs|diagrams-core)\.ts$|\/packages\/platform\/src\/(?:timed-worker|shared-strings|content-digest-off-page|content-digest-job)\.ts$|\/node_modules\/w3c-keyname\//
 const exportFonts = /\/packages\/artboard\/src\/(?:fonts\/embed|text\/list)\.ts$/
 const fileMenuParts =
   /\/packages\/ui\/src\/(?:FileMenu\.svelte|QuickAccess\.svelte|command-search\/button\.ts|svelte\/(?:Icon|MenuBar|LibraryButton|ShortcutsButton)\.svelte|strings-file-menu\.ts|file-menu-locales\/en\.ts|file-menu\.css|menu-bar-styles\.ts|menu-bar\.css\?inline)(?:\?|$)|\/node_modules\/lucide\/dist\/esm\/icons\/(?:save|undo-2|redo-2)\.mjs\?lucide-for=ui$/

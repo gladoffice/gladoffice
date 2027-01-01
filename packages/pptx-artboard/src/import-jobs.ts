@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { packStrings } from '@gladoffice/platform/shared-strings'
 import type { CallContext } from '@gladoffice/platform/timed-worker'
 import { PartTooLargeError } from '@gladoffice/platform/zip-parts'
 import { decodeEmbeddedFonts, type EmbeddedFont } from './embedded-fonts'
@@ -80,28 +81,34 @@ export async function runImportJob(
       request.bytes,
       options(request, call),
       async (pictures, report) => {
+        // a file used on many slides is drawn, or sent to the page, once
+        const done = new Map<Uint8Array, { url: string | null; copy?: Uint8Array<ArrayBuffer> }>()
         for (const { bytes, ext, target, context } of pictures) {
           const data = bytes()
-          const url = data ? await rasterizeInWorker(data, ext) : null
-          if (url) {
-            applyRaster(target, url)
+          let drawn = data && done.get(data)
+          if (data && !drawn) {
+            const url = await rasterizeInWorker(data, ext)
+            drawn = url ? { url } : { url, copy: new Uint8Array(data) }
+            if (drawn.copy) buffers.push(drawn.copy.buffer)
+            done.set(data, drawn)
+          }
+          if (drawn?.url) {
+            applyRaster(target, drawn.url)
             continue
           }
           // Keep all misses in picture order, including a missing part, for the report.
-          const copy = data && new Uint8Array(data)
-          if (copy) buffers.push(copy.buffer)
           applyRaster(target, `gladoffice-pptx-raster:${deferred.length}`)
           deferred.push({
             target,
             ext,
-            bytes: copy,
+            bytes: drawn?.copy,
             slide: context.report === report ? context.index : undefined,
           })
         }
       },
     )
     call.transfer([...buffers, ...fontBuffers(imported.fonts)])
-    return { imported, deferred }
+    return packStrings({ imported, deferred })
   } catch (error) {
     // The editor localizes this error using its limit, which timed-worker cannot carry.
     if (error instanceof PartTooLargeError) {

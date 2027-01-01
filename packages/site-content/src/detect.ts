@@ -6,6 +6,7 @@ import { isData, type Data } from './data'
 import { bodyField, fieldsOf, isPicture, labelOf, most, type Library } from './detect-fields'
 import { BODY, readEntry } from './entry'
 import { entriesIn } from './files'
+import { projectAt } from './project'
 import type { OpenContent } from './repository'
 
 const MOST_SAMPLES = 40
@@ -205,12 +206,27 @@ function picturesOf(value: unknown): string[] {
 }
 
 /** The library the articles take their pictures from: a folder, and how they write it. */
-function mediaIn(samples: Sample[], paths: string[]): Library | undefined {
+function mediaIn(
+  groups: { root: string; samples: Sample[] }[],
+  paths: string[],
+): Library | undefined {
   const files = new Map<string, string[][]>()
   for (const path of paths.filter(isPicture))
     files.set(nameOf(path), [...(files.get(nameOf(path)) ?? []), path.split('/')])
   const uses: { roots: string; shared: string[] }[] = []
-  for (const { path, values, body } of samples) {
+  const all = groups.map(({ root, samples }) => ({
+    samples,
+    /** the folder of their website, where the repository has several */
+    home: projectAt(paths, root)?.folder ?? '',
+  }))
+  const placed = all.flatMap(({ home, samples }) => samples.map((each) => ({ ...each, home })))
+  for (const { path, values, body, home } of placed) {
+    const own = path.split('/')
+    /** how many steps a file is away from the article */
+    const wayTo = (file: string[]) => {
+      const fork = file.findIndex((part, i) => part !== own[i])
+      return file.length - 2 * (fork < 0 ? file.length : fork)
+    }
     const inText = [
       ...body.matchAll(/!\[[^\]]*\]\(\s*([^)\s]+)|<img[^>]*?\ssrc=["']([^"']+)/g),
     ].map(([, a, b]) => (a ?? b)!)
@@ -219,6 +235,8 @@ function mediaIn(samples: Sample[], paths: string[]): Library | undefined {
       if (parts.length < 2 || /^(?:[a-z]+:|\/\/)/i.test(address)) continue
       let best: { file: string[]; same: number } | undefined
       for (const file of files.get(parts.at(-1)!) ?? []) {
+        // an address that goes up says itself where the file is
+        if (parts[0] !== '..' && !file.join('/').startsWith(home)) continue
         let same = 0
         while (
           same < parts.length &&
@@ -226,7 +244,8 @@ function mediaIn(samples: Sample[], paths: string[]): Library | undefined {
           parts.at(-1 - same) === file.at(-1 - same)
         )
           same++
-        if (same > (best?.same ?? 0)) best = { file, same }
+        if (!best || same > best.same || (same === best.same && wayTo(file) < wayTo(best.file)))
+          best = { file, same }
       }
       // a picture beside its article is in no library
       if (!best || (folderOf(path) && best.file.join('/').startsWith(`${folderOf(path)}/`)))
@@ -240,7 +259,10 @@ function mediaIn(samples: Sample[], paths: string[]): Library | undefined {
       // another file of the same name says nothing
       else if (
         same < 2 &&
-        !(address === `/${file.at(-1)}` && /^(?:public|static)?$/.test(file.slice(0, -1).join('/')))
+        !(
+          address === `/${file.at(-1)}` &&
+          /^(?:public|static)?$/.test(file.slice(0, -1).join('/').slice(home.length))
+        )
       )
         continue
       const [input, output] = [file, parts].map((each) => each.slice(0, -same).join('/'))
@@ -269,12 +291,16 @@ function mediaIn(samples: Sample[], paths: string[]): Library | undefined {
   }
   const usual =
     /^(?:(?:public|static)\/)?(?:images?|img|uploads?|media|assets|photos|pictures)(?=\/)/i
+  const home = most(all.map((each) => each.home)) ?? ''
+  const below = paths.flatMap((path) => (path.startsWith(home) ? [path.slice(home.length)] : []))
   // Hugo and Astro serve their static folder alone
-  const served = paths.some((path) => /^(?:src\/)?content\//.test(path))
-    ? paths.filter((path) => /^(?:public|static)\//.test(path))
-    : paths
+  const served = below.some((path) => /^(?:src\/)?content\//.test(path))
+    ? below.filter((path) => /^(?:public|static)\//.test(path))
+    : below
   const input = most(served.filter(isPicture).flatMap((path) => usual.exec(path)?.[0] ?? []))
-  return input ? { input, output: `/${input.replace(/^(?:public|static)\//i, '')}` } : undefined
+  return input
+    ? { input: home + input, output: `/${input.replace(/^(?:public|static)\//i, '')}` }
+    : undefined
 }
 
 /** What the content list shows of a collection, and the newest first. */
@@ -353,10 +379,7 @@ export async function findContent(content: Source): Promise<Proposal> {
     const toml = mostly(texts, ({ text }) => /^\ufeff?\+\+\+/.test(text))
     return [{ ...group, structured, samples, toml }]
   })
-  const media = mediaIn(
-    read.flatMap(({ samples }) => samples),
-    paths,
-  )
+  const media = mediaIn(read, paths)
 
   const names = new Set<string>()
   const labels = new Set<string>()

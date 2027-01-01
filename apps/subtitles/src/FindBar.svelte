@@ -3,6 +3,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { X } from 'lucide'
+  import { isComposing } from '@gladoffice/ui/composing'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import type { SubtitleController } from './controller.svelte'
 
@@ -31,7 +32,7 @@
     if (find) c.findNext(find, options)
   }}
   onkeydown={(event) => {
-    if (event.key !== 'Escape') return
+    if (event.key !== 'Escape' || isComposing(event)) return
     event.preventDefault()
     event.stopPropagation()
     onClose()

@@ -42,6 +42,7 @@ import {
   withFingerprint,
   type OpCatalog,
 } from '../op-catalog'
+import { altReader, describeTemplate } from '@gladoffice/templates/picture-alts'
 import { templateShardFile } from '@gladoffice/templates/shards'
 import { siteFile, sitePictures, templatesAvailable } from '../library-site'
 import { modelLibraryDir, pictureLibrary, templatesDir } from '../resources'
@@ -527,6 +528,7 @@ export async function loadTemplate(
     })
   }
   if (!libraryId) warnUnknownFields(warn, t, Object.keys(templateSchema.properties))
+  else describeTemplate(t, altReader(join(dirname(file), '..', 'src', 'library')))
   return { ...t, assetDirs }
 }
 

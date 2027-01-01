@@ -781,7 +781,7 @@ export const ar = {
   appRealExcelTable: 'جدول Excel حقيقي',
   appGroupIllustrations: 'رسومات توضيحية',
   appPictures: 'صور',
-  appPictureTypes: 'PNG وJPEG وGIF',
+  appPictureTypes: 'PNG وJPEG وGIF وWebP وAVIF',
   appShapes: 'أشكال',
   appInsertShapeTitle: 'إدراج شكل في التحديد الحالي',
   ribbonShapeGroupLines: 'خطوط',

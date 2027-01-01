@@ -71,6 +71,7 @@
     pinnedCloneCss,
     tableWindows,
   } from '../renderer/pagination-preview-model'
+  import { pagePictureVars } from '../renderer/page-picture-vars'
   import { previewStyle, scopePreviewCss } from '../renderer/preview-style'
   import PreviewFloatImage from './PreviewFloatImage.svelte'
   import PreviewHeaderFooter from './PreviewHeaderFooter.svelte'
@@ -87,6 +88,7 @@
     hf,
     watermark,
     pageColor,
+    pagePicture,
     watermarkDirty,
     watermarkPicture,
     blockMetaOf,
@@ -335,6 +337,11 @@
       >{scopePreviewCss(splitCss, previewId)}</svelte:element
     >{/if}{#if vertCss}<svelte:element this={"style"}
       >{scopePreviewCss(vertCss, previewId)}</svelte:element
+    >{/if}{#if pagePicture}<svelte:element this={"style"}
+      >{scopePreviewCss(
+        `.pv-page{${previewStyle(pagePictureVars(pagePicture))}}`,
+        previewId,
+      )}</svelte:element
     >{/if}{#if leakCss}<svelte:element this={"style"}
       >{scopePreviewCss(leakCss, previewId)}</svelte:element
     >{/if}

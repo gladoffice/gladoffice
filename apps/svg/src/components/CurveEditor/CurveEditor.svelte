@@ -368,6 +368,7 @@
               role="slider"
               aria-label={t('curves.key', { track: name, time: ms(key.time) })}
               aria-valuenow={key.value as number}
+              aria-valuetext={String(key.value)}
               onpointerdown={(event) => startDrag(event, track, { keyId: key.id, handle: null })}
               onfocus={() => {
                 grip = { keyId: key.id, handle: null }

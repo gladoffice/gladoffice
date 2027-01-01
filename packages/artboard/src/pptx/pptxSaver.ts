@@ -3,6 +3,7 @@
 // original): a long save no longer freezes the editor. Where workers are missing, or the
 // worker fails, it saves on the page; where that fails too, the next save asks for a worker again.
 import { region } from '@gladoffice/platform/region'
+import { packStrings } from '@gladoffice/platform/shared-strings'
 import { isStaleChunkError } from '@gladoffice/platform/stale-chunk'
 import { pptx, type PptxBase, type PptxModule } from '../host/capabilities'
 import type { SlideObjects } from '../store/slideClipboard'
@@ -54,6 +55,9 @@ interface PptxSaver {
    * would hold up the page */
   objects(pages: Page[]): Promise<SlideObjects>
 }
+
+/** a picture on many slides goes along once */
+const post = (worker: Worker, message: ToSaver) => worker.postMessage(packStrings(message))
 
 /**
  * A saver that writes each save onto the file as it was opened, in a worker when there is one
@@ -115,14 +119,14 @@ export function pptxSaver(
       job?.reject(new Error(m.message))
     })
     w.addEventListener('error', fail)
-    w.postMessage({ kind: 'open', base: page.base() } satisfies ToSaver)
+    post(w, { kind: 'open', base: page.base() })
     return w
   }
 
   return {
     loaded: (snapshot) => {
       page.loaded(snapshot)
-      worker?.postMessage({ kind: 'loaded', snapshot } satisfies ToSaver)
+      if (worker) post(worker, { kind: 'loaded', snapshot })
     },
     save: (doc) => {
       if (worker === undefined) worker = start()
@@ -131,8 +135,7 @@ export function pptxSaver(
       return new Promise((resolve, reject) => {
         const id = next++
         pending.set(id, { doc, resolve, reject })
-        const message = { kind: 'save', id, doc, copied: copiedIds, region: region() } as const
-        w.postMessage(message satisfies ToSaver)
+        post(w, { kind: 'save', id, doc, copied: copiedIds, region: region() })
       })
     },
     objects: async (pages) => {
@@ -142,7 +145,7 @@ export function pptxSaver(
       return new Promise((resolve) => {
         const id = next++
         asked.set(id, resolve)
-        w.postMessage({ kind: 'objects', id, pages, copied: copiedIds } satisfies ToSaver)
+        post(w, { kind: 'objects', id, pages, copied: copiedIds })
       })
     },
   }

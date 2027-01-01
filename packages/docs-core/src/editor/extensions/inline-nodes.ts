@@ -28,6 +28,7 @@ import {
   emptyFieldLabel,
   drawingAltOf,
   type EqLayout,
+  type TextboxDisplay,
   type TextboxListMarker,
 } from '@gladoffice/docx-engine'
 import { KEPT_ATTR, keptRun } from '../convert/run-kept'
@@ -74,6 +75,7 @@ import {
   paraLineFactor,
 } from './block-attrs'
 import { MARKER_NATURAL_LINE_HEIGHT, substituteMarkerStyles } from './list-numbering'
+import { boxInTextSpec } from './box-in-text-spec'
 import { persistableImage, EMU_PER_PX, floatZIndex } from './pictures'
 import {
   BAND_SHIFT_CSS,
@@ -319,6 +321,9 @@ export const DocInlineImage = Node.create({
       rawRPr: { default: null as string | null, rendered: false },
       /** VML horizontal rule (alone or sharing the paragraph): {colorHex?, thicknessPx?, sizeHalfPoints?, widthPx?, align?}; drawn as a rule on its own line */
       rule: { default: null as InlineRule | null },
+      /** no picture but the paragraph's text box (box-in-text-spec.ts), and it as xml has it */
+      textboxes: { default: null as TextboxDisplay[] | null, rendered: false },
+      boxRead: { default: null as TextboxDisplay | null, rendered: false },
       /** the rule opens a paragraph that goes on with content: compact rule line (Word) */
       leadRule: { default: false },
     }
@@ -363,6 +368,7 @@ export const DocInlineImage = Node.create({
     ]
   },
   renderHTML({ node }) {
+    if (node.attrs.textboxes) return boxInTextSpec(node)
     const rule = node.attrs.rule as InlineRule | null
     // no picture and no rule: a drawing the editor carries unseen (a text-less shape,
     // a chart) so that saving writes it back; it takes no room, as before

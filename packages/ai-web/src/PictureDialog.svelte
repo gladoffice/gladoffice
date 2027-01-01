@@ -244,8 +244,11 @@
       <p class="note" id="{id}-cost" data-picture-cost>
         {t(ask.fill ? 'fillCost' : change ? 'changeCost' : 'cost')}
       </p>
+      <!-- the seconds change every second: a screen reader hears the start only -->
+      <p class="said" role="status" data-picture-said>
+        {running ? t('started') : ''}
+      </p>
       {#if running}
-        <!-- the seconds change every second: a screen reader hears the start only -->
         <p class="note" data-picture-working>{t('working', { seconds })}</p>
       {/if}
       <p class="failure" role="alert" data-picture-failure>{failure}</p>
@@ -319,6 +322,13 @@
     margin: 8px 0 0;
     color: var(--text-secondary);
     overflow-wrap: anywhere;
+  }
+  .said {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .failure {
     margin: 8px 0 0;

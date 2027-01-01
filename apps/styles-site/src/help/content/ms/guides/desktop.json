@@ -10,7 +10,7 @@
       "steps": [
         {
           "title": "Muat turun",
-          "text": "Tekan **Muat turun dan storan** pada bar atas. Lajur desktop menawarkan pemasang untuk Windows dan dua muat turun untuk Linux, `.deb` untuk Debian dan Ubuntu serta AppImage untuk sistem lain, dengan sistem anda disenaraikan dahulu."
+          "text": "Tekan **Muat turun dan storan** pada bar atas. Lajur desktop menawarkan pemasang untuk Windows, imej cakera untuk Mac dengan Apple silicon dan dua muat turun untuk Linux, `.deb` untuk Debian dan Ubuntu serta AppImage untuk sistem lain, dengan sistem anda disenaraikan dahulu."
         },
         {
           "title": "Pada Windows",
@@ -22,7 +22,7 @@
         },
         {
           "title": "Pada macOS",
-          "text": "Apl macOS ialah versi ujian untuk Mac dengan Apple silicon dan macOS 13 atau lebih baharu. Muat turun `GladOffice-macos-arm64.dmg` daripada keluaran GladOffice di GitHub, bukanya dan seret GladOffice ke folder Aplikasi. Apl ini belum ditandatangani atau dinotari oleh Apple, jadi macOS menyekatnya pada kali pertama: buka sekali dan tutup amaran dengan **Selesai**, bukan **Pindahkan ke Sampah**. Kemudian, dalam masa kira-kira sejam, pergi ke Seting Sistem › Privasi & Keselamatan, pilih **Buka Juga** dan sahkan."
+          "text": "Apl macOS ialah versi ujian untuk Mac dengan Apple silicon dan macOS 13 atau lebih baharu. Buka fail `GladOffice-macos-arm64.dmg` yang dimuat turun dan seret GladOffice ke folder Aplikasi. Apl ini belum ditandatangani atau dinotari oleh Apple, jadi macOS menyekatnya pada kali pertama: buka sekali dan tutup amaran dengan **Selesai**, bukan **Pindahkan ke Sampah**. Kemudian, dalam masa kira-kira sejam, pergi ke Seting Sistem › Privasi & Keselamatan, pilih **Buka Juga** dan sahkan."
         }
       ],
       "list": [
@@ -39,7 +39,7 @@
           "text": "Semua yang diperlukan untuk membuka, menukar dan menyimpan dokumen ada di dalam apl: penukar dokumen, pengecaman teks dalam kesemua 21 bahasa dan **Alih keluar latar belakang**. Tiada satu pun dimuat turun semasa penggunaan pertama."
         },
         {
-          "text": "**Pengurangan hingar pintar** dalam editor imej dan pengecaman pertuturan (**Transkripsikan pertuturan…**, **Imlak**) memuat turun modelnya daripada laman GladOffice, kali pertama anda menggunakannya."
+          "text": "**Pengurangan hingar pintar** dalam editor imej dan pengecaman pertuturan (**Transkripsikan pertuturan…**, **Imlak**) memuat turun modelnya daripada laman GladOffice, kali pertama anda menggunakannya. Bagi pengecaman teks dan pengecaman pertuturan, pada komputer dengan memori bebas yang mencukupi, apl menawarkan model yang lebih besar yang membuat kurang kesilapan. Alat itu menunjukkan saiznya dan tidak memuat turun apa-apa sehingga anda bersetuju; anda boleh membuangnya semula dalam Tetapan."
         },
         {
           "text": "Templat, imej pustaka dan fon GladOffice masih diambil dari tapak GladOffice semasa penggunaan pertama, lalu kekal dalam cache apl. Dokumen yang hanya menggunakan fon sistem anda dan tiada imej pustaka berfungsi sepenuhnya tanpa sambungan."

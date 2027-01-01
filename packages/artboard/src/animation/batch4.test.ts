@@ -384,6 +384,7 @@ describe('shader-bg', () => {
     const mounted: { id: string | null; s: PieceStep }[] = []
     const player = artboardPlayer(root, buildTimeline(page([backdrop(), text]), CTX), () => ({
       mount: (el, s) => (mounted.push({ id: el.getAttribute('data-el-id'), s }), []),
+      wrap: () => [],
       restore: () => undefined,
       restoreAll: () => undefined,
     }))

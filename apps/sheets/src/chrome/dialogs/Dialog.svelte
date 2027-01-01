@@ -6,7 +6,7 @@
      dialog's `gladoffice-dialog-actions`) and its native controls the shared form look
      (`gladoffice-form`), docs/spec/shell.md, UI consistency. -->
 <script lang="ts">
-  import type { Snippet } from 'svelte'
+  import { onDestroy, tick, type Snippet } from 'svelte'
   import { modal, onBackdrop } from '@gladoffice/ui/modal'
   import { getChrome } from '../context'
 
@@ -32,6 +32,12 @@
   } = $props()
 
   const chrome = getChrome()
+
+  // `modal` gives the focus back to the opener, which a ribbon that folded meanwhile took away
+  onDestroy(async () => {
+    await tick()
+    if (document.activeElement === document.body) chrome.actions.focusGrid()
+  })
 
   /** a click on the backdrop: the dialog itself, outside its box */
   function onClick(event: MouseEvent): void {

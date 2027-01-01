@@ -3513,6 +3513,8 @@ export default {
   'No problems found': 'Tidak ada masalah',
   'The design could not be checked': 'Desain tidak dapat diperiksa',
   Fix: 'Perbaiki',
+  Error: 'Kesalahan',
+  Warning: 'Peringatan',
   'Text does not fit its box': 'Teks tidak muat di kotaknya',
   'Letters are too far apart': 'Spasi huruf terlalu lebar',
   'Text runs off the page': 'Teks melewati batas halaman',
@@ -3627,4 +3629,6 @@ export default {
   'Choose at most {count} photos at a time.': 'Pilih paling banyak {count} foto sekaligus.',
   'No steady beat was heard in the music, so the photos change at even times.':
     'Tidak terdengar ketukan yang teratur dalam musik, sehingga foto berganti dalam selang waktu yang sama.',
+  'This browser cannot draw some of the blurs, shadows and color changes in a video, so they are missing. Chrome, Edge and Firefox can.':
+    'Peramban ini tidak dapat menggambar sebagian efek buram, bayangan, dan perubahan warna dalam video, sehingga efek tersebut tidak ada. Chrome, Edge, dan Firefox dapat melakukannya.',
 } satisfies Record<keyof typeof en, string>

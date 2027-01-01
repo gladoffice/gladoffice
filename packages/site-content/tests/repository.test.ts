@@ -136,6 +136,38 @@ it('an entry deleted meanwhile, and a new one whose name was taken, are conflict
   )
 })
 
+it('a rename of an entry another person renamed meanwhile is a conflict, and one sent twice is none', async () => {
+  const { github, content } = await site({ 'posts/a.md': post('A') })
+  const rename = [
+    { path: 'posts/a.md', base: content.shaOf('posts/a.md') },
+    { path: 'posts/b.md', content: post('A') },
+  ]
+  github.push({ 'posts/a.md': null, 'posts/c.md': post('A') })
+  await expect(content.save(rename, 'Rename')).rejects.toMatchObject({
+    path: 'posts/a.md',
+    sha: undefined,
+  })
+  expect(Object.keys(github.files()).sort()).toEqual(['.pages.yml', 'posts/c.md'])
+  // the answer of the first try was lost
+  github.push({ 'posts/c.md': null, 'posts/b.md': post('A') })
+  const commits = github.commits.size
+  expect(await content.save(rename, 'Rename')).toBeUndefined()
+  expect(github.commits.size).toBe(commits)
+})
+
+it('a repository that took the name of the opened one gets nothing', async () => {
+  const { github, content } = await site({ 'posts/a.md': post('A') })
+  github.state.id = 8
+  const commits = github.commits.size
+  const change = { path: 'posts/new.md', content: post('New') }
+  await expect(content.save([change], 'Add')).rejects.toMatchObject({ reason: 'repository' })
+  await expect(content.refresh()).rejects.toMatchObject({ reason: 'repository' })
+  expect(github.commits.size).toBe(commits)
+  github.state.id = 7
+  await content.save([change], 'Add')
+  expect(github.files()).toHaveProperty(['posts/new.md'])
+})
+
 it('a slow look at the repository during a save hides no change of another person', async () => {
   const { github, content, slowly } = await site({ 'posts/a.md': post('A') })
   const base = content.shaOf('posts/a.md')

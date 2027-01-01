@@ -29,6 +29,7 @@ export default {
   'menu.view.animateMode': 'Mode Animasi',
   'menu.view.snap': 'Snap',
   'menu.view.runScriptPreview': 'Jalankan pratinjau skrip',
+  'menu.view.recordScript': 'Rekam skrip sebagai animasi',
   'preview.close': 'Tutup pratinjau',
   'menu.assets': 'Aset',
   'menu.assetsTip': 'Sisipkan dari pustaka aset SVG',
@@ -893,4 +894,20 @@ export default {
   'artboards.make': 'Buat artboard',
   'artboards.artboard': 'Artboard',
   'artboards.hint': 'Bagian gambar yang diekspor sebagai file tersendiri.',
+  'record.running': 'Merekam apa yang dilakukan skrip…',
+  'record.loop': 'Skrip kini menjadi animasi yang berulang setiap {seconds} dtk.',
+  'record.still': 'Skrip kini menjadi animasi berdurasi {seconds} dtk yang diputar sekali.',
+  'record.endless':
+    'Gerakannya tidak pernah berulang, jadi {seconds} dtk pertamanya kini menjadi animasi.',
+  'record.static':
+    'Skrip tidak menggerakkan apa pun. Yang digambarnya kini menjadi bagian dari gambar.',
+  'record.nothing': 'Skrip tidak mengubah apa pun yang dapat direkam.',
+  'record.failed': 'Skrip tidak dapat direkam.',
+  'record.lost.pointer':
+    'Yang dilakukannya saat klik, tombol ditekan, atau penunjuk digerakkan tidak disertakan.',
+  'record.lost.random': 'Skrip memakai angka acak: ini hasil satu kali jalan.',
+  'record.lost.other':
+    'Perubahan yang tidak memiliki keyframe di sini, seperti teks, gradien, atau kemiringan, tidak disertakan.',
+  'record.lost.many': 'Hanya {count} elemen pertama yang ditambahkannya yang dipertahankan.',
+  'record.lost.error': 'Skrip melaporkan kesalahan saat berjalan.',
 } satisfies Record<EnglishKey, string>

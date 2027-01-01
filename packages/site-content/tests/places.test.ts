@@ -69,6 +69,16 @@ it('the website’s name and address come from its project, else from the reposi
   expect(ours.addressOf('src/content/posts/面包.md', posts)).toBe(
     'https://bakery.example/blog/%E9%9D%A2%E5%8C%85/',
   )
+  for (const [text, address] of [
+    [
+      "export default defineConfig({ base: 'x', site: 'https://one.example' })",
+      'https://one.example/',
+    ],
+    ["// old: { site: 'https://old.example' }\nexport default {}", 'https://other.example/'],
+  ] as const)
+    expect(
+      await website({ ...project, 'web/astro.config.mjs': text }, 'https://other.example'),
+    ).toMatchObject({ address })
   const other = await website({ 'a.md': '' }, 'https://other.example/home')
   expect(other).toMatchObject({ name: 'bakery', address: 'https://other.example/home' })
   expect(other.addressOf('src/content/posts/a.md', posts)).toBe('https://other.example/home')

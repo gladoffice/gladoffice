@@ -69,6 +69,17 @@ it('a choice dialog is a native modal dialog, so it opens above an artboard moda
   expect(overlays.dialog).toBeNull()
 })
 
+it('a choice dialog is described by its message', () => {
+  apps.push(mount(OverlayHost, { target: document.body }))
+  const choices = [{ id: 'keep', label: 'Keep' }]
+  void choiceDialog({ title: 'Recording', message: 'It is not saved yet.', choices })
+  flushSync()
+  const dialog = document.querySelector('[role="alertdialog"]')!
+  const message = document.getElementById(dialog.getAttribute('aria-describedby') ?? '')
+  expect(message?.textContent?.trim()).toBe('It is not saved yet.')
+  finishDialog(null)
+})
+
 it('a toast shows in the top layer, so it stays visible over an artboard modal', async () => {
   const showPopover = vi.spyOn(HTMLElement.prototype, 'showPopover')
   apps.push(mount(OverlayHost, { target: document.body }))

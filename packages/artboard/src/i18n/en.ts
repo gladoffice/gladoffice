@@ -2303,6 +2303,8 @@ export const en = {
     'An animated picture from another app is shown still in the video.',
   'Some code did not run, so its poster is shown.':
     'Some code did not run, so its poster is shown.',
+  'This browser cannot draw some of the blurs, shadows and color changes in a video, so they are missing. Chrome, Edge and Firefox can.':
+    'This browser cannot draw some of the blurs, shadows and color changes in a video, so they are missing. Chrome, Edge and Firefox can.',
   'Light fields are shown still in the video.': 'Light fields are shown still in the video.',
   'Living photos are shown still: this browser cannot draw them (no WebGL).':
     'Living photos are shown still: this browser cannot draw them (no WebGL).',
@@ -3560,6 +3562,8 @@ export const en = {
   'No problems found': 'No problems found',
   'The design could not be checked': 'The design could not be checked',
   Fix: 'Fix',
+  Error: 'Error',
+  Warning: 'Warning',
   'Text does not fit its box': 'Text does not fit its box',
   'Letters are too far apart': 'Letters are too far apart',
   'Text runs off the page': 'Text runs off the page',

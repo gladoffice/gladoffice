@@ -344,6 +344,38 @@ export const PROMPT_ES: PromptStrings = {
       profession: 'una sola herramienta o producto del oficio',
       'world-contemporary': 'un solo objeto de las calles y las pantallas de esa cultura',
     },
+    craft: {
+      photo:
+        'Que mueva el objetivo: un travelling lento hacia delante, un paso junto a algo cercano y desenfocado, un cambio de foco de cerca a lejos. Una foto que solo crece parece una diapositiva: separa el sujeto del fondo y muévelos a distinta velocidad. Sonido: el lugar (viento, calle, sala), manos sobre las cosas, como mucho un clic de obturador.',
+      print:
+        'Construye la imagen como una prensa: una tinta plana cada vez, un pelo fuera de registro, y luego se aprieta; las hojas se levantan, giran y se apilan bajo una cámara cenital. Las sombras suaves y los brillos convierten la tinta en luz: quítalos y que cada color llegue entero. Sonido: rodillo, golpe de la prensa, papel que se desliza y se rasga.',
+      'east-asian':
+        'Que actúe el vacío: la cámara lo recorre como una mano desenrolla un rollo, y la niebla, el agua o el fondo desnudo unen dos lugares. El ornamento de borde a borde no deja dónde mirar: mueve una sola cosa en la zona abierta y que se asiente antes del corte. Sonido: una cuerda pulsada o un golpe de madera entre silencio, agua, papel.',
+      painting:
+        'Que la pintura haga el cambio: una pincelada pone una forma, una aguada se extiende, un color se cuela bajo el vecino; la cámara se acerca a la superficie, sea trama, relieve o brillo. Una textura que repta sobre una forma en movimiento parece un filtro: fija el grano al soporte y las pinceladas a su objeto. Sonido: cerdas, agua, un trapo sobre la superficie.',
+      drawing:
+        'Que las marcas lleguen como las hace la mano (línea, punto, frotado, mancha), la forma principal antes que los detalles, la cámara cerca de donde caen. Un dibujo que se traza en todas partes a la vez parece de máquina: que mande un lugar. La línea de un ser vivo puede temblar de dibujo a dibujo; la hoja se queda quieta. Sonido: la herramienta sobre su soporte.',
+      craft:
+        'Mueve las piezas como lo harían los dedos: deslizar, plegar, abisagrar, posar, con un breve descanso al soltar; cámara baja y cercana. Una pieza que se desliza sin peso parece pegada: deja una lámpara fija, delante o detrás, que responda a cada gesto, y que el papel se arrugue, el hilo se tense, la arcilla se hunda. Sonido: el material tocado, doblado, golpeteado.',
+      digital:
+        'Mueve según la regla que construye la imagen: los píxeles saltan celdas enteras, los caracteres cambian en su sitio, los contornos se curvan por sus puntos, los sólidos giran bajo una luz fija. Píxeles o caracteres que giran o escalan con suavidad rompen la cuadrícula: redibújalos en cada paso y panea por celdas enteras. Sonido: tonos cortos y limpios, teclas, un zumbido grave.',
+      'art-movement':
+        'Pon en marcha la idea propia del movimiento: planos que se cruzan, puntos que forman una figura, un cuerpo modelado que gira bajo una luz rasante. Un cuadro conocido con un zoom lento es una diapositiva de museo: crea una escena nueva con sus formas y que actúen una tras otra. Sonido: la herramienta sobre su soporte, y un instrumento o ruido de la época.',
+      'world-folk':
+        'Que el motivo se haga ante nuestros ojos: crece en el orden en que se teje, borda, talla o pinta, la cámara sigue una cenefa y luego se abre al conjunto. Un motivo deformado o mezclado con el de otra región pierde su sentido: muévelo entero y conserva su simetría. Sonido: el telar, la aguja, el cincel o el pincel trabajando, un patio detrás.',
+      design:
+        'Mueve por construcción: las piezas se deslizan por los ejes de la maqueta, encajan, se dividen, giran sobre un pivote real; la cámara va recta por un borde o sube por una pared. Si todo se mueve, se pierde el orden: mueve una, que las demás respondan, y acaba el plano en una imagen digna de cartel. Sonido: clics secos, un pestillo, madera, vidrio o acero.',
+      animation:
+        'Muévete de pose en pose: un pequeño impulso, un cambio rápido y una pausa en la que solo se mueven ojos, pelo o tela, mientras el fondo corre a su ritmo. Una figura suavizada por igual parece flotar: que guíe el peso y se rezaguen las partes sueltas. Sin figura, las marcas saltan y cambian de fotograma a fotograma. Sonido: pasos, tela, un golpe exacto por contacto.',
+      genre:
+        'Que la luz cree el ambiente antes que los objetos: barre, destella, titila o falla, y el sujeto responde; la cámara halla las cosas tras un borde o siguiendo un rastro. Todo el atrezo del género a la vez es una tienda de disfraces: una pista por plano y el resto fuera de cuadro. Sonido: la sala o el tiempo, y luego un ruido aún sin explicar.',
+      literature:
+        'Cuéntalo con lo que deja la gente: una puerta entornada, vapor sobre una taza, una lámpara que se apaga; la cámara va de un detalle a lo que significa, y un corte responde una pregunta o la aplaza. Una imagen que repite las palabras de al lado no suma: muestra el momento anterior o posterior. Sonido: una página, una pluma, pasos al lado, y silencio.',
+      profession:
+        'Muestra el trabajo en su orden real: una herramienta agarra, hace una cosa exacta y el resultado queda a la vista; la cámara va del banco al punto de contacto y vuelve. Apretones de manos e iconos flotantes valen para cualquier oficio: filma el gesto que solo este hace, con la luz de su propio lugar de trabajo. Sonido: esa herramienta en su material, el taller en marcha.',
+      'world-contemporary':
+        'Muévete como el lugar: un rótulo se enciende por partes, un panel pintado pasa rodando, sube una persiana, se planta una etiqueta de golpe; la cámara pasa a la altura de los ojos y se detiene en una cosa. Un montón de símbolos nacionales es un puesto de recuerdos: elige un objeto diario y que sus colores y desgaste digan el lugar. Sonido: tráfico, voces, una radio.',
+    },
   },
   check: {
     strongest:

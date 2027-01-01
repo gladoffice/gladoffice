@@ -2,13 +2,13 @@
 // The sound of a page with a living picture (docs/spec/living-photo.md, 4.5): a built-in loop
 // as an ordinary audio clip that starts with the page, placed as background music is, beside it.
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
+import { soundLabelsIn } from '@gladoffice/music-library/sound/label-names'
 import { bytesToDataUrl } from '@gladoffice/platform/base64'
 import { setPlaysWithSlide } from '../../../animation/effects'
 import { isLiving } from '../../../animation/living'
 import { locale } from '../../../i18n/locale.svelte'
 import { isBackgroundMusic, MUSIC_ICON } from '../../../media/backgroundMusic'
 import { createMedia } from '../../../media/media'
-import { soundLabelsIn } from '../../../sound/label-names'
 import { loopSoundOf } from '../../../sound/loop-sound'
 import { editor } from '../../../store/editorStore.svelte'
 import type { Page } from '../../../types'

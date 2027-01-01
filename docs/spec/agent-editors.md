@@ -1789,7 +1789,7 @@ another language`); `id` (an image element) ranks them for that frame as
   search (with only `id` it is refused) (`picture_search keeps only pictures of the type`).
   The image editor's `picture_search {query, kinds?, type?, limit?}` takes it too. `picture_replace {id, name}`
   (edit) puts a library picture into an image element as Replace › Suggested does (copied
-  into the document, `picture` recorded, centred crop), one undo step. Nothing is
+  into the document, `picture` recorded, centred crop, `alt` as document-accessibility.md, Part G), one undo step. Nothing is
   generated; outside harnesses that cannot make pictures swap a template's topic-bound
   art this way, and the system prompt says so (`picture_search finds library pictures by
 subject and for a frame`, `picture_replace puts a library picture into a frame`).
@@ -2286,7 +2286,10 @@ evaluation: a style's Anton was not installed, the title fell back and broke, an
 nothing said so): a GladOffice font is drawn from the checkout's own files
 (`packages/fonts/hosted`, or the folder `GLADOFFICE_FONTS_DIR` names), declared in the
 page as data URLs with the faces' `unicode-range` slices the document's characters
-need, as the app draws it; any other family is the machine's own. `detail.fonts` lists
+need, as the app draws it; any other family is the machine's own, and an Office family the
+machine lacks is drawn in its metric-compatible face (Calibri in Carlito; 2027-01-01: most
+real decks are in Calibri, and their text wrapped in the wrong places), which `fallback`
+then names. `detail.fonts` lists
 the families drawn from GladOffice files (`gladoffice`), from the machine (`machine`),
 and the `missing` ones with the `fallback` they were drawn in, and a missing family
 warns `font_missing`, naming the families and the fallback and suggesting a GladOffice

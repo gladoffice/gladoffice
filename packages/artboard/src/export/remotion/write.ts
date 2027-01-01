@@ -16,7 +16,7 @@ import { captionPage } from '../video/captions'
 import { movingModel } from '../video/model3d'
 import { cueClips } from '../hyperframes/captions'
 import { compositionSounds, mediaWindow, soundFiles, stepStarts } from '../hyperframes/sounds'
-import { namesOf, timedOwners, timeWindow } from '../hyperframes/write'
+import { namesOf, timedOwners, timeWindow, turnsOf } from '../hyperframes/write'
 import type { Lossy } from '../hyperframes/motion'
 import type { LineMeasurer } from '../../keep/fit'
 import { embedCards } from '../embed-cards'
@@ -173,6 +173,7 @@ function sceneFile(
     lettered,
     clicks: p.clicks,
     texts: pageTexts(page),
+    turns: turnsOf(page),
     windowOf: (id) => {
       const owner = owners.get(id)
       return owner ? windowFrames(owner) : undefined

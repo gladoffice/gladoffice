@@ -15,10 +15,14 @@ import { bindDocsHost } from '../src/host'
 import { jpegMetadata, stripJpegMetadata } from '@gladoffice/ooxml-repair/jpeg'
 
 const DRAWN = Uint8Array.from([0xff, 0xd8, 0xff, 0xd9])
-const convert = vi.fn(async () => DRAWN)
+const convert = vi.fn(async (..._picture: unknown[]) => DRAWN)
 vi.mock('@gladoffice/ooxml-repair', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@gladoffice/ooxml-repair')>()),
   browserConvertPicture: () => convert,
+  officePicture: async (...picture: unknown[]) => ({
+    bytes: await convert(...picture),
+    mime: 'image/jpeg',
+  }),
 }))
 // the browser reads the turned sides: stored 80 x 40, it shows 40 wide and 80 high
 vi.mock('../src/ai/tools/tool-helpers', async (importOriginal) => ({

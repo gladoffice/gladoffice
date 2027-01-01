@@ -78,7 +78,9 @@ it('an earlier film is made again with its own settings', async () => {
   linkHost.readChartFilm = async (bytes) => (bytes[0] === 7 ? made : null)
   const mounted = mountChromePart(ChartVideoDialog, { grid: grid() }, {})
   const choose = (name: string, byte: number) => {
-    click(mounted.target.querySelector('[data-earlier]')!)
+    const again = mounted.target.querySelector('[data-earlier]')!
+    expect(again.classList).toContain('secondary') // not the browser's own button
+    click(again)
     const input = document.querySelector<HTMLInputElement>('input[type="file"]')!
     Object.defineProperty(input, 'files', { value: [new File([new Uint8Array([byte])], name)] })
     input.dispatchEvent(new Event('change'))

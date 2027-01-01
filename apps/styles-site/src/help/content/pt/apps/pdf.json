@@ -52,7 +52,7 @@
     {
       "glyph": "scan-text",
       "title": "Reconheça texto digitalizado (OCR)",
-      "text": "Converter › **Reconhecer texto** lê páginas digitalizadas com o Tesseract no seu dispositivo e adiciona uma camada de texto invisível para você pesquisar e copiar as palavras. Escolha um dos 21 idiomas. Os dados de cada idioma são baixados do próprio site do GladOffice no primeiro uso e depois funcionam offline. A escolha também é lembrada no reconhecimento de texto do [aplicativo Imagem](apps/image)."
+      "text": "Converter › **Reconhecer texto** lê páginas digitalizadas com o Tesseract no seu dispositivo e adiciona uma camada de texto invisível para você pesquisar e copiar as palavras. Escolha um dos 21 idiomas. Os dados de cada idioma são baixados do próprio site do GladOffice no primeiro uso e depois funcionam offline. A escolha também é lembrada no reconhecimento de texto do [aplicativo Imagem](apps/image). O aplicativo para computador também oferece um modelo maior, que lê melhor ([Aplicativo para computador](guides/desktop))."
     },
     {
       "glyph": "eraser",

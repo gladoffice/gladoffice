@@ -50,7 +50,7 @@
     {
       "glyph": "bandage",
       "title": "Retouche et suppression d’objets",
-      "text": "Tampon de duplication, Correcteur, Correcteur localisé, Pièce et Remplissage selon le contenu. Sélectionnez un élément : Remplissage selon le contenu reconstitue la zone à partir de la texture environnante, en pleine résolution."
+      "text": "Tampon de duplication, Correcteur, Correcteur localisé, Pièce et Remplissage selon le contenu. Sélectionnez un élément : Remplissage selon le contenu reconstitue la zone à partir de la texture environnante, en pleine résolution. Dans le menu Filtre, **Lisser la peau…** unifie la peau en gardant ses pores, et **Remplacer le ciel…** met l’un des quatre ciels proposés ou une image à vous. Les deux fonctionnent sans IA."
     },
     {
       "glyph": "sparkles",
@@ -189,7 +189,7 @@
       "h2": "Limites",
       "list": [
         {
-          "text": "L’éditeur affiche et peint en 8 bits par canal de couleur. Un PNG ou TIFF 16 bits reste enregistré en 16 bits quand vos seules modifications sont des calques de réglage Luminosité/Contraste, Niveaux, Courbes, Inverser les couleurs ou Température et teinte\u00a0; toute autre modification donne du 8 bits, et un avis le signale à l’ouverture du fichier. Un PSD 16 bits s’ouvre en 8 bits."
+          "text": "L’éditeur affiche et peint en 8 bits par canal de couleur. Un PNG ou TIFF 16 bits reste enregistré en 16 bits quand vos seules modifications sont des calques de réglage, avec ou sans masques, autres que Seuil et Courbe de dégradé\u00a0; le menu Image ajoute ses réglages à une telle image sous forme de calques. Toute autre modification donne du 8 bits, et un avis le signale à l’ouverture du fichier. Un PSD 16 bits s’ouvre en 8 bits."
         },
         {
           "text": "Un JPEG, PNG, WebP ou PSD modifié conserve les données de l’appareil photo et la localisation, même si vous l’enregistrez dans un autre de ces formats. Pour en faire des copies sans ces données, utilisez Fichier › Conversion par lot…. Les couleurs sont converties en sRGB\u00a0; seuls les fichiers PSD et TIFF gardent leur profil colorimétrique. Une image non modifiée s’enregistre comme le fichier d’origine."

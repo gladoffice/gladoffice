@@ -129,6 +129,68 @@ describe('Export PDF text styles', () => {
     expect(squeeze).toBeCloseTo((60 * 0.75 * 100) / (natural + 6 * 1.5), 3)
   })
 
+  const chinese: FaceSource = { ...face, url: '/NotoSansSC-Test.ttf' }
+  /** Draws one word of Chinese, 10 px letters at 0.75 pt a px. */
+  async function drawn(word: Partial<Word>): Promise<string> {
+    const words = [
+      { top: 0, height: 12, size: 10, color: [0, 0, 0, 1], face: chinese, clip: null, ...word },
+    ] as Word[]
+    const pdf = await PDFDocument.create()
+    pdf.registerFontkit(await loadFontkit())
+    const page = pdf.addPage([300, 75])
+    await drawWords(page, words, 0.75, await embedFaces(pdf, words, localLoader, subset))
+    return pageOperators(await pdf.save())
+  }
+
+  it('a full-width mark the browser trimmed to half its square keeps its shape', async () => {
+    // Chromium's text-spacing-trim: the blank half goes, the ink stays as it is
+    rectsOf({ line: [[[0, 0, 10]], [[10, 0, 5]], [[15, 0, 10]], [[25, 0, 5]], [[30, 0, 10]]] })
+    document.body.innerHTML = `<p id="line" style="${text}">你（文）好</p>`
+    const load = async () => ({ bytes: new Uint8Array(), has: () => true, baseline: 0.8 })
+    const page = document.body.firstElementChild as HTMLElement
+    vi.spyOn(page, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 400, 100))
+    const words = await readWords(page, () => [chinese], load)
+    expect(words.map((word) => [word.text, word.x, word.width, word.fit])).toEqual([
+      ['你', 0, 10, undefined],
+      ['（', 10, 5, 'start'],
+      ['文', 15, 10, undefined],
+      ['）', 25, 5, 'end'],
+      ['好', 30, 10, undefined],
+    ])
+    const closing = await drawn({ text: '。', x: 20, width: 5, fit: 'end' })
+    expect(closing).toMatch(/^100 Tz$/m)
+    expect(closing).toMatch(/^1 0 0 1 15 \S+ Tm$/m)
+    // an opening mark's ink is in the right half: its square starts half a letter earlier
+    const opening = await drawn({ text: '。', x: 20, width: 5, fit: 'start' })
+    expect(opening).toMatch(/^100 Tz$/m)
+    expect(opening).toMatch(/^1 0 0 1 11\.25 \S+ Tm$/m)
+  })
+
+  it('justified Chinese has its room between the letters, not in wider letters', async () => {
+    rectsOf({ line: [[[0, 0, 12]], [[12, 0, 12]], [[24, 0, 10]]] })
+    document.body.innerHTML = `<p id="line" style="${text}">你好文</p>`
+    const load = async () => ({ bytes: new Uint8Array(), has: () => true, baseline: 0.8 })
+    const page = document.body.firstElementChild as HTMLElement
+    vi.spyOn(page, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 400, 100))
+    const words = await readWords(page, () => [chinese], load)
+    expect(words.map((word) => [word.text, word.width, word.fit])).toEqual([
+      ['你好', 24, 'gap'],
+      ['文', 10, undefined],
+    ])
+    const ops = await drawn({ text: '你好', x: 0, width: 24, fit: 'gap' })
+    expect(ops).toMatch(/^100 Tz$/m)
+    expect(ops).toMatch(/^1\.5 Tc$/m)
+  })
+
+  it('the picture keeps the emphasis marks of text it hides', async () => {
+    layOut()
+    document.body.innerHTML = `<p data-rect="0,0,400,100" style="${text}"><span data-rect="0,0,20,12" style="${text}; color: rgb(255, 0, 0); text-emphasis: filled dot">你好</span></p>`
+    const load = async () => ({ bytes: new Uint8Array(), has: () => true, baseline: 0.8 })
+    await readWords(document.querySelector('p')!, () => [chinese], load)
+    const hidden = document.querySelector('span span')!
+    expect(hidden.getAttribute('style')).toContain('text-emphasis-color:rgb(255, 0, 0)')
+  })
+
   it('text fill and outline colours are drawn, hollow outline text stays hollow', async () => {
     layOut()
     const stroke = '-webkit-text-stroke-width: 0.5px; -webkit-text-stroke-color: rgb(0, 0, 255)'

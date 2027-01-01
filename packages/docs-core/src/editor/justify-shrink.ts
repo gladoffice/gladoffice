@@ -5,6 +5,7 @@ import { PluginKey } from '@tiptap/pm/state'
 import { Decoration, type DecorationSet, type EditorView } from '@tiptap/pm/view'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { rangeSlot } from '../dom-range'
+import { isBoxInText } from './run-picture'
 import { ShrinkView, shrinkPlugin, lineMeasure } from './shrink-view'
 
 /**
@@ -281,7 +282,8 @@ class JustifyShrinkView extends ShrinkView<MeasuredShrink> {
         }
       } else if (child.type.name === 'hardBreak') {
         tokens.push({ kind: 'break' })
-      } else {
+        // a text box stands beside the lines or over them, in none
+      } else if (!isBoxInText(child)) {
         tokens.push({ kind: 'word', from: base, to: base + child.nodeSize, atom: true })
       }
     })

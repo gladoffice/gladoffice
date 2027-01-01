@@ -57,6 +57,15 @@ it('Check design lists the findings and a press selects the element', async () =
   expect(editor.selection).toEqual(['out'])
 })
 
+it('a finding says whether it is an error or a warning, and Fix says what it fixes', async () => {
+  const target = await open()
+  const finding = target.querySelector('.finding')!
+  const { severity } = critiqueWithFixes(editor.doc, { layouter: estimateLayouter, pages: [1] })[0]!
+  expect(finding.textContent).toMatch(severity === 'error' ? /Error$/ : /Warning$/)
+  expect(target.querySelector('.fix')!.getAttribute('aria-describedby')).toBe(finding.id)
+  expect(finding.id).not.toBe('')
+})
+
 it('Fix is one undo step and the finding goes', async () => {
   const target = await open()
   const steps = editor.past.length

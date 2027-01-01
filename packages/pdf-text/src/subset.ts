@@ -30,6 +30,14 @@ interface HbSubset {
   hb_subset_or_fail(face: number, input: number): number
 }
 
+/** Characters that many faces give a glyph without outline and width; some draw the joiners. */
+export const ZERO_WIDTH = '\u200b\u200c\u200d\ufeff'
+/**
+ * Hebrew to Myanmar, Khmer, and the Hebrew and Arabic forms: shaped text needs a blank glyph
+ * (shaped-font.ts). Kept here, as an export cuts a face more than once on its way to the PDF.
+ */
+const SHAPED = /[\u0590-\u109f\u1780-\u17ff\ufb1d-\ufdff\ufe70-\ufefc]/
+
 const HB_MEMORY_MODE_WRITABLE = 2
 /** HB_SUBSET_FLAGS_RETAIN_GIDS and HB_SUBSET_FLAGS_NO_LAYOUT_CLOSURE */
 const ONLY_GLYPHS = 0x202
@@ -103,7 +111,8 @@ function cut(hb: HbSubset, font: Uint8Array, text: string, options: SubsetOption
   let result = 0
   try {
     const unicodes = hb.hb_subset_input_unicode_set(input)
-    for (const char of text) hb.hb_set_add(unicodes, char.codePointAt(0)!)
+    for (const char of SHAPED.test(text) ? text + ZERO_WIDTH : text)
+      hb.hb_set_add(unicodes, char.codePointAt(0)!)
     if (options.glyphs) {
       hb.hb_subset_input_set_flags(input, ONLY_GLYPHS)
       const glyphs = hb.hb_subset_input_glyph_set(input)

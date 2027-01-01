@@ -49,7 +49,7 @@ const SQUARE = '<wp:wrapSquare wrapText="bothSides"/>'
 
 async function boxesOf(bodyXml: string) {
   const doc = await parseDocx(await buildDocx({ bodyXml }))
-  return doc.blocks.map((b) => b.textboxes ?? [])
+  return doc.blocks.map((b) => b.textboxes ?? b.runs?.flatMap((r) => r.image?.box ?? []) ?? [])
 }
 
 describe('page-anchored wrapped shapes keep their page position', () => {

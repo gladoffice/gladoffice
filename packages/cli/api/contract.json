@@ -13970,6 +13970,10 @@
               "lofi",
               "expiredFilm",
               "crossProcessed",
+              "bleachBypass",
+              "twoColorFilm",
+              "redscale",
+              "colorInfrared",
               "warm",
               "cool",
               "fresh",
@@ -13979,12 +13983,21 @@
               "muted",
               "food",
               "landscape",
+              "autumn",
+              "tropical",
+              "cottonCandy",
               "blackWhite",
               "highContrastBw",
               "sepia",
               "silver",
+              "darkSkyBw",
+              "cyanotype",
+              "duotone",
               "night",
-              "dreamy"
+              "dreamy",
+              "sunset",
+              "neon",
+              "thriller"
             ],
             "required": true
           }

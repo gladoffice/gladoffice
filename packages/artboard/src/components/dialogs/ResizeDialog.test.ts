@@ -116,6 +116,7 @@ it('the fold is chosen where the size is, and one undo takes both back', async (
   await fireEvent.click(segment('Landscape'))
   await fireEvent.click(preset('a4'))
   await pick('Accordion fold')
+  expect(row.querySelector('[role="group"]')!.getAttribute('aria-label')).toBe('Fold')
   await fireEvent.click(segment('Horizontal'))
   const panels = row.querySelector<HTMLInputElement>('input')!
   expect(panels.value).toBe('4')

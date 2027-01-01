@@ -187,6 +187,14 @@ it('the static top bar has the Download link and no Information menu', async () 
 
 const css = (file: string) => readFileSync(resolve(file), 'utf8').replace(/\s+/g, ' ')
 
+it("a narrow bar clips the logo to its mark, not to the wordmark's end, right to left too", () => {
+  const clipped = css('src/topbar.css').match(
+    /\.brand:not\(\.brand-section\) \{[^}]*width: 18px;[^}]*\}/g,
+  )!
+  expect(clipped).toHaveLength(2)
+  for (const rule of clipped) expect(rule).toContain('direction: ltr;')
+})
+
 it('every bar has one compact height, read from the root', () => {
   // docs/spec/shell.md, Header › Height: 45 px, 39 px at 650 px and narrower, 46 px on touch
   const bar = css('src/topbar.css')

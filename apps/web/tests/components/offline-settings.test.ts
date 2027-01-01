@@ -132,6 +132,20 @@ it('a running download shows its progress and Pause, and no second download star
   expect(button('essentials').disabled).toBe(false)
 })
 
+it('a screen reader hears where a download begins and where it ends, not each file', async () => {
+  await open()
+  const said = $('[role="status"]')!
+  expect(said.textContent!.trim()).toBe('')
+  const running = { ...idle(), running: 'essentials', missing: 2_097_152 } as const
+  push({ ...running, received: 1_048_576 })
+  expect(said.textContent).toContain('Downloading 1.0 MB of 2.0 MB')
+  push({ ...running, received: 2_000_000 })
+  expect(said.textContent).toContain('Downloading 1.0 MB of 2.0 MB')
+  expect($('[aria-live]')).toBeNull()
+  push({ ...idle(), essentials: { bytes: 2_000_000, kept: 2_000_000 } })
+  expect(said.textContent).toContain('1.9 MB of 1.9 MB on this computer')
+})
+
 it('the no-network switch shows the kept state, is sent as it changes and stops downloads', async () => {
   await open()
   const box = $<HTMLInputElement>('#settings-offline-no-network')!

@@ -50,12 +50,11 @@ async function inlineImage(src: string) {
     let mime = match[1]!
     let base64 = match[2]!
     if (mime === 'image/webp' || mime === 'image/avif') {
-      const { browserConvertPicture, pictureFormat } = await import('@gladoffice/ooxml-repair')
-      const out = await browserConvertPicture()?.(bytes, mime, pictureFormat(bytes))
-      if (!out) return null
-      bytes = out
-      mime = out[0] === 0xff ? 'image/jpeg' : 'image/png'
-      base64 = toBase64(out)
+      const { officePicture } = await import('@gladoffice/ooxml-repair')
+      const drawn = await officePicture(bytes, mime)
+      if (!drawn) return null
+      ;({ bytes, mime } = drawn)
+      base64 = toBase64(bytes)
     }
     const bitmap = await createImageBitmap(new Blob([bytes.slice()], { type: mime }))
     const size = { widthPx: bitmap.width, heightPx: bitmap.height }

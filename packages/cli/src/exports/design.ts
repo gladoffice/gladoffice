@@ -11,7 +11,6 @@
 import { basename } from 'node:path'
 import { unzipSync } from 'fflate'
 import { PNG } from 'pngjs'
-import { metricCompatible } from '@gladoffice/fonts/metric-compatible'
 import { exportsToRemotion, exportsToSlides } from '@gladoffice/artboard/export/formats'
 import { shownPages } from '@gladoffice/artboard/export/print'
 import { resolveKind } from '@gladoffice/artboard/export/html/kind'
@@ -131,7 +130,6 @@ async function pdf({ input, from, args, ctx }: ExportCall): Promise<Produced> {
     { scale: scale(args), marks: flagBool(args, 'marks') },
     { onProgress: (done, total) => ctx.log(`page ${done}/${total}`), ...pages(args) },
   )
-  for (const font of fonts.missing) font.fallback = metricCompatible(font.family) ?? font.fallback
   warnFonts(ctx, fonts)
   if (made.missingFonts.length)
     ctx.warn({
@@ -349,7 +347,7 @@ export function pptxLossWarnings(losses: PptxLosses) {
   if (smartArtAsShapes.length)
     warnings.push({
       code: 'smartart_as_shapes',
-      message: `SmartArt that is a mind map or a flowchart, turned, in another group, or whose shapes have links or animations of their own is saved as plain shapes: slide ${smartArtAsShapes.join(', ')}`,
+      message: `SmartArt that is turned, in another group, or whose shapes have links or animations of their own, and a mind map or a flowchart that is half clear, has links or animations, or has hand-drawn shapes, is saved as plain shapes: slide ${smartArtAsShapes.join(', ')}`,
     })
   return warnings
 }

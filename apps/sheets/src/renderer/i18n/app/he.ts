@@ -760,7 +760,7 @@ export const he = {
   appRealExcelTable: 'טבלת Excel אמיתית',
   appGroupIllustrations: 'איורים',
   appPictures: 'תמונות',
-  appPictureTypes: 'PNG,‏ JPEG,‏ GIF',
+  appPictureTypes: 'PNG,‏ JPEG,‏ GIF,‏ WebP,‏ AVIF',
   appShapes: 'צורות',
   appInsertShapeTitle: 'הוסף צורה במיקום הבחירה',
   ribbonShapeGroupLines: 'קווים',

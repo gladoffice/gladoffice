@@ -3433,6 +3433,8 @@ export default {
   'No problems found': 'ไม่พบปัญหา',
   'The design could not be checked': 'ตรวจสอบดีไซน์ไม่สำเร็จ',
   Fix: 'แก้ไข',
+  Error: 'ข้อผิดพลาด',
+  Warning: 'คำเตือน',
   'Text does not fit its box': 'ข้อความไม่พอดีกับกล่อง',
   'Letters are too far apart': 'ตัวอักษรห่างกันเกินไป',
   'Text runs off the page': 'ข้อความล้นออกนอกหน้า',
@@ -3542,4 +3544,6 @@ export default {
   'Choose at most {count} photos at a time.': 'เลือกได้ครั้งละไม่เกิน {count} รูป',
   'No steady beat was heard in the music, so the photos change at even times.':
     'ไม่ได้ยินจังหวะที่สม่ำเสมอในเพลง รูปจึงเปลี่ยนตามช่วงเวลาเท่า ๆ กัน',
+  'This browser cannot draw some of the blurs, shadows and color changes in a video, so they are missing. Chrome, Edge and Firefox can.':
+    'เบราว์เซอร์นี้ไม่สามารถวาดเอฟเฟกต์เบลอ เงา และการเปลี่ยนสีบางส่วนในวิดีโอได้ สิ่งเหล่านี้จึงหายไป Chrome, Edge และ Firefox ทำได้',
 } satisfies Record<keyof typeof en, string>
