@@ -89,6 +89,7 @@ import { designCutouts } from '../formats/design-cutouts'
 import { designLogos } from '../formats/design-logos'
 import { designOutlines } from '../formats/design-outlines'
 import { designPhotos } from '../formats/design-photos'
+import { watchedClips } from '../formats/design-zooms'
 import { fillMediaLengths, opMediaLengths } from '@gladoffice/artboard/media/probe'
 import { isDocInfoOp } from '../formats/doc-info'
 import { cleanDocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
@@ -358,6 +359,8 @@ async function attemptDesignOps(doc: ArtboardDocument, ops: unknown[], ctx: Comm
     if ('failure' in logos) return { failure: logos.failure }
     const photos = await designPhotos(ops, ctx)
     if ('failure' in photos) return { failure: photos.failure }
+    const zooms = await watchedClips(ops, doc, ctx.env)
+    if ('failure' in zooms) return { failure: zooms.failure }
     // the maps' data, read from the checkout's geo pack (docs/spec/map-element.md, 5)
     const map = await mapContext(ops, doc, geoReader(ctx.env))
     const mediaLengths = await opMediaLengths(ops)
@@ -366,6 +369,7 @@ async function attemptDesignOps(doc: ArtboardDocument, ops: unknown[], ctx: Comm
       ...outlines,
       ...logos,
       ...photos,
+      ...zooms,
       ...map,
       audio,
       mediaLengths,

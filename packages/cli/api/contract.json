@@ -12058,7 +12058,6 @@
             },
             "maxItems": 31,
             "minItems": 1,
-            "required": true,
             "type": "array"
           }
         },

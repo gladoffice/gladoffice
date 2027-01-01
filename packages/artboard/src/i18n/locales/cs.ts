@@ -1074,6 +1074,8 @@ export default {
   'Screen recording': 'Nahrávání obrazovky',
   Recording: 'Nahrávání',
   'Stop recording': 'Zastavit nahrávání',
+  'Looking for places to zoom in on… {percent}%': 'Looking for places to zoom in on… {percent}%',
+  'This browser cannot decode the video.': 'This browser cannot decode the video.',
   'Smart Upscale': 'Chytré zvětšení',
   'Remove background': 'Odstranit pozadí',
   'Edit image': 'Upravit obrázek',

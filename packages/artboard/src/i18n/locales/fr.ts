@@ -1080,6 +1080,8 @@ export default {
   'Screen recording': 'Enregistrement de l’écran',
   Recording: 'Enregistrement',
   'Stop recording': 'Arrêter l’enregistrement',
+  'Looking for places to zoom in on… {percent}%': 'Looking for places to zoom in on… {percent}%',
+  'This browser cannot decode the video.': 'This browser cannot decode the video.',
   'Smart Upscale': 'Agrandissement intelligent',
   'Remove background': 'Supprimer l’arrière-plan',
   'Edit image': 'Modifier l’image',

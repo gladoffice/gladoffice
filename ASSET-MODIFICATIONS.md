@@ -1141,6 +1141,12 @@ coverage, copied unchanged from the review reproduction directory, and are Apach
 
 These fixtures contain no user documents or third-party assets.
 
+## Screen recording fixtures
+
+`packages/cli/tests/fixtures/typing.webm` (9 s, letters appearing one after another) and
+`film.webm` (6 s, two of the template pictures, `CC0-1.0`, one moving a little before the other,
+with noise) were made with ffmpeg for the zoomPath test and are Apache-2.0.
+
 ## Template cut-outs
 
 Template pictures with `"method": "cutout"` in `packages/templates/assets/manifest.json`

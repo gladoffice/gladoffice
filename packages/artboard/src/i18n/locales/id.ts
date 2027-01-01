@@ -1075,6 +1075,8 @@ export default {
   'Screen recording': 'Perekaman layar',
   Recording: 'Merekam',
   'Stop recording': 'Hentikan perekaman',
+  'Looking for places to zoom in on… {percent}%': 'Looking for places to zoom in on… {percent}%',
+  'This browser cannot decode the video.': 'This browser cannot decode the video.',
   'Smart Upscale': 'Perbesar secara cerdas',
   'Remove background': 'Hapus latar belakang',
   'Edit image': 'Edit gambar',

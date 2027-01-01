@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Transcribe speech behind the editor (docs/spec/stt.md, 4): one job at a time, with its notice
-// and Cancel over the canvas while the person keeps working. Loaded with the dialog, on use.
-import { mount, unmount } from 'svelte'
+// Transcribe speech behind the editor (docs/spec/stt.md, 4). Loaded with the dialog, on use.
 import type { TranscribeRequest } from '../../agent/op-common'
 import { SpeechTooLong } from '@gladoffice/stt'
 import {
@@ -17,26 +15,8 @@ import { overlappingCues } from '../../video/narration'
 import { transcribeVideo } from '../../video/transcribe'
 import type { EditorConfig } from '../config'
 import { choiceDialog, errorToast } from '../overlays.svelte'
+import { joinJob, runJob, type Job } from './background-job.svelte'
 import { applyTranscript } from './captions-io'
-import TranscribeNotice from './TranscribeNotice.svelte'
-
-class Job {
-  /** `changed`: the transcript waits for an answer, as the video changed under it */
-  step = $state<'download' | 'transcribe' | 'changed'>('transcribe')
-  percent = $state(0)
-  /** the answer to `changed` */
-  replace = () => {}
-  constructor(readonly cancel: () => void) {}
-}
-export type TranscribeJob = Job
-
-let running: HTMLElement | null = null
-
-/** shows the job that runs, if one does: a second one joins it */
-function joinTranscription(): boolean {
-  running?.querySelector<HTMLElement>('[data-transcribe-cancel]')?.focus()
-  return running !== null
-}
 
 const captionsOf = (doc: ArtboardDocument) => JSON.stringify(doc.captions?.cues ?? [])
 
@@ -62,7 +42,7 @@ async function mayReplace(doc: ArtboardDocument, { within }: SpeechPlan): Promis
 /** Transcribe speech…: its dialog, then the work behind the editor */
 export async function openTranscribe(config: EditorConfig, target: HTMLElement): Promise<void> {
   const { openTranscribeDialog } = await import('@gladoffice/tts-ui/transcribe')
-  if (joinTranscription()) return
+  if (joinJob()) return
   const { voice, clips } = speechChoices(editor.documentNow)
   const choice = await openTranscribeDialog({
     mode: 'transcribe',
@@ -88,47 +68,32 @@ async function smallerModel(): Promise<string> {
 /** transcribes and replaces the captions, one undo step */
 async function transcribeInBackground(
   request: TranscribeRequest,
-  { onBusy, closed }: Pick<EditorConfig, 'onBusy' | 'closed'>,
+  config: Pick<EditorConfig, 'onBusy' | 'closed'>,
 ): Promise<void> {
   const doc = editor.documentNow
   const plan = speechPlan(doc, request.from)
   if (!plan) return applyTranscript(null)
   if (!(await mayReplace(doc, plan))) return
-  const area = document.querySelector<HTMLElement>('[data-canvas-area]')
-  if (closed?.aborted || !area || joinTranscription()) return
-  const control = new AbortController()
-  const { signal } = control
-  const stop = () => control.abort()
-  closed?.addEventListener('abort', stop, { once: true })
-  const job = new Job(stop)
-  running = document.createElement('div')
-  area.append(running)
-  const notice = mount(TranscribeNotice, { target: running, props: { job } })
-  const ended = onBusy?.(t('Closing this tab stops the transcription.'))
-  try {
-    const result = await transcribeVideo(doc, request, {
-      signal,
-      onProgress: (p) => {
-        job.step = p.stage
-        job.percent = Math.floor(
-          100 * (p.stage === 'download' ? p.loaded / Math.max(p.total, 1) : p.done),
-        )
-      },
-    })
-    if (signal.aborted) return
-    if (result?.cues.length && !(await stillFits(doc, request, job, signal))) return
-    applyTranscript(result, result?.smaller && (await smallerModel()))
-  } catch (error) {
-    if (error instanceof SpeechTooLong)
-      errorToast(t('The sound to transcribe is longer than an hour.'))
-    else if (!signal.aborted) errorToast(t('The speech could not be transcribed.'), error)
-  } finally {
-    closed?.removeEventListener('abort', stop)
-    void unmount(notice)
-    running.remove()
-    running = null
-    ended?.()
-  }
+  await runJob(config, t('Closing this tab stops the transcription.'), async (job, signal) => {
+    try {
+      const result = await transcribeVideo(doc, request, {
+        signal,
+        onProgress: (p) => {
+          job.step = p.stage
+          job.percent = Math.floor(
+            100 * (p.stage === 'download' ? p.loaded / Math.max(p.total, 1) : p.done),
+          )
+        },
+      })
+      if (signal.aborted) return
+      if (result?.cues.length && !(await stillFits(doc, request, job, signal))) return
+      applyTranscript(result, result?.smaller && (await smallerModel()))
+    } catch (error) {
+      if (error instanceof SpeechTooLong)
+        errorToast(t('The sound to transcribe is longer than an hour.'))
+      else if (!signal.aborted) errorToast(t('The speech could not be transcribed.'), error)
+    }
+  })
 }
 
 /** whether the transcript may go in: the video is as it was heard, or the person says so */
