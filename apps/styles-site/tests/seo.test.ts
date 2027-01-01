@@ -3,6 +3,8 @@
 import { describe, expect, it } from 'vitest'
 import { metaDescription, textWidth } from '../src/lib/meta-description'
 import { SITEMAP_BYTES, SITEMAP_URLS, jsonLdHtml, styleJsonLd, styleSitemap } from '../src/lib/seo'
+import { fill, stringsFor } from '../src/lib/strings'
+import { SITE_LANGS } from '../src/lib/types'
 import { pageErrors, readPage, siteErrors } from '../../../tools/site-head-audit.mjs'
 
 describe('descriptions', () => {
@@ -24,6 +26,49 @@ describe('descriptions', () => {
     expect(metaDescription(`${question} ${Array(5).fill('ก'.repeat(30)).join(' ')}`, 'th')).toBe(
       question,
     )
+  })
+
+  it('the full stop of an ordinal ends no sentence in a language that writes one', () => {
+    for (const [lang, name] of [
+      ['de', 'Literaturströmungen des 19. Jahrhunderts'],
+      ['cs', 'Umění 19. Století'],
+      ['pl', 'Plakaty z lat 80. XX wieku'],
+    ] as const) {
+      const text = `${name}: ${'farba, '.repeat(18)}font.`
+      expect(metaDescription(`${text} ${text}`, lang)).toBe(text)
+    }
+    // a year ends one, and so does a short number in the other languages
+    const next = `${'N'.repeat(165)}.`
+    expect(metaDescription(`Bilder von 1848. ${next}`, 'de')).toBe('Bilder von 1848.')
+    expect(metaDescription(`Từ thế kỷ 16. ${next}`, 'vi')).toBe('Từ thế kỷ 16.')
+  })
+
+  it('a further page of a list keeps its page number, however long the description', () => {
+    const long = `${'a'.repeat(165)}.`
+    expect(metaDescription(long, 'id', 'Halaman 2 dari 24')).toBe(`${long} Halaman 2 dari 24.`)
+    // the last sentence makes room for it
+    const [a, b] = ['A'.repeat(99) + '.', 'B'.repeat(60) + '.']
+    expect(metaDescription(`${a} ${b}`, 'en')).toBe(`${a} ${b}`)
+    expect(metaDescription(`${a} ${b}`, 'en', 'Page 2 of 24')).toBe(`${a} Page 2 of 24.`)
+    // with the full stop its language writes
+    expect(metaDescription('中文。', 'zh', '第2页')).toBe('中文。第2页。')
+    expect(metaDescription('हिन्दी।', 'hi', 'पेज 2')).toBe('हिन्दी। पेज 2।')
+  })
+
+  it('the pages of a list have different descriptions in every language', () => {
+    for (const lang of SITE_LANGS) {
+      const s = stringsFor(lang)
+      for (const text of [s.homeDescription, s.familyDescription]) {
+        const own = ['', 2, 3].map((n) =>
+          metaDescription(
+            fill(text, { count: '1,134', name: 'N'.repeat(30) }),
+            lang,
+            n && fill(s.pageOf, { n, total: 24 }),
+          ),
+        )
+        expect(new Set(own).size, `${lang}: ${own[1]}`).toBe(3)
+      }
+    }
   })
 })
 

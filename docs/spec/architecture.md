@@ -2593,6 +2593,8 @@ build is noindex and in no sitemap`, `the social image is 1200 x 630 and absolut
     its own test: `seo.test.ts`). A description is shown to about 170 letters, an East Asian
     character counted as two: the styles, Help and docs pages give the whole sentences that
     fit, at least the first (`metaDescription`, `apps/styles-site/src/lib/meta-description.ts`).
+    "19." of "des 19. Jahrhunderts" ends no sentence in the languages that write ordinals so,
+    and a further page of a list always keeps its page number: the sentences before it make room.
   - `apps/web/config/site-meta.ts` makes `llms.txt`, the JSON-LD, the sitemap and the schema
     files, and the dev server serves them at the same paths. There is no `window.gladoffice` page API.
   - Acceptance (`apps/web/tests/site-meta.test.ts`): `the home page JSON-LD parses and
