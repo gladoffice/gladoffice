@@ -60,5 +60,10 @@ export default {
   'trace.decimals': 'दशमलव के बाद के अंक',
   'trace.nodeWarning': 'चेतावनी की सीमा (नोड की संख्या)',
   'trace.keepOriginal': 'मूल इमेज दिखाई देती रहे',
+  'trace.keepText': 'Keep text as text',
+  'trace.readingText': 'Reading the text… {percent}',
+  'trace.noText': 'No text here matches a GladOffice font closely. The letters become shapes.',
+  'trace.textFailed':
+    'The text could not be read. Check your connection, then choose Keep text as text again.',
   'trace.groupName': 'ट्रेस की गई इमेज',
 } satisfies Record<TraceKey, string>

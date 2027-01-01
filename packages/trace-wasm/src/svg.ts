@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // A traced result as SVG markup (the dialog's preview and its size figure) and path data.
 import { formatColor } from '@gladoffice/ui/color'
-import type { PathCommand, Gradient, PerfectShape, Rgb, TraceResult, TracedShape } from './types'
+import type {
+  PathCommand,
+  Gradient,
+  PerfectShape,
+  Rgb,
+  TraceResult,
+  TracedShape,
+  TracedText,
+} from './types'
 
 /** `#rrggbb` of a palette colour */
 export const hex = ([r, g, b]: Rgb) => formatColor({ r, g, b, a: 1 })
@@ -59,5 +67,13 @@ export function toSvg(result: TraceResult, decimals = 2): string {
       ? shapeMarkup(shape.shape, paint, decimals)
       : `<path d="${pathData(shape.subpaths, decimals)}" ${paint}/>`
   })
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${result.width} ${result.height}" width="${result.width}" height="${result.height}">${defs.length ? `<defs>${defs.join('')}</defs>` : ''}${body.join('')}</svg>`
+  const texts = (result.texts ?? []).map((t) => textMarkup(t, decimals))
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${result.width} ${result.height}" width="${result.width}" height="${result.height}">${defs.length ? `<defs>${defs.join('')}</defs>` : ''}${body.join('')}${texts.join('')}</svg>`
+}
+
+/** as its outline: the preview is an image, which loads no font */
+function textMarkup(t: TracedText, d: number): string {
+  const n = (v: number) => num(v, d)
+  const path = t.outline.map((p) => `M${p.map((v) => num(v * t.size, d)).join(' ')}Z`).join('')
+  return `<path d="${path}" transform="translate(${n(t.x)} ${n(t.y)}) rotate(${n(t.rotation)})" fill="${t.color}"/>`
 }

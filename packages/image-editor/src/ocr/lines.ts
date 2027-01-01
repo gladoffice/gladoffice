@@ -91,6 +91,14 @@ export function textOf(lines: readonly OcrLine[]): string {
     .join('\n')
 }
 
+/** each line's fonts take some seconds: more lines are not compared at once */
+export const FONT_LINES = 30
+/**
+ * a line read less surely than this (0–100) is not made real text: of 116 lines read right in
+ * Latin, Chinese and Japanese none is under it, of a photograph's misread ones most are
+ */
+export const SURE = 74
+
 export const TEXT_LAYERS_MB = 512
 
 /**

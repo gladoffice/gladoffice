@@ -60,5 +60,10 @@ export default {
   'trace.decimals': 'Знаков после запятой',
   'trace.nodeWarning': 'Порог предупреждения (число узлов)',
   'trace.keepOriginal': 'Оставить исходное изображение видимым',
+  'trace.keepText': 'Keep text as text',
+  'trace.readingText': 'Reading the text… {percent}',
+  'trace.noText': 'No text here matches a GladOffice font closely. The letters become shapes.',
+  'trace.textFailed':
+    'The text could not be read. Check your connection, then choose Keep text as text again.',
   'trace.groupName': 'Трассированное изображение',
 } satisfies Record<TraceKey, string>

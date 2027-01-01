@@ -11,6 +11,7 @@ import { DEFAULTS, type Rgb, type TraceRequest, type TraceResult } from '@gladof
 import { parseHexColor } from '@gladoffice/ui/color'
 import type { Project } from '../model/types'
 import type { insertTrace } from '../trace/insert'
+import type { Context } from './svg-ops-apply'
 
 /** reads an image layer's picture (its href; an SVG drawn at its box's size) and traces it */
 export type HrefTracer = (
@@ -39,6 +40,8 @@ const SETTINGS = [
   'gradients',
   'quality',
   'decimals',
+  'keepText',
+  'language',
 ] as const
 
 /** null when the palette is malformed: the op is not traced and its schema check rejects it */
@@ -107,7 +110,7 @@ export async function traceBatch(
 export function traceImageOp(
   project: Project,
   op: Record<string, unknown>,
-  context: { traced?: Traced; created: string[] },
+  context: Pick<Context, 'traced' | 'created' | 'warnings'>,
 ): Project {
   const traced = context.traced
   if (!traced) throw new OpError('traceImage needs the async batch runner')
@@ -120,5 +123,10 @@ export function traceImageOp(
   })
   if (!inserted) throw new OpError(`${image} was removed earlier in this batch`, 'target_not_found')
   context.created.push(inserted.groupId)
+  if (op.keepText === true && !traced.result.texts?.length)
+    context.warnings.push({
+      code: 'no_text_kept',
+      message: `the letters of ${image} are shapes: ${traced.result.unread === undefined ? 'no text in our fonts looks as they do' : `its text could not be read (${traced.result.unread})`}`,
+    })
   return inserted.project
 }
