@@ -182,6 +182,22 @@ for the words inside the block (tracked changes, agents and page ends do not see
    (`placeFloat` turns the page from the text's top), and here the lines above the box stay. The canvas
    can split the paragraph between two columns, as file 31 needs (docs-columns.md, Canvas).
 
+**Looked at again on 2027-01-01, after the column split, and not built:** about 300 lines of source
+where 200 were given. Counted from reading the code, not from a trial: the engine's reading 35, the two
+nodes 20, saving 70, a tracked box 25, settling 10, the other readers 25, drawing 20, the box and its
+words on one page 10; then 80 to 100 for point 6. What the second look adds:
+
+- Saving has a smaller form than point 2. A box changed in place is patched in the whole paragraph's
+  bytes, as today, and that is what the words are then merged into. A box deleted or moved away: the
+  words are merged into the paragraph without the box's runs. A moved box is written as a paragraph of
+  its own, as a pasted one is. For this a `generated` save block has to name the bytes it is merged
+  into; today the engine takes the opened paragraph.
+- `takeSettled` (`settle-elsewhere.ts`) pairs the blocks by `docxIndex`. Boxes without one would all
+  share the key `null`, and one box would get another's attributes: pair them by `copyOf` as well.
+- The box has no height where it floats, so a page can end between it and its words. The slicer has to
+  keep them together.
+- `save-plan.ts` has 997 of its 1,000 lines: part of it moves to a file of its own first.
+
 The order for whoever builds it: 1 to 5 in one change; then 6. Tests to begin with: `a paragraph with a text box that is only opened and saved keeps its
 bytes`, `an edit of the words keeps the box, its anchor, its wrap and its text`, `Enter before the words
 keeps the box once`, `a box deleted with Track Changes on is a tracked run`, `the box that has no room

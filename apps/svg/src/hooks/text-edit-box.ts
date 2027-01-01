@@ -204,8 +204,10 @@ export function textEditBoxFor(
 
 /**
  * The drawn run's box from its first letter to its last. Firefox on a Mac gives a text's
- * `getBBox` 2 px more before the first letter and after the last (stretched with a set length);
- * no other difference of the two is taken away, as WebKit's places of squeezed letters are wrong.
+ * `getBBox` 2 px more before the first letter and after the last (stretched with a set length),
+ * and Chromium gives a short stretched text too wide at a small zoom: its letters then span the
+ * set length. No other difference of the two is taken away, as WebKit's places of squeezed
+ * letters are wrong.
  */
 function runBox(element: SVGTextElement): Pick<DOMRect, 'x' | 'y' | 'width' | 'height'> {
   const { x, y, width, height } = element.getBBox()
@@ -213,6 +215,12 @@ function runBox(element: SVGTextElement): Pick<DOMRect, 'x' | 'y' | 'width' | 'h
   if (count === 0) return { x, y, width, height }
   const start = element.getStartPositionOfChar(0).x
   const end = element.getEndPositionOfChar(count - 1).x
+  const length = Math.abs(end - start)
+  if (
+    element.getAttribute('textLength') !== null &&
+    Math.abs(length - element.textLength.baseVal.value) < 0.01
+  )
+    return { x: Math.min(start, end), y, width: length, height }
   const room = Math.min(start, end) - x
   const after = x + width - Math.max(start, end)
   if (room <= 0 || Math.abs(room - after) > 0.01) return { x, y, width, height }

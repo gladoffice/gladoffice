@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { PDFDict, PDFDocument, PDFName, PDFStream } from 'pdf-lib'
 import { expect, it } from 'vitest'
-import { loadFontkit } from '../src'
+import { embedShapedFont, loadFontkit } from '../src'
 import { bidiRuns, shapeText } from '../src/shaping'
+import type { Word } from '../src/words'
 
 const repo = resolve(import.meta.dirname, '../../..')
 const arabic = readFileSync(
@@ -69,6 +71,21 @@ it('Persian join controls retain their Unicode without drawing spaces', () => {
   expect(shapeText(font, 'می\u200cرود', 'rtl').glyphs.map((g) => g.id)).toEqual([
     28, 96, 30, 3, 102, 79,
   ])
+})
+
+it("a shaped font's encoding names itself and its characters as the font does", async () => {
+  const pdf = await PDFDocument.create()
+  pdf.registerFontkit(fontkit)
+  const embedded = await pdf.embedFont(arabic, { subset: false })
+  await embedShapedFont(pdf, embedded, arabic, [{ text: 'سلام', direction: 'rtl' } as Word])
+  const encoding = pdf.context
+    .lookup(embedded.ref, PDFDict)
+    .lookup(PDFName.of('Encoding'), PDFStream).dict
+  expect(encoding.get(PDFName.of('Type'))).toBe(PDFName.of('CMap'))
+  expect(encoding.get(PDFName.of('CMapName'))).toBe(PDFName.of('GladOfficeGlyphs'))
+  expect(encoding.get(PDFName.of('CIDSystemInfo'))?.toString()).toMatch(
+    /\/Registry \(Adobe\)\s+\/Ordering \(Identity\)\s+\/Supplement 0/,
+  )
 })
 
 it('letters that share an outline keep their own Unicode, whichever was shaped first', () => {

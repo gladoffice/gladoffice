@@ -233,12 +233,14 @@ test('the caret stands at the drawn letters where the box lays its own out other
       [index, browserName === 'webkit'] as const,
     )
   const edit = async (id: string) => {
-    // on its first letter: a spaced-out text has nothing between its letters. A lone letter's
-    // middle is its run's: WebKit gives a stretched letter's own place unstretched, at its edge
+    // on its first letter: a spaced-out text has nothing between its letters. A lone
+    // stretched letter goes by its set length: WebKit gives its own place unstretched, and
+    // Chromium gives its run too wide at a small zoom
     const on = await text(id).evaluate((element: SVGTextElement) => {
+      const cell = element.getExtentOfChar(0)
       const lone = element.getNumberOfChars() === 1
-      const cell = lone ? element.getBBox() : element.getExtentOfChar(0)
-      const point = new DOMPoint(cell.x + cell.width / 2, cell.y + cell.height / 2)
+      const width = lone ? element.textLength.baseVal.value : cell.width
+      const point = new DOMPoint(cell.x + width / 2, cell.y + cell.height / 2)
       return point.matrixTransform(element.getScreenCTM()!)
     })
     await page.mouse.dblclick(on.x, on.y)

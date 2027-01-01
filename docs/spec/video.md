@@ -1437,10 +1437,20 @@ export is described (no licence text needed for a format).
       CSS `url()`. An embed is drawn as its placeholder card (the editor's, without its
       address), a link keeps its text and loses its address, and any other address that
       is not a file of the zip is removed.
-      Not yet checked by rendering: a video inside an element's clip (the fidelity samples
-      hold none; section 5, Fidelity). Their `hyperframes lint` is not run here (no
+      Their `hyperframes lint` is not run here (no
       third-party tool in the repository or CI) but by hand before a release (decision 2026-12-31;
-      [RELEASE.md](../RELEASE.md), Release checks still done by hand); not run yet. Acceptance (`export/hyperframes/write.test.ts`): `the page has the viewport
+      [RELEASE.md](../RELEASE.md), Release checks still done by hand).
+      First run, 2026-12-31, HyperFrames 0.9.39, on the five fidelity samples and a video inside
+      an element's time: no error and no warning in five of the six. The one with a moving 3D
+      model has one error, `requestanimationframe_in_composition`, for `js/model-viewer.js`: its
+      loop only redraws, and each frame takes its time from the composition's clock
+      (`clockSeconds`, `model3d/site/viewer.ts`), so nothing is to be mended.
+      Rendered once with the same version: a 3 s WebM clip in an element from 1 to 3 s of a 4 s
+      scene. It shows, plays, sounds and ends as in our MP4 (120 frames each, the clip in
+      frames 31 to 90 of both), at most one frame later. SSIM is 0.994 without the clip on the
+      page and 0.942 to 0.945 with it, under the 0.985 of section 5, Fidelity: the clip is a test
+      pattern, in its place to the pixel, and the two differ at its hard colour edges (a mean of
+      19 to 23 of 255 there, 1.5 to 2.9 elsewhere). Acceptance (`export/hyperframes/write.test.ts`): `the page has the viewport
 of the document's size and no zoom`, `the root carries the composition contract`, `every
 timed clip has an id, a start, a duration and the clip class`, `a caption cue is an inline
 composition on the captions track`, `a video inside an element's clip is timed inside an
