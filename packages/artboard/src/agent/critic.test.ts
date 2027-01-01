@@ -708,23 +708,6 @@ describe('design critic', () => {
     expect(only(critique(doc('site', [card, onCard], [1440, 900])), 'contrast')).toEqual([])
   })
 
-  it("contrast measures text at the edge of an arrow against the arrow, by its preset's outline", () => {
-    const arrow = (extra = {}) =>
-      createShape({
-        ...{ id: 'arrow', shapeId: 'prst:homePlate', x: 100, y: 100, width: 300, height: 120 },
-        ...{ fill: '#0b5563', ...extra },
-      })
-    const on = text({
-      ...{ id: 'on', text: 'Hub', color: '#ffffff', fontSize: 16 },
-      ...{ x: 108, y: 105, width: 60, height: 24 },
-    })
-    const found = (shape: CanvasElement) =>
-      only(critique(doc('deck', [shape, on], [1920, 1080])), 'contrast').map((i) => i.ids[0])
-    expect(found(arrow())).toEqual([])
-    // white on the page's white, beyond the corner the flipped arrow leaves free
-    expect(found(arrow({ flipH: true, adjust: { adj: 100000 } }))).toEqual(['on'])
-  })
-
   it('contrast measures text on a card inside a turned group against the card', () => {
     // a tilted card (a group turned 2°) on a dark page: its dark text sits on the white card
     const card = createShape({

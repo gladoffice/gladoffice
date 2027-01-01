@@ -2,7 +2,14 @@
 // The accessibility check of presentations (docs/spec/document-accessibility.md, Part D).
 import { expect, it } from 'vitest'
 import type { ArtboardDocument, CanvasElement, GroupElement, TableElement } from '../types'
-import { createDocument, createGroup, createImage, createPage, createText } from '../utils/factory'
+import {
+  createDocument,
+  createGroup,
+  createImage,
+  createPage,
+  createShape,
+  createText,
+} from '../utils/factory'
 import { createChart } from '../chart/data'
 import { createTable } from '../utils/table'
 import { checkDeck } from './accessibility'
@@ -94,6 +101,22 @@ it("text of too little contrast is the critic's finding", () => {
   const doc = deck([title('Plan'), body('pale', 400, { color: '#dddddd', fontSize: 30 })])
   const issues = critiqueDesign(doc, { layouter: estimateLayouter })
   expect(checkDeck(doc, issues)).toMatchObject([{ rule: 'low_contrast', ids: ['pale'] }])
+})
+
+it("text at the edge of an arrow is measured against the arrow, by its preset's outline", () => {
+  const on = body('on', 105, { color: '#ffffff', fontSize: 16, x: 108, width: 60, height: 24 })
+  const contrast = (extra = {}) => {
+    const arrow = createShape({
+      ...{ id: 'arrow', shapeId: 'prst:homePlate', x: 100, y: 100, width: 300, height: 120 },
+      ...{ fill: '#0b5563', ...extra },
+    })
+    return critiqueDesign(deck([arrow, on]), { layouter: estimateLayouter })
+      .filter((i) => i.check === 'contrast')
+      .map((i) => i.ids[0])
+  }
+  expect(contrast()).toEqual([])
+  // white on the page's white, beyond the corner the flipped arrow leaves free
+  expect(contrast({ flipH: true, adjust: { adj: 100000 } })).toEqual(['on'])
 })
 
 it('a described group is something on the slide, which needs a title', () => {
