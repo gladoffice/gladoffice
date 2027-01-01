@@ -37,12 +37,12 @@ export function pauseOrGo(timer: Countdown, now: number): Countdown {
   return { ...timer, left, ends: now + left }
 }
 
-/** More time; an ended countdown runs again for just that long. */
+/** More time; an ended countdown runs again, for just that long. */
 export function addTime(timer: Countdown, more: number, now: number): Countdown {
-  if (hasEnded(timer)) return { ...countdown(timer.id, more, now), length: timer.length }
   const left = Math.min(LONGEST, leftOf(timer, now) + more)
-  const length = Math.max(left, Math.min(LONGEST, timer.length + more))
-  return { ...timer, length, left, ends: timer.ends === null ? null : now + left }
+  const length = Math.min(LONGEST, timer.length + more)
+  const rests = timer.ends === null && !hasEnded(timer)
+  return { ...timer, length, left, ends: rests ? null : now + left }
 }
 
 /** The countdown at rest once its time is over, else as it is. */

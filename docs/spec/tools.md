@@ -151,9 +151,12 @@ Tests: `packages/tools-core/tests/zones`, `apps/web/tests/components/tools-zones
 
 - **Measured against the clock.** A countdown keeps the moment it ends, the stopwatch the moment it began; nothing counts
   ticks. So a sleeping computer, a slowed background tab and a reload lose no time. The ticks come from a worker, since
-  browsers run the timers of a hidden page only once a minute.
+  browsers run the timers of a hidden page only once a minute. It is fetched when the tool opens, so that a countdown may
+  start offline; where it cannot load, the page ticks itself.
+- **After a reload** a countdown that still runs loads its clock after the first paint (`bar-extras.ts`), so that its end
+  is told without the tool being opened.
 - **Countdown.** Hours, minutes and seconds are typed, or a quick choice starts at once. Pause, Continue, Start over, a
-  minute more. Several run side by side; a new one takes the place of those that ended. Up to 99:59:59.
+  minute more, which after the end counts from now. Several run side by side; a new one takes the place of those that ended. Up to 99:59:59.
 - **The end.** The digits, the frame and the words change, the browser tab says "Time is up", and a chime sounds for five
   seconds unless Sound at the end is off or it is stopped. The chime is made by Web Audio (`sound.ts`), no file. When the
   tool is not open, a notice in the app says it. A countdown that ended while the app was closed is shown as ended, without

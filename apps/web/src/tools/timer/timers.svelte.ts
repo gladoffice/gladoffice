@@ -62,24 +62,30 @@ export function pageOpen(): () => void {
   return () => pages--
 }
 
-let worker: Worker | undefined
-let ticking: ReturnType<typeof setInterval> | true | undefined
+let ticking = false
+let timer: ReturnType<typeof setInterval> | undefined
+// fetched at once: the first countdown may start without a connection
+let worker =
+  typeof Worker === 'undefined'
+    ? undefined
+    : new Worker(new URL('./tick.worker.ts', import.meta.url), { type: 'module' })
+if (worker) {
+  worker.onmessage = tick
+  // it could not load: the page ticks itself, late only while it is out of sight
+  worker.onerror = () => {
+    worker = undefined
+    ticking = false
+    followClock()
+  }
+}
 /** ticks while a countdown runs */
 function followClock(): void {
   const run = list.some(({ ends }) => ends !== null)
-  if (run === !!ticking) return
-  if (typeof Worker === 'undefined') {
-    if (run) ticking = setInterval(tick, 250)
-    else clearInterval(ticking as ReturnType<typeof setInterval>)
-  } else {
-    if (!worker) {
-      worker = new Worker(new URL('./tick.worker.ts', import.meta.url), { type: 'module' })
-      worker.onmessage = tick
-    }
-    worker.postMessage(run)
-    if (run) ticking = true
-  }
-  if (!run) ticking = undefined
+  if (run === ticking) return
+  ticking = run
+  if (worker) worker.postMessage(run)
+  else if (run) timer = setInterval(tick, 250)
+  else clearInterval(timer)
 }
 
 function change(next: readonly Countdown[]): void {

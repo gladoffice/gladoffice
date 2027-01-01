@@ -153,6 +153,40 @@ it('is there again after a reload', async () => {
   expect(JSON.parse(localStorage.getItem(COUNTDOWNS)!)).toHaveLength(1)
 })
 
+it('a countdown kept from before a reload ends with its sound and a notice, the tool never opened', async () => {
+  const ends = Date.now() + MINUTE
+  localStorage.setItem(COUNTDOWNS, JSON.stringify([{ id: 1, length: MINUTE, left: MINUTE, ends }]))
+  vi.resetModules()
+  await import('../../src/bar-extras')
+  await vi.dynamicImportSettled()
+  await vi.advanceTimersByTimeAsync(MINUTE + 250)
+  expect(rung).toHaveBeenCalled()
+  expect(notify).toHaveBeenCalledTimes(1)
+})
+
+it('the worker that ticks is fetched as the tool opens, and the page ticks when it cannot load', async () => {
+  const workers: { onerror?: () => void }[] = []
+  vi.stubGlobal(
+    'Worker',
+    class {
+      postMessage = vi.fn()
+      onerror?: () => void
+      constructor() {
+        workers.push(this)
+      }
+    },
+  )
+  await open()
+  expect(workers).toHaveLength(1)
+  await press('1 min')
+  workers[0]!.onerror!()
+  await vi.advanceTimersByTimeAsync(20_000)
+  expect(digits()).toEqual(['0:40'])
+  await press('3 min')
+  await vi.advanceTimersByTimeAsync(10_000)
+  expect(digits()).toEqual(['0:30', '2:50'])
+})
+
 it('a notification comes only once it was allowed, and a refusal is said', async () => {
   const requestPermission = vi.fn(async () => 'denied')
   const shown = vi.fn()

@@ -48,7 +48,13 @@ describe('a countdown', () => {
     const ended = settle(timer, T + 9 * MINUTE)
     const again = addTime(ended, MINUTE, T + 9 * MINUTE)
     expect(leftOf(again, T + 9 * MINUTE)).toBe(MINUTE)
-    expect(again.length).toBe(2 * MINUTE)
+    expect(again.length).toBe(3 * MINUTE)
+  })
+  it('a short countdown that ended runs for the whole minute added', () => {
+    const ended = settle(countdown(1, 10_000, T), T + MINUTE)
+    const again = addTime(ended, MINUTE, T + MINUTE)
+    expect(leftOf(again, T + MINUTE)).toBe(MINUTE)
+    expect(leftOf(again, T + MINUTE + 1000)).toBe(MINUTE - 1000)
   })
   it('never grows past the longest', () => {
     const timer = addTime(countdown(1, LONGEST, T), MINUTE, T)
