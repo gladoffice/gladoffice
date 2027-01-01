@@ -309,6 +309,23 @@ export function buildPrintPageGaps(
           `${f.dataUrl.length}:${hashStr(f.dataUrl.slice(0, 1024) + f.dataUrl.slice(-1024))}:${f.posXPx ?? f.posH ?? ''}:${f.posYPx ?? f.posV ?? ''}:${f.posHRel ?? ''}${f.posVRel ?? ''}:${f.widthPx ?? ''}x${f.heightPx ?? ''}${f.washout ? ':w' : ''}${f.rotationDeg ? `:r${f.rotationDeg}` : ''}${f.wordArt ? `:t${f.wordArt.text}` : ''}`,
       )
       .join('|')
+  /** a page's floating header and footer drawings, all placed from the top of its body */
+  const pageFloatsOf = (pageIdx: number, host: 'gap' | 'lead') => {
+    const box = floatBoxOf(pageIdx)
+    const s = secList?.[slices[pageIdx].section]?.settings ?? section
+    const top = box.pageH - twipsToPx(s.footerDist ?? 720) - hfOfPage(pageIdx).footerPx
+    const footerBox = { ...box, paraOriginY: top }
+    const header = pageHfOf(pageIdx, 'header').floats
+    const footer = pageHfOf(pageIdx, 'footer').floats
+    return {
+      box,
+      els: [
+        ...header.map((img) => () => makeHfFloatImgEl(img, box, host)),
+        ...footer.map((img) => () => makeHfFloatImgEl(img, footerBox, host)),
+      ],
+      key: `${floatSig(header)}/${footer.length ? `${floatSig(footer)}@${top.toFixed(1)}` : ''}`,
+    }
+  }
   const visiblePages = visiblePageCount(slices)
   const canvasPaperW = pmRect.width / factor
   const canvasSet = secList?.[0]?.settings ?? section
@@ -557,12 +574,10 @@ export function buildPrintPageGaps(
         return el
       })
     }
-    // next page's floating header images (picture watermarks): behind-text,
-    // positioned from that page's origin (the gap's bottom edge is marginTop
+    // the next page's floats, from that page's origin (the gap's bottom edge is marginTop
     // above it), like PaginationPreview's per-page watermark layer
-    for (const img of gapHeader.floats) {
-      hfEls.push(() => makeHfFloatImgEl(img, floatBoxOf(k + 1), 'gap'))
-    }
+    const nextFloats = pageFloatsOf(k + 1, 'gap')
+    hfEls.push(...nextFloats.els)
     const hfProps =
       hfEls.length > 0
         ? {
@@ -573,7 +588,7 @@ export function buildPrintPageGaps(
             // Page / Odd & Even toggle can swap the variant behind identical
             // text), or stale PAGE/NUMPAGES / strip insets / edit targets
             // survive reuse
-            hfKey: `${pageNoTextOf(k)}·${pageNoTextOf(k + 1)}·${visiblePages}·${gapFooter.section}${gapFooter.variant[0]}·${gapHeader.section}${gapHeader.variant[0]}·${hfSig(gapFooter.value)}·${hfSig(gapHeader.value)}·${hfFieldSig(gapFooter.value, k)}·${hfFieldSig(gapHeader.value, k + 1)}·f${floatSig(gapHeader.floats)}·g${mixedWidths ? 1 : 0}:${stripGeomSig(prevSec, k)}:${stripGeomSig(nextSec, k + 1)}`,
+            hfKey: `${pageNoTextOf(k)}·${pageNoTextOf(k + 1)}·${visiblePages}·${gapFooter.section}${gapFooter.variant[0]}·${gapHeader.section}${gapHeader.variant[0]}·${hfSig(gapFooter.value)}·${hfSig(gapHeader.value)}·${hfFieldSig(gapFooter.value, k)}·${hfFieldSig(gapHeader.value, k + 1)}·f${nextFloats.key}·g${mixedWidths ? 1 : 0}:${stripGeomSig(prevSec, k)}:${stripGeomSig(nextSec, k + 1)}`,
           }
         : {}
     // previous page's footnotes: rendered into the top of the gap (page-bottom area), with the
@@ -947,15 +962,14 @@ export function buildPrintPageGaps(
     })
     markShown()
   })
-  // first page has no gap widget; its floating header images ride a
-  // dedicated zero-height widget at the document start
+  // first page has no gap widget; its floats ride a dedicated zero-height widget at the
+  // document start
   if (slices.length > 0) {
-    const floats = pageHfOf(0, 'header').floats
-    if (floats.length > 0) {
-      const box = floatBoxOf(0)
+    const { box, els, key } = pageFloatsOf(0, 'lead')
+    if (els.length > 0) {
       firstPageFloats = {
-        els: floats.map((img) => makeHfFloatImgEl(img, box, 'lead')),
-        key: `${floatSig(floats)}·${Math.round(box.pageW)}x${Math.round(box.pageH)}·${Math.round(box.marginLeft)}·${Math.round(box.hostLeft ?? 0)}·${Math.round(box.marginTop)}·${Math.round(box.marginBottom)}·${Math.round(box.sectMarginTop)}·${Math.round(box.paperX ?? 0)}`,
+        els: els.map((make) => make()),
+        key: `${key}·${Math.round(box.pageW)}x${Math.round(box.pageH)}·${Math.round(box.marginLeft)}·${Math.round(box.hostLeft ?? 0)}·${Math.round(box.marginTop)}·${Math.round(box.marginBottom)}·${Math.round(box.sectMarginTop)}·${Math.round(box.paperX ?? 0)}`,
       }
     }
   }

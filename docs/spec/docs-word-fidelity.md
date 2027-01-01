@@ -1364,7 +1364,10 @@ with its fill, outline and turn` in `apps/docs/tests/hf-float-bands.test.ts`.
 - **Floating header drawings.** The canvas positions a first-page header drawing using
   that page's header and footer geometry and the actual canvas body origin. A drawing
   anchored to the page edge keeps its page coordinate when the first-page header
-  changes the body inset.
+  changes the body inset. A footer's drawings are placed on each page the same way, one
+  anchored to its paragraph from the top of the footer. Test: `a footer's floating drawing
+stands on every page, a paragraph's from the top of the footer` in
+  `apps/docs/tests/pagination-controller.test.ts`.
 - **Saving anchored text box edits.** The strip editor can edit the text of a box anchored in
   either a table cell or a top-level paragraph. Saving keeps unedited boxes byte-identical
   and writes edited paragraphs inside the original `w:txbxContent`, with any alternate
