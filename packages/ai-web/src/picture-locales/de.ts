@@ -18,7 +18,7 @@ export default {
   generate: 'Generieren',
   cancel: 'Abbrechen',
   close: 'Schließen',
-  started: 'Generating the picture…',
+  started: 'Bild wird generiert…',
   working:
     'Bild wird generiert… {seconds} s. {provider} kann Ihnen auch bei einem Abbruch Kosten berechnen.',
   refused:

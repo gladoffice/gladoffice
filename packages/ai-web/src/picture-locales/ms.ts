@@ -18,7 +18,7 @@ export default {
   generate: 'Jana',
   cancel: 'Batal',
   close: 'Tutup',
-  started: 'Generating the picture…',
+  started: 'Menjana gambar…',
   working:
     'Menjana gambar… {seconds} s. {provider} mungkin masih mengenakan bayaran jika anda membatalkannya.',
   refused:

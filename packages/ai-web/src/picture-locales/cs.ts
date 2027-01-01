@@ -18,7 +18,7 @@ export default {
   generate: 'Generovat',
   cancel: 'Zrušit',
   close: 'Zavřít',
-  started: 'Generating the picture…',
+  started: 'Generování obrázku…',
   working:
     'Generování obrázku… {seconds} s. {provider} si může účtovat poplatek, i když generování zrušíte.',
   refused:

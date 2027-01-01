@@ -3538,7 +3538,7 @@ export default {
   'The design could not be checked': 'No se pudo revisar el diseño',
   Fix: 'Corregir',
   Error: 'Error',
-  Warning: 'Warning',
+  Warning: 'Advertencia',
   'Text does not fit its box': 'El texto no cabe en su cuadro',
   'Letters are too far apart': 'Las letras están demasiado separadas',
   'Text runs off the page': 'El texto se sale de la página',

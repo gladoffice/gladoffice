@@ -18,7 +18,7 @@ export default {
   generate: 'إنشاء',
   cancel: 'إلغاء',
   close: 'إغلاق',
-  started: 'Generating the picture…',
+  started: 'جارٍ إنشاء الصورة…',
   working: 'جارٍ إنشاء الصورة… {seconds} ث. قد يتقاضى {provider} رسومًا حتى إن ألغيت.',
   refused: 'رفض {provider} هذا الوصف بموجب قواعد المحتوى لديه. غيّره وحاول مرة أخرى.',
   noPicture: 'لم يرسل {provider} أي صورة. ربما رفض الوصف: غيّره وحاول مرة أخرى.',

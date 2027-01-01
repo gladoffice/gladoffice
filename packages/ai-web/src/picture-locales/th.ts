@@ -18,7 +18,7 @@ export default {
   generate: 'สร้าง',
   cancel: 'ยกเลิก',
   close: 'ปิด',
-  started: 'Generating the picture…',
+  started: 'กำลังสร้างรูปภาพ…',
   working: 'กำลังสร้างรูปภาพ… {seconds} วินาที {provider} อาจยังเรียกเก็บเงินแม้คุณจะยกเลิก',
   refused: '{provider} ปฏิเสธคำอธิบายนี้ตามกฎด้านเนื้อหา แก้ไขแล้วลองอีกครั้ง',
   noPicture: '{provider} ไม่ได้ส่งรูปภาพมา อาจปฏิเสธคำอธิบาย: แก้ไขแล้วลองอีกครั้ง',
