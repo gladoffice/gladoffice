@@ -1,0 +1,38 @@
+{
+  "_license": "SPDX-License-Identifier: Apache-2.0",
+  "license": "OFL-1.1",
+  "licenseFile": "OFL.txt",
+  "licenseUrl": "https://raw.githubusercontent.com/subframe7536/maple-font/v8.1/OFL.txt",
+  "licenseSha256": "eb2d28d2e565a0757e3d64e34ebb452e75a0cad87c0ab3faf4e08ba7596de902",
+  "source": "https://github.com/subframe7536/maple-font",
+  "version": "v8.1",
+  "downloadBase": "https://github.com/subframe7536/maple-font/releases/download/v8.1/",
+  "archive": {
+    "file": "MapleMono-VF.zip",
+    "sha256": "e9c35334e5e68894d26331794df29c8e80cd57b939e47b7a6507916094eb3624"
+  },
+  "ranges": "font1-tiktoksans",
+  "families": [
+    {
+      "name": "Maple Mono",
+      "slug": "maplemono",
+      "category": "mono",
+      "popularity": 2018,
+      "subsets": ["cyrillic", "greek", "latin", "latin-ext", "vietnamese"],
+      "fonts": [
+        {
+          "weight": [100, 800],
+          "file": "MapleMono[wght].ttf",
+          "sha256": "cf0b700838ab26b2d17f43c5bb1289f7618912282f87ef4682c2d3923201e61a"
+        },
+        {
+          "weight": [100, 800],
+          "italic": true,
+          "file": "MapleMono-Italic[wght].ttf",
+          "sha256": "c7e9ae3aa097db74692c583a48f0d3d35ffb282e9b7bafe131a75c56cde6579c"
+        }
+      ]
+    }
+  ],
+  "modification": "Unicode-range slicing to WOFF2 with FontTools 4.63.0 pyftsubset; the wght axis, all layout features (the code ligatures too), hinting and upstream names retained. The plain build, without Chinese, Japanese, Korean or Nerd Font glyphs. No Reserved Font Name is declared in OFL.txt."
+}

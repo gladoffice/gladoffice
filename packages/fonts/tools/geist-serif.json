@@ -1,0 +1,33 @@
+{
+  "_license": "SPDX-License-Identifier: Apache-2.0",
+  "license": "OFL-1.1",
+  "licenseFile": "OFL.txt",
+  "licenseUrl": "https://raw.githubusercontent.com/vercel/geist-font/v1.10.0/OFL.txt",
+  "licenseSha256": "021caa749f89fecd7c2e40a50499de29e84d2bc19251659b47d499c2fbfffc17",
+  "source": "https://github.com/vercel/geist-font",
+  "version": "v1.10.0",
+  "downloadBase": "https://github.com/vercel/geist-font/releases/download/v1.10.0/",
+  "archive": {
+    "file": "geist-font-v1.10.0.zip",
+    "sha256": "d1d0044f445342e257e83689207d38c0ebb027906b37f353d31ffb773af13232"
+  },
+  "ranges": "font1-tiktoksans",
+  "families": [
+    {
+      "name": "Geist Serif",
+      "slug": "geistserif",
+      "category": "serif",
+      "popularity": 2017,
+      "subsets": ["latin", "latin-ext", "vietnamese"],
+      "axes": { "ELSH": [0, 100] },
+      "fonts": [
+        {
+          "weight": 400,
+          "file": "geist-font/GeistSerif/variable/GeistSerif[ELSH].ttf",
+          "sha256": "fd2039ee75e966b3672dd61fa75dcc5395b3c7c296c1dbb1863ddcdfcafaf91b"
+        }
+      ]
+    }
+  ],
+  "modification": "Unicode-range slicing to WOFF2 with FontTools 4.63.0 pyftsubset; the ELSH axis, all layout features, hinting and upstream names retained. No Reserved Font Name is declared in OFL.txt."
+}

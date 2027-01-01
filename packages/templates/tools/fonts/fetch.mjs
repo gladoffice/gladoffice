@@ -107,6 +107,25 @@ export const AUTHORING_FAMILIES = {
 export const STYLE_FAMILIES = {
   'BIZ UDGothic': [400, 700],
 }
+/**
+ * Families offered in the picker though no template uses them yet (docs/spec/fonts.md, Ten
+ * families for the picker). They keep every script Google serves for them.
+ */
+export const PICKER_FAMILIES = {
+  'Google Sans': [400, 700],
+  'Google Sans Flex': [400, 700],
+  'Google Sans Code': [400, 700],
+  'TikTok Sans': [400, 700],
+  'Geist Pixel': [400],
+  Redaction: [400, 700],
+  Firjar: [400, 700],
+}
+/**
+ * Subsets not hosted although Google serves them. Google Sans: its italic Arabic file claims the
+ * range but has no letters, so italic Arabic text would draw nothing; without the subset
+ * Arabic text takes its script's fallback font, upright and italic.
+ */
+export const LEFT_OUT = { 'Google Sans': ['arabic'] }
 /** Fixed-width families Google files as sans; the picker's Mono filter and fallbacks need mono. */
 const MONO_FAMILIES = new Set(['BIZ UDGothic'])
 /**
@@ -128,12 +147,15 @@ export const KEPT_ITALICS = [
   'Courier Prime',
   'EB Garamond',
   'Fraunces',
+  'Google Sans',
+  'Google Sans Code',
   'IBM Plex Mono',
   'Josefin Sans',
   'Jost',
   'Karla',
   'Newsreader',
   'Old Standard TT',
+  'Redaction',
   'Sorts Mill Goudy',
   'Spectral',
 ]
@@ -144,6 +166,8 @@ export const AXIS_FAMILIES = {
   Newsreader: ['opsz'],
   Playfair: ['opsz'],
   'Big Shoulders': ['opsz'],
+  'Google Sans Flex': ['ROND'],
+  'Geist Pixel': ['ELSH'],
 }
 /** The width axis is hosted for every family that has one, except the Noto script families. */
 const hostsWidth = (family) => !family.startsWith('Noto ')
@@ -191,7 +215,7 @@ function usage() {
   }
   for (const [family, weights] of Object.entries({ ...EDITOR_FAMILIES, ...STYLE_FAMILIES }))
     for (const w of weights) add(family, w)
-  for (const [family, weights] of Object.entries(AUTHORING_FAMILIES)) {
+  for (const [family, weights] of Object.entries({ ...AUTHORING_FAMILIES, ...PICKER_FAMILIES })) {
     for (const w of weights) add(family, w)
     fams.get(family).allSubsets = true
   }
@@ -420,7 +444,16 @@ async function license(family) {
   const listing = JSON.parse((await res.text()).replace(/^\)\]\}'\s*/, ''))
   for (const [file, id] of LICENSES) {
     const entry = listing.manifest.files.find((f) => f.filename === file)
-    if (entry) return { id, file, text: entry.contents.replace(/\r\n/g, '\n') }
+    if (!entry) continue
+    let text = entry.contents
+    // the OFL asks for the copyright notice, which the listing leaves out for some families
+    if (id === 'OFL-1.1' && !/^copyright/im.test(text.split('PREAMBLE')[0])) {
+      const source = `https://raw.githubusercontent.com/google/fonts/main/ofl/${slugOf(family)}/OFL.txt`
+      const own = await get(source)
+      if (!own.ok) throw new Error(`no copyright line in the license of ${family}`)
+      text = await own.text()
+    }
+    return { id, file, text: text.replace(/\r\n/g, '\n') }
   }
   throw new Error(`no license file for ${family}`)
 }
@@ -518,6 +551,7 @@ async function main() {
       )
       const kept = faces.filter((f) => {
         if (!upright(f.style) && !(f.style === 'italic' && u.italic)) return false
+        if (LEFT_OUT[family]?.includes(f.subset)) return false
         if (!f.unicodeRange) return true // a whole face
         if (cjk) return true // retain the complete upstream CJK family
         if (f.subset.startsWith('[')) return false
