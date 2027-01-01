@@ -229,9 +229,12 @@
     })
     if (!name?.trim() || name === stem) return
     try {
-      const paths = site.content.paths()
+      // its own name is free for it, in another letter case too
+      const own = [row.path, ...Object.values(row.locales)]
+      const paths = site.content.paths().filter((path) => !own.includes(path))
       const made = localeOf(newEntryPath(collection, row.values, '', paths, name), collection).path
       const to = folder + made.split('/').pop()!
+      if (to === row.path) return
       const moves = Object.entries(row.locales).map(([code, path]) => [
         path,
         pathInLocale(to, code, collection),
