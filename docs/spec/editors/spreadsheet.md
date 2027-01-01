@@ -865,13 +865,18 @@ last column (XFD) are LET names, not a column range`.
   as the Chinese entries of Excel's Format Cells show them (2027-01-01; before, they kept Arabic
   digits): the year and a leading zero digit by digit, months, days and hours as numbers, ten
   without a one before it; the Chinese marker for morning and afternoon (U+4E0A U+5348 `/`
-  U+4E0B U+5348) makes a 12-hour clock as `AM/PM` does. Display only: the
+  U+4E0B U+5348) makes a 12-hour clock as `AM/PM` does. In `TEXT`, `[DBNum2]` alone is General, and it
+  knows the names Excel gives General in Chinese, Japanese and Korean (`TEXT writes an amount in
+words from [DBNum2] alone and from the Chinese name of General`). Display only: the
   formula bar, copies and the file keep the number. Acceptance (unit,
   `packages/sheets-core/tests/numfmt-dbnum.test.ts`):
   `[DBNum2] General reads a number out in financial numerals`,
   `[DBNum1] General reads a number out in ordinary numerals`,
   `zeros, decimals and signs read as Excel shows them`,
   `Traditional locales use Traditional numerals`,
+  `the section that shows the value alone gives the numerals and the locale`,
+  `quoted and escaped digits stay as written`,
+  `named locales: the Chinese ones have their numerals, any other keeps Arabic digits`,
   `dates and times read as the Chinese formats of Excel’s Format Cells show them`,
   `shows the Chinese marker for morning and afternoon on a 12-hour clock`
   (`number-format.test.ts`),
@@ -968,7 +973,7 @@ keeps the computer's order after a conversion's region and after a DOM`;
     years are 1930–2029. Typing and CSV accept the short date's literal word after the year
     with or without a space (`9.3.2016 г.` in Bulgaria). The cell takes the unchanged short date
     (format 14). A typed date may
-    leave out the year (`9.3`, `9/3` in Britain: this year, format `d-mmm`) or the day (`1/2024`:
+    leave out the year (`9.3`, `9/3` in Britain: this year, format `d-mmm`, in Chinese, Japanese and Korean regions the month and day in words) or the day (`1/2024`:
     the first of the month, format `m/yyyy`), and may end in a
     24-hour time (`9.3.2016 14:30`) or a 12-hour time (`9.3.2016 2:30 PM`, hours 1–12,
     English or regional AM/PM after a space, including no-break and narrow no-break spaces).
@@ -976,7 +981,12 @@ keeps the computer's order after a conversion's region and after a DOM`;
     format 22;
   - typed (Univer reads none of them) and in a CSV, in every region, en-US too: an amount with a
     currency sign or code before or after it (`$5.50`, `5,50 €`; the cell takes the sign in
-    its format, `#,##0.00 "€"`), a number in brackets as a negative one (`(1,234)`, shown in
+    its format, `#,##0.00 "€"`), full-width digits and marks as their half-width forms, and a
+    date in words where the region writes it so (China, Taiwan, Hong Kong and Japan: year, month
+    and day, year and month or month and day with U+5E74, U+6708 and U+65E5; Korea with its own
+    words), both only when typed (`a typed date in Chinese, Japanese or Korean is a date in its
+region`, `typed full-width digits and marks are read as their half-width forms, in every region`);
+    a number in brackets as a negative one (`(1,234)`, shown in
     brackets), the two as an accounting format draws them (`$ (1,234.50)`, `-   5,50 €`), and
     hours over 24 (`25:30`, `25:30:15`: format `[h]:mm`, `[h]:mm:ss`). Letters count as a sign only when they are a currency's (`CHF`, `kr`, `zł`).
 

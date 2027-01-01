@@ -2,7 +2,12 @@
 // Modified by GladOffice.
 import * as numfmt from 'numfmt'
 
-import { bareFormat, chineseNumerals } from '@gladoffice/sheets-core/numfmt-dbnum'
+import {
+  bareFormat,
+  chineseNumerals,
+  hideLiteralDigits,
+  showLiteralDigits,
+} from '@gladoffice/sheets-core/numfmt-dbnum'
 import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 
 /// The number-format rules the Sheets grid and `displayText` share: `numfmt` (the library under
@@ -129,12 +134,11 @@ export function formatPattern(
       ...(exponent ? { locale: lowercaseExponentLocale() } : {}),
     })
     if (!meridiem) return text
-    let index = 0
-    // the Region's own word for AM where it has one (Japan's)
-    const am = numfmt.format('AM/PM', 0, { locale: regionFormats().locale })
-    return text.replace(MERIDIEM_MARK, (_, half: string) => {
-      const [a, p] = meridiem.letters[index++] ?? ['a', 'p']
-      return half === 'AM' || half === am ? a : p
+    return text.replace(MERIDIEM_MARK, (_, marker: string, half: string) => {
+      const { letters, tag } = meridiem.markers[Number(marker)]!
+      // the word for AM of the section's locale, else of the Region (Japan has its own)
+      const am = numfmt.format(`${tag}AM/PM`, 0, { locale: regionFormats().locale })
+      return letters[half === am ? 0 : 1]!
     })
   } catch {
     return null
@@ -170,18 +174,30 @@ function lowercaseExponentPattern(pattern: string): string | null {
 }
 
 // eslint-disable-next-line no-control-regex -- match the delimiters around a meridiem marker
-const MERIDIEM_MARK = /\u0001([^\u0002]*)\u0002/g
+const MERIDIEM_MARK = /\u0001(\d+)\u0003([^\u0002]*)\u0002/g
 const MERIDIEM = /a\/p|上午\/下午/i
 
 /**
  * Excel's one-letter `a/p` (`A/P`) marker: the hours run 1 to 12 and the marker shows `a` or `p`
  * in the case written; Chinese Excel's marker shows its own two words the same way. numfmt
  * knows only AM/PM, so each marker becomes AM/PM between two control characters that mark it
- * in the text. Null when the pattern has no such marker.
+ * in the text, its number first. Null when the pattern has no such marker.
  */
-function ownMeridiem(pattern: string): { pattern: string; letters: [string, string][] } | null {
+function ownMeridiem(pattern: string): { pattern: string; markers: Meridiem[] } | null {
   if (!MERIDIEM.test(pattern)) return null
-  const letters: [string, string][] = []
+  const markers: Meridiem[] = []
+  const marked = patternSections(pattern).map((section) => markMeridiem(section, markers))
+  return markers.length ? { pattern: marked.join(';'), markers } : null
+}
+
+interface Meridiem {
+  readonly letters: string[]
+  /** the section's locale tag, empty without one */
+  readonly tag: string
+}
+
+function markMeridiem(pattern: string, markers: Meridiem[]): string {
+  const tag = /\[\$-[^\]]*\]/.exec(bareFormat(pattern))?.[0] ?? ''
   let out = ''
   for (let index = 0; index < pattern.length; index += 1) {
     const character = pattern[index]!
@@ -196,13 +212,13 @@ function ownMeridiem(pattern: string): { pattern: string; letters: [string, stri
     } else {
       const marker = MERIDIEM.exec(pattern.slice(index, index + 5))
       if (marker?.index === 0) {
-        letters.push(marker[0].split('/') as [string, string])
-        out += '"\u0001"AM/PM"\u0002"'
+        out += `"\u0001${markers.length}\u0003"AM/PM"\u0002"`
+        markers.push({ letters: marker[0].split('/'), tag })
         index += marker[0].length - 1
       } else out += character
     }
   }
-  return letters.length ? { pattern: out, letters } : null
+  return out
 }
 
 /** a scientific format's integer places; its exponent is a multiple of their number (`##0.0E+0`) */
@@ -484,10 +500,20 @@ export function excelNumberText(
   const system = systemFormat(pattern)
   if (system !== null) text = formatPattern(system, value, options) ?? plain
   else if (plain !== '') {
-    const chinese = chineseNumerals(pattern, plain)
-    if (chinese !== null) return chinese === plain ? null : chinese
     const serial =
       options.date1904 && isCalendarDatePattern(pattern) ? value + DATE_1904_OFFSET : value
+    if (/dbnum/i.test(pattern)) {
+      // a last section of `@` is for text: a number takes the others
+      const sections = patternSections(pattern).filter(
+        (section) =>
+          bareFormat(section)
+            .replace(/\[[^\]]*\]/g, '')
+            .trim() !== '@',
+      )
+      const hidden = formatPattern(hideLiteralDigits(pattern), value, options) ?? plain
+      const chinese = chineseNumerals(sectionFor(sections, serial) ?? '', hidden)
+      if (chinese !== null) return showLiteralDigits(chinese)
+    }
     const era = japaneseEraPattern(pattern, serial)
     const fixed = era === null ? fixedDecimalText(pattern, value) : null
     if (era !== null) text = formatPattern(era, value, options) ?? plain

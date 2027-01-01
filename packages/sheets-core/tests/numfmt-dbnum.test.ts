@@ -3,7 +3,8 @@
 // Chinese numerals), as Excel 2024 shows fixtures/sheets/27.
 import { describe, expect, it } from 'vitest'
 
-import { excelNumberText } from '../src/number-format'
+import { textFunction } from '../src/display-text'
+import { excelNumberText, formatCellValue } from '../src/number-format'
 import { chineseNumerals } from '../src/numfmt-dbnum'
 
 const FINANCIAL = '[DBNum2][$-804]General'
@@ -16,6 +17,14 @@ describe('chineseNumerals', () => {
     expect(chineseNumerals('[DBNum2][$-804]General"元"', '300元')).toBe('叁佰元')
     // the cell display goes through the same rule
     expect(excelNumberText(FINANCIAL, 12345)).toBe('壹万贰仟叁佰肆拾伍')
+  })
+
+  it('TEXT writes an amount in words from [DBNum2] alone and from the Chinese name of General', () => {
+    for (const code of ['[DBNum2]', '[dbnum2]G/通用格式', '[DBNum2][$-804]General'])
+      expect(textFunction(1234, code, false), code).toBe('壹仟贰佰叁拾肆')
+    expect(textFunction(-12.5, '[DBNum2]', false)).toBe('-壹拾贰.伍')
+    expect(textFunction(12.5, 'G/通用格式"元"', false)).toBe('12.5元')
+    expect(textFunction(12, '[DBNum1]@', false)).toBe('12')
   })
 
   it('[DBNum1] General reads a number out in ordinary numerals', () => {
@@ -49,6 +58,30 @@ describe('chineseNumerals', () => {
     expect(chineseNumerals('[DBNum1][$-804]yy"年"', '26年')).toBeNull()
     expect(chineseNumerals('[DBNum1][$-411]yyyy"年"', '2026年')).toBeNull()
     expect(chineseNumerals('"[DBNum2]"General', '12345')).toBeNull()
+  })
+
+  it('the section that shows the value alone gives the numerals and the locale', () => {
+    const dates = '[>=1][DBNum1][$-804]yyyy/m/d;h:mm'
+    expect(formatCellValue(dates, 46387)).toBe('二〇二六/十二/三十一')
+    expect(formatCellValue(dates, 0.25)).toBe('6:00')
+    expect(formatCellValue('General;[DBNum2][$-804]General', 12)).toBe('12')
+    expect(formatCellValue('[DBNum2][$-804]General;-General', -12)).toBe('-12')
+    expect(formatCellValue('[DBNum2][$-804]General;@', -12)).toBe('-壹拾贰')
+    expect(formatCellValue('[DBNum2][$-804]General;[DBNum2][$-404]-General', -20000)).toBe('-貳萬')
+  })
+
+  it('quoted and escaped digits stay as written', () => {
+    expect(formatCellValue('[DBNum1][$-804]"Q4 "yyyy"年"m"月"d"日"', 46387)).toBe(
+      'Q4 二〇二六年十二月三十一日',
+    )
+    expect(formatCellValue('[DBNum2][$-804]\\7General"m2"', 12)).toBe('7壹拾贰m2')
+  })
+
+  it('named locales: the Chinese ones have their numerals, any other keeps Arabic digits', () => {
+    expect(formatCellValue('[DBNum1][$-ko-KR]yyyy/m/d', 46387)).toBe('2026/12/31')
+    expect(formatCellValue('[DBNum1][$-xx]yyyy/m/d', 46387)).toBe('2026/12/31')
+    expect(formatCellValue('[DBNum2][$-zh-CN]General', 20000)).toBe('贰万')
+    expect(formatCellValue('[DBNum2][$-zh-TW]General', 20000)).toBe('貳萬')
   })
 
   it('dates and times read as the Chinese formats of Excel’s Format Cells show them', () => {
