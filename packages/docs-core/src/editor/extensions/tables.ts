@@ -156,9 +156,8 @@ export const DocTable = Node.create({
     if (node.attrs.tblStyleId) attrs['data-tbl-style'] = String(node.attrs.tblStyleId)
     if (node.attrs.tblLook?.firstRow === false) attrs['data-no-header-row'] = ''
     const autoFit = node.attrs.tblAutoFit as 'contents' | 'window' | 'fixed'
-    // Imported auto-layout tables may carry a display-only expanded width from
-    // the fidelity pass. Keep that measured grid until the user explicitly
-    // chooses AutoFit Contents (the command clears widthPx).
+    // an opened auto-layout table may be drawn at a measured width: it is kept until
+    // AutoFit Contents is chosen, which clears widthPx
     const displayAutoFit =
       (autoFit === 'contents' && node.attrs.widthPx) ||
       (node.attrs.tblDrawFixed && !node.attrs.tblAutoFitEdited)
