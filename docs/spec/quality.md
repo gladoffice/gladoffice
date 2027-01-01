@@ -2935,8 +2935,10 @@ both presets, the LCP target`.
   Home defers loading its template shelf while
   an editor is active and cancels pending idle loads; returning Home still loads its
   daily cards and opens previews normally. Visible cards start loading their template before the page-renderer
-  chunk, and mount live previews in separate tasks after a paint; offscreen cards keep
-  their fixed-size palette placeholders. PDF reserves its sidebar and stage while the
+  chunk, and mount live previews in separate tasks, each after a paint of the one before, so
+  that the first card's picture does not wait for the row and its fonts; offscreen cards keep
+  their fixed-size palette placeholders (`previews ready together are drawn one a frame, and a
+card out of view takes no frame`, `packages/artboard/src/gallery/TemplateCard.test.ts`). PDF reserves its sidebar and stage while the
   first document loads; its chrome gets a separate task before opening the file.
   The welcome screen is omitted during loading, so the page arrives without moving
   the workspace. A source that cannot open still shows its password/error dialog.

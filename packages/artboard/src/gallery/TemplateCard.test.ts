@@ -8,6 +8,17 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import type { TemplateLibrary } from '../components/config'
 import type { Template, TemplateMeta } from '../types'
 
+/** while `held` is set, each wait for a painted frame ends when the test says so */
+const paints = vi.hoisted(() => ({ held: undefined as (() => void)[] | undefined }))
+vi.mock('@gladoffice/platform/yield-to-main', async (original) => {
+  const real = await original<typeof import('@gladoffice/platform/yield-to-main')>()
+  return {
+    ...real,
+    nextPaint: () =>
+      paints.held ? new Promise<void>((done) => paints.held!.push(done)) : real.nextPaint(),
+  }
+})
+
 const template: Template = {
   id: 'poster-t',
   name: 'T',
@@ -212,6 +223,54 @@ describe('TemplateCard', () => {
       expect(frame.hasAttribute('data-card-full')).toBe(true)
     } finally {
       globalThis.IntersectionObserver = far
+    }
+  })
+
+  // docs/spec/quality.md, Startup scheduling. Before the tests with fake timers: a frame asked
+  // for under those never comes, and the cards after it would wait for it.
+  it('previews ready together are drawn one a frame, and a card out of view takes no frame', async () => {
+    const reports = new Map<Element, (near: boolean) => void>()
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(private report: (entries: { isIntersecting: boolean }[]) => void) {}
+        observe(node: Element) {
+          reports.set(node, (near) => this.report([{ isIntersecting: near }]))
+          // later, as a browser does: within the attachment it would run again on each change
+          queueMicrotask(() => this.report([{ isIntersecting: true }]))
+        }
+        disconnect() {}
+      },
+    )
+    const frames: (() => void)[] = (paints.held = [])
+    try {
+      // the renderer is in, as its first import alone may take longer than a wait
+      await import('../components/canvas/PageThumbnail.svelte')
+      for (const id of ['turn-1', 'turn-2', 'turn-3', 'turn-4'])
+        renderCard({ id, name: id, height: 100 })
+      const cards = screen.getAllByTestId('template-card')
+      const drawn = () => cards.map((card) => !!card.querySelector('.live'))
+      const paint = async () => {
+        await waitFor(() => expect(frames).not.toHaveLength(0), { timeout: 10_000 })
+        // whatever else is ready asks for its frame before this one comes
+        await new Promise((done) => setTimeout(done, 20))
+        for (const painted of frames.splice(0)) painted()
+        await new Promise((done) => setTimeout(done, 20))
+      }
+      await paint()
+      expect(drawn()).toEqual([true, false, false, false])
+      await paint()
+      expect(drawn()).toEqual([true, true, false, false])
+      reports.get(cards[3]!)!(false)
+      await paint()
+      expect(drawn()).toEqual([true, true, true, false])
+      expect(frames).toHaveLength(0)
+      // back in view: it has what it needs
+      reports.get(cards[3]!)!(true)
+      await waitFor(() => expect(drawn()).toEqual([true, true, true, true]))
+    } finally {
+      paints.held = undefined
+      vi.unstubAllGlobals()
     }
   })
 
