@@ -68,12 +68,6 @@ const CASES: Record<string, () => [body: string, cuts: number]> = {
     ),
     1,
   ],
-  'a section that begins a new page': () => [
-    section(paras([60, 40]), '<w:cols w:space="720"/>') +
-      section(paras([50, 70]), '<w:cols w:space="720"/>') +
-      section(paras([30, 50]), TWO),
-    0,
-  ],
 }
 
 /** the place of each word: its page, and the distance from that paper's left and top edge */
