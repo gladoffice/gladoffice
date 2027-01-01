@@ -358,7 +358,7 @@ export async function openSite({ repository, branch }: Place): Promise<Site | Un
   const site = async () => {
     const config = await store.config()
     if (!config) return undefined
-    const website = await websiteOf(store)
+    const website = await websiteOf(store, contentsOf(config.items))
     const token = desktop ? undefined : githubToken()
     opened = new Site(store, config, website, token, repository)
     rememberSite({ ...opened.place, name: website.name, address: website.address })

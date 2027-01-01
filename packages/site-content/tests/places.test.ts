@@ -43,10 +43,17 @@ it('the title, the text, the cover, its description, the date and the draft mark
   ).toEqual({ title: 'title' })
 })
 
-async function website(files: Record<string, string>, homepage = '') {
+async function website(
+  files: Record<string, string>,
+  homepage = '',
+  contents = [collection('{ name: title, type: string }')],
+) {
   const { github, fetch } = fakeContent(files)
   github.state.homepage = homepage
-  return websiteOf(await openContent({ repository: 'ada/bakery', token: GITHUB_TOKEN, fetch }))
+  return websiteOf(
+    await openContent({ repository: 'ada/bakery', token: GITHUB_TOKEN, fetch }),
+    contents,
+  )
 }
 
 it('the website’s name and address come from its project, else from the repository', async () => {
@@ -68,6 +75,31 @@ it('the website’s name and address come from its project, else from the reposi
   expect(await website({ 'a.md': '' }, 'javascript:alert(1)')).not.toHaveProperty('address')
 })
 
+it('of two projects in one repository, the one that holds the articles is the website', async () => {
+  const posts = collection('{ name: title, type: string }')
+  const shop = { ...posts, path: 'shop/content/blog' }
+  const blog = { ...posts, path: 'blog/src/content/posts' }
+  const data = { ...posts, name: 'team', path: 'blog/src/content/team' }
+  const files = {
+    'blog/astro.config.mjs': "export default defineConfig({\n  site: 'https://blog.example',\n})\n",
+    'blog/src/content/blog.json': '{ "site": "Blog" }',
+    'blog/src/pages/blog/[...slug]/index.astro': '',
+    'shop/hugo.toml': 'baseURL = "https://shop.example/"\n',
+    'shop/assets/blog.json': '{ "site": "Shop" }',
+    'shop/layouts/blog/page.html': '',
+  }
+  const ofShop = await website(files, '', [data, shop])
+  expect(ofShop).toMatchObject({ name: 'Shop', address: 'https://shop.example/' })
+  expect(ofShop.addressOf('shop/content/blog/rye.md', shop)).toBe('https://shop.example/blog/rye/')
+  // the other project's address is not known, and this one's would be wrong
+  expect(ofShop.addressOf('blog/src/content/team/ada.md', data)).toBeUndefined()
+  const ofBlog = await website(files, '', [blog])
+  expect(ofBlog).toMatchObject({ name: 'Blog', address: 'https://blog.example/' })
+  expect(ofBlog.addressOf('blog/src/content/posts/rye.md', blog)).toBe(
+    'https://blog.example/blog/rye/',
+  )
+})
+
 it('an article of a Hugo project has its own address', async () => {
   const posts = { ...collection('{ name: title, type: string }'), path: 'web/content/blog' }
   const { github, fetch } = fakeContent({
@@ -81,7 +113,7 @@ it('an article of a Hugo project has its own address', async () => {
     'exampleSite/hugo.toml': 'baseURL = "https://example.com/"\n',
   })
   const content = await openContent({ repository: 'ada/bakery', token: GITHUB_TOKEN, fetch })
-  const site = await websiteOf(content)
+  const site = await websiteOf(content, [posts])
   expect(site).toMatchObject({ name: 'Ada’s Bakery', address: 'https://ada.example/shop/' })
   const at = (name: string) => site.addressOf(`web/content/blog/${name}`, posts)
   const blog = 'https://ada.example/shop/blog/'
