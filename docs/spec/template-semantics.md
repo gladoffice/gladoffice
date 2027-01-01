@@ -979,6 +979,25 @@ computed in the browser from bundled data; nothing is sent anywhere.
   no today) keep the catalogue order. The Design editor's template library, in its "All"
   view without a query, takes the categories in turn, each in this ranked order (owner
   decision, 2026-12-05; editors/design.md, Template library in the editor).
+- **The introduction film first** (decision 2027-01-01). Where a person browses films without a
+  query, the film "GladOffice Introduction" is the first result: in the gallery's Video group or
+  one of its categories, with a kind of motion chosen (the Motion filter), and in the Video
+  editor's "All" view. The other filters apply to it as to any template, and it goes before the
+  reader's own language. With a query the order stays relevance, and the film is first only when
+  the query asks for it: the query names it (names first, editors/design.md) in any language the
+  catalogue has its name in, is one of its tags (translated ones too), or has only words of its
+  names and tags, at least one of them from a name ("product introduction"); five letters or more
+  that begin a word of a name count as that word ("intro"). So "wedding", or a word found only in
+  its description or inside one of its tags ("app"), never puts it first. Every other list keeps
+  its order: "All" in Home's gallery, Home's strip, and what agents are given (`template_search`,
+  `design search`, the host's `templates`), since an agent takes the first hits as candidates for
+  the user's own video. The film is named once, in
+  `packages/artboard/src/gallery/introduction.ts`; a library without it lists as if the rule were
+  not there. Acceptance: `the introduction film is first where films are browsed, and nowhere
+else`, `a query puts the introduction film first only when it asks for it`, `a library without
+the introduction film keeps its order` (`packages/artboard/src/gallery/introduction.test.ts`),
+  `Video's library starts with the introduction film`
+  (`packages/artboard/src/components/library/scope.test.ts`).
 - **Occasion boost.** For an occasion with lead window `L` days and maximum boost `B`, let
   `d` be the whole days from the user's local today to the occasion's next start date:
   - `d > L`: 0;

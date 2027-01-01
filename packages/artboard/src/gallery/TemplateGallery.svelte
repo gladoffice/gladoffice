@@ -38,6 +38,8 @@
   import { countUses, useChoices, withUses } from './uses'
   import type { UseNames } from '../types'
   import { GALLERY_DEFAULTS, galleryHref, type GalleryFilters } from './galleryUrl'
+  import { asksForIntroduction, introductionFirst } from './introduction'
+  import { isVideoCategory } from '@gladoffice/platform/video-categories'
   import { docKindFor } from '../utils/pages'
   import type { StylePickerService } from '../stylepicker/types'
   import type StylePickerView from '../stylepicker/StylePicker.svelte'
@@ -167,6 +169,8 @@
   // ranked ids for the query, once the search data and lexicon shards it needs are in
   let hits = $state.raw<string[] | null>(null)
   let pending = $state(false)
+  /** the query asks for the introduction film (introduction.ts) */
+  let introduction = $state(false)
   $effect(() => {
     const q = query.trim()
     const categories = scope
@@ -181,9 +185,13 @@
     // a query typed over reads no index (catalogSearch.ts)
     const replaced = new AbortController()
     pending = true
-    void searchCatalog(library, q, lang, categories, replaced.signal)
-      .then((ids) => {
+    void Promise.all([
+      searchCatalog(library, q, lang, categories, replaced.signal),
+      asksForIntroduction(library, q, lang, categories),
+    ])
+      .then(([ids, asked]) => {
         if (!alive) return
+        introduction = asked
         hits = ids
         pending = false
       })
@@ -212,7 +220,8 @@
     list = filterByFacets(list, Object.fromEntries([...ids].map((id) => [id, choice(id)])))
     // relevance order while searching; otherwise designs in the user's language first
     if (!query.trim() && choice('language') === 'mine') list = rankByLanguage(list, locale.current)
-    return list
+    const films = filters.motions.length > 0 || !!scope?.every(isVideoCategory)
+    return (query.trim() ? introduction : films) ? introductionFirst(list) : list
   })
 
   // ── the size, Style, Looks, Motion, Use and Tag filters (docs/spec/shell.md, Home › Templates ›
