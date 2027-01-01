@@ -297,7 +297,8 @@ the order of keys, comments, quotes, blank lines, line ends, a byte order mark, 
   spacing may not). This is the case for anchors, where each alias becomes its own copy, and for a list
   whose kind of item changed. If that fails too, nothing is written.
 - **Numbers** have more digits in a file than a program keeps (the id of a post): a number the file has is
-  always written with the file's own signs. Two that this program cannot tell apart are not written anew.
+  always written with the file's own signs. Two that this program cannot tell apart are not written anew,
+  and a list with them takes a change of one item or new ones at its end, nothing else.
 - An item of a list that only moves takes its text along, with the comments inside it and the one behind it on its
   line. A new item in the place of one that moved has none of them. A comment on a line of its own stays at its place.
 - A comment between a key and its value stays, whatever the new value is; one behind the sign of a block text
@@ -325,7 +326,7 @@ save writes every unchanged block as the file has it
 ([docs-markdown-ui.md](docs-markdown-ui.md), Source text of blocks). A block with something the schema
 does not have becomes a source block with its own text: HTML, footnotes, template tags (`{{ }}`, `{% %}`),
 `:::` directives, GitHub alerts, links of wikis (`[[ ]]`), formulas in `$$` inside a line, imports of MDX, and
-braces with a sign the writer would escape (`{a < b}`, `{user_name}`, a heading's `{#my_id}`), outside of code. Blocks
+any `{` outside of code (`{qty > 0}`, a heading's `{#my-id}`, `{: .lead}`, also `\{`), as the writer would escape signs in an expression. Blocks
 without a blank line beside such a one are in the same source block. If the parser does not give back the text exactly, the
 whole body is one source block.
 
@@ -548,6 +549,7 @@ they brought. Each article was read and written back the same, and with one fiel
 - `a list of objects keeps keys no field knows`
 - `anchors keep their meaning`
 - `a number nobody changed keeps its digits, also when its item moves`
+- `a list with two numbers that look the same here is not put in another order`
 - `the comment behind an item moves with it, and a new item has none`
 - `a comment between a key and its value stays when the value changes`
 - `a sign for the start of the line stays in the lines that did not change`
@@ -592,7 +594,8 @@ they brought. Each article was read and written back the same, and with one fiel
 - `what the editor cannot show is a block of its source`
 - `a changed paragraph changes its own lines alone`
 - `a source block is edited, moved, added and deleted like any other`
-- `an expression in braces that the writer would change is a source`
+- `a block with a brace outside of code is a source`
+- `a text that is one source ends as it did`
 - `a source inside of another block is refused, never written as an empty text`
 - `an empty text gets its first paragraph`
 - `a source without a blank line beside it takes its neighbours alone`

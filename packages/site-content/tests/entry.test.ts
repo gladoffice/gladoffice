@@ -288,6 +288,23 @@ it('a number nobody changed keeps its digits, also when its item moves', () => {
   )
 })
 
+it('a list with two numbers that look the same here is not put in another order', () => {
+  const [one, two] = ['9007199254740992', '9007199254740993']
+  const same = Number(one)
+  for (const json of [false, true]) {
+    const ids = `{"ids": [${one}, ${two}, 8]}\n`
+    for (const wanted of [[same, 8, same], [same, 8], [8, same, same], [same]])
+      expect(() => editData(ids, { ids: wanted }, { json }), `${wanted}`).toThrow(DataError)
+    expect(editData(ids, { ids: [same, same, 9] }, { json })).toBe(ids.replace('8', '9'))
+    expect(editData(ids, { ids: [same, same, 8, 9] }, { json })).toBe(ids.replace('8', '8, 9'))
+  }
+  const posts = `l:\n  - id: ${one}\n    t: a\n  - id: ${two}\n    t: b\n`
+  const post = (t: string) => ({ id: same, t })
+  expect(editData(posts, { l: [post('a'), post('c')] })).toBe(posts.replace('t: b', 't: c'))
+  for (const l of [[post('c')], [post('b'), post('a')], [post('b'), post('c')]])
+    expect(() => editData(posts, { l })).toThrow(DataError)
+})
+
 it('the comment behind an item moves with it, and a new item has none', () => {
   const text = 'tags:\n  - a # first\n  - b   # second\n  - c\nend: 1\n'
   const tags = (...wanted: string[]) => editData(text, { tags: wanted, end: 1 })

@@ -209,6 +209,9 @@ export function editData(text: string, wanted: unknown, options: EditOptions = {
       const items = seq.items as (Node | null)[]
       const flow = !!seq.flow
       if (!items.length || !value.length) return false
+      // which item went where is told by the values: refused when two of their numbers look the same
+      const changed = old.filter((each, i) => !same(each, value[i])).length
+      if (changed > Number(value.length === old.length)) asJson(old)
       const tokens = (seq.srcToken as { items: { start: Tokens }[] }).items
       const starts = items.map((item, i) =>
         flow ? item!.range![0] : signAt(tokens[i]!.start, 'seq-item-ind')!,
