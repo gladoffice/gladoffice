@@ -79,12 +79,18 @@ describe('the box of a paragraph', () => {
     expect(room(rtl, 'line-start', 'line-end')).toEqual(['4px', ''])
   })
 
-  it('leaves plain, listed and framed paragraphs as they are', () => {
+  it('leaves plain and listed paragraphs as they are', () => {
     const plain = paraStyle({ indentLeft: 720 })
     expect(plain.getPropertyValue('margin-inline-start')).toBe('36pt')
     expect(room(listItemStyle({ borders: 'l' }), 'line-start')).toEqual([''])
-    const frame = JSON.stringify({ wTwips: 3000, xTwips: 0, yTwips: 0, wrap: 'around' })
-    expect(room(paraStyle({ borders: 'l', frame }), 'line-start')).toEqual([''])
+  })
+
+  it('is as much wider than its frame, whose width is that of the text', () => {
+    const frame = JSON.stringify({ wTwips: 3000, xTwips: 400, yTwips: 0, hAnchor: 'text' })
+    const style = paraStyle({ borders: 'lr', frame })
+    expect(style.width).toMatch(/^calc\(150\.00pt \+ var\(--doc-gap-start/)
+    expect(style.marginLeft).toMatch(/^calc\(20\.00pt - var\(--doc-gap-start/)
+    expect(paraStyle({ borders: 'tb', frame }).width).toBe('150pt')
   })
 
   it('a side reset to none gives up the room its style kept for it', () => {

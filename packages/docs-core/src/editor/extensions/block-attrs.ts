@@ -698,13 +698,12 @@ export function blockAttrs(
   else if (node.attrs.shadingClear) styles.push('background-color:transparent')
   const ink = fillInk(shdBg)
   if (ink) attrs['data-ink'] = ink
-  // a list's own geometry and a frame's width keep the lines inside the text's room
-  const boxed = !listGeometry && !node.attrs.frame
   const rtl = !!(node.attrs.bidi || node.attrs.bidiInferred)
   const sideLine = (side: 'left' | 'right', line: { spacePt?: number } | null, css?: string) =>
-    boxed
-      ? sideLineDecls((side === 'left') !== rtl ? 'l' : 'r', line, css ? parseFloat(css) : 0)
-      : []
+    // a list's own geometry keeps the lines inside the text's room
+    listGeometry
+      ? []
+      : sideLineDecls((side === 'left') !== rtl ? 'l' : 'r', line, css ? parseFloat(css) : 0)
   if (node.attrs.borders) {
     const borders = String(node.attrs.borders)
     let borderLines: Partial<Record<string, { color?: string; szPt?: number; spacePt?: number }>> =
@@ -741,7 +740,8 @@ export function blockAttrs(
       if (side === 'left' || side === 'right') styles.push(...sideLine(side, null))
     }
   }
-  if (boxed && (shdBg || node.attrs.borders)) styles.push(...paraBoxDecls())
+  if (!listGeometry && !node.attrs.frame && (shdBg || node.attrs.borders))
+    styles.push(...paraBoxDecls())
   if (node.attrs.tabStops) {
     // Tab advances are measured by TabStopExtension; bar stops only paint a rule.
     attrs['data-tab-stops'] = String(node.attrs.tabStops)
@@ -776,7 +776,8 @@ export function blockAttrs(
     try {
       const frame = JSON.parse(String(node.attrs.frame)) as ParaFrame
       if (frame) {
-        const fc = paraFrameCss(frame, node.attrs.textDirection as TextFlowDirection | null)
+        const dir = node.attrs.textDirection as TextFlowDirection | null
+        const fc = paraFrameCss(frame, dir, /[lr]/.test(String(node.attrs.borders ?? '')))
         attrs['class'] = [attrs['class'], ...fc.classes].filter(Boolean).join(' ')
         styles.push(...fc.styles)
         Object.assign(attrs, fc.data)
