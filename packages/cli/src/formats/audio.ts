@@ -83,12 +83,21 @@ function noted(
   })
 }
 
-/** The samples of a sound file: WAV and FLAC here, the rest in the local browser. */
+/**
+ * The samples of a sound file: WAV and FLAC here, the rest in the local browser; with `meta`,
+ * a score's own Info.
+ */
 export async function decodeAudioFile(
   bytes: Uint8Array,
   file: string,
   env?: NodeJS.ProcessEnv,
-): Promise<{ channels: Channels; sampleRate: number; bits: 16 | 24; format: AudioFileFormat }> {
+): Promise<{
+  channels: Channels
+  sampleRate: number
+  bits: 16 | 24
+  format: AudioFileFormat
+  meta?: AudioDoc['meta']
+}> {
   if (isScoreBytes(bytes)) {
     const { renderScoreSound } = await import('./music')
     return { ...(await renderScoreSound(bytes)), bits: 16, format: 'gladmusic' }
@@ -151,7 +160,7 @@ export async function openAudio(
     : chapterLabels(info.chapters ?? [], sampleRate, one.length)
   const gladsound =
     format === 'gladsound' ? await import('@gladoffice/audio-core/gladsound') : undefined
-  const meta = gladsound ? gladsound.gladsoundInfo(bytes) : info.meta
+  const meta = gladsound ? gladsound.gladsoundInfo(bytes) : (decoded.meta ?? info.meta)
   const doc = new AudioDoc(sampleRate, channels.length, one.tracks, labels, meta)
   if (info.locked && !gladsound) doc.infoLocked = info.locked
   doc.labelsHeld = isWav(bytes) || isFlac(bytes)

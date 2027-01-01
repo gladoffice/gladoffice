@@ -184,8 +184,32 @@ it('deleted and inserted paragraph marks are marked for the Markup views', () =>
     '',
     'doc-para-mark-ins doc-para-ins-collapse',
     'doc-para-mark-ins',
-    'doc-para-mark-ins doc-para-ins-collapse',
+    'doc-para-mark-ins doc-para-ins-collapse doc-para-ins-through',
   ])
+})
+
+it('deleted paragraphs between two joined ones carry the join on', () => {
+  const by = { author: 'A' }
+  const para = (docxIndex: number, text: string, gone: boolean, mark: boolean) =>
+    ({
+      type: 'paragraph',
+      docxIndex,
+      runs: text ? [{ text, ...(gone ? { del: by } : {}) }] : [],
+      ...(mark ? { paraMarkDel: by } : {}),
+    }) as Block
+  // tdf141660: "Footnote", an empty paragraph, then "As tracked deletion", in one line
+  const dom = render([
+    para(0, 'Footnote', false, true),
+    para(1, '', false, true),
+    para(2, 'Gone.', true, true),
+    para(3, 'As tracked deletion', false, false),
+    para(4, 'Gone too.', true, true),
+    para(5, 'Alone', false, false),
+  ])
+  const through = [...dom.querySelectorAll('p')].map((p) =>
+    p.classList.contains('doc-para-del-through'),
+  )
+  expect(through).toEqual([false, true, true, false, false, false])
 })
 
 it('a text box with tracked changes shows its text in the box editor', () => {

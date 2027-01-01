@@ -24,13 +24,16 @@ import {
   FONT_FALLBACK,
   hostedFaceRules,
   localHostedFamilies,
+  officeFaceRules,
   type FontReport,
 } from './design-fonts'
+import { metricCompatible } from '@gladoffice/fonts/metric-compatible'
 import { readDesignFile } from './design'
 import { frameAt, frameTimes } from './design-video'
 import { isVideo } from '@gladoffice/artboard/video/model'
 import { flyThroughOf } from '@gladoffice/artboard/fly-through/edit'
 import { forEachElement } from '@gladoffice/artboard/utils/pages'
+import { bytesToDataUrl } from '@gladoffice/platform/base64'
 import { mapLimited } from '@gladoffice/platform/map-limited'
 import { poolSize } from '../commands/convert-pool'
 import { DiagramBrowser, fileType, findBrowser, localFile, type PageFiles } from './diagrams'
@@ -47,15 +50,21 @@ export const DESIGN_RENDERABLE = ['glad', 'pptx', 'pptm', 'ppsx', 'potx']
 /** The document a design or presentation file opens as in the editor. */
 export async function openDesign(path: string) {
   if (extension(path) === 'glad') return readDesignFile(path, basename(path))
-  return (await openPresentation(path)).doc
+  // the browser draws these once it has the document (openBrowser)
+  const rasterize = async (bytes: Uint8Array, ext: string) =>
+    bytesToDataUrl(bytes, `image/x-${ext}`)
+  return (await openPresentation(path, { rasterize })).doc
 }
 
 /** A PowerPoint file through the Slides editor's import, named after the file as the app names it. */
-export async function openPresentation(path: string) {
+export async function openPresentation(
+  path: string,
+  options: { rasterize?: (bytes: Uint8Array, ext: string) => Promise<string | null> } = {},
+) {
   const bytes = readInput(path)
   const { importPptx } = await import('@gladoffice/pptx-artboard/import')
   try {
-    return await importPptx(bytes, { name: basename(path, extname(path)) })
+    return await importPptx(bytes, { name: basename(path, extname(path)), ...options })
   } catch (err) {
     throw new CliError(
       EXIT.file,
@@ -377,10 +386,11 @@ export async function openBrowser(
         )) as string[])
       : []
     warnStandIns(doc, undrawn, ctx)
-    return {
-      browser,
-      fonts: await useFonts(browser, designFontFamilies(doc), designFaceRules(doc, ctx.env)),
-    }
+    const fonts = await useFonts(browser, designFontFamilies(doc), designFaceRules(doc, ctx.env))
+    // a metafile's words are drawn in the fonts declared
+    if (extension(path) !== 'glad')
+      await browser.limit(browser.evaluate('gladofficeDrawMetafiles(globalThis.gladofficeDoc)'))
+    return { browser, fonts }
   } catch (err) {
     await browser.close()
     throw err
@@ -410,14 +420,18 @@ async function useFonts(
         `gladofficeUseFonts(${JSON.stringify(css)}, ${JSON.stringify(rest)})`,
       )) as string[])
     : []
+  const missing = browser ? rest.filter((f) => !installed.includes(f)) : []
+  const office = officeFaceRules(missing)
+  if (office) await browser!.evaluate(`gladofficeUseFonts(${JSON.stringify(office)}, [])`)
   return {
-    css,
+    css: [css, office].filter(Boolean).join('\n'),
     report: {
       gladoffice: declared,
       machine: installed,
-      missing: (browser ? rest : [])
-        .filter((f) => !installed.includes(f))
-        .map((family) => ({ family, fallback: FONT_FALLBACK })),
+      missing: missing.map((family) => ({
+        family,
+        fallback: metricCompatible(family) ?? FONT_FALLBACK,
+      })),
     },
   }
 }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { unpackStrings } from '@gladoffice/platform/shared-strings'
 import { createTimedWorker } from '@gladoffice/platform/timed-worker'
 import { PartTooLargeError } from '@gladoffice/platform/zip-parts'
 import type { ImportProgress, ImportReply, ImportRequest, ImportResult } from './import-jobs'
@@ -61,13 +62,15 @@ export async function importPptxOffThread(
     const { part, bytes, limit } = reply.xmlLimit
     throw new PartTooLargeError(part, bytes, limit)
   }
-  const { imported, deferred } = reply
+  const { imported, deferred } = unpackStrings(reply)
   if (deferred.length) {
     const report = new Map(
       imported.report.items.map((item) => [reportKey(item.slide, item.code), item]),
     )
+    const drawn = new Map<Uint8Array, string | null>()
     for (const { target, ext, bytes, slide } of deferred) {
-      const url = bytes ? await rasterizeOnPage(bytes, ext) : null
+      if (bytes && !drawn.has(bytes)) drawn.set(bytes, await rasterizeOnPage(bytes, ext))
+      const url = bytes ? drawn.get(bytes)! : null
       signal?.throwIfAborted()
       applyRaster(target, url, slide === undefined ? undefined : { index: slide, report })
     }

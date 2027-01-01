@@ -53,11 +53,13 @@ const grain = (x: number, y: number) => ((x * 7919 + y * 104729 + x * y * 31) % 
 const leaf = (x: number, y: number) =>
   y >= LAND || (x >= 90 && x < 130 && y >= 40 && (x % 8 < 3 || y % 8 < 3))
 
-const landscape = () =>
-  draw((x, y) => {
-    if (leaf(x, y)) return [70, 75, 35].map((v) => v + 25 * grain(x, y))
-    return [110 + y, 160 + y / 2, 235]
-  })
+const blueSky = (_: number, y: number) => [110 + y, 160 + y / 2, 235]
+/** white and grey clouds */
+const overcast = (x: number, y: number) =>
+  [0, 1, 4].map((v) => 190 + v + 45 * Math.sin(x / 11 + y / 9))
+
+const landscape = (sky = blueSky) =>
+  draw((x, y) => (leaf(x, y) ? [70, 75, 35].map((v) => v + 25 * grain(x, y)) : sky(x, y)))
 
 /** skin with soft blotches 8 px wide, pores of a pixel, and a dark brow's edge at y = 60 */
 const face = (tone: number[]) =>
@@ -150,6 +152,35 @@ describe('Replace Sky', () => {
     // a gap in the crown, and the leaf beside it
     expect(mask[45 * W + 101]).toBeGreaterThan(200)
     expect(mask[45 * W + 97]).toBeLessThan(60)
+  })
+
+  it('grey and white clouds are found through the gaps of a tree too', () => {
+    const mask = skyMask(landscape(overcast))!
+    let gaps = 0
+    let missed = 0
+    for (let y = 40; y < LAND; y++)
+      for (let x = 90; x < 130; x++)
+        if (!leaf(x, y)) {
+          gaps++
+          if (mask[y * W + x]! <= 127) missed++
+        }
+    expect(missed / gaps).toBeLessThan(0.4)
+  })
+
+  it('snow on a ridge under grey and white clouds stays land, and the clouds over it are sky', () => {
+    const ridge = (x: number) => 50 + Math.round(Math.abs(x - 80) / 4)
+    const mask = skyMask(
+      draw((x, y) => {
+        if (y < ridge(x)) return overcast(x, y)
+        const snow = Math.sin(x / 5) + Math.sin(y / 4) > 0.4
+        return (snow ? [225, 228, 232] : [70, 74, 78]).map((v) => v + 8 * grain(x, y))
+      }),
+    )!
+    let wrong = 0
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++) if (mask[y * W + x]! > 127 !== y < ridge(x)) wrong++
+    // Detect's rough edge is 2 % off here
+    expect(wrong / (W * H)).toBeLessThan(0.03)
   })
 
   it('a lawn, a dark room and a picture without a smooth top have no sky', () => {

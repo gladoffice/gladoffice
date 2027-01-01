@@ -488,11 +488,12 @@ export function fieldDisplayOf(
   }
   const computed = inlineComputedFieldResults(xml)
   // a paragraph whose only result is a SET field, or the spaces of a form field nobody filled
-  // in, shows an empty line, not a chip
+  // in, or a document property without a value, shows an empty line, not a chip
   const spaces =
-    /"separate"/.test(xml) &&
-    /<w:t[ >]/.test(xml) &&
-    /<w:instrText[^>]*>\s*FORMTEXT\b/.test(xml) &&
+    ((/"separate"/.test(xml) &&
+      /<w:t[ >]/.test(xml) &&
+      /<w:instrText[^>]*>\s*FORMTEXT\b/.test(xml)) ||
+      /<w:instrText[^>]*>\s*DOCPROPERTY\b/.test(xml)) &&
     !/FORMCHECKBOX|FORMDROPDOWN|<w:(?:pict|drawing|object|sym)\b/.test(xml)
   const emptyResult = (computed !== xml || spaces) && plainText(computed).trim() === ''
   xml = inlineEqFieldResults(computed)

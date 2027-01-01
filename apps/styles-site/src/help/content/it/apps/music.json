@@ -107,7 +107,7 @@
       "h2": "Limiti",
       "paragraphs": [
         "MP3, WAV e altri file audio si aprono nell’[app Audio](apps/audio). In Musica e spartiti usa Aggiungi audio di riferimento… per suonarci insieme, oppure Registra melodia o Melodia da file audio… per trasformare un motivo in note.",
-        "Il testo cantato viene conservato e stampato, ma le voci non lo cantano. Un file MuseScore deve provenire da MuseScore 3 o 4; uno più vecchio va aperto lì e salvato di nuovo. GladOffice non scrive file MuseScore, quindi per tornare indietro esporta MusicXML."
+        "Il testo cantato viene conservato e stampato, e lo cantano solo gli strumenti **Canto robotico** e **Canto robotico, acuto**, con una voce che vuole suonare come una macchina. Un file MuseScore deve provenire da MuseScore 3 o 4; uno più vecchio va aperto lì e salvato di nuovo. GladOffice non scrive file MuseScore, quindi per tornare indietro esporta MusicXML."
       ]
     }
   ],

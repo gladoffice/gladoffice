@@ -14,11 +14,8 @@ import {
   type Page,
 } from '@gladoffice/artboard/model'
 import {
-  appendRawElements,
   deleteElement,
-  elementSpid,
   escapeXmlAttr,
-  patchedElementXml,
   patchSlideXml,
   type OpenedPptx,
 } from '@gladoffice/pptx-engine'
@@ -47,8 +44,8 @@ import {
   placementOf,
 } from './save-elements'
 import { keepXml, tidy } from './save-in-place'
-import { glueShapes, grouping, placeAbove, type PptxBase } from './save-slides'
-import { masterOfOwnIds, renumbered } from './shape-ids'
+import { glueShapes, placeAbove, type PptxBase } from './save-slides'
+import { masterOfOwnIds } from './shape-ids'
 
 type MasterSource = NonNullable<PptxSource['masters']>
 type Backdrop = Pick<Page, 'background' | 'backgroundImage'>
@@ -148,44 +145,16 @@ async function writePart(
   const now = new Map(mp.page.elements.map((e) => [e.id, e]))
   const ids = { ...from.elements }
   let children = { ...from.children }
-  let before = old.page.elements
-
-  // a shape an earlier save took out is put back as the file had it, with another number when
-  // that has gone to a shape made since
-  const gone = { ...from.gone }
-  for (const id of Object.keys(gone).filter((id) => now.has(id))) {
-    const { el, xml, above } = gone[id]!
-    delete gone[id]
-    const back = renumbered(slide(), xml)
-    appendRawElements(opened, at, [back.xml])
-    for (const child of grouping([el]).members)
-      if (children[child]) children[child] = children[child].map((n) => back.now.get(n) ?? n)
-    const spid = elementSpid(slide().elements.at(-1)!)!
-    ids[id] = [spid]
-    // between the shapes the page has round it, and the ones the import skipped
-    const below = mp.page.elements.slice(0, mp.page.elements.indexOf(now.get(id)!)).reverse()
-    const last = below.find((e) => before.some((b) => b.id === e.id))?.id
-    const place = before.findIndex((b) => b.id === last) + 1
-    before = [...before.slice(0, place), el, ...before.slice(place)]
-    const known = above !== undefined && findBySpid(opened, at, above)
-    placeAbove(opened, at, spid, known ? above : (ids[last ?? '']?.at(-1) ?? null))
-  }
-
-  before = hideInPlace(slide(), mp.page.elements, before, { elements: ids, children })
+  const before = hideInPlace(slide(), mp.page.elements, old.page.elements, {
+    elements: ids,
+    children,
+  })
   const byId = new Map(before.map((e) => [e.id, e]))
-  const stack = slide().elements.map(elementSpid)
   for (const was of before) {
     if (now.has(was.id)) continue
     for (const spid of ids[was.id] ?? []) {
       const live = findBySpid(opened, at, spid)
-      if (!live) continue
-      const xml = patchedElementXml(live)
-      // what names other parts goes with them; an undo writes it from the page
-      if (ids[was.id]!.length === 1 && !/\sr:\w+=/.test(xml)) {
-        const above = stack[stack.indexOf(spid) - 1]
-        gone[was.id] = { el: was, xml, ...(above != null ? { above } : {}) }
-      }
-      deleteElement(opened, slide(), live.id)
+      if (live) deleteElement(opened, slide(), live.id)
     }
     delete ids[was.id]
   }
@@ -285,7 +254,6 @@ async function writePart(
       part: from.part,
       elements: ids,
       ...(Object.keys(children).length ? { children } : {}),
-      ...(Object.keys(gone).length ? { gone } : {}),
     },
   }
 }

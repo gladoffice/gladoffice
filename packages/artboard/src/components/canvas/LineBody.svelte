@@ -2,7 +2,7 @@
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import type { LineCap, LineElement } from '../../types'
-  import { connectorSvg, lineCapSvg } from '../../utils/connectors'
+  import { capPx, connectorSvg, lineCapSvg } from '../../utils/connectors'
   import { drawnGeometry, drawnSvg } from '../../utils/drawn'
   import { compoundBands } from '../../utils/outline'
 
@@ -116,20 +116,20 @@
         0,
         y,
         -1,
-        el.startCapSize ? el.startCapSize.length * sw : capSize,
+        el.startCapSize ? capPx(el.startCapSize.length, sw) : capSize,
         sw,
         el.stroke,
-        el.startCapSize ? el.startCapSize.width * sw : undefined,
+        el.startCapSize ? capPx(el.startCapSize.width, sw) : undefined,
       ) +
         lineCapSvg(
           el.endCap,
           w,
           y,
           1,
-          el.endCapSize ? el.endCapSize.length * sw : capSize,
+          el.endCapSize ? capPx(el.endCapSize.length, sw) : capSize,
           sw,
           el.stroke,
-          el.endCapSize ? el.endCapSize.width * sw : undefined,
+          el.endCapSize ? capPx(el.endCapSize.width, sw) : undefined,
         ),
     )}
   </svg>

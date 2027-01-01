@@ -52,7 +52,7 @@
     {
       "glyph": "scan-text",
       "title": "Riconosci testo scansionato (OCR)",
-      "text": "Converti › **Riconosci testo** legge le pagine acquisite con il motore Tesseract in esecuzione sul tuo dispositivo. Aggiunge un livello invisibile di testo per consentirti di cercare e copiare le parole. Scegli una delle 21 lingue: i dati di ciascuna si scaricano dal sito di GladOffice la prima volta che la usi, poi funzionano offline. La lingua scelta viene memorizzata e usata anche da Riconosci testo nell’[app Immagine](apps/image)."
+      "text": "Converti › **Riconosci testo** legge le pagine acquisite con il motore Tesseract in esecuzione sul tuo dispositivo. Aggiunge un livello invisibile di testo per consentirti di cercare e copiare le parole. Scegli una delle 21 lingue: i dati di ciascuna si scaricano dal sito di GladOffice la prima volta che la usi, poi funzionano offline. La lingua scelta viene memorizzata e usata anche da Riconosci testo nell’[app Immagine](apps/image). L’app desktop offre anche un modello più grande che legge meglio ([App desktop](guides/desktop))."
     },
     {
       "glyph": "eraser",

@@ -24,6 +24,14 @@ import {
 
 setup()
 
+it('an empty table says so in a row of its own', async () => {
+  await open(subtitleFile(''))
+  const row = one('[role="rowgroup"] > [role="row"]')
+  expect(row.textContent).toContain('No cues yet.')
+  expect(row.querySelector('[role="gridcell"]')).not.toBeNull()
+  expect(one('[role="grid"]').getAttribute('aria-rowcount')).toBe('2')
+})
+
 it('draws only the rows in view of 5,000 cues', async () => {
   await open(subtitleFile(srt(5000)))
   expect(one('[role="grid"]').getAttribute('aria-rowcount')).toBe('5001')
@@ -135,6 +143,21 @@ it('finds and replaces over the table', async () => {
   click('find.replaceAll')
   expect(one('[role="status"]').textContent).toBe('4 replacements')
   expect(text().value).toBe('No. 10')
+})
+
+it("Escape that cancels an input method's conversion stays in the cue's text and the find bar", async () => {
+  await open(subtitleFile(srt(2)))
+  text().focus()
+  press('Escape', { isComposing: true }, text())
+  expect(document.activeElement).toBe(text())
+  press('Escape', {}, text())
+  expect(document.activeElement).not.toBe(text())
+  press('f', { ctrlKey: true })
+  await vi.waitFor(() => expect(one('[data-su-find]')).toBeTruthy())
+  press('Escape', { isComposing: true }, one('[data-command="find.find"]'))
+  expect(one('[data-su-find]')).toBeTruthy()
+  press('Escape', {}, one('[data-command="find.find"]'))
+  expect(one('[data-su-find]')).toBeNull()
 })
 
 it('a finding shows at its cue and Next problem goes to it', async () => {

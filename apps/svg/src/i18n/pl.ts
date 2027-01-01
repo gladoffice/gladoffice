@@ -29,6 +29,7 @@ export default {
   'menu.view.animateMode': 'Tryb animacji',
   'menu.view.snap': 'Przyciąganie',
   'menu.view.runScriptPreview': 'Uruchom podgląd ze skryptem',
+  'menu.view.recordScript': 'Nagraj skrypt jako animację',
   'preview.close': 'Zamknij podgląd',
   'menu.assets': 'Zasoby',
   'menu.assetsTip': 'Wstaw z biblioteki zasobów SVG',
@@ -904,4 +905,18 @@ export default {
   'artboards.make': 'Utwórz obszary robocze',
   'artboards.artboard': 'Obszar roboczy',
   'artboards.hint': 'Część rysunku eksportowana do osobnego pliku.',
+  'record.running': 'Nagrywanie działania skryptu…',
+  'record.loop': 'Skrypt jest teraz animacją powtarzaną co {seconds} s.',
+  'record.still': 'Skrypt jest teraz animacją o długości {seconds} s, odtwarzaną raz.',
+  'record.endless':
+    'Ruch nigdy się nie powtarza, więc jego pierwsze {seconds} s to teraz animacja.',
+  'record.static': 'Skrypt niczego nie porusza. To, co narysował, jest teraz częścią rysunku.',
+  'record.nothing': 'Skrypt nie zmienił niczego, co można nagrać.',
+  'record.failed': 'Nie udało się nagrać skryptu.',
+  'record.lost.pointer': 'Reakcje na kliknięcie, klawisz lub wskaźnik są pomijane.',
+  'record.lost.random': 'Skrypt używa liczb losowych: to tylko jedno z jego uruchomień.',
+  'record.lost.other':
+    'Zmiany, które nie mają tu klatek kluczowych, takie jak tekst, gradienty czy pochylenie, są pomijane.',
+  'record.lost.many': 'Zachowano tylko pierwsze dodane elementy (limit: {count}).',
+  'record.lost.error': 'Podczas działania skrypt zgłosił błąd.',
 } satisfies Record<EnglishKey, string>

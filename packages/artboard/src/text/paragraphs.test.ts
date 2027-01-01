@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ParagraphProps, TextAlign } from '../types'
 import { createText } from '../utils/factory'
-import { directed, formatParagraphs, paragraphsIn, textParagraphs } from './runs'
+import { directed, formatParagraphs, laidParagraphs, paragraphsIn, textParagraphs } from './runs'
 
 describe('paragraph commands touch the selected paragraphs only', () => {
   const box = () => createText({ text: 'One\nTwo\nThree', align: 'left' })
@@ -28,6 +28,22 @@ describe('paragraph commands touch the selected paragraphs only', () => {
     // everything back to the box's own alignment and level 0: no paragraph data left
     formatParagraphs(el, null, () => ({ align: 'left' }))
     expect(el.paragraphs).toBeUndefined()
+  })
+})
+
+describe('the space at the ends of a box does not count, as in PowerPoint', () => {
+  const spaced = (text: string) => ({ runs: [{ text }], spaceBefore: 10, spaceAfter: 20 })
+  const el = () => ({
+    ...createText({ text: '' }),
+    paragraphs: [spaced('One'), spaced('Two'), spaced('Three')],
+  })
+
+  it('the first paragraph has no space before it, the last none after it', () => {
+    expect(laidParagraphs(el()).map((p) => [p.spaceBefore, p.spaceAfter])).toEqual([
+      [undefined, 20],
+      [10, 20],
+      [10, undefined],
+    ])
   })
 })
 

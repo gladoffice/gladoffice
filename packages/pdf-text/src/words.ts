@@ -48,10 +48,18 @@ export interface Word {
   /** one letter of distributed text: `width` holds the spacing after it, so it is drawn
    *  at its natural width instead of stretched to fill it */
   spread?: boolean
+  fit?: Fit
   clip: Rect | null
   /** in a tagged PDF, the run of the page it is in (tags.ts); an artifact without one */
   run?: number | undefined
 }
+
+/**
+ * How the browser fitted East Asian letters, each a square, into their line: a mark without
+ * its blank half (`text-spacing-trim`), which is at the start of an opening bracket's square
+ * and at the end of a comma's; or letters of a justified line, with a gap after each.
+ */
+export type Fit = 'start' | 'end' | 'gap'
 
 export interface Rect {
   left: number
@@ -121,7 +129,21 @@ export async function readWords(
     const spread = style.getPropertyValue('text-justify') === 'inter-character'
     const small = style.fontVariantCaps === 'small-caps'
     const lang = element.closest('[lang]')?.getAttribute('lang') || undefined
-    const pieces = measureWords(node, origin, context, spread, autospaceGap(style), shownCase(node))
+    const scale = element.offsetWidth
+      ? element.getBoundingClientRect().width / element.offsetWidth
+      : 1
+    const zoom = Number.isFinite(scale) && scale > 0 ? scale : 1
+    const size = parseFloat(style.fontSize) * zoom
+    const letterSpacing = (parseFloat(style.letterSpacing) || 0) * zoom
+    const pieces = measureWords(
+      node,
+      origin,
+      context,
+      spread,
+      autospaceGap(style),
+      shownCase(node),
+      size + letterSpacing,
+    )
       .filter((word) => showsOnPage(word, clip, origin))
       .flatMap((word) => clipPiece(word, clip))
       .flatMap((word) => (small ? smallCaps(word, lang) : [word]))
@@ -138,12 +160,6 @@ export async function readWords(
     const line = [...runs.values()].flat().some((run) => run.face.fallback)
       ? (await load(sources[0]!))?.baseline
       : undefined
-    const scale = element.offsetWidth
-      ? element.getBoundingClientRect().width / element.offsetWidth
-      : 1
-    const zoom = Number.isFinite(scale) && scale > 0 ? scale : 1
-    const size = parseFloat(style.fontSize) * zoom
-    const letterSpacing = (parseFloat(style.letterSpacing) || 0) * zoom
     const color = faded(fill, opacity)
     const stroke = stroked
       ? { color: faded(strokeColor, opacity), width: strokeWidth * zoom }
@@ -171,6 +187,7 @@ export async function readWords(
           fakeBold: bold && !run.face.bold,
           fakeItalic: italic && !run.face.italic,
           ...(spread && !context.rtl ? { spread: true } : {}),
+          ...(word.fit ? { fit: word.fit } : {}),
           clip,
           ...(numbered ? { run: read.length } : {}),
         })
@@ -185,6 +202,14 @@ export async function readWords(
 /** The style that hides a text node read as PDF text in the page picture. */
 export const HIDDEN_TEXT =
   'color:transparent!important;-webkit-text-fill-color:transparent!important;-webkit-text-stroke-color:transparent!important'
+
+/** `HIDDEN_TEXT` for a node of the laid-out page: its emphasis marks are no words and stay. */
+export function hiddenStyle(node: Text): string {
+  const element = node.parentElement!
+  return element.closest('[style*="text-emphasis"]')
+    ? `${HIDDEN_TEXT};text-emphasis-color:${getComputedStyle(element).color}`
+    : HIDDEN_TEXT
+}
 
 /** Chromium draws synthetic small caps at 70% of the font size. */
 const SMALL_CAPS = 0.7
@@ -227,7 +252,7 @@ export function hideText(nodes: readonly Text[]): void {
       continue
     }
     const span = node.ownerDocument.createElement('span')
-    span.setAttribute('style', HIDDEN_TEXT)
+    span.setAttribute('style', hiddenStyle(node))
     node.replaceWith(span)
     span.append(node)
   }
@@ -582,6 +607,16 @@ interface Piece {
   edges: [number, number][]
   /** lowercase letters in small caps, drawn as smaller capitals */
   small?: boolean
+  fit?: Fit | undefined
+}
+
+/** A narrow mark may also be its font's own (MS PGothic's): `drawWords` knows the glyph. */
+function fitOf(char: string, width: number, square: number): Fit | undefined {
+  if (char.codePointAt(0)! < 0x2e80) return undefined
+  // less than that in wider letters does not show, and keeps the words of a line whole
+  if (width > square * 1.03) return 'gap'
+  if (width > square * 0.75 || !/\p{P}/u.test(char)) return undefined
+  return /[\p{Ps}\p{Pi}]/u.test(char) ? 'start' : 'end'
 }
 
 interface TextContext {
@@ -638,6 +673,8 @@ function measureWords(
   gap = 0,
   /** the node's letters as `text-transform` shows them, by offset */
   shown: string[] | null = null,
+  /** the advance of an East Asian letter that is not fitted */
+  square = 0,
 ): Piece[] {
   const range = node.ownerDocument.createRange()
   const text = node.data
@@ -706,6 +743,7 @@ function measureWords(
     for (const run of runs) {
       let piece: Piece | null = null
       let clusterRect: DOMRect | undefined
+      let lastFit: Fit | undefined
       for (const { at, char, rect } of line.chars) {
         if (offset + at < run.start || offset + at >= run.end) continue
         const separateSpace = /\s/u.test(char) && !keepSpaces
@@ -715,6 +753,9 @@ function measureWords(
         }
         // a grapheme's code points share one rect: only a new cluster starts a piece
         if (split && rect !== clusterRect) piece = null
+        const fit = split ? undefined : fitOf(char, rect.width, square)
+        if (fit !== lastFit || fit === 'start' || fit === 'end') piece = null
+        lastFit = fit
         clusterRect = rect
         const left = rect.left - origin.left
         const right = rect.right - origin.left
@@ -727,6 +768,7 @@ function measureWords(
             height: rect.height,
             width: 0,
             edges: [],
+            fit,
           }
           out.push(piece)
         }

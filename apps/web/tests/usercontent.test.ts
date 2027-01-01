@@ -70,7 +70,14 @@ describe('the content site', () => {
   it('previews run no script of their own and load nothing; only an embed reaches other sites', () => {
     const show = policyOf('show')
     expect(show.get('script-src')).not.toMatch(/unsafe|https:|blob:/)
-    for (const page of ['show', 'present', 'svg-run', 'lottie', 'measure-hyperframes'] as const) {
+    for (const page of [
+      'show',
+      'present',
+      'svg-run',
+      'svg-record',
+      'lottie',
+      'measure-hyperframes',
+    ] as const) {
       const policy = policyOf(page)
       policy.delete('frame-ancestors')
       expect([...policy.values()].join(' '), page).not.toMatch(/https?:/)
@@ -87,6 +94,43 @@ describe('the content site', () => {
     // an embed loads its https scripts; Chromium frames it credentialless, so it is not isolated
     expect(policyOf('embed').get('script-src')).toContain('https:')
     expect(site.headers(site.pages.embed, [APP])['Cross-Origin-Embedder-Policy']).toBeUndefined()
+  })
+
+  it("the recorder's page relays one answer and runs the drawing only after the guard", () => {
+    expect(policyOf('svg-record').get('require-trusted-types-for')).toBe("'script'")
+    expect(policyOf('svg-record').get('connect-src')).toBe("'none'")
+    const { window } = new JSDOM('<!doctype html><body></body>', {
+      runScripts: 'outside-only',
+      url: 'https://usercontent.gladoffice.com/page',
+    })
+    const sent: unknown[] = []
+    const app = { postMessage: (message: unknown) => sent.push(message) }
+    Object.assign(window, { app })
+    for (const script of scriptsOf('svg-record'))
+      window.eval(`(function (parent) {${script}\n})(app)`)
+    const post = (source: unknown, origin: string, data: unknown) => {
+      const event = new window.Event('message')
+      Object.assign(event, { data })
+      Object.defineProperties(event, { source: { value: source }, origin: { value: origin } })
+      window.dispatchEvent(event)
+    }
+    const svg = '<svg><script>own()</script><rect SRCDOC ="x"/></svg>'
+    post(app, APP, { type: 'gladoffice-content', svg })
+    const frame = window.document.querySelector('iframe')!
+    expect(frame.getAttribute('sandbox')).toBe('allow-scripts')
+    const inner = new JSDOM(frame.srcdoc).window.document
+    expect(inner.scripts[0]!.text).toContain('delete window.RTCPeerConnection')
+    // the drawing waits where nothing runs
+    expect(inner.querySelectorAll('svg')).toHaveLength(0)
+    const drawing = inner.querySelector('template')!.content
+    expect(drawing.querySelector('script')!.textContent).toBe('own()')
+    expect(drawing.querySelector('[srcdoc]')).toBeNull()
+    const before = sent.length
+    post(window, 'null', { type: 'someone else' })
+    expect(sent).toHaveLength(before)
+    post(frame.contentWindow, 'null', { type: 'gladoffice-svg-recorded' })
+    expect(sent.slice(before)).toEqual([{ type: 'gladoffice-svg-recorded' }])
+    window.close()
   })
 
   it("a file's own script is guarded before it runs", () => {

@@ -38,13 +38,23 @@ export type PdfExportKind = 'pdf' | 'images'
 const BUSY_KEY = { pdf: 'appExportingPdf', images: 'appExportingImages' } as const
 const PAGE_KEY = { pdf: 'appExportingPdfPage', images: 'appExportingImagesPage' } as const
 
-/** The language and title a PDF names: Info's, else the styles' language or the text's own. */
+/**
+ * The language and title a PDF names: Info's, else the styles' language or the text's own; and
+ * whether Check Accessibility finds nothing that PDF/UA forbids.
+ */
 async function named(ctx: FileActionContext) {
-  const { documentLanguage } = await import('@gladoffice/templates/detect-lang')
+  const [{ documentLanguage }, { checkEditor, meetsPdfUa }] = await Promise.all([
+    import('@gladoffice/templates/detect-lang'),
+    import('@gladoffice/docs-core/accessibility'),
+  ])
   const { title, language } = await infoAccess(ctx).read()
   const own = language?.[0] ?? ctx.doc?.parsed.docDefaults?.lang
   const text = ctx.editor ? exportedText(ctx.editor.state.doc) : ''
-  return { title, lang: own ?? (documentLanguage(text, '').lang || undefined) }
+  return {
+    title,
+    lang: own ?? (documentLanguage(text, '').lang || undefined),
+    accessible: !!ctx.editor && meetsPdfUa(checkEditor(ctx.editor, { title, languages: language })),
+  }
 }
 
 /** The preview's sheets rendered into one PDF, handed to `take` or to the shell's export. */

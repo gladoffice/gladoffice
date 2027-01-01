@@ -77,7 +77,7 @@
     {
       "glyph": "monitor-down",
       "title": "Enregistrez l’écran",
-      "text": "Éléments › Vidéo et audio › **Enregistrement de l’écran** enregistre un écran, une fenêtre ou un onglet pendant 10 minutes au plus, sous forme de scène à part, avec votre micro et votre caméra si vous les choisissez. **Zoomer là où il se passe quelque chose** ajoute des zooms aux endroits animés\u00a0; vous pouvez les déplacer ou les supprimer sur la chronologie."
+      "text": "Éléments › Vidéo et audio › **Enregistrement de l’écran** enregistre un écran, une fenêtre ou un onglet sous forme de scène à part, avec votre micro et votre caméra si vous les choisissez. Toutes les 10 minutes, il continue dans une nouvelle scène, jusqu’aux 30 minutes de la vidéo. **Zoomer là où il se passe quelque chose** ajoute des zooms aux endroits animés\u00a0; vous pouvez les déplacer ou les supprimer sur la chronologie\u00a0; pour un enregistrement d’écran fait ailleurs, la commande est dans le menu de son clip."
     },
     {
       "glyph": "chart-column",

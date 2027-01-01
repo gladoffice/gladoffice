@@ -10,11 +10,14 @@ import {
 } from 'pdf-lib'
 import { loadFontkit } from './faces'
 import { GlyphCodes, shapeText, type ShapedText } from './shaping'
+import { ZERO_WIDTH } from './subset'
 import type { Word } from './words'
 
 export interface EncodedShape extends ShapedText {
   text: PDFArray
   outlines: Map<number, string>
+  /** the PDF gives every glyph the width its font gives it, to the unit PDF/UA allows */
+  ownWidths: boolean
 }
 
 /** Joined scripts, whose letters browsers never space apart. */
@@ -64,7 +67,14 @@ export async function embedShapedFont(
   const parsed = (await loadFontkit()).create(bytes)
   const codes = new GlyphCodes()
   const shapes = new Map<Word, EncodedShape>()
-  const blank = parsed.glyphForCodePoint(32).id
+  const space = parsed.glyphForCodePoint(32).id
+  // PDF.js drops the first half of a ligature across lines when its width is exactly zero,
+  // and readers take words apart at a wide blank: one unit, cancelled by TJ, keeps them
+  const zeroWidth = Array.from(ZERO_WIDTH, (char) => char.codePointAt(0)!)
+    .filter((code) => parsed.hasGlyphForCodePoint(code))
+    .map((code) => parsed.glyphForCodePoint(code))
+    .find((glyph) => !glyph.advanceWidth && !glyph.path.toSVG())
+  const blank = zeroWidth?.id ?? space
   for (const word of words) {
     const shaped = shapeText(parsed, word.text, word.direction ?? 'ltr')
     if (word.letterSpacing && !word.spread) spaceOut(shaped, word)
@@ -76,6 +86,8 @@ export async function embedShapedFont(
       // read back with a space after it
       const mark = !glyph.xAdvance && /\p{M}/u.test(glyph.text)
       const outlined = !glyph.text || mark || glyph.y !== 0
+      // fontkit draws a joiner as a space without a width
+      const empty = outlined || (glyph.id === space && !glyph.xAdvance)
       if (outlined) {
         // PDF readers guess characters for unmapped glyphs, including empty ToUnicode
         // entries. Non-text components stay vector outlines, without invented Unicode.
@@ -92,7 +104,7 @@ export async function embedShapedFont(
       const rtl = word.direction === 'rtl'
       const chars = (rtl ? [...glyph.text] : [glyph.text]).map((char, part) => ({
         char,
-        id: outlined || part ? blank : glyph.id,
+        id: empty || part ? blank : glyph.id,
       }))
       if (rtl) chars.reverse()
       const unit = parsed.unitsPerEm / 1000
@@ -101,13 +113,11 @@ export async function embedShapedFont(
       for (const { char, id } of chars) {
         if (advance) text.push(PDFNumber.of(advance / unit))
         text.push(PDFHexString.of(codes.code(id, char)))
-        // PDF.js drops the first half of a ligature across lines when its width is
-        // exactly zero. One PDF font unit, cancelled by TJ, keeps it selectable.
         advance = id === blank ? unit : parsed.getGlyph(id).advanceWidth
       }
       cursor = x + advance
     })
-    shapes.set(word, { ...shaped, text, outlines })
+    shapes.set(word, { ...shaped, text, outlines, ownWidths: !!zeroWidth })
   }
   // Embed once before replacing the default cmap-only widths and ToUnicode. We
   // subsequently draw encoded glyphs directly; encodeText never re-embeds this font.

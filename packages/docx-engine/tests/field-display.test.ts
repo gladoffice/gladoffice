@@ -381,6 +381,21 @@ describe('field paragraph display model', () => {
     }
   })
 
+  // same_as_previous_numbering: Word shows nothing where the property has no value
+  it('a document property without a value is an empty line, not a chip', async () => {
+    const code =
+      '<w:r><w:fldChar w:fldCharType="begin"/></w:r>' +
+      '<w:r><w:instrText xml:space="preserve"> DOCPROPERTY  Supplier  \\* MERGEFORMAT </w:instrText></w:r>'
+    const result = (text: string) =>
+      `<w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t xml:space="preserve">${text}</w:t></w:r>`
+    const end = '<w:r><w:fldChar w:fldCharType="end"/></w:r>'
+    const show = async (p: string) =>
+      (await parseDocx(await buildDocx({ bodyXml: `<w:p>${p}</w:p>` }))).blocks[0].fieldDisplay
+    expect((await show(code + result(' ') + end))?.emptyLine).toBe(true)
+    expect((await show(code + end))?.emptyLine).toBe(true)
+    expect(await show(code + result('ACME') + end)).toMatchObject({ kind: 'text', left: 'ACME' })
+  })
+
   it('a lone field-end paragraph keeps its empty line with its own line rule', async () => {
     const xml =
       '<w:p><w:pPr><w:spacing w:line="360" w:lineRule="auto"/><w:rPr><w:b/></w:rPr></w:pPr>' +

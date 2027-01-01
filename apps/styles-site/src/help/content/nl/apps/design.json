@@ -115,7 +115,7 @@
     {
       "h2": "Opslaan en exporteren",
       "paragraphs": [
-        "Elke pagina wordt één PDF-pagina, geschaald op 96 pixels per inch, zodat een ontwerp in A4 of US Letter een echte A4- of Letter-pagina is. Tekst is selecteerbaar, tenzij een ander element hem bedekt of het lettertype niet kan worden ingesloten. De melding noemt ontbrekende lettertypen. Koppelingen blijven klikbaar.",
+        "Elke pagina wordt één PDF-pagina, geschaald op 96 pixels per inch, zodat een ontwerp in A4 of US Letter een echte A4- of Letter-pagina is. Tekst is selecteerbaar, tenzij een ander element hem bedekt of het lettertype niet kan worden ingesloten. De melding noemt ontbrekende lettertypen. Koppelingen blijven klikbaar, en de PDF heeft de tags, de taal en de alternatieve tekst die een schermlezer nodig heeft.",
         "HTML- en SVG-exports sluiten de lettertypen in waarbij dat kan en noemen de andere."
       ]
     },

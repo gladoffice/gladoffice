@@ -25,6 +25,7 @@ export const LOOK_ADJUSTMENTS: ReadonlyMap<string, maps.PixelMap> = new Map(
     maps.colorBalance,
     maps.hslRanges,
     maps.blackAndWhite,
+    maps.channelMixer,
   ].map((def) => [def.id, def as unknown as maps.PixelMap]),
 )
 
@@ -78,7 +79,7 @@ function mixInto(a: Pixels, b: Pixels, k: number, out: Pixels): void {
 }
 
 /**
- * `look` on `src` as new pixels, mixed with `src` by `amount` (0–100 %). `scale` is the
+ * `look` on `src` into `out`, mixed with `src` by `amount` (0–100 %). `scale` is the
  * downscale of a preview copy: the filters' distances in picture pixels shrink with it.
  */
 export function renderLook(
@@ -87,22 +88,25 @@ export function renderLook(
   amount: number,
   scale = 1,
   progress?: (share: number) => void,
+  out = blank(src.width, src.height),
 ): Pixels {
   const k = Math.min(100, Math.max(0, Number(amount) || 0)) / 100
-  const out = blank(src.width, src.height)
   if (k === 0) {
     out.data.set(src.data)
     return out
   }
+  const { length } = look.steps
+  // two buffers in turn, the last step into `out`: one a step held gigabytes at 100 megapixels
+  const spare = length > 1 ? blank(src.width, src.height) : out
   let from = src
   look.steps.forEach((step, i) => {
-    const to = blank(src.width, src.height)
-    const share = progress && ((s: number) => progress((i + s) / look.steps.length))
+    const to = (length - i) % 2 ? out : spare
+    const share = progress && ((s: number) => progress((i + s) / length))
     stepRender(step, scale)(from, to, share)
     const mix = step.kind === 'filter' ? (step.mix ?? 100) : 100
     if (mix < 100) mixInto(from, to, mix / 100, to)
     from = to
   })
-  mixInto(src, from, k, out)
+  mixInto(src, out, k, out)
   return out
 }

@@ -43,7 +43,7 @@ export function localeOf(path: string, content: Placed): { path: string; code?: 
       bare = folder + stem.slice(0, -(separator + code).length) + extension
     else if (at === 'prefix' && stem.startsWith(code + separator))
       bare = folder + stem.slice((code + separator).length) + extension
-    else if (at === 'parent' && folder.endsWith(`/${code}/`))
+    else if (at === 'parent' && `/${folder}`.endsWith(`/${code}/`))
       bare = folder.slice(0, -code.length - 1) + stem + extension
     else if (at === 'root' || at === 'collection' || at === 'custom') {
       const before = at === 'root' ? '' : at === 'custom' ? after : content.path
@@ -122,13 +122,21 @@ export function shownValue(
   return field?.localized && locales?.scheme === 'fields' ? valueAt(value, locales.default) : value
 }
 
-/** `stem-2.md` when `stem.md` is there already; upper and lower case are one name on many disks */
-function free(path: string, taken: Iterable<string>): string {
+/**
+ * `stem-2.md` when `stem.md` is there already, in any language of `content`: what is free in one alone would
+ * become a translation of the other entry. Both paths are without a language's mark. Upper and lower case are
+ * one name on many disks.
+ */
+export function free(path: string, taken: Iterable<string>, content?: Placed): string {
   const names = new Set([...taken].map((each) => each.toLowerCase()))
+  const codes = content?.locales?.codes ?? []
+  const isTaken = (each: string) =>
+    [each, ...codes.map(({ code }) => pathInLocale(each, code, content!))].some((one) =>
+      names.has(one.toLowerCase()),
+    )
   const [stem, extension] = split(nameOf(path))
   let made = path
-  for (let i = 2; names.has(made.toLowerCase()); i++)
-    made = `${folderOf(path)}${stem}-${i}${extension}`
+  for (let i = 2; isTaken(made); i++) made = `${folderOf(path)}${stem}-${i}${extension}`
   return made
 }
 
@@ -166,7 +174,8 @@ export function newEntryPath(
   const file = (collection.subfolders ? parts : parts.slice(-1)).join('/')
   const path = [collection.path, file].filter(Boolean).join('/')
   const { locales } = collection
-  return free(locales ? pathInLocale(path, locales.default, collection) : path, taken)
+  const own = free(path, taken, collection)
+  return locales ? pathInLocale(own, locales.default, collection) : own
 }
 
 /**
@@ -191,6 +200,29 @@ export function mediaAddress(path: string, { input, output }: Media): string | u
   if (!path.startsWith(root)) return undefined
   return `${output}/${path.slice(root.length)}`
 }
+
+/** whether a text has an address as a whole, not as the start or the end of another file's */
+function mentions(text: string, address: string): boolean {
+  const own = [address, encodeURI(address)].map((each) =>
+    each.replace(/[$()*+.?[\\\]^{|}]/g, '\\$&'),
+  )
+  const before = String.raw`(?:(?<=://[^\s/]+)|(?<![\p{L}\p{N}_%~-]))`
+  const after = String.raw`(?![.-]*[\p{L}\p{N}_%~+@$/])`
+  return new RegExp(`${before}(?:${own.join('|')})${after}`, 'u').test(text)
+}
+
+/** those of `files` that a text shows, by their addresses in the libraries */
+export const shownIn = <T extends { path: string }>(
+  text: string,
+  files: T[],
+  media: Media[],
+): T[] =>
+  files.filter(({ path }) =>
+    media.some((each) => {
+      const address = mediaAddress(path, each)
+      return address && mentions(text, address)
+    }),
+  )
 
 /** The file in the repository of an address an entry has; none for one elsewhere. */
 export function mediaPath(address: string, media: Media[]): string | undefined {

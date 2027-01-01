@@ -468,12 +468,15 @@ interface RenderOptions {
   reference?: { audio: ReferenceAudio; mix: ReferenceMix }
 }
 
-/** a `.gladmusic` as a sound, for a score track of an audio project (docs/spec/audio.md, Score tracks) */
+/**
+ * a `.gladmusic` as a sound, for a score track of an audio project (docs/spec/audio.md, Score
+ * tracks), and what a sound file of it says in its tags
+ */
 export async function renderScoreSound(bytes: Uint8Array) {
   const { readScore, scoreSound } = await import('@gladoffice/audio-core/score-source')
   const doc = await readScore(bytes)
   await loadMusicData(doc)
-  return scoreSound(renderScore(doc))
+  return { ...scoreSound(renderScore(doc)), meta: soundTags(doc.meta) }
 }
 
 /** seconds a render without `end` fades out over at the score's end (cli-and-acceptance.md, Film timing) */

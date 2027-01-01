@@ -22,6 +22,7 @@ function site(files = FILES) {
   )
   return {
     bytes,
+    shaOf: (path: string) => files[path],
     paths: () => Object.keys(files),
     read: async (path: string) => (path in files ? { text: files[path]!, sha: path } : undefined),
   }

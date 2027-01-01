@@ -3448,7 +3448,7 @@ Filter runs them again. No face is looked for, and no face is shaped.
     a place that is green, or dark and not blue, is no sky. Then, in a band round the edge, a pixel
     is sky by how near its colour is to the sky's there, measured against the land's; eight rounds
     on the copy reach the gaps in a tree, the last is on the full picture. Where land and sky have one
-    colour the rough edge stays. Transparent space counts as what lies below it in its column, so space
+    colour, or differ no more than the sky's own clouds do (snow under a white and grey sky), the rough edge stays. Transparent space counts as what lies below it in its column, so space
     above the picture is no land.
   - **What it cannot do:** a plain light wall at the top looks like an overcast sky and is taken for
     one (a selection keeps it out); sky wholly enclosed by leaves or stems far from open sky stays old.
@@ -3472,6 +3472,7 @@ Acceptance (`packages/image-editor/tests/retouch-photo.test.ts`, pictures drawn 
 - `smooth skin leaves what has no skin colour alone`
 - `Smooth Skin changes the layer's own pixels in one step`
 - `the sky is found to its edge, through the gaps of a tree`
+- `snow on a ridge under grey and white clouds stays land, and the clouds over it are sky`
 - `a lawn, a dark room and a picture without a smooth top have no sky`
 - `transparent space above the picture is no land: the sky under it is found`
 - `the drawn skies are the same on every run and lighter at the horizon`
@@ -3817,7 +3818,7 @@ so and Try again works`
 
 #### Looks (owner decision, 2026-12-15; Alpha)
 
-**Filter › Looks…**: about twenty colour and film presets, each a chain of the existing
+**Filter › Looks…**: 34 colour and film presets, each a chain of the existing
 adjustments and filters (no pixel maths of their own), with an **Amount** slider (0–100 %, 100
 by default) that mixes the result with the original. One undo step "Looks" on the active pixel
 layer inside the selection, as the other filters. No model, no network.
@@ -3861,6 +3862,10 @@ steps: readonly LookStep[] }`, `LookStep = { kind: 'adjustment'; id; values } | 
   | film   | `lofi`           | Lo-fi             | a cheap camera: less resolution, softness, heavy grain, overexposed, dark corners |
   | film   | `expiredFilm`    | Expired film      | shifted colour, weak contrast, raised blacks, coarse grain                        |
   | film   | `crossProcessed` | Cross-processed   | hard contrast, yellow-green highlights, blue shadows, strong colour               |
+  | film   | `bleachBypass`   | Bleach bypass     | a metallic print: little colour, hard contrast                                    |
+  | film   | `twoColorFilm`   | Two-color film    | early colour film of two inks: brick red and blue-green                           |
+  | film   | `redscale`       | Redscale          | film exposed from behind: red shadows, orange and yellow light                    |
+  | film   | `colorInfrared`  | Color infrared    | infrared colour film: red grass and leaves, turquoise sky                         |
   | colour | `warm`           | Warm              | a warmer white balance                                                            |
   | colour | `cool`           | Cool              | a cooler white balance                                                            |
   | colour | `fresh`          | Fresh             | bright, airy pastels: lifted exposure, soft contrast, lighter colour              |
@@ -3870,15 +3875,27 @@ steps: readonly LookStep[] }`, `LookStep = { kind: 'adjustment'; id; values } | 
   | colour | `muted`          | Muted             | quieter colour, gentle contrast                                                   |
   | colour | `food`           | Food              | warm and saturated, a touch brighter                                              |
   | colour | `landscape`      | Landscape         | bluer skies, richer greens, clear contrast                                        |
+  | colour | `autumn`         | Autumn            | green leaves and grass turned orange and gold, a paler sky                        |
+  | colour | `tropical`       | Tropical          | turquoise sea and sky, brighter                                                   |
+  | colour | `cottonCandy`    | Cotton candy      | pale pink and lilac pastels                                                       |
   | mono   | `blackWhite`     | Black & white     | a balanced black-and-white conversion                                             |
   | mono   | `highContrastBw` | High-contrast B&W | deep blacks and bright whites                                                     |
   | mono   | `sepia`          | Sepia             | warm brown monochrome                                                             |
   | mono   | `silver`         | Silver            | cool, silvery monochrome                                                          |
+  | mono   | `darkSkyBw`      | Dark sky B&W      | as through a red filter: dark sky and water, light skin                           |
+  | mono   | `cyanotype`      | Cyanotype         | a blueprint: Prussian blue on white                                               |
+  | mono   | `duotone`        | Duotone           | two inks: violet shadows, pink to cream light                                     |
   | mood   | `night`          | Night             | a darker, blue night grade                                                        |
   | mood   | `dreamy`         | Dreamy            | a soft glow (a blurred copy laid over) and lifted pastel tones                    |
+  | mood   | `sunset`         | Sunset            | violet shadows, orange and pink light                                             |
+  | mood   | `neon`           | Neon              | a city at night: blue-violet shadows, pink light                                  |
+  | mood   | `thriller`       | Thriller          | a cold green film grade: darker, less colour                                      |
 
   The recipes were tuned on a contact sheet of portraits, landscapes, food and street photos
-  from the picture library: each look distinct, no harsh clipping of skin.
+  from the picture library: each look distinct, no harsh clipping of skin. Thirteen were added on
+  2027-01-01 (the last four of film, three of colour, mono and mood), all of adjustments alone, so
+  each can be adjustment layers too. Tried and left out: an infrared black and white (too near Dark
+  sky B&W), a matte black and white (Faded without colour) and a deep green forest (near Thriller).
 
 - **AI op** `applyLook {look, amount?, asLayer?, layer?}` (filter group): `look` one of the ids above,
   `amount` 0–100 (100), `asLayer` (As adjustment layers); the same `renderLook` on the active layer inside the selection, one
@@ -3891,7 +3908,11 @@ Acceptance (`packages/image-editor/tests/looks.test.ts`):
 - `the looks have unique ids, every group, a name and a description each`
 - `amount 0 leaves the picture as it is`
 - `amount 100 is the chained steps`
+- `a look of many steps holds two pictures besides the one given, the worker’s result among them`
+  (its steps write into two buffers in turn, besides what a filter needs itself; one buffer a step was 2 GB
+  for Vintage film at 100 megapixels)
 - `amount mixes the result with the original per channel`
+- `no look is another one at a different Amount`
 - `a look is deterministic and leaves alpha untouched`
 - `a look on a thumbnail keeps the mean colour of the full-size result`
 - `the look filter imports no Svelte component and not the adjustment registry`
@@ -3995,14 +4016,14 @@ amount}]}`, at most 50; `src/looks/mine.ts` over `src/own-presets.ts`, which My 
   The group passes through, so the picture shows what the look on the pixels gives (to a level of
   rounding), each step opens in its own dialog, and the pixels stay. As every adjustment layer it
   acts on all layers below, not on the active one alone; the button's tooltip says so.
-- **Which looks:** those whose steps are all adjustments (12 of the 21: Faded, Warm, Cool, Fresh,
-  Teal & orange, Vivid, Muted, Food and the four of Black & white). The nine others blur, sharpen,
-  or add grain or a vignette. Those are filters, which read neighbouring pixels or the place in
+- **Which looks:** those whose steps are all adjustments (25 of the 34). The nine others (Vintage
+  film, Instant, Lo-fi, Expired film, Cross-processed, Golden hour, Landscape, Night and Dreamy)
+  blur, sharpen, or add grain or a vignette. Those are filters, which read neighbouring pixels or the place in
   the picture, and no adjustment layer here or in a PSD does. For them the button is off and its
   tooltip says why; no part of a look is left out silently, and no new kind of layer is made.
 - **PSD:** nothing new to lose. The group, its opacity and mask and Curves, Hue/Saturation, Color
-  Balance and Black & White go in as Photoshop's own; Temperature and tint, as before, as Levels
-  that show the same.
+  Balance, Channel Mixer and Black & White go in as Photoshop's own; Temperature and tint, as
+  before, as Levels that show the same.
 - **`applyLook {asLayer: true}`** does the same for the assistant, the CLI and MCP, and refuses the
   nine by name. As New adjustment layer, it goes above any layer, a locked one or a group too; the
   dialog, which previews on pixels, does not open on those. Core: `src/looks/layers.ts`, `layered` in `looks.ts`.
@@ -5191,8 +5212,10 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
     an existing text layer and editable **shape layers** of every kind of the shape tools
     (Layer extras and shape layers, below);
   - **picture:** remove background; upscale (`upscale {scale: 1 | 2 | 4, layer?}`, the same
-    model and steps as Smart Upscale & Enhance; 1 is Enhance (keep size); a result above `MAX_SIDE`
-    a side is rejected with that reason; like the cut-out it needs its model, which runs in
+    model and steps as Smart Upscale & Enhance; 1 is Enhance (keep size); a larger result above `MAX_SIDE`
+    a side or `MAX_AREA` in all is rejected with that reason, as the dialog does
+    (`tests/limits.test.ts`: `the agent refuses an upscale above the largest area, though each side
+fits, and its guide names both limits`); like the cut-out it needs its model, which runs in
     the app, so the CLI rejects it with that reason); Smart Denoise (`smartDenoise {keepGrain?,
 layer?}`, Smart Denoise above; the CLI runs it when the denoise model is installed); insert a library picture as a layer (a name from the
     existing `picture_search`), or in the app a picture the user attached to the message
@@ -6221,11 +6244,27 @@ frame, its largest canvas is 268 MP (16384²), and WebKit was 23 times slower a 
   small at rest already. What is left to gain is a mostly empty layer while it is worked on, for
   about 55 modules that read or write the whole buffer, well over 1,000 lines.
 - AI fill, Smart Upscale and Select subject already work on a part or a reduced copy.
-- **The limit is still 50 MP** in Chromium. By calculation 100 MP with one full layer now holds
-  about 1.25 GB after two edits of the whole layer (the layer 400 MB, the two newest steps 400 MB
-  each, the view about 50 MB), what 48 MP held before; a filter needs two more copies, 800 MB, while
-  it runs. It rises only after a measurement of open, filter, undo and save at 100 MP. WebKit keeps
-  4096 px.
+- **The limit is still 50 MP** in Chromium; WebKit keeps 4096 px. Measured 2027-01-01 with
+  11,648 × 8736 px (102 MP), the limit raised for the test only, headless Chromium 151: every step
+  below worked, and the saved JPEG had the full size. The most memory the whole browser took:
+
+  | Step                        | One layer | Four full layers |
+  | --------------------------- | --------- | ---------------- |
+  | open                        | 1.5 GB    | 1.5 GB           |
+  | Gaussian blur, Unsharp mask | 3.5 GB    | 5.8 GB           |
+  | Looks (Vintage film)        | 3.8 GB    | 6.3 GB           |
+  | undo                        | 4.3 GB    | 5.4 GB           |
+  | save as JPEG                | 4.3 GB    | 4.8 GB           |
+
+  Measured before a look worked in two buffers, which saves some of its row. Times say little, as the
+  computer was busy (a filter took about three minutes). Remove Scratches had done 64 % after
+  400 s and was not measured to its end; it needs about 40 bytes a pixel, 4 GB, by itself.
+
+- **Proposed, not decided:** 12,288 px a side and 105 MP in a Chromium engine on a computer whose
+  `navigator.deviceMemory` is at least 16 (Chromium 151 says 32 on a computer of 64 GB); 50 MP with
+  less memory or where it is not told. To settle first: Remove Scratches and Smart Upscale at that
+  size; and `.gladimage`, whose largest picture (`LARGEST`) would rise on every device, so a
+  version before the change refuses such a file, and a phone reads all of it before it scales it down.
 
 ### The composite of the view (step one, 2026-12-31)
 

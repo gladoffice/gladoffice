@@ -321,7 +321,9 @@ describe('the gallery filters', () => {
     await fireEvent.click(panel.querySelector<HTMLButtonElement>('[data-choices-clear]')!)
     await waitFor(() => expect(count()).toBe('4 templates'))
     expect(document.querySelector('[data-filter-chip]')).toBeNull()
-    // Escape closes the popover
+    // Escape closes the popover, unless it cancels an input method's conversion
+    await fireEvent.keyDown(window, { key: 'Escape', isComposing: true })
+    expect(screen.queryByRole('dialog', { name: 'Looks' })).not.toBeNull()
     await fireEvent.keyDown(window, { key: 'Escape' })
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Looks' })).toBeNull())
   })

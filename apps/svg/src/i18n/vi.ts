@@ -29,6 +29,7 @@ export default {
   'menu.view.animateMode': 'Chế độ hoạt ảnh',
   'menu.view.snap': 'Căn khớp',
   'menu.view.runScriptPreview': 'Chạy bản xem trước với script',
+  'menu.view.recordScript': 'Ghi script thành hoạt ảnh',
   'preview.close': 'Đóng bản xem trước',
   'menu.assets': 'Tài nguyên',
   'menu.assetsTip': 'Chèn từ thư viện tài nguyên SVG',
@@ -890,4 +891,18 @@ export default {
   'artboards.make': 'Tạo bảng vẽ',
   'artboards.artboard': 'Bảng vẽ',
   'artboards.hint': 'Một phần của bản vẽ có thể xuất thành tệp riêng.',
+  'record.running': 'Đang ghi lại những gì script làm…',
+  'record.loop': 'Script giờ là hoạt ảnh lặp lại mỗi {seconds} giây.',
+  'record.still': 'Script giờ là hoạt ảnh dài {seconds} giây, phát một lần.',
+  'record.endless':
+    'Chuyển động không bao giờ lặp lại, nên {seconds} giây đầu tiên giờ là hoạt ảnh.',
+  'record.static': 'Script không làm gì chuyển động. Những gì nó vẽ giờ là một phần của bản vẽ.',
+  'record.nothing': 'Script không thay đổi gì có thể ghi lại.',
+  'record.failed': 'Không ghi được script.',
+  'record.lost.pointer': 'Những gì nó làm khi nhấp chuột, nhấn phím hoặc di con trỏ bị bỏ qua.',
+  'record.lost.random': 'Nó dùng số ngẫu nhiên: đây chỉ là một lần chạy.',
+  'record.lost.other':
+    'Những thay đổi không có keyframe ở đây, như văn bản, dải chuyển màu hay kéo xiên, bị bỏ qua.',
+  'record.lost.many': 'Chỉ giữ lại {count} phần tử đầu tiên mà nó thêm vào.',
+  'record.lost.error': 'Nó đã báo lỗi khi đang chạy.',
 } satisfies Record<EnglishKey, string>

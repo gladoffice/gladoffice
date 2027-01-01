@@ -106,12 +106,15 @@ describe('artboard agent helpers for outside harnesses', () => {
     const title = editor.doc.pages[0]!.elements.find((e) => e.id === 'title')!
     editor.updateElements([title.id], (el) => {
       if (el.type !== 'text') return
-      el.paragraphs = [{ runs: [{ text: 'Hello' }], spaceBefore: 40, spaceAfter: 40 }]
+      el.paragraphs = [
+        { runs: [{ text: 'Hello' }], spaceAfter: 40 },
+        { runs: [{ text: 'there' }], spaceBefore: 40 },
+      ]
     })
     await agent.inspect({})
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     const spaced = out(await call('measure_text', { id: 'title', width: 300 }))
-    expect(spaced.lines).toBe(1)
+    expect(spaced.lines).toBe(2)
     expect(spaced.height).toBeGreaterThanOrEqual(130)
     editor.updateElements([title.id], (el) => {
       if (el.type !== 'text') return

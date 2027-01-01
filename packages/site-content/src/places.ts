@@ -54,6 +54,13 @@ export function placesOf(content: Collection | SingleFile): Places {
   }
 }
 
+/** whether files can become entries of it (12) */
+export const takesFiles = (content: Collection | SingleFile): content is Collection =>
+  content.type === 'collection' &&
+  content.may.create &&
+  content.format !== 'other' &&
+  !!placesOf(content).text
+
 /** whether a collection holds what a person calls articles */
 export const isArticles = ({ name }: Pick<Collection, 'name'>): boolean =>
   /^(?:posts?|blog|articles?|news)$/i.test(name)
@@ -102,7 +109,8 @@ export async function websiteOf(
   const texts = folder + (hugo ? 'assets/blog.json' : 'src/content/blog.json')
   // without them the website still opens, by the repository's name
   await content.load([configuration, texts]).catch(() => undefined)
-  const site = /^\s*(?:site:|baseURL\s*=)\s*(["'])(https?:\/\/[^"'\s]+)\1/m.exec(
+  // settings on one line too: `export default { site: '…' }`
+  const site = /^(?:[^/#\n]*[{,])?\s*(?:site:|baseURL\s*=)\s*(["'])(https?:\/\/[^"'\s]+)\1/m.exec(
     content.textAt(configuration) ?? '',
   )?.[2]
   let name: unknown

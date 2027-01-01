@@ -29,6 +29,7 @@ export default {
   'menu.view.animateMode': 'Animatiemodus',
   'menu.view.snap': 'Magnetisch uitlijnen',
   'menu.view.runScriptPreview': 'Voorbeeld met script uitvoeren',
+  'menu.view.recordScript': 'Script als animatie opnemen',
   'preview.close': 'Voorbeeld sluiten',
   'menu.assets': 'Grafische elementen',
   'menu.assetsTip': 'Invoegen vanuit de SVG-materiaalbibliotheek',
@@ -905,4 +906,18 @@ export default {
   'artboards.make': 'Tekengebieden maken',
   'artboards.artboard': 'Tekengebied',
   'artboards.hint': 'Een deel van de tekening dat je als apart bestand exporteert.',
+  'record.running': 'Opnemen wat het script doet…',
+  'record.loop': 'Het script is nu een animatie die elke {seconds} s wordt herhaald.',
+  'record.still': 'Het script is nu een animatie van {seconds} s die één keer wordt afgespeeld.',
+  'record.endless':
+    'De beweging herhaalt zich nooit, dus de eerste {seconds} s zijn nu een animatie.',
+  'record.static': 'Het script beweegt niets. Wat het heeft getekend, hoort nu bij de tekening.',
+  'record.nothing': 'Het script heeft niets gewijzigd dat kan worden opgenomen.',
+  'record.failed': 'Het script kon niet worden opgenomen.',
+  'record.lost.pointer': 'Wat het doet bij een klik, een toets of de aanwijzer, wordt weggelaten.',
+  'record.lost.random': 'Het gebruikt willekeurige getallen: dit is één uitvoering ervan.',
+  'record.lost.other':
+    'Wijzigingen waarvoor hier geen keyframes bestaan, zoals tekst, verlopen of scheeftrekken, worden weggelaten.',
+  'record.lost.many': 'Alleen de eerste {count} toegevoegde elementen blijven behouden.',
+  'record.lost.error': 'Het meldde een fout tijdens het uitvoeren.',
 } satisfies Record<EnglishKey, string>

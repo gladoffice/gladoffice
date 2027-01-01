@@ -395,6 +395,18 @@ describe('source coordinates', () => {
     expect(exportStaticSvg(moved)).toMatch(/<rect(?![^>]* x=)[^>]* transform="translate\(25 0\)"/)
   })
 
+  it('a drawing with a script is saved with the coordinates its script reads', () => {
+    const turned =
+      '<rect x="40" y="20" width="9" height="9" fill="red" transform="rotate(30 40 20)"/>'
+    const source = svg(`<script>go()</script><g transform="translate(5 5)">${turned}</g>`)
+    const { project } = importSvg(source)
+    expect(exportStaticSvg(project)).toMatch(/<rect[^>]* x="40" y="20"/)
+    expect(
+      difference(svg(`<g transform="translate(5 5)">${turned}</g>`), canvas(project)),
+    ).toBeLessThan(5)
+    expect(exportStaticSvg(importSvg(svg(turned)).project)).not.toMatch(/<rect[^>]* x="40"/)
+  })
+
   it('a kept gradient keeps the mapped gradient its href takes the stops from', () => {
     const source = svg(
       `<defs><linearGradient id="a" gradientUnits="userSpaceOnUse" x1="10" x2="90">${STOPS}</linearGradient><linearGradient id="b" xlink:href="#a" gradientUnits="userSpaceOnUse" x1="50" x2="60"/></defs><path d="M10 10H90V40H10Z" fill="url(#a)"/><path d="M10 50H90V80H10Z" fill="url(#b)"/>`,

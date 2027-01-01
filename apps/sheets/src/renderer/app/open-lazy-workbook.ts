@@ -11,6 +11,7 @@ import {
   applyWorkbookNotes,
   applyDefinedNames,
   queueVisualInstall,
+  restoreSavedViews,
   loadVisibleRange,
   preloadEntireWorkbook,
   activateFormulaClosure,
@@ -349,9 +350,10 @@ export function lazyWorkbookOpener(deps: LazyWorkbookOpenerDeps) {
           chartVectorRef,
           shapeEditRef,
         )
-        // A fresh open starts at the first sheet's origin.
+        let start: { row: number; column: number } | undefined
         try {
-          worksheet.scrollToCell(0, 0)
+          start = restoreSavedViews(runtime, workbook, selected)
+          worksheet.scrollToCell(start?.row ?? 0, start?.column ?? 0)
         } catch {
           // A workbook opened during startup (the shell's queued-open nudge)
           // can land before Univer's Rendered lifecycle registers the scroll
@@ -360,7 +362,7 @@ export function lazyWorkbookOpener(deps: LazyWorkbookOpenerDeps) {
           // skipping the reset is harmless.
         }
         // the scroll above may have asked for these cells already
-        void loadVisibleRange(runtime, lazyWorkbookRef, worksheet, setMessage, undefined, true)
+        void loadVisibleRange(runtime, lazyWorkbookRef, worksheet, setMessage, start, true)
           .then(
             () => opts?.onInitialRangeLoaded?.(),
             (error: unknown) => {

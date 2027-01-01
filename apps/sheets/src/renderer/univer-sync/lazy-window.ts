@@ -25,7 +25,7 @@ import {
   type ActiveWorkbook,
 } from '../univer-state'
 import { queueFormulaRecalc, truncatedIndexRetiresEngine, storeFormulaText } from './recalc'
-import { loadRange, loadFrozenColumnStrip, wakeRangeWaits } from './range-loading'
+import { loadRange, loadFrozenStrips, wakeRangeWaits } from './range-loading'
 import {
   recordRowStyleKeys,
   recordHiddenFileRows,
@@ -137,7 +137,7 @@ export async function loadVisibleRange(
     false,
     waitForRunning,
   )
-  await loadFrozenColumnStrip(lazyWorkbookRef, worksheet, sheet, range)
+  await loadFrozenStrips(lazyWorkbookRef, worksheet, sheet, range)
   await extendWindowPastHiddenRows(
     runtime,
     lazyWorkbookRef,
@@ -199,7 +199,7 @@ async function extendWindowPastHiddenRows(
     if (nextEnd <= window.endRow) return
     window = { ...window, endRow: nextEnd }
     await loadRange(runtime, lazyWorkbookRef, worksheet, window, setMessage)
-    await loadFrozenColumnStrip(lazyWorkbookRef, worksheet, sheet, window)
+    await loadFrozenStrips(lazyWorkbookRef, worksheet, sheet, window)
   }
 }
 

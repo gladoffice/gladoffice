@@ -15,7 +15,8 @@
     "./model3d-camera": "./src/model3d-camera.ts",
     "./shape-ids": "./src/shape-ids.ts",
     "./save-host": "./src/pptxSaveHost.ts",
-    "./import": "./src/import.ts"
+    "./import": "./src/import.ts",
+    "./raster": "./src/import-raster.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",

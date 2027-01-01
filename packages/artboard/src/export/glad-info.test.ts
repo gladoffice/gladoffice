@@ -60,6 +60,12 @@ describe('.glad Info', () => {
     expect(document).not.toHaveProperty('minor')
   })
 
+  it('a .glad saved with the language en-USA opens with it', async () => {
+    const file = plain({ language: ['en-USA'] })
+    expect(validate(file)).toBe(true)
+    expect((await readGlad(packageOf(file))).info).toEqual({ language: ['en-USA'] })
+  })
+
   it('a malformed info is dropped', async () => {
     const notes = newNotes()
     const read = async (info: unknown) => (await readGlad(packageOf(plain(info)), notes)).info

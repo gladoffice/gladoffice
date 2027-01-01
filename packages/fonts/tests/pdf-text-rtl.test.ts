@@ -4,7 +4,16 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { PDFDocument, PDFHexString } from 'pdf-lib'
+import {
+  decodePDFRawStream,
+  PDFArray,
+  PDFDict,
+  PDFDocument,
+  PDFHexString,
+  PDFName,
+  PDFNumber,
+  type PDFRawStream,
+} from 'pdf-lib'
 import { expect, it } from 'vitest'
 import {
   drawWords,
@@ -73,9 +82,14 @@ it('Hindi and Thai words extract as their text, their glyphs where the font puts
 }, 30_000)
 
 /** `texts` embedded in a hosted face, each a 36 px word as `extra` has it. */
-async function embedded(path: string, texts: string[], extra: Partial<Word> = {}) {
+async function embedded(
+  path: string,
+  texts: string[],
+  extra: Partial<Word> = {},
+  pdf?: PDFDocument,
+) {
   const bytes = await woff2ToSfnt(readFileSync(resolve(repo, 'packages/fonts/hosted', path)))
-  const pdf = await PDFDocument.create()
+  pdf ??= await PDFDocument.create()
   pdf.registerFontkit(fontkit)
   const words = texts.map((text): Word => ({
     text,
@@ -94,7 +108,8 @@ async function embedded(path: string, texts: string[], extra: Partial<Word> = {}
   const faces = await embedFaces(
     pdf,
     words,
-    faceLoader(async () => bytes),
+    // cut to the text before, as an export's fonts are
+    faceLoader(() => cut.subset(bytes, texts.join('') + ' ')),
     cut,
   )
   return words.map((word) => faces.get('face')!.shapes!.get(word)!)
@@ -139,6 +154,43 @@ it('letter spacing moves Hindi and Thai letters apart, their marks with them; Ar
           plain!.glyphs[i]!.x - plain!.glyphs[i - 1]!.x,
         )
     })
+  }
+})
+
+it('the widths a PDF gives a shaped font are those of its glyphs, to one unit', async () => {
+  const cases = [
+    ['notosansarabic/ce85091f020920b6.woff2', 'بِسْمِ لا می\u200cرود', 'rtl', true],
+    ['notosansdevanagari/3b3cae4d2600cb50.woff2', 'हिन्दी में', 'ltr', true],
+    // no empty glyph without a width, or only joiners with an outline: the space carries the marks
+    ['cairo/748022f50c427456.woff2', 'لا سلام', 'rtl', false],
+    ['heebo/f1f7cfaef59431c7.woff2', 'בְּרֵאשִׁית ברא', 'rtl', false],
+  ] as const
+  for (const [path, text, direction, own] of cases) {
+    const pdf = await PDFDocument.create()
+    const [shape] = await embedded(path, [text], { direction }, pdf)
+    await pdf.flush()
+    const dicts = pdf.context
+      .enumerateIndirectObjects()
+      .flatMap(([, object]) => (object instanceof PDFDict ? [object] : []))
+    const file = dicts.find((dict) => dict.has(PDFName.of('FontFile2')))!
+    const program = fontkit.create(
+      decodePDFRawStream(file.lookup(PDFName.of('FontFile2')) as PDFRawStream).decode(),
+    )
+    const widths = dicts
+      .find((dict) => dict.has(PDFName.of('W')))!
+      .lookup(PDFName.of('W'), PDFArray)
+    const off: number[] = []
+    for (let i = 0; i < widths.size(); i += 2) {
+      const id = widths.lookup(i, PDFNumber).asNumber()
+      const named = widths
+        .lookup(i + 1, PDFArray)
+        .lookup(0, PDFNumber)
+        .asNumber()
+      const drawn = (program.getGlyph(id).advanceWidth * 1000) / program.unitsPerEm
+      if (Math.abs(named - drawn) > 1) off.push(id)
+    }
+    expect(off).toHaveLength(own ? 0 : 1)
+    expect(shape!.ownWidths).toBe(own)
   }
 })
 

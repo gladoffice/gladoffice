@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
 import {
   applicationMatches,
   NEUTRAL_FLAGS,
@@ -95,4 +97,9 @@ test('sampleRows: every feature is in, neutral flags pick no stratum, and the se
   assert.ok(sample.filter((r) => r.path.startsWith('xlsx/p')).length >= 5)
   assert.deepEqual(sampleRows(rows, 20, 1), sample)
   assert.notDeepEqual(sampleRows(rows, 20, 2), sample)
+})
+
+test('the harness starts under Node, whatever the sources it loads import', () => {
+  const run = fileURLToPath(new URL('../run.mjs', import.meta.url))
+  assert.match(execFileSync(process.execPath, [run, '--help'], { encoding: 'utf8' }), /^usage/)
 })

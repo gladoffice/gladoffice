@@ -473,7 +473,7 @@ test('only the full suite runs the UI sweep, the app Lighthouse and the axe-core
   // the three builds come before every test, and a red test stops none of the later ones
   const steps = sites.split(/^ {6}- name: /m)
   const at = (text) => steps.findIndex((step) => step.includes(text))
-  const built = at('build-docs.mjs')
+  const built = at('scripts/build-docs.mjs')
   assert.match(steps[built], /^ {8}id: built$/m)
   for (const text of ['build:styles-site', 'build-help.mjs']) assert.ok(at(text) < built, text)
   for (const [text, level] of [

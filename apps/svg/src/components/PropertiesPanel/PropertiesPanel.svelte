@@ -616,7 +616,7 @@
 
     <section class="property-section" aria-labelledby="appearance-properties-heading">
       <h2 id="appearance-properties-heading">{t('props.appearance')}</h2>
-      <div class="property-grid property-grid-single">
+      <div class="property-grid property-grid-single transform-rows">
         <NumericProperty
           fieldKey={OPACITY_FIELD.name}
           label={t(OPACITY_FIELD.labelKey)}
@@ -703,7 +703,7 @@
         {/if}
         <!-- a kept stroke paint's width, cap, join and dash are the model's (Kept paints) -->
         {#if stroke}
-          <div class="property-grid property-grid-wide-labels stroke-grid">
+          <div class="property-grid property-grid-single transform-rows stroke-grid">
             <NumericProperty
               fieldKey="stroke-width"
               label={t('props.strokeWidth')}
@@ -928,7 +928,7 @@
             }}
           />
         </div>
-        <div class="property-grid property-grid-wide-labels">
+        <div class="property-grid property-grid-single transform-rows">
           <NumericProperty
             fieldKey="font-size"
             label={t('props.size')}

@@ -52,7 +52,7 @@ const runs = [
   { text: '7', noteRef: { kind: 'footnote', id: '9', hidden: true } },
   { text: 'end' },
 ] as unknown as Run[]
-const RUNS = 'Runxybaseend'
+const RUNS = 'Runxybaseoverend'
 const boxes = (more = {}) => [{ paras: [{ runs }], widthPx: 90, heightPx: 40, ...more }]
 const formula = { tokens: ['x', '+', 'y'], omml: math.omml }
 const chart = {
@@ -112,7 +112,7 @@ const KINDS: Record<string, [JSONContent, words: string][]> = {
       'c',
     ],
   ],
-  docRuby: [[line({ type: 'docRuby', attrs: { base: 'base', rt: 'over' } }), 'base']],
+  docRuby: [[line({ type: 'docRuby', attrs: { base: 'base', rt: 'over' } }), 'baseover']],
   docInlineMath: [
     [line(text('Sum'), { type: 'docInlineMath', attrs: equation }), 'Sumxy'],
     // no LaTeX and no MathML: its parts

@@ -115,7 +115,7 @@
     {
       "h2": "Zapisywanie i eksport",
       "paragraphs": [
-        "Każda strona staje się jedną stroną PDF, w skali 96 pikseli na cal, dzięki czemu projekt A4 lub US Letter daje stronę o rzeczywistych wymiarach A4 lub Letter. Tekst można zaznaczyć, chyba że zakrywa go inny element lub jego czcionki nie da się osadzić. Powiadomienie wymienia brakujące czcionki. Linki pozostają klikalne.",
+        "Każda strona staje się jedną stroną PDF, w skali 96 pikseli na cal, dzięki czemu projekt A4 lub US Letter daje stronę o rzeczywistych wymiarach A4 lub Letter. Tekst można zaznaczyć, chyba że zakrywa go inny element lub jego czcionki nie da się osadzić. Powiadomienie wymienia brakujące czcionki. Linki pozostają klikalne, a PDF ma znaczniki, język i teksty alternatywne potrzebne czytnikowi ekranu.",
         "Eksport HTML i SVG osadza te czcionki, które może, i wymienia pozostałe."
       ]
     },

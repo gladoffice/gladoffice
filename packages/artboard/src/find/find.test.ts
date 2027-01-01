@@ -29,6 +29,13 @@ describe('find and replace', () => {
     expect(el.text).toBe('من قِبل لكن بلِ')
   })
 
+  it('whole words find Chinese and Japanese, which write no spaces between words', () => {
+    const d = doc()
+    d.pages[0]!.elements = [createText({ id: 'x', text: '使用中文版。Word文档 Words' })]
+    expect(findMatches(d, '中文', { wholeWords: true })).toHaveLength(1)
+    expect(findMatches(d, 'Word', { wholeWords: true })).toHaveLength(1)
+  })
+
   it('finds in text boxes and table cells, with match case and whole words', () => {
     const d = doc()
     expect(findMatches(d, 'sales').map((m) => [m.page, m.id, m.start])).toEqual([
