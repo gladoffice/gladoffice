@@ -132,7 +132,8 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   hands it to the host's `AiDesignAccess.importDesignMd`, which loads the parser on use and
   writes the theme colours, fonts and heading sizes to the same document stores, so it is
   one undo step and Undo run reverts it. Only the file's tokens are read.
-- `setParagraphFormat.dropCap {type: drop|margin, lines?}|null`: Insert › Drop Cap.
+- `setParagraphFormat.dropCap {type: drop|margin, lines?}|null`: Insert › Drop Cap. The initial becomes a
+  block of its own before the paragraph (docs-word-fidelity.md, 18), so later blocks move by one.
 - Outside the app (headless parity DO4, DO5, 2026-12-07): `find_text`, `insert_break`,
   `set_design` and `replace_picture` are `docs apply` ops of the guide's `content` group
   (`findText`, `insertBreak`, `setDesign`, `replacePicture`) with the same fields. The
@@ -1080,7 +1081,7 @@ and in `e2e/web/docs-header-footer.spec.ts`,
 - `runs the Breaks commands at a spot in a paragraph, and Undo run restores`
 - `set_design and set_page_setup pageBorder write the Design tab state in the run undo`
 - `importDesignMd applies a theme to a document through the Docs agent in one undo step`
-- `setParagraphFormat dropCap stores what Insert › Drop Cap stores`
+- `setParagraphFormat dropCap makes what Insert › Drop Cap makes`
 - `setListLevel moves list items to a level like Change List Level, and Undo run restores`
 - `setTabStops sets, changes and removes tab stops like the Tabs dialog, and Undo run restores`
 - `setTabStops writes a removed style stop as a clear and names the stops when nothing is at a position`

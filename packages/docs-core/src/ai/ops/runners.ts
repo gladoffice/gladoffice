@@ -14,7 +14,8 @@ import { dirFlipAttrs, effectiveBidi, turnParagraph } from '../../editor/directi
 import type { Op, OpResult, SelRange, RunEnv } from '../ops'
 import { parseTwips } from '../lengths'
 import { runPictureView, setPictureAttrs } from '../../editor/run-picture'
-import { loadedCharLine, loadedPlace } from '../more-op-catalog'
+import { loadedCharLine, loadedDropCap, loadedPlace } from '../more-op-catalog'
+import type { DropCap } from '../../editor/drop-cap'
 import { unitAttrs, type LengthKey } from '../../editor/para-units'
 import { PARA_KEYS, PARA_LENGTH_KEYS, PICTURE_WRAPS, present, normalizeHex } from './validate'
 import {
@@ -216,7 +217,7 @@ export function runSetParagraphFormat(op: Op, env: RunEnv): OpResult {
   // what is set in characters or lines, and what in points
   const lengths: Parameters<typeof unitAttrs>[1] = {}
   for (const k of present(op, PARA_KEYS)) {
-    if (k === 'direction' || k === 'outlineLevel') continue
+    if (k === 'direction' || k === 'outlineLevel' || k === 'dropCap') continue
     if (k === 'shadingFill') patch.shadingFill = normalizeHex(op.shadingFill, op.op, 'shadingFill')
     // the Paragraph dialog's line spacing: a multiple, or an exact / at-least height
     else if (k === 'lineSpacing')
@@ -232,11 +233,7 @@ export function runSetParagraphFormat(op: Op, env: RunEnv): OpResult {
         lineRawTwips: parseTwips(op[k]),
       })
     else if (k === 'pageBreakBefore') patch.pageBreakBefore = op.pageBreakBefore === true
-    // Insert › Drop Cap stores the w:framePr dropCap as this JSON (3 lines unless given)
-    else if (k === 'dropCap') {
-      const d = op.dropCap as { type: string; lines?: number } | null
-      patch.dropCap = d ? JSON.stringify({ type: d.type, lines: d.lines ?? 3 }) : null
-    } else if ((PARA_LENGTH_KEYS as readonly string[]).includes(k)) {
+    else if ((PARA_LENGTH_KEYS as readonly string[]).includes(k)) {
       const unit = loadedCharLine(op[k])
       lengths[k as LengthKey] = unit
       if (!unit) patch[k] = op[k] == null ? null : parseTwips(op[k])
@@ -254,13 +251,18 @@ export function runSetParagraphFormat(op: Op, env: RunEnv): OpResult {
         })
     : undefined
   const result = applyParagraphPatch(env, op, patch, undefined, direction, touched, perParagraph)
-  if (op.outlineLevel === undefined) return result
   // the dialog's Outline level: a body paragraph becomes an outline-only heading (and back)
-  runSetOutlineLevel({ ...op, level: op.outlineLevel }, env, touched)
+  if (op.outlineLevel !== undefined)
+    runSetOutlineLevel({ ...op, level: op.outlineLevel }, env, touched)
+  // last: the initial becomes a paragraph of its own, which moves the others
+  if (op.dropCap !== undefined) {
+    const blocks = matchTarget(env.tr.doc, targetOf(op), env.sel)
+    loadedDropCap()?.(blocks, op.dropCap as DropCap | null, env, touched)
+  }
   return { ...result, changed: touched.size }
 }
 
-/** UI: raw paragraph attrs (any schema attr, e.g. lineRule / tabStops / dropCap); align also lands on images */
+/** UI: raw paragraph attrs (any schema attr, e.g. lineRule / tabStops); align also lands on images */
 export function runSetParagraphAttrs(op: Op, env: RunEnv): OpResult {
   const attrs = { ...(op.attrs as Record<string, unknown>) }
   return applyParagraphPatch(env, op, attrs, 'align' in attrs ? attrs.align : undefined)

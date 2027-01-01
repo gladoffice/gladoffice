@@ -1535,9 +1535,24 @@ above and below.
 `w:framePr w:dropCap`, before the paragraph it belongs to (`tdf150438`, `tdf150200`). It is drawn
 as a float beside that paragraph, at its left edge or, for `margin`, outside it, with `w:hSpace`
 between them; of a right-to-left paragraph at its right edge. It moves into a column with its
-paragraph. A paragraph with a drop cap that holds more than one word, or text of another size,
-keeps the letter in its own text, as Insert › Drop Cap makes it.
-Tests: `apps/docs/tests/para-frame.test.ts`: `a drop cap in a paragraph of its own stands beside the
+paragraph.
+
+Insert › Drop Cap and `setParagraphFormat.dropCap` (`editor/drop-cap.ts`) make the same: the first
+letter of the paragraph's live text (one character, a quotation mark too, as in Word) moves into a
+paragraph before it, with the style and the run's format, a line of exactly the height of the lines
+it spans, and the size and lowering that take its ink from the top of the first line's letters to the
+bottom of the last one's. The sizes come from the font's line factor and a usual capital or Han
+character, so that the app and the command line write the same; for 12 pt Times New Roman they are
+Word's within a point. Setting it again changes it, None puts the letter back, from either of the
+two paragraphs. Only paragraphs of the body take one: a frame in a cell is plain text, and a text
+box, header or note does not draw it. A paragraph of one letter has none. Files of an older
+GladOffice have the frame on the whole paragraph, which Word draws as a frame around all of it; they
+are still shown with the letter enlarged in its own text, and setting the drop cap again mends them.
+Tests: `apps/docs/tests/drop-cap.test.ts`: `Insert Drop Cap writes the initial as a paragraph of its
+own, as Word does`, `a drop cap of a small text is a drop cap too`, `a drop cap an older version
+wrote on the whole paragraph is mended when it is set again`, `nothing to enlarge and a paragraph in a
+table cell get no drop cap`, `a drop cap made with Track Changes on can be rejected`;
+`apps/docs/tests/para-frame.test.ts`: `a drop cap in a paragraph of its own stands beside the
 next one`, `a drop cap moves into the column of its paragraph`.
 
 Tests: `packages/docx-engine/tests/body-frames.test.ts` and `apps/docs/tests/para-frame.test.ts`:

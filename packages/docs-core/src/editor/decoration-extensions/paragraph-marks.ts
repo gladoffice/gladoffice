@@ -70,20 +70,23 @@ const runSize = (n: ProseMirrorNode | null): number | undefined =>
     : undefined
 
 /**
- * Word writes a drop cap as a paragraph of its own, a frame beside the paragraph after it
- * (docs/spec/docs-word-fidelity.md, 18). The longest is a short word; Insert › Drop Cap keeps
- * the letter in its paragraph.
+ * A drop cap is a paragraph of its own, a frame beside the paragraph after it, `next`
+ * (docs/spec/docs-word-fidelity.md, 18). The longest is a short word. Its line has a fixed height;
+ * without one, only large text is taken for an initial.
  */
-function standsAlone(node: ProseMirrorNode, doc: ProseMirrorNode, offset: number): boolean {
+export function standsAlone(node: ProseMirrorNode, next: ProseMirrorNode | null): boolean {
   const text = node.textContent.trim()
   const size = runSize(node.firstChild)
   return (
+    !!node.attrs.dropCap &&
+    !!size &&
+    (node.attrs.lineRule === 'exact' || size >= 48) &&
     // all of it at the initial's size: ordinary text joined to it makes it a paragraph
     node.children.every((child) => !child.isText || runSize(child) === size) &&
     text !== '' &&
     text.length <= 12 &&
     !/\s/.test(text) &&
-    !!doc.nodeAt(offset + node.nodeSize)?.isTextblock
+    !!next?.isTextblock
   )
 }
 
@@ -99,9 +102,21 @@ export const DropCapExtension = Extension.create({
             state.doc.forEach((node, offset) => {
               const raw = node.attrs?.dropCap as string | null
               if (!raw) return
+              if (standsAlone(node, state.doc.nodeAt(offset + node.nodeSize))) {
+                const rtl = node.attrs.bidi || node.attrs.bidiInferred
+                const side = rtl ? 'right' : 'left'
+                const gap = /"hSpace":(\d+)/.exec(raw)?.[1]
+                decos.push(
+                  Decoration.node(offset, offset + node.nodeSize, {
+                    class: 'drop-cap-frame doc-para-frame-float',
+                    style: `float:${side};margin-${rtl ? 'left' : 'right'}:${Number(gap ?? 0) / 20}pt`,
+                  }),
+                )
+                return
+              }
               // Word-imported caps store the enlarged size on the run itself
               // (a 52pt letter for lines=3): the 3em first-letter scale is only
-              // for editor-created caps whose run keeps the body size —
+              // for caps an older GladOffice wrote, whose run keeps the body size —
               // stacking both painted an 8-line giant (real_run2/44). "Own
               // size" means the first run is already enlarged: clearly larger
               // than the paragraph's other text (or 24pt+ when the cap letter
@@ -116,18 +131,6 @@ export const DropCapExtension = Extension.create({
               const ownSize =
                 firstSz !== undefined &&
                 (restSz !== undefined ? firstSz >= Math.max(restSz, 20) * 1.8 : firstSz >= 48)
-              if (ownSize && standsAlone(node, state.doc, offset)) {
-                const rtl = node.attrs.bidi || node.attrs.bidiInferred
-                const side = rtl ? 'right' : 'left'
-                const gap = /"hSpace":(\d+)/.exec(raw)?.[1]
-                decos.push(
-                  Decoration.node(offset, offset + node.nodeSize, {
-                    class: 'drop-cap-frame doc-para-frame-float',
-                    style: `float:${side};margin-${rtl ? 'left' : 'right'}:${Number(gap ?? 0) / 20}pt`,
-                  }),
-                )
-                return
-              }
               decos.push(
                 Decoration.node(offset, offset + node.nodeSize, {
                   'data-drop-cap': raw,
