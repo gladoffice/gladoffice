@@ -739,8 +739,7 @@ video, HTML, HyperFrames and Remotion exports and the CLI's pages all play the s
   changed stays, under a later effect of the same text too; with less motion it is there at once.
   A shape without text has none to change and plays the nearest effect (Grow With Color its fill).
 - The video takes a picture of such text for each frame while it changes, and one of how it stays. A
-  Remotion project writes each letter's style; HyperFrames lists the text as left out, as it does every
-  effect by letters.
+  Remotion project writes each letter's style, and a HyperFrames composition each letter's keyframes.
 - A letter's own size and place, which Drop, Flip, Whip and Shimmer reckon with, are not known before
   the text is laid out: it counts as half its font size wide and 1.2 times as high, in the middle of its
   text box. A letter keeps the colour it has until its turn; then a run with a colour of its own takes
