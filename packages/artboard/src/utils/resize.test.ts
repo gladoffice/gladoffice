@@ -80,16 +80,38 @@ it('on a slide that is one picture the pen and laser follow its crop', () => {
   other.elements = [createShape({ x: 100, y: 50, width: 400, height: 100 })]
   doc.pages[0]!.elements = [picture]
   doc.pages.push(other)
+  // the picture as the slide's background; the header of a 32 by 18 PNG
+  const src = `data:image/png;base64,${btoa('\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\0\x20\0\0\0\x12')}`
+  for (const mode of ['fill', 'stretch'] as const)
+    doc.pages.push({ ...createPage(), elements: [], backgroundImage: { src, mode } })
   const ink = { at: 100, end: 200, d: 'M960 200 L1000 200' }
   doc.recording = {
     duration: 2000,
     slides: doc.pages.map(({ id }, i) => ({ page: id, at: i * 1000 })),
     ink: doc.pages.map(({ id }) => ({ ...ink, page: id })),
-    laser: [[[300, 960, 200]], [[1300, 960, 200]]],
+    // a trail may end after the next slide came: it is its first point's slide's
+    laser: [
+      [
+        [900, 960, 200],
+        [1010, 960, 200],
+      ],
+      [[1300, 960, 200]],
+    ],
   }
   resizeDocument(doc, 1440, 1080, true)
-  expect(doc.recording.ink!.map(({ d }) => d)).toEqual(['M720 200 L760 200', 'M720 285 L750 285'])
-  expect(doc.recording.laser).toEqual([[[300, 720, 200]], [[1300, 720, 285]]])
+  expect(doc.recording.ink!.map(({ d }) => d)).toEqual([
+    'M720 200 L760 200',
+    'M720 285 L750 285',
+    'M720 200 L760 200',
+    'M720 200 L750 200',
+  ])
+  expect(doc.recording.laser).toEqual([
+    [
+      [900, 720, 200],
+      [1010, 720, 200],
+    ],
+    [[1300, 720, 285]],
+  ])
 })
 
 describe('layout-aware resize', () => {

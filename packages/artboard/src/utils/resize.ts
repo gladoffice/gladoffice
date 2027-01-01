@@ -19,6 +19,7 @@ import { flippedCropGeometry } from './crop'
 import { elementAabb } from './geometry'
 import { uid } from './id'
 import { scalePath } from './pathCommands'
+import { pictureHeaderSize } from './picture-header-size'
 import { plainCopy } from './plain-copy'
 import { copyId } from './sample'
 import { remapCtaBar, remapPageLinks, remapSync } from './pages'
@@ -324,7 +325,9 @@ export function resizeDocument(
   if (!scaleContent) return
   const to = { width, height }
   const whole = kind === 'deck' || scaleContent === 'whole'
-  const pictures = doc.recording && new Map(doc.pages.map((p) => [p.id, onlyPicture(p, from)]))
+  const pictures = (size: typeof to) =>
+    new Map(doc.recording && doc.pages.map((p) => [p.id, onlyPicture(p, size)]))
+  const before = pictures(from)
   for (const p of doc.pages) resizePageContent(p, from, to, whole)
   if (!whole) return
   // what stands behind the slides moves with them
@@ -339,11 +342,10 @@ export function resizeDocument(
   }
   for (const guide of doc.guides ?? []) guide.pos = guide.pos * s + (guide.orient === 'v' ? dx : dy)
   // a recorded talk's pen and laser are in page px too
+  const after = pictures(to)
   const moved = (id: string | undefined, x: number, y: number): [number, number] => {
-    const page = doc.pages.find((p) => p.id === id)
-    const now = page && onlyPicture(page, to)
-    const was = pictures?.get(id!)
-    return now && was
+    const [was, now] = [before.get(id!), after.get(id!)]
+    return was && now
       ? [
           now.x + ((x - was.x) / was.width) * now.width,
           now.y + ((y - was.y) / was.height) * now.height,
@@ -355,15 +357,24 @@ export function resizeDocument(
     stroke.d = stroke.d.replace(/(-?\d+) (-?\d+)/g, (_, x, y) =>
       moved(stroke.page, +x, +y).map(Math.round).join(' '),
     )
-  for (const point of doc.recording?.laser?.flat() ?? []) {
-    const shown = doc.recording!.slides.filter(({ at }) => at <= point[0]).at(-1)
-    ;[point[1], point[2]] = moved(shown?.page, point[1], point[2])
+  for (const trail of doc.recording?.laser ?? []) {
+    // a trail may end a moment after the next slide came
+    const shown = doc.recording!.slides.filter(({ at }) => at <= trail[0]![0]).at(-1)
+    for (const point of trail) [point[1], point[2]] = moved(shown?.page, point[1], point[2])
   }
 }
 
 /** on a slide that is one full-page picture: where the whole picture lies, cut off or not */
 function onlyPicture(page: Page, size: { width: number; height: number }) {
   const [el, ...others] = page.elements.filter((e) => !e.hidden)
+  const back = page.backgroundImage
+  if (!el && back && back.mode !== 'tile') {
+    const px = back.mode === 'fill' ? pictureHeaderSize(back.src) : size
+    if (!px) return undefined
+    const k = Math.max(size.width / px.width, size.height / px.height)
+    const [width, height] = [px.width * k, px.height * k]
+    return { x: (size.width - width) / 2, y: (size.height - height) / 2, width, height }
+  }
   if (el?.type !== 'image' || others.length || !isBackground(el, size)) return undefined
   const { imgW, imgH, left, top } = flippedCropGeometry(el)
   return { x: el.x + left, y: el.y + top, width: imgW, height: imgH }
