@@ -12,8 +12,8 @@ use super::memory_files::File;
 use crate::archive::resolve_relationship_target;
 use crate::visuals::{
     ColorContext, Relationship, cached_points, direct_child as child, drawing_fill_color,
-    formula_ref, group_xfrm, hidden_attribute, media_type_for_path, parse_anchor, parse_document, read_relationships,
-    read_worksheet_envelope, relationship_id, shape_visual,
+    formula_ref, group_xfrm, hidden_attribute, media_type_for_path, parse_anchor, parse_document,
+    read_relationships, read_worksheet_envelope, relationship_id, shape_visual,
 };
 use crate::{
     SidecarError, WorkbookMetadata, normalize_worksheet_path, read_sheet_declarations,
@@ -110,8 +110,7 @@ pub struct ChartErrorBars {
 
 /// CT_Boolean: a flag without @val is on, an absent one off.
 fn flag(node: Node<'_, '_>, name: &str) -> bool {
-    child(node, name)
-        .is_some_and(|node| !matches!(node.attribute("val"), Some("0" | "false")))
+    child(node, name).is_some_and(|node| !matches!(node.attribute("val"), Some("0" | "false")))
 }
 
 fn child_value<'a>(node: Node<'a, '_>, name: &str) -> Option<&'a str> {
