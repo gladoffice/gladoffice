@@ -119,6 +119,15 @@ function wordUnit(change, prev) {
 /** an input's bounds: dropping one loosens the input (additive), adding one tightens it (breaking) */
 const BOUNDS = new Set(['minimum', 'maximum', 'minItems', 'maxItems'])
 
+/** whether an op's field lost its list of values or choices as a whole and now takes any of a type */
+function opened(change, next) {
+  const path = change.path.split('.')
+  const leaf = path.pop()
+  if ((leaf !== 'enum' && leaf !== 'anyOf') || !FIELD.test(path.join('.'))) return false
+  const field = path.reduce((node, key) => node?.[key], next)
+  return field?.type !== undefined && !field.enum && !field.anyOf
+}
+
 /**
  * Each difference with its class: `breaking`, `additive` or `neutral`.
  * @param {any} prev
@@ -134,7 +143,7 @@ export function classify(prev, next) {
     // an input no longer required, or an op that no longer needs the app, is an addition
     else if (change.kind === 'removed')
       kind =
-        leaf === 'required' || leaf === 'needs' || BOUNDS.has(leaf)
+        leaf === 'required' || leaf === 'needs' || BOUNDS.has(leaf) || opened(change, next)
           ? 'additive'
           : aliased(change, next) || wordUnit(change, prev)
             ? 'neutral'
