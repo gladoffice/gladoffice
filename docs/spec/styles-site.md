@@ -412,7 +412,8 @@ rage-comic on the Chinese pages, and the Chinese for humor finds it through the 
     readers only (class `sr`) or marked `data-toc="skip"` are left out; the cards' and
     lists' own text is not a heading, so it never appears. The entries are plain anchor
     links, so the list works without JavaScript; a heading lands just under the sticky top
-    bar (`scroll-margin-top`). With JavaScript the section in view is the current entry
+    bar (`scroll-padding-top` of the page), and so does whatever Tab reaches: at the foot of
+    the page the list itself stands partly behind the bar, and its links must still show. With JavaScript the section in view is the current entry
     (`aria-current="true"`, in the text colour and bold, with the style's `primary` on its
     rail): the last heading above a line 48 px under the bar, found by an
     IntersectionObserver as headings cross it; Intro above the first heading; at the foot
@@ -1480,6 +1481,7 @@ contents' in `contents.spec.ts`, Chromium, against the built site served on port
 - `a style page's top bar wears the style's colours in both schemes`
 - `the template, prompt and similar-styles sections come in order with headings of one size`
 - `the contents sit beside a style page on a wide screen: Intro goes to the top and the section in view is current`
+- `Tab shows every contents link, also from the foot of the page, where the list stands behind the bar`
 - `on a phone the contents button sits between the menu and the language button and opens the list`
 - `the bar's icons are in the Menu on a phone and in the bar on a wide screen`
 - `a template card links to its preview and its Use link opens the template`

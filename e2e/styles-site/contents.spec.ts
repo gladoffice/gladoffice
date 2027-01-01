@@ -2,6 +2,7 @@
 // A style page's contents and the narrow top bar (docs/spec/styles-site.md, Style page,
 // Contents; Top bar, Narrow screens).
 import { expect } from '@playwright/test'
+import { focusStop } from '../a11y/focus'
 import { test } from './guard'
 
 test('the contents sit beside a style page on a wide screen: Intro goes to the top and the section in view is current', async ({
@@ -54,6 +55,27 @@ test('the contents sit beside a style page on a wide screen: Intro goes to the t
   expect(Math.round(wide.width)).toBe(1248)
   expect(Math.round(wide.x)).toBe(240)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1728)
+})
+
+test('Tab shows every contents link, also from the foot of the page, where the list stands behind the bar', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/styles/woodcut')
+  const links = page.locator('#toc a')
+  await expect(links.first()).toBeVisible()
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  // the last entry is current once the list has followed the page
+  await expect(page.locator('#toc a[aria-current]')).not.toHaveText('Intro')
+  await page.locator('.site-footer a').first().focus()
+  const hidden: string[] = []
+  for (let i = (await links.count()) - 1; i >= 0; i--) {
+    await page.keyboard.press('Shift+Tab')
+    await expect(links.nth(i)).toBeFocused()
+    const stop = await focusStop(page)
+    if (!stop.seen) hidden.push(stop.name)
+  }
+  expect(hidden).toEqual([])
 })
 
 test('on a phone the contents button sits between the menu and the language button and opens the list', async ({
