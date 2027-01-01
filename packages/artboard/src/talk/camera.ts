@@ -12,6 +12,8 @@ export const CAMERA_VIDEO: MediaTrackConstraints = {
   frameRate: { ideal: 24, max: 30 },
 }
 export const CAMERA_BITS = 500_000
+/** ms: a scene's camera file begins at a key frame, at most this long before the scene does */
+export const CAMERA_KEYS = 1000
 /** what a minute of it adds, in MB as shown */
 export const CAMERA_MB_A_MINUTE = 4
 /** bytes of picture a talk keeps: about 50 minutes */
