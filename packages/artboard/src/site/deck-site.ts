@@ -287,7 +287,11 @@ type Part = Content & Pick<Slide, 'items'>
 const lineWidth = (el: TextElement) => Math.max(0, ...lineWidths(el, el.fontSize))
 
 function laid(part: Part, at: Place, look: Look): CanvasElement[] {
-  const all = [...part.panels, ...part.body]
+  // a picture without a role would be decoration to the cut, and one its caption touches left out
+  const shown = part.body.map((el) =>
+    el.type === 'image' && !el.role ? { ...el, role: 'picture' as const } : el,
+  )
+  const all = [...part.panels, ...shown]
   // a note right across the slide's foot belongs to all of its columns
   const last = part.body.reduce<CanvasElement | null>((a, b) => (a && a.y > b.y ? a : b), null)
   const rest = all.filter((el) => el !== last)

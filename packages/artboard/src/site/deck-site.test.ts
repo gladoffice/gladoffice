@@ -75,6 +75,22 @@ describe('a deck as a website', () => {
     const photo = createImage({ src: SRC, x: 100, y: 300, width: 800, height: 500 })
     const captioned = deckSite(deck(cover, slide([title('Quay'), photo, say('At dawn', 700)])))
     expect(all(captioned.pages[0]!.elements).filter((el) => el.type === 'image')).toHaveLength(1)
+    // the caption's box reaches into one picture of several
+    const at = (x: number, y: number) => createImage({ src: SRC, x, y, width: 460, height: 260 })
+    const label = (text: string, x: number, y: number) =>
+      say(text, y, { x, width: 460, height: 58 })
+    const grid = [
+      { ...at(115, 216), width: 260, height: 288 },
+      label('Ellipse', 115, 497),
+      at(705, 216),
+      label('Oval', 705, 497),
+      at(115, 590),
+      label('Star', 115, 871),
+      at(705, 590),
+      label('Heart', 705, 871),
+    ]
+    const four = deckSite(deck(cover, slide([title('Shapes'), ...grid])))
+    expect(all(four.pages[0]!.elements).filter((el) => el.type === 'image')).toHaveLength(4)
     const about = (name: string, x: number) =>
       createGroup({
         x,
