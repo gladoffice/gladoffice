@@ -337,6 +337,11 @@
       >{scopePreviewCss(splitCss, previewId)}</svelte:element
     >{/if}{#if vertCss}<svelte:element this={"style"}
       >{scopePreviewCss(vertCss, previewId)}</svelte:element
+    >{/if}{#if pagePicture}<svelte:element this={"style"}
+      >{scopePreviewCss(
+        `.pv-page{${previewStyle(pagePictureVars(pagePicture))}}`,
+        previewId,
+      )}</svelte:element
     >{/if}{#if leakCss}<svelte:element this={"style"}
       >{scopePreviewCss(leakCss, previewId)}</svelte:element
     >{/if}
@@ -447,7 +452,6 @@
           width: pageW,
           height: pageH,
           backgroundColor: pageColor ? `#${pageColor}` : undefined,
-          ...pagePictureVars(pagePicture),
           '--pv-page-h': `${pageH}px`,
           '--page-w': `${pageW}px`,
           '--page-h': `${pageH}px`,
