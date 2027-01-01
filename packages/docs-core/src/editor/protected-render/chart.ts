@@ -64,6 +64,10 @@ export function renderChartSpec(chart: ChartDisplay): DomSpec {
     const style =
       `font-size:${chart.titleFontPt ?? CHART_TITLE_PT}pt;height:${chartTitleRowPx(chart)}px` +
       (chartTitleRowPx(chart) ? '' : ';display:none') +
+      // the lines of a title with a place of its own are centred on each other
+      (chart.titleX !== undefined
+        ? `;width:fit-content;padding-left:0;margin-left:${chart.titleX * chartPlotWidth(chart)}px`
+        : '') +
       (chart.titleRegular ? ';font-weight:400' : '') +
       (chart.titleColor ? `;color:#${chart.titleColor}` : '')
     frame.push([
@@ -248,10 +252,9 @@ export function wrapChartText(text: string, maxPx: number, fontPx: number): stri
 export function chartTitleRowPx(chart: ChartDisplay): number {
   if (chart.title === undefined) return 0
   const fontPx = (chart.titleFontPt ?? CHART_TITLE_PT) * PT_TO_PX
-  const lines = Math.max(
-    1,
-    Math.ceil(chartTextPx(chart.title, fontPx) / Math.max(1, chartPlotWidth(chart) - 16)),
-  )
+  const width = chartPlotWidth(chart)
+  const room = chart.titleX === undefined ? width - 16 : width * (1 - chart.titleX) - 8
+  const lines = Math.max(1, Math.ceil(chartTextPx(chart.title, fontPx) / Math.max(1, room)))
   const most = (chartHeight(chart) * 0.55 - 8.5 * PT_TO_PX) / fontPx - 0.03
   const shown = Math.min(lines, Math.floor(most / 1.22))
   return shown < 1 ? 0 : Math.round((shown * 1.22 + 0.03) * fontPx + 8.5 * PT_TO_PX)

@@ -648,6 +648,10 @@ shape`, `an outline takes the width of its line`
   so a double-click opens nothing to edit and `edit_chart` refuses with the reason. One just
   inserted can be edited until the document is opened again.
 
+- **Manual layout.** A legend with a place of its own fills it with as many columns as fit, each as
+  wide as the longest entry; the free width is shared out beside and between them, the height among
+  the rows. A title starts at the left edge the file gives. Test: `a legend and a title with their own
+layout stand where the file says` in `apps/docs/tests/chart-svg-draw.test.ts`.
 - **Depth.** The bars of a `c:bar3DChart` with right-angle axes (`c:rAngAx`) are as deep as they are
   wide (times `c:depthPercent`). A unit of depth goes `sin(rotY)` to the right and `sin(rotX)` up (20
   and 15 degrees when the file gives none). The floor is a bar and `c:gapDepth` (150 %) deep, the bar
@@ -658,9 +662,8 @@ shape`, `an outline takes the width of its line`
 wall` in `apps/docs/tests/chart-svg-draw.test.ts`.
 
 Not yet: 3-D bars in perspective, 3-D pies, areas and surfaces draw as 2-D; a lone anchored chart without
-text keeps its flow place; logarithmic axes, minor tick marks, a manual layout of the legend or
-the title, and an axis title
-that runs over more than one line.
+text keeps its flow place; logarithmic axes, minor tick marks, the height of a manual layout of the
+title, and an axis title or a legend entry that runs over more than one line.
 
 Tests:
 

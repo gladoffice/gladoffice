@@ -104,7 +104,12 @@ export function drawChartSvg(dom: HTMLElement, chart: ChartDisplay | null): void
         25.5 * PT_TO_PX + legendPx * KEY_EM + maxNum(allNames.map(legendTextPx), 0),
       )
     : 0
-  const nameRoom = sideLegend ? legendW - 16 * PT_TO_PX : width - 8 - 0.92 * legendPx
+  const ownPlace = showLegend ? chart.legendBox : undefined
+  const nameRoom = ownPlace
+    ? ownPlace.w * width
+    : sideLegend
+      ? legendW - 16 * PT_TO_PX
+      : width - 8 - 0.92 * legendPx
   const legendNames = allNames.map((name) =>
     fitChartText(name, nameRoom - KEY_EM * legendPx, legendPx, textPx),
   )
@@ -303,7 +308,20 @@ export function drawChartSvg(dom: HTMLElement, chart: ChartDisplay | null): void
   // stacked charts list the top series first in a side legend, like Word
   const order = legendNames.map((_, i) => i)
   if (sideLegend && chart.grouping && !(chart.kind === 'bar' && chart.horizontal)) order.reverse()
-  if (sideLegend) {
+  if (ownPlace) {
+    // as many columns as fit, each as wide as the longest entry, with the free width shared out
+    const entryW = KEY_EM * legendPx + maxNum(legendNames.map(legendTextPx), 0)
+    const room = ownPlace.w * width
+    const cols = Math.min(order.length, Math.max(1, Math.floor(room / (entryW + 0.5 * legendPx))))
+    const gap = Math.max(0, (room - cols * entryW) / (cols + 1))
+    const rowH = (ownPlace.h * (height + titleRowPx)) / Math.ceil(order.length / cols)
+    order.forEach((i, n) => {
+      const x = ownPlace.x * width + gap + (n % cols) * (entryW + gap)
+      const middle = (Math.floor(n / cols) + 0.5) * rowH
+      const y = ownPlace.y * (height + titleRowPx) - titleRowPx + middle + 0.3 * legendPx
+      drawEntry(x, y, i)
+    })
+  } else if (sideLegend) {
     const entryH = Math.min(legendEntryH, (height - geom.top - edgeY) / sideCount)
     const x0 = legendLeft ? 9.5 * PT_TO_PX : geom.width - legendW + 16 * PT_TO_PX
     const y0 =

@@ -132,7 +132,10 @@ export function parseChartPartXml(
   const frameLine = lineHex(findChild(space, 'c:spPr'), theme, DEFAULT_FRAME_LINE)
   // chart-area fill (CU008: a dark theme fill under light text)
   const frameFill = solidFillHex(findChild(space, 'c:spPr'), theme)
-  const plotBox = plotBoxOf(plotArea)
+  const plotPlace = placeOf(plotArea)
+  const plotBox = plotPlace?.inner ? boxOf(plotPlace) : undefined
+  const legendBox = boxOf(placeOf(findChild(chart, 'c:legend')))
+  const titleX = placeOf(findChild(chart, 'c:title'))?.x
   const axes = axesOf(plotArea, theme, base)
   const dTable = findChild(plotArea, 'c:dTable')
   const tableLine = dTable
@@ -234,6 +237,8 @@ export function parseChartPartXml(
     ...(frameFill ? { frameFill } : {}),
     ...axes,
     ...(plotBox ? { plotBox } : {}),
+    ...(legendBox ? { legendBox } : {}),
+    ...(titleX !== undefined && titleX >= 0 && titleX < 0.9 ? { titleX } : {}),
     ...(dataTable ? { dataTable } : {}),
     ...(title !== undefined ? { title } : {}),
     ...(titleFontPt !== undefined ? { titleFontPt } : {}),
@@ -268,14 +273,18 @@ function depthOf(view: XNode, plot: XNode): NonNullable<ChartDisplay['depth']> {
   return { x: slant('c:rotY', 20), y: slant('c:rotX', 15), gap }
 }
 
-/** the plot's own place, when the file gives all of it from the chart's corner */
-function plotBoxOf(plotArea: XNode): ChartDisplay['plotBox'] {
-  const layout = findChild(findChild(plotArea, 'c:layout') ?? {}, 'c:manualLayout')
-  const says = (tag: string, val: string) =>
-    attrsOf(findChild(layout ?? {}, tag) ?? {})['val'] === val
-  if (!says('c:layoutTarget', 'inner') || !says('c:xMode', 'edge') || !says('c:yMode', 'edge'))
-    return undefined
+/** a part's own place from the chart's corner, when the file gives one */
+function placeOf(part: XNode | undefined) {
+  const layout = findChild(findChild(part ?? {}, 'c:layout') ?? {}, 'c:manualLayout')
+  const val = (tag: string) => attrsOf(findChild(layout ?? {}, tag) ?? {})['val']
+  if (val('c:xMode') !== 'edge' || val('c:yMode') !== 'edge') return undefined
   const [x, y, w, h] = ['c:x', 'c:y', 'c:w', 'c:h'].map((tag) => numberOf(layout, tag))
+  return { inner: val('c:layoutTarget') === 'inner', x, y, w, h }
+}
+
+/** the place, when the file gives all of it and it lies in the chart */
+function boxOf(place: ReturnType<typeof placeOf>): ChartDisplay['plotBox'] {
+  const { x, y, w, h } = place ?? {}
   if (x === undefined || y === undefined || !w || !h) return undefined
   const fits = x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= 1.001 && y + h <= 1.001
   return fits ? { x, y, w, h } : undefined

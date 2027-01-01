@@ -429,6 +429,16 @@ describe('parseChartPartXml presentation features', () => {
       parseChartPartXml(xml.replace('<c:plotArea>', manual(x)), 'p')!.plotBox
     expect(placed('0.1')).toEqual({ x: 0.1, y: 0.2, w: 0.5, h: 0.6 })
     expect(placed('0.7')).toBeUndefined()
+    const at =
+      '<c:layout><c:manualLayout><c:xMode val="edge"/><c:yMode val="edge"/><c:x val="0.1"/>' +
+      '<c:y val="0.2"/><c:w val="0.3"/><c:h val="0.4"/></c:manualLayout></c:layout>'
+    const own = parseChartPartXml(
+      xml
+        .replace('<c:plotArea>', `<c:title>${at}</c:title><c:plotArea>`)
+        .replace('</c:plotArea>', `</c:plotArea><c:legend>${at}</c:legend>`),
+      'p',
+    )!
+    expect([own.titleX, own.legendBox]).toEqual([0.1, { x: 0.1, y: 0.2, w: 0.3, h: 0.4 }])
     const scaled = xml.replace(
       /<c:axPos val="l"\/>/,
       '<c:scaling><c:max val="40"/><c:min val="-5"/></c:scaling>$&<c:majorUnit val="10"/>',

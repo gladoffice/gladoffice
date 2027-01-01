@@ -587,7 +587,7 @@ describe('chart geometry of Word', () => {
       for (const horizontal of [false, true]) {
         const dom = draw(chart({ ...bars, depth, horizontal }, [2, 5]))
         const values = scale(dom, horizontal ? 'middle' : 'end').filter(Number.isFinite)
-        expect(ends(values)).toEqual([0, horizontal ? 1 : 0.5, 5])
+        expect(ends(values)).toEqual([0, horizontal ? 0.5 : 1, 5])
         const [bar] = dom.querySelectorAll('rect')
         const deep = num(bar, horizontal ? 'height' : 'width')
         const [slant, wall] = dom.querySelectorAll('.doc-chart-grid')
@@ -630,6 +630,28 @@ describe('chart geometry of Word', () => {
       const pie = draw(chart({ kind: 'pie', plotBox }, [1, 1])).querySelector('path')!
       const [, cx, cy, , , , , radius] = pie.getAttribute('d')!.split(' ').map(Number)
       expect([cx, cy, radius].map((n) => Math.round(n! * 10) / 10)).toEqual([288, 134.4, 100.8])
+    })
+
+    it('a legend and a title with their own layout stand where the file says', () => {
+      const keys = (legendBox: ChartDisplay['legendBox']) => {
+        const dom = draw(chart({ kind: 'bar', noLegend: undefined, legendBox }, [1], [1], [1]))
+        return [...dom.querySelectorAll('rect')].slice(-3).map((r) => {
+          const [x, y, h] = ['x', 'y', 'height'].map((a) => Number(r.getAttribute(a)))
+          return [x!, y! + h! / 2] as const
+        })
+      }
+      // tdf129095: one row, the free width shared out; tdf115630: one column over the height
+      const row = keys({ x: 0, y: 0.8, w: 1, h: 0.1 })
+      expect(row[1]![0] - row[0]![0]).toBeCloseTo(row[2]![0] - row[1]![0])
+      expect(row[0]![0]).toBeGreaterThan(40)
+      expect(new Set(row.map(([, y]) => y)).size).toBe(1)
+      expect(Math.abs(row[0]![1] - 0.85 * 336)).toBeLessThan(2)
+      const column = keys({ x: 0.7, y: 0.25, w: 0.12, h: 0.5 })
+      expect(new Set(column.map(([x]) => x)).size).toBe(1)
+      expect(column[1]![1] - column[0]![1]).toBeCloseTo(56)
+      expect(JSON.stringify(renderChartSpec({ ...word, titleX: 0.2 }))).toContain(
+        'margin-left:115px',
+      )
     })
 
     it('tick marks stand on the axis lines, between the categories', () => {

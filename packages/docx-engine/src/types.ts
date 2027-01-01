@@ -1908,6 +1908,9 @@ export interface ChartDisplay {
   midCat?: true
   /** c:plotArea's manual layout of the plot without its labels, in parts of the chart's size */
   plotBox?: { x: number; y: number; w: number; h: number }
+  /** the manual layouts of the legend, and of the title's left edge, in the same parts */
+  legendBox?: { x: number; y: number; w: number; h: number }
+  titleX?: number
   /** c:dTable: data table under the plot (showKeys puts legend keys in the row header) */
   dataTable?: {
     keys: boolean
