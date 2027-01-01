@@ -45,6 +45,17 @@ describe('music issue list', () => {
     ])
   })
 
+  it('the issue list names the part whose own range a note leaves, not the sound it borrows', () => {
+    const doc = newScore()
+    doc.tracks[0]!.name = 'Bassoon 2'
+    doc.tracks[0]!.instrument = { preset: 'clarinet', params: {} }
+    doc.sections[0]!.bars[0]!.notes = { [doc.tracks[0]!.id]: [{ pitch: 90, dur: { base: 1 } }] }
+    const [text] = checkScore(doc)
+      .filter((i) => i.code === 'out-of-range')
+      .map((i) => formatIssue(i, doc, en))
+    expect(text).toContain('Pitch F#6 is outside Bassoon 2’s range A#1–F5.')
+  })
+
   it('the issue list explains a voice it cannot play', () => {
     const doc = newScore()
     const keep = (track: Track, type: string, engine = 1) =>

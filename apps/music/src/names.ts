@@ -240,13 +240,9 @@ export function formatIssue(issue: Issue, doc: MusicDoc, strings: MusicStrings):
         bar: issue.bar!,
       }),
     )
-  if (issue.track)
-    location.push(
-      trackName(
-        doc.tracks.find((track) => track.id === issue.track)!,
-        strings,
-      ),
-    )
+  const track = issue.track && doc.tracks.find((track) => track.id === issue.track)
+  const part = track ? trackName(track, strings) : ''
+  if (part) location.push(part)
   if (issue.note) location.push(t('issueNote', { note: issue.note }))
   if (issue.beat) location.push(t('issueBeat', { beat: issue.beat }))
   let text: string
@@ -260,7 +256,7 @@ export function formatIssue(issue: Issue, doc: MusicDoc, strings: MusicStrings):
         value: noteName(Number(issue.value)),
         min: noteName(issue.min!),
         max: noteName(issue.max!),
-        preset: presetLabel(issue.preset!, strings),
+        preset: issue.preset ? presetLabel(issue.preset, strings) : part,
       })
       break
     case 'unknown-chord':
