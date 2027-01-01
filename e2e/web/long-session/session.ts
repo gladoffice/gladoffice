@@ -67,6 +67,9 @@ export async function still(read: () => Promise<string>): Promise<string> {
   return last!
 }
 
+// a website is read page by page, and on a busy machine one reading took over 15 s
+const READING = 120_000
+
 const undoButton = (root: EditorRoot) => root.getByRole('button', { name: /^Undo/ }).first()
 const redoButton = (root: EditorRoot) => root.getByRole('button', { name: /^Redo/ }).first()
 
@@ -144,7 +147,7 @@ export async function runSession(
           last = now
           return same
         },
-        { intervals: [300] },
+        { intervals: [300], timeout: READING },
       )
       .toBeGreaterThan(1)
     return last
@@ -154,7 +157,7 @@ export async function runSession(
     try {
       await expect
         .poll(async () => alike((now = await session.shows(page, root)), expected), {
-          timeout: 15_000,
+          timeout: READING,
         })
         .toBe(true)
       return true
