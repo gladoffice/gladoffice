@@ -1066,7 +1066,7 @@ keeps that time, also when played faster`, same file); then mixed (`export/video
   no `duck` on a music clip now ducks, because absent never recorded a choice (the format is
   not final before Alpha, so no migration marks old files). Ducking takes a music clip's
   level down by `amount` dB while a voice clip plays: the voice clips' spans (every clip of the Voice
-  lane with a volume above 0) are merged where the gap between two is shorter than
+  lane and every scene's recorded voice, section 15, with a volume above 0) are merged where the gap between two is shorter than
   `attack + release`; over each merged span the music's gain ramps down linearly from
   `attack` ms before the voice starts (the mix knows what comes: the music is down when
   the first word is), holds, and ramps back up over `release` ms after the voice ends. One
@@ -2665,7 +2665,7 @@ plays by itself while it is shown, and can be trimmed, slowed, sped up and muted
 Play command is needed (other kinds keep theirs, editors.md, Video and audio).
 
 - **Model.** `MediaElement` gains `clip?: { offset?: number; rate?: number; muted?: true;
-fadeIn?: number; fadeOut?: number; still?: true }`: ms into the source where playing starts (absent
+fadeIn?: number; fadeOut?: number; still?: true; voice?: true }`: ms into the source where playing starts (absent
   0), the playback rate (0.25 to 4, absent 1), no sound, and sound fades in ms. With the
   element's `time` (section 1) this gives the part played: from `offset`, for the
   element's shown time times `rate`; past the source's end a clip with `loop` starts
@@ -3500,11 +3500,18 @@ lines with the desktop part, tests not counted; all of it loads on use.
   - the recording as a video element, as large as the scene takes it, centred;
   - the camera's picture over it, muted, in the corner and shape a recorded talk begins with
     (`talk/camera.ts`);
-  - the voice as a clip on the Voice lane.
+  - the voice as an audio element of the scene (`clip.voice: true`), its player beside the picture. It
+    is no clip on the Voice lane, whose clips have their times on the whole video's clock: there
+    the words of a deleted or hidden scene would be exported with what is left, and would stay
+    where they are when scenes move (decision 2027-01-01). Music ducks under it as under the Voice
+    lane (4, Ducking), and captions made from the voice hear it. Files from before keep their
+    clip on the lane. The mark comes from a recording only; agents put a voice of their own on
+    the Voice lane, as before.
 
   All three are ordinary clips. A recording the video cannot take (it cannot be read, or it is
   longer than what is left of the video's 30 minutes) is offered as files, the voice and the
-  camera too.
+  camera too. Nothing of it is imported when there is no room, as an imported clip stays in memory
+  for the visit.
 
 - **Longer than a scene** (`video/split-recording.ts`). After every 10 minutes the recording goes
   on in a scene of its own, right after the one before, with a cut between them; a rest under
@@ -3517,8 +3524,14 @@ lines with the desktop part, tests not counted; all of it loads on use.
     A screen that has not changed since a key frame shows that one again, and the cut is at the
     mark. A recording without a key frame to cut at is offered as files.
   - A file may begin a moment before its scene, and the clip's own trim (`offset`) leaves that
-    out: the sound 200 ms, which a decoder needs to come to its level, and the camera, whose key
-    frames are its own, up to a second (longer where the browser gives fewer key frames).
+    out: the sound 200 ms or a packet more, which a decoder needs to come to its level, and the
+    camera, whose key frames are its own, up to a second (longer where the browser gives fewer key
+    frames). The file begins with a packet, and the trim is measured from it: players leave out a
+    silence before the first one.
+  - WebM, MP4 and, for the voice, Ogg are cut, each into its own kind. Pictures may come in the order
+    they are decoded instead of shown.
+  - The CLI gives its browser each long file once, in pieces: a duplicated scene holds its
+    recording again, and a string of Node's holds 512 MB.
   - It all lands in the one undo step.
 
 - **Zooms** follow as an undo step of their own, so that undoing them keeps the recording: they
@@ -3564,7 +3577,8 @@ after the last`, `a pointer that only passes gives no zoom`, `one change by itse
 a turned page is a change of view`, `the place of a change is where most of it is`;
 (`media/screenRecording.test.ts`) `a recording ends by itself at its limit`;
 (`video/screen-scene.test.ts`) `a recording fills an empty scene, with the camera over it and the
-voice on its lane`, `a scene that holds something stays, and the recording is the next one`,
+voice in it`, `the voice of a scene goes, moves, is hidden and is cut with it`, `music ducks under
+the voice of a scene, in the export and in the preview`, `a scene that holds something stays, and the recording is the next one`,
 `an empty scene that is hidden stays so, and the recording is the next one`,
 `a recording longer than a scene goes on in the next one, the camera and the voice too`, `at the
 cut no frame is missing or shown twice, and the sound goes on`,
@@ -3574,7 +3588,11 @@ scene it fills`;
 from a key frame on`, `a screen that never changed is cut at the mark and shows its picture in both
 scenes`, `a rest too short for a scene takes some of the one before`, `the sound has a moment before
 the cut to come to its level, which the clip trims`, `the camera and the voice are cut where the
-screen is`, `a recording without a key frame to cut at is refused`;
+screen is`, `the voice goes on at the cut wherever its packets begin`, `no picture is lost where the
+file has them in the order they are decoded`, `a voice recorded as Ogg is cut into Ogg files`,
+`a recording without a key frame to cut at is refused`;
+(`packages/cli/tests/design-shared-clip.test.ts`) `the browser's page gets a clip that several
+scenes play once, in pieces`;
 (`components/dialogs/record-screen.test.ts`) `a recording of 25 minutes is three scenes, taken back
 by one undo after its zooms`, `screen, voice and camera together stop at 380 MB, with a message, and
 land`, `a recording past the 30 minutes of the video is offered as a file`,

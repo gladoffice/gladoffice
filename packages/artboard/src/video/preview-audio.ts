@@ -9,7 +9,7 @@ import { isSfxId } from '@gladoffice/music-core/sfx-ids'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import type { AudioClip } from '../types'
 import { dataUrlBytes } from '@gladoffice/platform/base64'
-import { duckEnvelope, duckGain } from './duck'
+import { duckEnvelope, duckGain, type sceneVoices } from './duck'
 import { clipSource, validRate } from './model'
 import { clipStream, keptSamples, waitsForPiece, type MusicStream } from './music-stream'
 
@@ -139,8 +139,9 @@ export function clipGain(clip: AudioClip, t: number): number {
  * moved on by the time decoding takes), `join(clips, playhead)` schedules only the clips
  * this play has not (one that joined the document while it plays: a template's music
  * arriving), `stop()` silences it. One AudioContext, made on the first Play (a user gesture).
+ * `voices`: what music ducks under beside the clips; the scenes' own players play it.
  */
-export function previewAudio() {
+export function previewAudio(voices: () => ReturnType<typeof sceneVoices> = () => []) {
   let ctx: AudioContext | null = null
   let playing: { source: AudioBufferSourceNode; gains: GainNode[] }[] = []
   /** stops following the music streams of this play */
@@ -265,7 +266,7 @@ export function previewAudio() {
     const [lo, hi] = window ? (window.map(ms) as [number, number]) : [0, Infinity]
     const rate = clipRate(clip)
     // a music clip's duck under the voice (docs/spec/video.md, 4, Ducking)
-    const duck = duckEnvelope(clip, all)
+    const duck = duckEnvelope(clip, [...all, ...voices()])
     let buffer: AudioBuffer | null = null
     for (const whole of clipParts([clip], from, length)) {
       // the stretch of it that `window` holds

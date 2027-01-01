@@ -9,6 +9,7 @@ import { clipTime } from '../export/video/scene'
 import { createMedia } from '../media/media'
 import type { ArtboardDocument } from '../types'
 import { createDocument, createPage, createShape } from '../utils/factory'
+import { duckEnvelope, sceneVoices } from './duck'
 import { addScreenScenes, screenRoom } from './screen-scene'
 
 const screen = (src = 'data:video/webm;base64,AAAA') =>
@@ -54,7 +55,13 @@ function video(): ArtboardDocument {
   return doc
 }
 
-it('a recording fills an empty scene, with the camera over it and the voice on its lane', () => {
+/** the recorded voices the whole video plays: what, and when on its clock */
+const heard = (doc: ArtboardDocument) =>
+  planAudio(doc, planVideo(doc, { perPage: 1000 }))
+    .filter(({ lane }) => lane === 'voice')
+    .map(({ src, start, duration, offset }) => ({ src, start, duration, offset }))
+
+it('a recording fills an empty scene, with the camera over it and the voice in it', () => {
   const doc = video()
   const landed = addScreenScenes(doc, 'b', [take])
   expect(doc.pages).toHaveLength(2)
@@ -64,11 +71,42 @@ it('a recording fills an empty scene, with the camera over it and the voice on i
   expect(page!.elements).toMatchObject([
     { x: 96, y: 0, width: 1728, height: 1080, duration: 8000 },
     { fit: 'cover', clip: { muted: true }, time: { start: 200 } },
+    { kind: 'audio', clip: { voice: true }, time: { start: 100 } },
   ])
+  // its player is beside the picture, not on it
+  expect(page!.elements[2]!.x + page!.elements[2]!.width).toBeLessThanOrEqual(0)
   // the whole scene: no time of its own
   expect(page!.elements[0]).not.toHaveProperty('time')
   expect(page!.elements[0]).not.toHaveProperty('clip')
-  expect(doc.audio).toMatchObject([{ track: 'voice', start: 3100, duration: 7900 }])
+  expect(heard(doc)).toMatchObject([{ start: 3100, duration: 7900, offset: 0 }])
+})
+
+it('the voice of a scene goes, moves, is hidden and is cut with it', () => {
+  const doc = video()
+  addScreenScenes(doc, 'b', long)
+  const [shape, one, two] = doc.pages
+  const second = { src: long[1]!.voice[0]!.src, duration: 12 * MINUTE - CUT, offset: 200 }
+  doc.pages = [shape!, two!]
+  expect(heard(doc)).toEqual([{ ...second, start: 3000 }])
+  doc.pages = [two!, shape!, one!]
+  expect(heard(doc)).toMatchObject([{ ...second, start: 0 }, { start: 128_100 }])
+  two!.hidden = true
+  expect(heard(doc)).toMatchObject([{ src: long[0]!.voice[0]!.src, start: 3100 }])
+  one!.advanceAfter = 2000
+  expect(heard(doc)).toMatchObject([{ start: 3100, duration: 1900 }])
+})
+
+it('music ducks under the voice of a scene, in the export and in the preview', () => {
+  const doc = video()
+  addScreenScenes(doc, 'b', [take])
+  const music = { id: 'm', track: 'music' as const, src: 'chime', name: 'Music', start: 0 }
+  doc.audio = [{ ...music, duration: 11_000 }]
+  const dip = [3100 - 150, 3100, 11_000, 11_000 + 400]
+  const planned = planAudio(doc, planVideo(doc, { perPage: 1000 })).find(({ id }) => id === 'm')
+  expect(planned!.duck?.map(([at]) => at)).toEqual(dip)
+  expect(duckEnvelope(doc.audio[0]!, sceneVoices(doc)).map(([at]) => at)).toEqual(dip)
+  doc.pages[1]!.hidden = true
+  expect(sceneVoices(doc)).toEqual([])
 })
 
 it('a scene that holds something stays, and the recording is the next one', () => {
@@ -89,7 +127,7 @@ it('an empty scene that is hidden stays so, and the recording is the next one', 
     ['b', true],
     [part!.page, false],
   ])
-  expect(doc.audio).toMatchObject([{ start: 3100 }])
+  expect(heard(doc)).toMatchObject([{ start: 3100 }])
 })
 
 it('a recording longer than a scene goes on in the next one, the camera and the voice too', () => {
@@ -100,9 +138,10 @@ it('a recording longer than a scene goes on in the next one, the camera and the 
   expect(doc.pages[2]!.elements).toMatchObject([
     { src: long[1]!.screen.src, duration: 125_200, clip: { offset: 200 } },
     { src: long[1]!.camera[0]!.src, duration: 125_800, clip: { muted: true, offset: 800 } },
+    { src: long[1]!.voice[0]!.src, duration: 125_200, clip: { offset: 200 } },
   ])
   expect(doc.pages[2]!.elements[1]).not.toHaveProperty('time')
-  expect(doc.audio).toMatchObject([
+  expect(heard(doc)).toMatchObject([
     { start: 3100, duration: CUT - 100 },
     { start: 3000 + CUT, duration: 125_000, offset: 200 },
   ])
@@ -123,7 +162,7 @@ it('at the cut no frame is missing or shown twice, and the sound goes on', () =>
       expect(seconds).toBeCloseTo((t - 3000 - from + (el.clip?.offset ?? 0)) / 1000, 6)
     }
   }
-  const [one, two] = planAudio(doc, plan).filter(({ role }) => role === 'media')
+  const [one, two] = planAudio(doc, plan).filter(({ role, lane }) => role === 'media' && !lane)
   expect(two!.start).toBe(one!.start + one!.duration!)
   expect(two!.offset).toBe(200)
 })
@@ -135,11 +174,11 @@ it('a deleted scene is not in the exported page', async () => {
   doc.pages = doc.pages.filter(({ id }) => id !== second!.page)
   const html = await (await exportHtml(doc, 'deck', { format: 'single' })).text()
   const held = long.map((part) =>
-    [part.screen, ...part.camera].map(({ src }) => html.includes(src)),
+    [part.screen, ...part.camera, ...part.voice].map(({ src }) => html.includes(src)),
   )
   expect(held).toEqual([
-    [true, true],
-    [false, false],
+    [true, true, true],
+    [false, false, false],
   ])
 })
 
