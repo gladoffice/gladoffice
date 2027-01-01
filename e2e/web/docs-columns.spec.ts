@@ -23,6 +23,10 @@ const sectPr = (cols: string, type = '') =>
 const section = (body: string, cols: string, type = '') =>
   `${body}<w:p><w:pPr>${sectPr(cols, type)}</w:pPr></w:p>`
 const CONTINUOUS = '<w:type w:val="continuous"/>'
+const ONE = '<w:cols w:space="720"/>'
+/** with 24 pt before each paragraph and 9 after it */
+const spaced = (body: string) =>
+  body.replaceAll('w:before="160" w:after="120"', 'w:before="480" w:after="180"')
 const TWO = '<w:cols w:num="2" w:space="720"/>'
 const uneven = (first: number, second: number) =>
   `<w:cols w:num="2" w:space="720" w:equalWidth="0"><w:col w:w="${first}" w:space="720"/><w:col w:w="${second}"/></w:cols>`
@@ -69,12 +73,12 @@ const CASES: Record<string, () => [body: string, cuts: number]> = {
     1,
   ],
   'kept paragraphs with space before and after, in one column': () => [
-    section(
-      paras(Array<number>(16).fill(60), '<w:keepLines/>').replaceAll(
-        'w:before="160" w:after="120"',
-        'w:before="480" w:after="180"',
-      ),
-      '<w:cols w:space="720"/>',
+    spaced(section(paras(Array<number>(16).fill(60), '<w:keepLines/>'), ONE)),
+    0,
+  ],
+  'spaced paragraphs in sections that begin a page': () => [
+    spaced(
+      section(paras([60, 40]), ONE) + section(paras([50, 70]), ONE) + section(paras([30, 50]), ONE),
     ),
     0,
   ],

@@ -24,7 +24,6 @@ import {
   firstColumnDx,
   sectionVertical,
   sectionColGeom,
-  sectionGeoms,
   roomAtTurn,
   verticalNoteAreas,
   pageAt,
@@ -404,7 +403,6 @@ export function buildPrintPageGaps(
     return pos
   }
   let bandCuts = 0
-  const forced = sectionGeoms(secList ?? []).map((geom) => geom.forceBreak)
   /** the lines a paragraph has in the later columns of a page */
   const cutAtColumns = (page: PageSlice) => {
     for (const { start, end, dx, dy } of columnPlaces(page, secList ?? []).slice(1)) {
@@ -659,8 +657,7 @@ export function buildPrintPageGaps(
     const i = fsBlock ? -1 : startBlockAt(slice.start)
     const lead = i >= 0 ? blocks[i] : undefined
     const broken = lead?.breakBefore || blocks[i - 1]?.breakAfter
-    const begins = slice.section !== page.section && !!forced[slice.section] && !broken
-    const room = lead && !sideways ? roomAtTurn(blocks, i, slice.start, begins) : undefined
+    const room = lead && !sideways ? roomAtTurn(blocks, i, slice.start) : undefined
     // what the slicer lets run into the bottom margin: the last paragraph's space after and
     // the leading of its last line
     const last = lead ? room?.last : blockIndex.containing(slice.start, (bb) => !!bb.el)

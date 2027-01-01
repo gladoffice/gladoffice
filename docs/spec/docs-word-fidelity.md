@@ -323,14 +323,23 @@ break before a line that opens with a superscript still gets its page gap`
   ends the page, and may run into the bottom margin as Word lets it; what is below begins the next
   page. At a turn that is not the start of a section nothing is below it: Word drops the space before
   of a page's first paragraph (45 of the 49 such turns found in Word's PDFs of files in compatibility
-  mode 15; the other 4 are in files with odd headers). The start of a section keeps it. (16
-  paragraphs of 60 words with 9 and 24 pt between them: 180 of the 960 words stood on another page
-  than in print, and every page was 27 px higher than its paper.)
+  mode 15; the other 4 are in files with odd headers). (16 paragraphs of 60 words with 9 and 24 pt
+  between them: 180 of the 960 words stood on another page than in print, and every page was 27 px
+  higher than its paper.)
+- **The room before a section that begins a page** is divided as if its first paragraph still stood
+  below the one before: that one keeps its space after, and the new page begins with the rest
+  (`foldSectionLeads`, once for the canvas, print and the page numbers of headings). Word shows
+  24 pt before and 9 after as 15 on the new page (`c3a8d920d05f` page 10, `5d7f35fbaaf4` page 14), and
+  the whole space before only where nothing stands after the paragraph above (`f2fcad974a48`,
+  `f930887d8291`). With the whole 24 pt the figure and the caption of that page 10 do not fit on it.
+  The rest takes room on the new page. A page break at the same place drops it, as before.
 
 Tests: `apps/docs/tests/page-gap-full-sheet.test.ts`: `when a page break inside a paragraph ends it
 early`, `when it ends between two spaced paragraphs`, `when the turn falls in a row whose cells all
 go on`; `e2e/web/docs-columns.spec.ts`: `the canvas has every word where print has it: kept
-paragraphs with space before and after, in one column`
+paragraphs with space before and after, in one column`, `… spaced paragraphs in sections that begin a
+page`; `apps/docs/tests/anchor-shift-measure.test.ts`: `the room before a section that begins a page is
+divided as in Word`
 
 - **A pagination pass never moves the selection.** Gap and cut decorations change by
   history-free meta transactions that keep the document and the selection, and ProseMirror
