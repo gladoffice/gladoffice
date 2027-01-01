@@ -52,7 +52,7 @@
     {
       "glyph": "scan-text",
       "title": "Kenali teks pindaian (OCR)",
-      "text": "Konversi › **Kenali teks** membaca halaman pindaian dengan mesin Tesseract di perangkat Anda, lalu menambahkan lapisan teks tak terlihat agar teksnya dapat dicari dan disalin. Pilih salah satu dari 21 bahasa. Pada penggunaan pertama, data bahasa diunduh dari situs GladOffice sendiri; setelah itu fitur ini berjalan secara luring. Bahasa pilihan Anda juga diingat oleh fitur Kenali teks di [aplikasi Gambar](apps/image)."
+      "text": "Konversi › **Kenali teks** membaca halaman pindaian dengan mesin Tesseract di perangkat Anda, lalu menambahkan lapisan teks tak terlihat agar teksnya dapat dicari dan disalin. Pilih salah satu dari 21 bahasa. Pada penggunaan pertama, data bahasa diunduh dari situs GladOffice sendiri; setelah itu fitur ini berjalan secara luring. Bahasa pilihan Anda juga diingat oleh fitur Kenali teks di [aplikasi Gambar](apps/image). Aplikasi desktop juga menawarkan model yang lebih besar dengan hasil baca lebih baik ([Aplikasi desktop](guides/desktop))."
     },
     {
       "glyph": "eraser",

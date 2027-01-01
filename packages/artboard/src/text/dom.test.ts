@@ -3,7 +3,14 @@
 import { fontStack } from '@gladoffice/fonts/fallback'
 import { describe, expect, it } from 'vitest'
 import { createText } from '../utils/factory'
-import { readEditorDom, runCss, selectionOffsets, selectOffsets, writeEditorDom } from './dom'
+import {
+  readEditorDom,
+  runCss,
+  selectionOffsets,
+  selectOffsets,
+  spaceEditorDom,
+  writeEditorDom,
+} from './dom'
 import { setParagraphs, styleRange } from './runs'
 
 const host = (html = '') => {
@@ -25,6 +32,23 @@ describe('the editor DOM serializes to runs and back', () => {
     setParagraphs(back, readEditorDom(h))
     expect(back.text).toBe(el.text)
     expect(back.paragraphs).toEqual(el.paragraphs)
+  })
+
+  it('the editing box gives its ends no space when a paragraph is added, and keeps it in the model', () => {
+    const spaced = (text: string) => ({ runs: [{ text }], spaceBefore: 10, spaceAfter: 20 })
+    const h = host()
+    writeEditorDom(h, { ...createText(), paragraphs: [spaced('One'), spaced('Two')] })
+    const last = h.lastElementChild as HTMLElement
+    expect([last.style.paddingTop, last.style.paddingBottom]).toEqual(['10px', ''])
+    h.append(last.cloneNode(true))
+    spaceEditorDom(h)
+    expect(last.style.paddingBottom).toBe('20px')
+    expect((h.firstElementChild as HTMLElement).style.paddingTop).toBe('')
+    expect(readEditorDom(h).map((p) => [p.spaceBefore, p.spaceAfter])).toEqual([
+      [10, 20],
+      [10, 20],
+      [10, 20],
+    ])
   })
 
   it('writes plain text without spans', () => {

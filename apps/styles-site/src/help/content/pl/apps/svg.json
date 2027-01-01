@@ -87,7 +87,7 @@
     {
       "glyph": "image-plus",
       "title": "Umieszczanie obrazów",
-      "text": "Plik › Umieść obraz…, upuszczenie lub wklejenie dodaje obraz PNG, JPEG, WebP, GIF lub SVG. Jest przechowywany wewnątrz rysunku, więc plik pozostaje pojedynczy."
+      "text": "Plik › Umieść obraz…, upuszczenie lub wklejenie dodaje obraz PNG, JPEG, WebP, GIF lub SVG. Jest przechowywany wewnątrz rysunku, więc plik pozostaje pojedynczy. Edycja › **Wektoryzuj obraz…** zamienia umieszczony obraz w kształty, po jednej grupie na kolor, i może zachować jego tekst jako tekst w pasującej czcionce."
     },
     {
       "glyph": "layout-grid",

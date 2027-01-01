@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Field } from './catalog'
+import { MAX_AREA, MAX_SIDE } from '../doc'
 import { WARP_STYLES, type TextWarp } from '../text/warp'
+
+/** the largest picture of this engine, as the guide and a refusal say it */
+export const LARGEST_SIZE = `${MAX_SIDE} px a side and ${Math.round(MAX_AREA / 1e6)} megapixels`
 
 export const num = (min?: number, max?: number, description?: string, integer = false): Field => ({
   type: 'number',

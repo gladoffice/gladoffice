@@ -91,17 +91,18 @@ export function exportSize(
 
 /**
  * The SVG of one frame: the pose at `time` over `background` (a colour; 'none' for
- * transparent; undefined for the project's own).
+ * transparent; undefined for the project's own), its text in the GladOffice fonts `fontCss` holds.
  */
 export async function frameMarkup(
   project: Project,
   time: number,
   background: string | undefined,
+  fontCss: string,
 ): Promise<string> {
   const { frameSvg } = await import('@gladoffice/svg/io/png-export')
   const ground = background === undefined ? project.background : background
   const color = ground === 'none' || !hasBackground(ground ?? NO_BACKGROUND) ? null : ground
-  return frameSvg(project, time, color)
+  return frameSvg(project, time, color, false, { fontCss })
 }
 
 /**

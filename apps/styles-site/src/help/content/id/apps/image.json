@@ -50,7 +50,7 @@
     {
       "glyph": "bandage",
       "title": "Retus dan hapus objek",
-      "text": "Ada Stempel klon, Kuas pemulihan, Kuas pemulihan titik, Tambalan, dan Isi sesuai konten. Pilih area, lalu gunakan Isi sesuai konten untuk mengisinya kembali berdasarkan tekstur di sekitar area, dengan resolusi penuh."
+      "text": "Ada Stempel klon, Kuas pemulihan, Kuas pemulihan titik, Tambalan, dan Isi sesuai konten. Pilih area, lalu gunakan Isi sesuai konten untuk mengisinya kembali berdasarkan tekstur di sekitar area, dengan resolusi penuh. Di menu Filter, **Haluskan kulit…** meratakan kulit dan tetap menjaga pori-porinya, sedangkan **Ganti langit…** memasang salah satu dari empat langit atau gambar Anda sendiri. Keduanya bekerja tanpa AI."
     },
     {
       "glyph": "sparkles",
@@ -189,7 +189,7 @@
       "h2": "Batasan",
       "list": [
         {
-          "text": "Editor menampilkan dan melukis pada 8 bit per kanal warna. PNG atau TIFF 16-bit tetap disimpan pada 16 bit jika satu-satunya perubahan Anda adalah lapisan penyesuaian Kecerahan/Kontras, Level, Kurva, Balikkan warna, atau Suhu dan corak; edit lain menghasilkan 8 bit, dan sebuah pemberitahuan menyatakannya saat berkas dibuka. PSD 16-bit dibuka pada 8 bit."
+          "text": "Editor menampilkan dan melukis pada 8 bit per kanal warna. PNG atau TIFF 16-bit tetap disimpan pada 16 bit jika satu-satunya perubahan Anda adalah lapisan penyesuaian, dengan atau tanpa masker, selain Ambang batas dan Peta gradasi; menu Gambar menambahkan penyesuaiannya ke gambar seperti itu sebagai lapisan. Edit lain menghasilkan 8 bit, dan sebuah pemberitahuan menyatakannya saat berkas dibuka. PSD 16-bit dibuka pada 8 bit."
         },
         {
           "text": "JPEG, PNG, WebP, atau PSD yang diubah tetap menyimpan data kamera dan lokasinya, juga saat Anda menyimpannya sebagai format lain di antara format ini. Untuk membuat salinan tanpa data itu, gunakan File › Konversi massal…. Warna dikonversi ke sRGB; hanya berkas PSD dan TIFF yang mempertahankan profil warnanya. Gambar yang belum Anda ubah disimpan sebagaimana berkas aslinya."

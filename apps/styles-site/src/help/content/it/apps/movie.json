@@ -77,7 +77,7 @@
     {
       "glyph": "monitor-down",
       "title": "Registra lo schermo",
-      "text": "Elementi › Video e audio › **Registrazione schermo** registra uno schermo, una finestra o una scheda per un massimo di 10 minuti come scena a sé, con microfono e videocamera se li scegli. **Ingrandisci dove succede qualcosa** aggiunge zoom nei punti più attivi, che puoi spostare o eliminare sulla linea temporale."
+      "text": "Elementi › Video e audio › **Registrazione schermo** registra uno schermo, una finestra o una scheda come scena a sé, con microfono e videocamera se li scegli. Ogni 10 minuti continua in una nuova scena, fino ai 30 minuti del video. **Ingrandisci dove succede qualcosa** aggiunge zoom nei punti più attivi, che puoi spostare o eliminare sulla linea temporale; in una registrazione dello schermo fatta altrove, il comando è nel menu della sua clip."
     },
     {
       "glyph": "chart-column",

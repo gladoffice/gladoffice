@@ -117,7 +117,7 @@
           "text": "Cetak dan Ekspor PDF memproses hingga 50,000 sel sekaligus; atur Area Cetak untuk lembar yang lebih besar."
         },
         {
-          "text": "Berkas teks dengan lebih dari 250.000 sel menyimpan nilai yang Anda ketik serta baris dan kolom yang disisipkan atau dihapus. Setelah rumus, rentang yang diisi, atau sel yang dipindahkan, simpan sebagai `.xlsx`."
+          "text": "Mengurutkan, memindahkan sel, dan menghapus duplikat di buku kerja dengan lebih dari 50.000 sel memerlukan seluruh buku kerja dimuat, yang ditawarkan aplikasi hingga 250.000 sel. Buku kerja sebesar itu yang berisi rumus tidak dapat ditata ulang dengan cara ini, dan aplikasi akan memberitahukannya. Berkas teks dengan lebih dari 250.000 sel menyimpan nilai yang diketik, area yang diisi, hasil rumus, sel yang dipindahkan di dalam lembar, serta baris dan kolom yang disisipkan atau dihapus. Setelah memotong ke atau dari lembar lain, atau jika ada rumus yang mengisi beberapa sel atau membaca seluruh kolom, simpan sebagai `.xlsx`."
         },
         {
           "text": "Penyisipan, penghapusan, atau pengurutan baris tidak bisa disimpan pada lembar yang datanya lebih besar dari 64 MiB setelah diekstrak. Aplikasi memberi tahu dan membiarkan berkas seperti semula."

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { strFromU8, unzipSync } from 'fflate'
 import { describe, expect, it, vi } from 'vitest'
-import { exportPptx, importPptx } from '@gladoffice/pptx-artboard'
+import { exportPptx, importPptx, loadDataUrl } from '@gladoffice/pptx-artboard'
 import { registerArtboardCapabilities } from '../host/capabilities'
 import { editor } from '../store/editorStore.svelte'
 import { createDocument, createImage, createPage, createShape, createText } from '../utils/factory'
@@ -133,6 +133,34 @@ describe('pptx saver', () => {
       const saved = await saver.save(plainCopy(editor.doc))
       expect(count(saved)).toBe(before + 1)
       expect(saved.skipped).toBe(0)
+    }
+  })
+
+  it('a picture on many slides goes to the save worker once a message, and is saved once', async () => {
+    const src = `data:image/png;base64,${Buffer.from(new Uint8Array(3000).fill(7)).toString('base64')}`
+    const doc = createDocument({ width: 1920, height: 1080 })
+    doc.pages = [1, 2, 3].map(() => ({
+      ...createPage(),
+      elements: [createImage({ src, width: 100, height: 100 })],
+    }))
+    const { bytes } = await exportPptx(doc)
+    const { doc: opened, source } = await importPptx(bytes)
+    const worker = new LocalWorker()
+    const saver = pptxSaver(
+      { bytes, source, snapshot: opened },
+      loadDataUrl,
+      () => worker as unknown as Worker,
+    )
+    const edited = plainCopy(opened)
+    for (const page of edited.pages) page.elements[0]!.x += 10
+    const saved = (await importPptx((await saver.save(edited)).bytes)).doc
+    expect(saved.pages.map((p) => (p.elements[0] as { src: string }).src)).toEqual([src, src, src])
+    const [open, save] = worker.posted
+    if (open?.kind !== 'open' || save?.kind !== 'save') throw new Error('not posted')
+    for (const sent of [open.base.snapshot, save.doc]) {
+      const objects = sent.pages.map((p) => (p.elements[0] as { src: unknown }).src)
+      expect(typeof objects[0]).toBe('object')
+      expect(new Set(objects).size).toBe(1)
     }
   })
 

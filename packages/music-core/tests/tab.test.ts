@@ -119,6 +119,7 @@ describe('music tablature', () => {
     )
     expect(rejected(doc, [strings(2, [3])]).error).toMatch('one number per pitch')
     expect(rejected(undoable(doc, [tab(null)]), [strings(1, [2])]).error).toMatch('setTrackTab')
+    expect(rejected(doc, [tab('banjo' as never)]).error).toMatch('guitarDropD')
     // what the tablature could not follow is refused: one string twice, a held note's string
     expect(rejected(doc, [strings(2, [4, 4])]).error).toMatch('two notes of one chord')
     const held = song('E4/2~ E4/2', strings(1, [2]))

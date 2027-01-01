@@ -145,6 +145,21 @@ it('finds and replaces over the table', async () => {
   expect(text().value).toBe('No. 10')
 })
 
+it("Escape that cancels an input method's conversion stays in the cue's text and the find bar", async () => {
+  await open(subtitleFile(srt(2)))
+  text().focus()
+  press('Escape', { isComposing: true }, text())
+  expect(document.activeElement).toBe(text())
+  press('Escape', {}, text())
+  expect(document.activeElement).not.toBe(text())
+  press('f', { ctrlKey: true })
+  await vi.waitFor(() => expect(one('[data-su-find]')).toBeTruthy())
+  press('Escape', { isComposing: true }, one('[data-command="find.find"]'))
+  expect(one('[data-su-find]')).toBeTruthy()
+  press('Escape', {}, one('[data-command="find.find"]'))
+  expect(one('[data-su-find]')).toBeNull()
+})
+
 it('a finding shows at its cue and Next problem goes to it', async () => {
   await open(
     subtitleFile(

@@ -9,7 +9,7 @@
  *
  * Without PDFs it exports the ten documents below from the Docs editor of a running build. The PDFs,
  * veraPDF's own report and summary.md go to ../tmp/pdf-ua/<out>. It fails when a document cannot be exported or
- * checked, not when one breaks a rule.
+ * checked, and when one that carries the PDF/UA mark breaks a rule; not when another breaks one.
  */
 import { execFile } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -34,7 +34,7 @@ const DOCUMENTS = [
   '25-rtl-arabic-hebrew',
   '28-fields-captions',
 ]
-/** Only a file that carries the mark can meet it, and ours has none until all other rules are met. */
+/** Only a file that carries the mark meets it: ours do when they keep the rules we can check. */
 const MARK_CLAUSE = '5'
 const TIMEOUT_MS = 240_000
 
@@ -116,10 +116,11 @@ if (files.length) {
       problems.push(`${name}: ${job.taskException?.exceptionMessage ?? 'not checked'}`)
       continue
     }
-    const broken = result.details.ruleSummaries.filter(
-      (rule) => rule.ruleStatus === 'FAILED' && rule.clause !== MARK_CLAUSE,
-    )
-    rows.push(`| ${name} | ${broken.length} |`)
+    const failed = result.details.ruleSummaries.filter((rule) => rule.ruleStatus === 'FAILED')
+    const broken = failed.filter((rule) => rule.clause !== MARK_CLAUSE)
+    const marked = broken.length === failed.length
+    rows.push(`| ${name} | ${broken.length} | ${marked ? 'yes' : 'no'} |`)
+    if (marked && broken.length) problems.push(`${name}: carries the mark and breaks a rule`)
     for (const rule of broken) {
       const key = `${rule.clause}-${rule.testNumber}`
       const known = rules.get(key) ?? { rule, files: [] }
@@ -133,8 +134,8 @@ const summary = [
   '',
   `Not counted: clause ${MARK_CLAUSE}, the mark itself.`,
   '',
-  '| File | Rules broken |',
-  '| --- | --- |',
+  '| File | Rules broken | PDF/UA mark |',
+  '| --- | --- | --- |',
   ...rows,
   ...[...rules].flatMap(([key, { rule, files: names }]) => [
     '',
@@ -145,7 +146,7 @@ const summary = [
     `- First: ${rule.checks[0]?.errorMessage ?? ''} (${rule.checks[0]?.context ?? ''})`,
     `- In: ${names.join(', ')}`,
   ]),
-  ...(problems.length ? ['', '## Not checked', '', ...problems.map((line) => `- ${line}`)] : []),
+  ...(problems.length ? ['', '## Problems', '', ...problems.map((line) => `- ${line}`)] : []),
   '',
 ].join('\n')
 writeFileSync(join(out, 'summary.md'), summary)

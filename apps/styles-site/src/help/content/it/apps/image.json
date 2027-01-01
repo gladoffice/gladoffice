@@ -50,7 +50,7 @@
     {
       "glyph": "bandage",
       "title": "Ritocca e rimuovi oggetti",
-      "text": "Timbro clone, pennello correttivo, pennello correttivo al volo, Toppa e Riempimento in base al contenuto. Seleziona un elemento: Riempimento in base al contenuto ricostruisce l’area usando la texture circostante, alla risoluzione originale."
+      "text": "Timbro clone, pennello correttivo, pennello correttivo al volo, Toppa e Riempimento in base al contenuto. Seleziona un elemento: Riempimento in base al contenuto ricostruisce l’area usando la texture circostante, alla risoluzione originale. Nel menu Filtro, **Leviga pelle…** uniforma la pelle conservandone i pori, e **Sostituisci cielo…** inserisce uno di quattro cieli o una tua immagine. Entrambi funzionano senza IA."
     },
     {
       "glyph": "sparkles",
@@ -189,7 +189,7 @@
       "h2": "Limiti",
       "list": [
         {
-          "text": "L’editor mostra e disegna con 8 bit per canale colore. Un PNG o TIFF a 16 bit viene comunque salvato a 16 bit quando le uniche modifiche sono livelli di regolazione per Luminosità/Contrasto, Valori tonali, Curve, Inverti colori o Temperatura e tinta; qualsiasi altra modifica dà 8 bit, e un avviso lo segnala all’apertura del file. Un PSD a 16 bit si apre a 8 bit."
+          "text": "L’editor mostra e disegna con 8 bit per canale colore. Un PNG o TIFF a 16 bit viene comunque salvato a 16 bit quando le uniche modifiche sono livelli di regolazione, con o senza maschere, diversi da Soglia e Mappa gradiente; il menu Immagine aggiunge le sue regolazioni a un’immagine di questo tipo come livelli. Qualsiasi altra modifica dà 8 bit, e un avviso lo segnala all’apertura del file. Un PSD a 16 bit si apre a 8 bit."
         },
         {
           "text": "Un JPEG, PNG, WebP o PSD modificato conserva i dati della fotocamera e la posizione, anche se lo salvi in un altro di questi formati. Per creare copie senza questi dati, usa File › Conversione batch…. I colori vengono convertiti in sRGB; solo i file PSD e TIFF mantengono il profilo colore. Un'immagine non modificata viene salvata come il file originale."

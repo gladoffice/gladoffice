@@ -104,12 +104,16 @@ it('Wingdings bullets draw as the symbols Docs draws, and stay Wingdings in the 
   const at = { x: 0, indent: 40, width: 0, height: 0 }
   const drawn = (text: string, fontFamily = 'Wingdings') =>
     paragraphMarkers([{ runs: [{ text: 'one' }], marker: { text, fontFamily, ...at } }])[0]
-  for (const letter of 'lnuqvØ§ü') {
-    const code = letter.codePointAt(0)!
-    const symbol = decodeSymbolChar('Wingdings', code)
-    expect(drawn(letter), letter).toBe(symbol)
-    expect(drawn(String.fromCodePoint(0xf000 + code)), `F0xx ${letter}`).toBe(symbol)
-  }
+  for (const [font, letters] of [
+    ['Wingdings', 'lnuqv\x9e\x9f§¨Øü'],
+    ['Wingdings 2', '\x96\x97\x9e¡¤'],
+  ] as const)
+    for (const letter of letters) {
+      const code = letter.codePointAt(0)!
+      const symbol = decodeSymbolChar(font, code)
+      expect(drawn(letter, font), letter).toBe(symbol)
+      expect(drawn(String.fromCodePoint(0xf000 + code), font), `F0xx ${letter}`).toBe(symbol)
+    }
   expect(drawn('n')).toBe('■')
   // another code, another font: as it is
   expect(drawn('\uf04a')).toBe('\uf04a')

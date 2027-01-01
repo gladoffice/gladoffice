@@ -117,7 +117,7 @@
           "text": "Drucken und PDF exportieren verarbeiten bis zu 50,000 Zellen auf einmal. Legen Sie für größere Blätter einen Druckbereich fest."
         },
         {
-          "text": "Eine Textdatei mit mehr als 250.000 Zellen speichert Ihre eingegebenen Werte sowie eingefügte oder gelöschte Zeilen und Spalten. Nach einer Formel, einem ausgefüllten Bereich oder verschobenen Zellen speichern Sie sie als `.xlsx`."
+          "text": "Zum Sortieren, zum Verschieben von Zellen und zum Entfernen von Duplikaten muss eine Arbeitsmappe mit mehr als 50.000 Zellen vollständig geladen sein; das bietet die App bis 250.000 Zellen an. Eine so große Arbeitsmappe mit Formeln lässt sich auf diese Weise nicht umordnen, und die App sagt das. Eine Textdatei mit mehr als 250.000 Zellen speichert eingegebene Werte, ausgefüllte Bereiche, die Ergebnisse von Formeln, innerhalb des Blatts verschobene Zellen sowie eingefügte oder gelöschte Zeilen und Spalten. Nach einem Ausschneiden in ein anderes oder aus einem anderen Blatt oder bei einer Formel, die mehrere Zellen füllt oder ganze Spalten liest, speichern Sie sie als `.xlsx`."
         },
         {
           "text": "Das Einfügen, Löschen oder Sortieren von Zeilen lässt sich in einem Blatt, dessen Daten entpackt größer als 64 MiB sind, nicht speichern. Die App sagt das und lässt die Datei, wie sie war."

@@ -11,7 +11,8 @@ import {
   type ElementAnimation,
 } from '@gladoffice/artboard/model'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
-import { exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
+import { saverOnto } from '../src/deck-saver'
+import { exportPptx, importPptx } from '../src/index'
 
 const part = (n: number) => `ppt/slides/slide${n}.xml`
 const spin = (order: number): ElementAnimation => ({
@@ -42,23 +43,22 @@ async function session(spins: number, repeating: number) {
   )
   const bytes = zipSync(zip)
   const { doc, source } = await importPptx(bytes)
-  let base: PptxBase = { bytes, source, snapshot: structuredClone(doc) }
+  const saver = saverOnto({ bytes, source, snapshot: structuredClone(doc) })
   return {
     doc,
     /** each slide's effects as the save wrote them (`8x3`: a Spin three times), and its notice */
     async save(now: ArtboardDocument = doc) {
       // the first slide's timing is written again
       now.pages[0]!.elements.find((e) => e.animation?.effect === 'fade')!.animation!.delay += 10
-      const saved = await savePptxOnto(now, base)
+      const saved = await saver(structuredClone(now), {})
       if (xmllintAvailable()) expect(await validatePptx(saved.bytes)).toEqual([])
-      base = { bytes: saved.bytes, source: saved.source, snapshot: structuredClone(now) }
       const files = unzipSync(saved.bytes)
       const slides = [1, 2].map((i) =>
         [...strFromU8(files[part(i)]!).matchAll(/<p:cTn [^>]*presetID="(\d+)"[^>]*>/g)].map(
           (m) => m[1] + (m[0].includes('repeatCount="3000"') ? 'x3' : ''),
         ),
       )
-      return { slides, notice: saved.notice.map((n) => n.element) }
+      return { slides, notice: saved.effects }
     },
   }
 }
@@ -145,16 +145,14 @@ async function textDeck(
   )
   const bytes = zipSync(zip)
   const { doc, source } = await importPptx(bytes)
-  let base: PptxBase = { bytes, source, snapshot: structuredClone(doc) }
+  const saver = saverOnto({ bytes, source, snapshot: structuredClone(doc) })
   const [words, last] = doc.pages[0]!.elements
   return {
     text: words!,
     async save() {
       last!.animation!.delay += 10
-      const saved = await savePptxOnto(doc, base)
-      base = { bytes: saved.bytes, source: saved.source, snapshot: structuredClone(doc) }
-      const xml = strFromU8(unzipSync(saved.bytes)[part(1)]!)
-      return { xml, notice: saved.notice.map((n) => n.element) }
+      const saved = await saver(structuredClone(doc), {})
+      return { xml: strFromU8(unzipSync(saved.bytes)[part(1)]!), notice: saved.effects }
     },
   }
 }

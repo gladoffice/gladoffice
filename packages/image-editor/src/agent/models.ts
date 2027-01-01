@@ -7,11 +7,12 @@
  */
 import { bounds, masked } from '../adjust/maths'
 import { meanChroma } from '../adjust/chroma'
-import { MAX_SIDE, type PictureDoc } from '../doc'
+import { fitScale, type PictureDoc } from '../doc'
 import type { Key } from '../i18n'
 import type { UpscaleScale } from '../size/upscale'
 import type { ApplyEnv } from './apply'
 import type { OpDef } from './catalog'
+import { LARGEST_SIZE } from './fields'
 
 export const MODEL_OP_NAMES: ReadonlySet<string> = new Set(['upscale', 'colorize', 'smartDenoise'])
 
@@ -37,9 +38,9 @@ export async function modelOp(
   const layer = doc.layers[doc.active]!
   if (def.op === 'upscale') {
     const scale = raw.scale as UpscaleScale
-    if (doc.width * scale > MAX_SIDE || doc.height * scale > MAX_SIDE)
+    if (scale > 1 && fitScale(doc.width * scale, doc.height * scale) < 1)
       throw fail(
-        `${doc.width * scale} × ${doc.height * scale} is too large: at most ${MAX_SIDE} px a side`,
+        `${doc.width * scale} × ${doc.height * scale} is too large: at most ${LARGEST_SIZE}`,
         'out_of_range',
       )
     const result = await env.upscale!(layer.pixels, scale)

@@ -10,7 +10,7 @@
       "steps": [
         {
           "title": "Stažení",
-          "text": "Klikněte v horní liště na **Stažení a úložiště**. Sloupec desktopové aplikace nabízí instalátor pro Windows a dva soubory pro Linux, `.deb` pro Debian a Ubuntu a AppImage pro ostatní systémy, přičemž váš systém je uveden první."
+          "text": "Klikněte v horní liště na **Stažení a úložiště**. Sloupec desktopové aplikace nabízí instalátor pro Windows, obraz disku pro Macy s čipem Apple a dva soubory pro Linux, `.deb` pro Debian a Ubuntu a AppImage pro ostatní systémy, přičemž váš systém je uveden první."
         },
         {
           "title": "Ve Windows",
@@ -22,7 +22,7 @@
         },
         {
           "title": "V macOS",
-          "text": "Aplikace pro macOS je testovací verze pro Macy s čipem Apple a macOS 13 nebo novějším. Stáhněte `GladOffice-macos-arm64.dmg` z vydání GladOffice na GitHubu, otevřete ho a přetáhněte GladOffice do složky Aplikace. Aplikace zatím není podepsaná ani notarizovaná společností Apple, takže ji macOS napoprvé zablokuje: jednou ji otevřete a upozornění zavřete tlačítkem **Hotovo**, ne **Přesunout do Koše**. Potom do přibližně hodiny přejděte do Nastavení systému › Soukromí a zabezpečení, zvolte **Přesto otevřít** a potvrďte."
+          "text": "Aplikace pro macOS je testovací verze pro Macy s čipem Apple a macOS 13 nebo novějším. Otevřete stažený soubor `GladOffice-macos-arm64.dmg` a přetáhněte GladOffice do složky Aplikace. Aplikace zatím není podepsaná ani notarizovaná společností Apple, takže ji macOS napoprvé zablokuje: jednou ji otevřete a upozornění zavřete tlačítkem **Hotovo**, ne **Přesunout do Koše**. Potom do přibližně hodiny přejděte do Nastavení systému › Soukromí a zabezpečení, zvolte **Přesto otevřít** a potvrďte."
         }
       ],
       "list": [
@@ -39,7 +39,7 @@
           "text": "Vše, co dokument potřebuje k otevření, převodu a uložení, je přímo v aplikaci: převodník dokumentů, rozpoznávání textu ve všech 21 jazycích a **Odstranit pozadí**. Nic z toho se nestahuje při prvním použití."
         },
         {
-          "text": "**Chytré odšumění** v editoru obrázků a rozpoznávání řeči (**Přepsat řeč…**, **Diktovat**) si ale při prvním použití stáhnou model z webu GladOffice."
+          "text": "**Chytré odšumění** v editoru obrázků a rozpoznávání řeči (**Přepsat řeč…**, **Diktovat**) si ale při prvním použití stáhnou model z webu GladOffice. Pro rozpoznávání textu a řeči aplikace na počítači s dostatkem volné paměti nabízí větší model, který dělá méně chyb. Nástroj ukáže jeho velikost a nic nestáhne, dokud nesouhlasíte; později ho můžete odebrat v Nastavení."
         },
         {
           "text": "Šablony, obrázky z knihovny a písma GladOffice se při prvním použití stále stahují z webů GladOffice a zůstávají v mezipaměti aplikace. Dokument, který používá jen písma vašeho systému a žádné obrázky z knihovny, funguje zcela bez připojení."

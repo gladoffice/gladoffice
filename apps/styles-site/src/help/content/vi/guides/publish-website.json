@@ -56,7 +56,7 @@
       ],
       "paragraphs": [
         "Từ đó, mỗi lần xuất bản sẽ cập nhật trang web.",
-        "Thay cho bước 5, bạn có thể bật Tùy chọn › **Xuất bản bằng GitHub Actions** và thêm các secret `CLOUDFLARE_API_TOKEN` và `CLOUDFLARE_ACCOUNT_ID` vào kho lưu trữ. Khi đó token còn cần quyền Workflows, Read and write. Tùy chọn › **Xuất bản dưới dạng** quyết định nội dung đưa vào kho lưu trữ: các tệp trang web, một dự án Astro hoặc một dự án Hugo. Với dự án, Cloudflare dựng trang web bằng lệnh build mà hộp thoại hiển thị (`npm run build` hoặc `hugo`), và bạn có thể sửa bài viết ngay trong kho. Nếu bạn chuyển từ dự án này sang dự án kia, các bài viết của bạn cũng chuyển theo."
+        "Thay cho bước 5, bạn có thể bật Tùy chọn › **Xuất bản bằng GitHub Actions** và thêm các secret `CLOUDFLARE_API_TOKEN` và `CLOUDFLARE_ACCOUNT_ID` vào kho lưu trữ. Khi đó token còn cần quyền Workflows, Read and write. Tùy chọn › **Xuất bản dưới dạng** quyết định nội dung đưa vào kho lưu trữ: các tệp trang web, một dự án Astro hoặc một dự án Hugo. Với dự án, Cloudflare dựng trang web bằng lệnh build mà hộp thoại hiển thị (`npm run build` hoặc `hugo`), và bạn có thể sửa bài viết: **Sửa bài viết…** trong hộp thoại Xuất bản mở chúng trong GladOffice, và mỗi lần lưu đều vào kho lưu trữ. Nếu bạn chuyển từ dự án này sang dự án kia, các bài viết của bạn cũng chuyển theo."
       ]
     }
   ],

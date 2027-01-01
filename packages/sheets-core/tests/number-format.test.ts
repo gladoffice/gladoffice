@@ -113,6 +113,18 @@ describe('excelNumberText', () => {
     expect(formatCellValue('H:M:S.00 a/p', 17816.607951388887)).toBe('2:35:27.00 p')
     expect(formatCellValue('hh:mm:ss A/P', 36191.170208437499)).toBe('04:05:06 A')
     expect(formatCellValue('h "a/p" a/p', 0.75)).toBe('6 a/p p')
+    // the grid too: Univer's own text has no such marker
+    expect(excelNumberText('h a/p', 0.75)).toBe('6 p')
+  })
+
+  it('shows the Chinese marker for morning and afternoon on a 12-hour clock', () => {
+    expect(formatCellValue('上午/下午h"时"mm"分";@', 0.6)).toBe('下午2时24分')
+    expect(formatCellValue('上午/下午hh"時"mm"分"', 0.25)).toBe('上午06時00分')
+    expect(excelNumberText('上午/下午h"时"mm"分"', 0.6)).toBe('下午2时24分')
+    // the format's own locale names the halves of the day
+    expect(formatCellValue('[$-804]上午/下午h:mm', 0.25)).toBe('上午6:00')
+    expect(formatCellValue('[$-ko-KR]h a/p', 0.25)).toBe('6 a')
+    expect(formatCellValue('[>=1]h A/P;[$-411]h 上午/下午', 0.25)).toBe('6 上午')
   })
 
   it('reads a lowercase e+ or e- as an exponent in a number pattern (NumberFormatTests.xlsx)', () => {

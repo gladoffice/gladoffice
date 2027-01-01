@@ -30,6 +30,7 @@ import {
   type SlideTransitionKind,
 } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
+import { saverOnto } from '../src/deck-saver'
 import { exportLosses, exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
 import { resizeDocument } from '@gladoffice/artboard/utils/resize'
 import { ANIMATION_EFFECTS, MEDIA_EFFECTS } from '@gladoffice/artboard/animation/effects'
@@ -1210,12 +1211,10 @@ describe("PowerPoint's Zoom, preset 53 (docs/spec/pptx-mapping.md, Animations)",
     title.animation = fx('fade', { trigger: 'click', order: 1, duration: 900 })
     // the others at another length, or they keep the file's own
     for (const el of opened.pages[0]!.elements.slice(1)) el.animation!.duration = 700
-    const saved = await savePptxOnto(opened, base)
-    const notice = (element: string) => ({ page: 0, kind: 'animation-effect', element })
-    expect(saved.notice).toEqual([notice('fade'), notice('fade-out')])
-    const next = { bytes: saved.bytes, source: saved.source, snapshot: structuredClone(opened) }
+    const save = saverOnto(base)
+    expect((await save(structuredClone(opened), {})).effects).toEqual(['fade', 'fade-out'])
     title.animation = fx('fade', { trigger: 'click', order: 1, duration: 300 })
-    expect((await savePptxOnto(opened, next)).notice).toEqual([])
+    expect((await save(structuredClone(opened), {})).effects).toEqual([])
   })
 
   it('a save names no replaced preset that the user took off or left on an untouched slide', async () => {

@@ -32,6 +32,7 @@ import { inPlaceOutput } from '../in-place-output'
 import { svgAssetLibrary, type SvgAssetFiles } from '../resources'
 import { findBrowser } from '../formats/diagrams'
 import { pictureBrowser } from '../formats/image-browser'
+import { svgScriptRunner } from '../formats/svg-record'
 import { svgTracer } from '../formats/svg-trace'
 import { opFailure, opSuggestion } from '../op-errors'
 import { runApplyBatch } from '../batch'
@@ -240,6 +241,7 @@ async function apply(
           inlineImportFiles(inlinePictureSources(some, ctx, null, 'href'), ctx),
           tracer,
           readVectorPages,
+          svgScriptRunner(ctx),
         )
       } catch (err) {
         if (!(err instanceof PictureSourceError || err instanceof ImportFileError)) throw err
@@ -537,7 +539,9 @@ export async function exportFile(
       },
     )
   const size = exportSize(project, { width, height, scale })
-  const svg = await frameMarkup(project, time, background)
+  const { withFrameFonts } = await import('../formats/svg-fonts')
+  const drawn = await withFrameFonts(project, ctx.env)
+  const svg = await frameMarkup(drawn.project, time, background, drawn.fontCss)
   // with a cap a WebP steps its quality down, then tries lossless (Samples, (e))
   const qualities =
     format === 'webp' && maxBytes !== undefined ? [...WEBP_QUALITY_STEPS] : [WEBP_QUALITY]

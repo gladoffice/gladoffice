@@ -107,7 +107,7 @@
       "h2": "Ograniczenia",
       "paragraphs": [
         "Pliki MP3, WAV i inne pliki dźwiękowe otwierają się w [aplikacji Audio](apps/audio). W aplikacji Muzyka i nuty użyj Dodaj nagranie odniesienia…, aby grać razem z nim, albo Nagraj melodię lub Melodia z pliku audio…, aby zamienić melodię na nuty.",
-        "Słowa utworu są zachowywane i drukowane, lecz instrumenty ich nie śpiewają. Plik MuseScore musi pochodzić z MuseScore 3 lub 4; starszy otwórz tam i zapisz ponownie. GladOffice nie zapisuje plików MuseScore, więc aby wrócić, wyeksportuj MusicXML."
+        "Słowa utworu są zachowywane i drukowane, a śpiewają je tylko instrumenty **Śpiew robotyczny** i **Śpiew robotyczny, wysoki**, głosem, który ma brzmieć jak maszyna. Plik MuseScore musi pochodzić z MuseScore 3 lub 4; starszy otwórz tam i zapisz ponownie. GladOffice nie zapisuje plików MuseScore, więc aby wrócić, wyeksportuj MusicXML."
       ]
     }
   ],

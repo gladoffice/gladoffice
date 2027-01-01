@@ -12,13 +12,11 @@ import {
   type TextElement,
 } from '@gladoffice/artboard/model'
 import {
-  collectSlideBundle,
   deleteElement,
   deleteSlide,
   elementSpid,
   escapeXmlAttr,
   insertBlankSlide,
-  materializeSlideBundle,
   parseMasterPart,
   patchedElementXml,
   patchSlideXml,
@@ -43,8 +41,6 @@ import {
   relsXml,
   scratch,
 } from './masters-export'
-import { toBase64 } from '@gladoffice/platform/base64'
-import type { RemovedLayout } from './import-context'
 import { same, unframed } from './save-compare'
 import { moveFrame, placementOf } from './save-elements'
 import { named } from './save-masters'
@@ -78,24 +74,9 @@ function nextLayoutId(opened: OpenedPptx): number {
 }
 
 /**
- * The part each layout id of `deck` stands for, by its own layout pages (the source map keys
- * parts by page id): the deck as saved and the deck now may give one `custom-<n>` id to two
- * layouts, one removed and one added since
- */
-export function knownParts(deck: ArtboardDocument, base: PptxBase): Map<string, string> {
-  const parts = new Map<string, string>()
-  for (const mp of deck.masters ?? []) {
-    const part = base.source.masters?.[mp.id]?.part
-    if (mp.kind === 'layout' && mp.layout && part && part !== mp.layout) parts.set(mp.layout, part)
-  }
-  return parts
-}
-
-/**
- * Each layout the deck added since its file was saved, written as a new part of the package
- * and listed in its master; returns the part each layout id is saved as where the id is not
- * that part's path (a `custom-<n>` layout, this save's or an earlier one's), and the source
- * map entries of the new parts.
+ * Each layout the deck added since its file was opened, written as a new part of the package
+ * and listed in its master; returns the part each of their ids (`custom-<n>`) is saved as, and
+ * the source map entries of the new parts.
  */
 export async function writeAddedLayouts(
   opened: OpenedPptx,
@@ -104,7 +85,7 @@ export async function writeAddedLayouts(
   load: LoadImage,
   notice: ExportNotice[],
 ): Promise<{ parts: Map<string, string>; added: MasterSource }> {
-  const parts = knownParts(doc, base)
+  const parts = new Map<string, string>()
   const added: MasterSource = {}
   const known = base.source.masters
   if (!known) return { parts, added }
@@ -122,7 +103,7 @@ export async function writeAddedLayouts(
     )
     const own: ExportNotice[] = []
     const path = nextLayoutPath(opened)
-    const origin = originOf(opened, mp, masterPart, path, base)
+    const origin = originOf(opened, mp, base)
     const elements = origin
       ? await writeFrom(opened, mp, path, origin, style, load, own)
       : await writeAfresh(opened, mp, path, masterPart, style, load, own)
@@ -147,50 +128,23 @@ interface Origin {
   elements: Record<string, number[]>
 }
 
-/**
- * The part `mp` starts from: its own, which an earlier save took out (back by an undo), else
- * that of the layout it was copied from (`copyOf`), in the file or taken out of it
- */
-function originOf(
-  opened: OpenedPptx,
-  mp: MasterPage,
-  masterPart: string,
-  path: string,
-  base: PptxBase,
-): Origin | undefined {
-  const { removed, masters } = base.source
-  const { id, elements: ids } = removed?.[mp.id] ? { id: mp.id, elements: {} } : (mp.copyOf ?? {})
-  if (!id) return undefined
-  const kept = removed?.[id]
-  const from = kept ?? masters?.[id]
-  const was = kept?.layout ?? base.snapshot.masters?.find((m) => m.id === id)
+/** The part `mp` starts from: that of the layout it was copied from (`copyOf`) */
+function originOf(opened: OpenedPptx, mp: MasterPage, base: PptxBase): Origin | undefined {
+  const { id, elements: ids } = mp.copyOf ?? {}
+  const from = id ? base.source.masters?.[id] : undefined
+  const was = base.snapshot.masters?.find((m) => m.id === id)
   if (!from || !was) return undefined
+  const xml = opened.archive.readText(from.part)
+  if (!xml) return undefined
   const copies = new Map(Object.entries(ids ?? {}))
   const idOf = (v: string) => copies.get(v) ?? v
-  const origin = {
+  return {
     was: JSON.parse(JSON.stringify(was), (_key, v) =>
       typeof v === 'string' ? idOf(v) : v,
     ) as MasterPage,
     elements: Object.fromEntries(Object.entries(from.elements).map(([e, v]) => [idOf(e), v])),
-  }
-  if ('part' in from) {
-    const xml = opened.archive.readText(from.part)
-    return xml
-      ? { ...origin, xml, rels: opened.archive.readText(relsOf(from.part)) ?? relsXml([]) }
-      : undefined
-  }
-  // what the file still has is used from there
-  const parts = Object.fromEntries(
-    Object.entries(from.bundle.parts).filter(([part, base64]) => {
-      const now = opened.archive.readBytes(part)
-      return !now || toBase64(now) !== base64
-    }),
-  )
-  const rels = materializeSlideBundle(opened.archive, { ...from.bundle, parts }, path, '')
-  return {
-    ...origin,
-    xml: from.bundle.slideXml,
-    rels: rels.replace('</Relationships>', () => `${masterRel(masterPart)}</Relationships>`),
+    xml,
+    rels: opened.archive.readText(relsOf(from.part)) ?? relsXml([]),
   }
 }
 
@@ -390,14 +344,13 @@ function register(opened: OpenedPptx, path: string, masterPart: string): void {
   )
 }
 
-/** the layout parts of the file whose layout the deck deleted, and that layout: no new slide
- * goes on one */
-export function deletedLayouts(doc: ArtboardDocument, base: PptxBase): Map<string, MasterPage> {
+/** the layout parts of the file whose layout the deck deleted: no new slide goes on one */
+export function deletedLayouts(doc: ArtboardDocument, base: PptxBase): Set<string> {
   const kept = new Set((doc.masters ?? []).map((m) => m.id))
-  return new Map(
-    (base.snapshot.masters ?? []).flatMap((mp): [string, MasterPage][] => {
+  return new Set(
+    (base.snapshot.masters ?? []).flatMap((mp) => {
       const part = base.source.masters?.[mp.id]?.part
-      return mp.kind === 'layout' && !kept.has(mp.id) && part ? [[part, mp]] : []
+      return mp.kind === 'layout' && !kept.has(mp.id) && part ? [part] : []
     }),
   )
 }
@@ -405,16 +358,10 @@ export function deletedLayouts(doc: ArtboardDocument, base: PptxBase): Map<strin
 /**
  * Each deleted layout's part (deletedLayouts): dropped from its master's list and
  * relationships, then removed with what only it used. A part a slide still uses stays.
- * Returns what was taken out, by page id, for an undo after the save.
  */
-export function removeDeletedLayouts(
-  opened: OpenedPptx,
-  gone: Map<string, MasterPage>,
-  base: PptxBase,
-): Record<string, RemovedLayout> {
-  const removed: Record<string, RemovedLayout> = {}
+export function removeDeletedLayouts(opened: OpenedPptx, gone: Set<string>): void {
   const used = new Set(opened.deck.slides.map((s) => s.layoutPath))
-  for (const [part, layout] of gone) {
+  for (const part of gone) {
     if (used.has(part)) continue
     const master = [...opened.archive.entries.keys()].find(
       (p) =>
@@ -438,18 +385,8 @@ export function removeDeletedLayouts(
         rels.replace(new RegExp(`<Relationship\\b[^>]*\\bId=["']${rel.id}["'][^>]*/>`), ''),
       )
     }
-    // its master and that one's layouts are not among the parts it is kept with
-    const own = opened.archive.readText(relsOf(part)) ?? relsXml([])
-    const xml = opened.archive.readText(part)!
-    put(opened, relsOf(part), own.replace(/<Relationship\b[^>]*\/slideMaster["'][^>]*>/, ''))
-    removed[layout.id] = {
-      layout,
-      elements: base.source.masters![layout.id]!.elements,
-      bundle: collectSlideBundle(opened.archive, part, xml, opened.deck.size),
-    }
     removePartWithOwnedResources(opened.archive, part)
   }
-  return removed
 }
 
 /** the deck with its layout ids as the parts they are saved as (writeAddedLayouts) */

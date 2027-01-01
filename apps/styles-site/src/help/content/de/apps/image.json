@@ -50,7 +50,7 @@
     {
       "glyph": "bandage",
       "title": "Retuschieren und Objekte entfernen",
-      "text": "Kopierstempel, Reparaturpinsel, Bereichsreparaturpinsel, Ausbessern und Inhaltsbasiert füllen. Wählen Sie einen Bereich aus. „Inhaltsbasiert füllen“ stellt ihn anhand der umgebenden Struktur in voller Auflösung wieder her."
+      "text": "Kopierstempel, Reparaturpinsel, Bereichsreparaturpinsel, Ausbessern und Inhaltsbasiert füllen. Wählen Sie einen Bereich aus. „Inhaltsbasiert füllen“ stellt ihn anhand der umgebenden Struktur in voller Auflösung wieder her. Im Menü „Filter“ gleicht **Haut glätten …** die Haut aus und behält dabei ihre Poren, und **Himmel ersetzen …** setzt einen von vier Himmeln oder ein eigenes Bild ein. Beides funktioniert ohne KI."
     },
     {
       "glyph": "sparkles",
@@ -189,7 +189,7 @@
       "h2": "Grenzen",
       "list": [
         {
-          "text": "Der Editor zeigt und malt mit 8 Bit je Farbkanal. Ein 16-Bit-PNG oder -TIFF wird trotzdem mit 16 Bit gespeichert, wenn Sie nur Einstellungsebenen für Helligkeit/Kontrast, Tonwertkorrektur, Gradationskurven, Farben umkehren oder Temperatur und Tönung ändern; jede andere Bearbeitung ergibt 8 Bit, und ein Hinweis sagt das beim Öffnen der Datei. Ein 16-Bit-PSD öffnet sich mit 8 Bit."
+          "text": "Der Editor zeigt und malt mit 8 Bit je Farbkanal. Ein 16-Bit-PNG oder -TIFF wird trotzdem mit 16 Bit gespeichert, wenn Sie nur Einstellungsebenen, mit oder ohne Masken, außer Schwellenwert und Verlaufsumsetzung hinzufügen oder ändern; das Menü „Bild“ legt seine Anpassungen bei einem solchen Bild als Ebenen an. Jede andere Bearbeitung ergibt 8 Bit, und ein Hinweis sagt das beim Öffnen der Datei. Ein 16-Bit-PSD öffnet sich mit 8 Bit."
         },
         {
           "text": "Ein geändertes JPEG, PNG, WebP oder PSD behält seine Kameradaten und den Standort, auch wenn Sie es in einem anderen dieser Formate speichern. Kopien ohne diese Daten erstellen Sie mit Datei › Stapelkonvertierung…. Farben werden nach sRGB umgerechnet; nur PSD- und TIFF-Dateien behalten ihr Farbprofil. Ein unverändertes Bild wird wie die Originaldatei gespeichert."

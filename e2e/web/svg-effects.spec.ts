@@ -5,6 +5,7 @@
 import { writeFile } from 'node:fs/promises'
 import { expect, type Locator, test } from '@playwright/test'
 import {
+  dropFile,
   editor,
   fallbackFileApis,
   featureSvg,
@@ -225,4 +226,30 @@ test('Offset path in the Path section offsets the selected path as one undo step
   await expect(shape).toHaveAttribute('d', /(^|[^\d.])130 /)
   await page.keyboard.press('ControlOrMeta+z')
   await expect(shape).toHaveAttribute('d', 'M20 20 L120 20 L120 120 L20 120 Z')
+})
+
+test('a label of Properties stands beside its field, in a language with longer words too', async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem('gladoffice.ui.language', 'ar'))
+  await page.goto('/')
+  const rectangle = String(drawing).replace(/<circle.*>/, '<rect width="90" height="60"/>')
+  await dropFile(page, 'labels.svg', Buffer.from(rectangle), 'image/svg+xml')
+  const svg = await editor(page, 'svg')
+  await svg.locator('.artboard [data-node-id]').click()
+  await expect(svg.locator('.shape-property-section')).toBeVisible()
+  await svg.locator('[data-command="svg.shadow.toggle"]').click()
+  await expect(svg.locator('[data-command="svg.shadow.toggle"]')).toHaveClass(/is-on/)
+  /** the fields with a label under them, or without room for their number */
+  const covered = () =>
+    svg.locator('.property-field').evaluateAll((fields) =>
+      fields.flatMap((field) => {
+        const label = field.querySelector('span')!.getBoundingClientRect()
+        const input = field.querySelector('input')!.getBoundingClientRect()
+        return (label.left < input.right && input.left < label.right) || input.width < 50
+          ? [field.textContent]
+          : []
+      }),
+    )
+  await expect.poll(covered).toEqual([])
 })

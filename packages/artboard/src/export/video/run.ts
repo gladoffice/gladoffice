@@ -184,7 +184,7 @@ interface RunHooks {
   /**
    * a note for the export notice (`poster`: a clip showed its poster; `artwork-still`: an
    * SVG editor picture could not be drawn at its clock and shows still; `living-still`: a
-   * living picture shows its still, without WebGL)
+   * living picture shows its still, without WebGL; `no-filters`: a canvas filter was not drawn)
    */
   onNote?(note: string): void
   /** on the page: give the browser a moment between frames */
@@ -200,6 +200,22 @@ export function makeCanvas(width: number, height: number): HTMLCanvasElement | O
   return c
 }
 
+/**
+ * The 2D context of `canvas`. WebKit has no canvas filters (Safari 26) and takes one silently:
+ * there `missed` is called for each that a frame asks for.
+ */
+export function contextOf(canvas: HTMLCanvasElement | OffscreenCanvas, missed: () => void): Ctx2D {
+  const ctx = canvas.getContext('2d') as Ctx2D
+  if (ctx && !('filter' in ctx))
+    Object.defineProperty(ctx, 'filter', {
+      get: () => 'none',
+      set: (v: string) => {
+        if (v !== 'none') missed()
+      },
+    })
+  return ctx
+}
+
 /** Every frame of `job` drawn on `canvas` and handed to `sink`. */
 export async function runFrames(
   job: VideoJob,
@@ -208,14 +224,15 @@ export async function runFrames(
   sink: FrameSink,
   hooks: RunHooks,
 ): Promise<void> {
-  const ctx = canvas.getContext('2d') as Ctx2D
+  const missed = () => hooks.onNote?.('no-filters')
+  const ctx = contextOf(canvas, missed)
   const scratches = new Map<string, { canvas: HTMLCanvasElement | OffscreenCanvas; ctx: Ctx2D }>()
   const scratch: Scratch = (name, w = 0, h = 0) => {
     let s = scratches.get(name)
     if (!s) {
       const small = name.endsWith('-small') || name.startsWith('group-')
       const c = small ? makeCanvas(SMALL, SMALL) : makeCanvas(job.width, job.height)
-      s = { canvas: c, ctx: c.getContext('2d') as Ctx2D }
+      s = { canvas: c, ctx: contextOf(c, missed) }
       scratches.set(name, s)
     }
     // in steps: a group that grows would have a new canvas every frame
@@ -312,7 +329,11 @@ export async function runFrames(
   const planes = job.plan.flyThrough ? await flyThroughPlanes(job.plan.flyThrough) : undefined
   let flyThrough = null as { t: number; moving?: -1 | 1; picture: Picture | null } | null
   // the bloom's code loads only for a film with bloom (11.8)
-  const bloom = film?.bloom ? (await import('./bloom')).bloomPass() : null
+  const level = (w: number, h: number) => {
+    const c = makeCanvas(w, h)
+    return { canvas: c, g: contextOf(c, missed) }
+  }
+  const bloom = film?.bloom ? (await import('./bloom')).bloomPass(level) : null
   /** the scene at `s` ms (inside the video), or null while one of its pages is not loaded */
   const sceneAt = (s: number) => {
     const inside = Math.min(Math.max(0, s), job.plan.duration - 0.001)

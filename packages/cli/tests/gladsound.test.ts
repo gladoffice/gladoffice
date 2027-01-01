@@ -3,7 +3,10 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { soundInfo } from '@gladoffice/audio-core/tags-file'
 import { readWav } from '@gladoffice/audio-core/wav'
+import { newScore } from '@gladoffice/music-core'
+import { serialize } from '@gladoffice/music-core/file'
 import { run, tempDir } from './helpers'
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
@@ -14,6 +17,22 @@ const DROP = {
 }
 
 describe('a gladsound in the CLI', () => {
+  it("audio render writes a score's title and authors into the sound file", async () => {
+    const dir = tempDir()
+    const score = newScore('Winter')
+    score.meta.authors = [{ name: 'Ann Lee', role: 'composer' }]
+    score.sections[0]!.bars.length = 1
+    const song = join(dir, 'winter.gladmusic')
+    writeFileSync(song, serialize(score))
+    const wav = join(dir, 'winter.wav')
+    const rendered = await cli(['audio', 'render', song, '--out', wav], dir)
+    expect(rendered.code, rendered.stdout + rendered.stderr).toBe(0)
+    expect(soundInfo(readFileSync(wav)).meta).toMatchObject({
+      title: 'Winter',
+      authors: [{ name: 'Ann Lee' }],
+    })
+  })
+
   it('audio apply makes, reads, changes and renders a gladsound', async () => {
     const dir = tempDir()
     const path = join(dir, 'drop.gladsound')
@@ -50,6 +69,8 @@ describe('a gladsound in the CLI', () => {
     const wav = join(dir, 'drop.wav')
     const rendered = await cli(['audio', 'render', path, '--out', wav], dir)
     expect(rendered.code, rendered.stdout + rendered.stderr).toBe(0)
+    // its Info is the document's, and it has no tags beside it to leave out
+    expect(rendered.json().warnings).toBeUndefined()
     const sound = readWav(readFileSync(wav))
     expect(sound.sampleRate).toBe(48000)
     expect(sound.channels[0]!.length).toBeGreaterThan(0.3 * 48000)

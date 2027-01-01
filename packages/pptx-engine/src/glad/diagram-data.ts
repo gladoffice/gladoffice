@@ -16,6 +16,22 @@ declare module '../types' {
   }
 }
 
+/** A diagram's own background and outline (`dgm:bg`, `dgm:whole`), which its drawing part lacks,
+ * as a drawing of one rectangle the size of the frame */
+export function diagramBackdrop(
+  dataXml: string | undefined,
+  { cx, cy }: { cx: number; cy: number },
+): string | undefined {
+  const fill = /<dgm:bg>([\s\S]*?)<\/dgm:bg>/.exec(dataXml ?? '')?.[1] ?? ''
+  const line = /<dgm:whole>\s*(<a:ln\b[\s\S]*?<\/a:ln>)/.exec(dataXml ?? '')?.[1] ?? ''
+  if (!/Fill>/.test(fill + line)) return undefined
+  return (
+    '<dsp:drawing><dsp:spTree><dsp:sp><dsp:nvSpPr><dsp:cNvPr id="0" name=""/><dsp:cNvSpPr/></dsp:nvSpPr>' +
+    `<dsp:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm>` +
+    `<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>${fill}${line}</dsp:spPr></dsp:sp></dsp:spTree></dsp:drawing>`
+  )
+}
+
 /** `ids`: the frame's dgm:relIds */
 export function diagramData(
   ids: Record<string, unknown> | undefined,

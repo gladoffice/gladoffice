@@ -5,6 +5,7 @@
 /// `<conditionalFormatting>` section from it (mirroring the filter recipe).
 /// Highlight styles intern as new dxf entries in the stylesheet.
 import { escapeAttribute, escapeElementText } from '@gladoffice/ooxml-repair/opc'
+import { dateRuleFormula } from '../glad/date-rule'
 import { joinLongTexts } from '../glad/excel-limits'
 import { formatInFile } from '../glad/format-origin'
 import { GLAD } from '../glad/switch'
@@ -476,8 +477,12 @@ function highlightRule(
         value.startsWith('=') ? value.slice(1) : value,
       ])
     }
-    case 'timePeriod':
-      throw new CfEditError('Date-occurring rules cannot be saved yet.')
+    case 'timePeriod': {
+      const formula = dateRuleFormula(operator, anchor)
+      if (!formula) throw new CfEditError('Date-occurring rules cannot be saved yet.')
+      const period = `${attributes('timePeriod', priority, stopIfTrue, dxfId)} timePeriod="${operator}"`
+      return element(period, [formula])
+    }
     default:
       throw new CfEditError(`Unsupported highlight rule "${String(subType)}".`)
   }

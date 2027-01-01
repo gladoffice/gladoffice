@@ -70,6 +70,13 @@ const refusal = (doc: MusicDoc, ops: unknown[]) => {
 const valid = new Ajv2020({ strict: false }).compile(gladmusicSchema())
 
 describe('song metadata', () => {
+  it('a .gladmusic saved with the language en-USA opens with it', () => {
+    const meta = { title: 'Air', language: ['en-USA'] }
+    const file = fileWith(meta)
+    expect(valid(JSON.parse(file))).toBe(true)
+    expect(parseMusicFile(file).meta).toEqual(meta)
+  })
+
   it('the common metadata round-trips in field order', () => {
     const doc = parseMusicFile(fileWith(FULL))
     expect(doc.meta).toEqual(FULL)

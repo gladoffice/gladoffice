@@ -10,7 +10,7 @@
       "steps": [
         {
           "title": "Unduh",
-          "text": "Tekan **Unduhan & penyimpanan** di bilah atas. Kolom desktop menawarkan penginstal untuk Windows dan dua unduhan untuk Linux, `.deb` untuk Debian dan Ubuntu serta AppImage untuk sistem lain, dengan sistem Anda di urutan pertama."
+          "text": "Tekan **Unduhan & penyimpanan** di bilah atas. Kolom desktop menawarkan penginstal untuk Windows, citra disk untuk Mac dengan Apple silicon, dan dua unduhan untuk Linux, `.deb` untuk Debian dan Ubuntu serta AppImage untuk sistem lain, dengan sistem Anda di urutan pertama."
         },
         {
           "title": "Di Windows",
@@ -22,7 +22,7 @@
         },
         {
           "title": "Di macOS",
-          "text": "Aplikasi macOS masih berupa versi untuk pengujian, untuk Mac dengan Apple silicon dan macOS 13 atau yang lebih baru. Unduh `GladOffice-macos-arm64.dmg` dari rilis GladOffice di GitHub, buka, lalu seret GladOffice ke folder Aplikasi. Aplikasi belum ditandatangani maupun dinotarisasi oleh Apple, sehingga macOS memblokirnya saat pertama kali: buka sekali dan tutup peringatannya dengan **Selesai**, bukan **Pindahkan ke Tong Sampah**. Lalu, dalam waktu sekitar satu jam, buka Pengaturan Sistem › Privasi & Keamanan, pilih **Tetap Buka**, dan konfirmasikan."
+          "text": "Aplikasi macOS masih berupa versi untuk pengujian, untuk Mac dengan Apple silicon dan macOS 13 atau yang lebih baru. Buka berkas `GladOffice-macos-arm64.dmg` yang sudah diunduh, lalu seret GladOffice ke folder Aplikasi. Aplikasi belum ditandatangani maupun dinotarisasi oleh Apple, sehingga macOS memblokirnya saat pertama kali: buka sekali dan tutup peringatannya dengan **Selesai**, bukan **Pindahkan ke Tong Sampah**. Lalu, dalam waktu sekitar satu jam, buka Pengaturan Sistem › Privasi & Keamanan, pilih **Tetap Buka**, dan konfirmasikan."
         }
       ],
       "list": [
@@ -39,7 +39,7 @@
           "text": "Semua yang diperlukan dokumen untuk dibuka, dikonversi, dan disimpan ada di dalam aplikasi: pengonversi dokumen, pengenalan teks dalam seluruh 21 bahasa, dan **Hapus latar belakang**. Tidak satu pun diunduh saat pertama kali dipakai."
         },
         {
-          "text": "**Pengurangan derau cerdas** di editor gambar dan pengenalan ucapan (**Transkripsikan ucapan…**, **Dikte**) memang mengunduh modelnya dari situs GladOffice saat pertama kali Anda memakainya."
+          "text": "**Pengurangan derau cerdas** di editor gambar dan pengenalan ucapan (**Transkripsikan ucapan…**, **Dikte**) memang mengunduh modelnya dari situs GladOffice saat pertama kali Anda memakainya. Untuk pengenalan teks dan pengenalan ucapan, pada komputer dengan memori bebas yang cukup, aplikasi menawarkan model yang lebih besar dengan lebih sedikit kesalahan. Alat itu menampilkan ukurannya dan tidak mengunduh apa pun sebelum Anda menyetujuinya; Anda dapat menghapusnya lagi di Pengaturan."
         },
         {
           "text": "Templat, gambar pustaka, dan font GladOffice tetap diambil dari situs GladOffice saat pertama kali dipakai, lalu disimpan di cache aplikasi. Dokumen yang hanya memakai font sistem Anda dan tanpa gambar pustaka berfungsi penuh tanpa koneksi."

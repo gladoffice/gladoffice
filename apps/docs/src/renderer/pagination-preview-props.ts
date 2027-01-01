@@ -5,6 +5,7 @@ import type {
   HeaderFooter,
   HfImage,
   HfPartInfo,
+  PagePicture,
   SectionInfo,
   SectionSettings,
   ParsedDoc,
@@ -50,6 +51,7 @@ export type PreviewProps = {
   hf: HfSet
   watermark: string | null
   pageColor?: string | null
+  pagePicture?: PagePicture
   /** unsaved Design → Watermark edit: draw `watermark` as the ghost text and hide the parsed WordArt shape */
   watermarkDirty?: boolean
   /** unsaved picture watermark (set_watermark image): drawn in place of the parsed watermark shape */

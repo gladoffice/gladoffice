@@ -50,7 +50,7 @@
     {
       "glyph": "bandage",
       "title": "Retušujte a odstraňujte objekty",
-      "text": "K dispozici máte Klonovací razítko, Retušovací štětec, Bodový retušovací štětec, Záplata a Výplň podle obsahu. Vyberte oblast a Výplň podle obsahu ji obnoví z okolní textury v plném rozlišení."
+      "text": "K dispozici máte Klonovací razítko, Retušovací štětec, Bodový retušovací štětec, Záplata a Výplň podle obsahu. Vyberte oblast a Výplň podle obsahu ji obnoví z okolní textury v plném rozlišení. V nabídce Filtr **Vyhlazení pleti…** sjednotí pleť a zachová póry a **Nahradit oblohu…** vloží jednu ze čtyř obloh nebo váš vlastní obrázek. Obojí funguje bez AI."
     },
     {
       "glyph": "sparkles",
@@ -189,7 +189,7 @@
       "h2": "Omezení",
       "list": [
         {
-          "text": "Editor zobrazuje a maluje s 8 bity na barevný kanál. 16bitový PNG nebo TIFF se přesto uloží se 16 bity, pokud jsou jedinými změnami vrstvy úprav Jas a kontrast, Úrovně, Křivky, Invertovat barvy nebo Teplota a odstín; jakákoli jiná úprava dá 8 bitů a při otevření souboru to oznámí upozornění. 16bitový PSD se otevře s 8 bity."
+          "text": "Editor zobrazuje a maluje s 8 bity na barevný kanál. 16bitový PNG nebo TIFF se přesto uloží se 16 bity, pokud jsou jedinými změnami vrstvy úprav, s maskami i bez nich, kromě Prahu a Mapy přechodu; nabídka Obrázek přidává do takového obrázku své úpravy jako vrstvy. Jakákoli jiná úprava dá 8 bitů a při otevření souboru to oznámí upozornění. 16bitový PSD se otevře s 8 bity."
         },
         {
           "text": "Změněný JPEG, PNG, WebP nebo PSD si ponechá údaje fotoaparátu a polohu, i když ho uložíte do jiného z těchto formátů. Kopie bez nich vytvoříte přes Soubor › Hromadný převod…. Barvy se převedou do sRGB; barevný profil si ponechají jen soubory PSD a TIFF. Nezměněný obrázek se uloží stejně jako původní soubor."

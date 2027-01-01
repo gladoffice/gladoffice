@@ -42,7 +42,7 @@
           "text": "Die **Handy-Fernbedienung** einer Bildschirmpräsentation in der Desktop-App sendet die Folien und Ihre Notizen über Ihr eigenes Netzwerk ohne Verschlüsselung an das Handy, bis Sie ihr Panel schließen oder die Präsentation beenden. Nutzen Sie sie nur in einem Netzwerk, dem Sie vertrauen."
         },
         {
-          "text": "Beim Veröffentlichen einer Website werden ihre Dateien und Ihr Zugriffstoken an Cloudflare oder GitHub gesendet, wenn Sie auf **Veröffentlichen** klicken, wie [Eine Website veröffentlichen](guides/publish-website) beschreibt."
+          "text": "Beim Veröffentlichen einer Website werden ihre Dateien und Ihr Zugriffstoken oder Ihre Anmeldung an Cloudflare oder GitHub gesendet, wenn Sie auf **Veröffentlichen** klicken, wie [Eine Website veröffentlichen](guides/publish-website) beschreibt. Auch beim Anmelden sowie beim Öffnen und Speichern der Artikel einer veröffentlichten Website wird dieser Dienst kontaktiert."
         },
         {
           "text": "Kamera, Mikrofon und Bildschirm werden nur gelesen, während Sie aufnehmen oder diktieren, nachdem Ihr Browser oder System Sie gefragt hat. Eine Aufnahme kommt in Ihr Dokument und nirgendwohin sonst. Vom Diktierten werden nur die Wörter eingefügt; der Ton wird nicht behalten."

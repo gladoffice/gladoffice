@@ -12,6 +12,9 @@ import './video-frames-helpers'
 const W = 960
 const H = 540
 
+// the browser's picture is compared with the frame px for px; the WebKit project's is twice as wide
+test.use({ deviceScaleFactor: 1 })
+
 const kf = (frames: object[]): ElementAnimation =>
   ({
     effect: 'keyframes',
@@ -153,7 +156,7 @@ test('the video export draws a group as the browser does: blur over inner clips,
   )
   await page.waitForFunction(() => typeof window.__videoFrames === 'function')
   const area: [number, number, number, number] = [0, 0, W, H]
-  const { frames } = await page.evaluate(([d, o]) => window.__videoFrames(d, o), [
+  const { frames, notes } = await page.evaluate(([d, o]) => window.__videoFrames(d, o), [
     doc,
     { width: W, height: H, times: [300] as number[], area, glyphs: true },
   ] as const)
@@ -186,5 +189,13 @@ test('the video export draws a group as the browser does: blur over inner clips,
     },
     [shot, frames[0]!, W, H] as const,
   )
-  expect(off).toEqual({ blur: 0, edge: 0, fade: 0, nest: 0, mix: 0 })
+  // WebKit has no canvas filters (Safari 26): the groups are right, without their blur, and the
+  // export's notice says so
+  if (await page.evaluate(() => 'filter' in CanvasRenderingContext2D.prototype)) {
+    expect(off).toEqual({ blur: 0, edge: 0, fade: 0, nest: 0, mix: 0 })
+    expect(notes).toEqual([])
+  } else {
+    expect(off).toMatchObject({ fade: 0, mix: 0 })
+    expect(notes).toEqual(['no-filters'])
+  }
 })

@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { isComposing } from '@gladoffice/ui/composing'
   import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
   import ColorField from './ColorField.svelte'
   import type { SceneController } from './controller.svelte'
@@ -67,7 +68,8 @@
           value={n.name}
           onchange={(event) => void c.rename(n.id, event.currentTarget.value)}
           onkeydown={(event) => {
-            if (event.key === 'Enter') void c.rename(n.id, event.currentTarget.value)
+            if (event.key === 'Enter' && !isComposing(event))
+              void c.rename(n.id, event.currentTarget.value)
           }}
         />
       </label>

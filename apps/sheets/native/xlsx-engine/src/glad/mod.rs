@@ -14,6 +14,7 @@ pub(crate) mod import_guard;
 pub mod memory_files;
 pub(crate) mod part_stream;
 pub mod recalc;
+pub(crate) mod saved_view;
 mod session;
 pub(crate) mod shared_text;
 pub(crate) mod visuals;
