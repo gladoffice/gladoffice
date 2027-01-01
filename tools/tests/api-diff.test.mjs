@@ -133,6 +133,13 @@ test('an input that takes any name instead of those of a list is an addition', (
       l.startsWith('breaking'),
     ),
   )
+  // nor is a list gone that also took what the type does not
+  const breaks = (...pair) => classes(...pair.map(field)).some((l) => l.startsWith('breaking'))
+  const text = { type: 'string' }
+  assert.ok(breaks({ anyOf: [text, { type: 'null' }] }, text))
+  assert.ok(breaks({ enum: ['click', null] }, text))
+  assert.ok(breaks({ anyOf: [{ type: 'number' }, text] }, { type: ['integer', 'string'] }))
+  assert.ok(!breaks({ enum: [1, 2] }, { type: 'number' }))
 })
 
 test('a name moved to aliases is neither breaking nor additive', () => {
@@ -212,15 +219,20 @@ test('"in" read from a whole number\'s description needs no line; inches on a nu
 })
 
 test('a unit dropped from a field that takes no number needs no line ("http(s) URL")', () => {
-  const field = (url, image) =>
+  const field = (url, image, keep) =>
     contract({
-      ops: { docs: { setWatermark: { group: 'page', fields: { url, image } } } },
+      ops: { docs: { setWatermark: { group: 'page', fields: { url, image, keep } } } },
     })
-  const before = field({ type: 'string', unit: 's' }, { type: ['string', 'null'], unit: 's' })
-  const after = field({ type: 'string' }, { type: ['string', 'null'] })
+  const before = field(
+    { type: 'string', unit: 's' },
+    { type: ['string', 'null'], unit: 's' },
+    { type: 'boolean', unit: 'seconds' },
+  )
+  const after = field({ type: 'string' }, { type: ['string', 'null'] }, { type: 'boolean' })
   assert.deepEqual(classes(before, after), [
     'neutral removed ops.docs.setWatermark.fields.url.unit',
     'neutral removed ops.docs.setWatermark.fields.image.unit',
+    'neutral removed ops.docs.setWatermark.fields.keep.unit',
   ])
 })
 
