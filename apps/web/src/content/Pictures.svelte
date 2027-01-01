@@ -2,7 +2,7 @@
 <script lang="ts">
   import { copyText } from '@gladoffice/platform/error-report'
   import type { Media } from '@gladoffice/site-content/config'
-  import { entriesIn, mediaAddress } from '@gladoffice/site-content/files'
+  import { entriesIn, mediaAddress, shownIn } from '@gladoffice/site-content/files'
   import { listedFile, rowsOf } from '@gladoffice/site-content/list'
   import { inView } from '@gladoffice/ui/in-view'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
@@ -32,6 +32,10 @@
     onpick?: (address: string) => void
   } = $props()
 
+  // the list begins anew after another page
+  untrack(() => {
+    if (!onpick) site.list = undefined
+  })
   let query = $state('')
   let drawn = $state(60)
   let working = $state(false)
@@ -58,7 +62,8 @@
   /** the one that is shown large */
   const chosen = $derived(files.find((path) => path === asked))
   let size = $state('')
-  const large = $derived(chosen ? site.picture(addressIn(chosen)) : undefined)
+  const revision = $derived(chosen && site.content.shaOf(chosen))
+  const large = $derived(chosen && revision ? site.picture(addressIn(chosen)) : undefined)
   // it reads the articles itself: what comes in is no reason to ask again
   const users = $derived(chosen ? untrack(() => usersOf(chosen)) : undefined)
   function choose(path: string) {
@@ -78,7 +83,6 @@
 
   /** the entries that show a file */
   async function usersOf(path: string): Promise<{ title: string; href: string }[]> {
-    const address = addressIn(path)
     const all = site.contents.flatMap((each) => {
       const at = { ...site.place, at: each.name }
       if (each.type === 'file')
@@ -94,13 +98,15 @@
       .filter((each) =>
         each.files.some((file) => {
           const text = site.content.textAt(file)
-          return text?.includes(address) || text?.includes(encodeURI(address))
+          return !!text && shownIn(text, [{ path }], [media]).length > 0
         }),
       )
       .map(({ title, view }) => ({ title: title(), href: addressOf(view) }))
   }
 
   async function remove(path: string) {
+    // the picture that was seen, whatever comes while the question stands
+    const base = site.content.shaOf(path)
     try {
       const count = (await usersOf(path)).length
       const message = [
@@ -108,7 +114,7 @@
         ...(count ? [t('usedBy', { count })] : []),
       ]
       if (!(await askConfirm({ message: message.join(' '), confirm: t('removeConfirm') }))) return
-      await site.save([{ path, base: site.content.shaOf(path) }], `Delete ${path}`)
+      await site.save([{ path, base }], `Delete ${path}`)
       notify(() => t('removed', { title: nameOf(path) }), false)
     } catch (error) {
       sayFailure(error)

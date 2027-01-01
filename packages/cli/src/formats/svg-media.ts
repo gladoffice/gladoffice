@@ -16,7 +16,7 @@ import { designPageScript } from '../resources'
 import { CliError, EXIT, type Warning, unavailable, BROWSER_INSTALL_HINT } from '../result'
 import { DiagramBrowser } from './diagrams'
 import { runPageExport, type PageExportOptions } from './headless-export'
-import { svgTextOutlines, withFrameFonts } from './svg-fonts'
+import { svgTextOutlines, withEmbeddedFonts } from './svg-fonts'
 
 type SvgMediaFormat = 'gif' | 'apng' | 'webp' | 'mp4' | 'webm' | 'frames'
 
@@ -102,7 +102,7 @@ export async function mediaFile(
   const ground = o.background === undefined ? project.background : o.background
   const background =
     ground === 'none' || !hasBackground(ground ?? NO_BACKGROUND) ? null : (ground ?? null)
-  const { project: drawn, fontCss } = await withFrameFonts(project, env)
+  const { project: drawn, fontCss } = await withEmbeddedFonts(project, env)
   const browser = await DiagramBrowser.launch(executable, designPageScript, { secure: true }).catch(
     (err: unknown) => {
       throw new CliError(

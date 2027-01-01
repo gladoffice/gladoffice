@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
+import { setLibraryAlt } from '../template-rules/library-alt.mjs'
 import type { ImageElement } from '../types'
 
 /** a usable stretch crop: fractions in [-1, 1) that leave some of the image */
@@ -58,14 +59,19 @@ export function flippedCropGeometry(el: ImageElement) {
 export const GENERATED_MARK = 'com.gladoffice.generated'
 
 /** Gives `el` another picture, its crop centred: a library `picture` counts as chosen by hand,
- * else it is the user's own; `asset`: the SVG sample. */
-export function takePicture(
-  el: ImageElement,
+ * else it is the user's own; `asset`: the SVG sample; `alt`: what the library says it shows. */
+export type NewPicture = [
   src: string,
   aspect: number,
   picture?: string,
   asset?: string,
+  alt?: string,
+]
+export function takePicture(
+  el: ImageElement,
+  ...[src, aspect, picture, asset, alt]: NewPicture
 ): void {
+  setLibraryAlt(el, alt)
   el.generated = el.slot = el.assetPack = undefined
   el.src = src
   el.assetId = asset

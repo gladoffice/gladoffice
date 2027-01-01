@@ -88,7 +88,7 @@ describe('text box options', () => {
     const { doc } = await importPptx(zipSync(zip))
     const title = doc.pages[0]!.elements[0] as TextElement
     // a layout change replaces a value equal to the inherited one (layouts.ts)
-    expect(title.letterSpacing).toBe(0.028)
+    expect(title.letterSpacing).toBeCloseTo(1 / 36, 4)
     expect(title.paragraphs![0]!.inherited!.letterSpacing).toBe(title.letterSpacing)
   })
 

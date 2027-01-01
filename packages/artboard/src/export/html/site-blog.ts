@@ -90,7 +90,7 @@ function paragraphs(el: TextElement, url: (href: string) => string | null): stri
 }
 
 /** roles the article layout draws from the front matter, or that are not the body */
-const META = new Set(['eyebrow', 'title', 'date', 'author', 'tag', 'nav', 'lead'])
+const META = new Set(['eyebrow', 'title', 'date', 'author', 'tag', 'nav'])
 
 /**
  * a post page's body as Markdown, by role: heading `##`, subtitle `###`, list items, quote and
@@ -101,7 +101,9 @@ function postMarkdown(
   page: Page,
   pictures: Map<string, string>,
   url: (href: string) => string | null,
-  lead: string | undefined,
+  picture: string | undefined,
+  /** the introduction that is in the front matter: a further one is text */
+  lead: TextElement | undefined,
 ): string {
   const blocks: string[] = []
   const article = page.elements.some((el) => el.section === 'article')
@@ -113,9 +115,10 @@ function postMarkdown(
       if (!inside) continue
       if (el.type === 'image') {
         const src = pictures.get(el.id)
-        if (src && src !== lead) blocks.push(`![${md(el.alt ?? '')}](${src})`)
+        if (src && src !== picture) blocks.push(`![${md(el.alt ?? '')}](${src})`)
       }
-      if (el.type !== 'text' || META.has(el.role ?? '') || el.id.endsWith(':meta-dot')) continue
+      if (el.type !== 'text' || el === lead) continue
+      if (META.has(el.role ?? '') || el.id.endsWith(':meta-dot')) continue
       const paras = paragraphs(el, url)
       if (!paras.length) continue
       if (el.role === 'heading') blocks.push(`## ${paras.join(' ')}`)
@@ -132,14 +135,14 @@ function postMarkdown(
   return `${blocks.join('\n\n').replace(/\n\n> — /g, '\n>\n> — ')}\n`
 }
 
-/** the first text of a role on the page (`title`, `lead`) */
-function textOf(page: Page, role: string): string | undefined {
-  let out: string | undefined
+/** the first element with text of a role on the page (`title`, `lead`) */
+function firstOf(page: Page, role: string): TextElement | undefined {
+  let out: TextElement | undefined
   const visit = (els: CanvasElement[]) => {
     for (const el of els) {
       if (out || el.hidden || el.section === 'nav' || el.section === 'footer') continue
       if (el.type === 'group') visit(el.children)
-      else if (el.type === 'text' && el.role === role) out = el.text.trim() || undefined
+      else if (el.type === 'text' && el.role === role && el.text.trim()) out = el
     }
   }
   visit(page.elements)
@@ -202,16 +205,16 @@ export function siteBlog(
       }
     }
     findLead(page.elements)
-    const lead = textOf(page, 'lead')
+    const lead = firstOf(page, 'lead')
     return {
       file,
       slug: slugs.get(page.id)!,
-      title: textOf(page, 'title') ?? page.name ?? '',
+      title: firstOf(page, 'title')?.text.trim() ?? page.name ?? '',
       post: page.post,
-      ...(lead ? { lead } : {}),
+      ...(lead ? { lead: lead.text.trim() } : {}),
       ...(leadPicture ? { image: leadPicture.src } : {}),
       ...(leadPicture?.alt ? { imageAlt: leadPicture.alt } : {}),
-      markdown: postMarkdown(page, pictures, url, leadPicture?.src),
+      markdown: postMarkdown(page, pictures, url, leadPicture?.src, lead),
     }
   })
   const lists = !!switches?.lists || posts.length > 0

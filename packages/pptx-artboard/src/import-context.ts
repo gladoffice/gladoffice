@@ -167,6 +167,10 @@ export interface SlideContext {
   size: { width: number; height: number }
   /** shapes marked as empty picture frames, by engine element id: their marker */
   frames?: Map<string, string>
+  /** the slide's tag part of a relationship, where a diagram's outline is (./diagram-outline) */
+  tagPart?: (rel: string) => string | null | undefined
+  /** the shapes, by engine element id, that are a diagram's nodes: with a text even when empty */
+  nodes?: Set<string>
   /** connectors glued to shapes, resolved once the slide's elements exist */
   glue?: Array<{ line: LineElement; connection: NonNullable<PptxText['connection']> }>
 }

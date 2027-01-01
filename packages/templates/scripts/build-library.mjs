@@ -22,6 +22,7 @@ import { MEASURE_VERSION } from './picture-measure.mjs'
 import { similarSubjects, subjectOf } from '@gladoffice/stylepick/picker/subjects'
 import { requireEditable } from '../../../tools/packs/snapshots.mjs'
 import { toTraditional } from '../../../tools/zh-tw.mjs'
+import { altFiles } from './picture-alts.mjs'
 import { readStyleNames } from './style-names.mjs'
 import {
   conceptSet,
@@ -286,6 +287,15 @@ export function writeLibraryIndex(root = TEMPLATES_ROOT, templates = readTemplat
       ),
     )
   }
+  const tables = Object.fromEntries(
+    NAME_LANGS.map((lang) => [
+      lang,
+      readJson(join(root, 'translations', `picture-alts.${lang}.json`), {}),
+    ]),
+  )
+  const alts = altFiles(pictures, tables, toTraditional)
+  Object.assign(files, alts.files)
+  Object.assign(/** @type {object} */ (files['index.json']), { altLangs: alts.langs })
   requireEditable(paths.index)
   rmSync(paths.index, { recursive: true, force: true })
   mkdirSync(paths.index, { recursive: true })

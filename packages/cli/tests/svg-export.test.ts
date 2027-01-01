@@ -403,6 +403,28 @@ describe('svg export', () => {
         /font-family="Lora, (?:'|&apos;|&#39;)Noto Sans SC(?:'|&apos;|&#39;), serif"/,
       )
     })
+
+    it('--text embed names the font of a script its text font lacks', async () => {
+      const dir = tempDir()
+      const path = join(dir, 'words.svg')
+      writeFileSync(
+        path,
+        '<svg xmlns="http://www.w3.org/2000/svg" width="90" height="40"><text y="30" font-family="Lora, serif">A中文</text></svg>',
+      )
+      const ctx: CommandContext = { cwd: dir, env, log: () => {}, warn: () => {} }
+      const flags = { format: 'optimized', text: 'embed', out: 'embed.svg' }
+      await exportFile(path, { positionals: ['export', path], flags }, ctx)
+      const svg = readFileSync(join(dir, 'embed.svg'), 'utf8')
+      expect(faces(svg, 'Noto Sans SC')).toBeGreaterThan(0)
+      expect(svg).toMatch(/<text[^>]*font-family="Lora, 'Noto Sans SC', serif"/)
+      // written once more, it holds no second face or name
+      const again = { ...flags, out: 'again.svg' }
+      const from = join(dir, 'embed.svg')
+      await exportFile(from, { positionals: ['export', from], flags: again }, ctx)
+      const second = readFileSync(join(dir, 'again.svg'), 'utf8')
+      expect(faces(second, 'Noto Sans SC')).toBe(faces(svg, 'Noto Sans SC'))
+      expect(second).toMatch(/<text[^>]*font-family="Lora, 'Noto Sans SC', serif"/)
+    })
   })
 
   it('svg export steps the WebP quality down to fit --max-bytes, then lossless, else fails', async () => {

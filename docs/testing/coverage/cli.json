@@ -299,7 +299,8 @@
       "tests": [
         "packages/cli/tests/content.test.ts › gladoffice content lists, reads and writes entries",
         "packages/cli/tests/content.test.ts › a new entry gets its name from the collection, or the path it is given",
-        "packages/cli/tests/content.test.ts › what cannot be written is refused, and nothing is committed"
+        "packages/cli/tests/content.test.ts › what cannot be written is refused, and nothing is committed",
+        "packages/cli/tests/content-add.test.ts › content add makes drafts of Word and Markdown files with their pictures, in one commit"
       ],
       "status": "covered"
     },

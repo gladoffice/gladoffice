@@ -21,9 +21,15 @@ layer (`data-glad-layer`). It answers with plain numbers and outlines, and with 
 elements the script added. The script runs in that page and may answer in the page's place, so
 every field is checked (`protocol.ts`) and the markup is read as an opened file's is
 (svg-editor.md, Import safety). The app's frame is out of sight and goes when it has answered, or
-after 25 s; a recording that takes more than 15 s ends where it is. The command line serves the same page with the same policy from memory, as the code
-layer's (code-layer.md, 8), in a browser whose network is a dead proxy; without a Chrome,
-Chromium or Edge the op is refused with that reason.
+after 25 s; a recording that takes more than 15 s ends where it is. A script with a loop that never
+returns (`for (;;) {}`) is not stopped by either where the browser runs the frame in the app's own
+process: the app then hangs with it (measured 2027-01-01: Playwright's Chromium and WebKit hang;
+Chrome 158 as installed gives the frame its own process, and the 25 s hold). On the command line the limit is the CLI's own, and
+closing ends the browser.
+
+The command line serves the same page with the same policy from memory, as the code layer's
+(code-layer.md, 8), in a browser whose network is a dead proxy; without a Chrome, Chromium or Edge
+the op is refused with that reason.
 
 The op is itself the request to run the script, so it needs no second switch: nothing of the
 script outlives the recording, and the result is a drawing without one. It takes no fields and

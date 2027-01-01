@@ -97,6 +97,38 @@ it('a cell that ends in a space stays apart from the next cell', async () => {
   expect(await drawn(cells, 'Courier')).toEqual(['1001', '2002']);
 });
 
+it.each(['Helvetica', 'Times-Roman', 'Carlito'])(
+  'a word typed after a 1 in a large %s title stays in it',
+  async (font) => {
+    const sizes = [24, 36, 60];
+    const typing = await open(
+      await page(
+        FONTS[font]!(),
+        sizes.map((size) => ({ text: 'Minutes', size })),
+      ),
+    );
+    sizes.forEach((_, i) => type(typing, i, ' 1 river'));
+    const read = await reopen(typing);
+    expect(texts(read)).toEqual(sizes.map(() => 'Minutes 1 river'));
+    close(read);
+    close(typing);
+  },
+);
+
+it('large cells with a space drawn in the first stay apart', async () => {
+  const cells = 'BT /F1 36 Tf 50 700 Td (1) Tj ( ) Tj 48 0 Td (2) Tj ET';
+  expect(await drawn(cells)).toEqual(['1', '2']);
+});
+
+it.each([
+  ['a rule', '76 690 m 76 730 l S'],
+  ['the side of a box', '76 690 60 40 re S'],
+])('large cells with %s between them stay apart', async (_, path) => {
+  const cells = 'BT /F1 36 Tf 50 700 Td (1) Tj 32 0 Td (2) Tj ET';
+  expect(await drawn(cells)).toEqual(['1 2']);
+  expect(await drawn(`${path} ${cells}`)).toEqual(['1', '2']);
+});
+
 it('a slanted text keeps its space after a 1', async () => {
   const slanted = 'BT /F1 12 Tf 1 0 0.2 1 50 700 Tm (1) Tj 8.3 0 Td (in 5) Tj ET';
   expect(await drawn(slanted)).toEqual(['1 in 5']);

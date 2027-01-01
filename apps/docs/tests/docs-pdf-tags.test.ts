@@ -52,8 +52,9 @@ it('a shape without words that a sheet shows is content without an element', () 
 
 it('what the end of a sheet cuts is missing when its tag is', () => {
   expect(complete(shape('', '10,720,50,200'))).toBe(false)
-  expect(complete(shape('<img alt="A lake" data-rect="10,720,50,200">'))).toBe(false)
-  expect(complete(shape('<img alt="A lake" data-rect="10,700,50,150">'))).toBe(true)
+  const picture = (box: string) => shape(`<img alt="A lake" data-rect="${box}">`, box)
+  expect(complete(picture('10,720,50,200'))).toBe(false)
+  expect(complete(picture('10,700,50,150'))).toBe(true)
 })
 
 it('a table that is not tagged as one is missing, in a text box, a header or a footer', () => {

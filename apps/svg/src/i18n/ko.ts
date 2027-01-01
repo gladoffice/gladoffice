@@ -29,6 +29,7 @@ export default {
   'menu.view.animateMode': '애니메이션 모드',
   'menu.view.snap': '스냅',
   'menu.view.runScriptPreview': '스크립트 미리 보기 실행',
+  'menu.view.recordScript': '스크립트를 애니메이션으로 녹화',
   'preview.close': '미리 보기 닫기',
   'menu.assets': '에셋',
   'menu.assetsTip': 'SVG 에셋 라이브러리에서 삽입',
@@ -877,4 +878,18 @@ export default {
   'artboards.make': '아트보드 만들기',
   'artboards.artboard': '아트보드',
   'artboards.hint': '별도 파일로 내보낼 수 있는 그림 영역입니다.',
+  'record.running': '스크립트의 동작을 녹화하는 중…',
+  'record.loop': '이제 스크립트가 {seconds}초마다 반복되는 애니메이션이 되었습니다.',
+  'record.still': '이제 스크립트가 한 번 재생되는 {seconds}초짜리 애니메이션이 되었습니다.',
+  'record.endless': '움직임이 반복되지 않아 처음 {seconds}초가 애니메이션이 되었습니다.',
+  'record.static':
+    '스크립트가 움직이는 항목은 없습니다. 스크립트가 그린 내용은 이제 그림의 일부입니다.',
+  'record.nothing': '스크립트에 녹화할 수 있는 변경 사항이 없습니다.',
+  'record.failed': '스크립트를 녹화할 수 없습니다.',
+  'record.lost.pointer': '클릭, 키 또는 포인터에 반응하는 동작은 제외됩니다.',
+  'record.lost.random': '난수를 사용하므로 이는 한 번 실행한 결과입니다.',
+  'record.lost.other':
+    '텍스트, 그라데이션, 기울이기처럼 여기서 키프레임으로 만들 수 없는 변경 사항은 제외됩니다.',
+  'record.lost.many': '추가된 요소 중 처음 {count}개만 유지됩니다.',
+  'record.lost.error': '실행 중에 스크립트에서 오류를 보고했습니다.',
 } satisfies Record<EnglishKey, string>

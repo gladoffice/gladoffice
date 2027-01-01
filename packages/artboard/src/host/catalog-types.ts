@@ -149,6 +149,8 @@ export interface PictureLibrary {
   ): Promise<PictureChoice[]>
   /** a library picture's URL; with `thumb`, its thumbnail (only for a choice with `thumb`) */
   url(name: string, options?: { thumb?: boolean }): string
+  /** what a library picture shows, as `alt` in `lang` (document-accessibility.md, Part G) */
+  describe?(name: string, lang: string): Promise<string | undefined>
   /**
    * pictures whose name, subject, sentence, keywords, colours, kind or styles match the words
    * of `query` in any language (docs/spec/agent-editors.md, Library pictures; IMAGES.md §12,
@@ -182,6 +184,8 @@ export interface PictureHit extends PictureChoice {
   styles: string[]
   /** what it is (a search with `kinds`) */
   kind?: PictureKind
+  /** its text in `lang` (a search for its file name) */
+  alt?: string
 }
 
 /** What a library picture is (packages/templates/IMAGES.md §12). */
