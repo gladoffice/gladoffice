@@ -64,9 +64,17 @@ describe('shipped static headers', () => {
     )
     expect(lists.length).toBeGreaterThan(0)
     for (const list of lists) expect(list).toMatch(/\bmicrophone\b/)
-    // only Slides records a talk; an editor on our own origin has the camera unless it is refused
-    for (const list of lists)
-      expect(list).toMatch(list.includes('window-management') ? /\bcamera;/ : /\bcamera 'none';/)
+    // Slides records a talk, a video (kind design) the screen with the camera; an editor on our
+    // own origin has the camera unless it is refused
+    expect(allow.match(/tab\.kind === '\w+'/g)).toEqual([
+      "tab.kind === 'slides'",
+      "tab.kind === 'design'",
+    ])
+    expect(lists.map((list) => /\bcamera( 'none')?;/.exec(list)?.[0])).toEqual([
+      'camera;',
+      'camera;',
+      "camera 'none';",
+    ])
   })
   it('enforces Trusted Types with the named policies on every page', () => {
     // docs/spec/architecture.md, Trusted Types: a new name is a policy to review there

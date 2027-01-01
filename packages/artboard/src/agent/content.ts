@@ -23,6 +23,8 @@ import type {
   Page,
   TextElement,
 } from '../types'
+import { setParagraphs, textParagraphs } from '../text/runs'
+import { typedOut } from '../text/typed-direction'
 import { createPage, createText } from '../utils/factory'
 import { uid } from '../utils/id'
 import { pageHeightTo, slideScale } from '../utils/pages'
@@ -562,7 +564,7 @@ export function contentDeck(
       const lines = value
         .split('\n')
         .reduce((n, line) => n + Math.max(1, Math.ceil((line.length * fontSize * 0.55) / w)), 0)
-      return createText({
+      const el = createText({
         text: value,
         role,
         x,
@@ -573,6 +575,8 @@ export function contentDeck(
         fontWeight: role === 'title' || role === 'stat' || role === 'heading' ? 700 : 400,
         ...extra,
       })
+      setParagraphs(el, typedOut(textParagraphs(el), el))
+      return el
     }
     const els: (TextElement | GroupElement)[] = []
     const add = (role: ElementRole, value: string | undefined, extra = {}) => {

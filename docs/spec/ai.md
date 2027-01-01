@@ -1691,7 +1691,8 @@ content"`) and the `--content` help
   `role-title` and `body` rows; bullets are one `list` text. Each entry's texts are one
   `item` group (a card), not a `collection`, because templates mark repeated cards as
   item groups or flat headings and bodies; Keeping content then fills the i-th card (or
-  stat slot) with the i-th entry. A field the template page has no slot for goes to the notes in a
+  stat slot) with the i-th entry. Arabic and Hebrew run from the right, as typed
+  (design-slides-more.md, Direction). A field the template page has no slot for goes to the notes in a
   deck and to a new page after its page elsewhere, as in Keeping content. The fields
   come in this order: brand, nav (one row), eyebrow, title, subtitle, date, time,
   location, body, bullets, cta, price, quote, attribution, contact, stats, items,

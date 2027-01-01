@@ -4,7 +4,13 @@
   import { fontStack } from '@gladoffice/fonts/fallback'
   import type { TextAlign, TextElement } from '../../types'
   import { ensureFont, textFallbacks } from '../../fonts/loader'
-  import { laidParagraphs, runLinkAttrs, textFamilies, textParagraphs } from '../../text/runs'
+  import {
+    laidParagraphs,
+    paragraphsText,
+    runLinkAttrs,
+    textFamilies,
+    textParagraphs,
+  } from '../../text/runs'
   import { axesCss } from '../../text/axes'
   import {
     readEditorDom,
@@ -17,7 +23,7 @@
     paragraphCss,
     paragraphData,
   } from '../../text/dom'
-  import { linesOf, turnTyped } from '../../text/typed-direction'
+  import { turnTyped } from '../../text/typed-direction'
   import { getRenderBridge, glowLayers, hasRenderBridge, textCss, type TextToggle } from './bridge'
   import { isList, LIST_INDENT, listMarker, markerCss, paragraphMarkers } from '../../text/list'
   import { fitted, nextShrinkStep } from '../../text/autofit'
@@ -78,8 +84,11 @@
   function own<T>(v: T): T | undefined {
     return sheen ? undefined : v
   }
-  /** a By Paragraph build: one block per paragraph, so the show can play each */
-  const builds = $derived(effectsOf(el).some((a) => a.byParagraph))
+  /** a By Paragraph build, or the effects a timeline splits it into: one block per paragraph, so
+   * the show can play each */
+  const builds = $derived(
+    effectsOf(el).some((a) => a.byParagraph || typeof a.params?.paragraph === 'number'),
+  )
   const blocks = $derived(builds ? textParagraphs(view) : paragraphs)
   const laid = $derived(laidParagraphs(view))
   /** list rows: blank lines separate items without consuming a number */
@@ -201,14 +210,14 @@
 
   function show(box: HTMLElement) {
     writeEditorDom(box, el)
-    settled = linesOf(textParagraphs(el))
+    settled = paragraphsText(textParagraphs(el))
   }
 
   function push(box: HTMLElement) {
     const paragraphs = readEditorDom(box)
     const turned =
       !composing && !bridge?.directedByHand?.(el.id) && turnTyped(settled, paragraphs, el)
-    if (!composing) settled = linesOf(paragraphs)
+    if (!composing) settled = paragraphsText(paragraphs)
     if (turned) {
       const at = selectionOffsets(box, document.getSelection())
       writeEditorDom(box, { ...el, paragraphs })
