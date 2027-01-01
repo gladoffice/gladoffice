@@ -784,6 +784,8 @@ describe('semantic boxes and links', () => {
     expect(dom.querySelector('a button, button a, a a')).toBeNull()
     // the card lifts as a whole
     expect(el('card')!.classList.contains('gl-hc')).toBe(true)
+    // a card placed on its row by constraints keeps its place: the card's rule yields to it
+    expect(html).toContain(':where([data-gl-card]){position:relative;')
     // two destinations: no card
     const other = createText({
       id: 'other',
