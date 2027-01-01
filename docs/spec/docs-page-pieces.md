@@ -139,6 +139,54 @@ uses the height without it (`domHeight`).
 - The mark of a page turn inside a table within a cell has no place for notes on the canvas; print,
   preview and PDF show them.
 
+## Words beside an anchored text box (a design, not built)
+
+A paragraph that holds an anchored text box and words of its own is one locked block
+(`docProtected` with `strayRuns`): its words cannot be edited and no page or column end can cut it.
+Word edits the words, and where the box has no room it keeps the paragraph's first lines and puts
+the box at the top of the next column (`31-newsletter-layout.docx`: three lines stay, 2 pages; here
+1 page). Looked at on 2026-12-31 and stopped before any code: with what is listed below it is more
+than the 300 lines it was given, and the words alone would leave the page as it is.
+
+**The model: two nodes for one paragraph of the file.** First the box, a `docProtected` with
+`copyOf` and no `docxIndex`, marked as standing beside; then the words, an ordinary paragraph, heading
+or list item with the paragraph's `docxIndex`. Everything that reads `textboxes` (the shape tab,
+resizing, wrapping, find) goes on with a block of its own, and everything that edits words (tracked
+changes, undo, copy, the operations of agents) sees a paragraph. Not taken: the box as an atom in the
+paragraph's line (every reader of `textboxes` has to learn a second place), and an editor of its own
+for the words inside the block (tracked changes, agents and page ends do not see into it).
+
+1. **Reading.** The engine keeps its block and adds the words as a block, read from the paragraph
+   without the runs of its boxes. Only for a paragraph (`w:p`) of the body whose drawings all stand in
+   direct runs that hold nothing else. It stays locked with a drawing in a link, a control or a tracked
+   change, a revision or comment in the box, a section or page break, a field, or a box placed from its
+   line or character.
+2. **Saving.** The box is written into the paragraph that stands right behind it. Nothing changed: the
+   paragraph's own bytes. Words changed: the merge of an edited paragraph
+   (docs-source-roundtrip.md) keeps the box's run in its place. Tried on the 107 files of the fixtures
+   and the office corpus with such a paragraph, a word added to each: of 185 paragraphs 115 can be read
+   this way, and 114 of these keep the box byte for byte. In one (`a8ae1acd2ef9`) the merge gives up and
+   the box is gone, so the writer has to check for the box and put it back. Box changed, moved away or
+   deleted: the paragraph is written without its old box runs and with those that stand before it now.
+   A box without a paragraph behind it gets one of its own. This rule also holds after Enter at the
+   start of the words, where the box stands before the new, empty paragraph.
+3. **A box deleted or inserted with Track Changes on** is a tracked run in Word, not a tracked
+   paragraph: the writer needs that form for it.
+4. **By `docxIndex`** the readers find the words. Those that mean the box have to be told: settling
+   changes in the source (`settle-elsewhere.ts`), the text an export leaves out, `find-places.ts`, and
+   the block numbers of agents, which count one more.
+5. **Drawing.** The box stands before the words without a line of its own: no height for a box in
+   front of or behind the text, a side float for a square one, the column's width for top and bottom.
+6. **The page.** Such a top-and-bottom box is placed by the slicer like a floating table that is not
+   cut. The rule is new: today what floats takes the text beside it along to the next page
+   (`placeFloat` turns the page from the text's top), and here the lines above the box stay. The canvas
+   can split the paragraph between two columns, as file 31 needs (docs-columns.md, Canvas).
+
+The order for whoever builds it: 1 to 5 in one change; then 6. Tests to begin with: `a paragraph with a text box that is only opened and saved keeps its
+bytes`, `an edit of the words keeps the box, its anchor, its wrap and its text`, `Enter before the words
+keeps the box once`, `a box deleted with Track Changes on is a tracked run`, `the box that has no room
+begins the next column, and the lines above it stay` (31 gives 2 pages).
+
 ## The property
 
 Over any document: every line, row, line of a cut cell, footnote and endnote is on exactly one page, in

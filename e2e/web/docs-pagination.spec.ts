@@ -356,7 +356,7 @@ for (const order of ['left-to-right', 'right-to-left'])
     const frame = await editor(page, 'docs')
     await expect(frame.locator('.status-page')).toHaveText(/Page \d+ of 3/)
     const content = frame.locator('.editor-scroll .tiptap').first()
-    const tail = content.locator('.page-gap-tail')
+    const tail = content.locator('p:has(+ .page-gap) .page-gap-tail')
     /** where the lines of the paragraph over the page end stand: on which page, in which column */
     const places = () =>
       content.evaluate((el) => {
@@ -365,8 +365,8 @@ for (const order of ['left-to-right', 'right-to-left'])
         const box = gap.getBoundingClientRect()
         const from = box.top + parseFloat(band.top)
         const to = box.bottom - parseFloat(band.bottom)
-        const cut = el.querySelector('.page-gap-tail')?.closest('p')
-        const next = cut?.nextElementSibling?.nextElementSibling
+        const cut = gap.previousElementSibling
+        const next = gap.nextElementSibling
         const middle = el.getBoundingClientRect().left + el.getBoundingClientRect().width / 2
         const linesOf = (block: Element) => {
           const range = document.createRange()

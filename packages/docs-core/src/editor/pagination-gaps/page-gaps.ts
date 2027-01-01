@@ -225,10 +225,20 @@ export function setPageGaps(
       if (gap.tail) {
         const { pos: from, dx, dy } = gap.tail
         const next = gaps[ordinal + 1]
-        const to = next && 'after' in next && next.after === gap.after ? next.tail!.pos : pos - 1
+        const isLast = !(next && 'after' in next && next.after === gap.after)
+        const to = isLast ? pos - 1 : next.tail!.pos
         const style = `--tail-dx:${dx.toFixed(1)}px;--tail-dy:${dy.toFixed(1)}px`
+        if (isLast)
+          decos.push(
+            Decoration.node(
+              range.from,
+              range.to,
+              { class: 'page-gap-cut-para', style },
+              { key: `end ${style}` },
+            ),
+          )
         decos.push(
-          Decoration.inline(from, to, { class: 'page-gap-tail', style }, { key: style, dy }),
+          Decoration.inline(from, to, { class: 'page-gap-tail', style }, { key: style, dx, dy }),
         )
       }
       if (gap.bandOnly) continue

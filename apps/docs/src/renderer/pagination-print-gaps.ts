@@ -17,6 +17,7 @@ import {
   type DomLineRectsFn,
   type FloatSplitPatch,
   columnLayoutSpecs,
+  columnPlaces,
   firstColumnDx,
   sectionVertical,
   sectionColGeom,
@@ -108,6 +109,8 @@ function continuedCellPositions(
   }
   return positions
 }
+
+const NO_GAP = { marginTop: 0, marginBottom: 0, marginLeft: 0, marginRight: 0 }
 
 /** how far below a page boundary the next block may start and still take that page turn */
 const NEXT_BLOCK_SLACK_PX = 24
@@ -354,9 +357,11 @@ export function buildPrintPageGaps(
       .map((v) => v.toFixed(1))
       .join(',')
   }
-  const columnSpecs = slices.some((s) => s.regions)
-    ? columnLayoutSpecs(blocks, slices, secList ?? [])
-    : []
+  const columnSpecs = new Map(
+    slices.some((s) => s.regions)
+      ? columnLayoutSpecs(blocks, slices, secList ?? []).map((spec) => [spec.el, spec])
+      : [],
+  )
   /** how far the page ends so far have moved the rest of a paragraph */
   const tails = new Map<HTMLElement, { dx: number; dy: number }>()
   const endnotes = blocks.find((b) => b.isEndnotes)
@@ -369,8 +374,23 @@ export function buildPrintPageGaps(
     return anchor ? posFromAnchor(editor.view, anchor) : undefined
   }
   let bandCuts = 0
+  /** the lines a paragraph has in the later columns of a page */
+  const cutAtColumns = (page: PageSlice) => {
+    for (const { start, end, dx, dy } of columnPlaces(page, secList ?? []).slice(1)) {
+      const b = end - start > 0.5 && blockIndex.containing(start, (bb) => !!bb.el)
+      const placed = b && b.top < start - 0.5 && columnSpecs.get(b.el!)
+      if (!placed || b.el!.matches('[data-doc-protected]') || b.el!.querySelector('tr')) continue
+      const pos = cutPosition(b.el!, start - b.top - (b.spaceBeforePx ?? 0))
+      if (pos == null) continue
+      const pageDy = tails.get(b.el!)?.dy ?? -placed.dy
+      const tail = { pos, dx: dx - placed.dx, dy: pageDy + dy }
+      gaps.push({ after: b.el!, bandOnly: true, tail, metrics: NO_GAP, raisePx: 0, joinPx: 0 })
+      bandCuts++
+    }
+  }
   slices.forEach((page, k) => {
     const slice = slices[k + 1]
+    if (page.regions) cutAtColumns(page)
     const prevSec = secList?.[page.section]?.settings ?? section
     const sideways = sectionVertical(prevSec)
     const bands = sideways && page.regions?.[0].columns
@@ -852,7 +872,7 @@ export function buildPrintPageGaps(
       overlayCutAnchors.push({ node: b.el, charOffset: 0, dy: cutOff })
       return
     }
-    const placed = columnSpecs.find((s) => s.el === b.el)
+    const placed = columnSpecs.get(b.el)
     if (placed || sideways) {
       if (pad > 0) notesTop = `${5 + pad}px`
       const marginBottom = notesMetrics.marginBottom + pad
@@ -878,7 +898,7 @@ export function buildPrintPageGaps(
         // what the pages this paragraph still fills give back (VerticalBlockSpec.trimPx)
         for (const s of slices.slice(k + 1))
           if (s.end <= bottom + 0.5) raisePx -= Math.max(0, s.end - s.start - prevContentH)
-      } else raisePx -= Math.max(0, (b.spaceAfterPx ?? 0) - ownSpace)
+      } else raisePx -= (b.spaceAfterPx ?? 0) - ownSpace // the last text's space is not measured
       if (!tableCut) tails.set(b.el, tail)
       gaps.push({
         after: b.el,
