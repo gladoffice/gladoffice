@@ -1468,7 +1468,14 @@ its encoder (libjxl) is a C++ build with CMake, not a simple dependency.
   block copy, which libaom uses for such pictures, and no setting of it makes up for that
   (Measured, graphics). The price is time: about 1 to 5 s. Over 2 Mpx (1920 × 1080 is under it) the
   native encoder stays: a dense 2400 × 1530 screenshot took one WASM thread over half a minute
-  on a busy computer, and the native encoder under 2 s.
+  on a busy computer, and the native encoder under 2 s. When the WASM encoder is missing or
+  fails, the native one writes the graphic.
+- **Chroma of the WASM encoder:** a graphic by the same rule (`isGraphic`,
+  `src/formats/graphic.ts`), of any size and in the browser too, is written in 4:4:4; a
+  photo stays 4:2:0. At 4:2:0 a red and a green line of one pixel side by side came out as
+  the same brown. Measured on eight graphics and screenshots (2027-01-01): 1 to 14% more
+  bytes at quality 60 and 5 to 27% at 80 (the 27% is 690 bytes), a higher SSIMULACRA2 in all
+  eight at 60 (a chart of thin lines 64.7 → 85.7), and about 15% more time.
 - **Build:** rav1e's x86-64 assembly needs `nasm` at build time (Linux and Windows CI install
   it); the release profile builds rav1e at `opt-level = 3`, the rest of the app stays at
   `"s"`.
@@ -1487,7 +1494,9 @@ WASM and never asks the app`, `an app without a native AVIF encoder encodes with
 without asking or warning` (the page checks the command's size limits itself), `a graphic or
 screenshot encodes with WASM, a photo natively`, `pixels nobody sees count as smooth,
 whatever their colour`, `a graphic over 2 megapixels encodes natively, as WASM would take
-too long`.
+too long`, `a graphic encodes natively when the WASM encoder is missing or fails`.
+- Vitest (`packages/image-editor/tests/formats.test.ts`): `thin lines of two colours stay
+apart in the AVIF of a graphic`.
 
 #### Measured (Image encoding, 2026-12-10)
 
@@ -1570,7 +1579,8 @@ graphics' means leave out up to three pictures whose files were all far from tha
 | The same, blocks to 64, 10 bits                       | +48%         | +72%            | +3%        |
 | The same, blocks to 64, 4:2:0                         | +69%         | +77%            | +8%        |
 
-With the rule (Graphics go to the web encoder), at the app's setting:
+With the rule (Graphics go to the web encoder), at the app's setting, all of the WASM files
+here still in 4:2:0:
 
 | Pictures                                             | 60, before | 60, after | 80, before | 80, after |
 | ---------------------------------------------------- | ---------- | --------- | ---------- | --------- |
