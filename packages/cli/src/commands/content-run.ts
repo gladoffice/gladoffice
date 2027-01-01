@@ -44,14 +44,14 @@ import { githubAccess, githubRefusal, usage } from './publish-refusal'
 export const CONTENT_WARNING_CODES = ['truncated', 'invalid_config'] as const
 
 type Content = Collection | SingleFile
-interface Call {
+export interface Call {
   args: ParsedArgs
   ctx: CommandContext
   site: OpenContent
   config: SiteConfig
 }
 
-const refused = (reason: ErrorReason, message: string, suggestion?: string) =>
+export const refused = (reason: ErrorReason, message: string, suggestion?: string) =>
   new CliError(EXIT.usage, message, undefined, { reason, ...(suggestion ? { suggestion } : {}) })
 const isObject = (value: unknown): value is Data =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -70,8 +70,22 @@ const WORDS: Record<Problem['reason'], string> = {
   high: 'is more than',
   choice: 'is none of the choices',
 }
+export const problemText = (problems: Problem[]) =>
+  problems
+    .map(({ at, reason, detail = '' }) => `${at} ${WORDS[reason]} ${detail}`.trim())
+    .join('; ')
 
-function collectionNamed({ config }: Call, name: string): Collection {
+/** the JSON of --values */
+export function valuesIn({ args, ctx }: Pick<Call, 'args' | 'ctx'>): unknown {
+  const { text, source } = readOpsInput(args, ctx, 'values')
+  try {
+    return JSON.parse(text)
+  } catch (error) {
+    throw refused('invalid_json', `${source}: not valid JSON (${(error as Error).message})`)
+  }
+}
+
+export function collectionNamed({ config }: Call, name: string): Collection {
   const collections = contentsOf(config.items).filter((each) => each.type === 'collection')
   const found = collections.find((each) => each.name === name)
   if (found) return found
@@ -181,7 +195,7 @@ async function read(call: Call): Promise<CommandResult> {
 }
 
 /** `given` over what the file has; a field that cannot be changed here is refused */
-function merged(given: Data, was: Data, { fields }: Content): Data {
+export function merged(given: Data, was: Data, { fields }: Content): Data {
   const known = new Map(fields.map((field) => [field.name, field]))
   for (const name of Object.keys(given)) {
     const field = known.get(name)
@@ -199,7 +213,7 @@ function merged(given: Data, was: Data, { fields }: Content): Data {
 }
 
 async function write(call: Call): Promise<CommandResult> {
-  const { args, ctx, site } = call
+  const { args, site } = call
   const asked = args.positionals[2]
   const named = flagString(args, 'collection')
   if (!asked && named === undefined)
@@ -211,13 +225,7 @@ async function write(call: Call): Promise<CommandResult> {
   const content = asked ? contentAt(call, asked) : collectionNamed(call, named!)
   if (content.format === 'other')
     throw refused('unsupported', `files of ${content.name} are in a format that is not written`)
-  const { text: json, source } = readOpsInput(args, ctx, 'values')
-  let given: unknown
-  try {
-    given = JSON.parse(json)
-  } catch (error) {
-    throw refused('invalid_json', `${source}: not valid JSON (${(error as Error).message})`)
-  }
+  const given = valuesIn(call)
 
   const { text, sha } = (asked && (await site.read(asked))) || {}
   const base = flagString(args, 'base')
@@ -254,12 +262,7 @@ async function write(call: Call): Promise<CommandResult> {
     problems = problemsIn(content.fields, all, old, content.locales)
     values = withoutEmpty(all, old, content.fields)
   }
-  if (problems.length)
-    throw usage(
-      problems
-        .map(({ at, reason, detail = '' }) => `${at} ${WORDS[reason]} ${detail}`.trim())
-        .join('; '),
-    )
+  if (problems.length) throw usage(problemText(problems))
 
   const path = asked ?? newEntryPath(content as Collection, values, now, site.paths(), undefined)
   const written = writeEntry(text ?? '', values, content)
@@ -364,13 +367,18 @@ async function init({ args, site }: Pick<Call, 'args' | 'site'>): Promise<Comman
   }
 }
 
-const ACTIONS: Record<string, (call: Call) => Promise<CommandResult>> = { list, read, write }
+const ACTIONS: Record<string, (call: Call) => Promise<CommandResult>> = {
+  list,
+  read,
+  write,
+  add: async (call) => (await import('./content-add')).add(call),
+}
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const [action = '', given] = args.positionals
   const act = Object.hasOwn(ACTIONS, action) ? ACTIONS[action] : undefined
   if (!act && action !== 'init')
-    throw usage('say what to do', { suggestion: 'use content list, read, write or init' })
+    throw usage('say what to do', { suggestion: 'use content list, read, write, add or init' })
   if (!given) throw refused('missing_argument', 'missing <owner/name> argument')
   const repository = repositoryIn(given)
   const branch = flagString(args, 'branch')

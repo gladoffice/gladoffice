@@ -123,7 +123,7 @@ export function shownValue(
 }
 
 /** `stem-2.md` when `stem.md` is there already; upper and lower case are one name on many disks */
-function free(path: string, taken: Iterable<string>): string {
+export function free(path: string, taken: Iterable<string>): string {
   const names = new Set([...taken].map((each) => each.toLowerCase()))
   const [stem, extension] = split(nameOf(path))
   let made = path
@@ -191,6 +191,19 @@ export function mediaAddress(path: string, { input, output }: Media): string | u
   if (!path.startsWith(root)) return undefined
   return `${output}/${path.slice(root.length)}`
 }
+
+/** those of `files` that a text shows, by their addresses in the libraries */
+export const shownIn = <T extends { path: string }>(
+  text: string,
+  files: T[],
+  media: Media[],
+): T[] =>
+  files.filter(({ path }) =>
+    media.some((each) => {
+      const address = mediaAddress(path, each)
+      return address && [address, encodeURI(address)].some((form) => text.includes(form))
+    }),
+  )
 
 /** The file in the repository of an address an entry has; none for one elsewhere. */
 export function mediaPath(address: string, media: Media[]): string | undefined {

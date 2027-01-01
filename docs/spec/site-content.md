@@ -30,7 +30,7 @@ preview, drafts and desktop side 350; the desktop app's main process 200; the sc
 CSS, without the dictionary (2,940 before the new design, which may take a third more); `gladoffice
 content` 350. For a website without `.pages.yml` (11): `detect.ts` and `detect-fields.ts` 640 (480
 until the media folder and the forms of dates of real websites came in), `toml-edit.ts` 260, its component 170,
-the command 70.
+the command 70. Files as articles (12): `import.ts` and `word.ts` 500, the screen with its CSS 720, the command 200.
 
 ## 1. The screens
 
@@ -73,8 +73,8 @@ In the desktop app there are two steps. The first, "Connect to GitHub", is one b
 GladOffice may use, in place of the list of 3.
 
 **B. The list.** At the side the website: its name, its address, its collections and single files by label, its
-media, "All websites", "Back to Home". Beside it the collection: its label, "New article", search, "Show" (all,
-published, drafts, changes not published), the order, and rows or a table (kept on this device).
+media, "All websites", "Back to Home". Beside it the collection: its label, "New article", "Add from files…" (12),
+search, "Show" (all, published, drafts, changes not published), the order, and rows or a table (kept on this device).
 
 - A row has the cover, the title, the date, the languages, the state and a menu ("Open", "Duplicate",
   "Rename…", "Delete…", "Open on GitHub"). The whole row opens the article. A cover is read when its row comes
@@ -464,7 +464,9 @@ Drafts are of this device; the `draft` field of an article is the site's own mar
   `--collection posts,authors` names what is taken, else what the screen has ticked; `--dry-run` prints the
   file only. One that has a `.pages.yml` is refused.
 
-It has no deletion, rename or upload yet. No MCP tool: that list is at its cap.
+- `add <owner/name> <files…>`: files as new articles (12).
+
+It has no deletion or rename yet. No MCP tool: that list is at its cap.
 
 ## 11. A website without `.pages.yml`
 
@@ -525,6 +527,75 @@ A tree GitHub cuts short is refused as everywhere (`too-many`).
 
 **Tried on 2026-12-31** with the public archives of 16 websites: see the list in the test `detect.test.ts` for the forms
 they brought. Each article was read and written back the same, and with one field changed only its line differed.
+
+## 12. Files and documents as articles
+
+Files of the user's own become articles, several at once, and so does a document that is open in Docs (decision
+2027-01-01). The core is `import.ts` (`articleFrom`, a file's text and what is known of it as the values of an entry) and
+`word.ts` (`wordFacts`, what a Word file says of itself and what Markdown has no form for). The
+app and the command line only make the Markdown, each with the converter it has: Docs' Save As (conversions.md) in
+the app, `convert --to md` in the command line. No AI.
+
+**Which files.** `.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf .html .htm .md .markdown`; the command line takes those
+it converts itself, without `.doc`, `.odt` and `.rtf`. In the app each but Markdown goes by way of Word, so
+there is one way for all. Pictures a Markdown file names by a path are taken from the files that were added with it
+(by their names), in the command line from beside the file.
+
+**Which collections.** One that takes new entries and has a rich text (`placesOf`); others do not show the button.
+
+**What becomes what.** A field is filled only where the collection has it and a person may change it.
+
+| Of the article | From                                                                                                                              |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| title          | front matter, the title in the document's properties, its paragraph in the style Title, a heading it begins with, the file's name |
+| date           | front matter, the day the document was created; today for a document handed over from Docs                                        |
+| description    | front matter, the description in the properties                                                                                   |
+| author         | front matter, the authors in the properties                                                                                       |
+| language       | front matter, else the language of the text, where the collection has languages or such a field                                   |
+| slug           | the title, as a part of an address                                                                                                |
+| draft          | true, where the collection has a draft mark                                                                                       |
+| others         | front matter of the same name whose value fits the field                                                                          |
+
+- A heading or a Title paragraph at the start that says the title leaves the text, as the website shows the title
+  above it. A heading after other text is a part of the text and no title.
+- The other headings move together, so that the highest is of level 2. Without a title field they stay.
+- A picture goes into the library of the text, called after the title with a number, without its camera
+  data, once however often it is shown, with its alternative text. One of a kind the library or a browser does
+  not take is written as WebP, PNG or JPEG, whichever the library takes first; where that is not possible its
+  alternative text stands in its place and it is named.
+- In a collection of `.mdx` files `{` and `<` outside of code are escaped, which would break the website's build.
+- Nothing is invented: a required field that is empty is asked for.
+
+**What is left out is named**, for each file, before anything is saved: comments, page headers and footers, hidden
+text, text colors, columns, text boxes (their text stays), tracked changes (the text is as if they were
+accepted), formulas (they stay as LaTeX), pictures that could not be taken, and front matter the collection has no field for.
+
+**The name of the file** is that of a new entry (5). Where it is taken, both are kept unless the person chooses to
+replace the one that is there. Replacing keeps every field the new file says nothing of, and the date, the slug and
+the draft mark: an article that is on the website stays there, at its address and its place in the order.
+
+**The screen** (`AddFiles.svelte`, address `add=1`; loaded when it is opened, and the converter with the first file).
+"Add from files…" stands beside "New article", and files may be dropped on the list. Each file is a row: its title and date as
+fields, its language where there are several, the file's name and its folder, what is left out, every required
+field that is empty, and "Keep both" or "Replace it" where the name is taken. "Open" shows it as any other article;
+Back returns to the list. Each is a draft of this device (9) from the moment it was read, so
+nothing is lost when the tab closes.
+
+- Files are read one after the other, and the row says so. One that cannot be read says why, and the others go on.
+- "Save {n} drafts" and "Publish {n} articles" save all that are complete as one commit, with their pictures; where the
+  collection has no draft mark there is only the second. One that lacks a field stays in the list.
+- Afterwards the list of articles is shown, with a notice. A save that failed leaves everything as it was.
+
+**From Docs.** File › "Publish as article…" (`data-command="file.publish-article"`, the shell's row as Inspect document…,
+office-hidden-data.md, Editors) hands the document as it is now, saved or not, to the start of the
+content manager, which says which document it is: the person chooses the website, then the collection where several
+take articles, and is at the same screen. The row is always there; without a website the start has the steps to connect one. The
+document itself is not changed.
+
+**The command line.** `gladoffice content add <owner/name> <files…>`, with `--collection` where more than one takes articles.
+`--values` gives fields for all files, `--publish` saves no drafts, `--replace` writes over an entry of the same name,
+`--dry-run` says what would be written. A file that cannot be read or lacks a required field is named in `skipped`, and
+the others are saved in one commit; the exit code is an error when none was. No MCP tool: that list is at its cap.
 
 ## Tests
 
@@ -673,6 +744,36 @@ they brought. Each article was read and written back the same, and with one fiel
 
 `apps/desktop/electron/policy.test.ts`: `GraphQL is reached for queries alone, while a call for content is
 served`.
+
+`import.test.ts`:
+
+- `the title is the property, the Title paragraph, the heading at the start or the file’s name`
+- `date, description, authors, slug, language and the draft mark go where the collection has them`
+- `front matter fills fields of its name, and what fits none is named`
+- `pictures go into the library once, with a safe name and their alternative text`
+- `a picture the library does not take is written in a format it takes, or named`
+- `a Markdown file’s pictures are taken from beside it`
+- `a text for MDX has no sign that would be code`
+- `tables, lists, footnotes, links and code stay as they are`
+- `an entry that is replaced keeps what the file says nothing of, and its draft mark`
+- `what is saved is a draft or not, and an entry that is replaced stays what it is`
+- `a name that is taken gets a number, and the entry that has it is said`
+- `a collection takes files when new entries and a rich text are possible`
+- `a Word file says its title, authors and day, and what Markdown has no form for`
+
+`packages/cli/tests/content-add.test.ts`:
+
+- `content add makes drafts of Word and Markdown files with their pictures, in one commit`
+- `--replace keeps the date and the state of the entry, --publish saves no draft`
+- `a dry run says what would be written, and a file that fails does not stop the others`
+
+`apps/web/tests/components/content-files.test.ts`:
+
+- `files dropped on the list become drafts, all saved with their pictures as one commit`
+- `a name that is taken is asked about, and replacing keeps the date and the state`
+- `a required field that is empty is asked for, and the others are saved without it`
+- `an article of the list opens as any other, and what was changed there is saved`
+- `a document of Docs waits for the website, and goes where articles are`
 
 `packages/cli/tests/content.test.ts`:
 

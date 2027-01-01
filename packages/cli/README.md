@@ -75,15 +75,20 @@ gladoffice content list me/my-site --collection posts --search "rye bread"
 gladoffice content read me/my-site posts/bread.md --json   # its values, text and sha
 gladoffice content write me/my-site posts/bread.md --values values.json --base <sha> --message "New title"
 gladoffice content write me/my-site --collection posts --values new.json --dry-run
+gladoffice content add me/my-site trip/*.docx notes.md --dry-run   # files as new articles
 gladoffice content init me/my-blog --dry-run               # a .pages.yml for a website that has none
 ```
 
-`gladoffice content list|read|write <owner/name>` works on the articles of such a website, or of any
+`gladoffice content list|read|write|add <owner/name>` works on the articles of such a website, or of any
 repository with a `.pages.yml` (the format of Pages CMS), with the same sign-in or `GITHUB_TOKEN`. `list` shows the
 collections, and with `--collection <name>` its entries; `read <path>` prints a file, with `--json` its
 values and `sha` too; `write <path> --values values.json` commits the fields that JSON names and leaves
 every other byte as it was. Without a path, `--collection` makes a new entry. `--base <sha>` refuses a file
-that changed since you read it, and `--dry-run` prints the file instead of committing it. `init` writes
+that changed since you read it, and `--dry-run` prints the file instead of committing it. `add <files…>` makes
+an article of each Word, HTML or Markdown file, with its pictures in the website's library, all in one commit:
+drafts where the website has such a mark, unless `--publish`. It names what Markdown cannot hold (comments, colors,
+columns, text boxes…), skips a file that lacks a required field (`--values` gives one for all files) and never writes
+over an article without `--replace`. `init` writes
 the `.pages.yml` of a website that has none (Astro, Hugo, Jekyll, Eleventy, Next.js and others): it finds the
 folders with articles and says which fields they have; `--dry-run` prints it, `--collection posts,authors`
 chooses, and one that is there is never written over. The MCP server has no such tool.
