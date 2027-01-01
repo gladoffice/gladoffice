@@ -690,7 +690,9 @@ repeats an app, format or conversion page and links to them instead.
   (`privacy`: every request and when it happens, what stays on the device, how to remove
   it; the privacy page `/privacy` stays the policy), Word, Excel and PowerPoint files
   (`office-files`: fonts that are missing, embedding fonts, macros, older formats), Publish a website
-  (`publish-website`: to the user's own Cloudflare account, or through their GitHub repository), Keyboard
+  (`publish-website`: to the user's own Cloudflare account, or through their GitHub repository), Write a
+  website's articles (`website-content`: the Website content page), Tools (`tools`: the Tools page; both
+  are pages of the shell without an editor, so neither can be an app page), Keyboard
   shortcuts (`shortcuts`), Troubleshooting (`troubleshooting`), and Desktop app and browser
   extension (`desktop`). The desktop guide waited in `content-held/` until the first desktop release,
   1.0.0-alpha.0.dev.7 (owner decision, 2026-12-01);

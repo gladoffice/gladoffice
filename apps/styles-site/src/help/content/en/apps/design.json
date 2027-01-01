@@ -181,19 +181,20 @@
     {
       "glyph": "sparkles",
       "title": "AI assistant and generated pictures",
-      "text": "Once you connect your own AI provider, the assistant can build and change a design, and **Translate document…** makes a copy in another language. **Generate a picture…** draws a picture from your description with OpenAI, Google Gemini or OpenRouter, or changes the picture in the selected frame, which is then sent too. The dialog names who receives it and says that the provider charges for it.",
+      "text": "Once you connect your own AI provider, the assistant can build and change a design. **Translate document…**, beside the page controls, makes a copy in another language, with your provider or on your device alone. **Generate a picture…** draws a picture from your description with OpenAI, Google Gemini or OpenRouter, or changes the picture in the selected frame, which is then sent too. The dialog names who receives it and says that the provider charges for it.",
       "src": [
-        "docs/spec/translate-document.md › What the user does",
+        "docs/spec/translate-document.md › What the user does (Where)",
         "docs/spec/generated-pictures.md › What the user does"
       ]
     },
     {
       "glyph": "camera",
       "title": "Living Photo",
-      "text": "Select a photo and choose **Living Photo** to make it move in a loop: water waves, clouds drift, the sun glows and the main subject stays still. Paint where the water and the sky are, let **Detect** look for them on your device, or use **Select in the image editor…** to mark them with its selection tools. The motion plays in a show and in an exported video or website, and PowerPoint gets it as a looping video; a PNG, JPG or PDF has the still photo.",
+      "text": "Select a photo and choose **Living Photo** to make it move in a loop: water waves, clouds drift, the sun glows and the main subject stays still. Paint where the water and the sky are, let **Detect** look for them on your device, or use **Select in the image editor…** to mark them with its selection tools. Switch on **Depth** to move near things a little more than far ones; its **Near** and **Far** brush corrects what is near. The motion plays in a show and in an exported video or website, and PowerPoint gets it as a looping video; a PNG, JPG or PDF has the still photo.",
       "src": [
         "docs/spec/living-photo.md › 4. (entry points, panel)",
         "docs/spec/living-photo.md › 4.2 The Living Photo panel",
+        "docs/spec/living-photo.md › 3.3 Depth from layers",
         "docs/spec/living-photo.md › 5. Export"
       ]
     }

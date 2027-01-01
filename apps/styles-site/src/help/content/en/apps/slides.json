@@ -84,8 +84,9 @@
     {
       "glyph": "table",
       "title": "Tables, charts, SmartArt and equations",
-      "text": "Insert tables and charts, SmartArt diagrams such as Basic Process and Organization Chart, mind maps, flowcharts, and equations typed in LaTeX. A selected table's **Make an infographic** button puts a chart, large figures, a timeline or cards in its place, without AI. A mind map or flowchart can also come from Mermaid text, pasted into its **Outline…**.",
+      "text": "Insert tables and charts, SmartArt diagrams such as Basic Process and Organization Chart, mind maps, flowcharts, and equations typed in LaTeX. A selected table's **Make an infographic** button puts a chart, large figures, a timeline or cards in its place, without AI. A mind map or flowchart can also come from Mermaid text, pasted into its **Outline…**. PowerPoint gets it as shapes joined by connectors, and a diagram that was not rearranged there opens here as a diagram again.",
       "src": [
+        "docs/spec/diagrams.md › PowerPoint (Outline, Opening)",
         "docs/spec/editors.md › Tables",
         "docs/spec/editors.md › Charts",
         "packages/artboard/src/i18n/en.ts SmartArt 'Organization Chart' Equation LaTeX",
@@ -198,9 +199,9 @@
     {
       "glyph": "sparkles",
       "title": "AI assistant and translation",
-      "text": "With your own AI provider connected, the assistant drafts and edits slides, and **Translate document…** makes a copy of the deck in another language, with its layout, notes and charts. **Generate a picture…** in the Elements panel asks OpenAI, Google Gemini or OpenRouter for a picture; that provider receives your description and charges you for it.",
+      "text": "With your own AI provider connected, the assistant drafts and edits slides. **Translate document…** makes a copy of the deck in another language, with its layout, notes and charts; without a provider it is there too and runs on your device. **Generate a picture…** in the Elements panel asks OpenAI, Google Gemini or OpenRouter for a picture; that provider receives your description and charges you for it.",
       "src": [
-        "docs/spec/translate-document.md › What the user does",
+        "docs/spec/translate-document.md › What the user does (Where)",
         "docs/spec/generated-pictures.md › Providers",
         "docs/spec/generated-pictures.md › What the user does"
       ]

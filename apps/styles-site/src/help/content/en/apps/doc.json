@@ -86,11 +86,12 @@
     {
       "glyph": "table",
       "title": "Tables, pictures, shapes and equations",
-      "text": "The **Insert** tab adds tables, pictures, charts, SmartArt diagrams, mind maps, flowcharts, shapes, WordArt, text boxes, drop caps, cover pages, symbols, links, bookmarks and cross-references, and drawings or icons from the **SVG assets** library. Equations are typed in LaTeX and drawn with Cambria Math when your device has it, otherwise with STIX Two Math, a math font GladOffice serves itself. The **Outline…** of a mind map or flowchart accepts Mermaid text, and **Copy as Mermaid** there gives you the diagram in that form.",
+      "text": "The **Insert** tab adds tables, pictures, charts, SmartArt diagrams, mind maps, flowcharts, shapes, WordArt, text boxes, drop caps, cover pages, symbols, links, bookmarks and cross-references, and drawings or icons from the **SVG assets** library. The Table Design tab has five ready-made table styles, which follow the **Table Style Options** and also format rows you add later. Equations are typed in LaTeX and drawn with Cambria Math when your device has it, otherwise with STIX Two Math, a math font GladOffice serves itself. The **Outline…** of a mind map or flowchart accepts Mermaid text, and **Copy as Mermaid** there gives you the diagram in that form.",
       "src": [
         "packages/docs-core/src/i18n/ribbon/en.ts ribbonGroupTables, ribbonGroupIllustrations, ribbonCoverPage, ribbonWordArt, ribbonDropCap, ribbonCrossRef, ribbonSvgAssets",
         "apps/docs/src/web-svelte/Insert.svelte svgAssets",
         "packages/docs-core/src/i18n/app/en.ts appInsertNewEquation",
+        "docs/spec/docs-table-tabs-ui.md (the five presets)",
         "docs/spec/fonts.md › The math font",
         "docs/spec/smartart.md",
         "packages/docs-core/src/i18n/ribbon/en.ts ribbonSmartArtMindMap, ribbonSmartArtFlowchart",
@@ -152,13 +153,14 @@
     {
       "glyph": "sparkles",
       "title": "AI assistant",
-      "text": "Once you add your own AI provider's key, the assistant appears and writes, translates, resolves comments and sums up revisions; its edits can be undone like yours. Review › Translate › **Translate document…** translates the whole document into a new copy or in place, with its layout and formatting kept and your own list of terms. An agent you run, such as Claude Code or Codex, can also work on the open document through MCP or the command line. Remove Background needs neither: its model is part of the app.",
+      "text": "Once you add your own AI provider's key, the assistant appears and writes, translates, resolves comments and sums up revisions; its edits can be undone like yours. Review › Translate › **Translate document…** translates the whole document into a new copy or in place, with its layout and formatting kept. With AI it follows your own list of terms; without an AI provider your device translates, between the languages that [Setting up AI](guides/ai) lists. An agent you run, such as Claude Code or Codex, can also work on the open document through MCP or the command line. Remove Background needs neither: its model is part of the app.",
       "src": [
         "AGENTS.md › UI rules › AI",
         "docs/spec/ai.md",
         "docs/spec/agent-connector.md",
         "packages/docs-core/src/i18n/ribbon/en.ts ribbonTranslate, ribbonAiComments, ribbonAiRevisions",
-        "docs/spec/translate-document.md › What the user does"
+        "docs/spec/translate-document.md › What the user does",
+        "docs/spec/translate-offline.md › What the user does"
       ]
     },
     {
@@ -225,9 +227,10 @@
     {
       "h2": "With other apps",
       "paragraphs": [
-        "Right-click a picture and choose **Edit image in a new tab** to work on it in its own [Image app](apps/image) tab; saving there puts the new picture back in the document. An SVG picture also offers **Edit in the SVG Vector editor**, which opens the drawing in the [SVG app](apps/svg) the same way."
+        "Right-click a picture and choose **Edit image in a new tab** to work on it in its own [Image app](apps/image) tab; saving there puts the new picture back in the document. An SVG picture also offers **Edit in the SVG Vector editor**, which opens the drawing in the [SVG app](apps/svg) the same way. File › **Publish as article…** puts the document on your website as an article; see [Write a website's articles](guides/website-content)."
       ],
       "src": [
+        "docs/spec/site-content.md › 12. Files and documents as articles (From Docs)",
         "apps/docs/src/renderer/context-menu-model.ts editPictureInTab, editSvgInTab",
         "docs/spec/image-editor.md › Linked tab",
         "docs/spec/docs-insert-ui.md › SVG pictures (Edit in the SVG Vector editor)"
