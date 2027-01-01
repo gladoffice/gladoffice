@@ -2369,7 +2369,10 @@ user's reach the print, but not with fit to pages`.
       Charts and PivotCharts also stop if the workbook closes during the data read
       (`a chart read that outlives its workbook adds nothing`,
       `a PivotChart read that outlives its workbook adds nothing`).
-      Unit: `a pasted picture keeps its sheet and cell while decoding`,
+      A WebP or AVIF becomes a PNG or JPEG on its way in (architecture.md, Office compatibility
+      on save, pictures).
+      Unit: `a WebP picture goes into the workbook as a PNG, and one that cannot be drawn is refused`,
+      `a pasted picture keeps its sheet and cell while decoding`,
       `a screenshot keeps the cell chosen before capture`.
   - Acceptance (E2E, `e2e/web/sheets-output.spec.ts`):
     `File › Export CSV saves the active sheet as <stem>.csv`,

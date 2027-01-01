@@ -179,7 +179,8 @@ the language menu's links and opens its submenus like the app`; (`e2e/web/site-p
   close button) fit inside it. The tab strip starts 2 px below the bar's top and reaches
   over the bar's 1 px bottom line, so a tab is the bar's height less 2 px: 43 px, 37 px, and
   44 px on touch screens. The logo is 22 px tall (20 px at 650 px and narrower; its mark
-  alone, where it shows only the mark, clipped at 18 px). The height is one variable on the
+  alone, where it shows only the mark, clipped at 18 px: from the left in right-to-left
+  languages too, as the logo itself is not mirrored). The height is one variable on the
   root, `--shell-bar-height` (`apps/web/src/topbar.css`), and everything under the bar reads
   it, never a number: the menus' max heights, the toast (One editor toast, below), the style
   site's `--bar-height` and the developer docs' sticky contents. The macOS traffic lights are
@@ -2562,7 +2563,7 @@ in the interface language` (`e2e/web/site-pages.spec.ts`).
   then leaves a drop to it only when every dropped file is of those types, and any other
   drop opens as before. Docs' page is such a zone for the pictures it inserts at the drop
   point (PNG, JPEG, GIF, WebP; editors.md, Docs); a document dropped on it still opens in
-  its own tab. The Sheets grid is one for PNG, JPEG and GIF, at the cell under the pointer,
+  its own tab. The Sheets grid is one for PNG, JPEG, GIF, WebP and AVIF, at the cell under the pointer,
   several pictures one row and column further each (each opened in a tab until 2026-12-24).
   Acceptance:
   `shell drop overlay lets a drop reach a file drop zone`

@@ -50,6 +50,7 @@ import { findPivotAt, findPivotAtSelection, type PivotActionContext } from './pi
 import { replotted } from './pivot-chart-replot'
 import { pivotCaption, readPivotDefinition, sheetPivots, shownDefinition } from './sheet-pivots'
 import {
+  PICTURE_MEDIA_TYPES,
   pictureFileProblem,
   pictureMediaType,
   pointInRect,
@@ -68,7 +69,7 @@ import {
 import { activeSheetTarget, type LazyWorkbookState, type UniverRuntime } from './univer-state'
 import type { ChartEditData, ChartVectorRead, ShapeEditChanges } from './WorkbookVisuals'
 import { clearVisualSelection } from './visual-state'
-import { blobToDataUrl } from '@gladoffice/platform/base64'
+import { blobToDataUrl, bytesToDataUrl, dataUrlBytes } from '@gladoffice/platform/base64'
 
 /** The App refs/state the visual-insert actions need; built fresh per call. */
 export interface VisualActionContext {
@@ -753,7 +754,7 @@ export function handleInsertPicture(
   if (file) return read(file)
   const input = document.createElement('input')
   input.type = 'file'
-  input.accept = 'image/png,image/jpeg,image/gif'
+  input.accept = [...PICTURE_MEDIA_TYPES].join(',')
   input.onchange = () => {
     if (input.files?.length) read(input.files[0]!)
   }
@@ -765,10 +766,20 @@ export function handleInsertPicture(
       ctx.setMessage(t(problem === 'too-large' ? 'appPictureTooLarge' : 'appPictureBadType'))
       return
     }
-    const mediaType = pictureMediaType(file.type)
+    let mediaType = pictureMediaType(file.type)
     // an unreadable file inserts nothing
     void blobToDataUrl(file).then(
       async (read) => {
+        if (mediaType === 'image/webp' || mediaType === 'image/avif') {
+          // Excel files hold PNG or JPEG (docs/spec/architecture.md, Office compatibility on save)
+          const { browserConvertPicture, pictureFormat } =
+            await import('@gladoffice/ooxml-repair/pictures')
+          const bytes = dataUrlBytes(read)
+          const drawn = await browserConvertPicture()?.(bytes, mediaType, pictureFormat(bytes))
+          if (!drawn) return ctx.setMessage(t('appPictureBadType'))
+          mediaType = drawn[0] === 0xff ? 'image/jpeg' : 'image/png'
+          read = bytesToDataUrl(drawn, mediaType)
+        }
         // without its camera data (docs/spec/office-hidden-data.md)
         const { stripPictureUrl } = await import('@gladoffice/ooxml-repair/picture')
         const dataUrl = stripPictureUrl(read)
