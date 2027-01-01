@@ -563,7 +563,7 @@
     align-items: center;
     gap: 0.5rem;
     padding-block: 0.5rem;
-    text-align: left;
+    text-align: start;
   }
 
   .item-toggle :global(.chevron) {
@@ -609,7 +609,7 @@
     border-width: 1px;
     border-color: var(--color-ink-100);
     padding: 0.25rem;
-    text-align: left;
+    text-align: start;
   }
 
   .design-option.current {

@@ -814,7 +814,7 @@
     border-color: var(--color-ink-100);
     padding-inline: 0.75rem;
     padding-block: 0.5rem;
-    text-align: left;
+    text-align: start;
     font-size: 0.75rem;
     line-height: calc(1 / 0.75);
     font-weight: 500;
@@ -847,7 +847,7 @@
     border-radius: 0.375rem;
     padding-inline: 0.625rem;
     padding-block: 0.375rem;
-    text-align: left;
+    text-align: start;
     font-size: 0.75rem;
     line-height: calc(1 / 0.75);
   }

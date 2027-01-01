@@ -580,7 +580,7 @@
   .sound-choose {
     min-width: 0;
     flex: 1;
-    text-align: left;
+    text-align: start;
     color: var(--color-ink-800);
   }
 

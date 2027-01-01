@@ -1086,7 +1086,7 @@
   color: var(--text);
   background: transparent;
   font-size: var(--text-xs);
-  text-align: left;
+  text-align: start;
 }
 
 .gladoffice-svg .timeline-context-menu [role='separator'],

@@ -298,7 +298,7 @@
         class="ctx-arrow"
         style:margin-left="0"
         style:margin-inline-start="6px"
-        aria-hidden="true">{rtl ? '‹' : '›'}</span
+        aria-hidden="true">›</span
       >{/if}
   </button>
 {/snippet}

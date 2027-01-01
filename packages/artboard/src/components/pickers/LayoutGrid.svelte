@@ -72,7 +72,7 @@
     border-style: solid;
     border-width: 1px;
     padding: 0.375rem;
-    text-align: left;
+    text-align: start;
     transition-property:
       color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);

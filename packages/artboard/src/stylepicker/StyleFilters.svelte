@@ -257,7 +257,7 @@
   .category,
   .subcategory {
     border-radius: 0.5rem;
-    text-align: left;
+    text-align: start;
     font-size: 0.75rem;
     line-height: calc(1 / 0.75);
   }

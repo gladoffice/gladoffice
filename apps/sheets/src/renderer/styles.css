@@ -333,7 +333,7 @@ button:active:not(:disabled, .gladoffice-file-menu-trigger, .gladoffice-quick-ac
   border-radius: 0;
   background: transparent;
   font-size: 12px;
-  text-align: left;
+  text-align: start;
 }
 
 .goto-name-list button:hover {
@@ -645,6 +645,8 @@ button:active:not(:disabled, .gladoffice-file-menu-trigger, .gladoffice-quick-ac
    the tall .large buttons scale theirs up to 28px below. */
 .tool-symbol {
   display: grid;
+  /* ".0+", and the letters inside an icon, in an Arabic or Hebrew interface too */
+  direction: ltr;
   flex: 0 0 20px;
   width: 20px;
   height: 20px;
@@ -927,7 +929,7 @@ button:active:not(:disabled, .gladoffice-file-menu-trigger, .gladoffice-quick-ac
   cursor: pointer;
   font: inherit;
   color: inherit;
-  text-align: left;
+  text-align: start;
 }
 
 .ribbon-tool.as-button:not(.large):hover {
@@ -1086,7 +1088,7 @@ button:active:not(:disabled, .gladoffice-file-menu-trigger, .gladoffice-quick-ac
   /* restore the trigger inset that the .inline-tools button padding reset strips */
   padding: 0 7px;
   cursor: pointer;
-  text-align: left;
+  text-align: start;
   font: inherit;
   font-size: 12px;
   color: inherit;
@@ -1214,7 +1216,7 @@ button:active:not(:disabled, .gladoffice-file-menu-trigger, .gladoffice-quick-ac
   height: auto;
   border: none;
   background: none;
-  text-align: left;
+  text-align: start;
   font-size: 12.5px;
   padding: 6px 10px;
   border-radius: 4px;
@@ -1325,7 +1327,7 @@ button:active:not(:disabled, .gladoffice-file-menu-trigger, .gladoffice-quick-ac
   background: transparent;
   color: var(--text);
   font-size: 11px;
-  text-align: left;
+  text-align: start;
 }
 
 button.check-item:hover {
@@ -1524,7 +1526,7 @@ button.check-item:hover {
   background: transparent;
   color: inherit;
   font-size: 12px;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -2448,7 +2450,7 @@ textarea:focus {
   background: none;
   border-radius: 4px;
   font-size: 12px;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -3321,7 +3323,7 @@ textarea:focus {
   border: none;
   border-bottom: 1px solid var(--surface-subtle);
   background: var(--surface);
-  text-align: left;
+  text-align: start;
   font-size: 12px;
 }
 
@@ -3567,7 +3569,7 @@ textarea:focus {
   border: 1px solid var(--border);
   border-radius: var(--radius-small);
   background: var(--surface);
-  text-align: left;
+  text-align: start;
   font-size: 11px;
 }
 
@@ -3627,7 +3629,7 @@ textarea:focus {
 }
 .name-manager-table th,
 .name-manager-table td {
-  text-align: left;
+  text-align: start;
   padding: 4px 6px;
   border-bottom: 1px solid var(--border);
   max-width: 180px;
@@ -3680,7 +3682,7 @@ textarea:focus {
   background: none;
   border: none;
   cursor: pointer;
-  text-align: left;
+  text-align: start;
   font: inherit;
   padding: 0;
 }
@@ -3931,7 +3933,7 @@ textarea:focus {
 }
 
 .slicer-member {
-  text-align: left;
+  text-align: start;
   padding: 4px 10px;
   border: 1px solid var(--border-strong);
   border-radius: 5px;
@@ -4122,7 +4124,7 @@ textarea:focus {
 .watch-table th,
 .watch-table td {
   padding: 4px 8px;
-  text-align: left;
+  text-align: start;
   border-bottom: 1px solid var(--border);
   max-width: 130px;
   overflow: hidden;

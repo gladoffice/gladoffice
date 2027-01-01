@@ -989,7 +989,7 @@
     padding: 7px 10px;
     font-size: 13px;
     line-height: normal;
-    text-align: left;
+    text-align: start;
   }
 
   @media (hover: hover) {
