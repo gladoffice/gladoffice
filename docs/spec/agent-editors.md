@@ -2840,7 +2840,7 @@ size or style is edited, like every shrinking box, so that the editor and every 
 same scale (`a stored Korean box that overflows keeps its scale when it is shown`,
 `korean-shrink.test.ts`). Measured with the font files over
 the 438 Korean templates and the 11,872 Korean translations: 0.5 % of their Korean boxes take
-a line more (in 1,837 of them), 2 boxes overflow and 21 newly overlap a neighbour.
+a line more (in 1,835 of them), 2 boxes overflow and 20 newly overlap a neighbour.
 Chinese, Japanese and all other text keeps its lines. Tests: `Korean text breaks between
 words, Chinese and Japanese between characters` (`bridge.test.ts`), `the estimates keep
 Korean words whole` (`packages/artboard/src/text/korean.test.ts`), `Korean text is tagged as
