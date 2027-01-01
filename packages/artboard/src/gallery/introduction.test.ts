@@ -64,7 +64,7 @@ const libraryOf = (index: TemplateMeta[]): TemplateLibrary => ({
   loadCategory: async (category) => index.filter((m) => m.category === category),
   loadSearchResources: async () => ({}),
   loadLookNames: async () => ({ puppet: 'Character animation' }),
-  loadNames: async (_category, lang) =>
+  loadNames: async (_category, lang): Promise<Record<string, string>> =>
     lang === 'es' ? { [INTRODUCTION_FILM]: 'Conoce GladOffice' } : {},
   loadTranslatedTags: async () => ({
     [INTRODUCTION_FILM]: ['产品介绍', '办公套件', 'suite bureautique'],

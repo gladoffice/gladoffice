@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  title: 'כלים',
+  failed: 'לא ניתן לפתוח את הכלי: {error}',
+  copy: 'העתקה',
+  copied: 'הועתק',
+  notCopied: 'הדפדפן לא אפשר להעתיק.',
+  files: 'קבצים',
+  everyday: 'כלים יומיומיים',
+  'short_merge-pdf': 'מיזוג קובצי PDF',
+  'short_compress-pictures': 'דחיסת תמונות',
+  'short_remove-background': 'הסרת רקע',
+  'short_picture-text': 'טקסט מתמונה',
+  'short_recording-text': 'טקסט מהקלטה',
+  tool_calculator: 'מחשבון',
+  tool_qr: 'קוד QR',
+  tool_zones: 'אזורי זמן',
+  tool_timer: 'טיימר',
+  tool_dates: 'תאריכים',
+  tool_units: 'יחידות מידה',
+  tool_text: 'טקסט',
+  about_calculator: 'חשבון, אחוזים והלוואות',
+  about_qr: 'יצירה או קריאה של קוד',
+  about_zones: 'אותו רגע בכמה ערים',
+  about_timer: 'ספירה לאחור ושעון עצר',
+  about_dates: 'לוח שנה, חגים וימים בין תאריכים',
+  about_units: 'אורך, משקל, טמפרטורה ועוד',
+  about_text: 'ספירה, מיון, ניקוי והשוואה',
+} satisfies Record<keyof typeof en, string>

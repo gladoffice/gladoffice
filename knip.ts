@@ -272,6 +272,8 @@ const config: KnipConfig = {
     // docs/spec/fonts.md, Bundled metric-compatible faces
     'packages/fonts': { entry: ['tools/*.mjs'] },
     'packages/stylepick': { entry: ['tools/**/*.ts'] },
+    // the generators of the places and holidays (docs/spec/tools.md), run by hand
+    'packages/tools-core': { entry: ['tools/*.mjs'] },
     // docs/spec/image-editor.md, Content-aware fill: the fill's quality bench; Brush engine:
     // the brush media generator (package.json `brush-media`)
     'packages/image-editor': { entry: ['bench/*.ts', 'scripts/*.ts'] },

@@ -39,6 +39,8 @@ packages/cli/api/
 # Design templates and their data: generated or authored JSON, kept as the tools write it.
 packages/templates/styles/
 packages/templates/looks/
+# Public holidays, one line a file as tools/holidays.mjs writes them.
+packages/tools-core/src/holidays/data/
 # Pins of the files kept out of git, one per line as tools/packs writes them.
 /packs.json
 # written by tools/svg-assets/import.mjs (docs/spec/svg-asset-library.md, 14)

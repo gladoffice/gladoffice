@@ -5,6 +5,7 @@ import { AUDIO_WARNING_CODES } from '../src/commands/audio-run'
 import { CONTENT_WARNING_CODES } from '../src/commands/content-run'
 import { CONVERT_BATCH_WARNING_CODES } from '../src/commands/convert-batch'
 import { CONVERT_WARNING_CODES } from '../src/commands/convert-run'
+import { ARGS_WARNING_CODES } from '../src/args'
 import { CREATE_WARNING_CODES } from '../src/commands/create-run'
 import { DESIGN_RUN_CODES, MEDIA_ISSUE_CODES } from '../src/commands/design-run'
 import { DOCS_WARNING_CODES } from '../src/commands/docs-run'
@@ -58,6 +59,7 @@ export const ISSUE_CODE_LISTS: Record<string, readonly string[]> = {
 
 /** The codes a result carries as `warnings[].code`, by list (`parse` there is a file that does not read). */
 export const WARNING_CODE_LISTS: Record<string, readonly string[]> = {
+  ARGS_WARNING_CODES,
   AUDIO_WARNING_CODES,
   CONTENT_WARNING_CODES,
   CONVERT_BATCH_WARNING_CODES,

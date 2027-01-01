@@ -45,7 +45,8 @@ import type {
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
 import { pictureFrame } from '@gladoffice/xlsx-gateway/glad/picture-frame'
-import { pivotTaken, placePivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
+import { chartColorEdit } from '@gladoffice/xlsx-gateway/glad/chart-colors'
+import { placePivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import {
   PASSWORD_REFUSAL,
   protectSheetRefusal,
@@ -85,13 +86,16 @@ import {
   sourcePivot,
   type FilterDraft,
 } from './xlsx-gateway-wire'
-import type {
-  BakedCell,
-  GatewayPayloads,
-  SheetFileState,
-  SheetTabOps,
-  WorkbookFileState,
+import {
+  CHART_EDIT_FIELDS,
+  type BakedCell,
+  type GatewayPayloads,
+  type PivotOnSheet,
+  type SheetFileState,
+  type SheetTabOps,
+  type WorkbookFileState,
 } from './xlsx-gateway-payloads'
+import { clearsPivot } from './xlsx-pivots'
 
 export {
   EMPTY_PAYLOADS,
@@ -223,6 +227,8 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
   /** chart part → the chart as this batch's editChart ops have left it */
   const editedCharts = new Map(input.charts)
   const pivots: SheetPivotAddition[] = []
+  const added: (PivotOnSheet & { sheetName: string })[] = []
+  const addedOn = (sheet: string) => added.filter((p) => p.sheetName === sheet)
   const baked: BakedCell[] = []
   const sparklines: SheetSparklineAddition[] = []
   const tabs: SheetTabOps = { moves: [], hidden: [], duplicates: [] }
@@ -236,6 +242,12 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
   for (const op of ops) {
     const i = op.__index
     switch (op.op) {
+      case 'clearRange':
+      case 'clearCell': {
+        const held = clearsPivot(op, addedOn(name(op.sheetId)))
+        if (held) reject(i, op.op, held)
+        break
+      }
       case 'formatRange':
         if (op.format.locked === false && fileState(name(op.sheetId)).passwordProtected)
           reject(i, op.op, PASSWORD_REFUSAL)
@@ -597,19 +609,12 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           const made = await seriesDataEdit(chart!.series, op, read, (n) => `Series${n}`)
           Object.assign(edit, made)
         }
-        for (const k of [
-          'title',
-          'chartType',
-          'seriesColors',
-          'legend',
-          'dataLabels',
-          'grouping',
-          'axisTitles',
-          'valueAxis',
-          'seriesAxis',
-          'trendlines',
-        ] as const) {
+        for (const k of CHART_EDIT_FIELDS)
           if (op[k] !== undefined) Object.assign(edit, { [k]: op[k] })
+        if (op.colors) {
+          const drawn = chart ?? reject(i, op.op, `no chart ${op.chartPath} in the file`)
+          const series = edit.seriesSet ?? drawn.series
+          Object.assign(edit, chartColorEdit({ ...drawn, series }, op.colors, op.chartType))
         }
         if (Object.keys(edit).length === 1) reject(i, op.op, 'set at least one chart property')
         if (chart) editedCharts.set(op.chartPath, { ...chart, ...applyChartStateEdit(chart, edit) })
@@ -821,18 +826,14 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           if (err instanceof PivotLayoutError) reject(i, op.op, err.message)
           throw err
         }
-        const { anchor, matrix, formatAt, block, location } = placePivot(layout!, op.targetCell)
+        const placed = placePivot(layout!, op.targetCell)
+        const { anchor, matrix, formatAt, block, location } = placed
         const ref = `${columnLabel(block.startColumn)}${block.startRow + 1}:${columnLabel(block.endColumn)}${block.endRow + 1}`
         if (targetId === op.sheetId && areasOverlap(block, source)) {
           reject(i, op.op, `the pivot output ${ref} would overlap its source ${op.sourceRange}`)
         }
-        const clash =
-          fileState(targetName).pivots.find((p) => areasOverlap(block, p.range)) ??
-          pivots.find(
-            (p) =>
-              p.sheetName === targetName &&
-              areasOverlap(block, pivotTaken(p.location, p.pageFieldIndices?.length ?? 0)),
-          )
+        const beside = [...fileState(targetName).pivots, ...addedOn(targetName)]
+        const clash = beside.find((p) => areasOverlap(block, p.range))
         if (clash) reject(i, op.op, `the pivot output ${ref} would overlap pivot "${clash.name}"`)
         const targetCells = sheetAfter(targetId)?.cells ?? {}
         const occupied = Object.entries(targetCells).filter(([address, cell]) => {
@@ -855,13 +856,12 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
               .join(', ')}); pick an empty targetCell or a targetSheet`,
           )
         }
-        const taken = new Set(
-          [...file.sheets.values()].flatMap((s) => s.pivots.map((p) => p.name.toLowerCase())),
-        )
-        for (const p of pivots) taken.add(p.name.toLowerCase())
+        const there = [...file.sheets.values()].flatMap((s) => s.pivots)
+        const taken = new Set([...there, ...pivots].map((p) => p.name.toLowerCase()))
         const pivotName = op.name ?? freeName('PivotTable', taken)
         if (taken.has(pivotName.toLowerCase()))
           reject(i, op.op, `a pivot named "${pivotName}" already exists`)
+        added.push({ sheetName: targetName, name: pivotName, range: block })
         pivots.push({
           sheetName: targetName,
           sourceSheetName: sourceName,
@@ -880,6 +880,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
               column: anchor.column + c,
               value,
               ...(format === undefined ? {} : { numberFormat: format }),
+              ...(placed.headsNumbers(r, c) ? { horizontalAlign: 'right' as const } : {}),
             })
           })
         })

@@ -86,6 +86,33 @@ export function parseArgs(
   return { positionals, flags, lists }
 }
 
+/** The warning codes the run of any command gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const ARGS_WARNING_CODES = ['option_ignored'] as const
+
+/**
+ * Watches which flags a command reads: the answer names the given ones nothing read, which
+ * therefore changed nothing (docs/spec/agent-connector.md, Options without effect). A copy of
+ * the flags reads them all, so a command that copies them names none.
+ */
+export function watchFlags(args: ParsedArgs): () => string[] {
+  const unread = new Set(Object.keys(args.flags))
+  for (const [name, given] of Object.entries(args.flags)) {
+    let value = given
+    Object.defineProperty(args.flags, name, {
+      configurable: true,
+      enumerable: true,
+      get() {
+        unread.delete(name)
+        return value
+      },
+      set(next: string | true) {
+        value = next
+      },
+    })
+  }
+  return () => [...unread]
+}
+
 /**
  * A value flag's value; undefined when it is not given. Given without a value (`--page`
  * last, or before another flag) it is refused: read as "not given" it could turn a one-page

@@ -79,4 +79,22 @@ describe('design critic: forms and empty sections', () => {
     expect(found([empty, full, card, filled], 'hollow-box').sort()).toEqual(['card', 'empty'])
     expect(found([card], 'hollow-box')).toEqual([])
   })
+
+  it('not-responsive names a website page without auto layout, and only that', () => {
+    const issues = (kind: 'site' | 'app' | 'deck', laid: boolean) => {
+      const d = site([text({ id: 't', text: 'Opening hours' })])
+      d.kind = kind
+      if (laid) d.pages[0]!.autoLayout = { direction: 'column' } as never
+      return critiqueDesign(d, { layouter: estimateLayouter }).filter(
+        (i) => i.check === 'not-responsive',
+      )
+    }
+    const found = issues('site', false)
+    expect(found).toHaveLength(1)
+    expect(found[0]).toMatchObject({ severity: 'info', page: 0 })
+    expect(found[0]!.fix).toContain('makePageResponsive {"page": 0}')
+    expect(issues('site', true)).toEqual([])
+    expect(issues('app', false)).toEqual([])
+    expect(issues('deck', false)).toEqual([])
+  })
 })

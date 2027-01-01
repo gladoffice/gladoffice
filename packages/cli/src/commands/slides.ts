@@ -12,7 +12,7 @@ export const slidesCommand: CommandDef = {
   summary:
     'Read, edit or audit a .pptx with the ops and layout audit the in-app AI uses; check the accessibility of a deck, an outline or page spec; rebuild one slide from its spec.',
   usage:
-    'slides <read|apply|audit|replace> <file.pptx> [options] | slides check <file.pptx|outline.json|page.json>',
+    'slides <read|apply|audit|replace> <file.pptx> [options] | slides check <file.pptx|outline.json|page.json|folder>',
   options: [
     FAIL_ON_OPTION,
     { name: 'password', value: 'pw', description: 'password of an encrypted .pptx (kept on save)' },

@@ -6,8 +6,8 @@
     flyThroughStops,
     type FlyThroughTarget,
   } from '../../../fly-through/edit'
-  import { cityLabel, type CityNames } from '../../../fly-through/space/cities'
-  import { loadCityNames } from '../../../fly-through/space/city-names'
+  import { cityLabel, type CityNames } from '@gladoffice/geo/cities'
+  import { loadCityNames } from '@gladoffice/geo/city-names'
   import { loadPlaceNames } from '../../../fly-through/space/place-names'
   import {
     PLACE_TYPE_LABEL,

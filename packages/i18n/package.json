@@ -12,6 +12,7 @@
     "./lazy-strings": "./src/lazy-strings.ts",
     "./numbering": "./src/numbering.ts",
     "./ocr-languages": "./src/ocr-languages.ts",
+    "./region-name": "./src/region-name.ts",
     "./search-rank": "./src/search-rank.ts",
     "./texts-op": "./src/texts-op.ts",
     "./translate-languages": "./src/translate-languages.ts",

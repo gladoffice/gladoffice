@@ -92,6 +92,64 @@ describe('our additions to the ops', () => {
     ).toBe(false)
   })
 
+  it('chart colours go by one name, and the older names mean the same', () => {
+    const red = '#AA1122'
+    const blue = '#1122AA'
+    const two = {
+      ...chart,
+      kind: 'column',
+      series: [chart.series[0]!, { name: 'T', values: [3, 4] }],
+    }
+    const colors = () => drawn()!.series.map((s) => s.color?.toUpperCase())
+    const patch = (fields: object) => {
+      const el = opened.deck.slides[0]!.elements.at(-1)!.id
+      const r = run({ op: 'setChart', target: { slide: 0, el }, patch: fields })
+      expect(r.applied, JSON.stringify(r.failures)).toBe(true)
+    }
+    for (const name of ['colors', 'colorScheme', 'palette', 'seriesColors']) {
+      expect(run({ ...two, [name]: [red, blue] }).applied, name).toBe(true)
+      expect(colors(), name).toEqual([red, blue])
+      patch({ [name]: { 1: red } })
+      expect(colors(), name).toEqual([red, red])
+    }
+    const own = [two.series[0]!, { ...two.series[1]!, color: blue }]
+    expect(run({ ...two, series: own, colors: [red] }).applied).toBe(true)
+    expect(colors()).toEqual([red, blue])
+    // one slice of a pie; the others keep the theme's
+    expect(run({ ...chart, kind: 'pie', colors: { 1: blue } }).applied).toBe(true)
+    expect(drawn()!.series[0]!.pointColors?.[1]?.toUpperCase()).toBe(blue)
+    expect(drawn()!.series[0]!.pointColors?.[0]).not.toBe(blue)
+    expect(run({ ...two, colors: { first: red } }).failures![0]!.error).toMatch(/"colors" is a/)
+  })
+
+  it('setChart colours a series it adds', () => {
+    const green = '#11AA22'
+    run({ ...chart, kind: 'column', colors: ['#AA1122'] })
+    const el = opened.deck.slides[0]!.elements.at(-1)!.id
+    const series = [chart.series[0]!, { name: 'T', values: [3, 4] }]
+    for (const patch of [
+      { series, colors: { 1: green } },
+      { series: [series[0]!, { ...series[1]!, color: green }] },
+    ]) {
+      expect(run({ op: 'setChart', target: { slide: 0, el }, patch }).applied).toBe(true)
+      expect(drawn()!.series.map((s) => s.color?.toUpperCase())).toEqual(['#AA1122', green])
+      run({ op: 'setChart', target: { slide: 0, el }, patch: { series: chart.series } })
+    }
+  })
+
+  it('addChart and setChart hide an axis and set the gap between bars', () => {
+    const op = { ...chart, kind: 'column', gapWidthPct: 40, valAxisHidden: true }
+    expect(run({ ...op, catAxisTitle: 'Plan' }).applied).toBe(true)
+    expect(drawn()!.catAxis?.title).toBe('Plan')
+    expect(drawn()).toMatchObject({ gapWidthPct: 40, valAxis: { hidden: true } })
+    expect(drawn()!.catAxis?.hidden).toBeFalsy()
+    const el = opened.deck.slides[0]!.elements.at(-1)!.id
+    const patch = { catAxisHidden: true, valAxisHidden: false }
+    expect(run({ op: 'setChart', target: { slide: 0, el }, patch }).applied).toBe(true)
+    expect(drawn()).toMatchObject({ gapWidthPct: 40, catAxis: { hidden: true } })
+    expect(drawn()!.valAxis?.hidden).toBeFalsy()
+  })
+
   it('setChart keeps gaps distinct from zero when rebuilding a chart', async () => {
     addChart(opened, 0, {
       kind: 'line',

@@ -113,6 +113,7 @@
     "./svelte/ViewTools.svelte": "./src/svelte/ViewTools.svelte",
     "./svelte/ZoomGroup.svelte": "./src/svelte/ZoomGroup.svelte",
     "./svelte/accessibility-strings": "./src/svelte/accessibility-strings.svelte.ts",
+    "./svelte/camera-choice": "./src/svelte/camera-choice.svelte.ts",
     "./svelte/component-props": "./src/svelte/component-props.svelte.ts",
     "./svelte/lazy-part": "./src/svelte/lazy-part.svelte.ts",
     "./svelte/lazy-select": "./src/svelte/lazy-select.svelte.ts",

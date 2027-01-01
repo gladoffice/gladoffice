@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  title: 'टूल',
+  failed: 'टूल नहीं खुल सका: {error}',
+  copy: 'कॉपी करें',
+  copied: 'कॉपी हो गया',
+  notCopied: 'ब्राउज़र ने कॉपी करने की अनुमति नहीं दी।',
+  files: 'फ़ाइलें',
+  everyday: 'रोज़मर्रा के काम',
+  'short_merge-pdf': 'PDF जोड़ें',
+  'short_compress-pictures': 'तस्वीरों का आकार घटाएँ',
+  'short_remove-background': 'बैकग्राउंड हटाएँ',
+  'short_picture-text': 'तस्वीर से टेक्स्ट',
+  'short_recording-text': 'रिकॉर्डिंग से टेक्स्ट',
+  tool_calculator: 'कैलकुलेटर',
+  tool_qr: 'QR कोड',
+  tool_zones: 'समय क्षेत्र',
+  tool_timer: 'टाइमर',
+  tool_dates: 'तारीखें',
+  tool_units: 'इकाइयाँ',
+  tool_text: 'टेक्स्ट',
+  about_calculator: 'हिसाब, प्रतिशत और ऋण',
+  about_qr: 'QR कोड बनाएँ या स्कैन करें',
+  about_zones: 'एक ही पल का समय अलग-अलग शहरों में',
+  about_timer: 'उलटी गिनती और स्टॉपवॉच',
+  about_dates: 'कैलेंडर, छुट्टियाँ और दिनों का अंतर',
+  about_units: 'लंबाई, वज़न, तापमान और भी बहुत कुछ',
+  about_text: 'गिनें, क्रम में लगाएँ, साफ़ करें और तुलना करें',
+} satisfies Record<keyof typeof en, string>

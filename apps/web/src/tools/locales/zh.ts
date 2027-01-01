@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  title: '工具',
+  failed: '无法打开工具：{error}',
+  copy: '复制',
+  copied: '已复制',
+  notCopied: '浏览器不允许复制。',
+  files: '文件',
+  everyday: '日常工具',
+  'short_merge-pdf': '合并PDF',
+  'short_compress-pictures': '压缩图片',
+  'short_remove-background': '去背景（抠图）',
+  'short_picture-text': '提取图片文字',
+  'short_recording-text': '录音转文字',
+  tool_calculator: '计算器',
+  tool_qr: '二维码',
+  tool_zones: '时区',
+  tool_timer: '计时器',
+  tool_dates: '日期',
+  tool_units: '单位换算',
+  tool_text: '文本',
+  about_calculator: '算式、百分比和贷款',
+  about_qr: '生成或识别二维码',
+  about_zones: '查看同一时刻各城市的时间',
+  about_timer: '倒计时和秒表',
+  about_dates: '日历、法定节假日和日期间隔',
+  about_units: '长度、重量、温度等',
+  about_text: '统计、排序、整理和比较',
+} satisfies Record<keyof typeof en, string>

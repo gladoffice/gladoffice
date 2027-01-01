@@ -197,6 +197,10 @@ round trip through PowerPoint. Shared by Slides, Design and Website & App.
   - `barRadius`: 0–0.5, the corner radius as a fraction of a bar's thickness (a column's
     width, a bar's height); 0.5 rounds the ends fully. Columns, bars and a combo's
     columns; not 3-D.
+  - `gapWidthPct`: 0–500, the gap between the bars of two categories in percent of a bar's
+    thickness (agent trial, 2027-01-01). Columns, bars and a combo's columns. Absent: 150,
+    PowerPoint's own, as before. The drawing and every export follow it; PowerPoint export
+    writes `c:gapWidth`, and import keeps a value other than 150.
   - `gridColor`: the major gridlines' colour, used only while `gridlines` is on. Absent:
     `#d9d9d9`.
   - `fontSize`: px of the document, 8–120: the chart's body text (axis labels, legend,

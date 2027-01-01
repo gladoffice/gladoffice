@@ -57,6 +57,8 @@ Up to 60 pages. Every page becomes one 16:9 slide; the canvas is **1280 × 720 p
 
 ## Element types
 
+Every element also takes `name`, its name in PowerPoint's Selection Pane, which `slides read` lists: with one, an op after the build is easy to aim.
+
 **Shape**
 
 ```json
@@ -138,7 +140,7 @@ Run fields: `text` (required), `sizePt` (6 to 160), `bold`, `italic`, `color`, `
 }
 ```
 
-A native PowerPoint chart (the one the slides op `addChart` makes; `setChart` edits it after the build). `kind` is `bar` (columns), `barStacked`, `line`, `area`, `pie`, `doughnut`, `scatter`, `radar` or `comboBarLine` (the last series as a line); `"barDir": "bar"` turns columns into horizontal bars. For scatter, use numeric x coordinates (decimal point, comma for thousands, `5%` means `0.05`). `categories` holds 1 to 200 labels and `series` 1 to 24 `{name, values}` with exactly one number per category: the real figures, never rounded into a story. Optional: `title`; `legend` (`none`, `bottom`, `top`, `right`, `left`; default `none` for a single series of a non-pie chart, else `bottom`); `dataLabels` (default false); `sizePt` (the chart's text in pt, 6 to 72, default 14); `color` (the chart's text color, default the theme's; set a light one on a dark page); `font`; `colors` (series colors, cycled; slices for a pie or doughnut); `holeSizePct` (doughnut, 10 to 90, default 50).
+A native PowerPoint chart (the one the slides op `addChart` makes; `setChart` edits it after the build). `kind` is `bar` (columns), `barStacked`, `line`, `area`, `pie`, `doughnut`, `scatter`, `radar` or `comboBarLine` (the last series as a line); `"barDir": "bar"` turns columns into horizontal bars. For scatter, use numeric x coordinates (decimal point, comma for thousands, `5%` means `0.05`). `categories` holds 1 to 200 labels and `series` 1 to 24 `{name, values}` with exactly one number per category: the real figures, never rounded into a story. Optional: `title`; `legend` (`none`, `bottom`, `top`, `right`, `left`; default `none` for a single series of a non-pie chart, else `bottom`); `dataLabels` (default false); `sizePt` (the chart's text in pt, 6 to 72, default 14); `color` (the chart's text color, default the theme's; set a light one on a dark page); `font`; `colors` (series colors, cycled, or slices for a pie or doughnut; single ones by index: `{"1":"#E07A3F"}`); `dataLabelFmt` and `valAxisFmt` (number formats such as `0%`, `#,##0`, `$0.0`); `gapWidthPct` (the gap between bars in % of a bar, 0 to 500, default 150; 50 draws thick bars); `catAxisTitle`, `valAxisTitle`; `catAxisHidden`, `valAxisHidden` (true hides the axis and its labels: with `dataLabels` the value axis says nothing new); `holeSizePct` (doughnut, 10 to 90, default 50).
 
 **Table**
 
@@ -162,7 +164,7 @@ A native PowerPoint chart (the one the slides op `addChart` makes; `setChart` ed
 }
 ```
 
-A native PowerPoint table (the slides ops `addTable`, `setTableStyle` and `setTableCell`). `rows` is 1 to 50 rows of 1 to 20 cells (strings or numbers), every row the same length. Optional: `header` (default true: the first row is bold, in `headerColor` on `headerFill`); `colWidths` (px, one per column, scaled to fill `w`; default equal); `style` (a preset: `none`, `lightGrid` (default, grey lines), `zebraBlue`, `zebraGray`, `headerDarkBlue`, `headerOrange`, `noBorder`, `fullBorder`); `fill` (body cells); `borderColor` (1 pt lines on every cell); `color`, `font` and `sizePt` (pt, 6 to 72, default 14) for the cell text. Rows share `h` evenly; a row whose text needs more room grows, so leave space below a table.
+A native PowerPoint table (the slides ops `addTable`, `setTableStyle` and `setTableCell`). `rows` is 1 to 50 rows of 1 to 20 cells (strings or numbers), every row the same length. Optional: `header` (default true: the first row is bold, in `headerColor` on `headerFill`); `colWidths` (px, one per column, scaled to fill `w`; default equal); `style` (a preset: `none`, `lightGrid` (default, grey lines), `zebraBlue`, `zebraGray`, `headerDarkBlue`, `headerOrange`, `noBorder`, `fullBorder`); `fill` (body cells); `borderColor` (1 pt lines on every cell); `color`, `font` and `sizePt` (pt, 6 to 72, default 14) for the cell text; `padding` (px between a cell's edges and its text, default PowerPoint's 10 at the sides and 5 above and below); `valign` (`top` (default), `middle`, `bottom`). Rows share `h` evenly; a row whose text needs more room grows, so leave space below a table.
 
 ## Validation
 

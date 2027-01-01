@@ -5,7 +5,7 @@ import { readFileSync, realpathSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
-import { flagBool, parseArgs, type ParsedArgs } from './args'
+import { flagBool, parseArgs, watchFlags, type ParsedArgs } from './args'
 import { appendAudit } from './audit'
 import { withWrites } from './fs'
 import { failOnExit, failOnLevel } from './check'
@@ -278,8 +278,16 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
       cwd: ctx.cwd,
     })
   try {
+    const unread = watchFlags(args)
     const failOn = failOnLevel(args, tool)
     const run = await withWrites(() => withOpenScope(ctx, () => runFingerprinted(def, args, ctx)))
+    // --force is a permission: a command that overwrites nothing has no use for it
+    const ignored = unread().filter((f) => f !== 'force' && f !== 'json')
+    if (ignored.length) {
+      const message = `${ignored.map((f) => `--${f}`).join(', ')} had no effect on this ${tool}`
+      if (json) warnings.push({ code: 'option_ignored', message })
+      else io.stderr(`warning: ${message}`)
+    }
     const result = warnings.length
       ? { ...run, warnings: [...(run.warnings ?? []), ...warnings] }
       : run

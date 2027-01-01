@@ -2,7 +2,7 @@
 
 ## Creating a chart
 
-`{op:"addChart", sheetId, chartType:"column"|"bar"|"line"|"area"|"pie"|"doughnut"|"scatter"|"radar"|"combo", dataRange:"A1:C10", columns?:["A","C"], title?, anchorCell?}`
+`{op:"addChart", sheetId, chartType:"column"|"bar"|"line"|"area"|"pie"|"doughnut"|"scatter"|"radar"|"combo", dataRange:"A1:C10", columns?:["A","C"], title?, colors?, anchorCell?}`
 
 - Works for both imported xlsx files and the demo workbook. In xlsx files, saving (⌘S) writes the chart into the file as a brand-new chart part; demo-workbook charts live in memory (undoable with ⌘Z) and cannot be saved to a file yet.
 - dataRange is the chart's data source (max 2000 cells; with `columns`, only the named columns count): if the first row contains text it is treated as series-name headers, and if the first column contains text it is treated as the category axis. **read_range the data first to confirm its shape before proposing** — unloaded cells read back as empty.
@@ -17,13 +17,13 @@
 
 ## Editing an existing chart
 
-`{op:"editChart", chartPath:"v1-2", title?, chartType?, seriesColors?, legend?, dataLabels?, grouping?, axisTitles?, valueAxis?, seriesAxis?, trendlines?, seriesData?, switchRowColumn?}` — at least one property:
+`{op:"editChart", chartPath:"v1-2", title?, chartType?, colors?, legend?, dataLabels?, grouping?, axisTitles?, valueAxis?, seriesAxis?, trendlines?, seriesData?, switchRowColumn?}` — at least one property:
 
 - To see which charts the workbook has, check the "Charts in the workbook" list from get_workbook_context: each entry gives the chartPath, current title, type, and owning sheetId. **chartPath must come from that list** — never invent one.
 - Charts that came with the file use their visual id, such as `v1-2`; charts added this session and demo-workbook charts use the visual id from the list (like `added-chart-…` / `demo-chart-…`) as the chartPath and are equally editable.
 - `title`: chart title (≤255 characters)
 - `chartType`: "column" | "bar" | "line" | "area" | "pie" | "doughnut" — only charts with a **single plot area** can be converted between these; combo, scatter, and 3D charts do not support conversion (a type-conversion proposal is rejected at the preview stage) — in that case change only the title/colors or explain to the user
-- `seriesColors`: {"0":"#4472C4", "1":"#ED7D31"} — keys are series indices (strings), values are 6-digit hex
+- `colors`: ["#4472C4", "#ED7D31"] for the series in order (on a pie or doughnut its slices), or {"1":"#ED7D31"} for single ones by index
 - `legend`: "none" (hide) | "right" | "bottom" | "top" | "left"
 - `dataLabels`: "none" | "value" (numeric) | "percent" (percentage, pie) | "category-percent" (name + percentage, pie)
 - `grouping`: "clustered" | "stacked" | "percentStacked" — applies only to column/bar/line/area charts
@@ -72,7 +72,7 @@ Selection principle: one chart answers one question; for multiple comparison dim
 - The title **must be meaningful and include units** (e.g. "Sales by department (USD thousands)") — never "Chart Title"/"Chart 1".
 - When there is a clear numeric comparison, **recommend adding a chart** — don't hand over bare data.
 - When category-axis labels are long, prefer bar (horizontal) to avoid slanted labels.
-- Multiple series share one palette (high contrast, low saturation); change seriesColors as a whole set.
+- Multiple series share one palette (high contrast, low saturation); change colors as a whole set.
 
 ## Deleting a chart/shape/image (deleteVisual)
 

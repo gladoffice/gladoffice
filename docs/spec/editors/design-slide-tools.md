@@ -627,7 +627,7 @@ automatic show and resumes it`, `H shows the hidden slide after this one`, `Alt+
 show opens the presenter view at the slide on show`; (`shortcuts.test.ts`): `Alt+F5 opens
 the presenter view in a deck and leaves a design alone`; (`PresenterView.test.ts`): `the
 presenter view takes N, P and H`.
-- **The screen stays on** while Present or the presenter view runs (`show/wake-lock.ts`,
+- **The screen stays on** while Present or the presenter view runs (`@gladoffice/platform/keep-awake`,
   Screen Wake Lock): asked for at the start and again when the page comes back in sight,
   given back at the end; a browser without it, or one that refuses, is no error. Acceptance
   (`PresentMode.test.ts`): `the screen stays on while a show runs, and again when its page is

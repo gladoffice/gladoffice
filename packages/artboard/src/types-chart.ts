@@ -46,6 +46,8 @@ export interface ChartData {
   lineWidth?: number
   /** 0–0.5 of a bar's thickness: columns and bars, not 3-D; dropped in PPTX */
   barRadius?: number
+  /** 0–500: the gap between a category's bars and the next's, % of a bar; absent 150 */
+  gapWidthPct?: number
   /** the major gridlines' colour, only with `gridlines` */
   gridColor?: string
   /** px, 8–120: the body text at the chart's own size (title 1.2×); absent 20 (10 pt) */
@@ -60,5 +62,6 @@ export type ChartMarker = (typeof CHART_MARKERS)[number]
 export const CHART_STYLE_RANGES = {
   lineWidth: [0.5, 24],
   barRadius: [0, 0.5],
+  gapWidthPct: [0, 500],
   fontSize: [8, 120],
 } as const

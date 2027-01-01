@@ -1497,6 +1497,29 @@ describe('design ops refuse what the editor would not make', () => {
     }
   })
 
+  it('chart ops take colours under every editor’s name, a list or by index, and the gap width', async () => {
+    const colors = ['#112233', '#445566']
+    const series = ['S', 'T', 'U'].map((name) => ({ name, values: [1, 2, 3] }))
+    const at = () => el<ChartElement>('ch').chart
+    const data = { op: 'setChartData', id: 'ch', type: 'column', categories: ['A', 'B', 'C'] }
+    for (const name of ['colors', 'colorScheme', 'seriesColors', 'palette']) {
+      const { result } = await apply(name, [{ ...data, series, [name]: colors, gapWidthPct: 40 }])
+      expect(result.isError, result.output).toBeFalsy()
+      expect(at().series.map((s) => s.color)).toEqual(['#112233', '#445566', '#112233'])
+      expect(at().gapWidthPct).toBe(40)
+    }
+    const last = { ...data, series, colors }
+    await apply('one', [last, { op: 'setChartData', id: 'ch', colors: { 1: '#abcdef' } }])
+    expect(at().series.map((s) => s.color)).toEqual(['#112233', '#abcdef', '#112233'])
+    // a pie's colours are its slices'
+    await apply('pie', [last, { op: 'setChartData', id: 'ch', type: 'pie', colors }])
+    expect(at().series[0]!.pointColors).toEqual(['#112233', '#445566', '#112233'])
+    const pie = { ...data, type: 'pie', series: [series[0]!], colors }
+    await apply('named', [pie, { op: 'setChartData', id: 'ch', palette: 'warm' }])
+    expect(at().palette).toBe('warm')
+    expect(at().series[0]!.pointColors).toBeUndefined()
+  })
+
   it('an op that removes the page on show shows the last one left', async () => {
     const { agent, value } = open(deck())
     editor.setPageIndex(2)
