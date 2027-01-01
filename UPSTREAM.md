@@ -23,7 +23,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-render  | `6f20ab6380`    | 91            |
 | xlsx-gateway | `6f20ab6380`    | 3831          |
 | xlsx-engine  | `6f20ab6380`    | 7630          |
-| docx-engine  | `6f20ab6380`    | 4711          |
+| docx-engine  | `6f20ab6380`    | 4719          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -596,6 +596,8 @@ grows only its table`).
 
 ### docx-engine
 
+- `src/patch.ts`: one call into `src/glad/table-cards.ts`, which adds the style of a table style card that a
+  saved table names. Test: `apps/docs/tests/table-style-place.test.ts`.
 - `src/parse.ts`, `src/types.ts`: the picture or texture behind every page (`src/glad/page-picture.ts`).
   Test: `tests/page-picture.test.ts`. `src/parse-fields.ts`: a document property without a value is an
   empty line. Test: `tests/field-display.test.ts`.
