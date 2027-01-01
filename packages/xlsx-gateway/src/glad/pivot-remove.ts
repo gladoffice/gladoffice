@@ -11,6 +11,7 @@ import {
   xmlElements,
 } from '@gladoffice/ooxml-repair/opc'
 import { relsPathFor } from '../gateway/xlsx-drawing-add'
+import { applySlicerState, parseSlicerState, SLICER_CACHE_REL_TYPE } from '../gateway/xlsx-slicer'
 import { unbindPivotCharts } from './pivot-charts'
 import {
   partsNamedBy,
@@ -27,10 +28,49 @@ export interface SheetPivotRemoval {
 }
 
 const WORKBOOK_RELS = 'xl/_rels/workbook.xml.rels'
-const FILTER_CONTROLS = [
-  'http://schemas.microsoft.com/office/2007/relationships/slicerCache',
-  'http://schemas.microsoft.com/office/2011/relationships/timelineCache',
+const TIMELINE_CACHE = 'http://schemas.microsoft.com/office/2011/relationships/timelineCache'
+const FILTER_NAMESPACES = [
+  'http://schemas.microsoft.com/office/spreadsheetml/2009/9/main',
+  'http://schemas.microsoft.com/office/spreadsheetml/2010/11/main',
 ]
+
+/** As in Excel, a slicer goes with the last PivotTable it filters, and lets go of one of several. */
+async function releaseSlicers(
+  pkg: SavePackage,
+  sheetName: string,
+  name: string,
+  workbookXml: string,
+  touched: Set<string>,
+): Promise<string> {
+  const tabId = xmlElements(workbookXml, SPREADSHEETML_NAMESPACES, ['workbook', 'sheets', 'sheet'])
+    .find(({ attributes }) => attributes.get('name') === sheetName)
+    ?.attributes.get('sheetId')
+  for (const path of await partsNamedBy(pkg, SLICER_CACHE_REL_TYPE, TIMELINE_CACHE)) {
+    const xml = await pkg.readText(path)
+    const filtered = ['slicerCacheDefinition', 'timelineCacheDefinition'].flatMap((root) =>
+      xmlElements(xml, FILTER_NAMESPACES, [root, 'pivotTables', 'pivotTable']),
+    )
+    const own = filtered.filter(
+      ({ attributes }) => attributes.get('name') === name && attributes.get('tabId') === tabId,
+    )
+    if (own.length === 0) continue
+    if (own.length < filtered.length) {
+      pkg.write(path, withoutSpans(xml, own))
+      touched.add(path)
+      continue
+    }
+    const slicers = (await parseSlicerState(pkg)).filter(({ cachePath }) => cachePath === path)
+    if (slicers.length === 0)
+      throw new Error(`PivotTable "${name}" has a timeline; delete the timeline in Excel first.`)
+    workbookXml = await applySlicerState(
+      pkg,
+      { slicers: [], removals: slicers },
+      workbookXml,
+      touched,
+    )
+  }
+  return workbookXml
+}
 
 export async function removePivots(
   pkg: SavePackage,
@@ -56,7 +96,6 @@ export async function removePivots(
     )
     return cache && names.target(pivot, cache.target)
   }
-  const filterControls = await partsNamedBy(pkg, ...FILTER_CONTROLS)
   const caches = new Set<string>()
   for (const { sheetName, name } of removals) {
     const sheet = await resolveWorksheetPath(pkg, sheetName)
@@ -65,15 +104,8 @@ export async function removePivots(
       const part = names.target(sheet, rel.target)
       if (officeRelationshipKind(rel.type) !== 'pivotTable' || part === undefined) continue
       if ((await nameOf(part)) !== name) continue
-      for (const control of filterControls)
-        if (
-          [...(await pkg.readText(control)).matchAll(/<(?:\w+:)?pivotTable\b[^>]*>/g)].some(
-            ([tag]) => tag.includes(` name="${name}"`),
-          )
-        )
-          throw new Error(
-            `PivotTable "${name}" is filtered by a slicer or timeline; delete that in Excel or GladOffice first.`,
-          )
+      // before the cache goes: a slicer's removal writes to it
+      workbookXml = await releaseSlicers(pkg, sheetName, name, workbookXml, touched)
       const cache = await cacheOf(part)
       if (cache) caches.add(cache)
       await dropRels(rels!, [rel])
