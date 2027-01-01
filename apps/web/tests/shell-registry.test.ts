@@ -159,6 +159,30 @@ it("editor-preload.json keeps Code & Text's and Audio's shortcuts lists on use, 
   }
 })
 
+// docs/spec/fly-through.md, 7 (Offline)
+it('what a fly-through loads to be drawn or exported is kept for a first offline use, but for WebGL', () => {
+  const root = new URL('../../../', import.meta.url)
+  const lightField = 'packages/artboard/src/lightfield/draw.ts'
+  const webgl = ['space/webgl', 'space/bodies/maps', 'model/live']
+  const loaders = ['load', 'load-art', 'shot', 'pptx', 'canvas/pptx', 'road/index', 'space/index']
+  const parts = [...loaders, 'model/layer'].flatMap((name) => {
+    const file = new URL(`packages/artboard/src/fly-through/${name}.ts`, root)
+    const source = readFileSync(file, 'utf8').replaceAll(/typeof import\([^)]*\)/g, '')
+    return [...source.matchAll(/import\('(\.[^']+)'\)/g)].map(([, path]) =>
+      new URL(`${path}.ts`, file).href.slice(root.href.length),
+    )
+  })
+  expect(parts).toContain(lightField)
+  const own = (name: string) => `packages/artboard/src/fly-through/${name}.ts`
+  expect(parts).toEqual(expect.arrayContaining([...webgl, 'slide-faces', 'fixed/index'].map(own)))
+  for (const kind of ['design', 'slides'] as const)
+    for (const part of parts)
+      expect(
+        kindBuild[kind].onUseAfterOpen!.some(({ module }) => module.test(`/repo/${part}`)),
+        `${kind}: ${part}`,
+      ).toBe(!webgl.map(own).includes(part))
+})
+
 it("editor-preload.json lists the website parts for design and not for slides, and Docs' text parts as likely", () => {
   const matches = (rules: readonly { module: RegExp }[] | undefined, id: string) =>
     (rules ?? []).some(({ module }) => module.test(id))

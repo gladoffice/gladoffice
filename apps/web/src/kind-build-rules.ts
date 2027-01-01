@@ -199,6 +199,12 @@ export const artboardOnUse: AfterOpenRule[] = [
     why: 'what every PowerPoint save and export loads, which fail without it: it cuts the camera data of photos and makes a Living Photo a clip',
   },
   {
+    // not `space/webgl` and `model/live`, which bring three.js
+    module:
+      /\/packages\/artboard\/src\/(?:fly-through\/(?:load|slide-faces|(?:strip|model|road|space|canvas|fixed)\/index|(?:strip|road)\/themes|model\/(?:layer|refresh|poster)|canvas\/(?:art|paint)|layers\/(?:part|hook))|lightfield\/draw)\.ts$/,
+    why: 'what draws a fly-through and its stills, 58 KB, without which a deck with one cannot be exported to PowerPoint (fly-through.md, 7)',
+  },
+  {
     module: /\/packages\/pptx-artboard\/src\/preset-player\.ts$/,
     why: "what plays PowerPoint's own animation presets in a show, which plays the nearest without it",
   },
