@@ -1977,6 +1977,12 @@ ids differed from the ids `slides read` shows. Decisions (agent Alpha pack, 2026
 
 - A page's optional `notes` string becomes speaker notes. Unknown page and element fields
   are named in the page warnings. Acceptance: `deck pages keep speaker notes and name unknown fields`.
+- The text box that says the page's `title` is the slide's title placeholder (agent trial,
+  2027-01-01: every built slide was reported without a title). Acceptance: `writes the text box
+that says the page title as the title placeholder`.
+- A shape without text keeps a box that sticks out of the canvas and the audit does not report
+  it; text, pictures, charts and tables are clamped. Acceptance: `a shape without text keeps the
+box that bleeds off the page, one with text is clamped`.
 - Scatter categories are numeric x coordinates. Accept decimal numbers, grouped thousands
   and percentages, and refuse unreadable labels. Full reads use the editable chart kind and
   x values. Acceptance: `scatter coordinates survive the chart and workbook`,

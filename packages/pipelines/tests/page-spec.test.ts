@@ -82,6 +82,40 @@ describe('parsePageSpec', () => {
     expect((r.spec.elements[1] as { fill?: string }).fill).toBe('#FFFFFF')
   })
 
+  it('a shape without text keeps the box that bleeds off the page, one with text is clamped', () => {
+    const disc = {
+      type: 'shape',
+      shape: 'ellipse',
+      x: 760,
+      y: -60,
+      w: 600,
+      h: 600,
+      fill: '#123456',
+    }
+    const r = parsePageSpec(
+      JSON.stringify({ elements: [disc, { ...disc, paragraphs: textSpec('Hello').paragraphs }] }),
+    )
+    if (!r.ok) throw new Error(r.error)
+    expect(r.spec.elements[0]).toMatchObject({ x: 760, y: -60, w: 600, h: 600 })
+    expect(r.spec.elements[1]).toMatchObject({ x: 760, y: 0, w: 520, h: 540 })
+  })
+
+  it('writes the text box that says the page title as the title placeholder', async () => {
+    const r = parsePageSpec(
+      JSON.stringify({
+        title: 'Where the margin went',
+        elements: [textSpec('Chapter 2'), textSpec('Where the margin went.'), textSpec('Body')],
+      }),
+    )
+    if (!r.ok) throw new Error(r.error)
+    const built = await buildPagePptx(r.spec, { fetchImage: async () => null })
+    const opened = await openPptx(built.bytes)
+    const boxes = opened.deck.slides[0]!.elements
+    const title = '<p:nvPr><p:ph type="title"/></p:nvPr>'
+    expect(boxes.map((e) => e.anchor.originalXml.includes(title))).toEqual([false, true, false])
+    expect(boxes[1]!.anchor.originalXml).toContain('algn="l"')
+  })
+
   it('falls back to rect for unknown shapes and drops invisible ones', () => {
     const r = parsePageSpec(
       JSON.stringify({

@@ -119,6 +119,8 @@ export interface SpecImage extends SpecBase {
 export type SpecElement = SpecShape | SpecText | SpecImage | SpecChart | SpecTable
 
 export interface PageSpec {
+  /** the text box that says it is written as the slide's title placeholder */
+  title?: string
   notes?: string
   background?: string
   elements: SpecElement[]
@@ -367,15 +369,17 @@ export function parsePageSpecObject(
         continue
       }
       const paragraphs = parseParagraphs(el.paragraphs)
+      const labelled = paragraphs.some((p) => p.runs.some((r) => r.text.trim()))
       const valign = el.valign
       keep(
         {
           type: 'shape',
           shape,
-          ...base,
+          // a plain shape may bleed off the page; one with text stays where it can be read
+          ...(labelled ? base : { x, y, w, h }),
           ...(fill ? { fill } : {}),
           ...(stroke ? { stroke } : {}),
-          ...(paragraphs.some((p) => p.runs.some((r) => r.text.trim())) ? { paragraphs } : {}),
+          ...(labelled ? { paragraphs } : {}),
           ...(valign === 'top' || valign === 'middle' || valign === 'bottom' ? { valign } : {}),
           ...(el.flipH === true ? { flipH: true } : {}),
           ...(el.flipV === true ? { flipV: true } : {}),
@@ -406,6 +410,7 @@ export function parsePageSpecObject(
   return {
     ok: true,
     spec: {
+      ...(typeof root.title === 'string' && root.title.trim() ? { title: root.title } : {}),
       ...(root.notes ? { notes: root.notes } : {}),
       ...(normColor(root.background) ? { background: normColor(root.background) } : {}),
       elements,
@@ -429,6 +434,19 @@ function rawElementText(el: unknown): string | null {
 /** Lower-cased text without spaces or punctuation, so "A · B" and "A（B）" compare equal. */
 function normalizeText(text: string): string {
   return text.toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '')
+}
+
+/** The text box that says the page's title, alone or first among more words. */
+function titleElement({ title, elements }: PageSpec): SpecElement | undefined {
+  const wanted = normalizeText(title ?? '')
+  const said = (el: SpecElement) =>
+    el.type === 'text'
+      ? normalizeText(el.paragraphs.map((p) => p.runs.map((r) => r.text).join('')).join(' '))
+      : ''
+  if (!wanted) return undefined
+  return (
+    elements.find((el) => said(el) === wanted) ?? elements.find((el) => said(el).startsWith(wanted))
+  )
 }
 
 const DUP_MIN_CHARS = 12
@@ -597,6 +615,7 @@ export async function buildPagePptx(
     })
   }
 
+  const title = titleElement(spec)
   for (const el of spec.elements) {
     const offset = {
       x: toEmu(el.x),
@@ -633,12 +652,19 @@ export async function buildPagePptx(
       continue
     }
     if (el.type === 'text') {
-      addElement(slide, {
+      const paragraphs = toEngineParagraphs(el.paragraphs)
+      const added = addElement(slide, {
         kind: 'textbox',
         offset,
-        paragraphs: toEngineParagraphs(el.paragraphs),
+        // the title style of another deck's master, where the slide may go, is often centred
+        paragraphs: el === title ? paragraphs.map((p) => ({ align: 'left', ...p })) : paragraphs,
         bodyPr: { wrap: 'square', anchor: anchorOf(el.valign, 't'), insetsEmu: zeroInsets },
       })
+      if (el === title)
+        added.anchor.originalXml = added.anchor.originalXml.replace(
+          '<p:cNvSpPr txBox="1"/><p:nvPr/>',
+          '<p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr>',
+        )
       continue
     }
     addElement(slide, {
