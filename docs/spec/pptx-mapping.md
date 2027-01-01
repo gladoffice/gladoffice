@@ -705,8 +705,9 @@ video, HTML, HyperFrames and Remotion exports and the CLI's pages all play the s
   another colour than the gallery's is kept but not read: both play as their nearest effect and are
   listed, as is a theme colour in a deck whose theme cannot be read. A paragraph's plays as its nearest
   too: colour keyframes paint a whole element. Two colour effects on one shape each start from its own colour.
-- A Remotion project leaves an element still that changes its width or height alone (Stretch, Swivel) and
-  lists it, as it does every motion beyond opacity, position, scale and turn.
+- A Remotion project writes the effects that move, scale, turn and fade, a width or height that changes
+  alone (Stretch, Swivel) too, along the shape's own sides ([video.md](video.md), 13); an element with
+  any other motion stays still there and is listed.
 - **Letters** (2026-12-31, `src/preset-letters.ts`; size budget 350 source lines): on text, a preset
   whose node waits between letters (Drop, Flip, Whip, Shimmer, Wave with their exits, Grow With Color,
   Brush Color, Underline, Bold Reveal) plays on each letter, that much after the one before. Its run is

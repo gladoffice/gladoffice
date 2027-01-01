@@ -74,7 +74,7 @@ function outsetIds(page: Page): Set<string> {
   return out
 }
 
-function turnsOf(page: Page): Map<string, number> {
+export function turnsOf(page: Page): Map<string, number> {
   const out = new Map<string, number>()
   forEachElement(page, (el) => {
     if (el.rotation) out.set(el.id, el.rotation)

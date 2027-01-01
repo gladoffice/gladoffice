@@ -3116,7 +3116,8 @@ needs a company licence otherwise; the generated README says so first.
   position (px or %), scale and rotation gets those as `interpolate(frame, [frames…],
 [values…], clamp)` on the scene's `useCurrentFrame()` (points on a straight line between
   their neighbours dropped), written as the same `opacity`, `translate`, `scale` and
-  `rotate` properties the keyframes write. Text played letter by letter (2026-12-31) whose letters
+  `rotate` properties the keyframes write. A width or height that changes alone (`wh`) is a
+  `transform` after the element's own turn. Text played letter by letter (2026-12-31) whose letters
   move only those, their own width and height, size, weight, underline or colour is written with a
   `<span>` a letter, each with its own style (`export/remotion/letters.ts`). Anything else (clip paths,
   filters, turns in perspective, squash, text by words or lines, pieces, parts, count ups) shows the element
@@ -3220,7 +3221,8 @@ transition nothing draws cuts in over none() and is listed`, `click builds play 
 steps on the slide's frame`, `speaker notes become comments that no line of them can end`,
 `slides start on their own time's frame, as the sounds do`, `a deck's sounds play on the
 deck's clock`, `the deck's TSX type-checks and its tree matches the
-snapshot`; fly-through: `a fly-through's move becomes the slides' interpolated planes on the
+snapshot`; `one-side.test.ts`: `a width or a height that changes alone is written along the
+sides of the shape, turned or not`; fly-through: `a fly-through's move becomes the slides' interpolated planes on the
 shared canvas`, `a stop without a board fills the frame at rest`, `a flat world is one layer
 under the slides, moved by the camera's inverse`, `zoom reveal fades the stop’s elements in
 as the camera arrives`, `a fly-through deck's world stills land in public/media`, `a flat

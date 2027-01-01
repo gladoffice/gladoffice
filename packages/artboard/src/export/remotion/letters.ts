@@ -69,10 +69,6 @@ function inTurn(list: string[]): string {
 function letterStyle(list: MotionFrame[]): Record<string, string> {
   const out = simpleStyle(list.map((f) => simpleOf({ ...f, visible: true, base: 1 }, 1)))
   const has = (k: keyof MotionFrame) => list.some((f) => f[k] !== undefined)
-  if (has('wh')) {
-    const [w, h] = [0, 1].map((i) => seriesExpr(list.map((f) => f.wh?.[i] ?? 1)))
-    out.transform = `\`scale(\${${w}}, \${${h}})\``
-  }
   if (has('fs')) out.fontSize = `\`\${${seriesExpr(list.map((f) => f.fs ?? 1))}}em\``
   if (has('fw'))
     out.fontWeight = inTurn(list.map(({ fw = 0 }) => (fw ? (fw > 0 ? '700' : '400') : "'inherit'")))
