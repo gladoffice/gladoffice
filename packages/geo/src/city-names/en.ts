@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The English names of the 3D space fly-through's city table (fly-through/space/cities.ts): the key set of
- * the localized names, a set of its own that loads with the Globe stop panel
- * (docs/spec/fly-through.md, City stops).
+ * The English names of the city table (cities.ts): the key set of the localized names, a set of its
+ * own that loads with the Globe stop panel (docs/spec/fly-through.md, City stops) and the time zones.
  */
 export const cityNamesEnglish = {
   Abidjan: 'Abidjan',

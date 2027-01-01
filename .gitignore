@@ -175,7 +175,7 @@ packages/templates/.render/
 /packages/artboard/src/i18n/locales/zh-TW.ts
 /packages/music-library/src/sound/locales/zh-TW.ts
 /packages/artboard/src/publish/locales/zh-TW.ts
-/packages/artboard/src/fly-through/space/city-names/zh-TW.ts
+/packages/geo/src/city-names/zh-TW.ts
 /packages/artboard/src/fly-through/space/place-names/zh-TW.ts
 /packages/cutout/src/locales/zh-TW.ts
 /apps/sheets/src/chrome/shortcuts/locales/zh-TW.ts

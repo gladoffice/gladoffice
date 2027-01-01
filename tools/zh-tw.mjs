@@ -57,7 +57,7 @@ export const SOURCES = [
   'packages/artboard/src/i18n/locales/zh.ts',
   'packages/music-library/src/sound/locales/zh.ts',
   'packages/artboard/src/publish/locales/zh.ts',
-  'packages/artboard/src/fly-through/space/city-names/zh.ts',
+  'packages/geo/src/city-names/zh.ts',
   'packages/artboard/src/fly-through/space/place-names/zh.ts',
   'packages/cutout/src/locales/zh.ts',
   'packages/tts-ui/src/locales/zh.ts',
@@ -165,7 +165,7 @@ const UI = {
 /** the globe's city and place names (fly-through.md, City stops, Places on the globe) */
 const CITY_NAMES = {
   test: (path) =>
-    path === 'packages/artboard/src/fly-through/space/city-names/zh.ts' ||
+    path === 'packages/geo/src/city-names/zh.ts' ||
     path === 'packages/artboard/src/fly-through/space/place-names/zh.ts',
 }
 

@@ -50,7 +50,7 @@ it("one's own city is first, and a typed city joins it and is kept", async () =>
 })
 
 it('the slider moves all cities together and names the day where it is another', async () => {
-  localStorage.setItem(KEY, 'Asia/Tokyo,America/New_York')
+  localStorage.setItem(KEY, 'Asia/Tokyo;America/New_York')
   const slider = await open()
   // the clock changed in New York on 14 March, in Paris it does on 28 March
   await keyDown(slider, 'ArrowRight')
@@ -66,7 +66,7 @@ it('the slider moves all cities together and names the day where it is another',
 })
 
 it('says a clock change near the day, and the hours everybody works', async () => {
-  localStorage.setItem(KEY, 'America/New_York,Asia/Tokyo')
+  localStorage.setItem(KEY, 'America/New_York;Asia/Tokyo')
   await open()
   expect(text(rows()[0]!)).toContain('Clocks go 1 hour forward on Sunday, March 28')
   expect(text(rows()[1]!)).toContain('Clocks go 1 hour forward on Sunday, March 14')
@@ -106,9 +106,26 @@ it('copies the moment in all zones', async () => {
   vi.unstubAllGlobals()
 })
 
+it('a city that shares its zone has its own name and place', async () => {
+  await open()
+  await add('beijing')
+  await add('shanghai')
+  await add('washington')
+  expect(rows().map((row) => row.querySelector('strong')!.textContent)).toEqual([
+    'Paris',
+    'Beijing',
+    'Shanghai',
+    'Washington, D.C.',
+  ])
+  expect(text(rows()[1]!)).toContain('9:02 PM')
+  expect(localStorage.getItem(KEY)).toBe('Beijing;Asia/Shanghai;Washington, D.C.')
+  await click(within(rows()[2]!).getByRole('button', { name: 'Remove Shanghai' }))
+  expect(rows()).toHaveLength(3)
+})
+
 it('a link opens its cities, and zones nobody knows are left out', async () => {
   localStorage.setItem(KEY, 'Asia/Tokyo')
-  location.hash = '#/tools/zones?with=Asia%2FKolkata,Mars%2FBase,Asia%2FCalcutta'
+  location.hash = '#/tools/zones?with=Asia%2FKolkata;Mars%2FBase;Asia%2FCalcutta'
   await open()
   expect(rows()).toHaveLength(2)
   expect(text(rows()[1]!)).toContain('Kolkata')
