@@ -790,7 +790,9 @@ the style site). A style favourited in the app's gallery is one here and the oth
 - **Stars.** Every style card (Home, its pages, the family and sub-category pages, the
   browser's own results, More styles like this) has a star toggle (the app's own: outline when not a favourite, filled when one; owner,
   2026-11-03) at its picture's top
-  corner, and the style page has one beside its name. The star has no round background (owner,
+  corner, and the style page has one beside its name, whose room is kept from the first paint
+  (the page's script shows the star later, and one name in five would wrap to another line on a
+  phone). The star has no round background (owner,
   2026-11-13): it keeps the theme's colours (the text colour as an outline when not a
   favourite, the accent fill when one) and draws its own dark edge and light halo
   (`--on-picture-edge`, `--on-picture-halo`) so it reads on any picture, light, dark or busy;
