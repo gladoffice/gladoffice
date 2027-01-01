@@ -186,6 +186,54 @@ describe('Word-style column border drag in the editor', () => {
     editor.destroy()
   })
 
+  it('the outer border of a right-to-left table moves its left edge, and the new width stays', async () => {
+    const { editor, cells } = await openTable(
+      TABLE.replace('<w:tblPr>', '<w:tblPr><w:bidiVisual/>'),
+    )
+    const attrs = () => editor.state.doc.child(0).attrs
+    editor.view.dispatch(
+      editor.state.tr.setNodeMarkup(0, undefined, {
+        ...attrs(),
+        tblAutoFit: 'window',
+        widthPx: 800,
+      }),
+    )
+    // an inner border keeps the table as wide as the window
+    expect(pressHandle(editor, cells[0]!, 500)).toBe(true)
+    window.dispatchEvent(mouse('mouseup', 480, 0))
+    expect(attrs().tblAutoFit).toBe('window')
+
+    expect(pressHandle(editor, cells[2]!, 0)).toBe(true)
+    const drawn = editor.view.dom.querySelector('table')!
+    const margin = Number.parseFloat(drawn.style.marginLeft)
+    window.dispatchEvent(mouse('mousemove', 50))
+    expect(Number.parseFloat(drawn.style.width)).toBeCloseTo(750, 1)
+    expect(Number.parseFloat(drawn.style.marginLeft) - margin).toBeCloseTo(50, 1)
+    window.dispatchEvent(mouse('mouseup', 50, 0))
+    expect(attrs()).toMatchObject({ tblAutoFit: 'fixed', tblAutoFitEdited: true })
+    expect(attrs().widthPx).toBeCloseTo(750, 1)
+    editor.destroy()
+  })
+
+  it('a nested table’s border drags no column of the outer table', async () => {
+    for (const bidi of ['', '<w:bidiVisual/>']) {
+      const { editor, cells } = await openTable(TABLE.replace('<w:tblPr>', `<w:tblPr>${bidi}`))
+      editor.view.dispatch(
+        editor.state.tr.setMeta(columnResizingPluginKey, { setHandle: cells[0]! }),
+      )
+      const nested = document.createElement('div')
+      nested.className = 'doc-nested-table'
+      nested.innerHTML = '<table><tbody><tr><td>x</td></tr></tbody></table>'
+      const plugin = tableColumnDragKey.get(editor.state)!
+      const event = mouse('mousemove', 0, 0)
+      Object.defineProperty(event, 'target', { value: nested.querySelector('td') })
+      const hover = plugin.props.handleDOMEvents!.mousemove!
+      expect(hover.call(plugin, editor.view, event)).toBe(true)
+      expect(columnResizingPluginKey.getState(editor.state)!.activeHandle).toBe(-1)
+      editor.destroy()
+    }
+  })
+
   it('leaves the table alone when no resize handle is live', async () => {
     const { editor } = await openTable()
     expect(press(editor, 10)).toBe(false)
