@@ -321,9 +321,10 @@ describe('startup', () => {
     const median = (xs: number[]) => xs.sort((a, b) => a - b)[Math.floor(xs.length / 2)]!
     const entry: number[] = []
     for (let i = 0; i < 3; i++) entry.push((await start(['--version'])).ms)
-    // every engine chunk imported in one process
+    // every engine chunk imported in one process, but the dictionaries the CLI never loads, whose
+    // stubs throw (build.mjs, EDITOR_DICTIONARY)
     const urls = [...engineChunk]
-      .filter(([, e]) => e)
+      .filter(([c, e]) => e && !readFileSync(join(dist, c), 'utf8').includes('CLI speaks English'))
       .map(([c]) => pathToFileURL(join(dist, c)).href)
     const engines: number[] = []
     for (let i = 0; i < 3; i++) {
