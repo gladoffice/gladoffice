@@ -44,6 +44,10 @@
 
 `{op:"editPivot", sheetId, cell:"F3", rowFields, columnField?, values, groupings?, filters?}` — the Edit PivotTable dialog: gives the pivot whose output contains `cell` (on `sheetId`) a new layout over its own source — fields, aggregations, "show values as", groupings and label/value filters, with the same rules as addPivot. The output is recomputed where the pivot starts; growing needs empty cells below/right of it. read_sheet_features lists each pivot's fields first. Pivots that already have report filters, calculated fields, groupings or filters, or values on rows, cannot be edited yet (the op says why); the save rewrites the pivot's definition so Excel shows the new layout.
 
+## Deleting a pivot table (deletePivot)
+
+`{op:"deletePivot", sheetId, cell:"F3"}` (any cell of it, or `name` instead) — deletes the pivot and clears its cells; its charts stay as ordinary charts, its slicers go with it. `clearRange` cannot clear a pivot's cells.
+
 ## Fallback plan: formula aggregation table (for irregular data or when live formulas are needed)
 
 Compute the summary grid directly with `SUMIFS`/`COUNTIFS`/`AVERAGEIFS`:

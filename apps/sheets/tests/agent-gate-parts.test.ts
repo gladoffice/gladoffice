@@ -64,6 +64,7 @@ const EXAMPLES: { [K in Op]: Example<K> } = {
   delete_table_column: { tableName: 'Sales', column: 1 },
   add_pivot: { sourceRange: 'A1:C5', targetCell: 'F20', ...PIVOT },
   edit_pivot: { sheetId: 'total', cell: 'E1', ...PIVOT, columnField: 'Name' },
+  delete_pivot: { sheetId: 'total', cell: 'E1' },
   set_rows_hidden: { row: 2, count: 2, hidden: true },
   set_cols_hidden: { column: 'B', count: 2, hidden: true },
   set_hyperlink: { address: 'B20', target: 'https://a.example/' },
@@ -200,7 +201,8 @@ function addPivot(f: Fixture): void {
   const names = ['West', 'East', 'North']
   const path = 'xl/pivotTables/pivotTable1.xml'
   const total = f.state.file.sheets.find((sheet) => sheet.id === 'total')!
-  total.pivotTables.push({ path, cachePath: 'xl/pivotCache/cache1.xml', outputRef: 'E1:F5' })
+  const cachePath = 'xl/pivotCache/cache1.xml'
+  total.pivotTables.push({ path, cachePath, outputRef: 'E1:F5', name: 'Pivot1' })
   total.pivotRanges.push({ startRow: 0, endRow: 4, startColumn: 4, endColumn: 5 })
   f.state.pivotDefinitions.set(path, {
     outputRef: 'E1:F5',
@@ -262,7 +264,7 @@ function look(f: Fixture) {
 async function walk(op: Op, streaming: boolean, loading = false) {
   const f = opened()
   await fill(f)
-  if (op === 'edit_pivot' || op === 'refresh_pivot') addPivot(f)
+  if (op === 'edit_pivot' || op === 'refresh_pivot' || op === 'delete_pivot') addPivot(f)
   await settle()
   if (streaming) stream(f)
   if (loading) {

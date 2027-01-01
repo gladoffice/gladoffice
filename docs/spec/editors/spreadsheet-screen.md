@@ -273,8 +273,17 @@ the PivotTable is read opens its fields once it is`).
   Refresh writes at the moved location. Cell shifts, merges and dragged rows stay blocked.
   The editor refuses Subtotal before it can overwrite data on the output or source sheet.
 - The cells of a PivotTable, new or the file's, are not cleared, sorted or split into columns, as in
-  Excel; a selection that holds the whole of it can be cleared. Until 2026-12-25 the grid did all of
-  it, and Refresh then gave numbers without labels.
+  Excel. Until 2026-12-25 the grid did all of it, and Refresh then gave numbers without labels.
+- Delete or Clear All over a selection that holds the whole of a PivotTable deletes it with its report
+  filters, as in Excel; there is no button of its own. The assistant's `deletePivot` runs the same
+  function (`apps/sheets/src/renderer/pivot-delete.ts`). Its slicer and timeline panels go, its
+  PivotCharts become ordinary charts, and all of it is one undo step. One of the file stands in
+  `journal.pivotRemovals` until the save takes its parts out; the picture of a slicer the file has
+  stays on the sheet until the saved file is opened again. Until 2027-01-01 only the cells went, and the
+  PivotTable came back with its next refresh. Acceptance (`apps/sheets/tests/pivot-delete.test.ts`):
+  `Delete over a whole new PivotTable takes it with its slicer and its chart, as one step`, `one of
+the file is out of the saved file, and its rows can then go in the same save`, `the assistant deletes
+by cell or name, and is told when there is none`.
 - Whole rows and columns go in and out of a PivotTable source, also when the output shares its sheet
   (decision 2026-12-31; until then only rows could be inserted). The area it reads goes with the
   cells, as a table does: lines before it move it, lines inside widen or narrow it, lines behind it
