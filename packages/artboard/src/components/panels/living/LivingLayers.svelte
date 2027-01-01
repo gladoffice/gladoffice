@@ -126,6 +126,7 @@
           {#if layer.kind === 'water'}
             <div class="mode" data-living-water-mode>
               <Segmented
+                label={t(NAMES[kind])}
                 value={layer.mode}
                 onChange={(mode) => setLayerValue(id, 'water', 'mode', mode)}
                 options={MODES.map((m) => ({ value: m.value, label: t(m.label) }))}

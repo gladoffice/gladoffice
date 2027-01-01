@@ -145,6 +145,7 @@ describe('the Living Photo panel', () => {
     expect(
       panel.querySelectorAll('[data-living-masks] [data-command="living.channel"]'),
     ).toHaveLength(4)
+    expect(panel.querySelector('[data-living-masks] [role="group"]')!.ariaLabel).toBe('Masks')
     expect(panel.querySelector('[data-living-fill]')).not.toBeNull()
     expect(panel.querySelector('[data-living-freeze]')).not.toBeNull()
     expect(rows(panel.querySelector('[data-living-period]')!).map((o) => o.value)).toEqual([

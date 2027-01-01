@@ -179,6 +179,7 @@
     <section class="row" data-living-masks>
       <h3 class="label">{t('Masks')}</h3>
       <Segmented
+        label={t('Masks')}
         value={(session.tool === 'sun' || !session.tool ? '' : session.channel) as MaskChannel}
         onChange={pickChannel}
         options={CHANNELS.map((c) => ({

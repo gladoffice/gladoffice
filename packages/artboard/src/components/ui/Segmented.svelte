@@ -6,6 +6,7 @@
     onChange,
     disabled = false,
     picker = false,
+    label,
   }: {
     /** `command`: the option's coverage id, as `data-command` (docs/testing/coverage.md) */
     options: { value: T; label: string; title?: string; command?: string }[]
@@ -14,10 +15,12 @@
     disabled?: boolean
     /** a value of the document chosen in place: command search shows it, never runs it */
     picker?: boolean
+    /** what is chosen, where no group around it says so */
+    label?: string
   } = $props()
 </script>
 
-<div class="segmented">
+<div class="segmented" role={label ? 'group' : undefined} aria-label={label}>
   {#each options as o (o.value)}
     <button
       type="button"
