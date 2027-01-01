@@ -7,24 +7,21 @@ import { normalizeStyleColor, resolveStyleColor } from '@gladoffice/xlsx-gateway
 import type { GradientFill } from '@gladoffice/xlsx-gateway/domain/style-color'
 
 type Background = NonNullable<IStyleData['bg']>
-type Gradient = Omit<GradientFill['gradient'], 'stops'>
+type CellGradient = GradientFill['gradient']
 type Stops = readonly { position: number; color: string | { theme: number | string } }[]
-export type CellGradient = Gradient & { stops: { position: number; color: string }[] }
 
 /// The flat colors gradient cells carry, by which the grid's style cache finds the cells.
 export const gradientFlatColors = new Set<string>()
 
 export function gradientBackground(
-  gradient: Gradient & { stops: Stops },
+  gradient: Omit<CellGradient, 'stops'> & { stops: Stops },
   flat?: string,
 ): Background {
+  // a theme color stays one, for the save
   const stops = gradient.stops
-    .map(({ position, color }) => ({
-      position,
-      color: resolveStyleColor(normalizeStyleColor(color)),
-    }))
+    .map(({ position, color }) => ({ position, color: normalizeStyleColor(color) }))
     .sort((a, b) => a.position - b.position)
-  const rgb = flat ?? stops[0]!.color
+  const rgb = flat ?? resolveStyleColor(stops[0]!.color)
   gradientFlatColors.add(rgb)
   // Univer keeps a color's `rgb` and `th` and drops any other key; it reads `th` only without `rgb`
   return { rgb, th: { ...gradient, stops } } as object as Background
@@ -40,6 +37,8 @@ export function gradientOf(background: unknown): CellGradient | undefined {
 export function gradientCss(background: unknown): string | undefined {
   const gradient = gradientOf(background)
   if (!gradient || gradient.type === 'path') return undefined
-  const stops = gradient.stops.map(({ position, color }) => `${color} ${position * 100}%`)
+  const stops = gradient.stops.map(
+    ({ position, color }) => `${resolveStyleColor(color)} ${position * 100}%`,
+  )
   return `linear-gradient(${(gradient.angle ?? 0) + 90}deg,${stops.join(',')})`
 }

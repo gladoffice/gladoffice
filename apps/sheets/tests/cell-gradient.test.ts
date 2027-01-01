@@ -55,6 +55,22 @@ it('a formatted or copied gradient is saved as one, and a color after it replace
   expect([flat.fill, flat.fillColor]).toEqual([undefined, '#FF0000'])
 })
 
+it('a theme color of a gradient is shown as its color and saved as the theme color', () => {
+  const stops = [
+    { position: 0, color: { theme: 4, tint: 0.4 } },
+    { position: 1, color: { theme: 1 } },
+  ]
+  book = parityWorkbook({ 0: { 0: { v: 1 } } })
+  applyFormatPatchToRange(book.sheet.getRange('A1'), { fill: { gradient: { angle: 0, stops } } })
+  const saved = toNeutralStyle(styleAt('A1'))!
+  expect(saved.fill).toEqual({ gradient: { angle: 0, stops } })
+  expect(toNeutralStyle(fromNeutralStyle(saved))?.fill).toEqual(saved.fill)
+  expect(saved.fillColor).toMatch(/^#[0-9A-F]{6}$/)
+  expect(gradientCss(styleAt('A1').bg)).toBe(
+    `linear-gradient(90deg,${saved.fillColor} 0%,#000000 100%)`,
+  )
+})
+
 it('the grid paints a gradient along its angle over the whole of a merged cell', () => {
   const merged = { startRow: 0, startColumn: 0, endRow: 0, endColumn: 1 }
   const bg = gradientBackground(gradient, '#6EA9EA')

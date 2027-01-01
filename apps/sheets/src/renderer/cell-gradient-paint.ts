@@ -8,6 +8,7 @@ import {
   type SpreadsheetSkeleton,
   type UniverRenderingContext,
 } from '@univerjs/engine-render'
+import { resolveStyleColor } from '@gladoffice/xlsx-gateway/domain/style-color'
 import { gradientFlatColors, gradientOf } from './cell-gradient'
 
 /// Just above the flat backgrounds (21), below the row and column highlight.
@@ -41,7 +42,8 @@ export class CellGradientExtension extends SheetExtension {
       const [dx, dy] = [Math.cos(angle) * half, Math.sin(angle) * half]
       const [x, y] = [startX + width / 2, startY + height / 2]
       const paint = ctx.createLinearGradient(x - dx, y - dy, x + dx, y + dy)
-      for (const { position, color } of gradient.stops) paint.addColorStop(position, color)
+      for (const { position, color } of gradient.stops)
+        paint.addColorStop(position, resolveStyleColor(color))
       ctx.fillStyle = paint
       ctx.fillRect(startX, startY, width, height)
     }
