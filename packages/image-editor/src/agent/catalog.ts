@@ -522,7 +522,7 @@ const OTHER: OpDef[] = [
     op: 'editMask',
     group: 'layer',
     name: 'editMask',
-    note: 'changes the layer\'s mask inside the selection (all of it without one): fill paints a grey (100 shows the layer, 0 hides it; a soft selection blends), invert inverts it inside the selection only (the whole mask after selectNone; the result warns when a selection limited it), enabled turns the mask off or on; the layer\'s pixels stay. Shape the selection first. A vignette: addLayer {fill:"#000000"}, selectEllipse, feather, selectInvert, addMask, selectNone. Give at least one of fill, invert, enabled',
+    note: 'changes the layer\'s mask inside the selection (all of it without one): fill paints a grey (a soft selection blends), invert inverts it (the whole mask after selectNone), enabled turns the mask off or on; the layer\'s pixels stay. Shape the selection first. A vignette: addLayer {fill:"#000000"}, selectEllipse, feather, selectInvert, addMask, selectNone. Give at least one of fill, invert, enabled',
     fields: {
       layer: LAYER,
       fill: num(0, 100, 'grey to paint: 100 shows the layer, 0 hides it'),
@@ -634,7 +634,7 @@ const OTHER: OpDef[] = [
     op: 'removeBackground',
     group: 'picture',
     name: 'removeBackground',
-    note: 'the cut-out model makes the background of the layer transparent (alpha 0; its colours are kept while editing, and a saved file holds none there); the result says how much is now transparent, and the op is rejected when nothing changed',
+    note: 'the cut-out model makes the background of the layer transparent; rejected when nothing changed',
     fields: { layer: LAYER },
     needs: 'model',
   },
@@ -642,7 +642,7 @@ const OTHER: OpDef[] = [
     // the Filter menu's row, but the cut-out model's op: its fields are the filter's
     ...filterOp(blurBackground),
     group: 'picture',
-    note: 'Blur Background (also known as portrait mode, bokeh, background blur, 背景虚化): the cut-out model finds the subject of the layer and a lens blur of radius blur softens the rest; feather softens the edge between them; blurSubject blurs the subject instead. Defaults blur 20, feather 4. Inside the selection; rejected when the model finds no subject',
+    note: 'Blur Background (also known as portrait mode, bokeh, background blur, 背景虚化): the cut-out model finds the subject and a lens blur softens the rest, or with blurSubject the subject. Defaults blur 20, feather 4. Inside the selection; rejected when the model finds no subject',
     needs: 'model',
     fieldAliases: { invert: 'blurSubject' },
   },
@@ -651,7 +651,7 @@ const OTHER: OpDef[] = [
     group: 'picture',
     // the step is named by a late string ("Smart Upscale", "Smart Enhance"; apply.ts, labelOf)
     name: 'imageSize',
-    note: `Smart Upscale & Enhance (also known as AI upscale, AI enhance, upscale, enhance, super resolution, sharpen, HD, 放大, 变清晰, 高清, 超分辨率, 去马赛克): the upscale model (Real-ESRGAN) makes the layer 2 or 4 times larger and sharper, the canvas growing with it and every other layer resized; scale 1 enhances it at the same size (sharper, blocks and JPEG noise cleaned). It does not recover detail that is not in the picture. A result above ${MAX_SIDE} px a side is rejected`,
+    note: `Smart Upscale & Enhance (also known as AI upscale, AI enhance, upscale, enhance, super resolution, sharpen, HD, 放大, 变清晰, 高清, 超分辨率, 去马赛克): the upscale model (Real-ESRGAN) makes the layer 2 or 4 times larger and sharper, the canvas growing with it and every other layer resized; scale 1 enhances it at the same size. It does not recover lost detail. A result above ${MAX_SIDE} px a side is rejected`,
     fields: {
       scale: {
         type: 'number',
@@ -669,7 +669,7 @@ const OTHER: OpDef[] = [
     group: 'picture',
     // the step is named by a late string ("Colorize"; apply.ts, labelOf)
     name: 'imageSize',
-    note: 'Colorize (also known as AI colorize, colourise, add colour, black and white to colour, old photo, 上色, 黑白照片上色, 老照片上色): the colorize model (DDColor) colours a black and white layer, inside the selection when there is one; the layer keeps its own lightness, detail and alpha, the colours are a guess. The result gives the mean chroma before and after (under 3 is black and white)',
+    note: 'Colorize (also known as AI colorize, colourise, add colour, black and white to colour, old photo, 上色, 黑白照片上色, 老照片上色): the colorize model (DDColor) colours a black and white layer, inside the selection when there is one; its lightness and alpha stay, the colours are a guess. The result gives the mean chroma before and after (under 3 is black and white)',
     fields: {
       strength: int(0, 150, 'colour strength, percent; default 100'),
       layer: LAYER,
@@ -681,7 +681,7 @@ const OTHER: OpDef[] = [
     group: 'picture',
     // the step is named by a late string ("Smart Denoise"; apply.ts, labelOf)
     name: 'reduceNoise',
-    note: 'Smart Denoise (also known as AI denoise, noise reduction, remove noise, remove grain, 降噪, 去噪, 去噪点, 智能降噪): the denoise model (NAFNet) removes the noise of photos taken in low light or at high ISO, at the same size, inside the selection when there is one, keeping the alpha; keepGrain mixes that share of the layer back. Fine detail may soften. Slow without a GPU (minutes for a photo)',
+    note: 'Smart Denoise (also known as AI denoise, noise reduction, remove noise, remove grain, 降噪, 去噪, 去噪点, 智能降噪): the denoise model (NAFNet) removes the noise of a photo, inside the selection when there is one, keeping the alpha. Fine detail may soften. Slow without a GPU (minutes for a photo)',
     fields: {
       keepGrain: num(0, 100, '%, default 0: the share of the layer mixed back'),
       layer: LAYER,

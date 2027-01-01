@@ -90,20 +90,22 @@ export function renderLook(
   progress?: (share: number) => void,
 ): Pixels {
   const k = Math.min(100, Math.max(0, Number(amount) || 0)) / 100
-  const out = blank(src.width, src.height)
-  if (k === 0) {
-    out.data.set(src.data)
-    return out
-  }
   let from = src
+  let to = blank(src.width, src.height)
+  if (k === 0) {
+    to.data.set(src.data)
+    return to
+  }
   look.steps.forEach((step, i) => {
-    const to = blank(src.width, src.height)
     const share = progress && ((s: number) => progress((i + s) / look.steps.length))
     stepRender(step, scale)(from, to, share)
     const mix = step.kind === 'filter' ? (step.mix ?? 100) : 100
     if (mix < 100) mixInto(from, to, mix / 100, to)
+    // two buffers in turn: one a step held gigabytes at 100 megapixels
+    const spare = from
     from = to
+    if (i + 1 < look.steps.length) to = spare === src ? blank(src.width, src.height) : spare
   })
-  mixInto(src, from, k, out)
-  return out
+  mixInto(src, from, k, from)
+  return from
 }

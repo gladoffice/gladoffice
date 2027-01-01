@@ -145,6 +145,31 @@ describe('looks', () => {
     }
   })
 
+  it('a look of many steps holds two pictures besides the one given, transparent ones too', () => {
+    const src = photo(24, 16, 0)
+    const wants = LOOKS.map((look) => chained(src, look))
+    let made = 0
+    class Counted extends Uint8ClampedArray {
+      constructor(size: number) {
+        super(size)
+        if (size === src.data.length) made++
+      }
+    }
+    vi.stubGlobal('Uint8ClampedArray', Counted)
+    try {
+      LOOKS.forEach((look, n) => {
+        made = 0
+        const got = renderLook(src, look, 100).data
+        expect(made, look.id).toBeLessThanOrEqual(2)
+        const want = wants[n]!.data
+        for (let i = 0; i < want.length; i++)
+          expect(got[i], look.id).toBe(i % 4 === 3 ? src.data[i] : want[i])
+      })
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('amount mixes the result with the original per channel', () => {
     const src = photo(24, 16)
     for (const look of LOOKS) {

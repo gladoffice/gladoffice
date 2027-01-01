@@ -3907,6 +3907,8 @@ Acceptance (`packages/image-editor/tests/looks.test.ts`):
 - `the looks have unique ids, every group, a name and a description each`
 - `amount 0 leaves the picture as it is`
 - `amount 100 is the chained steps`
+- `a look of many steps holds two pictures besides the one given, transparent ones too` (its steps
+  write into two buffers in turn; one buffer a step was 2 GB for Vintage film at 100 megapixels)
 - `amount mixes the result with the original per channel`
 - `no look is another one at a different Amount`
 - `a look is deterministic and leaves alpha untouched`
