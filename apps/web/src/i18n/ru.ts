@@ -393,7 +393,9 @@ export default {
   label_content: 'Содержимое сайта',
   description_content:
     'Написание статей, замена изображений, импорт файлов Word и публикация на своём сайте',
-  label_movie: 'Видео',
+  label_tools: 'Tools',
+  description_tools: 'Batch convert, calculator, QR codes, calendar, time tools, etc.',
+  label_movie:'Видео',
   action_movie: 'Новое видео',
   description_movie: 'Анимация и моушн-графика с таймлайном и звуком',
   untitled_movie: 'Видео без названия',

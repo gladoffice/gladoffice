@@ -384,12 +384,13 @@
       "status": "covered"
     },
     {
-      "id": "home.page-convert",
-      "label": "Batch convert",
+      "id": "home.page-tools",
+      "label": "Tools",
       "surface": "home",
       "defined": "apps/web/src/home-cards.ts",
       "tests": [
-        "e2e/web/batch-convert.spec.ts › the Home card opens Batch convert at #/convert"
+        "e2e/web/tools.spec.ts › Home's Tools card opens the page, and the way back leads Home",
+        "e2e/web/batch-convert.spec.ts › the largest tile of Tools opens Batch convert at #/convert"
       ],
       "status": "covered"
     },
