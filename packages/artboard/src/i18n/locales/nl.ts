@@ -2183,8 +2183,8 @@ export default {
     'De desktop-app kan de website rechtstreeks naar Cloudflare publiceren.',
   'Astro project (.zip)': 'Astro-project (.zip)',
   'Website code to build with Astro': 'Websitecode om met Astro te bouwen',
-  'Hugo project (.zip)': 'Hugo project (.zip)',
-  'Website code to build with Hugo': 'Website code to build with Hugo',
+  'Hugo project (.zip)': 'Hugo-project (.zip)',
+  'Website code to build with Hugo': 'Websitecode om met Hugo te bouwen',
   'Exported. Some motion is left out: {elements}':
     'Geëxporteerd. Sommige bewegingen zijn weggelaten: {elements}',
   Resolution: 'Resolutie',
@@ -3591,11 +3591,11 @@ export default {
     'Deze tekst blijft tekst: het lettertype of de opmaak kan niet naar contouren worden omgezet.',
   'Record the screen': 'Scherm opnemen',
   'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
-    'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
+    'Het scherm, venster of tabblad dat je deelt, wordt een scène in deze video; na 10 minuten gaat de opname verder in de volgende. Niets verlaat dit apparaat.',
   Microphone: 'Microfoon',
   'Zoom in where things happen': 'Inzoomen waar iets gebeurt',
   'The recording stopped because it reached 380 MB.':
-    'The recording stopped because it reached 380 MB.',
+    'De opname is gestopt omdat die 380 MB heeft bereikt.',
   'This browser could not record the screen.': 'Deze browser kon het scherm niet opnemen.',
   'Nothing to zoom in on was found in the recording.':
     'Er is in de opname niets gevonden om op in te zoomen.',

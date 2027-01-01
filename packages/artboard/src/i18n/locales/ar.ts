@@ -2128,8 +2128,8 @@ export default {
     'يمكن لتطبيق سطح المكتب نشر موقع الويب مباشرةً إلى Cloudflare.',
   'Astro project (.zip)': 'مشروع Astro (.zip)',
   'Website code to build with Astro': 'شفرة الموقع لبنائه باستخدام Astro',
-  'Hugo project (.zip)': 'Hugo project (.zip)',
-  'Website code to build with Hugo': 'Website code to build with Hugo',
+  'Hugo project (.zip)': 'مشروع Hugo (.zip)',
+  'Website code to build with Hugo': 'شفرة الموقع لبنائه باستخدام Hugo',
   'Exported. Some motion is left out: {elements}': 'تم التصدير. تم تخطي بعض الحركات: {elements}',
   Resolution: 'الدقة',
   'Page size': 'حجم الصفحة',
@@ -3498,11 +3498,10 @@ export default {
     'يبقى هذا النص نصًا: لا يمكن تحويل خطه أو تنسيقه إلى مخططات تفصيلية.',
   'Record the screen': 'تسجيل الشاشة',
   'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
-    'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
+    'تصبح الشاشة أو النافذة أو علامة التبويب التي تشاركها مشهدًا في هذا الفيديو، وبعد 10 دقائق يستمر التسجيل في المشهد التالي. لا شيء يغادر هذا الجهاز.',
   Microphone: 'الميكروفون',
   'Zoom in where things happen': 'التكبير على مواضع الأحداث',
-  'The recording stopped because it reached 380 MB.':
-    'The recording stopped because it reached 380 MB.',
+  'The recording stopped because it reached 380 MB.': 'توقف التسجيل لأنه بلغ 380 ميغابايت.',
   'This browser could not record the screen.': 'تعذّر على هذا المتصفح تسجيل الشاشة.',
   'Nothing to zoom in on was found in the recording.': 'لم يُعثر في التسجيل على ما يستدعي التكبير.',
   'Zooms were added where things happen in the recording.':

@@ -2171,8 +2171,8 @@ export default {
     'Приложение для компьютера может опубликовать сайт прямо в Cloudflare.',
   'Astro project (.zip)': 'Проект Astro (.zip)',
   'Website code to build with Astro': 'Код сайта для сборки с помощью Astro',
-  'Hugo project (.zip)': 'Hugo project (.zip)',
-  'Website code to build with Hugo': 'Website code to build with Hugo',
+  'Hugo project (.zip)': 'Проект Hugo (.zip)',
+  'Website code to build with Hugo': 'Код сайта для сборки с помощью Hugo',
   'Exported. Some motion is left out: {elements}':
     'Экспортировано. Часть движения пропущена: {elements}',
   Resolution: 'Разрешение',
@@ -3573,11 +3573,11 @@ export default {
     'Этот текст останется текстом: его шрифт или форматирование нельзя преобразовать в кривые.',
   'Record the screen': 'Запись экрана',
   'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
-    'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
+    'Экран, окно или вкладка, которыми вы поделитесь, станут сценой этого видео; через 10 минут запись продолжится в следующей. Ничего не покидает устройство.',
   Microphone: 'Микрофон',
   'Zoom in where things happen': 'Приближать места действий',
   'The recording stopped because it reached 380 MB.':
-    'The recording stopped because it reached 380 MB.',
+    'Запись остановлена, потому что достигла 380 МБ.',
   'This browser could not record the screen.': 'Этому браузеру не удалось записать экран.',
   'Nothing to zoom in on was found in the recording.': 'В записи не найдено мест для приближения.',
   'Zooms were added where things happen in the recording.':

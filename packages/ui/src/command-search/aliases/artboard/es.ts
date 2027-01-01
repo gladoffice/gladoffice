@@ -135,4 +135,5 @@ export default {
   'panel.status.fly-through':
     'movimiento de cámara, recorrido virtual, modelo 3D, escenario continuo, juego de plataformas, camino en perspectiva, fondo de diapositivas',
   'export.astro': 'Astro, sitio estático, proyecto web, código fuente',
+  'export.hugo': 'Hugo, sitio estático, proyecto web, código fuente',
 }

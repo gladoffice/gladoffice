@@ -19,7 +19,7 @@ export default {
   // About
   aboutTitle: 'Over {brand}',
   aboutDescription:
-    'Privacygerichte opensource-kantoorapp voor web en desktop: documenten, spreadsheets, presentaties, PDF, ontwerp, video, afbeeldingen en muziek. Geen account of tracking',
+    'Wat deze app is en doet, welke versie online staat, waar de broncode en licenties te vinden zijn en hoe je contact met ons opneemt.',
   aboutIntro: '{brand} is een gratis opensourcekantoorpakket voor je browser en desktop.',
   aboutApps:
     'Het biedt editors voor documenten, spreadsheets, presentaties, PDF, ontwerpen, mock-ups van websites en apps, video, afbeeldingen, vectortekeningen, muziek, audio, code en tekst.',

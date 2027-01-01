@@ -744,7 +744,7 @@ export default {
   saveFormat_hyperframes: 'HyperFrames कंपोज़िशन (.zip)',
   saveFormat_remotion: 'Remotion प्रोजेक्ट (.zip)',
   saveFormat_astro: 'Astro प्रोजेक्ट (.zip)',
-  saveFormat_hugo: 'Hugo Project (.zip)',
+  saveFormat_hugo: 'Hugo प्रोजेक्ट (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: '{document} से जुड़ा है',
   linkedPictureUpdated: 'इमेज उसके संपादन टैब से अपडेट हो गई',

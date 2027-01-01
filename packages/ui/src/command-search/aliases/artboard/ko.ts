@@ -115,4 +115,5 @@ export default {
   'panel.status.fly-through':
     '플라이스루, 카메라 이동, 3D 모델, 플랫포머, 원근감 있는 도로, 슬라이드 배경 장면',
   'export.astro': 'Astro, 정적 사이트, 웹사이트 소스, 웹 프로젝트',
+  'export.hugo': 'Hugo, 정적 사이트, 웹사이트 소스, 웹 프로젝트',
 }

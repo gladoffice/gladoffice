@@ -728,7 +728,7 @@ export default {
   saveFormat_hyperframes: 'คอมโพสิชัน HyperFrames (.zip)',
   saveFormat_remotion: 'โปรเจกต์ Remotion (.zip)',
   saveFormat_astro: 'โปรเจกต์ Astro (.zip)',
-  saveFormat_hugo: 'Hugo Project (.zip)',
+  saveFormat_hugo: 'โปรเจกต์ Hugo (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'เชื่อมโยงกับ {document}',
   linkedPictureUpdated: 'อัปเดตรูปภาพจากแท็บแก้ไขแล้ว',

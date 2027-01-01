@@ -20,7 +20,7 @@ export default {
   // About
   aboutTitle: 'Giới thiệu về {brand}',
   aboutDescription:
-    'Bộ văn phòng nguồn mở ưu tiên riêng tư (web/máy tính): tài liệu, bảng tính, bản trình bày, PDF, thiết kế, video, hình ảnh, âm nhạc và bản nhạc… không cần đăng ký, không theo dõi',
+    'Ứng dụng này là gì và làm được gì, phiên bản nào đang trực tuyến, mã nguồn và giấy phép ở đâu, và cách liên hệ với chúng tôi.',
   aboutIntro:
     '{brand} là bộ ứng dụng văn phòng miễn phí, mã nguồn mở dành cho trình duyệt và máy tính.',
   aboutApps:

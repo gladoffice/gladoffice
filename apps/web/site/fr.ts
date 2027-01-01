@@ -19,7 +19,7 @@ export default {
   // About
   aboutTitle: 'À propos de {brand}',
   aboutDescription:
-    'Suite libre pour web et bureau, axée sur la vie privée : documents, feuilles de calcul, présentations, PDF, design, vidéo, images, musique… Sans compte ni pistage',
+    'Ce qu’est cette application et ce qu’elle fait, la version en ligne, où trouver son code source et ses licences, et comment nous contacter.',
   aboutIntro:
     '{brand} est une suite bureautique libre et gratuite pour votre navigateur et votre ordinateur.',
   aboutApps:

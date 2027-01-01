@@ -754,7 +754,7 @@ export default {
   saveFormat_hyperframes: 'HyperFramesコンポジション(.zip)',
   saveFormat_remotion: 'Remotionプロジェクト(.zip)',
   saveFormat_astro: 'Astroプロジェクト(.zip)',
-  saveFormat_hugo: 'Hugo Project (.zip)',
+  saveFormat_hugo: 'Hugoプロジェクト(.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: '{document}にリンク中',
   linkedPictureUpdated: '編集用タブから画像を更新しました',

@@ -20,7 +20,7 @@ export default {
   // About
   aboutTitle: 'Sobre o {brand}',
   aboutDescription:
-    'Suíte livre para web e desktop com foco na privacidade: documentos, planilhas, apresentações, PDF, design, vídeo, imagens, música e mais, sem conta nem rastreamento',
+    'O que é este aplicativo e o que ele faz, qual versão está no ar, onde estão o código-fonte e as licenças e como falar com a gente.',
   aboutIntro:
     'O {brand} é uma suíte de escritório gratuita e de código aberto para o navegador e o computador.',
   aboutApps:

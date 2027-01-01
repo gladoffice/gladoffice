@@ -122,4 +122,5 @@ export default {
   'panel.status.fly-through':
     'フライスルー, カメラ移動, 3Dモデル, 横スクロールアクション, 奥に続く道路, スライドの背景',
   'export.astro': 'Astro, 静的サイト, ウェブサイトのソース, サイトプロジェクト',
+  'export.hugo': 'Hugo, 静的サイト, ウェブサイトのソース, サイトプロジェクト',
 }

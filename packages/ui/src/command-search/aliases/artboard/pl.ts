@@ -125,4 +125,5 @@ export default {
     'ruch kamery, przelot kamery, model 3D, platformówka, droga w perspektywie, scena za slajdami, ciągła scena',
   'export.astro':
     'Astro, eksport do Astro, witryna statyczna, projekt strony internetowej, dla programistów',
+  'export.hugo': 'Hugo, statyczna witryna, projekt strony, dla programistów',
 }

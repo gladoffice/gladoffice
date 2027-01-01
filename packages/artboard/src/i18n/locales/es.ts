@@ -2192,8 +2192,8 @@ export default {
     'La aplicación de escritorio puede publicar el sitio web directamente en Cloudflare.',
   'Astro project (.zip)': 'Proyecto Astro (.zip)',
   'Website code to build with Astro': 'Código del sitio para compilar con Astro',
-  'Hugo project (.zip)': 'Hugo project (.zip)',
-  'Website code to build with Hugo': 'Website code to build with Hugo',
+  'Hugo project (.zip)': 'Proyecto Hugo (.zip)',
+  'Website code to build with Hugo': 'Código del sitio para compilar con Hugo',
   'Exported. Some motion is left out: {elements}':
     'Exportado. Algunos movimientos se omiten: {elements}',
   Resolution: 'Resolución',
@@ -3613,11 +3613,11 @@ export default {
     'Este texto sigue siendo texto: su fuente o su formato no se pueden convertir en contornos.',
   'Record the screen': 'Grabar la pantalla',
   'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
-    'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
+    'La pantalla, ventana o pestaña que compartas se convierte en una escena de este vídeo; pasados 10 minutos, continúa en la siguiente. Nada sale de este dispositivo.',
   Microphone: 'Micrófono',
   'Zoom in where things happen': 'Acercar donde ocurre algo',
   'The recording stopped because it reached 380 MB.':
-    'The recording stopped because it reached 380 MB.',
+    'La grabación se ha detenido porque ha llegado a 380 MB.',
   'This browser could not record the screen.': 'Este navegador no ha podido grabar la pantalla.',
   'Nothing to zoom in on was found in the recording.':
     'No se ha encontrado nada que acercar en la grabación.',

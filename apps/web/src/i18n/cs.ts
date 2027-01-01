@@ -748,7 +748,7 @@ export default {
   saveFormat_hyperframes: 'Kompozice HyperFrames (.zip)',
   saveFormat_remotion: 'Projekt Remotion (.zip)',
   saveFormat_astro: 'Projekt Astro (.zip)',
-  saveFormat_hugo: 'Hugo Project (.zip)',
+  saveFormat_hugo: 'Projekt Hugo (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Propojeno s {document}',
   linkedPictureUpdated: 'Obrázek aktualizován z karty, na které se upravoval',

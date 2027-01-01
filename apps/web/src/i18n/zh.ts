@@ -700,7 +700,7 @@ export default {
   saveFormat_hyperframes: 'HyperFrames合成(.zip)',
   saveFormat_remotion: 'Remotion项目(.zip)',
   saveFormat_astro: 'Astro项目(.zip)',
-  saveFormat_hugo: 'Hugo Project (.zip)',
+  saveFormat_hugo: 'Hugo项目(.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: '已链接到{document}',
   linkedPictureUpdated: '已根据编辑标签页更新图片',

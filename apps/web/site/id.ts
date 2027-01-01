@@ -20,7 +20,7 @@ export default {
   // About
   aboutTitle: 'Tentang {brand}',
   aboutDescription:
-    'Aplikasi kantor web/desktop sumber terbuka, privasi diutamakan: dokumen, spreadsheet, presentasi, PDF, desain, video, gambar, musik & partitur… tanpa akun, tanpa pelacakan',
+    'Apa itu aplikasi ini dan apa kegunaannya, versi mana yang sedang online, di mana kode sumber dan lisensinya, serta cara menghubungi kami.',
   aboutIntro:
     '{brand} adalah paket aplikasi perkantoran gratis dan bersumber terbuka untuk browser dan desktop.',
   aboutApps:

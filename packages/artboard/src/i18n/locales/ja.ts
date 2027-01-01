@@ -2149,8 +2149,8 @@ export default {
     'デスクトップアプリでは、ウェブサイトをCloudflareに直接公開できます。',
   'Astro project (.zip)': 'Astroプロジェクト(.zip)',
   'Website code to build with Astro': 'Astroでビルドできるサイトコード',
-  'Hugo project (.zip)': 'Hugo project (.zip)',
-  'Website code to build with Hugo': 'Website code to build with Hugo',
+  'Hugo project (.zip)': 'Hugoプロジェクト(.zip)',
+  'Website code to build with Hugo': 'Hugoでビルドできるサイトコード',
   'Exported. Some motion is left out: {elements}':
     '書き出しました。一部のモーションは省略されました：{elements}',
   Resolution: '解像度',
@@ -3546,11 +3546,10 @@ export default {
     'このテキストはテキストのままです。フォントまたは書式をアウトラインに変換できません。',
   'Record the screen': '画面を録画',
   'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
-    'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
+    '共有する画面、ウィンドウ、またはタブが、この動画のシーンになります。10分を超えると次のシーンに続きます。データが端末の外に出ることはありません。',
   Microphone: 'マイク',
   'Zoom in where things happen': '操作した箇所をズーム',
-  'The recording stopped because it reached 380 MB.':
-    'The recording stopped because it reached 380 MB.',
+  'The recording stopped because it reached 380 MB.': '380 MBに達したため、録画を停止しました。',
   'This browser could not record the screen.': 'このブラウザーでは画面を録画できませんでした。',
   'Nothing to zoom in on was found in the recording.':
     '録画内にズームする箇所は見つかりませんでした。',

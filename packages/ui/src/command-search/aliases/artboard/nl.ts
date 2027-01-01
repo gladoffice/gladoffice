@@ -133,4 +133,5 @@ export default {
   'panel.status.fly-through':
     'camerabeweging, door de scène vliegen, 3D-model, platformspel, weg in perspectief, scène achter de dia’s',
   'export.astro': 'Astro, statische website, websiteproject, webontwikkeling',
+  'export.hugo': 'Hugo, statische website, websiteproject, webontwikkeling',
 }
