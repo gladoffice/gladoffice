@@ -52,7 +52,7 @@ import {
 const byKey = <T>(record: Record<string, T>): Record<string, T> =>
   Object.fromEntries(Object.entries(record).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
 
-export function staticOutput(): Plugin {
+export function staticOutput(): Plugin & { closeBundle(): Promise<void> } {
   let initialAssets: string[] = []
   let runtimeAssets: string[] = []
   let homeAssets: string[] = []

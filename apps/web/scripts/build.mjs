@@ -7,14 +7,17 @@ import { spawnSync } from 'node:child_process'
 const require = createRequire(import.meta.url)
 const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const viteRoot = dirname(require.resolve('vite/package.json'))
-// Rollup keeps every module it loads until the files are written: 8 GiB of
-// live heap ended the build on 2026-12-31 (TODO.md, Build memory), so the default limit is
+// Rollup keeps every module it loads until the files are written, 6.5 GiB of live heap
+// (docs/spec/architecture.md, Build memory), so the default limit is
 // 12 GiB, which GitHub's Linux runner of 16 GB still has.
 const heap = process.env.GLADOFFICE_BUILD_HEAP_MB ?? '12288'
 const result = spawnSync(
   process.execPath,
   [
     `--max-old-space-size=${heap}`,
+    '--expose-gc', // config/after-build.ts
+    // V8 moves objects together by copying them and keeps the emptied pages: 2.5 GiB in one build
+    '--no-compact',
     resolve(viteRoot, 'bin/vite.js'),
     'build',
     '--config',

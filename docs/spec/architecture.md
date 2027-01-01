@@ -983,10 +983,18 @@ deployed` (`tools/tests/check-deploy.test.mjs`), `the apps are never built spars
   written, about 50 bytes for each character, so what the build loads is what it costs.
   `tools/build-memory` measures it. Data is one module, never one for each entry: a Phosphor
   weight was 1,512 (`config/phosphor-weights.ts`). Each worker is a build of its own, and three
-  run at a time (`config/worker-builds-in-turn.ts`). Acceptance:
+  run at a time (`config/worker-builds-in-turn.ts`). A plugin keeps no file's bytes from the
+  build's start to its end (the AI models are 0.9 GB: `packages/heavy-files/files.ts`), no
+  source maps are made, and the static pages are rendered before the modules are loaded. The
+  static output is written once Vite has let go of the modules (`config/after-build.ts`, which
+  needs the `--expose-gc` of `scripts/build.mjs`), so a plugin must not keep the bundle, a
+  module's info or a hook's `this` after the build. Measured on 2027-01-01 with the whole
+  data: 10.00 GiB resident at most before, 7.71 after, of which 6.5 are the heap. Acceptance:
+  `the static output is written after the build command has let go of the page's modules`,
   `a build has the regular Phosphor weight as one module with the icons of the glob`, `at most
 three worker builds run at once, and a worker inside a worker does not wait`
-  (`apps/web/tests/build-memory.test.ts`).
+  (`apps/web/tests/build-memory.test.ts`); `the models' bytes are read when they are written,
+not kept from the list on` (`packages/heavy-files/tests/files.test.ts`).
 - **The build configuration.** `apps/web/vite.config.ts` only composes: the plugin list
   (its order is part of the build), the aliases, the defines, the worker plugins and the
   Rollup options. What a build is, read once from the environment, is
