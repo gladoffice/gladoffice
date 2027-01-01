@@ -4,7 +4,7 @@
 // Modified by GladOffice.
 import type { Page } from '@/engine/text/model/Page';
 import type { TextRun } from '@/engine/text/model/TextRun';
-import type { LettersByObject } from '@/engine/text/pdfium/lineWords';
+import type { DrawnLetter, LettersByObject } from '@/engine/text/pdfium/lineWords';
 
 /** Cluster adjacent text runs on a page into "line groups". */
 interface LineGroupInfo {
@@ -27,18 +27,37 @@ const MULTI_SPACE_UNITS = 1.7;
 
 /** Below this the pen made no space, as Poppler and PDF.js have it too. */
 const MIN_PEN_GAP_RATIO = 0.1;
+/** The widest single space of a proportional font, with some letter spacing. */
+const MAX_ONE_SPACE_RATIO = 0.35;
 
 /**
  * Whether `cur` begins where the pen stood after `prev`: the ink of a 1 or a period ends far before
  * that. Only for upright text: PDFium's boxes of slanted letters are wider than the pen's way.
  */
 function penGoesOn(prev: TextRun, cur: TextRun, letters: LettersByObject): boolean {
-  const [before, after] = [prev, cur].map(({ pdfiumObjPtr, matrix: { a, b, c } }) =>
+  const [before, after] = uprightLetters([prev, cur], letters);
+  if (!before || !after) return false;
+  return penGap(before, after) < MIN_PEN_GAP_RATIO * Math.max(prev.fontSize, 4);
+}
+
+const uprightLetters = (runs: TextRun[], letters: LettersByObject) =>
+  runs.map(({ pdfiumObjPtr, matrix: { a, b, c } }) =>
     Math.max(Math.abs(b), Math.abs(c)) < 1e-3 * a ? letters.get(pdfiumObjPtr) : undefined,
   );
-  if (!before || !after) return false;
-  const gap = Math.min(...after.map(({ x }) => x)) - Math.max(...before.map(({ right }) => right));
-  return gap < MIN_PEN_GAP_RATIO * Math.max(prev.fontSize, 4);
+
+const penGap = (before: DrawnLetter[], after: DrawnLetter[]): number =>
+  Math.min(...after.map(({ x }) => x)) - Math.max(...before.map(({ right }) => right));
+
+/**
+ * Whether the pen moved by no more than one space from the last letter of `prev` to `cur`. It tells
+ * a word from a table cell, however far the ink stands apart: a typed space is no object in the
+ * file, only this way of the pen. Spaces drawn in a cell do not count towards it.
+ */
+function oneSpaceBetween(prev: TextRun, cur: TextRun, letters: LettersByObject): boolean {
+  const [before, after] = uprightLetters([prev, cur], letters);
+  const inked = before?.filter(({ text }) => text.trim());
+  if (!inked?.length || !after) return false;
+  return penGap(inked, after) <= MAX_ONE_SPACE_RATIO * Math.max(prev.fontSize, 4);
 }
 
 function junctionGapRatio(prev: TextRun, cur: TextRun, letters: LettersByObject): number {
@@ -88,7 +107,11 @@ function isBulletLead(run: TextRun): boolean {
 
 // Sort one container's runs top-to-bottom / left-to-right and merge
 // same-baseline, close-together runs into line groups.
-function groupPartitionIntoLines(runs: TextRun[], out: LineGroupInfo[]): void {
+function groupPartitionIntoLines(
+  runs: TextRun[],
+  out: LineGroupInfo[],
+  letters: LettersByObject,
+): void {
   const sorted = [...runs].sort((a, b) => {
     const yDiff = b.matrix.f - a.matrix.f;
     // Same-line band scaled to font size so a list bullet sitting a couple of
@@ -119,7 +142,7 @@ function groupPartitionIntoLines(runs: TextRun[], out: LineGroupInfo[]): void {
     // Reject joining a run that starts far to the LEFT of the previous run's
     // right edge - a right-column run must never absorb the left column.
     const minNegGap = 0.25 * Math.max(ref.fontSize, 4);
-    const close = gap <= effMaxGap && gap >= -minNegGap;
+    const close = gap >= -minNegGap && (gap <= effMaxGap || oneSpaceBetween(prev, run, letters));
 
     if (sameLine && close) {
       current.members.push(run);
@@ -144,7 +167,7 @@ export class LineGrouper {
 
     const groups: LineGroupInfo[] = [];
     for (const partition of partitions.values()) {
-      groupPartitionIntoLines(partition, groups);
+      groupPartitionIntoLines(partition, groups, letters);
     }
 
     // Refine: a "line" whose glyphs heavily OVERLAP in x is not real running
@@ -211,7 +234,10 @@ export class LineGrouper {
         const cur = group.members[i];
         const prevTail = memberTexts[i - 1].slice(-1);
         const curHead = memberTexts[i].slice(0, 1);
-        const extraSpaces = spacesForGap(junctionGapRatio(prev, cur, letters), spaceUnitRatio);
+        const extraSpaces = Math.min(
+          spacesForGap(junctionGapRatio(prev, cur, letters), spaceUnitRatio),
+          oneSpaceBetween(prev, cur, letters) ? 1 : Infinity,
+        );
         const prevEndsInSpace = /\s/.test(prevTail);
         const curStartsWithSpace = /\s/.test(curHead);
         const alreadyHave = (prevEndsInSpace ? 1 : 0) + (curStartsWithSpace ? 1 : 0);
