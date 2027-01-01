@@ -219,14 +219,13 @@ export const presetMotion: PptxPlayerModule['presetMotion'] = (a) => {
   const of = (ctx: EffectContext) => {
     if (made?.ctx !== ctx) {
       const list = letters(ctx)
-        ? waiting(
-            samples(program, letterContext(ctx), true),
-            cls === 'entr',
-            colours.length > 0,
-            duration,
-          )
+        ? samples(program, letterContext(ctx), true)
         : samples(program, ctx, cls === 'emph')
-      made = { ctx, list }
+      const waits = letters(ctx) && (wait || inLine(program))
+      made = {
+        ctx,
+        list: waits ? waiting(list, cls === 'entr', colours.length > 0, duration) : list,
+      }
     }
     return made.list
   }

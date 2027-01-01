@@ -68,8 +68,8 @@ function playsWhole(
   if (el.type === 'group' && (!inside || inLine(program))) return false
   const text = inside ?? el
   if (text.type === 'text') {
-    // letters that start together may each turn about themselves: here the text does
-    if (text.warp || (program.build && !program.build.stepMs && !styling(program))) return false
+    // letters that start together but each from its own place: here the text moves from its own
+    if (text.warp || (program.build && letterWait(program, '', 0) === undefined)) return false
   } else if (styling(program) && !tinting(program).length) return false
   if (uncovers(program) && !(el.width && el.height)) return false
   const colours = tinting(program)

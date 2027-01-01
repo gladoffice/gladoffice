@@ -265,6 +265,34 @@ describe('PowerPoint presets on text (docs/spec/pptx-mapping.md, Animation prese
     expect(timelineOf(back.doc).clicks[0]).toHaveLength(1)
   })
 
+  it.each(['swivel', 'growTurn', 'fadedZoomOut'] as const)(
+    '%s, which has no wait, turns each letter about itself, all together',
+    async (effect) => {
+      const bytes = await deck([{ effect }])
+      const { doc, report } = await importPptx(bytes)
+      expect(listed(report)).toBe(0)
+      const file = program(bytes)
+      expect(file.build!.stepMs).toBe(0)
+      const [step] = timelineOf(doc).clicks[0]!
+      expect([step!.duration, step!.seg!.n, step!.seg!.st]).toEqual([file.durMs, LETTERS, 0])
+      const ms = 0.3 * file.durMs
+      const now = letters(doc, ms)
+      const f = animFrameAt(file, ms, { x: 0.3, y: 0.3, w: 20 / PAGE.width, h: 48 / PAGE.height })
+      for (const letter of now) {
+        const [w, h] = letter.wh ?? [letter.scale ?? 1, letter.scale ?? 1]
+        expect(Math.abs(w - f.scaleX)).toBeLessThan(0.02)
+        expect(Math.abs(h - f.scaleY)).toBeLessThan(0.02)
+        expect(Math.abs((letter.rotate ?? 0) - f.rotationDeg)).toBeLessThan(0.5)
+      }
+      expect(program((await exportPptx(doc)).bytes)).toEqual(file)
+    },
+  )
+
+  it('a text whose letters would only move together plays whole', async () => {
+    const { doc } = await importPptx(await deck([{ effect: 'ascend' }, { effect: 'peekIn' }]))
+    for (const [step] of timelineOf(doc).clicks) expect(step!.seg).toBeUndefined()
+  })
+
   it('a turned text moves its letters along the slide, and warped text plays whole', async () => {
     const straight = (await importPptx(await deck([{ effect: 'whip' }]))).doc
     const turned = (await importPptx(await deck([{ effect: 'whip' }], label({ rotation: 90 })))).doc

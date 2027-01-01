@@ -16,17 +16,26 @@ export const styling = ({ behaviors }: AnimEffectProgram) =>
 export const inLine = (program: AnimEffectProgram) =>
   styling(program) || tinting(program).length > 0
 
+/** whether a letter turns, slants or changes its size, which it does about itself */
+const turning = ({ behaviors }: AnimEffectProgram) =>
+  behaviors.some(
+    (b) =>
+      ['rot', 'scale'].includes(b.type) ||
+      ((b.type === 'anim' || b.type === 'animBy') && b.attr !== 'x' && b.attr !== 'y'),
+  )
+
 /**
- * ms from one letter of a text to the next; undefined: the text plays whole. A preset set
- * otherwise than the gallery's (`#`) does not say its wait.
+ * ms from one letter of a text to the next, 0 when they play together; undefined: the text plays
+ * whole. A preset set otherwise than the gallery's (`#`) does not say its wait.
  */
 export function letterWait(
   program: AnimEffectProgram,
   key: string,
   duration: number,
 ): number | undefined {
-  const step = key.includes('#') ? 0 : (program.build?.stepMs ?? 0)
-  if (!step && !styling(program)) return undefined
+  const build = key.includes('#') ? undefined : program.build
+  const step = build?.stepMs ?? 0
+  if (!step && !styling(program) && !(build && turning(program))) return undefined
   return program.durMs ? (step * duration) / program.durMs : step
 }
 

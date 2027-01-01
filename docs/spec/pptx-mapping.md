@@ -720,6 +720,11 @@ video, HTML, HyperFrames and Remotion exports and the CLI's pages all play the s
   children of a group play an effect (`MotionEffect.members`). The group's step lasts until the last
   letter is done, so an exit takes nothing away before. Any other group moves whole, and so does a
   shape that is shown again after it has left: its children would stay hidden.
+- **Letters together** (2027-01-01): an effect whose node plays letter by letter without a wait, and that
+  turns, slants or changes the size of what it plays on (Swivel, Grow & Turn, Stretch), plays on every
+  letter at once, each about itself, in a text box and in a shape's text. One that only moves (Ascend,
+  Peek In) plays the text whole, as its letters would go together; it stays in the import report, as
+  each letter would start from its own place.
 - **Text styles**: three frame fields of a letter, `fs` (a factor on its size), `fw` (1 bold, −1
   regular, 0 its own) and `ul` (1 underlined), and its colour `fc`. Such letters stay inline
   (`SegmentPlan.i`), the space after each with it, so the browser lays the text out again as it grows,
@@ -735,10 +740,9 @@ video, HTML, HyperFrames and Remotion exports and the CLI's pages all play the s
   the preset's from the text box's.
 - An automatic By Paragraph build is written with the letters' wait in the delay of each later paragraph,
   and read back as one build.
-- Known limits: a paragraph moves as if it stood where its text box does. An effect with no wait (Swivel,
-  Grow & Turn) may turn each letter about itself. So an effect on a group other than a shape with text or
-  on a paragraph, one of those on a text, and one set otherwise than the gallery's stay in the import report. The time nodes in the file are the
-  only reference: no recording of PowerPoint was compared.
+- Known limits: a paragraph moves as if it stood where its text box does. So an effect on a paragraph,
+  on a group other than a shape with text, and one set otherwise than the gallery's stay in the import
+  report. The time nodes in the file are the only reference: no recording of PowerPoint was compared.
 
 Acceptance (`packages/pptx-artboard/tests/preset-player.test.ts`): `before the player has loaded, and in
 a deck without such a preset, the nearest effect plays`, `every preset that moves, scales, turns and
@@ -758,14 +762,14 @@ paragraph, and a reveal of a flat line, play as their nearest`, `Peek slides a t
 sides, behind its own edge`, `a square Dissolve has shown stays`, `a theme that cannot be read lists the
 presets that name its colours`, `in a turned group a shape travels along the slide, not
 along the group`, `an emphasis waiting for its turn leaves the effect before it alone`, `an effect changed here, or given an easing or a loop,
-plays as its own`, `less motion makes an entrance a fade, leaves an emphasis out and keeps what stays`,
-`a text box plays an effect without a wait whole, and is listed as PowerPoint may play its letters`;
+plays as its own`, `less motion makes an entrance a fade, leaves an emphasis out and keeps what stays`;
 `tests/preset-letters.test.ts`: `%s plays the time nodes of the file on each letter, one after the
 other`, `a text style stays, under a later effect of the same text too, and at once with less motion`,
 `what follows a preset played by letters waits for its last letter`, `a By Paragraph build of letters
 keeps its paragraphs apart in the file, and comes back as one`, `a letter that waits keeps the colour it
 has: its run’s, or an earlier effect’s`, `what follows a text style on a shape with text waits for its
-last letter`, `a shape with text plays as one shape, and its text letter by letter inside it`, `a turned text moves its letters
+last letter`, `a shape with text plays as one shape, and its text letter by letter inside it`, `%s, which has no wait,
+turns each letter about itself, all together`, `a text whose letters would only move together plays whole`, `a turned text moves its letters
 along the slide, and warped text plays whole`, `a text style on a shape without text, on a group and on
 a paragraph`, `a preset of letters is saved as the file had it`;
 `packages/artboard/src/animation/text-looks-dom.test.ts`: `each is an inline span with the space after
