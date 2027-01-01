@@ -2,7 +2,7 @@
 // What the accessibility checks of Docs, Slides and Sheets judge alike
 // (docs/spec/document-accessibility.md).
 
-const FILE_NAME = /^[^\n]{1,120}\.(?:jpe?g|png|gif|webp|avif|bmp|tiff?|svg|emf|wmf|heic)$/i
+const FILE_NAME = /^[^\n]{1,120}\.(?:jpe?g|png|gif|webp|avif|bmp|tiff?|svg|emf|wmf|ico|hei[cf])$/i
 
 /** Alternative text that tells a listener nothing: older PowerPoint versions and Google Slides
  *  write the picture's file name there by themselves. */

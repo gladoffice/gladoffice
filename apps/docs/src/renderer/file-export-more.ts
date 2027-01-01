@@ -18,6 +18,7 @@ import {
   wordsOf,
   type BookLoss,
 } from '@gladoffice/docs-core/book-export'
+import { exportedText } from '@gladoffice/docs-core/editor/headings'
 import { withStrips } from '@gladoffice/docs-core/editor/hf-sections'
 import { sectionsInText } from '@gladoffice/docs-core/editor/sections-in-text'
 import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
@@ -360,10 +361,7 @@ export async function pageHtml(
   return buildStandaloneHtml(root, {
     title: fileStem(doc!.fileName),
     // the language of the document's text, else the interface's (docs/spec/editors.md)
-    ...documentLanguage(
-      editor!.state.doc.textBetween(0, editor!.state.doc.content.size, '\n'),
-      getLang(),
-    ),
+    ...documentLanguage(exportedText(editor!.state.doc), getLang()),
     textWidthPx: Number.isFinite(textWidthPx) ? textWidthPx : root.clientWidth,
     styles: doc!.parsed.styles,
     mergeFields,

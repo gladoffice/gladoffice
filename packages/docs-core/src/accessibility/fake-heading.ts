@@ -4,7 +4,7 @@
 // navigation pane, the table of contents and a screen reader's heading list miss it.
 import type { Node as DocNode } from '@tiptap/pm/model'
 import type { DocDefaults, StyleInfo } from '@gladoffice/docx-engine'
-import { headingLevelOf } from '../editor/headings'
+import { headingLevelOf, visibleText } from '../editor/headings'
 
 const BODY_STYLE = /^(normal|body text|text body|standard|default( paragraph style)?)$/i
 const MAX_CHARS = 80
@@ -92,6 +92,7 @@ function runs(
   const out: { chars: number; size: number; bold: boolean }[] = []
   node.descendants((child) => {
     if (!child.isText || !child.text?.trim()) return
+    if (child.marks.some((mark) => mark.attrs.vanish || mark.type.name === 'del')) return
     let size = style?.display?.sizeHalfPoints ?? baseSize
     let bold = style?.display?.bold === true
     for (const mark of child.marks) {
@@ -140,12 +141,13 @@ function look(
   const name = node.type.name
   const paragraph = name === 'docParagraph' || name === 'docListItem'
   const body = paragraph && bodyStyle(node)
-  const text = node.textContent.trim()
+  const seen = visibleText(node, false)
+  const text = seen.trim()
   const parts = paragraph ? runs(node, styleOf(node), baseSize) : []
   const bold = parts.length > 0 && parts.every((p) => p.bold)
   const size = parts.length ? Math.min(...parts.map((p) => p.size)) : bodySize
   // a tab lays out columns (a header row typed with tabs), a break a second line
-  let lineBreak = node.textContent.includes('\t')
+  let lineBreak = seen.includes('\t')
   node.descendants((child) => {
     if (child.type.name === 'hardBreak') lineBreak = true
   })

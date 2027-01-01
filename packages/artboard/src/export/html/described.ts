@@ -12,7 +12,7 @@ const ACTIVE = 'a[href],[role="link"],button,input,select,textarea,audio,video,i
 /** `slide`: 0-based, when the page is a slide, whose title is a heading. */
 export function describeElement(node: HTMLElement, el: CanvasElement, slide?: number): void {
   if (el.type === 'image') {
-    const alt = el.equation ?? el.alt
+    const alt = el.alt ?? el.equation
     const own = [...node.querySelectorAll('img')].find((img) => !img.closest('[aria-hidden]'))
     if (alt && own) own.alt = alt
     return

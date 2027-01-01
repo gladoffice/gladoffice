@@ -7,8 +7,7 @@ import { pageHeight, pxPerInch } from '../utils/pages'
 import { pdfFonts } from '../fonts/pdf-faces'
 import { pictureFonts } from '@gladoffice/fonts/picture'
 import { pageShot } from '../fly-through/shot'
-import { documentText } from '../layout/direction'
-import { documentLanguage } from '../template-rules/detect-lang.mjs'
+import { documentLang } from '../layout/direction'
 import { safeLinkUrl } from '../utils/links'
 import { shownPages } from './print'
 import { foldLayout } from '../fold/fold'
@@ -169,7 +168,7 @@ export async function exportPdf(
     for (const { out, picture, ptPerPx, page } of drawn)
       await addPrintMarks(out, picture, foldLayout(doc, page)?.lines ?? [], ptPerPx)
   // a screen reader's voice, and the name it says for the window
-  const lang = doc.site?.lang ?? documentLanguage(documentText(doc), '').lang
+  const lang = documentLang({ site: doc.site, pages: drawn.map(({ page }) => page) }, '')
   if (lang) pdf.catalog.set(PDFName.of('Lang'), PDFHexString.fromText(lang))
   if (doc.name) pdf.setTitle(doc.name, { showInWindowTitleBar: true })
   const bytes = await pdf.save()

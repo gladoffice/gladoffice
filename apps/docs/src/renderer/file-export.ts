@@ -4,6 +4,7 @@ import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import type { Editor } from '@tiptap/core'
 import { isPlatformCancellation } from '@gladoffice/platform'
 import type { ExportedFile } from '../web/host'
+import { exportedText } from '@gladoffice/docs-core/editor/headings'
 import { waitForFullContent } from '@gladoffice/docs-core/phased-content'
 import { getLang, t } from '@gladoffice/docs-core/i18n/locale'
 import { documentFonts } from './gladoffice-fonts'
@@ -42,7 +43,7 @@ async function named(ctx: FileActionContext) {
   const { documentLanguage } = await import('@gladoffice/templates/detect-lang')
   const { title, language } = await infoAccess(ctx).read()
   const own = language?.[0] ?? ctx.doc?.parsed.docDefaults?.lang
-  const text = ctx.editor?.state.doc.textContent ?? ''
+  const text = ctx.editor ? exportedText(ctx.editor.state.doc) : ''
   return { title, lang: own ?? (documentLanguage(text, '').lang || undefined) }
 }
 

@@ -4,6 +4,7 @@ import { readDataText } from '../exports/data'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, extname, join } from 'node:path'
+import { exportedText } from '@gladoffice/docs-core/editor/headings'
 import { PdfLoadError } from '@gladoffice/pdf2docx'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { csvChoiceFlags, csvToXlsx, sheetNameFromStem } from '../formats/csv'
@@ -554,9 +555,7 @@ async function produce(
       const { stripPicturesIn } = await import('@gladoffice/ooxml-repair/picture')
       const pictures = stripPicturesIn(exported.html)
       const body = await renderMathInHtml(notesInHtml(pictures, exported.notes))
-      const lang = textLanguage(
-        doc.editor.state.doc.textBetween(0, doc.editor.state.doc.content.size, '\n'),
-      )
+      const lang = textLanguage(exportedText(doc.editor.state.doc))
       const html =
         `<!doctype html>\n<html${lang && ` lang="${lang}"`}><head><meta charset="utf-8">` +
         `<title>${escapeMarkup(title)}</title></head>\n<body>\n${body}\n</body></html>\n`

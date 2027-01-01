@@ -42,6 +42,21 @@ it('HTML names its language and keeps the alternative text of pictures; a chart 
     '# Bericht\n\nDie Kosten sind in diesem Jahr nicht gestiegen, und das ist gut.\n',
   )
   expect((await html(md)).text).toContain('<html lang="de">')
+  // hidden text does not reach the page, so it does not name its language
+  writeFileSync(
+    md,
+    `${'Die Kosten sind in diesem Jahr nicht gestiegen, und das ist gut. '.repeat(3)}\n\nThe costs of the year.\n`,
+  )
+  const docx = join(dir, 'hidden.docx')
+  expect((await run(['convert', md, '--to', 'docx', '--out', docx])).code).toBe(0)
+  const parts = unzipSync(readFileSync(docx))
+  const xml = strFromU8(parts['word/document.xml']!)
+  const hidden = xml.replace(/<w:r>(?:<w:rPr>.*?<\/w:rPr>)?/, '<w:r><w:rPr><w:vanish/></w:rPr>')
+  expect(hidden).not.toBe(xml)
+  writeFileSync(docx, zipSync({ ...parts, 'word/document.xml': strToU8(hidden) }))
+  const shown = (await html(docx)).text
+  expect(shown).not.toContain('Kosten')
+  expect(shown).toContain('<html lang="en">')
 })
 
 it('a fenced block of Markdown comes back from Word as it was, indentation too', async () => {

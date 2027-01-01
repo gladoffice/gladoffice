@@ -76,14 +76,15 @@ function groundOf(c: Ctx, t: TextInfo): Ground {
     // a turned fill by its turned outline; under text turned with it (a card and its text in
     // a tilted group) by its own box
     const deg = it.turned && it.frame !== t.item.frame ? tilt(it, t.item.angle) : 0
-    const own = el.type === 'shape' && !!el.path
-    if (
-      deg
-        ? polyArea(clipPoly(turnedPoly(it, deg, true), t.ink)) < 0.5 * area(t.ink)
-        : (own || !covered(paintedCore(it))) &&
-          (el.type !== 'shape' || pathShare(pathPolys(el, it.box), t.ink) < 0.5)
-    )
-      continue
+    if (deg) {
+      if (polyArea(clipPoly(turnedPoly(it, deg, true), t.ink)) < 0.5 * area(t.ink)) continue
+    } else {
+      const outlines = el.type === 'shape' ? pathPolys(el, it.box) : []
+      // one outline says where the shape paints; several may overlap, which even-odd takes for
+      // a hole, so a preset's middle counts too
+      const exact = el.type === 'shape' && (!!el.path || outlines.length === 1)
+      if ((exact || !covered(paintedCore(it))) && pathShare(outlines, t.ink) < 0.5) continue
+    }
     let paint: { rgb: Rgb; a: number } | undefined
     let picture = false
     if (el.type === 'shape') {

@@ -26,6 +26,7 @@ it("a presentation's HTML says its pictures, charts and groups, and its title is
     image('photo', { alt: 'A lake' }),
     image('formula', { equation: 'x^2' }),
     image('ornament', { alt: '' }),
+    image('silent', { equation: 'E=mc^2', alt: '' }),
     { ...createChart(), id: 'chart', alt: 'Sales rise' } as CanvasElement,
     { ...createChart(), id: 'plain' } as CanvasElement,
     { ...createGroup({ children: [image('boat')] }), id: 'boats', alt: 'Two boats' },
@@ -34,11 +35,8 @@ it("a presentation's HTML says its pictures, charts and groups, and its title is
   ])
   const said = (id: string) => [at(id).getAttribute('role'), at(id).getAttribute('aria-label')]
   expect(at('title').getAttribute('role')).toBe('heading')
-  expect(['photo', 'formula', 'ornament'].map((id) => at(id).querySelector('img')!.alt)).toEqual([
-    'A lake',
-    'x^2',
-    '',
-  ])
+  const pictures = ['photo', 'formula', 'ornament', 'silent']
+  expect(pictures.map((id) => at(id).querySelector('img')!.alt)).toEqual(['A lake', 'x^2', '', ''])
   expect(said('chart')).toEqual(['img', 'Sales rise'])
   expect(said('plain')[1]).toContain('Series 1')
   expect(said('boats')).toEqual(['img', 'Two boats'])

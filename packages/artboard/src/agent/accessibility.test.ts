@@ -104,8 +104,9 @@ it("text of too little contrast is the critic's finding", () => {
 })
 
 it("text at the edge of an arrow is measured against the arrow, by its preset's outline", () => {
-  const on = body('on', 105, { color: '#ffffff', fontSize: 16, x: 108, width: 60, height: 24 })
-  const contrast = (extra = {}) => {
+  const label = (text: string, y: number, x: number, width: number, height: number) =>
+    body(text, y, { color: '#ffffff', fontSize: 16, x, width, height })
+  const contrast = (extra = {}, on = label('on', 105, 108, 60, 24)) => {
     const arrow = createShape({
       ...{ id: 'arrow', shapeId: 'prst:homePlate', x: 100, y: 100, width: 300, height: 120 },
       ...{ fill: '#0b5563', ...extra },
@@ -117,6 +118,10 @@ it("text at the edge of an arrow is measured against the arrow, by its preset's 
   expect(contrast()).toEqual([])
   // white on the page's white, beyond the corner the flipped arrow leaves free
   expect(contrast({ flipH: true, adjust: { adj: 100000 } })).toEqual(['on'])
+  // near the middle of its box, and still beyond its point
+  const pointed = { width: 180, adjust: { adj: 100000 } }
+  expect(contrast(pointed, label('Hub', 114, 230, 40, 20))).toEqual(['Hub'])
+  expect(contrast(pointed, label('Hub', 150, 130, 40, 20))).toEqual([])
 })
 
 it('a described group is something on the slide, which needs a title', () => {

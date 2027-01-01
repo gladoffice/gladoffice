@@ -15,9 +15,9 @@ import { FILE_NAME_ALT, isFileName, namesColumns } from '@gladoffice/platform/ac
 import { contrastNeeded, contrastRatio } from '@gladoffice/platform/contrast'
 import { fakeHeadings } from './accessibility/fake-heading'
 import { blockNumber } from './ai/block-numbers'
-import { isTrackedDeleted, liveText } from './ai/doc-utils'
+import { isTrackedDeleted } from './ai/doc-utils'
 import type { Op } from './ai/ops'
-import { headingLevelOf } from './editor/headings'
+import { exportedText, headingLevelOf, visibleText } from './editor/headings'
 import { highlightCss } from './editor/marks'
 import { runPicturesIn } from './editor/run-picture'
 import { hexColor } from './editor/text-color'
@@ -95,7 +95,7 @@ export function checkAccessibility(input: AccessibilityInput): AccessibilityFind
   let title = ''
   doc.forEach((node, pos, block) => {
     if (isTrackedDeleted(node)) return
-    const text = liveText(node).trim()
+    const text = visibleText(node, false).trim()
     if (/^title$/i.test(styles.get(String(node.attrs.styleId))?.name ?? '')) title ||= text
     const target = { blockIndexes: [block] }
     const whole = { block, from: pos, to: pos + node.nodeSize, text }
@@ -161,12 +161,12 @@ export function checkAccessibility(input: AccessibilityInput): AccessibilityFind
         message:
           'the table marks no header row, so a screen reader cannot name the columns; the suggested op repeats its first row as header',
         ...whole,
-        text: first.textBetween(0, first.content.size, ' ').trim(),
+        text: exportedText(first).replace(/\n/g, ' ').trim(),
         fix: { op: 'setTableLayout', target, repeatHeaderRows: 1 },
       })
     checkText(node, pos, block, input, out)
   })
-  if (!doc.textContent.trim()) return out
+  if (!exportedText(doc).trim()) return out
 
   const base = [...styles.values()].find((s) => s.type === 'paragraph' && s.isDefault)
   if (!input.languages?.length && !docDefaults?.lang && !base?.display?.lang)
@@ -225,7 +225,7 @@ function hasHeader(table: PmNode): boolean {
         cell.descendants((node) => void (strong &&= !node.isText || !!markOf(node, 'bold')))
         const { bold, fill, styleFill } = cell.attrs
         return {
-          text: cell.textBetween(0, cell.content.size, ' ').trim(),
+          text: exportedText(cell).trim(),
           strong: strong || !!(bold || fill || styleFill),
         }
       }),
@@ -273,7 +273,7 @@ const NO_ALT =
 /** the text next to a block, which tells the reader of the list which picture is meant */
 function beside(doc: PmNode, block: number): string {
   for (const i of [block + 1, block - 1]) {
-    const text = i >= 0 && i < doc.childCount ? doc.child(i).textContent.trim() : ''
+    const text = i >= 0 && i < doc.childCount ? visibleText(doc.child(i), false).trim() : ''
     if (text) return text
   }
   return ''
@@ -363,7 +363,7 @@ function checkText(
       const seen = pairs.get(ink + fill)
       if (seen) {
         seen.to = to
-        seen.text = node.textBetween(seen.from! - pos - 1, to - pos - 1, ' ').trim()
+        seen.text = visibleText(node.cut(seen.from! - pos - 1, to - pos - 1), false).trim()
         return
       }
       pairs.set(ink + fill, {

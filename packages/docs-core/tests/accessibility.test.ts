@@ -33,8 +33,10 @@ const row = (cells: string[], trPr = '') =>
   `<w:tr>${trPr}${cells.map((c) => `<w:tc><w:p>${r(c)}</w:p></w:tc>`).join('')}</w:tr>`
 const table = (trPr = '') => `<w:tbl>${row(['Item', 'Price'], trPr)}${row(['Tea', '3'])}</w:tbl>`
 
-async function open(bodyXml: string) {
-  const parsed = await parseDocx(await buildDocx({ bodyXml, withImage: true }))
+async function open(bodyXml: string, more: { extraStylesXml?: string } = {}) {
+  const parsed = await parseDocx(
+    await buildDocx({ bodyXml, withImage: true, withNumbering: true, ...more }),
+  )
   const editor = new Editor({
     element: document.createElement('div'),
     extensions: editorExtensions,
@@ -180,6 +182,27 @@ describe('a fix does not disturb what stands around it', () => {
     expect(levels).toEqual([1, 2, 2, 3, 2, 1, 2])
   })
 
+  it('a heading beside it that has a number of its own keeps it', async () => {
+    const number = '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="2"/></w:numPr>'
+    const doc = await open(
+      heading(1, 'Report') +
+        heading(3, 'North') +
+        p(r('South'), `<w:pStyle w:val="Heading3"/>${number}`) +
+        body,
+      {
+        extraStylesXml:
+          '<w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/>' +
+          '<w:pPr><w:outlineLvl w:val="2"/></w:pPr></w:style>',
+      },
+    )
+    doc.editor.storage.listNumbering.styles = doc.parsed.styles
+    const [skip] = check(doc)
+    expect(skip!.fix!.target).toEqual({ blockIndexes: [1, 2] })
+    run(doc.editor, skip!.fix!)
+    expect(check(doc)).toEqual([])
+    expect((await saved(doc)).xml).toContain(`<w:pStyle w:val="Heading2"/>${number}`)
+  })
+
   it('a bold line becomes a heading under the headings there are, not one beside the first level', async () => {
     const line = (text: string) => p(r(text, '<w:b/>')) + body
     const doc = await open(heading(1, 'Report') + body + line('Costs') + line('Staff'))
@@ -305,6 +328,30 @@ describe('the document', () => {
     expect(check(doc, { title: '' }).map((f) => f.fix)).toEqual([
       { op: 'setDocumentInfo', title: 'Report' },
     ])
+  })
+
+  it('hidden text is in no finding and no fix', async () => {
+    const secret = r('SECRET', '<w:vanish/>')
+    const doc = await open(
+      p(r('Report') + secret, '<w:pStyle w:val="Heading1"/>') +
+        p(secret) +
+        p(picture(PLAIN)) +
+        p(secret) +
+        p(r('Costs', '<w:b/>') + secret) +
+        body +
+        table().replaceAll('</w:p>', `${secret}</w:p>`) +
+        p(r('Pale', '<w:color w:val="DDDDDD"/>') + secret + r('ink', '<w:color w:val="DDDDDD"/>')),
+    )
+    const found = check(doc, { title: '' })
+    expect(JSON.stringify(found)).not.toContain('SECRET')
+    expect(found.map((f) => f.rule)).toEqual([
+      'missing_alt_text',
+      'fake_heading',
+      'table_header',
+      'low_contrast',
+      'no_title',
+    ])
+    expect(check(await open(p(secret)), { title: '' })).toEqual([])
   })
 
   it('a missing language and title are found with their fixes; an empty document has nothing to say', async () => {
