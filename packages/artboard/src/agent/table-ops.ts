@@ -33,6 +33,7 @@ import {
   insertColumn,
   insertRow,
   mergeCells,
+  mergeWithRight,
   spanOwner,
   splitCell,
   TABLE_STYLES,
@@ -388,7 +389,11 @@ export function applyTableOp(doc: ArtboardDocument, op: TableOp): OpRecord {
       if (op.row >= t.rows.length || op.col >= t.columns.length)
         throw new OpError(`cell ${op.row},${op.col} is outside the table`, 'out_of_range')
       if (op.kind === 'split') splitCell(t, op.row, op.col)
-      else if (!mergeCells(t, op.row, op.col, op.kind === 'merge-right' ? 'right' : 'down'))
+      else if (
+        !(op.kind === 'merge-right'
+          ? mergeWithRight(t, op.row, op.col)
+          : mergeCells(t, op.row, op.col, 'down'))
+      )
         throw new OpError('only whole, unmerged neighbouring cells inside the table can merge')
       return { op: op.op, id: t.id }
     }

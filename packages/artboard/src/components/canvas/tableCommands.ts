@@ -7,7 +7,7 @@ import type { CanvasElement, TableCell, TableElement } from '../../types'
 import {
   deleteColumn,
   deleteRow,
-  insertColumn,
+  insertColumnBeside,
   insertRow,
   mergeCells,
   mergeWithRight,
@@ -57,8 +57,14 @@ export function tableMenuItems(table: TableElement): MenuItem[] {
   return [
     { label: t('Insert row above'), onClick: run((x) => insertRow(x, at.row, 'above')) },
     { label: t('Insert row below'), onClick: run((x) => insertRow(x, at.row, 'below')) },
-    { label: t('Insert column left'), onClick: run((x) => insertColumn(x, at.col, 'left')) },
-    { label: t('Insert column right'), onClick: run((x) => insertColumn(x, at.col, 'right')) },
+    {
+      label: t('Insert column left'),
+      onClick: run((x) => insertColumnBeside(x, at.row, at.col, 'left')),
+    },
+    {
+      label: t('Insert column right'),
+      onClick: run((x) => insertColumnBeside(x, at.row, at.col, 'right')),
+    },
     {
       label: t('Delete row'),
       disabled: table.rows.length <= 1,

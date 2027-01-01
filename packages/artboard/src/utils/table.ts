@@ -281,12 +281,12 @@ export function spanOwner(t: TableElement, row: number, col: number): { row: num
   return { row, col }
 }
 
-/** Undo every merge that crosses `index` along `axis`, so the grid can change there. */
-function unmergeAcross(t: TableElement, axis: 'row' | 'col', index: number): void {
+/** Undo every merge that covers both `from` and `to` along `axis`, so the grid can change there. */
+function unmergeAcross(t: TableElement, axis: 'row' | 'col', from: number, to = from): void {
   for (const box of cellBoxes(t)) {
     const start = axis === 'row' ? box.row : box.col
     const span = axis === 'row' ? (box.cell.rowSpan ?? 1) : (box.cell.colSpan ?? 1)
-    if (span > 1 && start <= index && index < start + span) splitCell(t, box.row, box.col)
+    if (span > 1 && start <= from && to < start + span) splitCell(t, box.row, box.col)
   }
 }
 
@@ -318,22 +318,30 @@ function likeWhich(i: number, before: boolean, count: number, first = false, las
 
 export function insertRow(t: TableElement, row: number, where: 'above' | 'below'): void {
   const at = where === 'above' ? row : row + 1
-  unmergeAcross(t, 'row', Math.min(at, t.rows.length - 1))
+  unmergeAcross(t, 'row', at - 1, at)
   const from = likeWhich(row, where === 'above', t.rows.length, t.firstRow, t.lastRow)
   const height = t.rows[from]?.height ?? 60
   t.rows.splice(at, 0, { height, cells: t.columns.map((_, c) => cellLike(t, from, c)) })
   fit(t)
 }
 
-/** `left` and `right` as seen: in a right-to-left table the column before stands at the right */
-export function insertColumn(
+/** `side` as seen: in a right-to-left table the column before the cell stands at its right */
+export function insertColumnBeside(
   t: TableElement,
+  row: number,
   col: number,
-  where: 'before' | 'after' | 'left' | 'right',
+  side: 'left' | 'right',
 ): void {
-  const before = where === 'before' || where === (t.rtl ? 'right' : 'left')
+  const own = spanOwner(t, row, col)
+  const span = t.rows[own.row]?.cells[own.col]?.colSpan ?? 1
+  if (side === (t.rtl ? 'right' : 'left')) insertColumn(t, own.col, 'before')
+  else insertColumn(t, own.col + span - 1, 'after')
+}
+
+export function insertColumn(t: TableElement, col: number, where: 'before' | 'after'): void {
+  const before = where === 'before'
   const at = before ? col : col + 1
-  unmergeAcross(t, 'col', Math.min(at, t.columns.length - 1))
+  unmergeAcross(t, 'col', at - 1, at)
   const from = likeWhich(col, before, t.columns.length, t.firstCol, t.lastCol)
   const cells = t.rows.map((_, r) => cellLike(t, r, from))
   t.columns.splice(at, 0, t.columns[from] ?? 200)
@@ -373,7 +381,18 @@ const joinText = (a: TableCell, b: TableCell): Pick<TableCell, 'text' | 'paragra
 export function mergeWithRight(t: TableElement, row: number, col: number): boolean {
   if (!t.rtl) return mergeCells(t, row, col, 'right')
   const own = spanOwner(t, row, col)
-  return own.col > 0 && mergeCells(t, own.row, own.col - 1, 'right')
+  const { rowSpan = 1, colSpan = 1 } = t.rows[own.row]!.cells[own.col]!
+  const start = own.col - 1
+  // as mergeCells: only whole, unmerged cells can join
+  for (let r = own.row; r < own.row + rowSpan; r++) {
+    const c = t.rows[r]?.cells[start]
+    if (!c || c.merged || (c.colSpan ?? 1) > 1 || (c.rowSpan ?? 1) > 1) return false
+  }
+  // the span starts at the joined column now: taken apart, then merged from there
+  splitCell(t, own.row, own.col)
+  for (let i = 1; i < rowSpan; i++) mergeCells(t, own.row, start, 'down')
+  for (let i = 0; i < colSpan; i++) mergeCells(t, own.row, start, 'right')
+  return true
 }
 
 /** Merge a cell with the next one in its row or the one below; their texts join. */

@@ -22,7 +22,7 @@
   import {
     deleteColumn,
     deleteRow,
-    insertColumn,
+    insertColumnBeside,
     insertRow,
     mergeCells,
     mergeWithRight,
@@ -99,14 +99,14 @@
 <IconBtn
   label={t('Insert column left')}
   data-command="toolbar.table.Insert column left"
-  onclick={() => change((t) => insertColumn(t, at.col, 'left'))}
+  onclick={() => change((t) => insertColumnBeside(t, at.row, at.col, 'left'))}
 >
   <Icon icon={BetweenVerticalStart} size={15} />
 </IconBtn>
 <IconBtn
   label={t('Insert column right')}
   data-command="toolbar.table.Insert column right"
-  onclick={() => change((t) => insertColumn(t, at.col, 'right'))}
+  onclick={() => change((t) => insertColumnBeside(t, at.row, at.col, 'right'))}
 >
   <Icon icon={BetweenVerticalEnd} size={15} />
 </IconBtn>

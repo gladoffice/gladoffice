@@ -12,6 +12,7 @@ import {
   deleteColumn,
   deleteRow,
   insertColumn,
+  insertColumnBeside,
   mergeWithRight,
   insertRow,
   mergeCells,
@@ -51,7 +52,7 @@ describe('table rows and columns insert, delete, merge and split', () => {
     expect(t.rows[1]!.cells).toEqual([like('#eee'), like('#eee')])
     insertRow(t, 3, 'below')
     expect(t.rows[4]!.cells).toEqual([{ ...like('#ddd'), verticalAlign: 'middle' }, { text: '' }])
-    insertColumn(t, 0, 'left')
+    insertColumn(t, 0, 'before')
     expect(t.rows.map((r) => r.cells[0]!.fill)).toEqual(['#000', '#eee', '#eee', '#ddd', '#ddd'])
     // a copy: changing one leaves the other
     t.rows[4]!.cells[0]!.borders!.top!.width = 5
@@ -88,7 +89,7 @@ describe('table rows and columns insert, delete, merge and split', () => {
     t.rows[0]!.cells[0]!.text = 'a'
     t.rows[1]!.cells[1]!.text = 'd'
     insertRow(t, 0, 'below')
-    insertColumn(t, 0, 'right')
+    insertColumn(t, 0, 'after')
     expect(texts(t)).toEqual([
       ['a', '', ''],
       ['', '', ''],
@@ -110,9 +111,9 @@ describe('table rows and columns insert, delete, merge and split', () => {
     t.rtl = true
     t.rows[0]!.cells = [{ text: 'first' }, { text: 'second' }]
     // the first column stands at the right
-    insertColumn(t, 0, 'left')
+    insertColumnBeside(t, 0, 0, 'left')
     expect(texts(t)).toEqual([['first', '', 'second']])
-    insertColumn(t, 0, 'right')
+    insertColumnBeside(t, 0, 0, 'right')
     expect(texts(t)).toEqual([['', 'first', '', 'second']])
     // an op counts columns, whatever the side
     insertColumn(t, 3, 'after')
@@ -120,6 +121,29 @@ describe('table rows and columns insert, delete, merge and split', () => {
     expect(mergeWithRight(t, 0, 0)).toBe(false)
     expect(mergeWithRight(t, 0, 3)).toBe(true)
     expect(t.rows[0]!.cells[2]!).toMatchObject({ colSpan: 2, text: 'second' })
+  })
+
+  it('a merged cell of a right-to-left table goes on merging to the right', () => {
+    const t = createTable({ rows: 2, cols: 3, width: 300, height: 100 })
+    t.rtl = true
+    t.rows[0]!.cells = [{ text: 'a' }, { text: 'b' }, { text: 'c' }]
+    expect(mergeWithRight(t, 0, 2)).toBe(true)
+    expect(mergeWithRight(t, 0, 2)).toBe(true)
+    expect(t.rows[0]!.cells[0]).toMatchObject({ colSpan: 3, text: 'a\nb\nc' })
+    expect(mergeWithRight(t, 0, 0)).toBe(false)
+  })
+
+  it('a column beside a merged cell leaves it whole, on either side and in either direction', () => {
+    for (const rtl of [false, true])
+      for (const side of ['left', 'right'] as const) {
+        const t = createTable({ rows: 2, cols: 2, width: 200, height: 100 })
+        if (rtl) t.rtl = true
+        t.rows[0]!.cells[0]!.text = 'heading'
+        mergeCells(t, 0, 0, 'right')
+        insertColumnBeside(t, 0, 0, side)
+        const at = side === (rtl ? 'right' : 'left') ? 1 : 0
+        expect(t.rows[0]!.cells[at]).toMatchObject({ colSpan: 2, text: 'heading' })
+      }
   })
 
   it('merging keeps the texts and splitting gives the cells back', () => {
