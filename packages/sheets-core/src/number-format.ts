@@ -119,7 +119,7 @@ export function formatPattern(
       }
     }
   }
-  const meridiem = singleLetterMeridiem(pattern)
+  const meridiem = ownMeridiem(pattern)
   const exponent = lowercaseExponentPattern(pattern)
   try {
     const text = numfmt.format(hostLocalePattern(exponent ?? meridiem?.pattern ?? pattern), value, {
@@ -171,16 +171,16 @@ function lowercaseExponentPattern(pattern: string): string | null {
 
 // eslint-disable-next-line no-control-regex -- match the delimiters around a meridiem marker
 const MERIDIEM_MARK = /\u0001([^\u0002]*)\u0002/g
+const MERIDIEM = /a\/p|上午\/下午/i
 
 /**
  * Excel's one-letter `a/p` (`A/P`) marker: the hours run 1 to 12 and the marker shows `a` or `p`
- * in the case written. numfmt knows only AM/PM, so each marker becomes AM/PM between two
- * control characters that mark it in the text. Null when the pattern has no such marker.
+ * in the case written; Chinese Excel's marker shows its own two words the same way. numfmt
+ * knows only AM/PM, so each marker becomes AM/PM between two control characters that mark it
+ * in the text. Null when the pattern has no such marker.
  */
-function singleLetterMeridiem(
-  pattern: string,
-): { pattern: string; letters: [string, string][] } | null {
-  if (!/a\/p/i.test(pattern)) return null
+function ownMeridiem(pattern: string): { pattern: string; letters: [string, string][] } | null {
+  if (!MERIDIEM.test(pattern)) return null
   const letters: [string, string][] = []
   let out = ''
   for (let index = 0; index < pattern.length; index += 1) {
@@ -193,11 +193,14 @@ function singleLetterMeridiem(
     } else if (character === '\\' || character === '_' || character === '*') {
       out += pattern.slice(index, index + 2)
       index += 1
-    } else if (/^a\/p$/i.test(pattern.slice(index, index + 3))) {
-      letters.push([character, pattern[index + 2]!])
-      out += '"\u0001"AM/PM"\u0002"'
-      index += 2
-    } else out += character
+    } else {
+      const marker = MERIDIEM.exec(pattern.slice(index, index + 5))
+      if (marker?.index === 0) {
+        letters.push(marker[0].split('/') as [string, string])
+        out += '"\u0001"AM/PM"\u0002"'
+        index += marker[0].length - 1
+      } else out += character
+    }
   }
   return letters.length ? { pattern: out, letters } : null
 }
@@ -498,8 +501,10 @@ export function excelNumberText(
     }
   }
   text = numeralShapeText(pattern, text) ?? text
-  // numfmt alone (Univer's grid text) cannot read a lowercase exponent: `plain` holds the correction
-  return text === plain && lowercaseExponentPattern(pattern) === null ? null : text
+  // numfmt alone (Univer's grid text) cannot read a lowercase exponent or such a marker: `plain`
+  // holds the correction
+  const corrected = lowercaseExponentPattern(pattern) ?? ownMeridiem(pattern)
+  return text === plain && corrected === null ? null : text
 }
 
 /** The text Excel shows for a value under a pattern, without the width rules (General unshrunk, no fill, no ####). */

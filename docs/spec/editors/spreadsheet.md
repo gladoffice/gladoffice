@@ -861,13 +861,20 @@ last column (XFD) are LET names, not a column range`.
   digits, ten thousand and hundred million between them, one zero for a run of zeros, `-` and the
   decimal point kept, decimals digit by digit). `[$-404]`, `[$-C04]` and `[$-1404]` give
   the Traditional forms; a Japanese or Korean locale tag, `[DBNum3]`,
-  digit placeholders (`0`, `#`) and dates keep Arabic digits. Display only: the
+  digit placeholders (`0`, `#`) and years of two digits keep Arabic digits. Dates and times read
+  as the Chinese entries of Excel's Format Cells show them (2027-01-01; before, they kept Arabic
+  digits): the year and a leading zero digit by digit, months, days and hours as numbers, ten
+  without a one before it; the Chinese marker for morning and afternoon (U+4E0A U+5348 `/`
+  U+4E0B U+5348) makes a 12-hour clock as `AM/PM` does. Display only: the
   formula bar, copies and the file keep the number. Acceptance (unit,
   `packages/sheets-core/tests/numfmt-dbnum.test.ts`):
   `[DBNum2] General reads a number out in financial numerals`,
   `[DBNum1] General reads a number out in ordinary numerals`,
   `zeros, decimals and signs read as Excel shows them`,
   `Traditional locales use Traditional numerals`,
+  `dates and times read as the Chinese formats of Excel’s Format Cells show them`,
+  `shows the Chinese marker for morning and afternoon on a 12-hour clock`
+  (`number-format.test.ts`),
   `formats without General or with a non-Chinese locale are left alone`.
 - **One number formatter for the grid and the text (2026-11-24, from the Sheets fidelity
   harness, `tools/sheets-fidelity`):** the grid (`numfmt-fix.ts`) and `displayText` (the CLI's
