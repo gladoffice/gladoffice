@@ -59,4 +59,9 @@
   })
 </script>
 
-<div class="code-project-text" data-project-text={file.path} bind:this={host}></div>
+<div
+  class="code-project-text"
+  class:code-ltr={!['plain', 'markdown'].includes(syntaxFor(file.path))}
+  data-project-text={file.path}
+  bind:this={host}
+></div>

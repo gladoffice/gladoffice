@@ -4783,6 +4783,8 @@ time`). Keys ("Ctrl + ← ↑ → ↓") and the letters inside an icon stay left
   `a document’s printed page keeps its margins in a right-to-left interface`,
   `a slide drawn smaller than it is keeps its place in a right-to-left interface`
   (`packages/ui/tests/right-to-left-css.test.ts`),
+  `code runs left to right in every language, prose follows the interface`
+  (`apps/code/tests/mount.test.ts`),
   `left and right change places right to left, the rows keep their order`
   (`packages/ui/tests/color-palette.test.ts`).
 - **One UI font.** Every editor's chrome, the shell bar, the File row and tooltips use
