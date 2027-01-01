@@ -2,7 +2,6 @@
 // Tools › Timer (docs/spec/tools.md, Timer). No test makes a sound: Web Audio is a stand-in.
 import { screen } from '@testing-library/dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { cleanup, click, input, show } from './tools-harness'
 
 const notify = vi.hoisted(() => vi.fn())
 vi.mock('../../src/lib/notices.svelte', () => ({ notify }))
@@ -28,11 +27,17 @@ class SilentAudio {
 const COUNTDOWNS = 'gladoffice.tools.countdowns'
 const MINUTE = 60_000
 
+// Svelte comes anew with each page, and the harness with it
+let page: typeof import('./tools-harness')
+const click = (target: Element) => page.click(target)
+const input = (target: Element, value: string) => page.input(target, value)
+
 /** the tool as a fresh page of the app opens it */
 async function open() {
   vi.resetModules()
+  page = await import('./tools-harness')
   const { default: Tool } = await import('../../src/tools/timer/Tool.svelte')
-  return show(Tool)
+  return page.show(Tool)
 }
 const digits = () => screen.getAllByRole('timer').map((each) => each.textContent)
 const press = (name: string) => click(screen.getByRole('button', { name }))
@@ -50,7 +55,7 @@ beforeEach(() => {
   notify.mockClear()
 })
 afterEach(async () => {
-  await cleanup()
+  await page.cleanup()
   vi.useRealTimers()
   vi.unstubAllGlobals()
 })
