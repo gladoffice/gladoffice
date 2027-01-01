@@ -22,10 +22,10 @@
     "@gladoffice/ui": "*",
     "@gladoffice/viewer-email": "*",
     "@gladoffice/viewer-kit": "*",
-    "@lezer/common": "^1.5.2",
+    "@lezer/common": "^1.5.7",
     "@lezer/highlight": "^1.2.5",
-    "@lezer/javascript": "1.5.4",
-    "@lezer/python": "1.1.19",
+    "@lezer/javascript": "1.5.8",
+    "@lezer/python": "1.1.22",
     "marked": "^17.0.6",
     "pdf-lib": "^1.17.1",
     "svelte": "^5.61.1"
