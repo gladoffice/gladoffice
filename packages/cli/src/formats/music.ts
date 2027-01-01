@@ -200,7 +200,6 @@ export async function musicSound(doc: MusicDoc): Promise<ScoreSound> {
   if (measured?.score !== score) {
     await loadMusicData(doc)
     const { scoreMeter } = await import('@gladoffice/audio-core/score-sound')
-    // not a `MusicRenderer`, which holds every segment: gigabytes for a long orchestral score
     const { end, hear, figures } = scoreMeter(doc, SAMPLE_RATE)
     const { left, right } = renderScore(doc, { to: end, hear })
     measured = { score, sound: figures([left, right]) }

@@ -100,15 +100,16 @@ export function outputStage(master: Master): (x: number) => number {
 
 /**
  * The whole master over two channels in place, the compressor starting at rest at the
- * first sample (the piece's start). With the compressor off this is the schema 3 chain.
+ * first sample (the piece's start), or going on from the span before when one is given.
+ * With the compressor off this is the schema 3 chain.
  */
 export function applyMaster(
   master: Master,
   left: Float32Array,
   right: Float32Array,
   sampleRate: number,
+  compressor = compressorFor(master, sampleRate),
 ): void {
-  const compressor = compressorFor(master, sampleRate)
   if (!compressor) {
     // the schema 3 chain, unchanged to the bit
     const drive = dbToGain(master.driveDb)

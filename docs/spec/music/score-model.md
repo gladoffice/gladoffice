@@ -552,9 +552,9 @@ interface Master {
 - **Deterministic and exact in parts.** The detector starts at 0 at the piece's first
   sample and is rounded to a 32-bit float after every sample. A partial render with the
   compressor mixes and runs the detector from the piece's start, so it still equals the
-  slice of a full render; the incremental renderer continues the detector from its state
-  before the changed span and stops recomputing once that state equals the old one after
-  the span (Incremental rendering).
+  slice of a full render; the editor's renderer, for an edit or from a later place, starts
+  the detector at rest a second before the reverb's warm-up and matches a full render to below
+  −90 dBFS (Incremental rendering).
 
 #### Lyrics and blended chords
 

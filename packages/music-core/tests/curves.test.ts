@@ -13,7 +13,7 @@ import {
   type MusicDoc,
 } from '../src'
 import { scoreStems } from '../src/synth/stems'
-import { undoable } from './helpers'
+import { patched, undoable } from './helpers'
 
 beforeAll(loadLateOps)
 
@@ -93,21 +93,19 @@ it('update, a patch, progressive and renderScore agree with curves', () => {
   ])
   const whole = render(shaped)
   const renderer = new MusicRenderer(SR)
-  renderer.update(plain)
   const near = (got: Float32Array, want: Float32Array) =>
     expect(got.reduce((worst, x, i) => Math.max(worst, Math.abs(x - want[i]!)), 0)).toBeLessThan(
       2e-6,
     )
-  const patched = renderer.update(shaped)
-  expect(patched.stats.full).toBe(false)
-  near(patched.left, whole.left)
-  near(patched.right, whole.right)
+  const edited = patched(renderer, plain, shaped)
+  near(edited.left, whole.left)
+  near(edited.right, whole.right)
   const steps = new MusicRenderer(SR).progressive(shaped)
   const left = new Float32Array(steps.length)
   for (let part = steps.next(SR); part; part = steps.next(SR)) left.set(part.left, part.from)
   near(left, whole.left)
   // taken away again, the song sounds as before
-  near(renderer.update(plain).left, render(plain).left)
+  near(patched(renderer, shaped, plain).left, render(plain).left)
 })
 
 it('a track whose pan moves is measured with its whole power, and its stem moves as in the mix', () => {
@@ -118,9 +116,13 @@ it('a track whose pan moves is measured with its whole power, and its stem moves
       2e-6,
     )
   const [still, panned] = [plain, moving].map((doc) => {
-    const renderer = new MusicRenderer(SR)
-    renderer.update(doc)
-    return renderer.dryTrack('melody')
+    // in pieces that end inside the segments
+    const alone: number[] = []
+    const pass = new MusicRenderer(SR).progressive(doc, 0, Infinity, (track, [part]) => {
+      if (track === 'melody') for (const x of part!) alone.push(x)
+    })
+    while (pass.next(3_001));
+    return Float32Array.from(alone)
   })
   near(panned!, still!)
   let heard: Float32Array | undefined

@@ -7,7 +7,12 @@
  * first one, then the exact render from the start.
  */
 // the engine alone, without the op and file schemas (zod)
-import { MusicRenderer, type ProgressiveRender } from '@gladoffice/music-core/engine'
+import {
+  MusicRenderer,
+  type ProgressiveRender,
+  type RenderChunk,
+  type ScorePlan,
+} from '@gladoffice/music-core/engine'
 import { loadDataFor, setDataSource } from '@gladoffice/music-core/data'
 import type { MusicDoc, Track } from '@gladoffice/music-core'
 import type { StemPart } from '@gladoffice/music-core/stem-files'
@@ -34,6 +39,8 @@ export interface RenderRequest {
   doc: MusicDoc
   /** seconds: where playback wants sound first (default the start) */
   from?: number
+  /** the finished render the page holds: an edit sends only what changed since */
+  have?: number
 }
 /** Fetch the data files of these tracks' presets now, before any render needs them. */
 export interface PreloadRequest {
@@ -70,7 +77,7 @@ export type WorkerRequest =
 export type RenderReply =
   | { id: number; error: string }
   | { id: number; kind: 'sound'; sound: ScoreSound | string }
-  /** the whole render at once (an edit patched the last one) */
+  /** the whole render at once (the page renders without a Worker) */
   | {
       id: number
       kind?: 'full'
@@ -79,11 +86,15 @@ export type RenderReply =
       sampleRate: number
       ms: number
       rendered: number
-      full: boolean
     }
-  /** a progressive render starts: `length` samples; chunks follow */
-  | { id: number; kind: 'begin'; length: number; sampleRate: number }
-  /** samples from `from`; `exact` ones equal the full render, the others match it to −90 dB */
+  /** an edit: what changed in the render the page has */
+  | { id: number; kind: 'patch'; parts: RenderChunk[]; ms: number; rendered: number }
+  /** a progressive render starts: `length` samples, a `long` piece or not; chunks follow */
+  | { id: number; kind: 'begin'; length: number; sampleRate: number; long: boolean }
+  /**
+   * samples from `from`; `exact` ones are not rendered again. They equal the full render, except
+   * in a long piece, where they may match it to −90 dB, as the others do
+   */
   | {
       id: number
       kind: 'chunk'
@@ -92,23 +103,29 @@ export type RenderReply =
       right: Float32Array
       exact: boolean
     }
-  /** every sample has been sent exactly */
+  /** every sample has been sent, none to be rendered again */
   | { id: number; kind: 'done'; ms: number; rendered: number }
 
-/** Seconds of segments (or of a short piece) rendered at once; more goes progressive. */
-const QUICK_BUDGET_SECONDS = 20
+/** A piece of at most this many seconds is rendered at once; a longer one goes progressive. */
+const SHORT_SECONDS = 20
+/** Seconds rendered at once for an edit, warm-ups counted; more goes progressive. */
+const PATCH_SECONDS = 60
 /** The first chunk's length, doubling up to the longest. */
 const FIRST_CHUNK_SECONDS = 1
 const LONGEST_CHUNK_SECONDS = 8
 
 const renderer = new MusicRenderer()
 let latest = 0
+/** finished renders the page may hold, by id */
+const finished = new Map<number, ScorePlan>()
 
 interface Job {
   id: number
-  doc: MusicDoc
+  plan: ScorePlan
   began: number
   pass: ProgressiveRender
+  /** where what needs no second render starts */
+  until: number
   chunk: number
   rendered: number
   /** a seek waiting to be taken up before the next chunk, in samples */
@@ -126,10 +143,10 @@ const fail = (id: number, error: unknown) =>
 /** Restart the job's progressive render at `from` samples, unless it already covers it. */
 function seekJob(current: Job, from: number): void {
   const pass = current.pass
-  const covered = pass.start <= from && from <= pass.position
+  const covered = (pass.start <= from && from <= pass.position) || from >= current.until
   if (covered) return
   current.rendered += pass.rendered
-  current.pass = renderer.progressive(current.doc, from)
+  current.pass = renderer.progressive(current.plan, from, current.until)
   current.chunk = FIRST_CHUNK_SECONDS * renderer.sampleRate
 }
 
@@ -155,17 +172,20 @@ async function pump(): Promise<void> {
               from: chunk.from,
               left: chunk.left,
               right: chunk.right,
-              exact: pass.exact,
+              exact: pass.exact || current.plan.long,
             } satisfies RenderReply,
             { transfer: [chunk.left.buffer, chunk.right.buffer] },
           )
         } else if (!pass.exact) {
-          // the rest, exactly, from the start (the segments are cached by now)
+          // the rest, exactly, from the start: of a long piece only what is missing, as its
+          // segments are no longer held and would take minutes again
+          if (current.plan.long) current.until = pass.start
           current.rendered += pass.rendered
-          current.pass = renderer.progressive(current.doc, 0)
+          current.pass = renderer.progressive(current.plan, 0, current.until)
           current.chunk = LONGEST_CHUNK_SECONDS * renderer.sampleRate
         } else {
           job = null
+          finished.set(current.id, current.plan)
           postMessage({
             id: current.id,
             kind: 'done',
@@ -193,37 +213,43 @@ async function render(request: RenderRequest): Promise<void> {
     await loadDataFor(request.doc)
     if (request.id !== latest) return
     const sr = renderer.sampleRate
-    if (renderer.quickUpdate(request.doc, QUICK_BUDGET_SECONDS * sr)) {
-      job = null
-      const result = renderer.update(request.doc)
+    const plan = renderer.plan(request.doc)
+    for (const id of finished.keys()) if (id !== request.have) finished.delete(id)
+    const before = finished.get(request.have ?? 0)
+    const spans = before && renderer.changes(before, plan)
+    const work = spans?.reduce((sum, [from, to]) => sum + plan.settle + to - from, 0)
+    if (spans && work! <= PATCH_SECONDS * sr) {
+      const passes = spans.map(([from, to]) => renderer.progressive(plan, from, to))
+      const parts = passes.map((pass) => pass.next(pass.end)!)
+      finished.set(request.id, plan)
       postMessage(
         {
           id: request.id,
-          kind: 'full',
-          left: result.left,
-          right: result.right,
-          sampleRate: result.sampleRate,
+          kind: 'patch',
+          parts,
           ms: performance.now() - began,
-          rendered: result.stats.rendered,
-          full: result.stats.full,
+          rendered: passes.reduce((sum, pass) => sum + pass.rendered, 0),
         } satisfies RenderReply,
-        { transfer: [result.left.buffer, result.right.buffer] },
+        { transfer: parts.flatMap(({ left, right }) => [left.buffer, right.buffer]) },
       )
       return
     }
-    const pass = renderer.progressive(request.doc, Math.round((request.from ?? 0) * sr))
+    const short = plan.length <= SHORT_SECONDS * sr
+    const pass = renderer.progressive(plan, short ? 0 : (request.from ?? 0) * sr)
     postMessage({
       id: request.id,
       kind: 'begin',
       length: pass.length,
       sampleRate: sr,
+      long: plan.long,
     } satisfies RenderReply)
     job = {
       id: request.id,
-      doc: request.doc,
+      plan,
       began,
       pass,
-      chunk: FIRST_CHUNK_SECONDS * sr,
+      until: pass.length,
+      chunk: short ? pass.length : FIRST_CHUNK_SECONDS * sr,
       rendered: 0,
       seek: null,
     }
@@ -262,7 +288,7 @@ async function renderStem({ doc, index, muted, lossy }: StemRequest): Promise<vo
   }
 }
 
-/** The segments are cached by now, so nothing is rendered again; a string is why it ended. */
+/** Only what the renderer no longer holds is rendered again; a string is why it ended. */
 async function measure({ id, doc }: MeasureRequest): Promise<void> {
   const pause = async () => {
     await new Promise((resolve) => setTimeout(resolve, 0))
