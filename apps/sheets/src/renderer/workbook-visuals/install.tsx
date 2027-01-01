@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { BooleanNumber } from '@univerjs/core'
+import { BooleanNumber, Quantity } from '@univerjs/core'
+import { SheetCanvasFloatDomManagerService } from '@univerjs/preset-sheets-drawing'
 import type { createUniver } from '../create-univer'
 import { splitSheetRef } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
@@ -469,16 +470,33 @@ export function installSparklines(
         )),
       )
       const range = worksheet.getRange(host.row, host.column, 1, 1)
-      const floating = worksheet.addFloatDomToRange(
-        range,
-        { componentKey, allowTransform: false, eventPassThrough: true },
-        {},
-        componentKey,
-      )
+      const floating = drawInCell(runtime, worksheet, range, componentKey)
       if (floating) disposables.push(floating)
     }
   }
   return disposables
+}
+
+/// A drawing in a cell, whose clicks are the cell's.
+function drawInCell(
+  runtime: UniverRuntime,
+  worksheet: UniverWorksheet,
+  range: Parameters<UniverWorksheet['addFloatDomToRange']>[0],
+  componentKey: string,
+) {
+  const floating = worksheet.addFloatDomToRange(
+    range,
+    { componentKey, allowTransform: false, eventPassThrough: true },
+    {},
+    componentKey,
+  )
+  const layers = runtime.univer
+    .__getInjector()
+    .get(SheetCanvasFloatDomManagerService, Quantity.OPTIONAL)
+  const info = floating && layers?.getFloatDomInfo(floating.id)
+  // the element passes its clicks on to the canvas, where Univer's unseen rect would keep them
+  if (info) info.rect.evented = false
+  return floating
 }
 
 /// In-cell rich-value pictures ("place picture in cell"): one pass-through
@@ -505,12 +523,7 @@ export function installCellImages(
     const range =
       worksheet.getCellMergeData(image.row, image.column) ??
       worksheet.getRange(image.row, image.column, 1, 1)
-    const floating = worksheet.addFloatDomToRange(
-      range,
-      { componentKey, allowTransform: false, eventPassThrough: true },
-      {},
-      componentKey,
-    )
+    const floating = drawInCell(runtime, worksheet, range, componentKey)
     if (floating) disposables.push(floating)
   }
   return disposables
