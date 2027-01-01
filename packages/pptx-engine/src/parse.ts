@@ -1768,8 +1768,10 @@ function graphicFramePassthrough(node: any, anchor: ByteAnchor, ctx: ParseContex
       }
     }
     const backdrop = !ownLayout && transform && diagramBackdrop(dataXml, transform.offset)
-    if (backdrop && el.previewShapes?.length)
-      el.previewShapes = [...ownDiagramShapes(backdrop, ctx), ...el.previewShapes]
+    if (backdrop && el.previewShapes?.length) {
+      const mediaRels = ctx.diagramDataMediaRels?.get(String(dm))
+      el.previewShapes = [...ownDiagramShapes(backdrop, { ...ctx, mediaRels }), ...el.previewShapes]
+    }
   }
   // OLE read-only preview: p:pic embedded in graphicData (often inside mc:AlternateContent/mc:Fallback),
   // or — in legacy converted decks — a VML shape keyed by the oleObj spid (v:imagedata, usually WMF/EMF)

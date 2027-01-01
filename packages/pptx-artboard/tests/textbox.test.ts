@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Text box options (docs/spec/editors.md, Text box options; parity rows 200, 201).
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import {
@@ -9,7 +11,7 @@ import {
   type TextElement,
 } from '@gladoffice/artboard/model'
 import { addElement, createBlankPptx, openPptx, savePptx } from '@gladoffice/pptx-engine'
-import { exportPptx, importPptx, savePptxOnto } from '../src/index'
+import { exportPptx, importPptx } from '../src/index'
 
 const slideXml = (bytes: Uint8Array) => strFromU8(unzipSync(bytes)['ppt/slides/slide1.xml']!)
 
@@ -69,21 +71,25 @@ describe('text box options', () => {
     expect(text!.letterSpacing).toBe(-0.05)
   })
 
-  it("AutoCorrect's arrows open as arrows, and an unedited file keeps its own", async () => {
-    const doc = createDocument({ width: 1920, height: 1080, name: 'Arrows' })
-    doc.pages[0]!.elements.push(createText({ text: 'In \uf0e0 out', fontSize: 40 }))
-    const zip = unzipSync((await exportPptx(doc)).bytes)
-    const xml = strFromU8(zip['ppt/slides/slide1.xml']!)
-    const symbol = '<a:sym typeface="Wingdings" pitchFamily="2" charset="2"/></a:rPr>'
-    zip['ppt/slides/slide1.xml'] = strToU8(xml.replace('</a:rPr>', symbol))
-    const bytes = zipSync(zip)
-    const opened = await importPptx(bytes)
-    const text = opened.doc.pages[0]!.elements[0] as TextElement
-    expect(text.text).toBe('In → out')
-    expect(text.fontFamily).not.toBe('Wingdings')
-    const base = { bytes, source: opened.source, snapshot: structuredClone(opened.doc) }
-    const saved = await savePptxOnto(opened.doc, base)
-    expect(slideXml(saved.bytes)).toContain('In \uf0e0 out')
+  it("a placeholder's inherited spacing is the one its text has", async () => {
+    const deck = resolve(
+      import.meta.dirname,
+      '../../pptx-engine/tests/fixtures/01_standard_business.pptx',
+    )
+    const zip = unzipSync(new Uint8Array(readFileSync(deck)))
+    const part = 'ppt/slides/slide1.xml'
+    const xml = strFromU8(zip[part]!)
+    const spaced = xml.replace(
+      '<a:lstStyle/>',
+      '<a:lstStyle><a:lvl1pPr><a:defRPr sz="3600" spc="100"/></a:lvl1pPr></a:lstStyle>',
+    )
+    expect(spaced).not.toBe(xml)
+    zip[part] = strToU8(spaced)
+    const { doc } = await importPptx(zipSync(zip))
+    const title = doc.pages[0]!.elements[0] as TextElement
+    // a layout change replaces a value equal to the inherited one (layouts.ts)
+    expect(title.letterSpacing).toBe(0.028)
+    expect(title.paragraphs![0]!.inherited!.letterSpacing).toBe(title.letterSpacing)
   })
 
   it('internal margins and wrap round-trip through PowerPoint', async () => {

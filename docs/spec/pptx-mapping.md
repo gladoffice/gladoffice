@@ -231,11 +231,6 @@ renews when it opens the file. Acceptance: `a moved time field shows and saves i
 `a date field shows its own format in the Region's language`.
 The format meanings follow the [DrawingML field documentation](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.drawing.field).
 
-The arrows and faces PowerPoint's AutoCorrect makes of `-->`, `<=>` or `:)` are Wingdings
-characters (U+F0E0 …). They open as the Unicode ones (→ ⇔ ☺) in the text's font, as most systems
-have no Wingdings; an unedited paragraph is saved with the file's own (`AutoCorrect's arrows open
-as arrows`, 2027-01-01).
-
 **Paragraphs** (`Paragraph`, E/types.ts:299). Schema 3 gives `TextParagraph` its own `align`, `spaceBefore`, `spaceAfter` and `level`, so these import and export per paragraph; the box takes the most common alignment. A soft break keeps the spacing on the outer ends of its pptx paragraph. Line spacing stays per box. First slice: element-level values come from
 paragraph 0, and the report lists boxes whose paragraphs differ. Later, the (b) fields on
 `TextParagraph` make it exact.
@@ -530,14 +525,6 @@ existing SVG picture path. Acceptance in `packages/pptx-artboard/tests/chart.tes
 `Office pie labels keep categories, percent format and the authored separator`,
 `Office combo keeps the secondary percent axis`, and
 `Office line markers and fixed column maximum survive import`.
-An editable chart of a file is drawn with the look the file gives it (2027-01-01): title and
-label sizes and weights, hidden axes and axis lines, gap widths, a plot placed by hand. The
-element's `extensions` hold it beside the chart's mark, as the engine's model without its
-data. It holds while the chart's own fields are as imported but for names and values, as the
-save then puts only those into the file's part; after any other change the save writes the
-part anew from the fields, and the chart is drawn from them too. A chart that names no font is
-in the theme's body font. Acceptance: `an imported chart keeps the look of its file until its
-own look changes`.
 The legend follows PowerPoint (2026-11-06): a linear trendline is listed after the series,
 under its own `c:name` or as "Linear (series name)", with a sample of its line; a series
 drawn as markers only shows its marker colour; a top or bottom legend too wide for one row

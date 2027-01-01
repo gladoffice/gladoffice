@@ -174,7 +174,8 @@ export function cased(
   return caseText(text, mode, lang, before.map((r) => r.text).join(''))?.join('') ?? text
 }
 
-const RTL = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/
+// not the Arabic digits, which read from the left as all numbers do
+const RTL = /(?!\p{N})[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/u
 const STRONG = /[\p{L}\p{N}]/u
 
 /** a line's glyphs from left to right: they are placed one by one, so no browser orders them */
@@ -235,7 +236,7 @@ export function warpGlyphs(
         const text = cased(el, run, run.text, p.runs.slice(0, j))
         return [...text].map((char) => ({ char, style, width: advance(char, style) }))
       })
-      const first = glyphs.find((g) => STRONG.test(g.char))
+      const first = glyphs.find((g) => /\p{L}/u.test(g.char))
       return visualOrder(glyphs, p.rtl ?? (!!first && RTL.test(first.char)))
     })
     .filter((line) => line.length)

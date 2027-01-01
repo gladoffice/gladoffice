@@ -135,14 +135,7 @@ export interface PptxEmbeddedFontsModule {
 
 /** `@gladoffice/pptx-artboard/chart` */
 export interface PptxChartModule {
-  chartToSvg(
-    data: ChartElement['chart'],
-    width: number,
-    height: number,
-    metrics?: undefined,
-    /** the element's, which hold an imported chart's look in its file */
-    extensions?: ChartElement['extensions'],
-  ): string
+  chartToSvg(data: ChartElement['chart'], width: number, height: number): string
 }
 
 /** `@gladoffice/pptx-artboard/preset-player` */

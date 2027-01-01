@@ -74,6 +74,8 @@ describe('WordArt warp', () => {
     }
     expect(drawn('אבגד הו 12')).toBe('12_וה_דגבא')
     expect(drawn('ab אבגד cd')).toBe('ab_דגבא_cd')
+    expect(drawn('عام ١٢٣ سن')).toBe('نس_١٢٣_ماع')
+    expect(drawn('١٢٣ عام سن')).toBe('نس_ماع_١٢٣')
   })
 
   it('the button sets its paragraphs on its three lines', () => {

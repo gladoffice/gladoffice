@@ -19,14 +19,11 @@ import type {
 } from '@gladoffice/pptx-engine'
 import {
   buildChartNode,
-  buildFileChartNode,
   HeuristicMetrics,
-  resolveFill,
   type FontMetricsProvider,
   type RunStyle,
 } from '@gladoffice/pptx-render'
 import { chartSvg, type DataSpace, type MarkSeries } from './chart-svg'
-import { canonical } from './save-compare'
 import { EMU_PER_PX } from './units'
 
 const LEGEND = { bottom: 'b', top: 't', right: 'r', left: 'l' } as const
@@ -189,10 +186,7 @@ export function chartToSvg(
   width: number,
   height: number,
   metrics: FontMetricsProvider = defaultMetrics(),
-  extensions?: CanvasElement['extensions'],
 ): string {
-  const file = fileModel(data, extensions)
-  const build = file ? buildFileChartNode : buildChartNode
   const box = {
     x: 0,
     y: 0,
@@ -206,16 +200,15 @@ export function chartToSvg(
   }
   // the renderer scales from its 96 dpi baseline (9525 EMU a px); ours is 6350 EMU a px
   const vp = { widthPx: width, heightPx: height, scale: 9525 / EMU_PER_PX }
-  const model = file ?? chartModel(data)
-  const node = build('chart', 'chart', model, box, vp, metrics)
+  const model = chartModel(data)
+  const node = buildChartNode('chart', 'chart', model, box, vp, metrics)
   if (!node) return ''
-  // the chart area's fill and border and the plot's fill, as the slide builder sets them
-  if (model.bgFill) node.bgFill = resolveFill(model.bgFill, vp)
-  if (model.border)
-    node.border = { color: model.border.color, widthPx: model.border.widthEmu / EMU_PER_PX }
-  if (model.plotFill && node.plotRect) node.plotRect.fill = resolveFill(model.plotFill, vp)
+  // the chart area's fill, as the slide builder sets it
+  if (model.bgFill?.type === 'solid') node.bgFill = { kind: 'solid', color: model.bgFill.color }
   // each mark's series, for chart-focus (docs/spec/motion/build-batches.md, Chart focus)
-  const series = seriesOfMarks(data, model, (m) => build('chart', 'chart', m, box, vp, metrics))
+  const series = seriesOfMarks(data, model, (m) =>
+    buildChartNode('chart', 'chart', m, box, vp, metrics),
+  )
   const spaces = series ? dataSpaces(data, node, series) : []
   return chartSvg(node, {
     ...(series ? { series } : {}),
@@ -629,54 +622,8 @@ export function comboXml(xml: string, data: ChartData): string {
 export const MARK = 'com.gladoffice.pptx'
 /** What the picture of an object of the file carries (./carried) */
 export const fileObjectMark = () => ({ [MARK]: { object: true } })
-/**
- * What an imported chart element carries: every copy has it too, on any page or in any deck.
- * `look` is the file's chart without its data, `of` the chart's own fields it stands for.
- */
-export const fileChartMark = (file: ChartModel, data: ChartData) => ({
-  [MARK]: {
-    chart: uid(),
-    look: {
-      of: lookOf(data),
-      model: {
-        ...file,
-        ...(data.fontFamily ? { fontFamily: data.fontFamily } : {}),
-        categories: [],
-        series: file.series.map((s) => ({ ...s, values: [], xValues: undefined })),
-      },
-    },
-  },
-})
-
-/** A chart's fields apart from the names and values a save puts into the file's own part (keepChart) */
-const lookOf = (data: ChartData) =>
-  canonical({
-    ...data,
-    categories: data.categories.length,
-    series: data.series.map((s) => ({ ...s, name: '', values: s.values.length })),
-  })
-
-/** The file's own look with the chart's data, until a field the save would write again changes
- * (docs/spec/pptx-mapping.md, Charts) */
-function fileModel(
-  data: ChartData,
-  extensions: CanvasElement['extensions'],
-): ChartModel | undefined {
-  const mark = extensions?.[MARK] as { look?: { of: string; model: ChartModel } } | undefined
-  const look = mark?.look
-  if (!look || look.of !== lookOf(data)) return undefined
-  return {
-    ...look.model,
-    categories: [...data.categories],
-    series: look.model.series.map((s, i) => ({
-      ...s,
-      name: data.series[i]!.name || undefined,
-      values: drawnValues(data, data.series[i]!.values),
-      ...(data.type === 'scatter' ? { xValues: xValues(data) } : {}),
-    })),
-  }
-}
-
+/** What an imported chart element carries: every copy has it too, on any page or in any deck */
+export const fileChartMark = () => ({ [MARK]: { chart: uid() } })
 export const chartMark = (el: CanvasElement): unknown =>
   (el.extensions?.[MARK] as { chart?: unknown } | undefined)?.chart
 

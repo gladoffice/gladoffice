@@ -4,7 +4,7 @@
 import { pptxChart } from '../host/capabilities'
 import type { ChartElement } from '../types'
 
-type Render = Awaited<ReturnType<typeof pptxChart>>['chartToSvg']
+type Render = (data: ChartElement['chart'], width: number, height: number) => string
 let render: Render | null = null
 let loading: Promise<Render> | null = null
 
@@ -26,7 +26,7 @@ export const chartRendererLoaded = (): boolean => render !== null
 
 /** The chart as an SVG document, or null until the renderer has loaded. */
 export function chartSvgNow(el: ChartElement): string | null {
-  return render ? render(el.chart, el.width, el.height, undefined, el.extensions) : null
+  return render ? render(el.chart, el.width, el.height) : null
 }
 
 /** do these elements hold a chart anywhere (groups included)? */

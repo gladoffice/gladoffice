@@ -804,11 +804,10 @@ function nodeElementInner(node: RenderNode, ctx: SlideContext): CanvasElement | 
       const src = ctx.byId.get(node.sourceId)
       const name = src?.name
       if (src?.type === 'chart' && chartRepresentable(src.chart)) {
+        // an editable chart, redrawn from its data (number formats, axis scales and text
+        // sizes are PowerPoint's defaults until edited)
         note(ctx, 'chart.redrawn', 'approx')
         const { x, y, w, h } = node.box
-        // a chart that names no font is in the theme's body font
-        const font = src.chart.fontFamily ?? ctx.theme?.fonts.minor
-        const chart = chartData({ ...src.chart, ...(font ? { fontFamily: font } : {}) })
         return {
           id: uid(),
           type: 'chart',
@@ -818,8 +817,8 @@ function nodeElementInner(node: RenderNode, ctx: SlideContext): CanvasElement | 
           height: round(h),
           rotation: round(node.box.rotationDeg),
           opacity: 1,
-          chart,
-          extensions: fileChartMark(src.chart, chart),
+          chart: chartData(src.chart),
+          extensions: fileChartMark(),
           ...(name ? { name } : {}),
         }
       }

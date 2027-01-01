@@ -21,7 +21,6 @@ export { layoutEquation, equationFontFamily, type EquationBox } from './equation
 export * from './text-decoration'
 export * from './build-slide'
 export * from './build-chart'
-export { buildChartNode as buildFileChartNode } from './glad/chart'
 export * from './preset-geometry'
 export * from './scene3d'
 export * from './picture-3d'

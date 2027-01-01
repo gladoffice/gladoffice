@@ -96,32 +96,9 @@ function inheritedStyle(p: Paragraph, fallback: string) {
       if (!authored(run.styleSrc?.[key === 'fontWeight' ? 'bold' : key]))
         Object.assign(values, { [key]: style[key] })
     }
-    if (run.letterSpacing === undefined)
-      values.letterSpacing = (run.letterSpacingInherited ?? 0) / (run.fontSize ?? 18)
+    if (run.letterSpacing === undefined) values.letterSpacing = style.letterSpacing
   }
   return values
-}
-
-/**
- * What PowerPoint's AutoCorrect makes of `-->`, `<--`, `==>`, `<==`, `<=>`, `:)`, `:|` and `:(`:
- * Wingdings characters, a font few systems but Windows have.
- */
-const AUTOCORRECTED: Record<string, string> = {
-  '\uf0e0': '→',
-  '\uf0df': '←',
-  '\uf0e8': '➔',
-  '\uf0e7': '⬅',
-  '\uf0f3': '⇔',
-  '\uf04a': '☺',
-  '\uf04b': '😐',
-  '\uf04c': '☹',
-}
-const autocorrected = (run: PptxRun): PptxRun => {
-  const text = [...run.text].map((c) => AUTOCORRECTED[c] ?? c).join('')
-  const font = run.fontFamily ?? ''
-  if (text === run.text || /^(webdings|symbol|wingdings \d)/i.test(font)) return run
-  // in the run's own font when `a:sym` names Wingdings, else in the box's
-  return { ...run, text, ...(font === 'Wingdings' ? { fontFamily: undefined } : {}) }
 }
 
 /** artboard paragraphs from engine paragraphs; `\n` (a soft break) starts a new one */
@@ -137,9 +114,8 @@ function textRuns(body: TextBody, layout: RenderTextLayout | undefined, pageIds:
     let first = true
     let line: Array<TextRun & RunStyle> = []
     const mark = p.runs.find((r) => r.paraMark) ?? p.runs[0]
-    for (const own of p.runs) {
-      if (own.paraMark) continue
-      const run = autocorrected(own)
+    for (const run of p.runs) {
+      if (run.paraMark) continue
       const style = look(run)
       const parts = run.text.split('\n')
       parts.forEach((part, i) => {

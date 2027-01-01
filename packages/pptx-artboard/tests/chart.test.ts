@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Editable charts (docs/spec/editors.md, Charts).
 import { readFileSync } from 'node:fs'
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
+import { unzipSync, strFromU8 } from 'fflate'
 import { beforeAll, describe, expect, it } from 'vitest'
 import {
   applyChartStyle,
@@ -509,37 +509,6 @@ describe('pptx charts import and export as charts', () => {
       [7.25, 4.4, 1.8, 2.8, 1],
       [2, 2, 3, 5, 1],
     ])
-  })
-
-  it('an imported chart keeps the look of its file until its own look changes', async () => {
-    const made = createDocument({ width: 1920, height: 1080, name: 'Charts' })
-    const column = createChart({ type: 'column', x: 100, y: 100, width: 960, height: 540 })
-    made.pages[0]!.elements.push(column)
-    column.chart.title = 'Sales'
-    const zip = unzipSync((await exportPptx(made)).bytes)
-    const part = Object.keys(zip).find((n) => /^ppt\/charts\/chart\d+\.xml$/.test(n))!
-    const xml = strFromU8(zip[part]!)
-      .replace('<a:r><a:t>Sales', '<a:r><a:rPr sz="1862" b="0"/><a:t>Sales')
-      .replace('<c:axId', '<c:gapWidth val="20"/><c:axId')
-      .replace(/(<c:valAx>[\s\S]*?<c:delete val=)"0"/, '$1"1"')
-    zip[part] = strToU8(xml)
-    const { doc } = await importPptx(zipSync(zip))
-    const el = doc.pages[0]!.elements[0] as ChartElement
-    const svg = (look = true) =>
-      chartToSvg(el.chart, 960, 540, new HeuristicMetrics(), look ? el.extensions : undefined)
-    const width = (s: string) => Number(/<rect [^>]*width="([\d.]+)"[^>]*series-0/.exec(s)![1])
-    expect(svg()).toMatch(/font-size="37.24"(?![^>]*font-weight)[^>]*>Sales</)
-    expect(width(svg())).toBeGreaterThan(width(svg(false)) * 1.4)
-    // the value axis is deleted: no tick labels
-    expect(svg()).not.toMatch(/>5<\/text>/)
-    // a chart that names no font is in the theme's body font
-    expect(el.chart.fontFamily).toBe(doc.theme!.fonts.minor)
-    // new data in the same look
-    el.chart.series[0]!.values[0] = 40
-    expect(svg()).toContain('font-size="37.24"')
-    // a save writes a chart with another look anew, and so it is drawn
-    el.chart.legend = 'right'
-    expect(svg()).toBe(svg(false))
   })
 })
 
