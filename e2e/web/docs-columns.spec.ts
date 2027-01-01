@@ -219,36 +219,43 @@ async function open(page: Page, bodyXml: string) {
   return { docs, canvas: docs.locator('.editor-scroll .tiptap').first() }
 }
 
-test('Down goes on line by line from the start of a line in a middle column', async ({ page }) => {
-  words = 0
-  const cols = '<w:cols w:num="3" w:space="360"/>'
-  const { canvas } = await open(page, section(paras([60, 700, 90, 90, 90]), cols))
-  const tail = canvas.locator('.page-gap-tail').first()
-  await expect(tail).toBeVisible()
-  await tail.click({ position: { x: 40, y: 8 } })
-  await page.keyboard.press('ArrowDown')
-  await page.keyboard.press('Home')
-  /** the place in the text of the character behind the caret, and that character's box */
-  const next = () =>
-    canvas.evaluate((el) => {
-      const { focusNode, focusOffset } = el.ownerDocument.getSelection()!
-      const range = document.createRange()
-      range.setStart(focusNode!, focusOffset)
-      range.setEnd(focusNode!, focusOffset + 1)
-      const { left, top, height } = range.getBoundingClientRect()
-      const from = el.getBoundingClientRect()
-      return { left: left - from.left, top: top - from.top, height }
-    })
-  let at = await next()
-  for (let i = 0; i < 4; i++) {
+// the space at the end of a justified line hangs over the column's edge
+for (const [alignment, pPr] of [
+  ['left-aligned', ''],
+  ['justified', '<w:jc w:val="both"/>'],
+] as const)
+  test(`Down goes on line by line from the start of a ${alignment} line in a middle column`, async ({
+    page,
+  }) => {
+    words = 0
+    const cols = '<w:cols w:num="3" w:space="360"/>'
+    const { canvas } = await open(page, section(paras([60, 700, 90, 90, 90], pPr), cols))
+    const tail = canvas.locator('.page-gap-tail').first()
+    await expect(tail).toBeVisible()
+    await tail.click({ position: { x: 40, y: 8 } })
     await page.keyboard.press('ArrowDown')
-    await expect.poll(async () => (await next()).top).toBeGreaterThan(at.top + 2)
-    const now = await next()
-    expect(Math.abs(now.left - at.left)).toBeLessThan(12)
-    expect(now.top - at.top).toBeLessThan(at.height * 2.5)
-    at = now
-  }
-})
+    await page.keyboard.press('Home')
+    /** the box of the character behind the caret */
+    const next = () =>
+      canvas.evaluate((el) => {
+        const { focusNode, focusOffset } = el.ownerDocument.getSelection()!
+        const range = document.createRange()
+        range.setStart(focusNode!, focusOffset)
+        range.setEnd(focusNode!, focusOffset + 1)
+        const { left, top, height } = range.getBoundingClientRect()
+        const from = el.getBoundingClientRect()
+        return { left: left - from.left, top: top - from.top, height }
+      })
+    let at = await next()
+    for (let i = 0; i < 20; i++) {
+      await page.keyboard.press('ArrowDown')
+      await expect.poll(async () => (await next()).top).toBeGreaterThan(at.top + 2)
+      const now = await next()
+      expect(Math.abs(now.left - at.left)).toBeLessThan(12)
+      expect(now.top - at.top).toBeLessThan(at.height * 2.5)
+      at = now
+    }
+  })
 
 for (const order of ['left-to-right', 'right-to-left'])
   test(`caret, typing, selection and tracked changes work across the cut of ${order} columns`, async ({
