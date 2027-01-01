@@ -114,7 +114,7 @@ function inputIndexed<T extends { page: number }>(failures: T[], issues: DeckPag
 }
 
 /** The `*.json` page files of a spec directory in name order: one file is one slide; an outline kept in the same folder is not a page. */
-function listPageFiles(dir: string): string[] {
+export function listPageFiles(dir: string): string[] {
   return readdirSync(dir)
     .filter(
       (f) =>

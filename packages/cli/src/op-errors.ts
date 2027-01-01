@@ -33,6 +33,7 @@ export interface EngineFailure {
   op: string
   error: string
   reason: string
+  supported?: string[]
 }
 
 /**
@@ -42,8 +43,16 @@ export interface EngineFailure {
 export function opFailure(f: OpFailure | EngineFailure): OpFailure {
   if (!('error' in f) || typeof f.error !== 'string') return f as OpFailure
   const { error, reason, ...rest } = f as EngineFailure
-  return { ...rest, code: reason as ErrorReason, message: withoutExecutorProse(error) }
+  const message = withoutExecutorProse(error)
+  return {
+    ...rest,
+    code: reason as ErrorReason,
+    message: rest.supported ? withoutOpList(message) : message,
+  }
 }
+
+/** The list stands once in an answer, in `supported`: the message is repeated as the error's own. */
+const withoutOpList = (text: string) => text.replace(/\. Supported ops: \[[^\]]*\]\.?/, '')
 
 /**
  * The executors speak for an in-app transaction ("Nothing was applied (atomic) — fix this
@@ -61,7 +70,7 @@ const idOnly = (entry: string) => /\(([^()\s]+)\)\s*$/.exec(entry)?.[1] ?? entry
  * "e_9" on slide 2. Available: [e_2, e_3]." The same facts are lifted into
  * fields here so a program branches on `code` and reads the ids from
  * `available` instead of parsing the sentence. The message stays as written,
- * without the executor's transaction prose.
+ * without the executor's transaction prose and the op list `supported` has.
  */
 export function classifyOpError(index: number, op: string, raw: string): OpFailure {
   const error = withoutExecutorProse(raw)
@@ -90,6 +99,7 @@ export function classifyOpError(index: number, op: string, raw: string): OpFailu
     f.code = 'unknown_op'
     if (supported) {
       f.supported = supported
+      f.message = withoutOpList(error)
       const guess = closestOp(op, supported)
       if (guess) f.did_you_mean = guess
     }

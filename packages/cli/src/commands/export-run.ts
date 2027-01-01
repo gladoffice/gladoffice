@@ -136,7 +136,9 @@ export const run: CommandDef['run'] = async (args, ctx) => {
       dedicatedFor(from, to).find((d) => extra.every((f) => d.options.includes(f)))
     if (dedicated) return runDedicated(dedicated, input, to, args, ctx)
     refuseOthers(args, takes, 'convert')
-    return convertCommand.run({ positionals: [input], flags: { ...args.flags, to } }, ctx)
+    // the same flags, not a copy: what the route does not read is said (args.ts, watchFlags)
+    args.flags.to = to
+    return convertCommand.run({ positionals: [input], flags: args.flags }, ctx)
   }
   return runDedicated(
     DEDICATED.find((d) => d.command === entry.command)!,

@@ -371,6 +371,28 @@ describe('gladoffice slides check', () => {
     ])
   })
 
+  it('a folder is checked whole: its outline and every page, the clean ones in a word', async () => {
+    const deck = tempDir()
+    const pages = join(deck, 'pages')
+    mkdirSync(pages)
+    const box = { x: 80, y: 80, w: 800, h: 80 }
+    writeFileSync(join(pages, '01.json'), JSON.stringify({ elements: [text('Clean', box)] }))
+    writeFileSync(
+      join(pages, '02.json'),
+      JSON.stringify({ elements: [text('Hi', box), { type: 'shape', shape: 'rect', ...box }] }),
+    )
+    for (const folder of [deck, pages]) {
+      const r = (await run(['slides', 'check', folder, '--json'])).json()
+      expect(r.summary).toContain('2 file(s)')
+      expect(r.detail.counts.error).toBe(0)
+      expect(r.detail.counts.warning).toBeGreaterThan(0)
+      const [clean, messy] = r.detail.files
+      expect(clean).toEqual({ file: expect.stringMatching(/01\.json$/), clean: true })
+      expect(messy.warnings).toEqual([expect.stringContaining('shape without fill or stroke')])
+    }
+    expect((await run(['slides', 'check', tempDir()])).code).toBe(1)
+  })
+
   it('builds and audits a single page spec', async () => {
     const dir = tempDir()
     const clean = join(dir, 'clean.json')
