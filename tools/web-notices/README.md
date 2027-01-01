@@ -75,7 +75,7 @@ wasm32-unknown-unknown` for `packages/xlsx-wasm/rust/Cargo.toml`, then traverses
   commit `f41da053c08178189aaee8c62f4c6e738add6eda`. Neither is GladOffice-owned code.
 
 Copied assets that no module imports are found by their emitted file name and bring in
-their package: `pdfjs/` files (PDF.js), `harfbuzz-subset*.wasm` (harfbuzzjs 1.5.0 with
+their package: `pdfjs/` files (PDF.js), `harfbuzz-subset*.wasm` (harfbuzzjs 1.6.4 with
 its native engine notices) and fonts (a content-hashed `RareHan.ttf-<hash>.gz` counts
 as a font file). A new copied binary needs the same treatment.
 
@@ -173,9 +173,9 @@ SHA-256 of the saved legal file. Changing a dependency version requires review.
 - `@fluentui/react-icons` 2.0.333 omits LICENSE from its npm package. Its upstream
   root MIT text is preserved here, verified Git blob
   `bc9c36b28f467f7006c4e5f1be4ca0a1a0b895f3`.
-- `harfbuzzjs` 1.5.0 includes the JavaScript wrapper's MIT license but its compiled
-  HarfBuzz also needs the native engine's COPYING. Tag `v1.5.0` points its HarfBuzz
-  submodule to `4de187dd0a915d13c976fa8bd474c084229f3aab`; the exact COPYING at that
+- `harfbuzzjs` 1.6.4 includes the JavaScript wrapper's MIT license but its compiled
+  HarfBuzz also needs the native engine's COPYING. Tag `v1.6.4` points its HarfBuzz
+  submodule to `35f656a1a2bab548ea7f54a6dd3fba2b09680d14`; the exact COPYING at that
   revision is retained. The npm license is preserved alongside it.
 
 - `@embedpdf/pdfium` 2.15.1 ships `pdfium.wasm`, built by EmbedPDF (branch `v2` of
@@ -255,7 +255,7 @@ the original license/source and refreshing hashes plus embedded records; never
 just replace hashes to bypass a changed-font failure. Normal builds need only
 Node and the WASM Cargo environment, not Python or FontTools.
 
-HarfBuzz's `v1.5.0` release workflow pins Emscripten 4.0.13. Its generated
+HarfBuzz's `v1.6.4` release workflow pins Emscripten 4.0.13. Its generated
 runtime is covered by the exact Emscripten, musl, libc++, libc++abi and
 compiler-rt license/copyright texts saved here. These inventories are retained
 conservatively even where link-time optimization excludes portions. HarfBuzz's

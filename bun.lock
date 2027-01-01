@@ -1316,7 +1316,7 @@
         "@gladoffice/ui": "*",
         "@pdf-lib/fontkit": "^1.1.1",
         "bidi-js": "^1.1.0",
-        "harfbuzzjs": "1.5.0",
+        "harfbuzzjs": "1.6.4",
         "pdf-lib": "^1.17.1",
         "regenerator-runtime": "^0.14.1",
       },
@@ -4056,7 +4056,7 @@
 
     "hachure-fill": ["hachure-fill@0.5.2", "", {}, "sha512-3GKBOn+m2LX9iq+JC1064cSFprJY4jL1jCXTcpnfER5HYE2l/4EfWSGzkPa/ZDBmYI0ZOEj5VHV/eKnPGkHuOg=="],
 
-    "harfbuzzjs": ["harfbuzzjs@1.5.0", "", {}, "sha512-IYrYhWlY6BqSJlzhYbc2sxuFaJQXGpl74+1060SBDnYLt1gyyyUWM9LUbn8c/IWedmFW7Jgi9l+uI5cj0GN+qA=="],
+    "harfbuzzjs": ["harfbuzzjs@1.6.4", "", {}, "sha512-T/PyfhVt1gGR2Tkf5KJUj1DQFkVBXHw552lS1iLEEDhV1Lukb3eq1pk2ov85kgbT2YUiZtJBTak9w+M7YgzUEQ=="],
 
     "has-flag": ["has-flag@4.0.0", "", {}, "sha512-EykJT/Q1KjTWctppgIAgfSO0tKVuZUjhgMr17kqTumMl6Afv3EISleU7qZUzoXDFTAHTDC4NOoG/ZxU3EvlMPQ=="],
 

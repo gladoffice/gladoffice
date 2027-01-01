@@ -20,10 +20,10 @@
         "sha256": "143764b952fdb1a7c69ce653bfba74a7744d6a8a573bfb73e235fba356c83de3"
       }
     ],
-    "harfbuzzjs@1.5.0": [
+    "harfbuzzjs@1.6.4": [
       {
         "file": "licenses/harfbuzz-COPYING.txt",
-        "source": "https://github.com/harfbuzz/harfbuzz/blob/4de187dd0a915d13c976fa8bd474c084229f3aab/COPYING",
+        "source": "https://github.com/harfbuzz/harfbuzz/blob/35f656a1a2bab548ea7f54a6dd3fba2b09680d14/COPYING",
         "sha256": "ba8f810f2455c2f08e2d56bb49b72f37fcf68f1f4fade38977cfd7372050ad64"
       },
       {

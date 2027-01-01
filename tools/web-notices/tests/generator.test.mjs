@@ -342,7 +342,7 @@ test('resolves NUL-prefixed Rollup proxy IDs to the actual installed package', (
 
 test('includes pinned native runtime notices and rejects unaudited package upgrades', (t) => {
   const root = fixture(t)
-  const module = pkg(root, 'harfbuzzjs', '1.5.0')
+  const module = pkg(root, 'harfbuzzjs', '1.6.4')
   const graph = { modules: { worker: [module] } }
   const result = generateWebNotices({ root, graph })
   const text = readFileSync(result.output, 'utf8')
@@ -483,7 +483,7 @@ test('a content-hashed gzipped font is matched and listed', (t) => {
 
 test('the copied HarfBuzz subsetter brings in harfbuzzjs and its native notices', (t) => {
   const root = fixture(t)
-  pkg(root, 'harfbuzzjs', '1.5.0')
+  pkg(root, 'harfbuzzjs', '1.6.4')
   const graph = { modules: { home: ['apps/web/main.ts'] } }
   assert.doesNotMatch(
     readFileSync(generateWebNotices({ root, graph }).output, 'utf8'),
@@ -491,7 +491,7 @@ test('the copied HarfBuzz subsetter brings in harfbuzzjs and its native notices'
   )
   put(root, 'dist/assets/harfbuzz-subset-AbCd1234.wasm', 'fixture')
   const text = readFileSync(generateWebNotices({ root, graph }).output, 'utf8')
-  assert.match(text, /npm: harfbuzzjs@1\.5\.0/)
+  assert.match(text, /npm: harfbuzzjs@1\.6\.4/)
   assert.match(text, /Emscripten authors/)
   assert.match(text, /Unicode Character Database 17.0.0/)
 })
