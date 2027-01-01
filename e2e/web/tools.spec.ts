@@ -72,7 +72,7 @@ test('Merge PDFs opens one PDF of the picked files', async ({ page }) => {
     await chooser
   ).setFiles([fixture(`${folder}/paragraph-sample.pdf`), fixture(`${folder}/rotated-pages.pdf`)])
   const pdf = await editor(page, 'pdf')
-  await expect(pdf.getByText('of 5', { exact: true })).toBeVisible({ timeout: 60_000 })
+  await expect(pdf.getByTestId('page-count')).toContainText('5', { timeout: 60_000 })
 })
 
 test('Remove background opens the picture with its background tool', async ({ page }) => {
