@@ -10,6 +10,7 @@ import {
   type WorkbookVisualObject,
 } from '../shared/desktop-api'
 import { ADDABLE_SHAPE_TYPES } from '@gladoffice/xlsx-gateway/shared/shape-types'
+import { dropsStatistics } from '@gladoffice/xlsx-gateway/glad/chart-statistics'
 import { seriesPlot } from '@gladoffice/xlsx-gateway/glad/chart-values'
 import { type EditJournal, isSheetRemoved } from './edit-journal'
 
@@ -29,6 +30,11 @@ export function recordChartEdit(
       pointExplosions: _explosions,
       ...rest
     } = previous
+    previous = rest
+  }
+  // the writer refuses them on such a kind, and with them the whole save
+  if (previous && dropsStatistics(edit)) {
+    const { trendlines: _trendlines, errorBars: _errorBars, ...rest } = previous
     previous = rest
   }
   journal.chartEdits.set(chartPath, {

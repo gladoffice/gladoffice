@@ -137,12 +137,16 @@ function trendlinesOf(edit: TrendlineEdit): ShownTrendline[] {
   ]
 }
 
+/// Whether an edit makes a chart a kind that holds neither.
+export const dropsStatistics = (edit: { chartType?: string | undefined }): boolean =>
+  ['area', 'pie', 'doughnut'].includes(edit.chartType ?? '')
+
 /// What an edit makes of a series' statistics on screen: a type without them drops them.
 export function seriesStatistics(
   edit: StatisticsEdit & { chartType?: string | undefined },
   index: string,
 ): SeriesStatistics {
-  if (['area', 'pie', 'doughnut'].includes(edit.chartType ?? ''))
+  if (dropsStatistics(edit))
     return { trendlines: undefined, errorBars: undefined }
   const [lines, bars] = [edit.trendlines?.[index], edit.errorBars?.[index]]
   return {
