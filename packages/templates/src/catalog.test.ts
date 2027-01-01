@@ -50,7 +50,10 @@ describe('category catalogue', () => {
     expect(idsFor('juneteenth')).not.toContain('resume-abernathy-archive-current-g5200')
     expect(idsFor('cinco-de-mayo')).toContain('flyer-talavera-workshop-fiesta-g5173')
     expect(idsFor('bastille-day')).toContain('flyer-july-bal-village-mosaic-g7240')
-    expect(idsFor('onam')).toEqual(['poster-local1000-kerala-onam-sadya-g20854'])
+    expect(idsFor('onam')).toEqual([
+      'video-onam-leaf-snake-boat-g44208',
+      'poster-local1000-kerala-onam-sadya-g20854',
+    ])
     expect(idsFor('yalda')).toEqual(['invitation-local1000-yalda-night-pomegranate-g20954'])
   })
 
