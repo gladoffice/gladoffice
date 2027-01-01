@@ -40,6 +40,29 @@ describe('VML textbox display extraction', () => {
     expect(box?.paras[0].runs[0].text).toBe('Sidebar title')
   })
 
+  it('keeps the picture in the line of a paragraph that also anchors a picture and a box', async () => {
+    // coral-sea report: the cover picture, its title, the logos and two bands are one paragraph
+    const drawing = (wrap: string, place: string) =>
+      `<w:r><w:drawing><wp:${wrap}>${place}<wp:extent cx="952500" cy="952500"/><wp:docPr id="1" name="p"/>` +
+      '<a:graphic><a:graphicData><pic:pic><pic:blipFill><a:blip r:embed="rId10"/></pic:blipFill>' +
+      `<pic:spPr/></pic:pic></a:graphicData></a:graphic></wp:${wrap}></w:drawing></w:r>`
+    const offset = (axis: string, from: string) =>
+      `<wp:position${axis} relativeFrom="${from}"><wp:posOffset>0</wp:posOffset></wp:position${axis}>`
+    const anchored = drawing('anchor', offset('H', 'margin') + offset('V', 'paragraph'))
+    for (const title of ['<w:r><w:t>Title</w:t></w:r>', '']) {
+      const bodyXml = vmlTextboxParagraph('<w:p><w:r><w:t>band</w:t></w:r></w:p>').replace(
+        '<w:p>',
+        `<w:p>${anchored}${drawing('inline', '')}${title}`,
+      )
+      const { blocks } = await parseDocx(await buildDocx({ bodyXml, withImage: true }))
+      const boxes = blocks[0].textboxes!
+      expect(boxes.map((b) => !!b.floating)).toEqual([true, true, false])
+      const runs = boxes[2].paras[0].runs
+      expect(runs.filter((r) => r.image).map((r) => r.image!.widthPx)).toEqual([100])
+      expect(runs.map((r) => r.text).join('')).toBe(title && 'Title')
+    }
+  })
+
   it('reads fillcolor / strokecolor, honoring filled="f" / stroked="f"', async () => {
     const parse = async (attrs: string) => {
       const doc = await parseDocx(

@@ -1830,8 +1830,10 @@ async function buildBlockOf(
             : null
         const listStray =
           stray?.list && stray.runs.length > 0 ? { ...stray, list: stray.list } : null
-        if (strayText !== '' && !listStray) {
-          const strayBox = paragraphStrayBox(detect, ctx)
+        // without an anchored drawing beside it a picture in the line is one of the boxes above
+        const inlinePics = hostXml.includes('<wp:inline') && hostXml.includes('<wp:anchor')
+        if ((strayText !== '' || inlinePics) && !listStray) {
+          const strayBox = paragraphStrayBox(detect, ctx, inlinePics)
           if (strayBox) textboxes.push(strayBox)
         }
         // host paragraph jc only — a jc inside nested txbxContent must not
@@ -3554,8 +3556,15 @@ function vmlPictsInlineOnly(
  * (canvas + trailing hyperlinks): the shape XML is stripped and the remaining
  * runs rendered as a boxless read-only paragraph, so the text stays visible.
  */
-function paragraphStrayBox(pXml: string, ctx: BuildContext): TextboxDisplay | null {
-  const stripped = stripTextboxes(pXml).replace(/<w:pict>[\s\S]*?<\/w:pict>/g, '')
+function paragraphStrayBox(
+  pXml: string,
+  ctx: BuildContext,
+  withPictures: boolean,
+): TextboxDisplay | null {
+  let stripped = stripTextboxes(pXml).replace(/<w:pict>[\s\S]*?<\/w:pict>/g, '')
+  // floating drawings are boxes of their own; a picture in the line belongs to these runs
+  for (const frag of topLevelDrawings(stripped))
+    if (frag.includes('<wp:anchor')) stripped = stripped.split(frag).join('')
   let parsed: XNode[]
   try {
     parsed = xmlParser.parse(stripped) as XNode[]
@@ -3565,10 +3574,10 @@ function paragraphStrayBox(pXml: string, ctx: BuildContext): TextboxDisplay | nu
   const pNodes: XNode[] = []
   collectNodes(parsed, 'w:p', pNodes)
   if (pNodes.length === 0) return null
-  const para: TextboxParaDisplay = { runs: extractRuns(pNodes[0], ctx) }
+  const para: TextboxParaDisplay = { runs: extractRuns(pNodes[0], ctx, [], [], withPictures) }
   const pPr = findChild(pNodes[0], 'w:pPr')
   if (pPr) Object.assign(para, extractParaFormat(pPr, ctx.themeColors))
-  if (!para.runs.some((r) => r.text.trim() !== '')) return null
+  if (!para.runs.some((r) => r.text.trim() !== '' || r.image)) return null
   return {
     paras: [para],
     readOnly: true,

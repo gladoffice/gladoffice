@@ -554,6 +554,8 @@ their VML twins, as Word draws them.
 - **Pictures beside a paragraph with space before.** A run picture without text wrapping counts its Y
   from above the paragraph's own space before, as Word measures it in every compatibility mode
   (`tdf160049_anchorMargin14` and `15`); space before that only the style gives is not counted.
+- **Pictures in the line beside floating drawings.** When a paragraph anchors VML boxes and drawings,
+  the picture that stands in its line is drawn there with the paragraph's words.
 - **VML groups.** A floating `v:group` is drawn shape by shape, with or without text in it: its
   pictures, straight-sided shapes, text boxes and lines. The group may be placed from the page or its
   margins; its shapes then stay at that place on the page like a page-relative text box.
@@ -616,6 +618,8 @@ drawn from its run, with words beside it or alone`, `a floating VML line in a ta
 room`, `a VML group without text is drawn shape by shape, at its place on the page`
 - `packages/docs-core/tests/run-picture-align.test.ts`: `a picture counts its Y from above the space
 before of its paragraph, as Word does`
+- `packages/docx-engine/tests/vml-textbox.test.ts`: `keeps the picture in the line of a paragraph that
+also anchors a picture and a box`
 - `packages/docx-engine/tests/vml-textbox.test.ts`: `reads a place in whole inches and a nought
 without a unit, as Word writes them`
 - `a linear gradient is read with its stops, its angle and the one colour it stands for`, `a VML
