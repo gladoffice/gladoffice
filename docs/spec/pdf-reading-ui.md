@@ -193,6 +193,17 @@ letter and keep their gaps`, `Undo of a wrap brings back the same objects in the
 (`apps/pdf/tests/engine/text/joined-line-edges.test.ts`); `pdf words replaced across
 a line end stay in the paragraph` (`e2e/web/pdf-edit.spec.ts`).
 
+**Text read into boxes** (`LineGrouper.ts`). Objects on one line are one text when no more than a
+space is between them. A space is read where the ink of two objects stands more than 0.2 em apart
+and the pen moved at least 0.1 em from the end of the first to the start of the second, the limit
+of Poppler and PDF.js too: a typed text is one object a letter, and the ink of a `1`, an `l` or a period ends far
+before its width. Two objects more than 12 pt and half an em apart in ink are still one line where the
+pen moved half an em at most (a `1` before a space in a large title); cells stay apart. Tests
+(`apps/pdf/tests/engine/text/typed-digits.test.ts`): `narrow letters typed in … stay one word` in six
+fonts, `a word typed after a 1 stays in its line at … pt`, `digits typed beside … stay with it` for
+Chinese and Hebrew. Compared on 2,125 real PDFs (6,073 pages, 2027-01-01): 374 pages read otherwise, none
+with other letters; about 2,000 words with a wrong space are gone, and 56 boxes that were one line.
+
 Which line ends the document made for its width only is decided once, when the page is read
 (`lineWords.ts`, `softStart` of a line): the first word of the next line (character, in Chinese and
 Japanese) had no room there, measured from the places of the letters against the right edge of the

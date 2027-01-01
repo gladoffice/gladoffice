@@ -46,25 +46,27 @@ export class PdfiumTextReader {
       // Annotation text is drawn by FPDF_ANNOT but lives outside the object
       // tree, so record the boxes to explain why it can't be edited.
       PdfiumAnnotationReader.populate(m, page);
-      // LineGrouper always runs (merges per-glyph/per-word source objects into
-      // one line).
-      LineGrouper.apply(page);
-      if (mode === 'auto') ParagraphGrouper.apply(page);
-      // Grouping is done.
-      // One walk feeds both: each was reading the same characters with its
+      // One walk feeds all: each was reading the same characters with its
       // own WASM round-trips, doubling the cost of every page read.
       const geometry = collectCharGeometry(m, page, textPagePtr);
+      const letters = byObject(
+        (geometry ?? []).map(({ cp, ptr, originX, right }) => ({
+          text: String.fromCodePoint(cp),
+          ptr,
+          x: originX,
+          right,
+        })),
+      );
+      // LineGrouper always runs (merges per-glyph/per-word source objects into
+      // one line).
+      LineGrouper.apply(page, letters);
+      if (mode === 'auto') ParagraphGrouper.apply(page);
+      // Grouping is done.
       if (geometry) {
+        const grouped = indexRunsByObjectPtr(page.runs);
+        for (const letter of geometry) letter.run = grouped.get(letter.ptr) ?? null;
         inferRunCharSpacing(page, geometry);
         captureCharPositions(geometry);
-        const letters = byObject(
-          geometry.map(({ cp, ptr, originX, right }) => ({
-            text: String.fromCodePoint(cp),
-            ptr,
-            x: originX,
-            right,
-          })),
-        );
         for (const run of page.runs)
           if (Math.abs(run.matrix.b) < 1e-3) markSoftStarts(run, letters);
       }
