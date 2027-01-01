@@ -24,6 +24,9 @@ const mainZones = new Set(
     .map(({ _type }) => _type),
 )
 
+/** the one zone of a country that has several but is known by one, such as Shanghai */
+const primary = read(core, 'supplemental/primaryZones.json').supplemental.primaryZones
+
 const places = []
 for (const [id, zone] of Object.entries(read(bcp47, 'bcp47/timezone.json').keyword.u.tz)) {
   if (id.startsWith('_') || zone._deprecated || !zone._alias) continue
@@ -37,7 +40,8 @@ for (const [id, zone] of Object.entries(read(bcp47, 'bcp47/timezone.json').keywo
   )
     continue
   const country = id === 'utc' ? '' : (zone._region ?? id.slice(0, 2)).toUpperCase()
-  places.push([zone._alias, country, ...(mainZones.has(name) ? [1] : [])])
+  const main = primary[country] ? primary[country] === name : mainZones.has(name)
+  places.push([zone._alias, country, ...(main ? [1] : [])])
 }
 places.sort(([a], [b]) => (a < b ? -1 : 1))
 if (places.length < 400)

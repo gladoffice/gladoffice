@@ -111,7 +111,9 @@
           aria-selected={index === active}
           onclick={() => pick(place)}
         >
-          <span>{place.city}<small>{place.region}</small></span>
+          <span
+            >{place.city}{#if place.region !== place.city}<small>{place.region}</small>{/if}</span
+          >
           <span class="time">{time(place.zone, at)}</span>
         </div>
       {/each}

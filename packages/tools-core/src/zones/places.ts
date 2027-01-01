@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // The places with a time zone of their own (docs/spec/tools.md, Time zones), named in the
 // interface languages: CLDR's zones and cities (tools/zone-places.mjs).
+import type { Lang } from '@gladoffice/i18n'
+import { regionAliases, regionName } from '@gladoffice/i18n/region-name'
 import { normalize, rank, type RankFields } from '@gladoffice/i18n/search-rank'
-import { regionName } from './region-name'
 
 /** A city that stands for a time zone. */
 export interface Place {
@@ -21,7 +22,7 @@ interface Entry extends Place {
 }
 
 export interface Places {
-  lang: string
+  lang: Lang
   all: readonly Entry[]
   /** the place of a zone by any of its names; one not in the list is named after its identifier */
   of: (zone: string) => Place
@@ -29,7 +30,8 @@ export interface Places {
 
 type Names = Promise<{ default: string[] }>
 const english = (): Names => import('./cities/en.json')
-const cities: Record<string, () => Names> = {
+const cities: Record<Lang, () => Names> = {
+  en: english,
   ar: () => import('./cities/ar.json'),
   cs: () => import('./cities/cs.json'),
   de: () => import('./cities/de.json'),
@@ -52,21 +54,15 @@ const cities: Record<string, () => Names> = {
   'zh-TW': () => import('./cities/zh-TW.json'),
 }
 
-/** found by "China" too, whatever their own names say */
-const WITH_CHINA = ['CN', 'HK', 'MO', 'TW']
-
 const lastPart = (zone: string) => zone.split('/').at(-1)!.replaceAll('_', ' ')
 
 /** All places, named in an interface language. */
-export async function loadPlaces(lang: string): Promise<Places> {
+export async function loadPlaces(lang: Lang): Promise<Places> {
   const [{ default: rows }, { default: inEnglish }, { default: names }] = await Promise.all([
     import('./places.json') as Promise<{ default: (string | number)[][] }>,
     english(),
-    (cities[lang] ?? english)(),
+    cities[lang](),
   ])
-  const china = [lang, 'en'].map((each) =>
-    new Intl.DisplayNames([each], { type: 'region' }).of('CN'),
-  )
   const all = rows.map(([ids, region, main], at): Entry => {
     const own = String(ids).split(' ')
     const code = String(region)
@@ -85,12 +81,7 @@ export async function loadPlaces(lang: string): Promise<Places> {
         en,
         others: [en, ...own.map((id) => normalize(lastPart(id)))],
         context: normalize(
-          [
-            place.region,
-            code ? regionName(code, 'en') : 'GMT',
-            code,
-            ...(WITH_CHINA.includes(code) ? china : []),
-          ].join(' '),
+          [place.region, ...(code ? regionAliases(code, lang) : ['GMT'])].join(' '),
         ),
       },
     }
@@ -107,5 +98,6 @@ export async function loadPlaces(lang: string): Promise<Places> {
 export const findPlaces = (places: Places, typed: string): Place[] =>
   rank(places.all, typed, ({ fields }) => fields, {
     lang: places.lang,
-    first: ({ main }) => main,
+    // "China" means Shanghai before Hong Kong, which it finds too
+    first: ({ main, region }) => main && normalize(region).includes(normalize(typed)),
   })

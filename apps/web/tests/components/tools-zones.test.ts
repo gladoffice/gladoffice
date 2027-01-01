@@ -96,8 +96,8 @@ it('copies the moment in all zones', async () => {
   const writeText = vi.fn(async () => {})
   vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { clipboard: { writeText } }))
   await open()
-  await click(screen.getByRole('button', { name: 'Copy' }))
-  await screen.findByRole('button', { name: 'Copied' })
+  await click(screen.getByRole('button', { name: 'Copy this moment in all cities' }))
+  await screen.findByText('Copied')
   expect(writeText).toHaveBeenCalledWith(
     expect.stringMatching(
       /^Paris: Saturday, March 20, 2027 at 2:02\sPM \(UTC\+1\)\nTokyo: .*\(UTC\+9\)$/,

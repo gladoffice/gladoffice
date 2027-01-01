@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { LANGS } from '@gladoffice/i18n'
+import { LANGS, type Lang } from '@gladoffice/i18n'
 import { describe, expect, it } from 'vitest'
 import { findPlaces, isZone, loadPlaces } from '../../src/zones'
 
@@ -15,7 +15,7 @@ describe('places', () => {
     expect(all.filter(({ zone }) => !isZone(zone))).toEqual([])
   })
   it('are in the language, and have names of their own outside Latin script', async () => {
-    const tokyo = async (lang: string) => (await loadPlaces(lang)).of('Asia/Tokyo')
+    const tokyo = async (lang: Lang) => (await loadPlaces(lang)).of('Asia/Tokyo')
     expect(await tokyo('zh')).toMatchObject({ city: '东京', region: '日本' })
     expect(await tokyo('zh-TW')).toMatchObject({ city: '東京' })
     expect(await tokyo('es')).toMatchObject({ city: 'Tokio', region: 'Japón' })
@@ -31,7 +31,7 @@ describe('places', () => {
 })
 
 describe('the search', () => {
-  const first = async (lang: string, typed: string, count = 1) =>
+  const first = async (lang: Lang, typed: string, count = 1) =>
     findPlaces(await loadPlaces(lang), typed)
       .slice(0, count)
       .map(({ zone }) => zone)
@@ -61,10 +61,22 @@ describe('the search', () => {
     ['zh', '中国'],
     ['fr', 'Chine'],
     ['ar', 'الصين'],
-  ])('finds Mainland China, Hong Kong, Macau and Taiwan in %s by %s', async (lang, typed) => {
-    const zones = await first(lang, typed, 20)
-    for (const zone of ['Asia/Shanghai', 'Asia/Hong_Kong', 'Asia/Macau', 'Asia/Taipei'])
-      expect(zones).toContain(zone)
+  ] as const)(
+    'finds Mainland China, Hong Kong, Macau and Taiwan in %s by %s',
+    async (lang, typed) => {
+      const zones = await first(lang, typed, 20)
+      expect(zones[0]).toBe('Asia/Shanghai')
+      for (const zone of ['Asia/Hong_Kong', 'Asia/Macau', 'Asia/Taipei'])
+        expect(zones).toContain(zone)
+    },
+  )
+  it('says Mainland China, and never more than the name of the others', async () => {
+    const places = await loadPlaces('en')
+    expect(
+      ['Asia/Shanghai', 'Asia/Urumqi', 'Asia/Hong_Kong', 'Asia/Macau', 'Asia/Taipei'].map(
+        (zone) => places.of(zone).region,
+      ),
+    ).toEqual(['Mainland China', 'Mainland China', 'Hong Kong', 'Macau', 'Taiwan'])
   })
   it('finds nothing for nonsense', async () => {
     expect(await first('en', 'qqqq')).toEqual([])

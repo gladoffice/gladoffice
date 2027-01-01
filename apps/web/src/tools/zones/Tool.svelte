@@ -23,11 +23,12 @@
   } from '@gladoffice/tools-core/zones'
   import DateField from '@gladoffice/ui/svelte/DateField.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
-  import { Check, Copy, X } from 'lucide'
+  import { X } from 'lucide'
   import { messageForError } from '../../file-kind'
   import { currentLang } from '../../i18n/runtime.svelte'
   import { readQuery, writeQuery } from '../address'
   import { t as tools } from '../strings'
+  import CopyButton from '../CopyButton.svelte'
   import CityPicker from './CityPicker.svelte'
   import { t } from './strings'
 
@@ -176,23 +177,6 @@
     })),
   )
 
-  let copied = $state(false)
-  let copyFailed = $state(false)
-  async function copy() {
-    copyFailed = false
-    try {
-      await navigator.clipboard.writeText(momentText(shown, at, lang))
-      copied = true
-    } catch {
-      copyFailed = true
-    }
-  }
-  $effect(() => {
-    if (!copied) return
-    const timer = setTimeout(() => (copied = false), 2000)
-    return () => clearTimeout(timer)
-  })
-
   const add = (place: Place) => keep([...others, place.zone])
   const remove = (zone: string) => keep(others.filter((each) => places?.of(each).zone !== zone))
 </script>
@@ -229,13 +213,9 @@
           live = true
         }}>{t('now')}</button
       >
-      <button type="button" class="tool-button" onclick={copy}>
-        <Icon icon={copied ? Check : Copy} size={16} />
-        <span aria-live="polite">{copied ? t('copied') : t('copy')}</span>
-      </button>
+      <CopyButton text={momentText(shown, at, lang)} label={t('copy')} />
       <CityPicker {places} {at} taken={shown.map(({ zone }) => zone)} {time} {add} />
     </div>
-    {#if copyFailed}<p class="tool-failure" role="alert">{t('copyFailed')}</p>{/if}
 
     <div class="board">
       <div class="ruler">
@@ -266,7 +246,10 @@
             <div class="name">
               <strong>{place.city}</strong>
               <span class="tool-note">
-                {[row ? place.region : t('yourTime'), offsetText(offsetAt(place.zone, at))]
+                {[
+                  row ? place.region !== place.city && place.region : t('yourTime'),
+                  offsetText(offsetAt(place.zone, at)),
+                ]
                   .filter(Boolean)
                   .join(' · ')}
               </span>
@@ -335,6 +318,9 @@
     grid-template-columns: var(--columns);
     column-gap: var(--space-5);
     align-items: center;
+  }
+  .ruler {
+    margin-bottom: var(--space-3);
   }
   .ruler .track {
     grid-column: 3;
