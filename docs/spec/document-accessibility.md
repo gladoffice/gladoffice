@@ -90,9 +90,30 @@ looks the same to the pixel, and its text, links and bookmarks are those of befo
 - The language is Info's, else the styles', else the one the text is in; the title is Info's only. A
   file without a title shows its name.
 
-**No PDF/UA mark.** `pdfuaid:part` in the XMP data is a claim, and the files do not meet every rule of the
-standard yet. The interface never claims it either. `tools/pdf-ua-check.mjs` exports ten documents from a
-running build and checks them with veraPDF's PDF/UA-1 profile (development only; GPL/MPL, never shipped).
+- A file with a title has it in XMP metadata too, uncompressed, so that every reader finds it. A file without
+  one has no XMP: PDF/UA asks for the title in it, so it would say nothing.
+- Each `Note` has an `/ID`, and `/IDTree` leads from it back to the note.
+
+**The PDF/UA mark.** `pdfuaid:part` 1 in the XMP data is a claim, and a wrong one is worse than none. A file
+carries it exactly when all of this holds; nothing in the interface speaks of it:
+
+1. Check Accessibility (part A) finds nothing, `low_contrast` and `link_text` aside, for which PDF/UA has no rule
+   (`meetsPdfUa`). So there is a title in Info, a language that the document names, an alternative text or the
+   decorative mark on every picture, no fake heading and no table with an unmarked header row.
+2. Nothing that a sheet shows is left without an element (`SheetTags.complete`): a shape without words of its own
+   is in the page picture only, described or not, unless it is decorative.
+3. The structure as it is written (`PdfTags`) has a title and a well-formed language, headings that begin at
+   level 1 and skip none, an alternative text on each figure and formula (notes too, which the checker does not
+   read), tables whose cells fill their grid without a hole or an overlap, and every link in an element. A link in a
+   header or footer is in none, as those are artifacts.
+4. Every font's widths are its own (docs/spec/fonts.md, Shaping): not so for right-to-left and Indic text in a
+   font without an empty zero-width glyph.
+
+What no program can tell is not told: whether an alternative text is right, or the reading order meant. A
+presentation or design (part F) gets no mark.
+
+`tools/pdf-ua-check.mjs` exports ten documents from a running build and checks them with veraPDF's PDF/UA-1
+profile (development only; GPL/MPL, never shipped).
 
 First run, 2026-12-31, veraPDF 1.30.4: of 106 rules, seven files break one, two break two and one breaks
 three. Pictures, tables, lists, links, formulas and languages break none.
@@ -112,7 +133,15 @@ reading the tags takes 1 to 37 ms of an export of 2 to 10 s.
 Tests:
 
 - `packages/pdf-text/tests/tags.test.ts`: the tree, its contents and links in the file
-- `e2e/web/docs-pdf-tags.spec.ts`: `Export PDF tags headings, lists, tables, pictures and links in reading order`
+  (`each note has an ID of its own, which leads back to it`, `the title is in the XMP data as it is in the Info`,
+  `the PDF/UA mark is only in a file that keeps the rules we can check`)
+- `apps/docs/tests/docs-pdf-tags.test.ts`: `a shape without words that a sheet shows is content without an element`
+- `packages/docs-core/tests/accessibility.test.ts`:
+  `a document may be marked as PDF/UA with nothing found but link texts and low contrast`
+- `packages/fonts/tests/pdf-text-rtl.test.ts`:
+  `the widths a PDF gives a shaped font are those of its glyphs, to one unit`
+- `e2e/web/docs-pdf-tags.spec.ts`: `Export PDF tags headings, lists, tables, pictures and links in reading order`;
+  its document has a title, a language and a described picture, so the file carries the mark
 
 Left: one listening each with NVDA and VoiceOver by a person.
 
@@ -313,7 +342,8 @@ alike: all call `exportPdf`. `PdfTags` (part B) writes the tags; `DesignTags` in
 - **Text that is in the page picture only** (partly covered, turned, on a curve, no font bytes) is a `Span` with its
   words as `/ActualText` over its place in the picture: one for the words of a line, with their spaces, and its own
   for a link's.
-- The language is that of the exported pages, the title the document's name. No PDF/UA mark, as in part B.
+- The language is that of the exported pages, the title the document's name, in the XMP metadata too. No PDF/UA mark
+  (part B says when a document's file has it): what the page picture alone shows is not looked for here.
 
 Measured 2027-01-01 on ten template decks in eight languages (Arabic, Hebrew, Hindi and Japanese among them; one
 with a table, five with lists), exported by the CLI before and after: every page the same at 72 dpi, 2.0 to 13.9 KB
@@ -321,7 +351,7 @@ larger (0.10 to 0.36 %); the tags of a page are read in under 3 ms. On these and
 posters, a résumé) every word is in the structure or an artifact, and the PDF editor's report finds them tagged, with
 language, title and Tab order. veraPDF's PDF/UA-1 profile finds three rules broken: figures without alternative text
 (7.3-1; the templates have none), and two known from part B, no XMP metadata (7.1-8) and the width of a shaped font's
-blank code (7.21.5-1).
+blank code (7.21.5-1), both mended since in the code they share.
 
 Tests: `packages/artboard/src/export/pdf-tags.test.ts`, `packages/artboard/src/export/pdf.test.ts`
 (`covered text stays in the PDF picture …`).

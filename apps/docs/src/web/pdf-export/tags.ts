@@ -44,6 +44,13 @@ const isEmptyCell = (element: Element) =>
   !element.textContent!.trim() &&
   !element.querySelector(`${FIGURE}, math`)
 
+/** A shape that is in the page picture only: nothing in the file says that it is there. */
+const isWordlessShape = (element: Element) =>
+  element.matches('.doc-textbox') &&
+  !element.closest(DECORATIVE) &&
+  !element.textContent!.trim() &&
+  !element.querySelector(`${FIGURE}, math`)
+
 /** A formula in one line, as it is said: (a+b)/2, x^2, √(x). */
 function formula(element: Element): string {
   const kids = Array.from(element.children, formula)
@@ -84,6 +91,8 @@ export class SheetTags {
   private keys = new Map<Element, string>()
   private places = new Map<Element, number>()
   private sheet = 0
+  /** false once a sheet shows a part of its content that no element stands for */
+  complete = true
 
   constructor(private readonly lang: string | undefined) {}
 
@@ -108,8 +117,12 @@ export class SheetTags {
     const text = (node: Text) => {
       const element = node.parentElement!
       const index = indexes.get(node)
-      const tag = index === undefined && !pictured.has(node) ? undefined : this.textTag(element)
-      if (!tag) return
+      if (index === undefined && !pictured.has(node)) return
+      const tag = this.textTag(element)
+      if (!tag) {
+        this.complete &&= !!element.closest(DECORATIVE)
+        return
+      }
       const rects = () => {
         range.selectNodeContents(node)
         return range.getClientRects()
@@ -149,6 +162,9 @@ export class SheetTags {
           const cell = node as Element
           if (lineShows(cell, cell.getBoundingClientRect(), copy))
             runs.push({ tag: this.tagOf(cell)!, empty: true })
+        } else if (isWordlessShape(node as Element)) {
+          const shape = node as Element
+          this.complete &&= !lineShows(shape, shape.getBoundingClientRect(), copy)
         }
       }
     }

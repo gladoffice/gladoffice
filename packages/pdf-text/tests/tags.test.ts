@@ -172,6 +172,51 @@ it('the title is in the XMP data as it is in the Info', async () => {
   expect((await tagged([], { lang: 'de' })).stream).toBeUndefined()
 })
 
+it('the PDF/UA mark is only in a file that keeps the rules we can check', async () => {
+  const says = { lang: 'de', title: 'Bericht', complete: true }
+  const marked = async (tags: PdfTag[], other: Partial<typeof says> = {}, link?: PdfTag) =>
+    (await tagged(tags, { ...says, ...other }, link)).xmp?.includes(
+      '<pdfuaid:part>1</pdfuaid:part>',
+    ) ?? false
+  const headings = (...levels: number[]) => levels.map((n): PdfTag => ({ role: `H${n}` }))
+  /** the cells of a table, each as the columns and rows it takes */
+  const table = (...rows: string[]) => {
+    const parent: PdfTag = { role: 'Table' }
+    return rows.flatMap((cells) => {
+      const row: PdfTag = { role: 'TR', parent }
+      return cells.split(' ').map((cell): PdfTag => {
+        const [colSpan, rowSpan] = cell.split('x').map(Number)
+        return { role: 'TD', parent: row, colSpan: colSpan!, rowSpan: rowSpan! }
+      })
+    })
+  }
+  const figure: PdfTag = { role: 'Figure', alt: 'The lake' }
+  const link: PdfTag = { role: 'Link' }
+
+  expect(await marked([...headings(1, 2, 3, 2, 1, 2), figure, link], {}, link)).toBe(true)
+  // what the document lacks
+  expect(await marked([figure], { title: ' ' })).toBe(false)
+  expect(await marked([figure], { lang: '' })).toBe(false)
+  expect(await marked([figure], { lang: 'Deutsch (DE)' })).toBe(false)
+  expect(await marked([figure], { complete: false })).toBe(false)
+  expect(await marked([figure, { role: 'Figure' }])).toBe(false)
+  expect(await marked([{ role: 'Formula', alt: '' }])).toBe(false)
+  expect(await marked(headings(2))).toBe(false)
+  expect(await marked(headings(1, 3))).toBe(false)
+  // tables whose cells fill their grid, and those with a hole or an overlap
+  expect(await marked(table('1x2 2x1', '1x1 1x1'))).toBe(true)
+  expect(await marked(table('1x1 1x1', '1x1'))).toBe(false)
+  expect(await marked(table('1x1 1x2', '2x1'))).toBe(false)
+  expect(await marked(table('1x2'))).toBe(false)
+  // a link that is in no element, as one in a header
+  const outside = await PDFDocument.create({ updateMetadata: false })
+  const tree = new PdfTags(outside)
+  addPdfLink(outside.addPage(), 'https://example.org/', [1, 2, 3, 4])
+  tree.finish(says)
+  const held = outside.catalog.lookup(name('Metadata')) as PDFRawStream
+  expect(new TextDecoder().decode(held.contents)).not.toContain('pdfuaid')
+})
+
 it('words drawn without tags are written as before, with no marked content', async () => {
   const pdf = await PDFDocument.create({ updateMetadata: false })
   pdf.registerFontkit(await loadFontkit())

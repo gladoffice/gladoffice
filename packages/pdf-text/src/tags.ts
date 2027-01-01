@@ -6,7 +6,7 @@
  */
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import {
-  type PDFDict,
+  PDFDict,
   type PDFDocument,
   PDFHexString,
   PDFName,
@@ -151,8 +151,25 @@ export class PdfTags {
     this.parents.push(ref)
   }
 
+  /** Every link is in an element. */
+  private linksTagged(): boolean {
+    return this.pdf.getPages().every(({ node }) => {
+      const links = node.Annots()
+      return !links?.asArray().some((_, i) => !links.lookup(i, PDFDict).has(PARENT))
+    })
+  }
+
   /** Writes the tree; nothing is added after it. */
-  finish({ lang, title }: { lang?: string | undefined; title?: string | undefined }): void {
+  finish({
+    lang,
+    title,
+    complete = false,
+  }: {
+    lang?: string | undefined
+    title?: string | undefined
+    /** nothing else keeps the file from PDF/UA: it gets the mark when its structure meets it too */
+    complete?: boolean
+  }): void {
     const { context, catalog } = this.pdf
     const notes: PDFObject[] = []
     for (const [tag, { ref, kids, page }] of this.elements) {
@@ -202,19 +219,73 @@ export class PdfTags {
     if (lang) catalog.set(PDFName.of('Lang'), PDFHexString.fromText(lang))
     if (!title?.trim()) return
     this.pdf.setTitle(title, { showInWindowTitleBar: true })
-    const data = new TextEncoder().encode(xmp(title))
+    const marked =
+      complete && LANGUAGE.test(lang ?? '') && meetsUa(this.elements.keys()) && this.linksTagged()
+    const data = new TextEncoder().encode(xmp(title, marked))
     const stream = context.stream(data, { Type: 'Metadata', Subtype: 'XML' })
     catalog.set(PDFName.of('Metadata'), context.register(stream))
   }
 }
 
-/** What the file says of itself (ISO 14289-1, 7.1). */
-const xmp = (title: string) =>
+const PARENT = PDFName.of('StructParent')
+/** a language tag as PDF takes it (RFC 3066) */
+const LANGUAGE = /^[a-z]{1,8}(-[a-z\d]{1,8})*$/i
+
+/** What the file says of itself (ISO 14289-1, 5 and 7.1). */
+const xmp = (title: string, marked: boolean) =>
   '<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/">' +
   '<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">' +
   '<rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title><rdf:Alt>' +
   `<rdf:li xml:lang="x-default">${escapeMarkup(title)}</rdf:li></rdf:Alt></dc:title></rdf:Description>` +
+  (marked
+    ? '<rdf:Description rdf:about="" xmlns:pdfuaid="http://www.aiim.org/pdfua/ns/id/">' +
+      '<pdfuaid:part>1</pdfuaid:part></rdf:Description>'
+    : '') +
   '</rdf:RDF></x:xmpmeta><?xpacket end="w"?>'
+
+/** Whether the structure keeps the rules of PDF/UA-1 that turn on the document's content. */
+function meetsUa(tags: Iterable<PdfTag | null>): boolean {
+  const kids = new Map<PdfTag | null, PdfTag[]>()
+  for (const tag of tags) {
+    if (!tag) continue
+    const parent = tag.parent ?? null
+    const own = kids.get(parent)
+    if (own) own.push(tag)
+    else kids.set(parent, [tag])
+  }
+  const under = (tag: PdfTag | null) => kids.get(tag) ?? []
+  let level = 0
+  const meets = (tag: PdfTag): boolean => {
+    const heading = Number(/^H(\d)$/.exec(tag.role)?.[1] ?? 0)
+    if (heading > level + 1) return false
+    level = heading || level
+    if (/^(?:Figure|Formula)$/.test(tag.role) && !tag.alt?.trim() && !tag.actualText) return false
+    if (tag.role === 'Table' && !fillsGrid(under(tag).map(under))) return false
+    return (!tag.lang || LANGUAGE.test(tag.lang)) && under(tag).every(meets)
+  }
+  return under(null).every(meets)
+}
+
+/** Whether a table's rows are all as wide, without a hole or an overlap. */
+function fillsGrid(rows: readonly PdfTag[][]): boolean {
+  /** by column, the rows that a cell above still takes */
+  let taken: number[] = []
+  let width: number | undefined
+  for (const cells of rows) {
+    const row = [...taken]
+    let at = 0
+    for (const { colSpan = 1, rowSpan = 1 } of cells) {
+      while (row[at]) at++
+      for (const end = at + colSpan; at < end; at++) {
+        if (row[at]) return false
+        row[at] = rowSpan
+      }
+    }
+    if (row.includes(0) || row.length !== (width ??= row.length)) return false
+    taken = row.map((left) => left - 1)
+  }
+  return !taken.some(Boolean)
+}
 
 /** `draw` as what a screen reader passes over. */
 export function asArtifact(page: PDFPage, draw: () => void): void {
