@@ -993,8 +993,11 @@ The one exception is `extensions` on the document, a page or an element: a JSON 
 saves and never reads or checks. Name the keys inside it so they will not clash with
 another program's (the worked example uses `"com.example.planner"`). GladOffice's own keys there
 are `"com.gladoffice.pptx"`, on a chart that came from a PowerPoint file: a save onto that file
-finds the chart's workbook by it, and a reader may ignore it; and `"com.gladoffice.generated"`, on an
-image, which says that the user's AI provider made the picture: `{"by": "OpenAI", "model": "…"}`.
+finds the chart's workbook by it, and a reader may ignore it; `"com.gladoffice.generated"`, on an
+image, which says that the user's AI provider made the picture: `{"by": "OpenAI", "model": "…"}`; and
+`"com.gladoffice.library-alt"`, on an image, a copy of the `alt` that came with a library picture: while the
+two are equal, another picture put in its place takes the `alt` away. Optional; leave it out of an
+`alt` you write.
 
 ## Validation
 

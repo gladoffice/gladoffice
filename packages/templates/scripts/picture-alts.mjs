@@ -20,8 +20,9 @@ const MEDIUM_OF = new RegExp(
   `^(?:(?:an?|one|the|another) )?(?:(?:graphite|chalk pastel|ink|pen|wax|charcoal) and )?(?:(?!(?:an?|the|of|in|on|at|with|and|beside|\\w+ing) )[\\w'-]+,? ){0,5}${MEDIUM}s? (?:of|showing|depicting) `,
   'i',
 )
+const NEGATED = /^(?:(?:and|or|but|with|absolutely) )*(?:no|never|without|free of|nothing|avoid)\b/i
 const ABSENT =
-  /^(?:(?:and|or|but|with) )?(?:no|not|never|without|free of|nothing|avoid|only)\b|^(?:or )?(?:text|words?|letter(?:s|ing)|writing|logos?|labels?|people|person|numbers?|numerals|digits|sign(?:s|age)|symbols?|brand(?:s|ing)?|markings?|typography|interface|watermarks?|faces?|hands|figures)(?: or .*)?$/i
+  /^(?:(?:and|or|but|with) )?(?:not|only)\b|^(?:or )?(?:text|words?|letter(?:s|ing)|writing|logos?|labels?|people|person|numbers?|numerals|digits|sign(?:s|age)|symbols?|brand(?:s|ing)?|markings?|typography|interface|watermarks?|faces?|hands|figures)(?: or .*)?$/i
 const ABSENT_TAIL = /,? (?:and |but )?(?:with )?(?:no|without|free of)\b.*$/i
 const LAYOUT = new RegExp(
   `\\b(?:negative space|copy space|safe area|margins?|composition|(?:quiet|calm|empty|clear|generous|open) (?:[\\w-]+ ){0,3}(?:left|right|top|bottom|area|space|field|side|half|third|ground|corner|background)|isolated|transparent|aspect|full[- ]bleed|uncropped|\\d+ ?(?:percent|%)|#[0-9a-f]{6}|landscape\\d|visible|legible|readable|arranged as|rendered|treated as|framed|cropped|viewed|seen from)\\b|^(?!.* and ).*\\b(?:${MEDIUM}|palette|style|treatment|aesthetic|brushwork|textures?|doodle|specimen|grain|print|accents?|finish|irregularities|cartoon|wash|object|overlapping|only)s?$`,
@@ -61,13 +62,11 @@ export function altText(sentence) {
   let absent = false
   for (const part of said.split(/(?<=[;,:.]) /)) {
     const bare = trim(part)
-    // "no brands, prices or lettering" is one list
-    absent = ABSENT.test(bare) || (absent && / or /.test(bare))
-    if (
-      absent ||
-      ONLY_MEDIUM.test(bare) ||
-      (clauses.length && LAYOUT.test(bare) && !LAID.test(bare))
-    )
+    // "no brands, prices or lettering" is one list, up to its "or" or the clause's end
+    absent ||= NEGATED.test(bare)
+    const skip = absent || ABSENT.test(bare)
+    if (/[;:.]$| or /.test(part)) absent = false
+    if (skip || ONLY_MEDIUM.test(bare) || (clauses.length && LAYOUT.test(bare) && !LAID.test(bare)))
       continue
     const shown = bare.replace(ABSENT_TAIL, '')
     clauses.push(clauses.length ? shown.replace(LAID, '') : shown)

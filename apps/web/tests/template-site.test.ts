@@ -353,6 +353,9 @@ describe('template site build', () => {
     const none = undefined
     expect(alts('t-en')).toEqual(['A red kite', 'Ours', '', none, 'A red kite', none])
     expect(alts('t-fr')[0]).toBe('Un cerf-volant rouge')
+    // only the library's own text is marked as such
+    const marks = served(out, 't-en').pages[0].elements.map((el: object) => 'extensions' in el)
+    expect(marks.slice(0, 3)).toEqual([true, false, false])
     // no text rather than one in another language
     expect(alts('t-de')[0]).toBeUndefined()
   })

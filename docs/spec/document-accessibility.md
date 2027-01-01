@@ -373,9 +373,14 @@ no template file holds a copy.
 - **Left alone:** a picture with an `alt` of its own (websites, and `""`), and decoration (`isDecorative`).
 - **A library picture put in** by Suggested pictures or the assistant's `picture_replace` brings its text in
   the language of the document, read from the part that holds it.
-- **Another picture put in the place of a library picture** takes that text away, unless it was written by
-  hand: an edit of `alt` adds `alt` to the element's `custom` list, and such a text stays. An AI change of the same
-  picture keeps the text. Decoration (`""`) stays decoration.
+- **Another picture, or a video, put in the place of a library picture** takes away the text that the library
+  gave, and no other. That text is marked: the element's `extensions` hold it a second time under
+  `"com.gladoffice.library-alt"` (`library-alt.mjs`), and only an `alt` equal to it is the library's. So an
+  edit by any path makes the text the user's, nothing has to record it, and a lost mark only leaves a sentence too
+  many. An assistant's `alt` takes the mark off, even in the same words. It is not a field of the format, as a
+  new one would close the file to released versions. An AI change of the same picture keeps the text. Decoration
+  (`""`) stays decoration.
+- **A translation** writes the library's texts of its own language or none; the source's never stay.
 - **Not built:** texts for pictures without a `subjectSentence`; for page backgrounds and picture fills, which no
   format of ours reads out; for templates in a language that the interface does not have.
 

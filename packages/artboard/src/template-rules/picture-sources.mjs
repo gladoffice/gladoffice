@@ -8,6 +8,7 @@
  * share it.
  */
 import { isDecorative } from './decorative.mjs'
+import { hasLibraryAlt, setLibraryAlt } from './library-alt.mjs'
 
 /**
  * @typedef {{
@@ -42,10 +43,11 @@ export function forEachPictureSource(template, fn) {
 }
 
 /**
- * Gives each picture that shows something and has no `alt` of its own the text `altOf` has for
- * its file; returns them with their `texts` keys (docs/spec/document-accessibility.md, Part G).
+ * Gives each picture that shows something and has no `alt` of its own the library's text that
+ * `altOf` has for it, or none; returns them with their `texts` keys
+ * (docs/spec/document-accessibility.md, Part G).
  * @param {{ pages?: { id?: string, elements?: any[] }[] }} template
- * @param {(name: string) => string | undefined} altOf
+ * @param {(name: string, key: string) => string | undefined} altOf
  */
 export function describePictures(template, altOf) {
   /** @type {{ key: string, name: string }[]} */
@@ -54,11 +56,13 @@ export function describePictures(template, altOf) {
     for (const el of elements ?? []) {
       if (isDecorative(el)) continue
       if (el.type === 'group') visit(el.children, page)
-      const name = el.type === 'image' && el.alt === undefined && assetName(el.src)
-      if (!name) continue
-      wanted.push({ key: `${page}/${el.id}#alt`, name })
-      const alt = altOf(name)
-      if (alt) el.alt = alt
+      if (el.type !== 'image' || !(el.alt === undefined || hasLibraryAlt(el))) continue
+      // a template in the editor has its pictures' addresses already, and their names beside them
+      const name = assetName(el.src) ?? el.picture ?? ''
+      if (!name && !el.alt) continue
+      const key = `${page}/${el.id}#alt`
+      wanted.push({ key, name })
+      setLibraryAlt(el, altOf(name, key))
     }
   }
   for (const page of template.pages ?? []) visit(page.elements, page.id)

@@ -5,9 +5,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { toTraditional } from '../../../tools/zh-tw.mjs'
-import { altFiles, altReader, altText } from '../scripts/picture-alts.mjs'
+import { altFiles, altReader, altText, describeTemplate } from '../scripts/picture-alts.mjs'
 import { buildTranslations } from '../scripts/build-translations.mjs'
-import { shardOf } from '../scripts/translations-core.mjs'
+import { applyTranslation, shardOf } from '../scripts/translations-core.mjs'
+import { resolveAssetRefs } from './assets'
 
 it.each([
   ['an open blue umbrella', 'An open blue umbrella'],
@@ -15,6 +16,12 @@ it.each([
   ['an original hand-painted fan, no text or logos', 'A hand-painted fan'],
   ['one whole unbranded kettle, quiet left side, soft steam', 'One kettle, soft steam'],
   ['A COBALT BAG on a court; no brands, prices or lettering', 'A cobalt BAG on a court'],
+  [
+    'a cloud bank, no real forecast, location, sun symbol, lettering, numbers or people',
+    'A cloud bank',
+  ],
+  ['a toy van; no lettering, route number or logo; a low sun', 'A toy van, a low sun'],
+  ['a vinyl record, absolutely no letters', 'A vinyl record'],
   // what the picture is, for what it shows
   ['a separate close gouache study of two pears', 'Two pears'],
   ['an outdoor scene: a path leads to a house', 'A path leads to a house'],
@@ -84,6 +91,41 @@ it('a translation brings the texts of the pictures that have none of their own',
     JSON.parse(readFileSync(join(out, lang, `${shardOf('deck')}.json`), 'utf8')).deck.texts
   expect(texts('zh')).toEqual({ 'p/kite#alt': '红色的软件风筝' })
   expect(texts('zh-TW')).toEqual({ 'p/kite#alt': '紅色的軟體風箏' })
+})
+
+it("the library's texts are those of the language opened, whatever the source has", () => {
+  const picture = { type: 'image', role: 'picture', src: 'asset:a.webp' }
+  const elements = [
+    { ...picture, id: 'kite' },
+    { ...picture, id: 'own', alt: 'Ours' },
+  ]
+  const source = { id: 'deck', name: 'Deck', lang: 'en', pages: [{ id: 'p', elements }] }
+  const opened = (template: object, texts: object, lang: string) =>
+    applyTranslation(template as typeof source, { texts } as never, lang).pages[0]!.elements.map(
+      (el) => (el as { alt?: string }).alt,
+    )
+  const english = structuredClone(source)
+  describeTemplate(
+    english,
+    Object.assign(() => 'A red kite', { langs: ['en'] }),
+  )
+  const french = { 'p/kite#alt': 'Un cerf-volant rouge' }
+  // as the build wrote it, and as the editor has it once the picture has its address
+  for (const template of [english, resolveAssetRefs(english as never, (name) => `/${name}`)]) {
+    expect(opened(template, {}, 'fr')).toEqual([undefined, 'Ours'])
+    expect(opened(template, french, 'fr')).toEqual(['Un cerf-volant rouge', 'Ours'])
+  }
+  expect(opened(source, { 'p/kite#alt': 'A red kite' }, 'en')).toEqual(['A red kite', 'Ours'])
+})
+
+it('the app finds library pictures by words, for the assistant', async () => {
+  const { templateLibrary } = await import('./index')
+  const { pictureLibrary } = await import('./picture-library')
+  const library = pictureLibrary as Required<typeof pictureLibrary>
+  const search = vi.spyOn(library, 'search').mockResolvedValue([])
+  onTestFinished(() => search.mockRestore())
+  await templateLibrary.pictures!.search!('kite', { n: 1 })
+  expect(search).toHaveBeenCalledWith('kite', { n: 1 })
 })
 
 it('a library picture is described from the one part that holds it', async () => {

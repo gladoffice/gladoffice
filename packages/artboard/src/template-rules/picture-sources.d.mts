@@ -15,7 +15,7 @@ export function forEachPictureSource(
 
 export function describePictures(
   template: { pages?: unknown[] },
-  altOf: (name: string) => string | undefined,
+  altOf: (name: string, key: string) => string | undefined,
 ): { key: string; name: string }[]
 
 export function assetName(src: unknown): string | undefined

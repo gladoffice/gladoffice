@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
+import { setLibraryAlt } from '../template-rules/library-alt.mjs'
 import type { ImageElement } from '../types'
 
 /** a usable stretch crop: fractions in [-1, 1) that leave some of the image */
@@ -70,8 +71,7 @@ export function takePicture(
   el: ImageElement,
   ...[src, aspect, picture, asset, alt]: NewPicture
 ): void {
-  dropLibraryAlt(el)
-  if (alt) el.alt ??= alt
+  setLibraryAlt(el, alt)
   el.generated = el.slot = el.assetPack = undefined
   el.src = src
   el.assetId = asset
@@ -87,14 +87,6 @@ export function takePicture(
   el.cropScale = 1
   delete el.stretch
   dropGeneratedMark(el)
-}
-
-/**
- * A library picture's text goes with it; one written by hand (custom.ts) and decoration stay
- * (docs/spec/document-accessibility.md, Part G).
- */
-export function dropLibraryAlt(el: ImageElement): void {
-  if (el.picture && el.alt && !el.custom?.includes('alt')) delete el.alt
 }
 
 /** Another picture in place of a generated one is not the AI's. */
