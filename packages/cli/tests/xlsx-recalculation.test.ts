@@ -1088,6 +1088,31 @@ it('the cells two references share and the areas of a union are computed', async
     [2, null, null],
     [6, null, null],
   ])
+  await apply(file, [{ op: 'convertToValues', range: 'C2' }])
+  expect((await cells(file, path)).get('C2')).toMatchObject({ value: 2 })
+})
+
+it('convertToValues takes the results of functions that need arguments', async () => {
+  const typed: [formula: string, value: string][] = [
+    ['=AREAS(A1:B2)', '1'],
+    ['=IF(A1=1,XMATCH(2,A1:A2),0)', '2'],
+    ['=REPLACE("abcd",2,1,"x")', 'axcd'],
+    ['=PROPER("ab c")', 'Ab C'],
+    ['=PERMUT(4,2)', '12'],
+    ['=NUMBERVALUE("1,5",",",".")', '1.5'],
+    ['=SERIESSUM(2,0,1,A1:A2)', '5'],
+  ]
+  const file = await book(
+    tempDir(),
+    typed.map(([formula], row) => [row + 1, null, formula]),
+  )
+  await apply(file, [{ op: 'convertToValues', range: 'C1:C7' }])
+  const read = await run(['sheet', 'read', file, '--range', 'C1:C7', '--json'])
+  expect(read.json().detail.rows.map(([value]: unknown[]) => String(value))).toEqual(
+    typed.map(([, value]) => value),
+  )
+  const saved = await cells(file, 'xl/worksheets/sheet1.xml')
+  expect(typed.filter((_, at) => saved.get(`C${at + 1}`)?.formula)).toEqual([])
 })
 
 it('sheet read names held 3D cells and keeps stored results', async () => {

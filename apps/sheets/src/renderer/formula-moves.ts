@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // What the grid's formulas say after cells moved, and the one word the journal gets for it
 // (docs/spec/editors/spreadsheet.md, Moved references). Univer computes, but its two rewriters
-// read a formula through its lexer and lose what that does not know, so both are ours here:
-// the same functions that write the file.
+// read a formula through its lexer and lose what that does not know, so both are ours here, and so
+// are the names when lines come or go: the same functions that write the file.
 import {
   CommandType,
   ICommandService,
@@ -13,9 +13,13 @@ import {
   type IRange,
   type Workbook,
 } from '@univerjs/core'
-import { LexerTreeBuilder } from '@univerjs/engine-formula'
+import {
+  IDefinedNamesService,
+  LexerTreeBuilder,
+  SetDefinedNameMutation,
+} from '@univerjs/engine-formula'
 import { SetRangeValuesMutation } from '@univerjs/sheets'
-import { UpdateFormulaController } from '@univerjs/sheets-formula'
+import { UpdateDefinedNameController, UpdateFormulaController } from '@univerjs/sheets-formula'
 import { FormulaReorderController } from '@univerjs/sheets-formula-ui'
 import {
   cellMover,
@@ -80,6 +84,9 @@ interface Rewriter {
     names: unknown,
     move: ReferenceMove,
   ): { newFormulaData: FormulaData }
+}
+interface NameRewriter {
+  _getUpdateDefinedNameMutations(workbook: Workbook, move: ReferenceMove): Mutations
 }
 interface Reorderer {
   _reorderFormula(params: { readonly unitId: string; readonly subUnitId: string }): Mutations
@@ -184,6 +191,26 @@ export function installFormulaMoves(
       redos: [...redos, done],
       preUndos: [mark(at)],
       undos: [undone, ...undos],
+    }
+  }
+
+  const namer = injector.get(UpdateDefinedNameController) as unknown as NameRewriter
+  const updateNames = namer._getUpdateDefinedNameMutations.bind(namer)
+  namer._getUpdateDefinedNameMutations = (workbook, move) => {
+    const moves = current()?.moves ?? []
+    // Univer leaves a name for whole lines, `$4:$4`, where it is when a line before them goes
+    if (!moves.some(({ kind }) => kind === 'insert' || kind === 'delete'))
+      return updateNames(workbook, move)
+    const unitId = workbook.getUnitId()
+    const names = Object.values(injector.get(IDefinedNamesService).getDefinedNameMap(unitId) ?? {})
+    const changed = names.flatMap((name) => {
+      const now = moves.reduce((text, step) => moveFormula(text, '', step), name.formulaOrRefString)
+      return now === name.formulaOrRefString ? [] : [{ name, now }]
+    })
+    const set = (params: object) => ({ id: SetDefinedNameMutation.id, params })
+    return {
+      redos: changed.map(({ name, now }) => set({ unitId, ...name, formulaOrRefString: now })),
+      undos: changed.map(({ name }) => set({ unitId, ...name })),
     }
   }
 

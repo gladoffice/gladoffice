@@ -5,6 +5,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { t } from '../src/renderer/i18n/locale'
 import { recordBulkConstantFill } from '../src/renderer/edit-journal'
+import { installFormulaViewInterceptor } from '../src/renderer/formula-view'
 import type { LazyWorkbookState } from '../src/renderer/univer-state'
 import { preloadEntireWorkbook } from '../src/renderer/univer-sync'
 import { textRequest } from '../src/web/text-save'
@@ -150,6 +151,29 @@ it('an area filled in a file too large to load in full is saved whole', async ()
     return at === 0 ? line : `${at + 1},$2.00,${third},${fourth},z`
   })
   expect(await save()).toMatchObject({ content: filled.join('\n') })
+}, 120_000)
+
+it('a file too large to load in full is saved with results, also in formula view', async () => {
+  const lines = Array.from({ length: 60_000 }, (_, at) => `${at + 1},x,,,y`)
+  const text = lines.join('\n')
+  const { runtime, state } = await liveWorkbook(new TextEncoder().encode(text), 'rows.csv')
+  const lazyWorkbookRef = { current: state() }
+  const view = installFormulaViewInterceptor(runtime, lazyWorkbookRef)
+  const sheet = runtime.univerAPI.getActiveWorkbook()!.getActiveSheet()
+  const context = { univerRef: { current: runtime }, lazyWorkbookRef, setMessage }
+  const save = () => textRequest(context, 'csv', text, vi.fn())
+  sheet.getRange('C1').setValue({ f: '=IF(A1=1,"ok","private")' })
+  // what two whole lines share is among the rows the grid has
+  sheet.getRange('C2').setValue({ f: '=A:A 2:2' })
+  sheet.getRange('C3').setValue({ f: '=SUM($A$1:$A$60000 A2:B3)' })
+  sheet.getRange('C4').setValue({ f: '=IFERROR(A:A B:B,"none")' })
+  lines.splice(0, 4, '1,x,ok,,y', '2,x,2,,y', '3,x,5,,y', '4,x,none,,y')
+  state().showFormulaSheets.add(sheet.getSheetId())
+  expect(await save()).toMatchObject({ content: lines.join('\n') })
+  expect(state().showFormulaSheets.has(sheet.getSheetId())).toBe(true)
+  sheet.getRange('C5').setValue({ f: '=SUM(A:A 2:59000)' })
+  expect(await save()).toBe(t('appCsvExportTooLarge'))
+  view.dispose()
 }, 120_000)
 
 it('a file too large to load in full says so, and loads nothing', async () => {

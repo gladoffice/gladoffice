@@ -84,12 +84,12 @@ function sizeFromCriteria(args: string[]) {
 /// `SUM((B2:B3,C4:C5))` reads as `SUM(B2:B3,C4:C5)`: a union argument of a function that reads
 /// all its references alike becomes one argument per part. Anything else is left to the engine.
 export function flattenUnionArguments(formula: string): string {
-  if (!formula.includes('((') && !/,\s*\(|(?:SUM|AVERAGE)IF\(/i.test(formula)) return formula
-  const call = /([A-Za-z][A-Za-z0-9.]*)\(/g
+  if (!/[(,]\s*\(|(?:SUM|AVERAGE)IF\s*\(/i.test(formula)) return formula
+  const call = /([A-Za-z][A-Za-z0-9.]*)\s*\(/g
   let out = ''
   let copied = 0
   for (let match = call.exec(formula); match; match = call.exec(formula)) {
-    const open = match.index + match[1]!.length
+    const open = call.lastIndex - 1
     if (open < copied) continue
     const before = formula.slice(copied, match.index)
     if ((before.match(/"/g)?.length ?? 0) % 2 === 1) continue
