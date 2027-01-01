@@ -528,7 +528,8 @@ grows only its table`).
   Test: `tests/glad/chart-statistics.test.ts`.
 - `src/gateway/xlsx-chart.ts`, `src/gateway/xlsx-drawing-add.ts`, `src/domain/chart-visual.ts`,
   `src/shared/edit-schemas.ts`: a blank cell of a chart has no point in the file
-  (`src/glad/chart-values.ts`). Test: `tests/chart-values.test.ts`.
+  (`src/glad/chart-values.ts`); `setSeriesData` edits a bubble series as a scatter one. Test:
+  `tests/chart-values.test.ts`.
 - `src/shared/edit-schemas.ts` (`drawingAnchorSchema`): an anchor carries `editAs`, for
   pictures that do not size with the cells. Test: `apps/sheets/tests/kept-visual-size.test.ts`.
 - `src/gateway/xlsx-cf.ts`: a date rule carries Excel's formula (`src/glad/date-rule.ts`). Test:

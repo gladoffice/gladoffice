@@ -876,14 +876,14 @@ function patchAxisInnerTitle(axisInner: string, title: string | null): string {
 }
 
 /// Rewrites a series' name and/or data (reference + cached values together).
-/// On a scatter plot the categories become numeric X values (c:xVal) and the
-/// values land in c:yVal.
+/// On a scatter or bubble plot the categories become numeric X values (c:xVal)
+/// and the values land in c:yVal.
 function setSeriesData(
   chartXml: string,
   entry: NonNullable<WorkbookChartEdit['series']>[number],
 ): string {
-  const isScatter = /<c:scatterChart[\s>]/.test(chartXml)
   return editSeries(chartXml, entry.index, (serXml) => {
+    const isScatter = /<c:yVal[\s/>]/.test(serXml)
     let next = serXml
     if (entry.name !== undefined) {
       const tx = `<c:tx><c:v>${escapeXmlText(entry.name)}</c:v></c:tx>`
