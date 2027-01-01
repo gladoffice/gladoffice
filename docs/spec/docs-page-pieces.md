@@ -177,6 +177,10 @@ run that holds it (2027-01-01).
 - **Pages.** A paragraph whose text runs round its box, or above and below it, is not cut at a page or
   column end: box and words stay together, as in a locked block. One with the box in front of or behind
   the text is cut like any other.
+- **Printed sheets and HTML export** are written as HTML and read again, and HTML ends a `<p>` at a block
+  inside it: the words after the box fell out of their paragraph and lost its width, so a column cut them
+  off. On a sheet the box is therefore held by an `applet`, to the parser a scope of its own and to browsers
+  an unknown element; in an export such a paragraph is a `<div>`.
 - **Typing while the box is selected** puts the text behind it, never in its place.
 
 **Known limit: the box never turns the page alone.** Where a top-and-bottom box has no room, Word keeps
@@ -184,6 +188,10 @@ the paragraph's first lines and puts the box at the top of the next column
 (`31-newsletter-layout.docx`: three lines stay, 2 pages; here 1 page). It is the only file of the corpus
 with such a box beside words. The slicer would have to place the box as a piece that is not cut, with
 the lines above it left behind: about 90 lines, not built (decision 2027-01-01).
+
+**Known limit: what ordinary text does wrong, these words do too.** Spaces at the end of a line are drawn past
+the margin, which shows when they are underlined (`e23d74c93f95`: the line leaves the page; Word ends it at
+the margin). A locked block drew no such spaces.
 
 `apps/docs/tests/box-among-words.test.ts`:
 
@@ -204,6 +212,10 @@ the lines above it left behind: about 90 lines, not built (decision 2027-01-01).
 - `a page end does not cut the words that run round a box`
 - `two boxes, a box placed from the page, a turned one and one off the line grid stay a locked block`
 - `find, export, arrange and compare still see the text in the box`
+- `the words beside a %s box are in their paragraph on a printed sheet and in an HTML export`
+
+`e2e/web/docs-print-text.spec.ts`: `Docs prints every word once in a document of two page widths: a text box
+among the words, beside them, over them or as a band`
 
 `e2e/web/docs-box-in-text.spec.ts`:
 

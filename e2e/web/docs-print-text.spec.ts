@@ -52,12 +52,12 @@ const picture = (w: number, h: number, x: X, wrap = 'wrapSquare wrapText="bothSi
     x,
     y,
   )
-const textBox = (text: string, w: number, h: number, x: number) =>
+const textBox = (text: string, w: number, h: number, x: number, wrap = 'wrapNone') =>
   anchor(
     'http://schemas.microsoft.com/office/word/2010/wordprocessingShape',
     `<wps:wsp><wps:cNvSpPr txBox="1"/><wps:spPr>${shape(w, h)}</wps:spPr>` +
       `<wps:txbx><w:txbxContent>${p(text)}</w:txbxContent></wps:txbx><wps:bodyPr/></wps:wsp>`,
-    'wrapNone',
+    wrap,
     w,
     h,
     x,
@@ -132,6 +132,12 @@ const KINDS: Record<string, Kind> = {
     body: (tag) =>
       p(`${tag} The picture hangs here.`, '', picture(80, 100, 0)) +
       `<w:p>${textBox(`${tag} box`, 120, 60, 200)}</w:p>`,
+  },
+  'a text box among the words, beside them, over them or as a band': {
+    body: (tag) =>
+      ['wrapSquare wrapText="bothSides"', 'wrapNone', 'wrapTopAndBottom']
+        .map((wrap) => p(`${tag} ${LONG}`, '', textBox(`${tag} box`, 120, 60, 0, wrap)))
+        .join(''),
   },
   'a picture at the right with text beside it': {
     body: (tag) => `<w:p>${picture(260, 200, 'right')}</w:p>` + p(`${tag} ${LONG}`),

@@ -2,7 +2,12 @@
 // The words beside an anchored text box are text like any other, and the box keeps its place
 // among them (docs/spec/docs-page-pieces.md, Words beside an anchored text box).
 import { NodeSelection, TextSelection } from '@tiptap/pm/state'
-import { compareBlocks, parseDocx, type TextboxDisplay } from '@gladoffice/docx-engine'
+import {
+  compareBlocks,
+  parseDocx,
+  readSections,
+  type TextboxDisplay,
+} from '@gladoffice/docx-engine'
 import { expect, it } from 'vitest'
 import type { Editor } from '@tiptap/core'
 import { executeOps } from '@gladoffice/docs-core/ai/ops'
@@ -13,6 +18,9 @@ import { setFloatingWrap } from '@gladoffice/docs-core/editor/floating-z-order'
 import { selectedPicture, setPictureAttrs } from '@gladoffice/docs-core/editor/run-picture'
 import { measureBlocks } from '@gladoffice/docs-core/pagination'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
+import { blocksToPmDoc, pmDocOptions } from '@gladoffice/docs-core/editor/convert'
+import { cloneBlockHtml } from '../src/renderer/pagination-preview-model'
+import { exported, opened } from './export-harness'
 import { after, editAndSave, run, saved } from './helpers/checked-save'
 
 const boxRun = (wrap: string, text = 'In the box') =>
@@ -297,6 +305,32 @@ it('a page end does not cut the words that run round a box', async () => {
       expect(blocks.map((block) => block.keepLines)).toEqual([whole, undefined])
     })
 })
+
+it.each(Object.entries(KINDS))(
+  'the words beside a %s box are in their paragraph on a printed sheet and in an HTML export',
+  async (_, wrap) => {
+    const parsed = await parseDocx(await buildDocx({ bodyXml: body(wrap) }))
+    const { editor, ctx } = await opened(
+      blocksToPmDoc(parsed.blocks, readSections(parsed), pmDocOptions(parsed)),
+      undefined,
+      parsed,
+    )
+    const paragraph = editor.view.dom.querySelector<HTMLElement>(':scope > p')!
+    const sheet = document.createElement('div')
+    sheet.innerHTML = cloneBlockHtml(paragraph, 0)
+    const { page } = await exported(ctx)
+    for (const root of [sheet, page]) {
+      const own = [...root.querySelectorAll('*')].filter((el) =>
+        el.textContent!.includes('Words beside the box'),
+      )
+      // the innermost element with all of the words holds the box too, and is the whole paragraph
+      const around = own.at(-1)!
+      expect(around.textContent).toContain('In the box')
+      expect(around.textContent).not.toContain('Last line')
+    }
+    expect(sheet.children).toHaveLength(1)
+  },
+)
 
 it('two boxes, a box placed from the page, a turned one and one off the line grid stay a locked block', async () => {
   const page = boxRun(SQUARE).replace('relativeFrom="paragraph"', 'relativeFrom="page"')

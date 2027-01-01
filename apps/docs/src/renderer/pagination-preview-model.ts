@@ -540,10 +540,21 @@ export function cloneBlockHtml(el: HTMLElement, index: number): string {
 }
 
 function blockHtml(el: HTMLElement): string {
-  if (!el.querySelector('tr.page-gap, tr.page-repeat-header, [data-base-rowspan]')) {
+  if (
+    !el.querySelector('tr.page-gap, tr.page-repeat-header, [data-base-rowspan], .doc-box-in-text')
+  ) {
     return el.outerHTML
   }
   const tmp = el.cloneNode(true) as HTMLElement
+  // Read as HTML, a block in the box would end the paragraph, and the words after it would lose its
+  // width and format. The parser keeps that inside an applet, otherwise an unknown element today
+  // (an object would do too, but browsers clip one).
+  for (const box of Array.from(tmp.querySelectorAll('.doc-box-in-text'))) {
+    const holder = document.createElement('applet')
+    for (const { name, value } of Array.from(box.attributes)) holder.setAttribute(name, value)
+    holder.append(...Array.from(box.childNodes))
+    box.replaceWith(holder)
+  }
   for (const tr of Array.from(tmp.querySelectorAll('tr.page-gap, tr.page-repeat-header'))) {
     tr.remove()
   }

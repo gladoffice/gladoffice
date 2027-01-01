@@ -306,6 +306,8 @@ const STYLE_ELEMENTS: Record<string, { from: string; tag: string; className?: st
 function emitTag(el: Element, cs: CSSStyleDeclaration): string {
   const tag = el.tagName.toLowerCase()
   if (tag === 'td' && el.parentElement?.dataset.repeatHeader === '1') return 'th'
+  // a block in a <p> ends it when the page is read: the words after the box would fall out of it
+  if (tag === 'p' && el.querySelector('.doc-box-in-text')) return 'div'
   if (tag in TAG_DISPLAY) return tag
   const d = cs.display
   return d.startsWith('inline') || d === 'contents' ? 'span' : 'div'
