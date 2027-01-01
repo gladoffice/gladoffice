@@ -89,7 +89,14 @@
         >
       {/if}
     {:else}
-      <button type="button" onclick={() => removeLarger(id).then(look)}>{t('largerRemove')}</button>
+      <button
+        type="button"
+        data-larger-remove
+        onclick={() => {
+          said = ''
+          void removeLarger(id).then(look)
+        }}>{t('largerRemove')}</button
+      >
     {/if}
   </div>
 {/if}

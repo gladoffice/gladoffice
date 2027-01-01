@@ -5,6 +5,7 @@ import { fireEvent, render } from '@testing-library/svelte'
 import { expect, it, vi } from 'vitest'
 
 const model = vi.hoisted(() => ({
+  state: 'offer',
   download: undefined as
     | {
         progress: (done: number, total: number) => void
@@ -15,7 +16,8 @@ const model = vi.hoisted(() => ({
 }))
 vi.mock('../src/larger', async (original) => ({
   ...(await original<object>()),
-  largerState: async () => ({ state: 'offer', bytes: 5_000_000 }),
+  largerState: async () => ({ state: model.state, bytes: 5_000_000 }),
+  removeLarger: async () => void (model.state = 'offer'),
   downloadLarger: (_id: string, progress: (done: number, total: number) => void) =>
     new Promise<void>((end, fail) => (model.download = { progress, end, fail })),
 }))
@@ -23,7 +25,7 @@ vi.mock('../src/larger', async (original) => ({
 import LargerModel from '../src/LargerModel.svelte'
 
 it('a download is a progress bar that is not read at every percent, its end is said and its failure is an alert', async () => {
-  const { container } = render(LargerModel, { id: 'ocr', lang: () => 'en' })
+  const { container } = render(LargerModel, { id: 'ocr', lang: () => 'en', manage: true })
   const find = <E extends Element>(selector: string) =>
     vi.waitFor(() => {
       const found = container.querySelector<E>(selector)
@@ -42,6 +44,10 @@ it('a download is a progress bar that is not read at every percent, its end is s
   model.download!.progress(1, 4)
   await find('progress')
   expect(said.textContent).toBe('')
+  model.state = 'ready'
   model.download!.end()
   await vi.waitFor(() => expect(said.textContent).toContain('100'))
+  await fireEvent.click(await find('[data-larger-remove]'))
+  await find('[data-larger-download]')
+  expect(said.textContent).toBe('')
 })
