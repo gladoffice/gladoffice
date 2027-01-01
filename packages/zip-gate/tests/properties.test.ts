@@ -52,7 +52,7 @@ async function read(bytes: Uint8Array) {
 }
 it('stored and deflated parts reopen within their declared sizes', async () => {
   await fc.assert(
-    fc.asyncProperty(archive, async (generated) => {
+    fc.property(archive, async (generated) => {
       const { bytes, parts } = await generated
       expect(await read(bytes)).toEqual(parts)
     }),
@@ -60,7 +60,7 @@ it('stored and deflated parts reopen within their declared sizes', async () => {
 })
 it('a truncated or changed archive is rejected or returns the original parts', async () => {
   await fc.assert(
-    fc.asyncProperty(
+    fc.property(
       archive,
       fc.nat(),
       fc.integer({ min: 1, max: 255 }),

@@ -4,7 +4,7 @@ import { expect, it } from 'vitest'
 import { fc } from '../../../tools/testing/properties'
 import { PackedSound } from '../src/packed-sound'
 
-it('packed sound is within a 16-bit step of the loudest sample around it, however it is written', () => {
+it('packed sound is within a 16-bit step of the loudest sample around it, however it is written', async () => {
   const length = 5_000
   const write = fc.record({
     from: fc.integer({ min: 0, max: length - 1 }),
@@ -12,7 +12,7 @@ it('packed sound is within a 16-bit step of the loudest sample around it, howeve
     // silence, a soft passage, full level and over it
     level: fc.constantFrom(0, 1e-4, 1, 3),
   })
-  fc.assert(
+  await fc.assert(
     fc.property(fc.array(write, { maxLength: 8 }), (writes) => {
       const sound = new PackedSound(length)
       const plain = new Float32Array(length)

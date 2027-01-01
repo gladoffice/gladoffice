@@ -15,8 +15,8 @@ import { formatCellValue } from '../src/number-format'
 
 afterEach(() => useRegionFormats(undefined))
 
-it('Sheets reopens every CSV and TSV field in the writing region', () => {
-  fc.assert(
+it('Sheets reopens every CSV and TSV field in the writing region', async () => {
+  await fc.assert(
     fc.property(table, fc.constantFrom(',', ';', '\t'), (rows, sep) => {
       const text =
         '\ufeff' + rows.map((row) => row.map((s) => csvField(s, sep)).join(sep)).join('\r\n')
@@ -28,7 +28,7 @@ it('Sheets reopens every CSV and TSV field in the writing region', () => {
   )
 })
 
-it('every region reads back its displayed number and short date and rejects digitless text', () => {
+it('every region reads back its displayed number and short date and rejects digitless text', async () => {
   const codes = regionCodes()
   // The reader needs only the regional marks and short pattern. Loading all month
   // and weekday names is expensive, so exercise full region switches below.
@@ -41,7 +41,7 @@ it('every region reads back its displayed number and short date and rejects digi
     assert.equal(regionValue(number, true, formats)?.v, 1234567.89, code + ' ' + number)
     assert.equal(regionValue(date, true, formats)?.v, 42438, code + ' ' + date)
   }
-  fc.assert(
+  await fc.assert(
     fc.property(
       fc.constantFrom(...codes),
       fc.integer({ min: -999999999, max: 999999999 }),
@@ -76,8 +76,8 @@ const codes = [
   'hh:mm:ss',
   '[h]:mm:ss',
 ]
-it('numeric display never leaks invalid values', () => {
-  fc.assert(
+it('numeric display never leaks invalid values', async () => {
+  await fc.assert(
     fc.property(
       numeric,
       fc.oneof(
@@ -116,8 +116,8 @@ function decimal(n: number, pattern: string) {
   return sign + integer + (places ? '.' + String(units % 100n).padStart(2, '0') : '') + tail
 }
 for (const pattern of codes.slice(0, 5))
-  it('rounds decimal digits half away from zero under ' + pattern, () => {
-    fc.assert(
+  it('rounds decimal digits half away from zero under ' + pattern, async () => {
+    await fc.assert(
       fc.property(numeric, (n) => {
         const wanted = decimal(n, pattern)
         // known fault: the subnormal mantissa cannot survive the intermediate double.
@@ -135,8 +135,8 @@ for (const pattern of codes.slice(0, 5))
     )
   })
 
-it('one-digit fractions use the last continued fraction convergent that fits', () => {
-  fc.assert(
+it('one-digit fractions use the last continued fraction convergent that fits', async () => {
+  await fc.assert(
     fc.property(fc.integer({ min: -10000, max: 10000 }), (m) => {
       const value = Math.abs(m)
       let best = Math.round(value / 1000),
@@ -163,8 +163,8 @@ it('one-digit fractions use the last continued fraction convergent that fits', (
     }),
   )
 })
-it('calendar dates and clock times agree with UTC in both date systems', () => {
-  fc.assert(
+it('calendar dates and clock times agree with UTC in both date systems', async () => {
+  await fc.assert(
     fc.property(
       fc.integer({ min: 61, max: 100000 }),
       fc.nat(86399),
@@ -183,8 +183,8 @@ it('calendar dates and clock times agree with UTC in both date systems', () => {
     ),
   )
 })
-it('the first matching conditional section wins, including equality', () => {
-  fc.assert(
+it('the first matching conditional section wins, including equality', async () => {
+  await fc.assert(
     fc.property(
       fc.integer({ min: -20, max: 20 }),
       fc.integer({ min: -20, max: 20 }),

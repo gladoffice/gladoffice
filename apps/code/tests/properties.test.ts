@@ -7,8 +7,8 @@ import { mergeDataFromRows } from '@gladoffice/docx-engine'
 import { writeCsv } from '@gladoffice/viewer-calendar/table'
 import { parseDelimited } from '../src/preview'
 
-it('Code preview reads the fields Sheets writes, including quoted separators', () => {
-  fc.assert(
+it('Code preview reads the fields Sheets writes, including quoted separators', async () => {
+  await fc.assert(
     fc.property(table, fc.constantFrom(',', ';', '\t'), (rows, sep) => {
       const csv =
         rows.map((row) => row.map((s) => csvField(s, sep)).join(sep)).join('\r\n') + '\r\n'
@@ -26,8 +26,8 @@ it('Code preview reads the fields Sheets writes, including quoted separators', (
   )
 })
 
-it('calendar recipients in the preview and in mail merge agree with the CSV rows', () => {
-  fc.assert(
+it('calendar recipients in the preview and in mail merge agree with the CSV rows', async () => {
+  await fc.assert(
     fc.property(table, (rows) => {
       const header = rows[0]!.map((_, i) => 'Column' + i)
       const text = new TextDecoder('utf-8', { ignoreBOM: true }).decode(writeCsv([header, ...rows]))

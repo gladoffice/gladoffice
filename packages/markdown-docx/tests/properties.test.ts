@@ -20,7 +20,7 @@ for (const [kind, input] of [
 ] as const) {
   it('Markdown reaches a fixed point from ' + kind, async () => {
     await fc.assert(
-      fc.asyncProperty(input, async (source) => {
+      fc.property(input, async (source) => {
         const doc = await parseMarkdown(source)
         const once = await serializeMarkdown(doc)
         const again = await parseMarkdown(once)
