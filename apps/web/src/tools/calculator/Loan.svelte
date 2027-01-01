@@ -89,7 +89,7 @@
       <p class="tool-note">{t(names[wanted])}</p>
       <p class={['tool-result', !loan && 'none']} dir="ltr">{loan ? written(loan[wanted]) : '–'}</p>
     </div>
-    <CopyButton text={loan ? written(loan[wanted]) : ''} />
+    <CopyButton text={loan ? writeNumber(loan[wanted], lang, { places: 2, grouped: false }) : ''} />
   </div>
   {#if loan}
     <dl>

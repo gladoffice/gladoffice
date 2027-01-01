@@ -66,9 +66,18 @@
     if (!first || !second) return null
     const value = answer(first, second)
     if (!value) return { problem: t('noPercentOfZero') }
-    const number = written(value)
-    return { text: unit ? `${number} ${unit}` : number, note: note?.(first, second) }
+    return {
+      text: unit ? withPercent(written(value)) : written(value),
+      copied: writeNumber(value, lang, { digits: 12, grouped: false }),
+      note: note?.(first, second),
+    }
   }
+
+  /** the sign where the language puts it: `25%`, `25 %`, `%25` */
+  const withPercent = (number: string) =>
+    new Intl.NumberFormat(lang, { style: 'percent', numberingSystem: 'latn' })
+      .format(0)
+      .replace('0', number)
 </script>
 
 <div class="tool-stack">
@@ -89,13 +98,16 @@
             {#if result?.problem}
               <p class="tool-failure">{result.problem}</p>
             {:else if result?.text}
-              <p class="tool-result" dir="ltr">{result.text}</p>
+              <p class="tool-result"><bdi dir="ltr">{result.text}</bdi></p>
               {#if result.note}<p class="tool-note">{result.note}</p>{/if}
             {:else}
               <p class="tool-result none">–</p>
             {/if}
           </div>
-          <CopyButton text={result?.text ?? ''} />
+          <CopyButton
+            text={result?.copied ?? ''}
+            label={t('copyAnswer', { question: t(question.title) })}
+          />
         </div>
       </div>
     </section>

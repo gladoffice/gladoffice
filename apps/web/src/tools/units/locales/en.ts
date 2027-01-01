@@ -15,6 +15,7 @@ export const en = {
   to: 'To',
   unitFrom: 'Unit to convert from',
   unitTo: 'Unit to convert to',
+  copyNumber: 'Copy the number in {unit}',
   swap: 'Swap the units',
   notANumber: 'Enter a number.',
   tooCold: 'Nothing is colder than −273.15 °C.',

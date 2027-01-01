@@ -169,8 +169,8 @@ test('Percent answers four questions', async () => {
   const panels = [...document.querySelectorAll('.tool-panel')]
   const answers = [
     ['15', '80', '12'],
-    ['12', '80', '15 %'],
-    ['80', '100', '25 %'],
+    ['12', '80', '15%'],
+    ['80', '100', '25%'],
     ['59.90', '20', '47.92 You save 11.98.'],
   ]
   answers.forEach(([a, b, expected], at) => {

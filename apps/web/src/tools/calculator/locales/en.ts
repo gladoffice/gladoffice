@@ -42,7 +42,8 @@ export const en = {
   after: 'To',
   discountTitle: 'A price less a discount',
   price: 'Price',
-  discount: 'Discount in percent',
+  discount: 'Discount (%)',
+  copyAnswer: 'Copy the answer: {question}',
   saved: 'You save {amount}.',
 
   workOut: 'Work out',

@@ -95,7 +95,12 @@
 {#snippet part(at: 0 | 1)}
   {@const name = at === 0 ? 'from' : 'to'}
   <div class="tool-field">
-    <div class="label">{t(name)}<CopyButton text={shownOn(at)} /></div>
+    <div class="label">
+      {t(name)}<CopyButton
+        text={value ? shownOn(at) : ''}
+        label={t('copyNumber', { unit: unitLabel(pair[at]) })}
+      />
+    </div>
     <input
       class={shownOn(at).length > 13 ? 'long' : undefined}
       type="text"
