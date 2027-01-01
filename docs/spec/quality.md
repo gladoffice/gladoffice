@@ -1557,16 +1557,15 @@ preview worker, within its gzip budget`.
   `bun run check:duplicates` (`tools/check-duplicates.mjs`, in CI) runs jscpd (`.jscpd.json`)
   over `apps/` and `packages/` without the engine packages, generated files, dictionaries
   (`i18n/`, `locales/`), tests, fixtures, vendored code and the template library. A clone is
-  15 lines and 80 tokens or more; files over 1,000 lines are not scanned (jscpd's default,
-  the file-size ceiling above). Two limits on the duplicated share of lines: **code** (every
+  15 lines and 80 tokens or more, in files of any length. Two limits on the duplicated share of lines: **code** (every
   format but CSS, the scripts and markup of Svelte files included) at most 0.08 %, and
   **CSS** (stylesheets and Svelte `<style>` blocks) at most 1.83 %: the Tailwind removal left
   2.8 %, and the shared artboard and PDF classes took it to 1.7 % (2026-11-15); the reuse
   audit's third wave measured code 0.07 % and CSS 1.73 %, and the limits sit just above
   (2026-11-16); the dedupe of 2026-11-28 (24 clones moved into one helper each) brought code to
   0.03 %, so about 0.05 % of headroom is free for the next change, and the limit stays. A failure
-  lists the largest clones. One scan takes about 2.5 minutes and 2.5 GB, inside Node's
-  default heap. Acceptance (`tools/tests/check-duplicates.test.mjs`):
+  lists the largest clones. One scan takes about 2 seconds (jscpd 5). Acceptance
+  (`tools/tests/check-duplicates.test.mjs`):
   `splits jscpd's figures into code and CSS`, `fails only past a limit and names it`,
   `lists the largest clones first`.
 - **Sheets style writes keep formulas** (owner, 2026-12-08: a review finding a tool can decide becomes a check). `bun run check:sheets-style-writes` (`tools/check-sheets-style-writes.mjs`, in CI and `test:affected`) refuses, in `apps/sheets/src` (Svelte markup expressions included), a Univer `setValue` whose argument has `s` as its only key and a `setValues` holding such a cell: the write rewrites the cell and Univer drops its formula (found twice on 2026-12-08). Style goes through the facade's style setters or `setRangeStyleKey`; the script's `ALLOWED` list holds the known sites with a reason and only shrinks. Acceptance (`tools/tests/check-sheets-style-writes.test.mjs`): `refuses setValue and setValues cells that carry only a style`, `allows writes that carry a value or formula, and style setters`, `the tree passes`.
