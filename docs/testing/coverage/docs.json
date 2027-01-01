@@ -342,7 +342,7 @@
       "files": [
         "apps/docs/src/web-svelte/TableLayout.svelte"
       ],
-      "pattern": "\\['(ribbon\\w+)', '\\w+', \\w+\\]",
+      "pattern": "\\['(ribbon\\w+)', '\\w+', '?\\w+'?\\]",
       "prefix": "table-layout.",
       "min": 7
     },
