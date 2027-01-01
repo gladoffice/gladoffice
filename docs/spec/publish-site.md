@@ -184,7 +184,10 @@ GitHub's token page, which the link fills in.
 
 - `public/`: the Website folder export. Or the Astro project's files, whose build goes to `dist/`,
   or the Hugo project's, whose build goes to `public/`.
-- `wrangler.jsonc`: the Worker's name (from the repository and folder) and which folder is the site.
+- `wrangler.jsonc`: the Worker's name and which folder is the site. The name is the repository's and the
+  folder's (`site-worker.ts`), the folder written as in the workflow's name below, so that no folder's site takes the
+  place of another's: `bakery-a-b` for `a/b`, `bakery-a--b` for `a-b`. One over 63 characters, or whose folder has
+  capitals, dots, underscores or a hyphen at its end, is cut and ends in eight digits of a hash.
   Cloudflare's build needs it. It is written when there is no Wrangler file, and again only while it
   is as GladOffice wrote it: one the user changed or brought is the user's.
 - `.gladoffice.json`: the document's id, the list of the files GladOffice wrote and, in `articles`,
@@ -280,6 +283,12 @@ the Workflows permission, the first commit of an empty repository, and Cloudflar
 - `a Worker that may have been made is this document’s after a failure`
 - `the exported folder’s zip becomes the site’s files`
 
+`packages/platform/tests/site-worker.test.ts`:
+
+- `a Worker is called by its repository and folder`
+- `no two folders of a repository meet in one Worker, and each name is one Cloudflare takes`
+- `a name that was cut stays the same, however the repository is written`
+
 `packages/cloud-storage/tests/github-site.test.ts` (a repository of our own, no network):
 
 - `a site becomes one commit, with the settings Cloudflare builds from`
@@ -304,7 +313,7 @@ the Workflows permission, the first commit of an empty repository, and Cloudflar
 - `the GitHub Actions workflow deploys with the repository’s secrets and pinned actions`
 - `an empty repository gets its first commit`
 - `a new branch GitHub does not show at once is asked for again, a few times`
-- `folders whose names differ in a hyphen have workflows of their own`
+- `folders whose names differ in a hyphen have workflows and Workers of their own`
 - `a branch that moved is read again once, and never forced`
 - `a renamed repository is found under its new name`
 - `each refusal has its reason, and nothing is changed`

@@ -515,10 +515,13 @@ it('a new branch GitHub does not show at once is asked for again, a few times', 
   expect(never.waited).toEqual([1, 2, 4])
 })
 
-it('folders whose names differ in a hyphen have workflows of their own', async () => {
+it('folders whose names differ in a hyphen have workflows and Workers of their own', async () => {
   const { github, publish } = setup({ 'README.md': '' })
+  const workers: unknown[] = []
   for (const folder of ['a/b', 'a-b', 'a-/b', 'a--b'])
-    await publish({ site: { repository, folder, actions: true } })
+    workers.push((await publish({ site: { repository, folder, actions: true } })).worker)
+  expect(workers).toEqual(['bakery-a-b', 'bakery-a--b', 'bakery-a---b', 'bakery-a----b'])
+  expect(github.files()['a-b/wrangler.jsonc']).toContain('"name": "bakery-a--b"')
   const names = Object.keys(github.files()).filter((path) => path.startsWith('.github/'))
   expect(names.map((path) => path.slice('.github/workflows/gladoffice-website-'.length))).toEqual([
     'a-b.yml',

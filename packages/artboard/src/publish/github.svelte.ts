@@ -8,11 +8,11 @@ import {
   isFolderPath,
   isRepository,
   repositoryIn,
-  siteWorkerName,
   type GithubSite,
 } from '@gladoffice/platform/github-place'
 import { rememberSite } from '@gladoffice/platform/known-sites'
 import type { GithubHost, PublishFailure } from '@gladoffice/platform/publish-site'
+import { siteWorkerName } from '@gladoffice/platform/site-worker'
 import { signInText } from '@gladoffice/ui/svelte/sign-in-strings'
 import { locale } from '../i18n'
 import { t } from './strings'

@@ -2,6 +2,7 @@
 // How a published website lies in its repository, for Cloudflare's own build or a GitHub Actions
 // workflow to deploy it (docs/spec/publish-site.md, 7).
 import { frameworkOf, type Framework, type GithubSite } from '@gladoffice/platform/github-place'
+import { folderSuffix } from '@gladoffice/platform/site-worker'
 
 /** the site's list of its own files, beside the site and not on the web */
 export const LIST = '.gladoffice.json'
@@ -123,9 +124,7 @@ export function projectFiles(
     if (base) pages = encode(text.replace(/^( +(?:input|path): )/gm, `$1${base}`))
   }
   if (site.actions) {
-    // `a/b` is `a-b`, so `a-b` is `a--b`; a plus sign would mean something in the workflow's `paths`
-    const own = site.folder && `-${site.folder.replaceAll('-', '--').replaceAll('/', '-')}`
-    const file = `.github/workflows/gladoffice-website${own ?? ''}.yml`
+    const file = `.github/workflows/gladoffice-website${folderSuffix(site)}.yml`
     out.set(file, encode(workflow(site, project?.steps ?? '', worker, file)))
   }
   const config = encode(wrangler(worker, project?.output ?? './public'))

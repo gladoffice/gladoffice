@@ -125,6 +125,7 @@
     "./publish-site": "./src/publish-site.ts",
     "./sign-in": "./src/sign-in.ts",
     "./site-place": "./src/site-place.ts",
+    "./site-worker": "./src/site-worker.ts",
     "./web-file-type": "./src/web-file-type.ts"
   },
   "scripts": {
