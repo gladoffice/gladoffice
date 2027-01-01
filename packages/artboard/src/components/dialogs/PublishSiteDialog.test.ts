@@ -70,15 +70,22 @@ it('the desktop app publishes a website, and the document keeps its place', asyn
   await type('token', ' cf-token ')
   let finish = (_: unknown) => {}
   main.answer = () => new Promise((resolve) => (finish = resolve))
+  // one region that is there from the start, so its words are read
+  const said = part('said')!
+  expect([said.role, said.textContent!.trim()]).toEqual(['status', ''])
   press('go')
+  expect(said.textContent).toContain('Preparing the files')
   await vi.waitFor(() => expect(main.asked).toHaveLength(1), LONG)
   main.fake.emit('publish-progress', { done: 1, total: 3 })
   flushSync()
   expect(part('progress')!.textContent).toContain('1 of 3')
+  expect(said.textContent!.trim()).toBe('Publishing…')
   expect(part('cancel')).toBeTruthy()
   main.token = true
   finish({ account: ACCOUNT, name: 'bakery', address, files: 3, uploaded: 3 })
   await shown('address')
+  expect(part('said')).toBe(said)
+  expect(said.textContent!.trim()).toBe('Your website is online.')
 
   expect(main.asked[0]!.args).toEqual({ name: 'bakery', token: 'cf-token' })
   expect(main.asked[0]!.files).toContain('index.html')
