@@ -216,7 +216,7 @@ export class EntryForm {
   }
   private dropDraft(): void {
     this.kept = undefined
-    this.site.forget(this.draftKey)
+    this.site.forgetOwn(this.draftKey)
   }
   /** back to the file of now: the one the draft began from may be an older one */
   async discard(): Promise<void> {

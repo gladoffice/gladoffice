@@ -226,6 +226,14 @@ export class Site {
     this.drafted.delete(draft)
     void this.drafts.remove(draft).catch(() => {})
   }
+  /** a newer one that another tab wrote stays */
+  forgetOwn(draft: string): void {
+    this.drafted.delete(draft)
+    void this.drafts.removeOwn(draft).then(
+      (gone) => gone || this.drafted.add(draft),
+      () => {},
+    )
+  }
   /** the drafts of an entry go along with its new name, and those of its copies */
   async rename(from: string, to: string): Promise<void> {
     // a path is all of a line of their names
@@ -239,7 +247,7 @@ export class Site {
       this.drafted.add(entry)
     }
     await this.drafts.flush()
-    for (const key of keys) this.forget(key)
+    for (const key of keys) this.forgetOwn(key)
   }
 
   get place(): Place {

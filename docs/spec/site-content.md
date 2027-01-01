@@ -748,6 +748,7 @@ served`.
 - `a link goes to the website or the mailbox that was typed, and without marked words its address is the text`
 - `a save without a connection is said once, offers no report, and is unsaid by the next one`
 - `a draft another tab wrote meanwhile stays when this tab only looked`
+- `a save leaves the newer draft another tab wrote of the same article`
 - `a save to a repository that took the name of the open one is refused, and nothing typed is lost`
 - `a file that is a list stays one, whatever its fields are called`
 - `a new entry keeps the file name that was typed, and opens as the saved one while its save runs`

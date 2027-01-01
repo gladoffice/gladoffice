@@ -1028,6 +1028,25 @@ it('a draft another tab wrote meanwhile stays when this tab only looked', async 
   expect(await memory.all('settings', key)).toEqual([value])
 })
 
+it('a save leaves the newer draft another tab wrote of the same article', async () => {
+  const memory = storage.value as MemoryStorage
+  const { github, go } = await open(ONE)
+  type(await input('title'), 'Mine')
+  await vi.waitFor(async () => expect(await drafts()).toEqual([ONE]))
+  const key = PLACE + ONE
+  const [mine] = await memory.all<{ at: number; values: object }>('settings', key)
+  const values = { ...mine!.values, title: 'Of the other tab' }
+  const value = { ...mine, at: mine!.at + 1, values }
+  await memory.write([{ store: 'settings', key, value }] as never)
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(github.files()[ONE]).toContain('title: Mine'))
+  go(LIST)
+  await vi.waitFor(() =>
+    expect(document.querySelector('[data-content-row-state="changed"]')).not.toBeNull(),
+  )
+  expect(await memory.all('settings', key)).toEqual([value])
+})
+
 it('a save to a repository that took the name of the open one is refused, and nothing typed is lost', async () => {
   const { github } = await open(ONE)
   type(await input('title'), 'Mine')
