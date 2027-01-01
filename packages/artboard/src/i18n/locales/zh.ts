@@ -1063,6 +1063,8 @@ export default {
   'Screen recording': '屏幕录制',
   Recording: '正在录制',
   'Stop recording': '停止录制',
+  'Looking for places to zoom in on… {percent}%': 'Looking for places to zoom in on… {percent}%',
+  'This browser cannot decode the video.': 'This browser cannot decode the video.',
   'Smart Upscale': '智能放大',
   'Remove background': '去背景（抠图）',
   'Edit image': '编辑图片',

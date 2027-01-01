@@ -350,6 +350,45 @@ describe('gladoffice design: video', () => {
     expect(shot.motions.map((m: { effect: string }) => m.effect)).toEqual(['keyframes'])
   })
 
+  it.skipIf(!findBrowser())(
+    'zoomPath without stops finds the typing in a screen recording, and nothing in a film',
+    async () => {
+      const zoomed = async (name: string) => {
+        const bytes = readFileSync(join(import.meta.dirname, 'fixtures', name))
+        const doc: ArtboardDocument = {
+          ...createDocument({ width: 1280, height: 720 }),
+          kind: 'video',
+        }
+        doc.pages[0]!.advanceAfter = 9000
+        doc.pages[0]!.elements = [
+          Object.assign(
+            createMedia({
+              kind: 'video',
+              src: `data:video/webm;base64,${bytes.toString('base64')}`,
+              mimeType: 'video/webm',
+            }),
+            { id: 'clip', width: 1280, height: 720 },
+          ),
+        ]
+        const file = join(tempDir(), 'clip.glad')
+        writeFileSync(file, await serializeDesign(doc))
+        const r = await apply(file, [{ op: 'zoomPath', id: 'clip' }])
+        expect(r.code, r.stdout).toBe(0)
+        const read = (await run(['design', 'read', file, '--json'])).json().detail
+        return { said: r.stdout, motions: read.video.scenes[0].elements[0].motions ?? [] }
+      }
+      const recording = await zoomed('typing.webm')
+      expect(recording.motions).toHaveLength(1)
+      // typed from 2 s on: the camera is there with the second letter at the latest
+      expect(recording.motions[0].start).toBeGreaterThanOrEqual(1200)
+      expect(recording.motions[0].start).toBeLessThanOrEqual(1700)
+      const film = await zoomed('film.webm')
+      expect(film.motions).toEqual([])
+      expect(film.said).toContain('nothing to zoom in on')
+    },
+    120_000,
+  )
+
   it('the CLI sets captions from a subtitle file and checks them', async () => {
     const dir = tempDir()
     const { file } = await newVideo(dir)

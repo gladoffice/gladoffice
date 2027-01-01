@@ -1,20 +1,23 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { t } from '../../i18n'
-  import type { TranscribeJob } from './transcribe-job.svelte'
+  import type { Job } from './background-job.svelte'
 
   /**
-   * The running transcription over the canvas (docs/spec/stt.md, 4): its step, percent and
-   * Cancel; when the video changed meanwhile, the question whether its captions still go in.
+   * The running job over the canvas (docs/spec/stt.md, 4; docs/spec/video.md, 15): its step,
+   * percent and Cancel; when the video changed under a transcription, the question whether its
+   * captions still go in.
    */
-  let { job }: { job: TranscribeJob } = $props()
+  let { job }: { job: Job } = $props()
 
   const text = $derived(
-    job.step === 'download'
-      ? t('Downloading the speech model… {percent}%', { percent: job.percent })
-      : job.step === 'transcribe'
-        ? t('Transcribing… {percent}%', { percent: job.percent })
-        : t('The video changed while its speech was transcribed. Replace the captions anyway?'),
+    job.step === 'watch'
+      ? t('Looking for places to zoom in on… {percent}%', { percent: job.percent })
+      : job.step === 'download'
+        ? t('Downloading the speech model… {percent}%', { percent: job.percent })
+        : job.step === 'transcribe'
+          ? t('Transcribing… {percent}%', { percent: job.percent })
+          : t('The video changed while its speech was transcribed. Replace the captions anyway?'),
   )
 </script>
 

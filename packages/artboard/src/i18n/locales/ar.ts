@@ -1069,6 +1069,8 @@ export default {
   'Screen recording': 'تسجيل الشاشة',
   Recording: 'جارٍ التسجيل',
   'Stop recording': 'إيقاف التسجيل',
+  'Looking for places to zoom in on… {percent}%': 'Looking for places to zoom in on… {percent}%',
+  'This browser cannot decode the video.': 'This browser cannot decode the video.',
   'Smart Upscale': 'التكبير الذكي',
   'Remove background': 'إزالة الخلفية',
   'Edit image': 'تحرير الصورة',

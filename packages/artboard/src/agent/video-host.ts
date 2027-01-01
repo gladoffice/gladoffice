@@ -5,7 +5,8 @@
  * (docs/spec/tts.md, 9) and the transcripts its transcribeCaptions ops ask for
  * (docs/spec/stt.md, 5), made by the browser clients loaded on use
  * (`@gladoffice/tts-ui/agent-speech`, which refuses until the person has downloaded the
- * speech files once). A file path is the CLI's.
+ * speech files once), and the clips its zoomPath ops name, watched (docs/spec/video.md, 15). A
+ * file path is the CLI's.
  */
 import { isAttachmentReference } from '@gladoffice/platform/agent-attachment'
 import type { OpFailure } from '@gladoffice/platform/op-catalog'
@@ -19,6 +20,7 @@ import {
 import { audioRequests } from './video-ops'
 import { speechRequests } from './video-speech'
 import { noSpeechSound, transcribeRequests } from './video-transcribe'
+import { watchClips } from './video-zoom'
 import type { ArtboardDocument } from '../types'
 import { storedScore } from '../video/clips'
 
@@ -39,7 +41,9 @@ export async function videoContext(
   doc?: ArtboardDocument,
   file?: (reference: string) => Promise<ResolvedAudio>,
 ): Promise<
-  Required<Pick<OpContext, 'audio' | 'speech' | 'transcripts'>> | { failure: OpFailure } | 'stopped'
+  | (Required<Pick<OpContext, 'audio' | 'speech' | 'transcripts'>> & Pick<OpContext, 'watched'>)
+  | { failure: OpFailure }
+  | 'stopped'
 > {
   const { signal } = run
   const audio = new Map<string, ResolvedAudio>()
@@ -124,5 +128,16 @@ export async function videoContext(
       }
     }
   }
-  return { audio, speech, transcripts }
+  const seen =
+    doc &&
+    (await watchClips(ops, doc, async (src) => {
+      const [{ watchClip }, { blobOf }] = await Promise.all([
+        import('../video/watch-clip'),
+        import('@gladoffice/platform/base64'),
+      ])
+      return watchClip(await blobOf(src), { signal })
+    }))
+  if (signal.aborted) return 'stopped'
+  if (seen && 'failure' in seen) return seen
+  return { audio, speech, transcripts, ...seen }
 }

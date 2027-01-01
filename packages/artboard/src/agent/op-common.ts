@@ -14,6 +14,7 @@ import {
 } from '../types'
 import type { PhotoRead } from '../photos/read'
 import type { BrandPlaced, Logo } from '../restyle/brand'
+import type { Watched } from '../video/clip-zooms'
 import type { CueInput } from '../video/model'
 import { textureBase, textureSpec } from '../textures'
 import { textureFill } from '../textures/procedural'
@@ -290,6 +291,8 @@ export interface OpContext {
   speech?: ReadonlyMap<string, ResolvedSpeech>
   /** the video's speech transcribed for the batch's `transcribeCaptions` ops, by `transcribeKey` */
   transcripts?: ReadonlyMap<string, ResolvedTranscript>
+  /** what was seen in the clips the batch's `zoomPath` ops name, by `src` (video-zoom.ts) */
+  watched?: ReadonlyMap<string, Watched>
   /**
    * `importDesignMd`, `applyBrand`: the document in a DESIGN.md's design (docs/spec/stylepick.md 8.1), given
    * by a host that has the engine (the CLI); the in-app agent runs the op on its own instead
@@ -317,7 +320,7 @@ export interface OpContext {
   mediaLengths?: ReadonlyMap<string, number>
 }
 
-interface Located {
+export interface Located {
   el: CanvasElement
   list: CanvasElement[]
   page: Page

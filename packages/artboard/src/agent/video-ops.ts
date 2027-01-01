@@ -439,7 +439,7 @@ function applyVideoOp(
   if (isSpeechOp(op)) return applySpeechOp(doc, op, context)
   if (isTranscribeOp(op)) return applyTranscribeOp(doc, op, context)
   if (isCursorOp(op)) return applyCursorOp(doc, op)
-  if (isZoomOp(op)) return applyZoomOp(doc, op)
+  if (isZoomOp(op)) return applyZoomOp(doc, op, context)
   if (isCaptionOp(op)) return applyCaptionOp(doc, op)
   if (isFilmOp(op)) return applyFilmOp(doc, op)
   if (isLightFieldOp(op)) return applyLightFieldOp(doc, op)

@@ -1067,6 +1067,8 @@ export default {
   'Screen recording': 'הקלטת מסך',
   Recording: 'מקליט',
   'Stop recording': 'עצור הקלטה',
+  'Looking for places to zoom in on… {percent}%': 'Looking for places to zoom in on… {percent}%',
+  'This browser cannot decode the video.': 'This browser cannot decode the video.',
   'Smart Upscale': 'הגדלה חכמה',
   'Remove background': 'הסר רקע',
   'Edit image': 'עריכת תמונה',
