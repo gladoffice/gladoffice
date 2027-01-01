@@ -52,6 +52,14 @@
   display: none;
 }
 
+/* one between two joined paragraphs stays hidden: the rule that joins the next one would show its
+   empty line (all its classes, to outweigh that rule) */
+.rev-display-original .doc-para-mark-ins.doc-para-ins-collapse.doc-para-ins-through,
+.rev-display-none .doc-para-mark-del.doc-para-del-collapse.doc-para-del-through,
+.rev-display-simple .doc-para-mark-del.doc-para-del-collapse.doc-para-del-through {
+  display: none;
+}
+
 /* a paragraph whose mark is deleted joins the next paragraph in the final views, and one
    whose mark is inserted joins it in Original: its text and the next paragraph's run on in
    one line (22-accept-across); list items keep their own lines (their markers need a block box).

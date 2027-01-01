@@ -109,10 +109,17 @@ it('a paragraph whose mark is deleted runs on into the next one in the final vie
     ['simple', 'del'],
     ['none', 'del'],
     ['original', 'ins'],
-  ])
+  ]) {
     expect(
       declsFor(`.rev-display-${view} .doc-para-${kind}-through + :is(p, h1, h2, h3, h4, h5, h6)`),
     ).toMatch(/display:\s*inline/)
+    // and these stay hidden, though the one before them joins
+    expect(
+      declsFor(
+        `.rev-display-${view} .doc-para-mark-${kind}.doc-para-${kind}-collapse.doc-para-${kind}-through`,
+      ),
+    ).toMatch(/display:\s*none/)
+  }
   // Original shows an inserted mark as rejected
   const rejected = declsFor(
     '.rev-display-original .doc-para-mark-ins:not(.doc-para-ins-collapse, .doc-li) + :is(p, h1, h2, h3, h4, h5, h6)',
