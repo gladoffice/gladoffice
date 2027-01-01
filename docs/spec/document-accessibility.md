@@ -224,6 +224,9 @@ Tests: `apps/pdf/tests/engine/text-tags.test.ts` (read back with PDFium and with
 
 - `text typed into a tagged page is a paragraph, read where it stands`
 - `an edited text keeps its element, in reading order`
+- `the tags of a text and what was deleted are written in one rewrite of the file`: each rewrite
+  takes seconds on a large file
+- `tags that cannot be written leave the save as it is without them`
 - `a word typed between the texts of one marked content is read there, and each text once`
 - `an edited line of a list stays in its own item`
 - `a Hebrew line is read from its right, with a new word in its place`

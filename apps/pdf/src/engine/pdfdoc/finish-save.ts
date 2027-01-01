@@ -22,7 +22,7 @@ import { finishOutline } from './outline';
 import { withLabels } from './page-labels';
 import { withoutDeleted, type Scrub } from './scrub';
 import { stringEncryptor } from './stringSecurity';
-import { withTextTags, type TextTags } from './text-tags';
+import { addTextTags, withTextTags, type TextTags } from './text-tags';
 
 export interface RawSave {
   /** As PDFium wrote it; can be a view of a larger buffer. */
@@ -102,15 +102,23 @@ export function finishSave(raw: RawSave): Uint8Array {
         annots: from.copies.annots,
       })),
     );
-  if (raw.textTags?.length) bytes = withTextTags(bytes, raw.textTags, scrub.edited);
-  if (raw.change) bytes = rewriteCanonicalPdf(bytes, { mutate: raw.change });
-  if (!raw.copying || removed)
+  const { textTags, change } = raw;
+  const tag = textTags?.length
+    ? (pdf: EditablePdf) => addTextTags(pdf, textTags, scrub.edited)
+    : undefined;
+  const isCleaned = !raw.copying || !!removed;
+  // a change is made in the file with its tags
+  const isOneRewrite = isCleaned && !change;
+  if (tag && !isOneRewrite) bytes = withTextTags(bytes, tag);
+  if (change) bytes = rewriteCanonicalPdf(bytes, { mutate: change });
+  if (isCleaned)
     bytes = withoutDeleted(
       bytes,
       scrub,
       () => readCanonicalPdf(raw.readable!),
       removed,
       raw.packed && !tooltips?.size,
+      isOneRewrite ? tag : undefined,
     );
   if (tooltips?.size) bytes = withTooltips(bytes, tooltips, raw);
   return raw.copying ? bytes : exact(closeXrefGaps(bytes));
