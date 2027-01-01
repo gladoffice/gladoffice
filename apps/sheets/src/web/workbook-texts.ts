@@ -6,7 +6,7 @@ import type { DocumentEdits } from '@gladoffice/platform/document-edits'
 import type { TranslatableText } from '@gladoffice/i18n/translate-texts'
 import type { WorkbookTextEdits } from '@gladoffice/sheets-core/workbook-texts'
 import type { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
-import type { engineApart } from './engine-apart'
+import { formulaValuesRemoved, type engineApart } from './engine-apart'
 import type { WorkbookTexts } from './engine-tasks'
 import { hasMacros } from '@gladoffice/ooxml-repair/has-macros'
 import { mimeTypeFor } from './sheets-converter'
@@ -56,8 +56,8 @@ export async function captureTexts({
         given,
         lang,
       )
-      const { withoutFormulaValues } = await import('./formula-results')
-      return { bytes: await withoutFormulaValues(client, bytes, { generated: true }), tooLong }
+      const copy = await formulaValuesRemoved({ client, run }, bytes, { generated: true })
+      return { bytes: copy, tooLong }
     },
   }
 }

@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // What Sheets runs in its engine worker next to the engine (docs/spec/editors/spreadsheet.md,
-// Off the page): a CSV's decode and open, a workbook's hash, the save plan and the Office
-// compatibility repair. Nothing here touches the DOM; the heavy modules load on first use,
-// so the worker's first open loads only the engine.
+// Off the page): a CSV's decode and open, a workbook's hash, the save plan, the formula-result
+// pass and the Office compatibility repair. Nothing here touches the DOM; the heavy modules load
+// on first use, so the worker's first open loads only the engine.
 import type { EngineTaskContext } from '@gladoffice/xlsx-wasm'
 import type { ArchiveEntry, BytesEntry, CsvOpenResult, SheetRows } from '@gladoffice/xlsx-wasm'
 import type { workbookTexts } from '@gladoffice/sheets-core/workbook-texts'
 import type { SaveProblems, WorkbookSaveRequest } from '../shared/desktop-api'
+import type { withoutFormulaValues } from './formula-results'
 import { partCaseTask } from './part-case-task'
 import { contentDigest } from '@gladoffice/platform/content-digest'
 
@@ -34,6 +35,11 @@ export type TextOpened<T = unknown> = CsvOpenResult<T> & {
 }
 /** The texts of a workbook for a translation (docs/spec/translate-document.md, Workbooks). */
 export type WorkbookTexts = Awaited<ReturnType<typeof workbookTexts>>
+/** What the formula-result pass is told beside the two archives. */
+export type FormulaValueRules = Omit<
+  NonNullable<Parameters<typeof withoutFormulaValues>[2]>,
+  'original' | 'wholePartBytes'
+>
 /** A repaired package; `textCut`: a cell's text over Excel's limit was cut in it. */
 export type Repaired = { bytes: Uint8Array; textCut: boolean }
 
@@ -50,19 +56,19 @@ function archiveClient(context: EngineTaskContext, generated = false) {
     return result
   }
   return {
-    archiveManifest: async (bytes: Uint8Array) =>
-      call<ArchiveEntry[]>('archiveManifest', bytes, generated),
-    readEntries: async (bytes: Uint8Array, names: readonly string[]) =>
-      call<BytesEntry[]>('readEntries', bytes, names, generated),
+    archiveManifest: async (bytes: Uint8Array, ours = generated) =>
+      call<ArchiveEntry[]>('archiveManifest', bytes, ours),
+    readEntries: async (bytes: Uint8Array, names: readonly string[], ours = generated) =>
+      call<BytesEntry[]>('readEntries', bytes, names, ours),
     readSheetRows: async (bytes: Uint8Array, name: string, rows: readonly number[]) =>
       call<SheetRows>('readSheetRows', bytes, name, rows, generated),
     scanEntries: async (bytes: Uint8Array, names: readonly string[], needle: string) =>
       call<string[]>('scanEntries', bytes, names, needle, generated),
     arrayRanges: async (bytes: Uint8Array, name: string) =>
       call<string[]>('arrayRanges', bytes, name, generated),
-    saveArchive: async (bytes: Uint8Array, changes: unknown) =>
+    saveArchive: async (bytes: Uint8Array, changes: unknown, ours = true) =>
       // The planner has already read and validated this session archive. Its output can grow.
-      call<Uint8Array>('saveArchive', bytes, changes, true),
+      call<Uint8Array>('saveArchive', bytes, changes, ours),
   }
 }
 
@@ -175,6 +181,20 @@ export const sheetsTasks = {
     const written = await applyBrowserPlan(client, bytes, plan)
     context.progress()
     return written
+  },
+  /** A saved package without its formula values (formula-results.ts); null when it holds none. */
+  async withoutFormulaValues(
+    context: EngineTaskContext,
+    bytes: Uint8Array,
+    original: Uint8Array | null,
+    rules: FormulaValueRules,
+  ): Promise<Uint8Array | null> {
+    const { withoutFormulaValues } = await import('./formula-results')
+    const stripped = await withoutFormulaValues(archiveClient(context), bytes, {
+      ...rules,
+      ...(original ? { original } : {}),
+    })
+    return stripped === bytes ? null : stripped
   },
   async workbookTexts(context: EngineTaskContext, bytes: Uint8Array): Promise<WorkbookTexts> {
     const { browserEntrySource } = await import('./archive-source')

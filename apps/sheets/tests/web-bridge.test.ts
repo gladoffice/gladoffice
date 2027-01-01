@@ -205,8 +205,10 @@ vi.mock('../src/web/save-plan', () => ({
 // (formula-results-save.test.ts, bridge-engine.test.ts)
 vi.mock('../src/web/formula-results', () => ({
   changesValues: () => false,
-  withoutFormulaValues: async (_client: unknown, bytes: Uint8Array) =>
-    worker.strip ? worker.strip() : bytes,
+  withoutFormulaValues: async (_client: unknown, bytes: Uint8Array) => {
+    worker.offPage('formula values')
+    return worker.strip ? worker.strip() : bytes
+  },
   requestBatch: () => ({ written: new Map(), structural: new Map(), renames: new Map() }),
 }))
 vi.mock('../src/web/print-pages', () => ({
@@ -546,6 +548,19 @@ describe('saving through the shell', () => {
     expect(repairPackage).toHaveBeenCalledTimes(1)
     expect(worker.onPage).toEqual([])
     bridge.dispose()
+  })
+
+  it('a converted workbook loses its values in the engine worker', async () => {
+    worker.strip = async () => new Uint8Array([3, 3])
+    onTestFinished(() => void (worker.strip = undefined))
+    for (const unchanged of [false, true]) {
+      const { bridge } = await mount({ file: book('Old.xls'), unchanged })
+      worker.tasks.length = 0
+      expect((await bridge.save({ background: true })).bytes).toEqual(new Uint8Array([3, 3]))
+      expect(worker.tasks).toContain('withoutFormulaValues')
+      expect(worker.onPage).toEqual([])
+      bridge.dispose()
+    }
   })
 
   // the engine worker keeps the failed import() for its whole life, with the open workbooks in it
