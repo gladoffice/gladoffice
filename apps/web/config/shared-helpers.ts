@@ -662,10 +662,12 @@ export const imagePaint =
  * without the editor. In `long-actions` it made that chunk theirs, so Rollup cut the editor's
  * first open in two (2 KB Brotli). What composites the layers (their model, styles and blend
  * modes, the adjustments' maths and registry), which every picture with layers loads beside it,
- * joins it: 19.5 KB instead of 21.7 KB in 8 chunks.
+ * joins it: 19.5 KB instead of 21.7 KB in 8 chunks. So do the small helpers without an import of
+ * their own that its users share (a path's outline, a warp's triangles, a mask's size, the grown
+ * selection, a PSD's effects): a chunk each, they compressed worst of all.
  */
 export const imageOutside =
-  /\/packages\/image-editor\/src\/(?:outside|doc-steps|rest|whole|layers\/(?:composite|mask-value|model|native-blend|several|style)|adjust\/(?:auto|maps|maths|registry|[\w-]+\.adjustment)|filters\/blur)\.ts$/
+  /\/packages\/image-editor\/src\/(?:outside|doc-steps|rest|whole|mask-scale|formats\/psd-effects|tools\/(?:pen\/path|select2\/grow)|warp\/raster|layers\/(?:composite|mask-value|model|native-blend|psd|several|style)|adjust\/(?:auto|maps|maths|registry|[\w-]+\.adjustment)|filters\/blur)\.ts$/
 
 /**
  * The picture document as the editor's first open and a batch recipe on the Convert page both
@@ -682,7 +684,7 @@ export const imageText =
 
 /** What changes a picture's size, frame or angle: ONE chunk (5 KB instead of 7 KB in 7). */
 export const imageSize =
-  /\/packages\/image-editor\/src\/(?:fit-into|size\/(?:canvas|fit|map-texts|reframe|resize|scale-sources|turn|upscale)|rotate\/angle|text\/affine|tools\/select\/crop-frame)\.ts$/
+  /\/packages\/image-editor\/src\/(?:fit-into|size\/(?:canvas|fit|fit-editor|map-texts|reframe|resize|scale-sources|turn|upscale)|rotate\/angle|text\/affine|tools\/select\/crop-frame)\.ts$/
 
 /**
  * The image editor's pixel filters (`src/filters/<name>.ts`, 0.3 to 1.4 KB Brotli each) as ONE
@@ -721,6 +723,13 @@ export const imageDialogs =
  * 44 KB Brotli instead of 61 KB in 46 chunks, and later tools open at once. A module a batch recipe or the
  * agent takes without the editor (`select2/grow.ts`, `retouch/dabs.ts`, `looks/looks.ts`…) joins
  * none of them, for the reason `imagePaint` gives.
+ *
+ * After them the parts of 0.2 to 0.8 KB that load without the editor too, by what loads them, as
+ * the whole editor's budget counts each chunk's worse compression: what applies a look
+ * (`image-look-run`), the small picture files (`picture-files`), what a file holds that a save
+ * loses (`picture-losses`), the frame of a dialog (`image-dialog-parts`) and the reader of text in
+ * a picture (`image-ocr`). Each imports only what every one of its parts' users has loaded, so a
+ * part that needs more (`layers/psd.ts`, `size/fit-editor.ts`) is with what it imports instead.
  */
 export const imageUseChunks: [name: string, modules: RegExp][] = [
   [
@@ -743,6 +752,23 @@ export const imageUseChunks: [name: string, modules: RegExp][] = [
     'image-looks',
     /\/packages\/image-editor\/src\/(?:(?:filters\/(?:FilterDialog|PlaceHandles)|looks\/LooksDialog|photo\/ReplaceSky)\.svelte(?:\?|$)|(?:filters\/(?:filter|run)|looks\/open|photo\/(?:blur-background|replace-sky)-command)\.ts$)/,
   ],
+  [
+    'image-look-run',
+    /\/packages\/image-editor\/src\/(?:looks\/(?:layers|render)|filters\/look)\.ts$/,
+  ],
+  [
+    'picture-files',
+    /\/packages\/image-editor\/src\/(?:layer-keys|formats\/(?:avif-native|bmp|graphic|ico|orient))\.ts$/,
+  ],
+  [
+    'picture-losses',
+    /\/packages\/image-editor\/src\/formats\/(?:heif-boxes|ifd|losses|sniff)\.ts$/,
+  ],
+  [
+    'image-dialog-parts',
+    /\/packages\/image-editor\/src\/(?:DialogHeader|Question|adjust\/Buttons)\.svelte(?:\?|$)/,
+  ],
+  ['image-ocr', /\/packages\/image-editor\/src\/ocr\/(?:engine|read)\.ts$/],
 ]
 
 /** The image editor's readers and writers of animated files, ONE chunk (2.6 KB instead of 3.5 KB in 5). */

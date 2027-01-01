@@ -591,9 +591,41 @@ describe('the image editor on use', () => {
           : name === 'blur.ts'
             ? 'image-outside'
             : apart.includes(name.slice(0, -3))
-              ? undefined
+              ? name === 'look.ts'
+                ? 'image-look-run'
+                : undefined
               : 'image-filters',
       )
+  })
+
+  it('the small parts that load without the editor are with what loads them, never a chunk each', () => {
+    // the whole editor's budget: 0.1 to 0.2 KB lost for every chunk of 0.3 KB
+    const src = resolve(import.meta.dirname, '../../../packages/image-editor/src')
+    for (const [chunk, files] of Object.entries({
+      'image-outside': [
+        ...['mask-scale.ts', 'tools/pen/path.ts', 'tools/select2/grow.ts', 'warp/raster.ts'],
+        ...['formats/psd-effects.ts', 'layers/psd.ts'],
+      ],
+      'image-size': ['size/fit-editor.ts'],
+      'image-look-run': ['looks/layers.ts', 'looks/render.ts', 'filters/look.ts'],
+      'picture-files': [
+        ...['formats/bmp.ts', 'formats/ico.ts', 'formats/orient.ts', 'layer-keys.ts'],
+        ...['formats/graphic.ts', 'formats/avif-native.ts'],
+      ],
+      'picture-losses': [
+        ...['formats/losses.ts', 'formats/ifd.ts', 'formats/heif-boxes.ts', 'formats/sniff.ts'],
+      ],
+      'image-dialog-parts': ['DialogHeader.svelte', 'Question.svelte', 'adjust/Buttons.svelte'],
+      'image-ocr': ['ocr/engine.ts', 'ocr/read.ts'],
+    }))
+      for (const file of files) {
+        expect(sharedLibraryChunk(resolve(src, file)), file).toBe(chunk)
+        // a small picture file is read without the compositor and the sizes (30 KB)
+        if (chunk === 'picture-files')
+          expect(readFileSync(resolve(src, file), 'utf8'), file).not.toMatch(
+            /^import (?!type )[^\n]*from '[^']*\/(?:outside|adjust|layers|size|text)\b/m,
+          )
+      }
   })
 
   it('the adjustment dialogs are one chunk, those only the editor loads another', () => {
@@ -603,7 +635,7 @@ describe('the image editor on use', () => {
     expect(names.length).toBeGreaterThan(5)
     for (const name of names)
       expect(chunk(`adjust/${name}`), name).toBe(
-        name === 'Buttons.svelte' ? undefined : 'image-adjust',
+        name === 'Buttons.svelte' ? 'image-dialog-parts' : 'image-adjust',
       )
     expect(chunk('size/ImageSize.svelte?svelte&type=style&lang.css')).toBe('image-dialogs')
     expect(chunk('text/TextToolOptions.svelte')).toBe('image-dialogs')
@@ -623,16 +655,11 @@ describe('the image editor on use', () => {
     expect(chunk('looks/LooksDialog.svelte')).toBe('image-looks')
     expect(chunk('filters/PlaceHandles.svelte')).toBe('image-looks')
     for (const alone of [
-      'looks/layers.ts',
       'looks/looks.ts',
       'looks/mine.ts',
-      'looks/render.ts',
       'own-presets.ts',
       'photo/blur-background.ts',
       'tools/paint/drag.ts',
-      'tools/pen/path.ts',
-      'tools/select2/grow.ts',
-      'warp/raster.ts',
     ])
       expect(chunk(alone), alone).toBeUndefined()
   })
