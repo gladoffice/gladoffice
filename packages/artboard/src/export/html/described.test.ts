@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // docs/spec/document-accessibility.md, Part D: what the checker asks for reaches the HTML export.
-import { expect, it } from 'vitest'
+import { afterAll, expect, it } from 'vitest'
 import { createChart } from '../../chart/data'
 import type { CanvasElement, DocKind } from '../../types'
 import { createDocument, createGroup, createImage, createText } from '../../utils/factory'
 import { buildHtmlFiles } from './bundle'
+
+// a drawn chart loads this by itself, which must not outlast the file
+afterAll(() => import('@gladoffice/pptx-artboard/chart'))
 
 const PNG = 'data:image/png;base64,AA=='
 const image = (id: string, extra = {}) => createImage({ id, src: PNG, ...extra })
