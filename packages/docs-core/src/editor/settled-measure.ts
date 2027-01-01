@@ -116,6 +116,9 @@ export class SettledParagraphCache<T> {
   constructor(
     private shift: (result: T, delta: number) => T,
     private stableNow: (result: T) => boolean = () => false,
+    /** what the result depends on besides the paragraph's node and box */
+    private look: (el: HTMLElement) => string = () => '',
+    private maxRounds = MAX_PARA_ROUNDS,
   ) {}
 
   clear(): void {
@@ -154,7 +157,7 @@ export class SettledParagraphCache<T> {
     const el = dom ?? view.nodeDOM(pos)
     if (!(el instanceof HTMLElement)) return null
     // layout px: a page-zoom transform changes no line break
-    let rectKey = `${el.offsetHeight}:${el.offsetWidth}`
+    let rectKey = `${el.offsetHeight}:${el.offsetWidth}:${this.look(el)}`
     if (this.floatBands.length > 0) {
       const r = el.getBoundingClientRect()
       if (this.floatBands.some(([top, bottom]) => r.top < bottom && r.bottom > top))
@@ -180,7 +183,7 @@ export class SettledParagraphCache<T> {
       settled:
         (prev !== undefined && prev.key === key) ||
         this.stableNow(result) ||
-        rounds >= MAX_PARA_ROUNDS,
+        rounds >= this.maxRounds,
       rounds,
       gen: this.gen,
     })
