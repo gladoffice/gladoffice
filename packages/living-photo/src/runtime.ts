@@ -2,6 +2,7 @@
 // Living Photo's runtime (docs/spec/living-photo.md, 3): one shared WebGL1 context draws
 // every living picture of a frame, handed to each picture's own canvas. A runtime piece of
 // its own, loaded only when a picture is living.
+import { components } from './components'
 import { nearField } from './near-field'
 import type { LivingPlan, LivingRuntime } from './types'
 
@@ -9,10 +10,10 @@ import type { LivingPlan, LivingRuntime } from './types'
  * The Living Photo runtime.
  *
  * Self-contained on purpose: it is serialized with toString() into exported HTML (phase
- * 1b), so it must not reference anything outside its own body; `nearField` is handed in.
- * `K` is reference.ts LIVING_K (a test keeps them equal).
+ * 1b), so it must not reference anything outside its own body; `nearField` and `components`
+ * are handed in. `K` is reference.ts LIVING_K (a test keeps them equal).
  */
-function runtime(nearness: typeof nearField): LivingRuntime {
+function runtime(nearness: typeof nearField, parts: typeof components): LivingRuntime {
   const K = {
     wave: {
       w: [1.25, 1.7, 2.4, 3.1],
@@ -84,8 +85,8 @@ function runtime(nearness: typeof nearField): LivingRuntime {
     /** some of it is see-through */
     alpha: boolean
     m: Uint8ClampedArray | null
-    /** the masks again, not interpolated: their alpha is the near/far hint */
-    hint: Uint8ClampedArray | null
+    /** the masks as loaded: their alpha is the near/far hint, read only for depth */
+    img: ImageBitmap | HTMLImageElement | null
     near?: { t: WebGLTexture; v: Uint8Array }
     sparks: Map<string, { b: WebGLBuffer; n: number }>
   }
@@ -168,7 +169,7 @@ uniform sampler2D uBig;uniform sampler2D uMask;uniform vec2 uRes;uniform vec2 uS
 uniform vec3 uCl;uniform vec3 uFl;uniform vec2 uFv;uniform float uGlow;uniform float uCrest;
 uniform float uFog;uniform vec3 uFogC;uniform sampler2D uNear;
 vec2 sway(vec2 s){if(uSw==0.)return s;vec2 a=s;for(int i=0;i<3;i++)a.x=s.x-uSw*texture2D(uNear,a).r;
-a.x=1.-abs(1.-abs(a.x));return texture2D(uBig,a).a<0.01?s:a;}
+a.x=1.-abs(1.-abs(a.x));return a;}
 vec3 weights(vec2 s){vec3 m=texture2D(uMask,s).rgb;float alt=pow(clamp((uHz-s.y)/max(uHz,1e-3),0.,1.),0.8);
 return vec3(uHas.x>0.5?sm(${f(K.edge[0]!)},${f(K.edge[1]!)},m.r):sm(uHz+${f(K.horizon[0]!)},uHz+${f(K.horizon[1]!)},s.y),
 uHas.y>0.5?sm(${f(K.edge[0]!)},${f(K.edge[1]!)},m.g)*(${f(K.skyFloor)}+${f(1 - K.skyFloor)}*alt):alt,
@@ -438,12 +439,10 @@ float al=texture2D(uBig,uCr.xy+o*uCr.zw).a;gl_FragColor=vec4(clamp(col,0.,1.)*al
     let alpha = false
     for (let i = 3; i < rgba.length && !alpha; i += 4) alpha = rgba[i]! < 255
     let m: Uint8ClampedArray | null = null
-    let hint: Uint8ClampedArray | null = null
     const has: [number, number, number] = [0, 0, 0]
     let mask = c.black
     if (mimg) {
       m = scaled(mimg, gw, gh).x.getImageData(0, 0, gw, gh).data
-      hint = scaled(mimg, gw, gh, false).x.getImageData(0, 0, gw, gh).data
       for (let i = 0; i < m.length; i += 4)
         for (let j = 0; j < 3; j++) if (m[i + j]! > 24) has[j] = 1
       mask = texture(gl, 1, 1, mimg)
@@ -457,7 +456,7 @@ float al=texture2D(uBig,uCr.xy+o*uCr.zw).a;gl_FragColor=vec4(clamp(col,0.,1.)*al
       for (let x = 0; x < gw; x++, n++)
         for (let j = 0; j < 3; j++) fog[j]! += rgba[(y * gw + x) * 4 + j]! / 255
     for (let j = 0; j < 3; j++) fog[j] = (fog[j]! / Math.max(1, n)) * 0.65 + 0.35
-    return { w, h, tex, mask, has, fog, gw, gh, rgba, alpha, m, hint, sparks: new Map() }
+    return { w, h, tex, mask, has, fog, gw, gh, rgba, alpha, m, img: mimg, sparks: new Map() }
   }
 
   /** the ×2 Catmull-Rom copy with its unsharp mask, made the first time the output is larger */
@@ -501,7 +500,11 @@ float al=texture2D(uBig,uCr.xy+o*uCr.zw).a;gl_FragColor=vec4(clamp(col,0.,1.)*al
   function near(c: Ctx, p: Photo, plan: LivingPlan) {
     if (p.near) return p.near
     const gl = c.gl
-    const v = nearness(p.gw, p.gh, plan.hz, p.m, p.has, p.hint, K.depth)
+    const { gw, gh, m, has } = p
+    // not interpolated: a hint is an exact value
+    const hint = p.img && scaled(p.img, gw, gh, false).x.getImageData(0, 0, gw, gh).data
+    p.img = null
+    const v = nearness(parts, gw, gh, plan.hz, m, has, hint, p.alpha ? p.rgba : null, K.depth)
     const t = texture(gl, 1, 1)
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, p.gw, p.gh, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, v)
@@ -935,7 +938,7 @@ float al=texture2D(uBig,uCr.xy+o*uCr.zw).a;gl_FragColor=vec4(clamp(col,0.,1.)*al
   }
 }
 
-export const livingRuntime = (): LivingRuntime => runtime(nearField)
+export const livingRuntime = (): LivingRuntime => runtime(nearField, components)
 
 /** the runtime's source, embedded in exported HTML when a page has a living picture (1b) */
-export const LIVING_SOURCE = `()=>(${runtime})(${nearField})`
+export const LIVING_SOURCE = `()=>(${runtime})(${nearField},${components})`

@@ -137,7 +137,7 @@ describe('the Living Photo panel', () => {
       [...panel.querySelectorAll('[data-living-layer]')].map((n) =>
         n.getAttribute('data-living-layer'),
       ),
-    ).toEqual(['water', 'clouds', 'glow', 'rays', 'sparkle', 'fog', 'push', 'grade'])
+    ).toEqual(['water', 'clouds', 'glow', 'rays', 'sparkle', 'fog', 'depth', 'push', 'grade'])
     // no sun yet: glow and rays wait for one
     expect(panel.querySelector('[data-living-layer="glow"] input')!.hasAttribute('disabled')).toBe(
       true,
@@ -304,6 +304,37 @@ describe('the Living Photo panel', () => {
     expect(editor.past.length).toBe(before + 1)
     await fireEvent.click(near)
     expect(session.tool).toBeNull()
+    // Select in the image editor… goes to a mask again, not to a brush nobody sees
+    expect(session.channel).toBe('water')
+  })
+
+  it('the near/far brush goes down when Depth is switched off, its row shut or the panel closed', async () => {
+    openDoc({ living: { ...sea(), layers: [{ kind: 'depth', amount: 0.4 }] } })
+    const view = await openPanel()
+    const row = document.querySelector('[data-living-layer="depth"]')!
+    const shown = () => row.querySelector('[data-value="near"]')
+    const arm = async () => {
+      if (!row.querySelector('input')!.checked) await fireEvent.click(row.querySelector('input')!)
+      if (!shown()) await fireEvent.click(row.querySelector('[data-living-disclose]')!)
+      await fireEvent.click(shown()!)
+      expect([session.tool, session.channel]).toEqual(['brush', 'near'])
+    }
+    const down = () => expect([session.tool, session.channel]).toEqual([null, 'water'])
+    await arm()
+    await fireEvent.click(row.querySelector('[data-living-disclose]')!)
+    down()
+    // the last layer keeps the Living Photo: another one beside it
+    editor.updateElements(['p'], (el) => {
+      ;(el as ImageElement).living!.layers.push({ kind: 'push', amount: 0.4 })
+    })
+    await settled()
+    await arm()
+    await fireEvent.click(row.querySelector('input')!)
+    down()
+    await arm()
+    view.unmount()
+    flushSync()
+    down()
   })
 
   it("the image editor's selection becomes the chosen mask, one undo step", async () => {

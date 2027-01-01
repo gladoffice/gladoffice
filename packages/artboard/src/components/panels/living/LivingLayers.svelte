@@ -87,6 +87,12 @@
   const valueOf = (layer: LivingLayer, key: string) =>
     Number((layer as unknown as Record<string, number>)[key] ?? 0)
   const sunless = $derived(living.sun == null)
+  // the near/far brush lives as long as its buttons show: not with Depth off, its row shut, a
+  // preset or an undo that took it
+  const hinting = $derived(session.channel === 'near' || session.channel === 'far')
+  $effect(() => {
+    if (hinting && !(open === 'depth' && layerOf('depth'))) session.putDown()
+  })
 </script>
 
 <ul class="layers" data-living-layers>

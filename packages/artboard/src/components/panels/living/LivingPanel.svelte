@@ -109,7 +109,7 @@
   const toggleFill = () => (session.tool = session.tool === 'fill' ? 'brush' : 'fill')
 
   const onKey = (e: KeyboardEvent) => {
-    if (e.key === 'Escape' && session.tool) session.tool = null
+    if (e.key === 'Escape' && session.tool) session.putDown()
   }
 </script>
 

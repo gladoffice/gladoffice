@@ -118,9 +118,15 @@ class LivingSession {
     return (this.tool === 'brush' || this.tool === 'fill' ? this.channel : '') as BrushChannel
   }
 
+  /** the tool down; near and far show only while armed, so the next action gets a mask again */
+  putDown() {
+    this.tool = null
+    if (this.channel === 'near' || this.channel === 'far') this.channel = 'water'
+  }
+
   /** the brush on a channel; the armed one again puts it down. Fill stays Fill where it can */
   pick(channel: BrushChannel) {
-    if (this.tool === 'brush' && this.channel === channel) return void (this.tool = null)
+    if (this.tool === 'brush' && this.channel === channel) return this.putDown()
     this.channel = channel
     this.tool = this.tool === 'fill' && channel !== 'erase' ? 'fill' : 'brush'
   }
@@ -323,7 +329,7 @@ class LivingSession {
   /** the panel closed: the tools go down, the preview and whatever is under way stop */
   close() {
     this.#work?.abort()
-    this.tool = null
+    this.putDown()
     this.preview = false
   }
 }
