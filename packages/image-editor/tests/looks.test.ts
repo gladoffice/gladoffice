@@ -145,7 +145,7 @@ describe('looks', () => {
     }
   })
 
-  it('a look of many steps holds two pictures besides the one given, transparent ones too', () => {
+  it('a look of many steps holds two pictures besides the one given, the worker’s result among them', async () => {
     const src = photo(24, 16, 0)
     const wants = LOOKS.map((look) => chained(src, look))
     let made = 0
@@ -157,16 +157,17 @@ describe('looks', () => {
     }
     vi.stubGlobal('Uint8ClampedArray', Counted)
     try {
-      LOOKS.forEach((look, n) => {
+      for (const [n, look] of LOOKS.entries()) {
         made = 0
-        const got = renderLook(src, look, 100).data
+        const values = { look: look.id, amount: 100, scale: 1 }
+        const got = (await runFilter({ name: 'look', values, src })).data
         // Unsharp mask makes a blurred copy of its own
         const own = look.steps.some((s) => s.id === 'unsharpMask') ? 1 : 0
         expect(made - own, look.id).toBeLessThanOrEqual(2)
         const want = wants[n]!.data
         for (let i = 0; i < want.length; i++)
           expect(got[i], look.id).toBe(i % 4 === 3 ? src.data[i] : want[i])
-      })
+      }
     } finally {
       vi.unstubAllGlobals()
     }

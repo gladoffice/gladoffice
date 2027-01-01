@@ -31,7 +31,7 @@ import { NEW_IMAGE_OP_DEF } from './new-image'
 import { PIXEL_OPS, RESAMPLE } from './pixel'
 import { RECOGNIZE_TEXT_OP_DEF } from './ocr'
 import { REPLACE_SKY_OP } from './replace-sky'
-import { COORD, int, LAYER, LAYERS, num, POINT, req, TEXT_LOOK, WARP } from './fields'
+import { COORD, int, LARGEST_SIZE, LAYER, LAYERS, num, POINT, req, TEXT_LOOK, WARP } from './fields'
 import { HINTS } from './hints'
 import { colorizeShipped } from '@gladoffice/cutout/folder'
 
@@ -651,7 +651,7 @@ const OTHER: OpDef[] = [
     group: 'picture',
     // the step is named by a late string ("Smart Upscale", "Smart Enhance"; apply.ts, labelOf)
     name: 'imageSize',
-    note: `Smart Upscale & Enhance (also known as AI upscale, AI enhance, upscale, enhance, super resolution, sharpen, HD, 放大, 变清晰, 高清, 超分辨率, 去马赛克): the upscale model (Real-ESRGAN) makes the layer 2 or 4 times larger and sharper, the canvas growing with it and every other layer resized; scale 1 enhances it at the same size. It does not recover lost detail. A result above ${MAX_SIDE} px a side is rejected`,
+    note: `Smart Upscale & Enhance (also known as AI upscale, AI enhance, upscale, enhance, super resolution, sharpen, HD, 放大, 变清晰, 高清, 超分辨率, 去马赛克): the upscale model (Real-ESRGAN) makes the layer 2 or 4 times larger and sharper, the canvas growing with it and every other layer resized; scale 1 enhances it at the same size. It does not recover lost detail. A result of at most ${LARGEST_SIZE}`,
     fields: {
       scale: {
         type: 'number',

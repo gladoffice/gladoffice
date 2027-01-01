@@ -22,7 +22,7 @@ import { contentBounds } from '../outside'
 import { revealAll } from '../size/reframe'
 import { boxQuad, flipH, flipV, type Box, type Quad } from '../transform'
 import type { Field, OpDef } from './catalog'
-import { COORD, int, LAYER, LAYERS, num, POINT, req } from './fields'
+import { COORD, int, LARGEST_SIZE, LAYER, LAYERS, num, POINT, req } from './fields'
 import type { ExtraHelpers } from './layer-extras'
 
 const COLOR = (description: string): Field => ({ type: 'color', named: true, description })
@@ -40,7 +40,7 @@ export const LAYER_TOOL_OPS: OpDef[] = [
     op: 'revealAll',
     group: 'size',
     name: 'revealAll',
-    note: 'Image › Reveal All: the canvas grown to show every pixel layer has outside it, at most 4096 px a side',
+    note: `Image › Reveal All: the canvas grown to show every pixel layer has outside it, at most ${LARGEST_SIZE}`,
     fields: {},
   },
   {

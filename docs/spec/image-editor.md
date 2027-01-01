@@ -3907,8 +3907,8 @@ Acceptance (`packages/image-editor/tests/looks.test.ts`):
 - `the looks have unique ids, every group, a name and a description each`
 - `amount 0 leaves the picture as it is`
 - `amount 100 is the chained steps`
-- `a look of many steps holds two pictures besides the one given, transparent ones too` (its steps
-  write into two buffers in turn, besides what a filter needs itself; one buffer a step was 2 GB
+- `a look of many steps holds two pictures besides the one given, the worker’s result among them`
+  (its steps write into two buffers in turn, besides what a filter needs itself; one buffer a step was 2 GB
   for Vintage film at 100 megapixels)
 - `amount mixes the result with the original per channel`
 - `no look is another one at a different Amount`
@@ -5211,8 +5211,10 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
     an existing text layer and editable **shape layers** of every kind of the shape tools
     (Layer extras and shape layers, below);
   - **picture:** remove background; upscale (`upscale {scale: 1 | 2 | 4, layer?}`, the same
-    model and steps as Smart Upscale & Enhance; 1 is Enhance (keep size); a result above `MAX_SIDE`
-    a side is rejected with that reason; like the cut-out it needs its model, which runs in
+    model and steps as Smart Upscale & Enhance; 1 is Enhance (keep size); a larger result above `MAX_SIDE`
+    a side or `MAX_AREA` in all is rejected with that reason, as the dialog does
+    (`tests/limits.test.ts`: `the agent refuses an upscale above the largest area, though each side
+fits, and its guide names both limits`); like the cut-out it needs its model, which runs in
     the app, so the CLI rejects it with that reason); Smart Denoise (`smartDenoise {keepGrain?,
 layer?}`, Smart Denoise above; the CLI runs it when the denoise model is installed); insert a library picture as a layer (a name from the
     existing `picture_search`), or in the app a picture the user attached to the message
