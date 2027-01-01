@@ -31,9 +31,10 @@ import { checkLibrary, pictureUses } from './picture-records.mjs'
 import { MEASURE_VERSION } from './picture-measure.mjs'
 import { libraryPaths, librarySources } from './build-library.mjs'
 import { checkPartlyRestylable } from './partly-restylable.mjs'
-import { chineseScriptProblems } from './build-translations.mjs'
+import { chineseScriptProblems, readFamilies, readTranslation } from './build-translations.mjs'
 import { pendingMetaProblems, readPendingMeta } from './pending-meta.mjs'
 import { staleCounts, staleTranslations } from './translation-sources.mjs'
+import { TRANSLATED_LANGS, drawProblems } from './translations-core.mjs'
 import { motionGate } from './motion-gate.mjs'
 import { firstViewGate } from './first-view-gate.mjs'
 import { REPO_ROOT, readLock, status } from '../../../tools/packs/packs-lib.mjs'
@@ -227,6 +228,17 @@ if (pictures.missing.length)
   errors.push(
     `${pictures.missing.length} template picture(s) are not fetched (run \`bun run assets:fetch\`)`,
   )
+
+// named templates only: translations.test.ts reads every translation of the library
+if (only.length)
+  for (const t of parsed)
+    for (const lang of TRANSLATED_LANGS) {
+      const tr = readTranslation(lang, t.id)
+      if (tr)
+        errors.push(
+          ...drawProblems(t, tr, lang, readFamilies()).map((p) => `${t.id} (${lang}): ${p}`),
+        )
+    }
 
 // translations made from an earlier source (template-semantics.md, Translations, Source hashes)
 const stale = staleTranslations({

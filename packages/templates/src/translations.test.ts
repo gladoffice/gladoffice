@@ -22,6 +22,7 @@ import {
   applyTranslation,
   canTurn,
   captionProblems,
+  drawProblems,
   drawnWeight,
   fontsFor,
   hasLanguage,
@@ -1362,19 +1363,8 @@ describe('shipped translations', () => {
       expect(tr.texts).toBeTypeOf('object')
       // the source it was made from (Source hashes and stale translations)
       expect(tr.source).toBeTypeOf('object')
-      for (const [key, value] of Object.entries(tr.texts)) {
-        const entry = els.get(key)
-        expect(entry, key).toBeDefined()
-        if (entry?.field !== 'text') continue
-        const family = tr.fonts?.[key] ?? entry.el.fontFamily
-        expect(needsFont(family, value, lang, families), `${key}: ${family}`).toBe(false)
-      }
-      for (const [key, size] of Object.entries(tr.sizes ?? {})) {
-        const entry = els.get(key)
-        expect(entry?.field, key).toBe('text')
-        if (entry?.field === 'text')
-          expect(size, key).toBeGreaterThanOrEqual(entry.el.fontSize * MIN_SCALE - 0.01)
-      }
+      for (const key of Object.keys(tr.texts)) expect(els.get(key), key).toBeDefined()
+      expect(drawProblems(template, tr, lang, families)).toEqual([])
       // a video template's caption cues by their ids
       expect(captionProblems(template, tr)).toEqual([])
       // a turned box is a stacked vertical one with a Latin translation
@@ -1385,6 +1375,27 @@ describe('shipped translations', () => {
       expect(byId.get(id)?.lang).not.toBe(lang)
     },
   )
+})
+
+it('a font that cannot draw a translation and a size too small or of no text are problems', () => {
+  const t = {
+    pages: [
+      {
+        id: 'p1',
+        elements: [{ id: 't1', type: 'text', text: 'Hi', fontFamily: 'Chivo', fontSize: 100 }],
+      },
+    ],
+  }
+  const problems = (tr: object) => drawProblems(t, tr as TemplateTranslation, 'ko', families)
+  expect(problems({ texts: { 'p1/t1': '안녕' } })).toEqual([
+    'p1/t1: Chivo cannot draw the translation',
+  ])
+  const good = { texts: { 'p1/t1': '안녕' }, fonts: { 'p1/t1': 'Noto Sans KR' } }
+  expect(problems({ ...good, sizes: { 'p1/t1': 70 } })).toEqual([])
+  expect(problems({ ...good, sizes: { 'p1/t1': 69, 'p1/gone': 20 } })).toEqual([
+    'p1/t1: size 69 is under 70% of 100',
+    'p1/gone: a size for a text the template does not have',
+  ])
 })
 
 describe('Chinese typography in translations', () => {
