@@ -117,7 +117,7 @@ it('Cancel stops the request and answers nothing', async () => {
   await press('generate')
   await vi.waitFor(() => expect(signal).toBeTruthy())
   expect($('working')!.textContent).toContain('may still charge you')
-  expect(said.textContent).toContain('may still charge you')
+  expect(said.textContent!.trim()).toBe('Generating the picture…')
   await press('cancel')
   expect(await picture).toBeNull()
   expect(signal!.aborted).toBe(true)

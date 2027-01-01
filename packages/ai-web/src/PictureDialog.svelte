@@ -246,7 +246,7 @@
       </p>
       <!-- the seconds change every second: a screen reader hears the start only -->
       <p class="said" role="status" data-picture-said>
-        {running ? t('working', { seconds: 0 }) : ''}
+        {running ? t('started') : ''}
       </p>
       {#if running}
         <p class="note" data-picture-working>{t('working', { seconds })}</p>

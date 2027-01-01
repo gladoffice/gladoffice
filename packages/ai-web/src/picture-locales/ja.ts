@@ -18,6 +18,7 @@ export default {
   generate: '生成',
   cancel: 'キャンセル',
   close: '閉じる',
+  started: 'Generating the picture…',
   working:
     '画像を生成しています…{seconds}秒。キャンセルしても{provider}から料金が請求される場合があります。',
   refused:
