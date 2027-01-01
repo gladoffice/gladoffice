@@ -16,6 +16,7 @@
 import { lazySheetScreenExtent } from './file-cells'
 import { CellValueType } from '@univerjs/core'
 import { ISheetClipboardService } from '@univerjs/sheets-ui'
+import { IClipboardInterfaceService } from '@univerjs/ui'
 
 import { displayText } from '@gladoffice/sheets-core/display-text'
 import { formatAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
@@ -142,24 +143,43 @@ export function installCopyMaterialize(
   lazyWorkbookRef: { readonly current: LazyWorkbookState | null },
   setMessage: (message: string) => void,
 ): { dispose(): void } {
-  const clipboardService = runtime.univer.__getInjector().get(ISheetClipboardService) as {
-    copy(options?: unknown): Promise<boolean>
-    cut(): Promise<boolean>
+  const injector = runtime.univer.__getInjector()
+  const clipboardService = injector.get(ISheetClipboardService)
+  const systemClipboard = injector.get(IClipboardInterfaceService)
+  const { copy, cut, legacyPaste } = clipboardService
+  const { read } = systemClipboard
+  // the copy under way, with its id; Ctrl+V brings what the clipboard held before it
+  let writing: Promise<string | null> | undefined
+  const lastId = () => clipboardService.copyContentCache().getLastCopyId()
+  const write = (kind: 'copy' | 'cut', run: () => Promise<boolean>) => {
+    const before = lastId()
+    const done = materializeSelection(runtime, lazyWorkbookRef, setMessage, kind).then((outcome) =>
+      outcome === 'grid' ? run() : outcome === 'done',
+    )
+    const id = done
+      .then((ok) => (ok && lastId() !== before ? lastId() : null))
+      .catch(() => null)
+      .finally(() => {
+        if (writing === id) writing = undefined
+      })
+    writing = id
+    return done
   }
-  const originalCopy = clipboardService.copy.bind(clipboardService)
-  const originalCut = clipboardService.cut.bind(clipboardService)
-  clipboardService.copy = async (options?: unknown) => {
-    const outcome = await materializeSelection(runtime, lazyWorkbookRef, setMessage, 'copy')
-    return outcome === 'grid' ? originalCopy(options) : outcome === 'done'
+  clipboardService.copy = (...args) => write('copy', () => copy.apply(clipboardService, args))
+  clipboardService.cut = () => write('cut', () => cut.call(clipboardService))
+  clipboardService.legacyPaste = async (...args) => {
+    const id = writing && (await writing)
+    return id ? clipboardService.pasteByCopyId(id) : legacyPaste.apply(clipboardService, args)
   }
-  clipboardService.cut = async () => {
-    const outcome = await materializeSelection(runtime, lazyWorkbookRef, setMessage, 'cut')
-    return outcome === 'grid' ? originalCut() : false
+  systemClipboard.read = async () => {
+    // Safari reads only inside the click itself, so nothing is awaited without a copy
+    if (writing) await writing
+    return read.call(systemClipboard)
   }
   return {
     dispose() {
-      clipboardService.copy = originalCopy
-      clipboardService.cut = originalCut
+      Object.assign(clipboardService, { copy, cut, legacyPaste })
+      systemClipboard.read = read
     },
   }
 }

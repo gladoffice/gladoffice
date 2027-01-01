@@ -2733,6 +2733,15 @@ an engine gap, or reads one that does, gets no value`.
     A pasted cell never takes the id along, only its own formula, so a paste over the cells it
     was copied from loses none (`formulas pasted over the cells they were copied from stay
 formulas, in the file too`, `apps/sheets/tests/paste-formulas-live.test.ts`).
+  - **A paste straight after a copy** waits until the copy is on the clipboard, then pastes that
+    copy, from the keyboard and from the menus. Before, Ctrl+V took the copy before it
+    (`Ctrl+V while a copy is still being written pastes the new copy`).
+  - **An older copy pasted again** (from the system's clipboard history, or through Paste Options)
+    brings its own conditional formats and data validation, whatever was copied since. Before,
+    it took those of the newest copy, and nothing at all was pasted when that one was larger
+    (`an older copy pasted after another one brings its own rules`). When a filter has changed
+    which of its rows show since, it brings its cells without the rules. Both in
+    `apps/sheets/tests/table-paste.test.ts`.
   - **Undo of a paste over a formula** gives back the format the cell had and nothing of the
     pasted one (a patch of `@univerjs/sheets-ui`; `Undo of a paste over a formatted formula takes
 away every format the paste brought`, same file).
