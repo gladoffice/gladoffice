@@ -189,7 +189,7 @@ Export dialog already show, so "word", "markdown" or "folder" finds its type.
   `with the Export dialog open from File › Export…, a search lists each tab once, and the dialog
 opens on its default tab even when a search left a tab unread`
   (`apps/svg/src/command-search.test.ts`). The artboard's other File rows (Export design or
-  video, Print…, Resize, Website settings…, Bulk create, Save as template) carry `command` ids (`file.export`,
+  video, Connect a website…, Print…, Resize, Website settings…, Bulk create, Save as template) carry `command` ids (`file.export`,
   `file.print`, `file.resize`, `file.siteSettings`, `file.bulk`, `file.saveAsTemplate`) and
   are found as every File row is.
 

@@ -385,6 +385,9 @@ export default {
   action_web: 'नई वेबसाइट',
   description_web: 'वेबसाइट, लैंडिंग पेज और मोबाइल ऐप स्क्रीन डिज़ाइन करें',
   untitled_web: 'बिना शीर्षक की वेबसाइट',
+  label_content: 'Website content',
+  description_content:
+    'Write articles, change pictures, import Word files, publish to your website',
   label_movie: 'वीडियो',
   action_movie: 'नया वीडियो',
   description_movie: 'टाइमलाइन और ध्वनि के साथ एनिमेटेड वीडियो और मोशन ग्राफ़िक्स',

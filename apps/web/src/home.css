@@ -107,6 +107,8 @@
   --file-color: var(--gladoffice-pdf);
   --file-tile: var(--gladoffice-pdf-tile);
 }
+/* the content of a website has the website's colour (shell.md, Website content card) */
+.content,
 .web {
   --file-color: var(--kind-web-accent);
   --file-tile: var(--kind-web);

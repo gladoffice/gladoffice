@@ -319,6 +319,9 @@ export const en = {
   action_web: 'New Website',
   description_web: 'Design websites, landing pages and mobile app screens',
   untitled_web: 'Untitled website',
+  label_content: 'Website content',
+  description_content:
+    'Write articles, change pictures, import Word files, publish to your website',
   label_movie: 'Video',
   action_movie: 'New Video',
   description_movie: 'Animated and motion-graphics videos, with a timeline and sound',

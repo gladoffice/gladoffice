@@ -2114,6 +2114,8 @@ export default {
   'Remotion project (.zip)': 'פרויקט Remotion (.zip)',
   'React code to render with Remotion': 'קוד React לעיבוד עם Remotion',
   // ── a website published to Cloudflare (docs/spec/publish-site.md)
+  'Connect a website…': 'Connect a website…',
+  'Connect an existing website…': 'Connect an existing website…',
   'Publish…': 'פרסום…',
   'The desktop app can publish the website straight to Cloudflare.':
     'אפליקציית שולחן העבודה יכולה לפרסם את האתר ישירות ב-Cloudflare.',

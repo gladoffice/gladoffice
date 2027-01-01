@@ -7,12 +7,13 @@
   import { resolveKind } from '../../export/html/kind'
   import { getEditorConfig } from '../config'
   import { openTemplateLibrary } from '../panels/tabs'
+  import { connectSiteHref, offersConnectSite } from '../connect-site'
 
   /**
    * An empty page's hint over it, in page space (`height`: the page as drawn): what to do
    * first, a new design's sizes, and a Choose a template button that opens the template
    * library (docs/spec/editors/design.md, Empty states; an empty deck has its own,
-   * ChooseTemplatePill).
+   * ChooseTemplatePill); on a website, the link to one that exists already.
    */
   let { height }: { height: number } = $props()
   const video = $derived(isVideo(editor.doc))
@@ -58,6 +59,20 @@
         >
       </div>
     {/if}
+    {#if offersConnectSite()}
+      <div
+        class="artboard-empty-action"
+        role="presentation"
+        onpointerdown={(e) => e.stopPropagation()}
+      >
+        <a
+          class="connect"
+          href={connectSiteHref()}
+          target="_top"
+          data-command="canvas.Connect an existing website…">{t('Connect an existing website…')}</a
+        >
+      </div>
+    {/if}
     {#if offersNewSizes(editor.doc)}
       <!-- a new design's or video's size, one click away (presentation.md, New-document sizes) -->
       {#await import('./SizeChooser.svelte') then chooser}
@@ -83,9 +98,20 @@
     color: var(--color-on-brand);
   }
 
+  .connect {
+    font: 400 12.5px/1.5 var(--font-sans);
+    color: var(--color-ink-500);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
   @media (hover: hover) {
     .choose:hover {
       background-color: var(--color-brand-700);
+    }
+
+    .connect:hover {
+      color: var(--color-ink-700);
     }
   }
 </style>

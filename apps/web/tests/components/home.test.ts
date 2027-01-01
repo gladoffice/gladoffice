@@ -56,8 +56,8 @@ vi.mock('@gladoffice/svg/samples', () => svgAssets)
 
 import Home from '../../src/components/Home.svelte'
 import { homeCategories as allCategories } from '../../src/file-kind'
-import { homeCards, readHomeLayout } from '../../src/home-layout'
-import { homePageCards } from '../../src/shell-registry'
+import { listHomeCards, readHomeLayout } from '../../src/home-layout'
+import { rememberSite } from '@gladoffice/platform/known-sites'
 import { setLanguage, t } from '../../src/i18n/runtime.svelte'
 import { en } from '../../src/i18n/en'
 import { musicLibrary } from '../../src/lib/music-library.svelte'
@@ -132,6 +132,8 @@ afterEach(async () => {
   vi.useRealTimers()
   await setLanguage('en')
 })
+
+const homeCards = listHomeCards()
 
 function showHome() {
   const target = document.createElement('div')
@@ -1227,9 +1229,7 @@ it('the Other viewers/editors card is a link to the viewers page and has no form
 it('Home ends with Other viewers/editors and Batch convert, both page cards from the registry', () => {
   const target = showHome()
   const cards = [...target.querySelectorAll<HTMLAnchorElement>('.create-card')]
-  expect(cards.slice(-2).map((card) => card.dataset.kind)).toEqual(
-    homePageCards.map(({ id }) => id),
-  )
+  expect(cards.slice(-2).map((card) => card.dataset.kind)).toEqual(['viewers', 'convert'])
   const card = target.querySelector<HTMLAnchorElement>('.create-card.convert')!
   expect(card.getAttribute('href')).toBe('#/convert')
   expect(card.querySelector('.card-title')?.textContent).toBe('Batch convert')
@@ -1249,6 +1249,25 @@ it('Home ends with Other viewers/editors and Batch convert, both page cards from
   fireEvent.click(card)
   expect(ui.page).toBe('convert')
   expect(location.hash).toBe('#/convert')
+  expect(createTab).not.toHaveBeenCalled()
+})
+
+it('Website content comes in when Home is shown again after a website was connected', () => {
+  const target = showHome()
+  const card = () => target.querySelector<HTMLAnchorElement>('.create-card.content')
+  expect(card()).toBeNull()
+  ui.page = 'convert'
+  flushSync()
+  rememberSite({ repository: 'ada/bakery' })
+  ui.page = undefined
+  flushSync()
+  const kinds = [...target.querySelectorAll<HTMLElement>('.create-card')].map((c) => c.dataset.kind)
+  expect(kinds[kinds.indexOf('web') + 1]).toBe('content')
+  expect(card()!.getAttribute('href')).toBe('#/content?repository=ada%2Fbakery')
+  expect(card()!.querySelector('.file-icon svg.content')).not.toBeNull()
+  fireEvent.click(card()!)
+  expect([ui.page, ui.pageQuery]).toEqual(['content', 'repository=ada%2Fbakery'])
+  expect(location.hash).toBe('#/content?repository=ada%2Fbakery')
   expect(createTab).not.toHaveBeenCalled()
 })
 

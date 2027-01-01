@@ -367,6 +367,9 @@ export default {
   action_web: '新建网站',
   description_web: '网站、落地页和手机App界面设计',
   untitled_web: '未命名网站',
+  label_content: 'Website content',
+  description_content:
+    'Write articles, change pictures, import Word files, publish to your website',
   label_movie: '视频',
   action_movie: '新建视频',
   description_movie: '动画和动效视频，带时间轴和声音',

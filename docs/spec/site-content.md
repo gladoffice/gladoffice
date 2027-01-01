@@ -34,10 +34,19 @@ the command 70.
 
 ## 1. The screens
 
-**Where it is opened.** One entry, in the Publish dialog of a website for GitHub: **Edit articles…**,
-shown once the document was published as an Astro or a Hugo project (`site.publish.github.astro`, `hugo`), also right after
+**Where it is opened.** In the Publish dialog of a website for GitHub: **Edit articles…**, shown once the document was published as an Astro or a Hugo project (`site.publish.github.astro`, `hugo`), also right after
 publishing. And one address of its own, `#/content?repository=<owner/name>&branch=<name>`, which can be
-kept as a bookmark; without a repository it asks for one. No Home card, no menu entry.
+kept as a bookmark; without a repository it asks for one.
+
+Two more ways in (decision 2027-01-01):
+
+- **Home's page card "Website content"**, directly after Website & App, only while `knownSites()`
+  (`@gladoffice/platform/known-sites`) is not empty: a website was opened here, or published as an Astro or
+  Hugo project, on this device. With one such website it opens that website's list, with more
+  "Your websites" ([shell.md](shell.md), Website content card).
+- **Connect a website…** in the website editor, for a website that was not made here: in its File menu,
+  its top bar and on an empty page ([editors/website-app.md](editors/website-app.md)), each to the address
+  without a repository.
 
 It is a page of the shell in Home's place, as Batch convert is, loaded on first use
 (`apps/web/src/content/`). It has four views, each with its own address, so the browser's Back returns to the

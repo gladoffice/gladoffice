@@ -2,6 +2,7 @@
 import { listHomeCategories, type HomeCategory } from './file-kind'
 import { writeLocalPref } from '@gladoffice/platform/local-pref'
 import { currentKind } from './renamed-kinds'
+import { pageCards } from './page-cards'
 import { homeCardRegistry, homePageCards, type HomePageId } from './shell-registry'
 
 export type HomeSection = 'templates' | 'music' | 'recent'
@@ -22,22 +23,24 @@ const sectionIds: HomeSection[] = ['templates', 'music', 'recent']
 /** the page cards' ids, in their order (shell-registry.ts) */
 const pageCardIds: HomePageId[] = homePageCards.map(({ id }) => id)
 /**
- * the create cards in their default order: the editors', then the page cards last; the 3D,
- * SVG and Video cards only with their switches on (architecture.md, Feature switches)
+ * the create cards in their default order: the editors', then the page cards, but one with a
+ * place of its own there; the 3D, SVG and Video cards only with their switches on
+ * (architecture.md, Feature switches)
  */
 export const listHomeCards = (
   with3d?: boolean,
   withSvg?: boolean,
   withVideo?: boolean,
-): HomeCard[] => [
-  ...listHomeCategories(with3d, withSvg, withVideo)
+): HomeCard[] => {
+  const cards: HomeCard[] = listHomeCategories(with3d, withSvg, withVideo)
     .map(({ id }) => id)
-    .filter((id): id is Exclude<typeof id, OnPage> => !onPage.includes(id)),
-  ...pageCardIds,
-]
-export const homeCards = listHomeCards()
-const itemIds = [...homeCards, ...sectionIds, 'install']
-const cardIds = homeCards
+    .filter((id): id is Exclude<typeof id, OnPage> => !onPage.includes(id))
+  for (const card of pageCards())
+    cards.splice('after' in card ? cards.indexOf(card.after) + 1 : cards.length, 0, card.id)
+  return cards
+}
+/** read again with each layout: a page card can come in during a visit (page-cards.ts) */
+let cardIds = listHomeCards()
 /** cards added after layouts were first saved: one saved without them gets them (shell.md) */
 const laterCards: HomeCard[] = ['audio', 'svg', 'scene3d', 'movie', ...pageCardIds]
 const defaults = (): HomeLayout => ({
@@ -81,13 +84,13 @@ const withMusic = (sections: HomeSection[]): HomeSection[] =>
     : sections.flatMap((id) => (id === 'templates' ? ['templates', 'music'] : [id]))
 
 /**
- * the cards a saved layout can name that this build may lack: a switch took them out
- * (architecture.md, Feature switches), or they went to a page
+ * the cards a saved layout can name that may be missing here: a switch took them out
+ * (architecture.md, Feature switches), they went to a page, or this device has no use for them
  */
-const switchedCards: unknown[] = homeCardRegistry.flatMap((card) =>
-  'feature' in card || 'page' in card ? [card.id] : [],
+const switchedCards: unknown[] = [...homeCardRegistry, ...homePageCards].flatMap((card) =>
+  'feature' in card || 'page' in card || 'needs' in card ? [card.id] : [],
 )
-/** a layout loses the cards this build lacks */
+/** a layout loses the cards that are missing here */
 const withoutHidden = (ids: unknown) =>
   Array.isArray(ids)
     ? ids
@@ -97,6 +100,7 @@ const withoutHidden = (ids: unknown) =>
     : ids
 
 export function readHomeLayout(): HomeLayout {
+  cardIds = listHomeCards()
   try {
     const stored = JSON.parse(localStorage.getItem(homeLayoutKey) ?? 'null')
     const saved = stored && {
@@ -107,7 +111,9 @@ export function readHomeLayout(): HomeLayout {
     if (
       saved?.version === 1 &&
       Array.isArray(saved.hidden) &&
-      saved.hidden.every((id: unknown) => itemIds.includes(id as HomeItem)) &&
+      saved.hidden.every((id: unknown) =>
+        [...cardIds, ...sectionIds, 'install'].includes(id as HomeItem),
+      ) &&
       new Set(saved.hidden).size === saved.hidden.length &&
       Array.isArray(saved.sections) &&
       validSections(saved.sections) &&

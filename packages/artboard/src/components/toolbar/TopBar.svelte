@@ -15,6 +15,8 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Popover from '../ui/Popover.svelte'
   import { ui } from '../uiState.svelte'
+  import { connectSite, connectSiteHref, offersConnectSite } from '../connect-site'
+  import { ConnectSiteIcon } from './connect-site-icon'
   import { preview } from '../responsive/preview.svelte'
   import { startShow } from '../actions'
   import LazyPart from '../LazyPart.svelte'
@@ -65,6 +67,17 @@
           separatorBefore: true,
           onSelect: () => (ui.dialog = 'export'),
         },
+        // a website that was not made here (docs/spec/editors/website-app.md, Connect a website…)
+        ...(offersConnectSite()
+          ? [
+              {
+                label: t('Connect a website…'),
+                command: 'file.connectSite',
+                href: connectSiteHref(),
+                onSelect: connectSite,
+              },
+            ]
+          : []),
         {
           label: t('Print…'),
           command: 'file.print',
@@ -162,6 +175,16 @@
         }),
       )}
   />
+  {#if config.request && offersConnectSite()}
+    <a
+      class="gladoffice-quick-access-button connect-site"
+      href={connectSiteHref()}
+      target="_top"
+      title={t('Connect a website…')}
+      aria-label={t('Connect a website…')}
+      data-command="toolbar.top.Connect a website…"><Icon icon={ConnectSiteIcon} size={16} /></a
+    >
+  {/if}
 
   <!-- right cluster: tighter on a phone, so a long File label (ファイル) leaves Export on screen;
        below 640 px it may shrink and slide in its own row, never the page (320 px) -->
@@ -289,6 +312,13 @@
     gap: 0.125rem;
     border-color: var(--color-ink-100);
     background-color: var(--color-surface);
+  }
+
+  /* the first to go in a narrow bar: the File menu has it too */
+  @media (width < 64rem) {
+    .connect-site.gladoffice-quick-access-button {
+      display: none;
+    }
   }
 
   .cluster {

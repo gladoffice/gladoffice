@@ -395,6 +395,9 @@ export default {
   action_web: 'Neue Website',
   description_web: 'Websites, Landingpages und mobile App-Screens gestalten',
   untitled_web: 'Unbenannte Website',
+  label_content: 'Website content',
+  description_content:
+    'Write articles, change pictures, import Word files, publish to your website',
   label_movie: 'Video',
   action_movie: 'Neues Video',
   description_movie: 'Animierte Videos und Motion Graphics mit Zeitleiste und Ton',

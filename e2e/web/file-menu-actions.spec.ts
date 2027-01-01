@@ -42,6 +42,8 @@ type Outcome =
   | { reopen: RegExp }
   | { stays: true }
   | { rename: true }
+  /** a link to a page of the app */
+  | { address: RegExp }
   /** a dialog whose text matches; `confirm` then clicks that button, which may write `file` */
   | { dialog: RegExp; confirm?: RegExp; then?: 'print'; slow?: boolean; file?: File }
   | { print: true }
@@ -289,6 +291,8 @@ const targets: Record<string, Target> = {
           },
         },
       },
+      // websites only: the content manager in Home's place (docs/spec/site-content.md, 1)
+      'Connect a website…': { address: /#\/content$/ },
       // website documents only (docs/spec/editors/website-app.md, Website settings)
       'Website settings…': { dialog: /^Website settings/ },
     },
@@ -972,7 +976,8 @@ async function run(s: Session, path: string, outcome: Outcome, choice?: string) 
   } else if ('rename' in outcome) {
     await expect(page.locator('.tab-rename')).toBeFocused()
     await page.keyboard.press('Escape')
-  } else if ('dialog' in outcome) {
+  } else if ('address' in outcome) await expect(page).toHaveURL(outcome.address)
+  else if ('dialog' in outcome) {
     const dialog = await dialogMatching(page, outcome.dialog)
     if (outcome.confirm) {
       const confirm = () => dialog.getByRole('button', { name: outcome.confirm }).click()

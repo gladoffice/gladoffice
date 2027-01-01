@@ -21,7 +21,7 @@
   import { createNew } from '../lib/new-link.svelte'
   import { agentDock, toggleAgentDock } from '../lib/agent-dock.svelte'
   import { openHomePage } from '../lib/ui.svelte'
-  import { homePageCards } from '../shell-registry'
+  import { pageCards } from '../page-cards'
   import { appUpdatesEntry, install, installEntry, openInstall } from '../lib/install.svelte'
 
   let { open = $bindable(false) }: { open: boolean } = $props()
@@ -46,8 +46,8 @@
         label: t(`action_${category.id}`),
         run: () => createNew(category),
       })),
-      // then Batch convert (docs/spec/shell.md, Batch convert page)
-      ...homePageCards
+      // then Website content and Batch convert (docs/spec/shell.md, Command palette)
+      ...pageCards()
         .filter((card) => 'palette' in card)
         .map((card) => ({
           id: `page-${card.id}`,

@@ -10,7 +10,7 @@ import {
   repositoryIn,
   type GithubSite,
 } from '@gladoffice/platform/github-place'
-import { rememberSite } from '@gladoffice/platform/known-sites'
+import { contentRoute, rememberSite } from '@gladoffice/platform/known-sites'
 import type { GithubHost, PublishFailure } from '@gladoffice/platform/publish-site'
 import { siteWorkerName } from '@gladoffice/platform/site-worker'
 import { signInText } from '@gladoffice/ui/svelte/sign-in-strings'
@@ -81,11 +81,9 @@ export class GithubTarget extends TokenTarget implements PublishTarget {
     const framework = frameworkOf(site)
     this.form = framework ?? 'folder'
     this.workflow = this.actions = !!site.actions
-    const { repository, branch } = site
-    const query = new URLSearchParams({ repository, ...(branch ? { branch } : {}) })
     // the window's own address: only its hash changes, and the document stays open
     this.articles = framework
-      ? `${parent.location.href.split('#')[0]}#/content?${query}`
+      ? `${parent.location.href.split('#')[0]}${contentRoute(site)}`
       : undefined
   }
 

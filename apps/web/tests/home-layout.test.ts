@@ -1,9 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Home's saved layout (docs/spec/shell.md, Home choices; Batch convert page).
 import { afterEach, expect, it, vi } from 'vitest'
-import { homeCards, readHomeLayout } from '../src/home-layout'
+import { rememberSite } from '@gladoffice/platform/known-sites'
+import { removeLocalPref } from '@gladoffice/platform/local-pref'
+import { listHomeCards, readHomeLayout } from '../src/home-layout'
+import { pageCards } from '../src/page-cards'
 
-afterEach(() => vi.unstubAllGlobals())
+const homeCards = listHomeCards()
+afterEach(() => {
+  vi.unstubAllGlobals()
+  removeLocalPref('gladoffice.content.sites')
+})
 
 const saved = (layout: unknown) =>
   vi.stubGlobal('localStorage', { getItem: () => JSON.stringify(layout), setItem: () => {} })
@@ -37,4 +44,31 @@ it('a layout saved with a Subtitles card, moved or hidden, loads without it', ()
       cards: [...rest, 'docs'],
     })
   }
+})
+
+it('a page card that needs a website is there once one is known, after Website & App', () => {
+  expect(homeCards).not.toContain('content')
+  expect(pageCards().map(({ id }) => id)).toEqual(['viewers', 'convert'])
+  rememberSite({ repository: 'ada/bakery', branch: 'main' })
+  const cards = listHomeCards()
+  expect(cards).toEqual(homeCards.flatMap((id) => (id === 'web' ? ['web', 'content'] : [id])))
+  // the one website opens at once, several are chosen from
+  const href = () => pageCards().find(({ id }) => id === 'content')?.href
+  expect(href()).toBe('#/content?repository=ada%2Fbakery&branch=main')
+  rememberSite({ repository: 'ada/shop' })
+  expect(href()).toBe('#/content')
+})
+
+it('a layout with its own order gets Website content after Website & App', () => {
+  const sections = ['templates', 'music', 'recent']
+  const moved = ['web', ...homeCards.filter((id) => id !== 'web')]
+  rememberSite({ repository: 'ada/bakery' })
+  saved({ version: 1, hidden: ['web'], sections, cards: moved })
+  const withContent = ['web', 'content', ...moved.slice(1)]
+  expect(readHomeLayout()).toMatchObject({ hidden: ['web'], cards: withContent })
+
+  // a layout from a device with a website, restored on one without
+  removeLocalPref('gladoffice.content.sites')
+  saved({ version: 1, hidden: ['content', 'web'], sections, cards: withContent })
+  expect(readHomeLayout()).toMatchObject({ hidden: ['web'], cards: moved })
 })

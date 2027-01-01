@@ -377,6 +377,9 @@ export default {
   action_web: 'אתר חדש',
   description_web: 'עיצוב אתרים, דפי נחיתה ומסכי אפליקציות לנייד',
   untitled_web: 'אתר ללא שם',
+  label_content: 'Website content',
+  description_content:
+    'Write articles, change pictures, import Word files, publish to your website',
   label_movie: 'וידאו',
   action_movie: 'וידאו חדש',
   description_movie: 'סרטוני וידאו מונפשים ומושן גרפיקס עם ציר זמן וצליל',

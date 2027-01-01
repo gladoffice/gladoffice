@@ -64,7 +64,7 @@
   import { INSTALL_ROUTE } from '../install'
   import { install, installHintShown, openInstall } from '../lib/install.svelte'
   import { openHomePage, ui } from '../lib/ui.svelte'
-  import { homePageCards } from '../shell-registry'
+  import { pageCards } from '../page-cards'
 
   // the app's Home: the heading paints alone first (docs/spec/shell.md, Home › Heading first)
   let { staged = false }: { staged?: boolean } = $props()
@@ -224,13 +224,25 @@
   $effect(() => {
     if (ui.homeLayout) layout = readHomeLayout()
   })
+  // a website opened or published since brings its card when Home is shown again (shell.md,
+  // Website content card)
+  const pages = $derived.by(() => {
+    void [workspace.active, ui.page]
+    return pageCards()
+  })
+  let pageCount = untrack(() => pages.length)
+  $effect.pre(() => {
+    if (pages.length === pageCount) return
+    pageCount = pages.length
+    layout = readHomeLayout()
+  })
   const visibleCards = $derived(layout.cards.filter((id) => !layout.hidden.includes(id)))
   /** each card with its editor's category, or its page (shell.md, Batch convert page) */
   const cards = $derived(
     visibleCards.map((id) => ({
       id,
       category: homeCategories.find((card) => card.id === id),
-      page: homePageCards.find((card) => card.id === id),
+      page: pages.find((card) => card.id === id),
     })),
   )
   const shown = (id: HomeItem) => !layout.hidden.includes(id)
@@ -259,7 +271,7 @@
             ? galleryRoute()
             : id === 'music'
               ? MUSIC_LIBRARY_ROUTE
-              : homePageCards.find((card) => card.id === id)?.route,
+              : pages.find((card) => card.id === id)?.href,
       })),
   )
 
@@ -332,7 +344,7 @@
     if (id === 'templates') ui.templateLink = templateRoute(readHashRoute(galleryRoute()))
     else if (id === 'install') openInstall()
     else {
-      const page = homePageCards.find((card) => card.id === id)
+      const page = pages.find((card) => card.id === id)
       if (page) return openHomePage(page.id)
       const card = homeCategories.find((category) => category.id === id)
       if (card) void createNew(card)
@@ -528,7 +540,7 @@
             <a
               class="create-card {id}"
               class:drop-target={id === 'pdf' && dropDepth > 0}
-              href={category ? newCardRoute(category.id) : page?.route}
+              href={category ? newCardRoute(category.id) : page?.href}
               data-kind={id}
               data-command="home.new.{id}"
               data-opens-document={category ? '' : undefined}

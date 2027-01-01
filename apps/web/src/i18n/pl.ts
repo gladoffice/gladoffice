@@ -388,6 +388,9 @@ export default {
   action_web: 'Nowa strona internetowa',
   description_web: 'Projektuj witryny, strony docelowe i ekrany aplikacji mobilnych',
   untitled_web: 'Strona internetowa bez tytułu',
+  label_content: 'Website content',
+  description_content:
+    'Write articles, change pictures, import Word files, publish to your website',
   label_movie: 'Wideo',
   action_movie: 'Nowe wideo',
   description_movie: 'Animowane wideo i motion graphics z osią czasu i dźwiękiem',

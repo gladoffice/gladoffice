@@ -380,6 +380,9 @@ export default {
   action_web: 'موقع جديد',
   description_web: 'تصميم مواقع ويب وصفحات هبوط وشاشات تطبيقات الجوال',
   untitled_web: 'موقع بلا عنوان',
+  label_content: 'Website content',
+  description_content:
+    'Write articles, change pictures, import Word files, publish to your website',
   label_movie: 'فيديو',
   action_movie: 'فيديو جديد',
   description_movie: 'فيديوهات متحركة وموشن جرافيك مع خط زمني وصوت',

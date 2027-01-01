@@ -112,6 +112,7 @@ it('every document kind is one registry entry read by the routes, Home and the b
 it('the page cards are registry entries', async () => {
   // docs/spec/shell.md, Batch convert page: Other viewers/editors, then Batch convert
   expect(homePageCards.map(({ id, route, icon }) => [id, route, icon])).toEqual([
+    ['content', '#/content', 'newspaper'],
     ['viewers', '#/viewers', 'eye'],
     ['convert', '#/convert', 'convert'],
   ])
@@ -121,10 +122,6 @@ it('the page cards are registry entries', async () => {
       expect(words[key], key).toBeTruthy()
     expect(fileTile(card.id)).toContain(`file-tile ${card.id}`)
     expect(fileTile(card.id)).not.toContain('undefined')
-    // the cards close Home's list, after every editor's
-    expect(listHomeCards(true, true, true).slice(-homePageCards.length)).toEqual(
-      homePageCards.map(({ id }) => id),
-    )
   }
   // nothing else names them one by one: Home, the layout, the palette and the shell read the list
   for (const file of [
@@ -134,7 +131,7 @@ it('the page cards are registry entries', async () => {
     'App.svelte',
   ]) {
     const source = readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8')
-    expect(source, file).not.toMatch(/['"]viewers['"]|VIEWERS_ROUTE|openViewersPage/)
+    expect(source, file).not.toMatch(/['"](viewers|content)['"]|VIEWERS_ROUTE|openViewersPage/)
   }
 })
 

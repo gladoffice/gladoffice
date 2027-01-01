@@ -384,6 +384,9 @@ export default {
   action_web: '새 웹사이트',
   description_web: '웹사이트, 랜딩 페이지, 모바일 앱 화면 디자인',
   untitled_web: '제목 없는 웹사이트',
+  label_content: 'Website content',
+  description_content:
+    'Write articles, change pictures, import Word files, publish to your website',
   label_movie: '동영상',
   action_movie: '새 동영상',
   description_movie: '타임라인과 사운드를 갖춘 애니메이션 및 모션 그래픽 동영상',
