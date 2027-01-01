@@ -134,7 +134,7 @@ export async function nodeOcrAssets(langs: string[], ctx: OcrContext): Promise<O
  * and then reads its file paths as URLs; the jsdom the Docs ops install (dom.ts) is one. It is
  * loaded here, before any OCR code, with that global out of sight.
  */
-async function loadRecognizer(): Promise<void> {
+export async function loadRecognizer(): Promise<void> {
   const g = globalThis as { document?: unknown }
   const own = Object.getOwnPropertyDescriptor(g, 'document')
   if (own) delete g.document

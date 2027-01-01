@@ -1076,6 +1076,8 @@ export default {
   'Screen recording': 'स्क्रीन रिकॉर्डिंग',
   Recording: 'रिकॉर्डिंग जारी है',
   'Stop recording': 'रिकॉर्डिंग रोकें',
+  'Looking for places to zoom in on… {percent}%': 'ज़ूम करने की जगहें खोजी जा रही हैं… {percent}%',
+  'This browser cannot decode the video.': 'यह ब्राउज़र वीडियो को डीकोड नहीं कर सकता।',
   'Smart Upscale': 'स्मार्ट अपस्केल',
   'Remove background': 'बैकग्राउंड हटाएँ',
   'Edit image': 'इमेज संपादित करें',

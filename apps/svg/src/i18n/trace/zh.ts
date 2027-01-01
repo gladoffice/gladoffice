@@ -60,5 +60,9 @@ export default {
   'trace.decimals': '小数位数',
   'trace.nodeWarning': '节点数警告阈值',
   'trace.keepOriginal': '保持原图可见',
+  'trace.keepText': '保持文字为文字',
+  'trace.readingText': '正在读取文字…{percent}',
+  'trace.noText': '这里没有与GladOffice字体足够接近的文字。文字将变为形状。',
+  'trace.textFailed': '无法读取文字。请检查网络连接，然后重新选择“保持文字为文字”。',
   'trace.groupName': '已描摹的图像',
 } satisfies Record<TraceKey, string>

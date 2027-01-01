@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { PdfError } from '../errors';
 import { DisplayTransform } from '../text/model/DisplayTransform';
-import type { PdfDocument } from './document';
+import { readCanonicalPdf, type CanonicalPdf } from '../pdfdoc/compact';
+import { createBlankDocument } from './create';
+import { PdfDocument } from './document';
 import { readU32, readUtf16, withAlloc } from './memory';
-import { generateContent, objectBounds } from './objects';
+import { generateContent, insertObject, objectBounds } from './objects';
 
 export type DecorationKind = 'watermark' | 'header-footer';
 export interface DecorationIdentity {
@@ -24,20 +26,91 @@ export interface DecorationRegion {
   width: number;
   height: number;
 }
-const PREFIX = 'GladOfficeDecoration-v1-';
+export const DECORATION_MARK = 'GladOfficeDecoration-v1-';
+/** The marked content that holds the marks of one page on a `MarkSheet`. */
+export const PAGE_MARK = 'GladOfficePage-';
 const MARK =
   /^GladOfficeDecoration-v1-(watermark|header-footer)-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
 
-export function createDecorationIdentity(kind: DecorationKind): DecorationIdentity {
-  return { id: crypto.randomUUID(), kind };
+/** The time PDFium takes for a content grows with the square of its objects too. */
+const PAGES_ON_A_SHEET = 50;
+
+/** A small document that the marks of all pages are drawn in, those of 50 on one page (decorate.ts). */
+export class MarkSheet {
+  /** The pages that get marks, each with the page whose marks it gets. */
+  readonly pages = new Map<number, number>();
+  private readonly drawn = new Map<string, number>();
+  private placed = 0;
+
+  private constructor(readonly doc: PdfDocument) {}
+
+  static async for(pages: number): Promise<MarkSheet> {
+    const sheets = Math.max(1, Math.ceil(pages / PAGES_ON_A_SHEET));
+    return new MarkSheet(await PdfDocument.open(await createBlankDocument(sheets)));
+  }
+
+  /** The page of `doc` that the next marks go on. */
+  get at(): number {
+    return Math.floor(this.placed / PAGES_ON_A_SHEET);
+  }
+
+  done(pageIndex: number): void {
+    this.pages.set(pageIndex, pageIndex);
+    this.placed++;
+  }
+
+  /** Whether a page of this `geometry` has its marks here, which page `pageIndex` then gets too. */
+  repeats(pageIndex: number, geometry: readonly unknown[]): boolean {
+    const key = JSON.stringify(geometry);
+    const from = this.drawn.get(key);
+    if (from === undefined) this.drawn.set(key, pageIndex);
+    else this.pages.set(pageIndex, from);
+    return from !== undefined;
+  }
+
+  finish(): CanonicalPdf {
+    for (let page = 0; page * PAGES_ON_A_SHEET < this.placed; page++)
+      generateContent(this.doc, page);
+    return readCanonicalPdf(this.doc.rawSave().bytes);
+  }
 }
-export function markDecorationObject(
+
+/** Where marks are drawn: on the pages themselves, or on a sheet for all of them. */
+export interface MarkTarget {
+  sheet?: MarkSheet;
+  /** The pages to draw for; the others still count in the numbers. */
+  takes?: (pageIndex: number) => boolean;
+  /** The group that the marks are of, when they are drawn in two parts. */
+  groupId?: string;
+  /** Called after every page. */
+  progress?: () => void;
+}
+
+/** Puts the finished `objects` on a page, or on the sheet for it. */
+export function placeMarks(
   doc: PdfDocument,
-  object: number,
-  group: DecorationIdentity,
+  pageIndex: number,
+  objects: readonly number[],
+  { sheet, progress }: MarkTarget,
+  group?: DecorationIdentity,
+  atBack = false,
 ): void {
-  if (!doc.m.FPDFPageObj_AddMark(object, `${PREFIX}${group.kind}-${group.id}`))
-    throw new PdfError('INTERNAL', 'Cannot mark decoration identity');
+  const marks = [
+    // the outer one, so that each page's marks stand together
+    ...(sheet ? [`${PAGE_MARK}${pageIndex}`] : []),
+    ...(group ? [`${DECORATION_MARK}${group.kind}-${group.id}`] : []),
+    'Artifact',
+  ];
+  objects.forEach((object, k) => {
+    if (!marks.every((mark) => doc.m.FPDFPageObj_AddMark(object, mark)))
+      throw new PdfError('INTERNAL', 'Cannot mark a decoration');
+    if (sheet) insertObject(sheet.doc, sheet.at, object);
+    else insertObject(doc, pageIndex, object, atBack ? k : undefined);
+  });
+  if (sheet) sheet.done(pageIndex);
+  else if (objects.length) generateContent(doc, pageIndex);
+  doc.releasePage(pageIndex);
+  progress?.();
 }
 /** The names of the marked contents a page object is in. */
 export const markNames = ({ m }: PdfDocument, object: number): string[] =>
@@ -112,7 +185,11 @@ export function readPageDecorationRegions(doc: PdfDocument, pageIndex: number): 
   return regions;
 }
 /** Remove exact marked members only; callers provide the existing atomic history pipeline. */
-export function removeDecorationGroup(doc: PdfDocument, groupId: string): number {
+export function removeDecorationGroup(
+  doc: PdfDocument,
+  groupId: string,
+  progress?: () => void,
+): number {
   let removed = 0;
   for (let pageIndex = 0; pageIndex < doc.pageCount; pageIndex++) {
     const page = doc.page(pageIndex);
@@ -127,6 +204,7 @@ export function removeDecorationGroup(doc: PdfDocument, groupId: string): number
       removed++;
     }
     if (changed) generateContent(doc, pageIndex);
+    progress?.();
   }
   return removed;
 }

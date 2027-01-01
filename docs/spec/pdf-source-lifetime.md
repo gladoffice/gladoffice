@@ -3,12 +3,14 @@
 # PDF source lifetime
 
 `DocumentState.sourceGeneration` increments synchronously at each `openBytes`
-intent and on close. It remains stable across `replaceBytes`, undo and `setFile`,
+intent, on close and when the password prompt is cancelled during an open (`cancelOpen`). It remains stable across `replaceBytes`, undo and `setFile`,
 including Save As. Callers capture it before asynchronous work to distinguish a
 newly opened source from ordinary edits that replace the PDFium document wrapper.
 
 Late open results are disposed and cannot replace a newer open or closed source.
-Late open failures cannot clear a newer request's loading state. Closing clears
+The pages are read a hundred at a time, and an open no longer wanted stops between two
+parts. `openBytes` tells whether its document was installed, and only then does the password
+prompt go: a wrong password given meanwhile asks again. Late open failures cannot clear a newer request's loading state. Closing clears
 loading. Replacement captures both generation and live wrapper before reopening
 bytes, and rejects a different generation, document wrapper or active open intent.
 
@@ -24,6 +26,10 @@ Acceptance criteria:
 - `source generation starts at open intent and survives replacement and Save As`
 - `late opens dispose their candidate without replacing a newer source`
 - `late open failures do not clear a newer request loading state`
+- `the page sizes of a long document are read a part at a time`
+- `close stops an open between two parts of its pages`, `cancelOpen stops an open between two parts of its pages`
+- `a wrong password given while the right one is opening asks again`
+- `PDF password dialog Cancel stops the open it started`
 - `closing prevents late open and replacement results from resurrecting a source`
 - `a newer open intent invalidates a replacement even while the old document is displayed`
 - `replacement checks the operation assertion after reopening and returns the exact installed document`

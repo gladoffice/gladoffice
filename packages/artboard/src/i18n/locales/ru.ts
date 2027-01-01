@@ -1076,6 +1076,8 @@ export default {
   'Screen recording': 'Запись экрана',
   Recording: 'Запись',
   'Stop recording': 'Остановить запись',
+  'Looking for places to zoom in on… {percent}%': 'Поиск мест для приближения… {percent}%',
+  'This browser cannot decode the video.': 'Этот браузер не может декодировать видео.',
   'Smart Upscale': 'Умное увеличение',
   'Remove background': 'Удалить фон',
   'Edit image': 'Редактировать изображение',

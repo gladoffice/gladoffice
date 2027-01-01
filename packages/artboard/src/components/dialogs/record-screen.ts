@@ -9,7 +9,7 @@ import { t } from '../../i18n'
 import { mediaExtension } from '../../media/media'
 import { keyFramesEvery, recordScreen } from '../../media/screenRecording'
 import { editor, findElement } from '../../store/editorStore.svelte'
-import { CAMERA_BITS } from '../../talk/camera'
+import { CAMERA_BITS, CAMERA_KEYS } from '../../talk/camera'
 import { Takes } from '../../talk/takes'
 import type { TalkClip } from '../../types-show'
 import { zoomStops, type ActionMark } from '../../video/action-zooms'
@@ -28,8 +28,6 @@ import { VOICE_TYPES } from '../video/audio/record'
 const SCREEN_BITS = 4_000_000
 /** all of it still fits in one HTML file's string, 2^29 characters: 11 minutes at full rate */
 const MOST_BYTES = 380 * 1024 * 1024
-/** ms: a scene's camera file begins at a key frame, at most this long before the scene does */
-const CAMERA_KEYS = 1000
 
 interface ScreenDevices {
   screen: MediaStream
@@ -169,7 +167,10 @@ async function scenesOf(
 
 /** a recording that cannot be decoded has no marks */
 const watch = async (file: Blob) =>
-  (await import('../../video/watch-clip')).watchClip(file).catch(() => [])
+  (await import('../../video/watch-clip')).watchClip(file).then(
+    ({ marks }) => marks,
+    () => [],
+  )
 
 /** what the video cannot take, as files */
 async function offerAll(

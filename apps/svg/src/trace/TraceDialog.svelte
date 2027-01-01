@@ -10,11 +10,14 @@
     MAX_PALETTE_COLORS,
     presetSettings,
     toSvg,
+    withTexts,
     type ImageKind,
+    type KeptText,
     type Rgb,
     type TraceResult,
     type TraceSettings,
   } from '@gladoffice/trace-wasm'
+  import { rememberedOcrLanguage } from '@gladoffice/i18n/ocr-languages'
   import { TraceClient } from '@gladoffice/trace-wasm/client'
   import { wrapTab } from '@gladoffice/ui/dialog-tab'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
@@ -22,6 +25,7 @@
   import { fillTemplate, type TranslationVars } from '../i18n'
   import { loadTraceStrings, traceEnglish, type TraceStrings } from '../i18n/trace'
   import type { InsertOptions } from './insert'
+  import { keepText as liftKept } from './keep-text'
 
   let {
     picture,
@@ -104,18 +108,50 @@
       size: kb.format(Math.max(1, markup.length / 1000)),
     }
   })
+  const percent = $derived(new Intl.NumberFormat(lang, { style: 'percent' }))
   const scaled = $derived(
     opened && (opened.width < opened.source.width || opened.height < opened.source.height)
       ? opened
       : null,
   )
 
-  let openedQuality: TraceSettings['quality'] | undefined
-  async function reopen(quality: TraceSettings['quality']) {
-    if (openedQuality === quality) return
-    opened = await client.open(picture, quality)
-    openedQuality = quality
+  let openedAs: { blob: Blob; quality: TraceSettings['quality'] } | undefined
+  async function reopen(quality: TraceSettings['quality'], blob = picture) {
+    if (openedAs?.quality === quality && openedAs.blob === blob) return
+    const reply = await client.open(blob, quality)
+    // the picture without its text may be smaller than the picture itself
+    opened = { ...reply, source: opened?.source ?? reply.source }
+    openedAs = { blob, quality }
     subject = undefined
+  }
+
+  /** Keep text as text: the text is read once, when it is first chosen */
+  let keepText = $state(false)
+  let kept: KeptText<Blob> | undefined
+  let reading = $state<number>()
+  let textNote = $state<'trace.noText' | 'trace.textFailed'>()
+  let stopReading: AbortController | undefined
+  function chooseText(on: boolean) {
+    keepText = on
+    textNote = undefined
+    if (!on) stopReading?.abort()
+  }
+  /** without any text to keep the choice goes off again */
+  async function readText() {
+    const { signal } = (stopReading = new AbortController())
+    reading = 0
+    openedAs = undefined
+    const language = rememberedOcrLanguage(lang)
+    // it fails only when it is stopped
+    const found = await liftKept(client, picture, language, signal, (v) => (reading = v)).catch(
+      () => null,
+    )
+    reading = undefined
+    if (found?.texts.length) kept = found
+    else if (found) {
+      textNote = found.unread === undefined ? 'trace.noText' : 'trace.textFailed'
+      keepText = false
+    }
   }
   // decode once, then start from Automatic's settings for this picture
   reopen(DEFAULTS.quality).then(
@@ -134,15 +170,17 @@
         const current = queued
         queued = null
         busy = true
-        await reopen(current.quality)
+        if (keepText && !kept) await readText()
+        const text = keepText ? kept : undefined
+        await reopen(current.quality, text?.ground)
         if (current.ignoreBackground === 'subject' && !subject) await findSubject()
         const reply = await client.request<'traced'>({
           type: 'trace',
           settings: $state.snapshot(current) as TraceSettings,
           ...(current.ignoreBackground === 'subject' && subject ? { subject } : {}),
         })
-        result = reply.result
-        markup = toSvg(reply.result, current.decimals)
+        result = text ? withTexts(reply.result, text, current) : reply.result
+        markup = toSvg(result, current.decimals)
         failed = false
       }
     } catch (error) {
@@ -168,6 +206,7 @@
   let timer: ReturnType<typeof setTimeout> | undefined
   $effect(() => {
     const next = $state.snapshot(settings) as TraceSettings
+    void keepText
     // the preset that follows the first open starts the first trace
     if (!untrack(() => opened)) return
     clearTimeout(timer)
@@ -225,6 +264,7 @@
   function cancel() {
     if (closed) return
     closed = true
+    stopReading?.abort()
     client.dispose()
     onClose(null)
   }
@@ -236,6 +276,7 @@
   }
   onDestroy(() => {
     clearTimeout(timer)
+    stopReading?.abort()
     client.dispose()
     URL.revokeObjectURL(originalUrl)
   })
@@ -331,6 +372,8 @@
         >
           {#if failed}
             {t('trace.failed')}
+          {:else if reading !== undefined}
+            {t('trace.readingText', { percent: percent.format(reading) })}
           {:else if findingSubject}
             {t('trace.background.finding')}
           {:else if tuning}
@@ -341,6 +384,9 @@
             {t('trace.stats', stats)}
           {/if}
         </p>
+        {#if textNote}
+          <p class="trace-note" role="status" data-trace-text-note>{t(textNote)}</p>
+        {/if}
         {#if scaled}
           <p class="trace-note" data-trace-scaled>
             {t('trace.scaled', {
@@ -467,6 +513,15 @@
             onchange={(e) => set('gradients', e.currentTarget.checked)}
           />
           {t('trace.gradients')}
+        </label>
+        <label class="trace-check">
+          <input
+            type="checkbox"
+            bind:checked={() => keepText, chooseText}
+            disabled={tuning}
+            data-trace-text
+          />
+          {t('trace.keepText')}
         </label>
         <label class="trace-check">
           <input type="checkbox" bind:checked={keepOriginal} data-trace-keep />

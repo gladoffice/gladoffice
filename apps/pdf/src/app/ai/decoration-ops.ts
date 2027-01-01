@@ -3,33 +3,14 @@
  * The decoration ops of the PDF agent without the editor's stores (docs/spec/pdf-agent.md,
  * Command line and MCP): watermarks, headers and footers, page numbers, Bates numbers,
  * backgrounds and removing a saved decoration. Each op returns the decoration; the app adds
- * it through decorationActions (decoration-executor.ts), the command line on its document
- * (`applyDecoration`).
+ * it through decorationActions (decoration-executor.ts), the command line on its document.
  */
-import { addBatesNumbers, batesLabel, type BatesOptions } from '../../engine/pdfium/bates';
-import { readDecorationGroups, removeDecorationGroup } from '../../engine/pdfium/decoration-groups';
-import {
-  addBackground,
-  addHeaderFooter,
-  addPageNumbers,
-  addWatermark,
-  type BackgroundSpec,
-  type HeaderFooterSpec,
-  type PageNumberPosition,
-  type PageNumberSpec,
-  type WatermarkSpec,
-} from '../../engine/pdfium/decorations';
-import type { PdfDocument } from '../../engine/pdfium/document';
+import { batesLabel } from '../../engine/pdfium/bates';
+import type { DecorationEdit } from '../../engine/pdfium/decorate';
+import { readDecorationGroups } from '../../engine/pdfium/decoration-groups';
+import type { PageNumberPosition, WatermarkSpec } from '../../engine/pdfium/decorations';
 import { PdfAgentFailure } from './agent-failure';
 import { hexColor, opTool, pageIndices, schema, type SharedPdfOp } from './ops';
-
-export type DecorationEdit =
-  | { kind: 'watermark'; spec: WatermarkSpec }
-  | { kind: 'headerFooter'; spec: HeaderFooterSpec }
-  | { kind: 'pageNumbers'; spec: PageNumberSpec }
-  | { kind: 'bates'; spec: BatesOptions }
-  | { kind: 'background'; spec: BackgroundSpec }
-  | { kind: 'remove'; groupId: string };
 
 type DecorationOp = SharedPdfOp<DecorationEdit>;
 
@@ -304,22 +285,3 @@ export const PDF_DECORATION_EDIT_OPS: readonly DecorationOp[] = [
     },
   },
 ];
-
-/** Add `edit` to `doc` with the engine functions the decoration commands call. */
-export async function applyDecoration(doc: PdfDocument, edit: DecorationEdit): Promise<void> {
-  switch (edit.kind) {
-    case 'watermark':
-      return addWatermark(doc, edit.spec);
-    case 'headerFooter':
-      return addHeaderFooter(doc, edit.spec);
-    case 'pageNumbers':
-      return addPageNumbers(doc, edit.spec);
-    case 'bates':
-      await addBatesNumbers(doc, edit.spec);
-      return;
-    case 'background':
-      return addBackground(doc, edit.spec);
-    case 'remove':
-      removeDecorationGroup(doc, edit.groupId);
-  }
-}

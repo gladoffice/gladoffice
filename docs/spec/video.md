@@ -3546,7 +3546,8 @@ lines with the desktop part, tests not counted; all of it loads on use.
   - A browser tells a page nothing of the pointer outside it. So the recording itself is watched:
     two frames a second, 320 × 180, each compared with the one before. A change of a few pixels
     (a caret, a clock) is nothing; one of more than a fifth of the picture (a page turned, a
-    window opened, scrolling) is a change of view; else its place is where most of it is.
+    window opened), or spread over more than one place can hold (scrolling text), is a change of
+    view; else its place is where most of it is. This runs in a worker.
   - The desktop app reads the pointer (Electron's `screen`) ten times a second while a whole
     screen is recorded, and uses that; when the pointer never moved (typing), the recording is
     watched. It knows no window's place, and no pointer over other
@@ -3562,9 +3563,47 @@ lines with the desktop part, tests not counted; all of it loads on use.
 - **Agents, CLI and MCP.** The video op `zoomPath {id, stops: [{at, until, x, y, scale?}]}` writes
   the same steps on any element: the times are ms on the scene's clock (`at`: the camera is there),
   `x` and `y` the place in % of the element, `scale` 1.1 to 6 (default 2). Called again it replaces
-  what it wrote. An agent says where the places are; it cannot record a screen.
-- **Not in this step:** the marks of a clip that was recorded elsewhere, the pointer drawn larger
-  or smoothed, clicks shown, a part of the screen, a countdown.
+  what it wrote. Without `stops`, for a video clip, the places are found as below; when there are
+  none the clip stays as it was and the record warns. The assistant watches the clip in the app's
+  worker, the CLI and MCP on their page in a local Chrome, Chromium or Edge (without one the op is
+  refused and says so). An agent cannot record a screen.
+- **A clip recorded elsewhere** (`video/clip-zooms.ts`). A video clip's menu on the timeline has
+  "Zoom in where things happen". The clip's file (MP4, MOV, WebM) is watched as above, behind the
+  editor, with percent and Cancel in the notice a transcription has (one such job at a time). The
+  zooms land as one undo step in place of the clip's earlier zooms; its other effects stay.
+  - The places are put on the scene's clock by the clip's trim, speed and start as they are when
+    the watching ends, and only what the clip shows counts (of a loop, its first run). They are
+    put in the clip's box by its fit and crop.
+  - **A film gets none**, and the person is told that nothing to zoom in on was found. A screen
+    stands still between the things done on it; a film never does, if only for the camera's noise.
+    So when more than 0.5 % of the picture differs at all (by more than one level of 255) in more
+    than half of the compared frames, the file is a film. This holds for recordings made here too.
+    A screen with a film playing in it, or with the speaker's camera picture in its corner, counts
+    as one: too few zooms rather than too many.
+  - A pointer that only rests changes nothing in the picture, so it gives no place; what it opens
+    or points out does.
+
+  Measured 2027-01-01 in headless Chrome, in the worker, on a machine under load; all files made
+  up with ffmpeg at 1920 × 1080, or films rendered by GladOffice:
+
+  | File                                                                              | Zooms                          | Picture that differs, median | Time         |
+  | --------------------------------------------------------------------------------- | ------------------------------ | ---------------------------- | ------------ |
+  | An editor, 30 s: typing, then a menu with the choice going down it, a clock       | 2, on the typing and the menu  | 0.0 %                        | 4.6 s        |
+  | A form, 36 s: three fields far apart, then another page                           | 3, one for each field          | 0.0 %                        | 3.7 s        |
+  | A spreadsheet, 32 s: cells, a dialog with typing, a pointer that crosses          | 2, on the cells and the dialog | 0.0 %                        | 2.5 s        |
+  | Reading, 30 s: a page that scrolls                                                | none                           | 0.0 %                        | 3.4 s        |
+  | The form with a camera picture in the corner, 36 s                                | none                           | 1.6 %                        | 3.8 s        |
+  | A screen with a film in a window, 24 s                                            | none                           | 11.8 %                       | 3.2 s        |
+  | A camera going over a landscape, 24 s                                             | none                           | 58 %                         | 2.2 s        |
+  | A head before a still wall, 24 s, moving, talking, and nearly still at 700 kbit/s | none                           | 19 %, 12 %, 1.8 %            | 2.1 s        |
+  | 14 films made with GladOffice, 25 to 65 s                                         | none                           | not noted                    | 2.2 to 6.1 s |
+
+  Without the film rule the heads would have got 2 to 5 zooms and most of the 14 films 1 to 8. The
+  page never stood still for more than 32 ms. Cancel stops the worker at once. Not measured: real
+  recordings and camera films, and clips of many minutes.
+
+- **Not in this step:** the pointer drawn larger or smoothed, clicks shown, a part of the screen, a
+  countdown.
 
 Acceptance: (`video/zoom-path.test.ts`) `the camera is on each place at its time and back at rest
 after it`, `the zoomed element covers its own box, also for a place at the edge`, `it goes straight
@@ -3574,7 +3613,18 @@ the cut`, `the camera does not jump where a longer recording is cut, wherever th
 (`video/action-zooms.test.ts`) `typing in one place is one zoom, from its first change to a moment
 after the last`, `a pointer that only passes gives no zoom`, `one change by itself gives no zoom`, `a change of view ends the zoom`,
 `two places far apart are two stops the camera has time to reach`, `a caret and a clock are nothing,
-a turned page is a change of view`, `the place of a change is where most of it is`;
+a turned page is a change of view`, `a page of thin text that scrolls is a change of view`, `a screen
+with typing and a caret stands still, a film moves all over`, `the place of a change is where most of
+it is`;
+(`video/clip-zooms.test.ts`) `the zooms of a trimmed, faster clip come when its picture is shown`,
+`what the clip does not show gives no zoom, and its zooms stay as they were`, `a second time replaces
+the zooms and keeps the other effects`, `a place is where the picture lies in its box: with bars,
+filled or cropped`;
+(`components/video/clip-zooms-job.test.ts`) `the zooms of a clip land as one undo step, and a sound
+has no such command`, `a film gets no zooms and the person is told`, `Cancel stops the watching, and a
+second time joins the first`;
+(`packages/cli/tests/design-video.test.ts`) `zoomPath without stops finds the typing in a screen
+recording, and nothing in a film`;
 (`media/screenRecording.test.ts`) `a recording ends by itself at its limit`;
 (`video/screen-scene.test.ts`) `a recording fills an empty scene, with the camera over it and the
 voice in it`, `the voice of a scene goes, moves, is hidden and is cut with it`, `music ducks under
@@ -3601,6 +3651,7 @@ microphone, and only for what was chosen`, `a microphone refused ends the sharin
 `the recording lands in one undo step and its zooms in another`, `a recording the video cannot take
 is offered as files`, `on the desktop the zooms follow the pointer`, `typing with a still pointer is found in the picture`, `a voice that cannot be read leaves the recording`, `closing the editor lets every device go`;
 (`agent/video-zoom.test.ts`) `zoomPath zooms in on each place and replaces what it wrote before`,
+`zoomPath without stops takes them from what the host saw in the clip`,
 `zoomPath refuses places that overlap or leave the scene`; E2E (`e2e/web/record-screen.spec.ts`, a
 drawn canvas for the screen): `a recorded screen is a scene that zooms in on what changed`.
 Desktop: desktop-electron.md, Sharing the screen.

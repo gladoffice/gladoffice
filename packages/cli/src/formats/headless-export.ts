@@ -29,16 +29,18 @@ const CHUNK_BYTES = 4 * 1024 * 1024
 
 /**
  * The design page in the local browser `find` gives, for the file `name`; without a browser
- * `missing()`'s error, one that does not start `conversion_failed`.
+ * `missing()`'s error, one that does not start `conversion_failed`. `secure`: for what WebCodecs
+ * decodes.
  */
 export async function launchDesignPage(
   name: string,
   find: () => string | null,
   missing: () => CliError,
+  secure = false,
 ): Promise<DiagramBrowser> {
   const executable = find()
   if (!executable) throw missing()
-  return DiagramBrowser.launch(executable, designPageScript).catch((err) => {
+  return DiagramBrowser.launch(executable, designPageScript, { secure }).catch((err) => {
     throw new CliError(
       EXIT.conversion,
       `${name}: the browser did not start (${err instanceof Error ? err.message : String(err)})`,

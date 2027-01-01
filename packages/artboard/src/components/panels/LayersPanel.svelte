@@ -9,6 +9,7 @@
   import { pagePlacement } from '../../utils/transform'
   import { preview } from '../responsive/preview.svelte'
   import { isComposing } from '@gladoffice/ui/composing'
+  import { visibleWindow } from '@gladoffice/ui/in-view'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import {
     flattenLayers,
@@ -17,7 +18,6 @@
     rangeIds,
     reveal,
     scrollToShow,
-    visibleWindow,
     type LayerRow,
   } from './layersTree'
 

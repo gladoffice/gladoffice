@@ -4,6 +4,10 @@
  * PDFium worker can do them as the page does (docs/spec/editors/pdf.md, PDFium off the page thread).
  */
 import { zipSync } from 'fflate';
+import { setRegionMark } from '@gladoffice/platform/region';
+import { FallbackFontError } from '../../engine/fonts/fallback';
+import { setCjkRegion, type CjkRegion } from '../../engine/text/config';
+import type { DecorationEdit } from '../../engine/pdfium/decorate';
 import { finishSave } from '../../engine/pdfdoc/finish-save';
 import { createGridSplit, type GridCount } from '../../engine/pdfdoc/page-tools-grid';
 import type { NupOptions } from '../../engine/pdfdoc/page-tools-layout';
@@ -224,6 +228,40 @@ const writeTexts: Operation<
   }
 };
 
+/** What a worker, which has no page to ask, needs for the letters and dates of a mark. */
+interface PageSettings {
+  /** the page's address, for the fonts */
+  fonts: string;
+  cjk: CjkRegion;
+  region: string;
+}
+
+/** The same bytes when there is no such decoration to remove. */
+const decorate: Operation<
+  [edit: DecorationEdit, page: PageSettings, signal?: AbortSignal, progress?: () => void]
+> = async (bytes, password, edit, page, _signal, progress) => {
+  const { decorate } = await import('../../engine/pdfium/decorate');
+  if (typeof document === 'undefined') {
+    (await import('../../web/fonts')).configureFonts(undefined, page.fonts);
+    setCjkRegion(page.cjk);
+    setRegionMark('region', page.region);
+  }
+  const doc = await openToWrite(bytes, password);
+  try {
+    return (await decorate(doc, edit, progress)) ?? bytes;
+  } catch (error) {
+    // the class does not reach the page from a worker
+    if (error instanceof FallbackFontError)
+      throw new PdfError(
+        error.reason === 'download' ? 'FONT_DOWNLOAD' : 'FONT_COVERAGE',
+        error.message,
+      );
+    throw error;
+  } finally {
+    doc.dispose();
+  }
+};
+
 const operations = {
   edit: onDocument(applyEdit),
   rotate: onDocument(rotatePages),
@@ -246,6 +284,7 @@ const operations = {
   clean,
   readTexts,
   writeTexts,
+  decorate,
 } satisfies Record<
   string,
   Operation<never[], Uint8Array | RedactedTexts | CleanCopy | PdfTexts | WrittenTexts>
@@ -261,6 +300,7 @@ export const LONG: readonly OperationName[] = [
   'clean',
   'readTexts',
   'writeTexts',
+  'decorate',
 ];
 export type OperationArgs<Name extends OperationName> =
   Parameters<(typeof operations)[Name]> extends [unknown, unknown, ...infer Args] ? Args : never;

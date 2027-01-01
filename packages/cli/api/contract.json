@@ -12058,7 +12058,6 @@
             },
             "maxItems": 31,
             "minItems": 1,
-            "required": true,
             "type": "array"
           }
         },
@@ -17418,7 +17417,7 @@
             "type": "number"
           }
         },
-        "group": "picture"
+        "group": "filter"
       },
       "smudge": {
         "fields": {
@@ -34511,6 +34510,35 @@
           },
           "keepOriginal": {
             "type": "boolean"
+          },
+          "keepText": {
+            "type": "boolean",
+            "unit": "seconds"
+          },
+          "language": {
+            "enum": [
+              "eng",
+              "chi_sim",
+              "chi_tra",
+              "jpn",
+              "kor",
+              "fra",
+              "deu",
+              "spa",
+              "por",
+              "ita",
+              "nld",
+              "pol",
+              "ces",
+              "rus",
+              "ara",
+              "heb",
+              "hin",
+              "tha",
+              "vie",
+              "ind",
+              "msa"
+            ]
           },
           "layers": {
             "enum": [

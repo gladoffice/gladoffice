@@ -455,9 +455,7 @@ the Video editor's work: no second timeline, no talk editor.
   of the camera's picture. The voice is an element of the scene, as a recorded screen's is ([video.md](../video.md),
   15, What lands), so what was said on a deleted or hidden scene is not heard and the rest goes with its scenes
   (decision 2027-01-01). A sentence over a change of slides is whole: where a scene ends within a clip, the
-  next plays the same clip on from that millisecond, without a fade. Both hold the clip's whole file, so a file made of the
-  video (.glad, website, HyperFrames, Remotion) still holds what a deleted scene's clip said when the next scene begins in it; an MP4
-  does not. In a scene every step the talk played has its start as `at`; an element whose
+  next plays the same clip on from that millisecond, without a fade. In a scene every step the talk played has its start as `at`; an element whose
   entrance was not clicked in is not there; a slide with a timeline (design-animation.md, Animated
   presentations) plays each segment when the talk did, its clips standing still between, and what a
   click jumped over is there at once; a slide come back to stands finished; the black and
@@ -473,7 +471,11 @@ the Video editor's work: no second timeline, no talk editor.
 - **The dialog with a recording** adds its length and its size in the file, and these buttons: **Play** (above), **Export video** (the
   Export dialog on `talkVideo(doc)`), **Open as a video** (a new document in the Video editor, where the talk is
   re-timed, cut, captioned and its voice replaced; not over 30 minutes, the longest video
-  there), **Record slide {n} again** and **Delete**. An export has no such limit (`planVideo`, `longest`).
+  there. First every scene gets files of its own of the voice and the camera, cut as a long screen recording is
+  (`cutAtScenes`; video.md, 15, Longer than a scene), so that what was recorded on a scene deleted later leaves the document and every file
+  made of it. What a decoder needs before a cut stays, trimmed: 200 ms of sound or a packet more, and up to a second of the camera,
+  which is asked for a key frame every second. A clip that cannot be read or cut stays whole. Half an hour with the camera
+  takes a few seconds, and the button says so), **Record slide {n} again** and **Delete**. An export has no such limit (`planVideo`, `longest`).
 - **CLI, MCP and the assistant:** `design read` names the recording's length, its slides and how its camera picture is shown,
   `convert talk.glad --to mp4 --recording` (`webm` too) writes its video, `convert talk.glad --to pptx` its narration, with the
   warning `recording_not_in_pptx` for what is left out, and `removeRecording`
@@ -512,6 +514,8 @@ the Video editor's work: no second timeline, no talk editor.
 - **Acceptance** (`talk/talk-video.test.ts`): `each time a slide was shown is a scene of its length`,
   `what was said on a deleted or hidden scene is not heard, and the rest goes with its scenes`,
   `a sentence over a change of slides is whole`, (`talk/talk-exports.test.ts`) `the deck's own … holds nothing of its talk`,
+  (`video/split-recording.test.ts`, a recorded talk opened as a video) `what was recorded on a deleted scene is in no file made of the
+video`, `a sentence over a change of slides is whole`, `a clip that cannot be cut stays whole`,
   `the camera's clips stand in their corner at their times, and not on a hidden slide`,
   `a camera picture in a corner is moved from where it is, and a corner takes it back`,
   `a camera clip runs on over a split of its slide`, (`talk/retake.test.ts`) `a slide recorded again replaces its

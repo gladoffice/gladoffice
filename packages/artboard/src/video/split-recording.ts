@@ -22,9 +22,10 @@ import {
   type InputVideoTrack,
   type VideoCodec,
 } from 'mediabunny'
-import type { TalkClip } from '../types-show'
+import type { ArtboardDocument, MediaElement } from '../types'
+import type { TalkClip, TalkRecording } from '../types-show'
 import type { RecordedClip, RecordedPart } from './screen-scene'
-import { SCENE_MAX, SCENE_MIN, TIME_MIN } from './model'
+import { SCENE_MAX, SCENE_MIN, TIME_MIN, elementWindow, sceneLength } from './model'
 
 /** s of sound before a cut, at least, trimmed by the clip: a decoder needs it to come to its level */
 const LEAD = 0.2
@@ -147,6 +148,40 @@ async function clipParts(clips: readonly TalkClip[], cuts: readonly number[]) {
     input.dispose()
   }
   return parts
+}
+
+/**
+ * Gives each scene of `video`, made of `talk` (talk/talk-video.ts), files of its own of the voice
+ * and the camera, so that what was recorded on a deleted scene leaves the document with it. A
+ * clip that cannot be read or cut stays whole.
+ */
+export async function cutAtScenes(video: ArtboardDocument, talk: TalkRecording): Promise<void> {
+  for (const { src, duration } of [...(talk.voice ?? []), ...(talk.camera?.clips ?? [])]) {
+    const plays = video.pages.flatMap((page) =>
+      page.elements.flatMap((el) => {
+        if (el.type !== 'media' || el.src !== src) return []
+        const { start, end } = elementWindow(el, sceneLength(page))
+        const from = el.clip?.offset ?? 0
+        return [{ el, from, to: from + end - start }]
+      }),
+    )
+    const cuts = plays.filter(({ from, to }) => from > 0 || to < duration)
+    if (!cuts.length) continue
+    try {
+      const blob = await blobOf(src)
+      const { input, tracks } = await readTracks(blob)
+      const made: Partial<MediaElement>[] = []
+      for (const { el, from, to } of cuts) {
+        const { file, offset } = await cutOut(tracks, blob.type, from, to)
+        const clip = { ...el.clip, offset }
+        made.push({ src: await blobToDataUrl(file), duration: offset + to - from, clip })
+      }
+      input.dispose()
+      cuts.forEach(({ el }, k) => Object.assign(el, made[k]))
+    } catch {
+      // it plays all the same
+    }
+  }
 }
 
 /** The scenes of a recording `length` ms long; rejects when it cannot be read or cut. */

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
 // A long recording cut into its scenes' files (docs/spec/video.md, 15, Longer than a scene). The
 // packets are made up: each holds its own time.
 import {
@@ -17,10 +18,21 @@ import {
   type OutputFormat,
 } from 'mediabunny'
 import { bytesToDataUrl, dataUrlBytes } from '@gladoffice/platform/base64'
-import { expect, it, vi } from 'vitest'
-import { splitRecording } from './split-recording'
+import { unzipSync } from 'fflate'
+import { describe, expect, it, vi } from 'vitest'
+import { writeGlad } from '../export/glad-package'
+import { exportHtml } from '../export/html/bundle'
+import { talkVideo } from '../talk/talk-video'
+import { createDocument, createPage } from '../utils/factory'
+import { cutAtScenes, splitRecording } from './split-recording'
 
-// node has none, and jsdom's own arrays are refused by mediabunny
+// jsdom's own arrays are refused by mediabunny, which makes one as it loads
+await vi.hoisted(async () => {
+  const bytes = new TextEncoder().encode('')
+  vi.stubGlobal('Uint8Array', bytes.constructor)
+  vi.stubGlobal('ArrayBuffer', bytes.buffer.constructor)
+  vi.stubGlobal('Blob', (await import('node:buffer')).Blob)
+})
 vi.stubGlobal(
   'FileReader',
   class {
@@ -46,6 +58,8 @@ interface Made {
   /** s where the sound ends, and between two packets of it */
   sound?: number
   every?: number
+  /** s added to what the packets say, for a clip that began later */
+  from?: number
 }
 
 const formats: Record<string, () => OutputFormat> = {
@@ -56,7 +70,7 @@ const formats: Record<string, () => OutputFormat> = {
 /** a file `length` s long; every packet says what it is and when: `V12.5;` */
 async function made(
   length: number,
-  { picture, between, sound, every: step = 0.1 }: Made,
+  { picture, between, sound, every: step = 0.1, from = 0 }: Made,
   type = 'video/webm',
 ) {
   const target = new BufferTarget()
@@ -66,7 +80,8 @@ async function made(
   if (video) output.addVideoTrack(video)
   if (audio) output.addAudioTrack(audio)
   await output.start()
-  const bytes = (kind: string, at: number) => new TextEncoder().encode(`${kind}${at};`.padEnd(24))
+  const bytes = (kind: string, at: number) =>
+    new TextEncoder().encode(`${kind}${at + from};`.padEnd(24))
   const pictures = async () => {
     const [every, keys] = picture!
     const group = Math.round(keys / every)
@@ -215,6 +230,109 @@ it('the camera and the voice are cut where the screen is', async () => {
   const second = await read(blob(parts[1]!.camera[0]!.src))
   expect(second.video![0]).toEqual({ is: 594_000, at: 0, key: true })
   expect(parts.map((part) => part.voice.length)).toEqual([1, 0])
+})
+
+describe('a recorded talk opened as a video', () => {
+  const ids = ['a', 'b', 'c']
+  /** three slides of 20 s; each slide's clips begin a moment after it, and say when they were made */
+  const talk = async () => {
+    const clips = (kind: Made, type: string) =>
+      Promise.all(
+        ids.map(async (_, k) => {
+          const at = k * 20_000 + 50
+          const end = Math.min(60_000, at + 20_000)
+          return clip(
+            await made((end - at) / 1000, { ...kind, from: at / 1000 }, type),
+            at,
+            end - at,
+          )
+        }),
+      )
+    const voice = await clips({ sound: 20, every: 0.02 }, 'audio/webm')
+    const camera = await clips({ picture: [0.05, 1] }, 'video/webm')
+    return {
+      ...createDocument({ width: 1920, height: 1080 }),
+      kind: 'deck' as const,
+      pages: ids.map((id) => ({ ...createPage(), id })),
+      recording: {
+        duration: 60_000,
+        voice,
+        camera: { clips: camera },
+        slides: ids.map((page, k) => ({ page, at: k * 20_000 })),
+      },
+    }
+  }
+  const opened = async (deck: Awaited<ReturnType<typeof talk>>) => {
+    const video = talkVideo(deck)!
+    await cutAtScenes(video, deck.recording)
+    return video
+  }
+  /** s of the talk whose packets are in the files, by kind */
+  const held = (files: Uint8Array[]) => {
+    const text = files.map((file) => new TextDecoder('latin1').decode(file)).join('\n')
+    const all = text + [...text.matchAll(/;base64,([\w+/=]+)/g)].map((m) => atob(m[1]!)).join('\n')
+    return (kind: string) =>
+      [...all.matchAll(new RegExp(`${kind}(\\d+(?:\\.\\d+)?);`, 'g'))].map((m) => Number(m[1]))
+  }
+
+  it('what was recorded on a deleted scene is in no file made of the video', async () => {
+    const video = await opened(await talk())
+    video.pages.splice(1, 1)
+    const site = await exportHtml(video, 'deck', { format: 'single' })
+    const files = [
+      Object.values(unzipSync(await writeGlad(video))),
+      [new Uint8Array(await site.arrayBuffer())],
+    ]
+    for (const file of files) {
+      const said = held(file)
+      for (const [kind, lead] of [
+        // what a decoder needs before the first moment of the next scene
+        ['A', 0.25],
+        ['V', 1.05],
+      ] as const) {
+        const times = said(kind)
+        expect(times.length).toBeGreaterThan(500)
+        expect(times.filter((s) => s > 20.1 && s < 40 - lead)).toEqual([])
+      }
+    }
+  })
+
+  it('a sentence over a change of slides is whole', async () => {
+    const video = await opened(await talk())
+    const heard = new Set<number>()
+    let from = 0
+    for (const page of video.pages) {
+      for (const el of page.elements) {
+        if (el.type !== 'media' || el.kind !== 'audio') continue
+        const start = from + (el.time?.start ?? 0)
+        const end = from + (el.time?.end ?? page.advanceAfter!)
+        for (const { is, at } of (await read(blob(el.src))).audio!) {
+          const played = start + at - (el.clip!.offset ?? 0)
+          if (played < start - 20 || played >= end) continue
+          // each packet at the moment it was recorded
+          expect(Math.abs(played - is)).toBeLessThanOrEqual(2)
+          heard.add(Math.round(is / 20))
+        }
+      }
+      from += page.advanceAfter!
+    }
+    expect(heard.size).toBeGreaterThanOrEqual(59_950 / 20 - 1)
+  })
+
+  it('a clip that cannot be cut stays whole', async () => {
+    const deck = await talk()
+    const src = 'data:audio/webm;base64,AAAA'
+    deck.recording.voice[1]!.src = src
+    const video = await opened(deck)
+    const voices = video.pages.map((page) =>
+      page.elements.flatMap((el) => (el.type === 'media' && el.kind === 'audio' ? [el.src] : [])),
+    )
+    expect(voices.map((list) => list.map((s) => s === src))).toEqual([
+      [false],
+      [false, true],
+      [true, false],
+    ])
+  })
 })
 
 it('a recording without a key frame to cut at is refused', async () => {

@@ -1071,6 +1071,8 @@ export default {
   'Screen recording': '화면 녹화',
   Recording: '녹화 중',
   'Stop recording': '녹화 중지',
+  'Looking for places to zoom in on… {percent}%': '확대할 부분을 찾는 중… {percent}%',
+  'This browser cannot decode the video.': '이 브라우저에서는 동영상을 디코딩할 수 없습니다.',
   'Smart Upscale': '스마트 확대',
   'Remove background': '배경 제거',
   'Edit image': '이미지 편집',
