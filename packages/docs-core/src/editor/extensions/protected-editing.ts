@@ -7,7 +7,7 @@ import { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
 import { DOMSerializer, type Node as PmNode } from '@tiptap/pm/model'
 import { NodeSelection, Plugin, PluginKey, TextSelection, type EditorState } from '@tiptap/pm/state'
-import type { EditorView } from '@tiptap/pm/view'
+import type { EditorView, NodeView } from '@tiptap/pm/view'
 import { t } from '../../i18n/locale'
 import {
   patchFieldParagraphXml,
@@ -30,6 +30,8 @@ import { formulaLatex, inlineMathML } from '../equation'
 import { notExported } from '../not-exported'
 import { namePastedMissing } from '../paste-source'
 import { textboxBoxStyle, textboxIsFilled } from '../protected-render'
+import { isBoxInText, setPictureAttrs } from '../run-picture'
+import { boxInTextSpec } from './box-in-text-spec'
 import { textboxSubExtensions } from './inline-nodes'
 import { caretFromPoint } from './pictures'
 // added where a box's editor mounts: in inline-nodes' module-level list it closed an import
@@ -100,6 +102,58 @@ function dropEmptyLine(view: EditorView) {
   view.dispatch(tr)
 }
 
+/** presses and keys that a protected block, or a text box among words, keeps from the document */
+export function keepsEvent(dom: HTMLElement, event: Event, boxes: TextboxDisplay[] | null) {
+  const target = event.target as HTMLElement | null
+  // Let ProseMirror plugins receive handle presses; floating-object
+  // dragging is implemented at the editor-view level.
+  if (target?.closest?.('.doc-move-handle')) return false
+  const editing = dom.classList.contains('doc-content-editing')
+  // Shape bodies (prst textboxes) drag-to-move on a plain press (Word
+  // parity); a double-click still reaches the inner editor for the caret
+  if (
+    event.type === 'mousedown' &&
+    (event as MouseEvent).detail < 2 &&
+    target?.closest?.('.doc-textbox') &&
+    !editing &&
+    boxes?.[0]?.prst
+  )
+    return false
+  const contentTarget = target?.closest?.(EDITABLE_PROTECTED_SELECTOR)
+  return !!contentTarget && (event.type === 'mousedown' || editing)
+}
+
+/** a text box among its paragraph's words, its text edited in place; other pictures as drawn */
+export function boxInTextView(
+  node: PmNode,
+  view: EditorView,
+  getPos: () => number | undefined,
+): NodeView {
+  if (!isBoxInText(node)) return null as unknown as NodeView
+  const dom = DOMSerializer.renderSpec(document, boxInTextSpec(node)).dom as HTMLElement
+  let current = node
+  const content = mountTextboxEditors(dom, () => current, getPos, view)
+  const unwire = wireProtectedInteractionMode(dom, getPos, view, content)
+  // what is typed in it, and its growth by that, stay with the open editor
+  const look = ({ attrs: { textboxes, ...rest } }: PmNode) =>
+    JSON.stringify([{ ...textboxes[0], paras: null, heightPx: null }, rest.wrap, rest.z])
+  return {
+    dom,
+    update(next) {
+      if (!isBoxInText(next) || look(next) !== look(current)) return false
+      current = next
+      content?.sync(next.attrs.textboxes)
+      return true
+    },
+    ignoreMutation: () => true,
+    stopEvent: (event) => keepsEvent(dom, event, current.attrs.textboxes),
+    destroy() {
+      unwire?.()
+      content?.cleanup()
+    },
+  }
+}
+
 /**
  * ProseMirror puts a typed letter in place of a selected block. One that holds text, a field or a
  * drawing goes only by Delete or Backspace: what is typed gets a paragraph of its own below it.
@@ -110,6 +164,11 @@ export function typingBesideBlock(): Plugin {
     selection instanceof NodeSelection &&
     selection.node.type.name === 'docProtected' &&
     selection.node.attrs.blockType !== 'image'
+  /** the place of what is typed while a text box among words is selected */
+  const behindBox = ({ doc, selection }: EditorState) =>
+    selection instanceof NodeSelection && isBoxInText(selection.node)
+      ? TextSelection.create(doc, selection.to)
+      : null
   return new Plugin({
     key: composedLine,
     state: {
@@ -122,7 +181,13 @@ export function typingBesideBlock(): Plugin {
       },
     },
     props: {
+      nodeViews: { docInlineImage: boxInTextView },
       handleTextInput: (view, _from, _to, text) => {
+        const behind = behindBox(view.state)
+        if (behind) {
+          view.dispatch(view.state.tr.setSelection(behind).insertText(text).scrollIntoView())
+          return true
+        }
         if (!isKept(view.state)) return false
         view.dispatch(lineBelow(view.state, text))
         return true
@@ -130,6 +195,8 @@ export function typingBesideBlock(): Plugin {
       handleDOMEvents: {
         compositionstart: (view) => {
           const before = view.state
+          const behind = behindBox(before)
+          if (behind) view.dispatch(before.tr.setSelection(behind))
           if (!isKept(before)) return false
           // one Undo step of its own with the text composed, however long that takes
           const { input } = view as unknown as { input: { compositionID: number } }
@@ -782,9 +849,7 @@ export function mountTextboxEditors(
     const pos = getPos()
     if (typeof pos !== 'number') return
     knownBoxes = next
-    view.dispatch(
-      view.state.tr.setNodeMarkup(pos, undefined, { ...current.attrs, textboxes: next }),
-    )
+    view.dispatch(setPictureAttrs(view.state.tr, pos, current, { textboxes: next }))
   }
 
   /** external model change (undo of a commit, AI edit): re-feed the sub-editors */

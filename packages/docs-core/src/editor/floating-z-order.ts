@@ -24,8 +24,21 @@ export function shapeWrapOf(box: TextboxDisplay): ImageWrap | null {
   return null
 }
 
+/** the attrs of a docInlineImage that holds a text box among its paragraph's words */
+export function boxInTextAttrs(textboxes: TextboxDisplay[]) {
+  const [box] = textboxes as [TextboxDisplay]
+  const wrap = shapeWrapOf(box)
+  return {
+    // its band floats in the text: nothing of it is placed absolutely
+    textboxes: wrap === 'topBottom' && box.floating ? [{ ...box, floating: undefined }] : textboxes,
+    wrap,
+    z: box.z ?? null,
+    zNormalized: box.zNormalized ?? null,
+  }
+}
+
 /** Wrap is the only thing this edits: geometry, position, text and fill stay untouched. */
-function withWrapFields(box: TextboxDisplay, wrap: ImageWrap | null): TextboxDisplay {
+export function withWrapFields(box: TextboxDisplay, wrap: ImageWrap | null): TextboxDisplay {
   const next: TextboxDisplay = { ...box }
   delete next.floating
   delete next.behind
@@ -98,29 +111,33 @@ function normalizedShapeWrap(wrap: string | null): ImageWrap | null | undefined 
 
 /** Wrap Text on the selection: the shape's box model for a shape, the anchor attrs for an image. */
 export function setFloatingWrap(editor: Editor, wrap: string | null): void {
-  const attrs = editor.getAttributes('docProtected')
+  const picture = selectedPicture(editor.state)
+  const attrs = picture?.attrs ?? editor.getAttributes('docProtected')
   const boxes = shapeBoxesOf(attrs)
-  if (boxes) {
-    const mode = normalizedShapeWrap(wrap)
-    if (mode === undefined) return
+  const mode = boxes ? normalizedShapeWrap(wrap) : (wrap as ImageWrap | null)
+  if (mode === undefined) return
+  const textboxes = boxes && [withWrapFields(boxes[0]!, mode), ...boxes.slice(1)]
+  if (picture) {
+    const [box] = textboxes ?? []
+    // on another side it stands at that side's edge, where its file puts it too (box-xml.ts)
+    if (box?.wrapSide && box.wrapSide !== boxes![0]!.wrapSide)
+      Object.assign(box, { offsetXEmu: undefined, wrapEdgePx: 0 })
+    const changes = { imageWrap: mode, ...(textboxes && { textboxes }) }
+    editor.view.dispatch(setPictureAttrs(editor.state.tr, picture.pos, picture.node, changes))
+    editor.view.focus()
+  } else if (textboxes)
     // A new box starts with an anchor in its XML. A null imageWrap alone leaves it there.
     editor
       .chain()
       .focus()
       .updateAttributes('docProtected', {
         imageWrap: mode,
-        textboxes: [withWrapFields(boxes[0], mode), ...boxes.slice(1)],
-        ...(mode === null && attrs.genXml ? { genXml: applyImageWrap(attrs.genXml, null) } : {}),
+        textboxes,
+        ...(mode === null && attrs.genXml
+          ? { genXml: applyImageWrap(String(attrs.genXml), null) }
+          : {}),
       })
       .run()
-    return
-  }
-  const picture = selectedPicture(editor.state)
-  if (!picture) return
-  editor.view.dispatch(
-    setPictureAttrs(editor.state.tr, picture.pos, picture.node, { imageWrap: wrap }),
-  )
-  editor.view.focus()
 }
 
 const shapeBoxesOf = (attrs: Record<string, unknown>): TextboxDisplay[] | null =>

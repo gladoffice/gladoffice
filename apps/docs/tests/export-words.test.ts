@@ -20,7 +20,11 @@ beforeAll(async () => {
 })
 
 /** a box drawn before the line it stands beside, as Word reads it after: compared without order */
-const REORDERED = ['08-textboxes-shapes.docx', '23-chinese-vertical.docx']
+const REORDERED = [
+  '08-textboxes-shapes.docx',
+  '23-chinese-vertical.docx',
+  '31-newsletter-layout.docx',
+]
 
 it.each(readdirSync(FIXTURES).filter((name) => name.endsWith('.docx')))(
   'every export of %s has the words of the walk',

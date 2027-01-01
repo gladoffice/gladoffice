@@ -40,7 +40,7 @@ import {
   type TableSelectKind,
 } from '@gladoffice/docs-core/editor/table-ops'
 import { linkRangeAt, linkTarget, removeLink } from '@gladoffice/docs-core/editor/link-actions'
-import { isEditableRunPicture } from '@gladoffice/docs-core/editor/run-picture'
+import { isBoxInText, isEditableRunPicture } from '@gladoffice/docs-core/editor/run-picture'
 import { fieldRangeAt, toggleFieldCodes } from '@gladoffice/docs-core/editor/field-codes'
 import { TRANSLATE_LANGS, appLangKey } from '@gladoffice/docs-core/ai/translate-langs'
 import { WRAP_OPTIONS } from './wrap-options'
@@ -163,6 +163,7 @@ function selectedReadOnlyRunPicture(editor: Editor): boolean {
   return (
     selection instanceof NodeSelection &&
     selection.node.type.name === 'docInlineImage' &&
+    !isBoxInText(selection.node) &&
     !isEditableRunPicture(selection.node)
   )
 }
