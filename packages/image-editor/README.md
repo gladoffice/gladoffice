@@ -32,7 +32,7 @@ The entries that matter; `package.json` lists them all (each format's reader and
 - `src/outside.ts`, `src/size/reframe.ts`: a layer's pixels outside the canvas, and the canvas moved over the layers (Canvas size, Crop, Fit canvas to content, Reveal All).
 - `src/formats/`: format readers and writers (PSD, TIFF, GIF, AVIF, HEIC, ICO, BMP, TGA, PDF page), loaded on use; `deep.ts` and `deep-file.ts` keep the 16 bits a channel of a PNG or TIFF in a save.
 - `src/patch.ts`, `src/patchmatch.ts`, `src/patch.worker.ts`: content-aware fill in a worker.
-- `src/photo/`: the photo fixes' pixel work, Blur Background (lens blur by the cut-out's mask), Remove Scratches & Dust (detector and fill), Smooth Skin and Replace Sky (`masked-layer.ts` adds their results as layers).
+- `src/photo/`: the photo fixes' pixel work, Blur Background (lens blur by the cut-out's mask), Remove Scratches & Dust (detector and fill), Smooth Skin and Replace Sky (`worker-pixels.ts` gives both their pixel code, in the filter worker and the command line only).
 - `src/library/`: the picture browser, its own dictionary and the editor's dialog around it. `src/batch/`: batch convert. `src/agent/`: agent surface. `src/locales/`: strings.
 - `bench/patch-quality.ts`: a by-hand quality bench for the fill; `bench/film-grain-large.ts`:
   Film grain's time and result hash on a 24 MP picture. `tests/`: unit tests.

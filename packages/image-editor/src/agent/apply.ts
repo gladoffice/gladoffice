@@ -69,7 +69,7 @@ import { renderOpOf } from './auto'
 import { renderOn, wholeOf } from './render-on'
 import { MODEL_OP_NAMES, modelOp } from './models'
 import { STROKE_OP_NAMES, strokeOp } from './strokes'
-import { photoLayerOp } from './photo-layers'
+import { replaceSkyOp } from './replace-sky'
 import { pixelOp } from './pixel'
 import { LAYER_EXTRA_OP_NAMES, layerExtraOp, shapeLabel } from './layer-extras'
 import { LAYER_TOOL_OP_NAMES, layerToolOp } from './layer-tools'
@@ -405,11 +405,11 @@ async function run(
       pick(doc, def, raw)
       needPixels(doc, def)
       const values = { ...filter.defaults(), ...(fieldsOf(raw, 'layer') as Record<string, number>) }
-      // the app's patch fill runs in its filter worker; the CLI's in this thread (agent/index.ts)
-      const fill = filter.patchFill && env.filter
+      // the app's patch fill and worker-only code run in its filter worker; the CLI's in this thread (agent/index.ts)
+      const off = (filter.patchFill || filter.workerOnly) && env.filter
       const whole = wholeOf(doc, filter, values)
       const src = whole?.pixels ?? doc.layer.pixels
-      const out = fill ? await env.filter!(filter.file!, values, src) : null
+      const out = off ? await env.filter!(filter.file!, values, src) : null
       const render: Render = out ? (_, dst) => dst.data.set(out.data) : filter.render(values)
       renderOn(doc, filter.name, render, whole)
       return `${def.op} on ${at()}`
@@ -901,15 +901,15 @@ async function other(
       renderOn(doc, 'blurBackground', blurBackground.render(values, data))
       return `${raw.blurSubject ? 'subject' : 'background'} blurred in #${doc.active}`
     }
-    case 'smoothSkin':
-    case 'replaceSky':
-      return photoLayerOp(doc, raw, env, {
-        pick: () => pick(doc, def, raw),
-        needPixels: () => needPixels(doc, def),
-        name,
-        fail: (message) => fail(message, def),
-        library: (picture) => libraryPicture(env, def, picture),
-      })
+    case 'replaceSky': {
+      pick(doc, def, raw)
+      needPixels(doc, def)
+      doc.target = 'pixels'
+      const own = raw.picture ? await libraryPicture(env, def, raw.picture as string) : undefined
+      if (!(await replaceSkyOp(doc, raw.sky as string | undefined, own?.pixels, env)))
+        throw fail(`no sky was found in #${doc.active}: nothing changed`, def)
+      return `sky of #${doc.active} replaced`
+    }
     case 'insertPicture': {
       const found = await libraryPicture(env, def, raw.name as string)
       doc.addLayer(fitInto(found.pixels, doc.width, doc.height), found.title, 'libraryInsert')

@@ -89,11 +89,11 @@ test('blur background finds the subject, previews, applies as one undo step', as
   await expect.poll(() => signature(canvas)).toBe(before)
 })
 
-test('replace sky finds the sky in its worker, previews a sky and adds it as layers in one step', async ({
+test('replace sky finds the sky in its worker, previews a sky and applies it as one undo step', async ({
   page,
 }, info) => {
   await page.goto('/#/new/image')
-  const root = await editor(page, 'image')
+  await editor(page, 'image')
   // a blue sky down to below the middle, brown land under it
   const png = await page.evaluate(() => {
     const c = Object.assign(document.createElement('canvas'), { width: 480, height: 320 })
@@ -113,6 +113,7 @@ test('replace sky finds the sky in its worker, previews a sky and adds it as lay
   const path = info.outputPath('view.png')
   writeFileSync(path, Buffer.from(png, 'base64'))
   await openFile(page, path)
+  const root = await editor(page, 'image')
   const canvas = root.locator('[data-pe-canvas]')
   await expect(root.locator('.pe-status')).toContainText('480 × 320')
   await expect.poll(() => darkest(canvas)).toBeGreaterThan(100)
