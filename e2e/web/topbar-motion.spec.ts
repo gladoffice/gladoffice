@@ -46,6 +46,8 @@ function recordMotion(popup: Locator) {
 
     // macOS WebKit can create the entrance after the open mutation.
     async function recordEntrance() {
+      // WebKit sometimes starts the transitions only with the next layout
+      void menu.offsetWidth
       if (menu.open && !list.getAnimations().length)
         await new Promise((resolve) =>
           list.addEventListener('transitionrun', resolve, { once: true }),
@@ -159,13 +161,14 @@ for (const { subject, path, javaScriptEnabled } of [
         await button.focus()
         await motion.evaluate((m) => m.toggle())
       }
-      if (!exitMotion) {
+      const exit = await motion.evaluate((m) => m.read())
+      // macOS WebKit can deny the probe's transition and still run the menu's, which is held here
+      if (!exitMotion && !exit.properties.includes('display')) {
         await expect(popup).toBeHidden()
-        expect(await popup.evaluate((element) => getComputedStyle(element).display)).toBe('none')
+        await expect(popup).toHaveCSS('display', 'none')
         await expect(button).toBeFocused()
         return
       }
-      const exit = await motion.evaluate((m) => m.read())
       expect(exit.properties).toEqual(expect.arrayContaining(['opacity', 'transform']))
       // The closing menu is still painted while it shrinks, but cannot be clicked.
       // held: on a slow runner the menu would finish closing before the checks below
