@@ -58,7 +58,7 @@
     "@testing-library/svelte": "^5.4.2",
     "ajv": "8.20.0",
     "gladoffice": "*",
-    "jsdom": "^31.3.0",
+    "jsdom": "^28.1.0",
     "minisearch": "^7.2.0",
     "opencc-js": "1.4.2",
     "playwright": "^1.66.1",

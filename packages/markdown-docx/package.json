@@ -42,7 +42,7 @@
     "wavedrom": "3.7.0"
   },
   "devDependencies": {
-    "jsdom": "^31.3.0",
+    "jsdom": "^30.1.2",
     "typescript": "~6.0.3",
     "vitest": "^4.1.12"
   },

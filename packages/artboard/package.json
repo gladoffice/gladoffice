@@ -131,7 +131,7 @@
     "@testing-library/svelte": "^5.4.2",
     "@types/three": "0.187.0",
     "astro": "7.5.8",
-    "jsdom": "^31.3.0",
+    "jsdom": "^28.1.0",
     "postcss": "^8.5.6",
     "svelte-check": "^4.8.2",
     "typescript": "~6.0.3",

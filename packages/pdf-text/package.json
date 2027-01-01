@@ -29,7 +29,7 @@
     "regenerator-runtime": "^0.13.11"
   },
   "devDependencies": {
-    "jsdom": "^31.3.0",
+    "jsdom": "^28.0.0",
     "typescript": "~6.0.3",
     "vitest": "^4.1.12"
   }

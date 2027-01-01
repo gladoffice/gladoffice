@@ -83,7 +83,7 @@
     "@univerjs/sheets-drawing-ui": "^0.25.1",
     "@univerjs/sheets-numfmt": "^0.25.1",
     "@univerjs/sheets-sort": "^0.25.1",
-    "jsdom": "^31.3.0",
+    "jsdom": "^28.1.0",
     "svelte-check": "^4.8.2",
     "tsx": "^4.21.0",
     "typescript": "~6.0.3",
