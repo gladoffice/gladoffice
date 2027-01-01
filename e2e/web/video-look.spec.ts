@@ -155,7 +155,7 @@ test('the video export draws a group as the browser does: blur over inner clips,
   const area: [number, number, number, number] = [0, 0, W, H]
   const { frames } = await page.evaluate(([d, o]) => window.__videoFrames(d, o), [
     doc,
-    { width: W, height: H, times: [300], area, glyphs: true },
+    { width: W, height: H, times: [300] as number[], area, glyphs: true },
   ] as const)
   await page.evaluate(async (d) => {
     const w = window as unknown as {
