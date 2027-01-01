@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/editors/spreadsheet.md, Open where the file was saved
-import { ICommandService } from '@univerjs/core'
+import { ICommandService, LifecycleService, LifecycleStages } from '@univerjs/core'
 import { IRenderManagerService } from '@univerjs/engine-render'
 import {
   getPrimaryForRange,
   SetSelectionsOperation,
   SheetsSelectionsService,
 } from '@univerjs/sheets'
-import { SheetScrollManagerService } from '@univerjs/sheets-ui'
+import { SheetScrollManagerService, SheetsScrollRenderController } from '@univerjs/sheets-ui'
 import type { WorkbookFile } from '../../shared/desktop-api'
 import type { UniverRuntime } from '../univer-state'
 
 type Workbook = NonNullable<ReturnType<UniverRuntime['univerAPI']['getActiveWorkbook']>>
 
-/** Selects every sheet's saved cell and keeps its place for when the sheet is shown. Gives the
- *  place of the sheet shown now, which the caller scrolls to. */
+/** Selects every sheet's saved cell, scrolls the sheet shown now to its saved place, and keeps the
+ *  places of the others for when they are shown. Gives the place of the sheet shown now. */
 export function restoreSavedViews(
   runtime: UniverRuntime,
   workbook: Workbook,
@@ -23,8 +23,7 @@ export function restoreSavedViews(
   const injector = runtime.univer.__getInjector()
   const unitId = workbook.getId()
   const active = workbook.getActiveSheet()?.getSheetId()
-  // none yet when the file opens while the grid starts
-  const render = injector.get(IRenderManagerService).getRenderById(unitId)
+  const places: Parameters<SheetScrollManagerService['setValidScrollState']>[0][] = []
   let shown: { row: number; column: number } | undefined
   for (const { id, savedView, rightToLeft } of file.sheets) {
     const sheet = workbook.getSheetBySheetId(id)?.getSheet()
@@ -48,7 +47,7 @@ export function restoreSavedViews(
     if (rightToLeft) continue
     if (id === active) shown = { row: topRow, column: topColumn }
     const { xSplit, ySplit } = sheet.getFreeze()
-    render?.with(SheetScrollManagerService).setValidScrollState({
+    places.push({
       unitId,
       sheetId: id,
       sheetViewStartRow: Math.max(0, topRow - ySplit),
@@ -57,5 +56,22 @@ export function restoreSavedViews(
       offsetY: 0,
     })
   }
+  const scroll = () => {
+    // none once another file has taken this one's place
+    const render = injector.get(IRenderManagerService).getRenderById(unitId)
+    if (!render) return
+    for (const place of places) render.with(SheetScrollManagerService).setValidScrollState(place)
+    if (workbook.getActiveSheet()?.getSheetId() === active)
+      render.with(SheetsScrollRenderController).scrollToCell(shown?.row ?? 0, shown?.column ?? 0)
+  }
+  // The first file opens before the grid has the services that scroll. Nobody waits for them: a
+  // hidden page draws nothing, and its file opens all the same.
+  const lifecycle = injector.get(LifecycleService)
+  if (lifecycle.stage >= LifecycleStages.Rendered) scroll()
+  else
+    void lifecycle
+      .onStage(LifecycleStages.Rendered)
+      .then(scroll)
+      .catch(() => undefined)
   return shown
 }
