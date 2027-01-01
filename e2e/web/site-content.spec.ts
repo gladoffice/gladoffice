@@ -114,6 +114,28 @@ test('a website without .pages.yml opens with what was found', async ({ page }) 
   expect(github.files()['content/blog/rye.md']).toBe(toml.replace('Rye', 'Dark rye'))
 })
 
+/** what a finger hits badly: lower than 44 px */
+const tooSmall = (page: Page) =>
+  page
+    .locator('[data-content] :is(.button, input:not([type="checkbox"]), [role="combobox"]):visible')
+    .evaluateAll((all) =>
+      all.filter((each) => each.getBoundingClientRect().height < 44).map((each) => each.outerHTML),
+    )
+
+test.describe('on a tablet', () => {
+  test.skip(({ browserName }) => browserName === 'firefox', 'no isMobile in Firefox')
+  test.use({ viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true })
+
+  test('every target of the content manager is 44 px high', async ({ page }) => {
+    await open(page)
+    expect(await tooSmall(page)).toEqual([])
+    await page.locator('[data-content-row]').click()
+    await expect(page.locator('[data-at="body"] .ProseMirror')).toBeVisible()
+    expect(await tooSmall(page)).toEqual([])
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(820)
+  })
+})
+
 test('the content manager works with the keyboard and at phone width', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 700 })
   const github = await open(page)
@@ -127,12 +149,7 @@ test('the content manager works with the keyboard and at phone width', async ({ 
   await page.keyboard.type(' more')
   await expect(state(page)).toHaveText('Changes not published')
   await expect(page.locator('[data-at="body"] .ProseMirror')).toBeVisible()
-  const small = await page
-    .locator('[data-content] :is(.button, input:not([type="checkbox"]), [role="combobox"]):visible')
-    .evaluateAll((all) =>
-      all.filter((each) => each.getBoundingClientRect().height < 44).map((each) => each.outerHTML),
-    )
-  expect(small).toEqual([])
+  expect(await tooSmall(page)).toEqual([])
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
 
   // Home stays reachable, and what was typed stays

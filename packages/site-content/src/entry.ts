@@ -51,20 +51,23 @@ const lines = (text: string) => text.replace(/\r\n?/g, '\n')
 /** `now` with the line ends of `was`: in what did not change each line has its own */
 export function withLineEnds(now: string, was: string): string {
   if (!was.includes('\r')) return now
-  const [old, made] = [was.split('\n'), lines(now).split('\n')]
-  const bare = old.map((line) => line.replace(/\r$/, ''))
+  // a lone CR is one too
+  const cut = was.split(/(\r\n?|\n)/)
+  const [old, ends] = [0, 1].map((odd) => cut.filter((_, i) => i % 2 === odd)) as [
+    string[],
+    string[],
+  ]
+  const made = lines(now).split('\n')
   const least = Math.min(old.length, made.length)
   let head = 0
-  while (head < least && bare[head] === made[head]) head++
+  while (head < least && old[head] === made[head]) head++
   let tail = 0
-  while (tail < least - head && bare.at(-1 - tail) === made.at(-1 - tail)) tail++
-  const middle = made.slice(head, made.length - tail)
-  const end = old[0]!.endsWith('\r') ? '\r' : ''
-  return [
-    ...old.slice(0, head),
-    ...middle.map((line, i) => (i + head === made.length - 1 ? line : line + end)),
-    ...old.slice(old.length - tail),
-  ].join('\n')
+  while (tail < least - head && old.at(-1 - tail) === made.at(-1 - tail)) tail++
+  const more = made.length - old.length
+  const added = /\r?\n/.exec(was)?.[0] ?? '\r'
+  const endOf = (i: number) =>
+    (i >= made.length - tail ? ends[i - more] : i < old.length - tail ? ends[i] : added) ?? added
+  return made.map((line, i) => (i === made.length - 1 ? line : line + endOf(i))).join('')
 }
 
 /** whether the value at `path` is a date's */

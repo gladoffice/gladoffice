@@ -288,6 +288,66 @@ it('a number nobody changed keeps its digits, also when its item moves', () => {
   )
 })
 
+it('a list with two numbers that look the same here is not put in another order', () => {
+  const [one, two] = ['9007199254740992', '9007199254740993']
+  const same = Number(one)
+  for (const json of [false, true]) {
+    const ids = `{"ids": [${one}, ${two}, 8]}\n`
+    for (const wanted of [[same, 8, same], [same, 8], [8, same, same], [same]])
+      expect(() => editData(ids, { ids: wanted }, { json }), `${wanted}`).toThrow(DataError)
+    expect(editData(ids, { ids: [same, same, 9] }, { json })).toBe(ids.replace('8', '9'))
+    expect(editData(ids, { ids: [same, same, 8, 9] }, { json })).toBe(ids.replace('8', '8, 9'))
+  }
+  const posts = `l:\n  - id: ${one}\n    t: a\n  - id: ${two}\n    t: b\n`
+  const post = (t: string) => ({ id: same, t })
+  expect(editData(posts, { l: [post('a'), post('c')] })).toBe(posts.replace('t: b', 't: c'))
+  for (const l of [[post('c')], [post('b'), post('a')], [post('b'), post('c')]])
+    expect(() => editData(posts, { l })).toThrow(DataError)
+})
+
+it('the comment behind an item moves with it, and a new item has none', () => {
+  const text = 'tags:\n  - a # first\n  - b   # second\n  - c\nend: 1\n'
+  const tags = (...wanted: string[]) => editData(text, { tags: wanted, end: 1 })
+  const made = (...items: string[]) =>
+    `tags:\n${items.map((each) => `  - ${each}\n`).join('')}end: 1\n`
+  const [a, b] = ['a # first', 'b   # second']
+  expect(tags('b', 'a', 'c')).toBe(made(b, a, 'c'))
+  expect(tags('c', 'b', 'a')).toBe(made('c', b, a))
+  expect(tags('d', 'a', 'b', 'c')).toBe(made('d', a, b, 'c'))
+  expect(tags('a', 'd', 'c')).toBe(made(a, 'd   # second', 'c'))
+  expect(editData(text.replace(/\n/g, '\r\n'), { tags: ['b', 'a', 'c'], end: 1 })).toBe(
+    made(b, a, 'c').replace(/\n/g, '\r\n'),
+  )
+  const nav = 'nav:\n  - name: A # in a\n    url: /a # about a\n  - name: B\n    url: /b\n'
+  const list = (readData(nav) as { nav: Data[] }).nav
+  expect(editData(nav, { nav: [{ name: 'C', url: '/c' }, ...list] })).toBe(
+    nav.replace('nav:\n', 'nav:\n  - name: C\n    url: /c\n'),
+  )
+})
+
+it('a comment between a key and its value stays when the value changes', () => {
+  const change = (text: string, a: unknown) => editData(`${text}b:   1\n`, { a, b: 1 })
+  const list = 'a: # note\n  # more\n  - x\n'
+  expect(change(list, [{ u: 1 }])).toBe('a: # note\n  # more\n  - u: 1\nb:   1\n')
+  expect(change(list, [])).toBe('a: # note\n  # more\n  []\nb:   1\n')
+  expect(change('a: # note\n  text\n', 'other')).toBe('a: # note\n  other\nb:   1\n')
+  const empty = 'a: # note\n'
+  expect(change(empty, 'other')).toBe('a: other # note\nb:   1\n')
+  expect(change(empty, ['x'])).toBe('a: [x] # note\nb:   1\n')
+  expect(change(empty, [{ u: 1 }])).toBe('a: # note\n  - u: 1\nb:   1\n')
+  expect(editData('a: # note\r\n  - x\r\n', { a: [{ u: 1 }] })).toBe('a: # note\r\n  - u: 1\r\n')
+})
+
+it('a sign for the start of the line stays in the lines that did not change', () => {
+  expect(change('one\rtwo\nthree\n', { body: 'one\ntwo\nfour\n' })).toBe('one\rtwo\nfour\n')
+  expect(change('one\rtwo\nthree\n', { body: 'one\ntwo\nmore\nthree\n' })).toBe(
+    'one\rtwo\nmore\nthree\n',
+  )
+  // two changes in a file with mixed line ends
+  expect(change('a\r\nb\nc\r\nd\n', { body: 'A\nb\nc\nD\n' })).toBe('A\r\nb\nc\r\nD\n')
+  expect(change('one\rtwo\r', { body: 'one\nmore\ntwo\n' })).toBe('one\rmore\rtwo\r')
+})
+
 it('the ways for difficult values keep the comments and the digits of the others', () => {
   const anchored = 'author: &a Ada\neditor: *a\nzip: 0123 # keep\nver: 1.10\n'
   const was = readData(anchored) as Data

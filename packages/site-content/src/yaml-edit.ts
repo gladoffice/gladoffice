@@ -127,12 +127,21 @@ export function editData(text: string, wanted: unknown, options: EditOptions = {
       const next = written(value, path, indent, old, quoted)
       // an item in brackets has no sign: it starts where it is
       const bare = !!old && start === sign && end > start
+      const filled = end > start
+      const between = text.slice(sign, filled ? start : lineEnd(sign))
+      const tail = filled && text[end - 1] === '\n' ? '\n' : ''
+      const noted = between.includes('#')
+      if (noted && next[0] === '\n') {
+        // below the comment
+        const at = sign + between.search(/(?:\r?\n[^\n]*)?$/)
+        cuts.push([at, filled ? end : at, next + tail])
+        return
+      }
       const inLine =
-        (bare || start > sign) && next[0] !== '\n' && !text.slice(sign, start).includes('\n')
-      const tail = end > start && text[end - 1] === '\n' ? '\n' : ''
+        (bare || start > sign) && next[0] !== '\n' && (noted ? filled : !between.includes('\n'))
       cuts.push([
         inLine ? start : sign,
-        Math.max(end, sign),
+        noted && !filled ? sign : Math.max(end, sign),
         (inLine ? next.slice(1) : next) + tail,
       ])
     }
@@ -200,6 +209,9 @@ export function editData(text: string, wanted: unknown, options: EditOptions = {
       const items = seq.items as (Node | null)[]
       const flow = !!seq.flow
       if (!items.length || !value.length) return false
+      // which item went where is told by the values: refused when two of their numbers look the same
+      const changed = old.filter((each, i) => !same(each, value[i])).length
+      if (changed > Number(value.length === old.length)) asJson(old)
       const tokens = (seq.srcToken as { items: { start: Tokens }[] }).items
       const starts = items.map((item, i) =>
         flow ? item!.range![0] : signAt(tokens[i]!.start, 'seq-item-ind')!,
@@ -214,11 +226,19 @@ export function editData(text: string, wanted: unknown, options: EditOptions = {
       const shrunk = value.length <= old.length
       while (shrunk && tail < least - head && same(old.at(-1 - tail), value.at(-1 - tail))) tail++
       const [oldEnd, newEnd] = [old.length - tail, value.length - tail]
+      /** where an item ends, with the comment behind it */
+      const endOf = (i: number) => {
+        const [, end] = spans[i]!
+        const behind = flow || text[end - 1] === '\n' ? '' : text.slice(end, lineEnd(end))
+        return end + (/^[ \t]+#[^\r\n]*/.exec(behind)?.[0].length ?? 0)
+      }
       /** the text of an item that only moved, with its comments */
       const own = (item: unknown) => {
         const from = old.findIndex((each) => same(each, item))
-        return from < 0 ? undefined : text.slice(signs[from], spans[from]![1]).trimEnd()
+        return from < 0 ? undefined : text.slice(signs[from], endOf(from)).trimEnd()
       }
+      const movedAway = (i: number) =>
+        value.some((each, to) => same(each, old[i]) && !same(each, old[to]))
       for (let i = head; i < Math.max(oldEnd, newEnd); i++) {
         const at = [...path, i]
         const indent = indentAt(starts[Math.min(i, starts.length - 1)]!)
@@ -227,8 +247,13 @@ export function editData(text: string, wanted: unknown, options: EditOptions = {
           const next = (own(value[i]) ?? written(value[i], at, indent, null, quoted)).trimStart()
           append(spans, flow, flow ? next : `- ${next}`)
         } else if (!same(old[i], value[i])) {
-          const moved = own(value[i])
-          const [, end] = spans[i]!
+          // where the old item moved away, its comments are not the new one's
+          const moved =
+            own(value[i]) ??
+            (!flow && movedAway(i)
+              ? ` ${written(value[i], at, indent, null, quoted).trimStart()}`
+              : undefined)
+          const end = endOf(i)
           if (moved !== undefined)
             cuts.push([signs[i]!, end, moved + (text[end - 1] === '\n' ? '\n' : '')])
           else if (!edit(items[i]!, old[i], value[i], at)) {
