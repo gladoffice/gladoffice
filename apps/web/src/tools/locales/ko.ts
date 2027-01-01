@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  title: '도구',
+  failed: '도구를 열 수 없습니다: {error}',
+  copy: '복사',
+  copied: '복사됨',
+  notCopied: '브라우저에서 복사를 허용하지 않았습니다.',
+  files: '파일',
+  everyday: '일상 도구',
+  'short_merge-pdf': 'PDF 병합',
+  'short_compress-pictures': '이미지 압축',
+  'short_remove-background': '배경 제거',
+  'short_picture-text': '이미지에서 텍스트 추출',
+  'short_recording-text': '녹음에서 텍스트 추출',
+  tool_calculator: '계산기',
+  tool_qr: 'QR 코드',
+  tool_zones: '시간대',
+  tool_timer: '타이머',
+  tool_dates: '날짜',
+  tool_units: '단위 변환',
+  tool_text: '텍스트',
+  about_calculator: '산술, 백분율 및 대출 계산',
+  about_qr: 'QR 코드 만들기 또는 읽기',
+  about_zones: '같은 순간의 여러 도시 시각',
+  about_timer: '카운트다운과 스톱워치',
+  about_dates: '달력, 공휴일 및 날짜 간격',
+  about_units: '길이, 무게, 온도 등',
+  about_text: '개수 세기, 정렬, 정리 및 비교',
+} satisfies Record<keyof typeof en, string>

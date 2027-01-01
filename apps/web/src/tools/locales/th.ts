@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  title: 'เครื่องมือ',
+  failed: 'เปิดเครื่องมือไม่ได้: {error}',
+  copy: 'คัดลอก',
+  copied: 'คัดลอกแล้ว',
+  notCopied: 'เบราว์เซอร์ไม่อนุญาตให้คัดลอก',
+  files: 'ไฟล์',
+  everyday: 'ใช้ในชีวิตประจำวัน',
+  'short_merge-pdf': 'รวมไฟล์ PDF',
+  'short_compress-pictures': 'บีบอัดรูปภาพ',
+  'short_remove-background': 'ลบพื้นหลัง',
+  'short_picture-text': 'ข้อความจากรูปภาพ',
+  'short_recording-text': 'ข้อความจากเสียงบันทึก',
+  tool_calculator: 'เครื่องคิดเลข',
+  tool_qr: 'คิวอาร์โค้ด',
+  tool_zones: 'เขตเวลา',
+  tool_timer: 'ตัวจับเวลา',
+  tool_dates: 'วันที่',
+  tool_units: 'หน่วย',
+  tool_text: 'ข้อความ',
+  about_calculator: 'คำนวณทั่วไป เปอร์เซ็นต์ และเงินกู้',
+  about_qr: 'สร้างหรืออ่านคิวอาร์โค้ด',
+  about_zones: 'เวลาในหลายเมือง ณ ขณะเดียวกัน',
+  about_timer: 'นับถอยหลังและจับเวลา',
+  about_dates: 'ปฏิทิน วันหยุด และจำนวนวันระหว่างวันที่',
+  about_units: 'ความยาว น้ำหนัก อุณหภูมิ และอื่น ๆ',
+  about_text: 'นับ เรียง จัดระเบียบ และเปรียบเทียบ',
+} satisfies Record<keyof typeof en, string>

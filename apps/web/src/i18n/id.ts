@@ -391,8 +391,9 @@ export default {
   label_content: 'Konten situs web',
   description_content:
     'Tulis artikel, ganti gambar, impor file Word, dan publikasikan ke situs web Anda',
-  label_tools: 'Tools',
-  description_tools: 'Batch convert, calculator, QR codes, calendar, time tools, etc.',
+  label_tools: 'Alat',
+  description_tools:
+    'Konversi massal, kalkulator, kode QR, kalender, alat pengelola waktu, dan lainnya',
   label_movie:'Video',
   action_movie: 'Video baru',
   description_movie: 'Video animasi dan motion graphic dengan lini masa dan suara',

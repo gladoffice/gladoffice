@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  title: 'Werkzeuge',
+  failed: 'Das Werkzeug konnte nicht geöffnet werden: {error}',
+  copy: 'Kopieren',
+  copied: 'Kopiert',
+  notCopied: 'Der Browser hat das Kopieren blockiert.',
+  files: 'Dateien',
+  everyday: 'Für den Alltag',
+  'short_merge-pdf': 'PDFs zusammenführen',
+  'short_compress-pictures': 'Bilder komprimieren',
+  'short_remove-background': 'Hintergrund entfernen',
+  'short_picture-text': 'Text aus einem Bild',
+  'short_recording-text': 'Text aus einer Aufnahme',
+  tool_calculator: 'Taschenrechner',
+  tool_qr: 'QR-Code',
+  tool_zones: 'Zeitzonen',
+  tool_timer: 'Timer',
+  tool_dates: 'Kalender und Datum',
+  tool_units: 'Einheiten',
+  tool_text: 'Text',
+  about_calculator: 'Rechnen, Prozente und Kredite',
+  about_qr: 'Codes erstellen und lesen',
+  about_zones: 'Derselbe Zeitpunkt in verschiedenen Städten',
+  about_timer: 'Countdown und Stoppuhr',
+  about_dates: 'Kalender, Feiertage und Tage zwischen zwei Daten',
+  about_units: 'Länge, Gewicht, Temperatur und mehr',
+  about_text: 'Zählen, sortieren, bereinigen und vergleichen',
+} satisfies Record<keyof typeof en, string>

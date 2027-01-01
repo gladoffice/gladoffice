@@ -127,6 +127,7 @@ packages/templates/.render/
 /apps/web/src/cloud/locales/zh-TW.ts
 /apps/web/src/open-api/locales/zh-TW.ts
 /apps/web/src/content/locales/zh-TW.ts
+/apps/web/src/tools/**/locales/zh-TW.ts
 /apps/web/src/convert/recipe-locales/zh-TW.ts
 /apps/music/src/i18n/zh-TW.ts
 /apps/scene3d/src/locales/zh-TW.ts

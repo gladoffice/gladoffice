@@ -388,8 +388,8 @@ export default {
   label_content: 'वेबसाइट की सामग्री',
   description_content:
     'लेख लिखें, चित्र बदलें, Word फ़ाइलें इंपोर्ट करें और अपनी वेबसाइट पर प्रकाशित करें',
-  label_tools: 'Tools',
-  description_tools: 'Batch convert, calculator, QR codes, calendar, time tools, etc.',
+  label_tools: 'टूल',
+  description_tools: 'बैच रूपांतरण, कैलकुलेटर, QR कोड, कैलेंडर, समय के टूल वगैरह',
   label_movie:'वीडियो',
   action_movie: 'नया वीडियो',
   description_movie: 'टाइमलाइन और ध्वनि के साथ एनिमेटेड वीडियो और मोशन ग्राफ़िक्स',

@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  title: 'ツール',
+  failed: 'ツールを開けませんでした：{error}',
+  copy: 'コピー',
+  copied: 'コピーしました',
+  notCopied: 'ブラウザーがコピーを許可しませんでした。',
+  files: 'ファイル',
+  everyday: '日常のツール',
+  'short_merge-pdf': 'PDFを結合',
+  'short_compress-pictures': '画像を圧縮',
+  'short_remove-background': '背景の削除',
+  'short_picture-text': '画像からテキストを抽出',
+  'short_recording-text': '録音を文字起こし',
+  tool_calculator: '電卓',
+  tool_qr: 'QRコード',
+  tool_zones: 'タイムゾーン',
+  tool_timer: 'タイマー',
+  tool_dates: '日付',
+  tool_units: '単位換算',
+  tool_text: 'テキスト',
+  about_calculator: '四則演算、パーセント、ローン計算',
+  about_qr: 'QRコードの作成と読み取り',
+  about_zones: '同じ瞬間の時刻を複数の都市で確認',
+  about_timer: 'カウントダウンとストップウォッチ',
+  about_dates: 'カレンダー、祝日、日数計算',
+  about_units: '長さ、重さ、温度など',
+  about_text: 'カウント、並べ替え、整形、比較',
+} satisfies Record<keyof typeof en, string>

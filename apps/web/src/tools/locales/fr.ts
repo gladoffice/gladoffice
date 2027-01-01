@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  title: 'Outils',
+  failed: 'Impossible d’ouvrir l’outil : {error}',
+  copy: 'Copier',
+  copied: 'Copié',
+  notCopied: 'Le navigateur n’a pas autorisé la copie.',
+  files: 'Fichiers',
+  everyday: 'Au quotidien',
+  'short_merge-pdf': 'Fusionner des PDF',
+  'short_compress-pictures': 'Compresser des images',
+  'short_remove-background': 'Supprimer l’arrière-plan',
+  'short_picture-text': 'Extraire le texte d’une image',
+  'short_recording-text': 'Transcrire un enregistrement',
+  tool_calculator: 'Calculatrice',
+  tool_qr: 'Code QR',
+  tool_zones: 'Fuseaux horaires',
+  tool_timer: 'Minuteur',
+  tool_dates: 'Dates',
+  tool_units: 'Unités',
+  tool_text: 'Texte',
+  about_calculator: 'Calculs, pourcentages et prêts',
+  about_qr: 'Créer ou lire un code',
+  about_zones: 'Un même instant dans plusieurs villes',
+  about_timer: 'Compte à rebours et chronomètre',
+  about_dates: 'Calendrier, jours fériés et écarts entre dates',
+  about_units: 'Longueur, poids, température et autres unités',
+  about_text: 'Compter, trier, nettoyer et comparer',
+} satisfies Record<keyof typeof en, string>
