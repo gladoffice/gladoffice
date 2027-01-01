@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { useContext } from 'react'
-import { scatterAxisBounds } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { scatterAxisBounds, valueAxisScale } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { t } from '../i18n/locale'
 import {
   type ChartTextBox,
@@ -132,10 +132,15 @@ export function ScatterChart({
     // Excel's axes hold the whole of a bubble, which covers more once the axis is longer
     for (let round = 0; round < 3 && placed.length; round += 1) {
       const unit = (bounds.max - bounds.min) / length
-      const ends = placed.flatMap((bubble) =>
-        [-1, 1].map((side) => bubble[axis] + side * bubble.radius * unit),
-      )
-      bounds = scatterAxisBounds([...values, ...ends], explicit)
+      const low = Math.min(0, ...placed.map((bubble) => bubble[axis] - bubble.radius * unit))
+      const high = Math.max(0, ...placed.map((bubble) => bubble[axis] + bubble.radius * unit))
+      const [first, second] = valueAxisScale(high - low).ticks
+      const step = explicit?.majorUnit ?? second! - first!
+      bounds = scatterAxisBounds([], {
+        min: explicit?.min ?? Math.floor(low / step) * step,
+        max: explicit?.max ?? Math.ceil(high / step) * step,
+        majorUnit: step,
+      })
     }
     return bounds
   }

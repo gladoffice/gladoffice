@@ -22,8 +22,9 @@ it('the largest bubble of all series is a quarter of the plot, the others by the
     { name: 'B', categories: names, values: [2.6, 0.8, 8], bubbles: bubbles([1, 1, 1]) },
   ])
   expect(circles(markup).map(([, , radius]) => radius)).toEqual([20.1, 26.8, 30, 15, 15, 15])
-  // the lowest bubble reaches below 0, and so does the axis
-  expect(markup).toMatch(/>-\d/)
+  // the lowest bubble reaches below 0, and so does the axis, in Excel's steps
+  const labels = [...markup.matchAll(/>(-?[\d.]+)</g)].map((found) => found[1])
+  expect(labels).toEqual(expect.arrayContaining(['-2', '0', '2', '4', '6', '8', '10', '12', '0.5']))
   expect(circles(markup).every(([, y, r]) => y! - r! >= 39.9 && y! + r! <= 280.1)).toBe(true)
 })
 
