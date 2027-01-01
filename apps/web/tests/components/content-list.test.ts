@@ -452,10 +452,11 @@ it('a picture another person replaced is shown anew, and not deleted unseen', as
 
 it('an address without a branch opens the default one, not the one that was open', async () => {
   site = harness()
-  site.github.push({ ...POSTS, 'posts/2026-01-01-one.md': '---\ntitle: Staged\n---\n' }, 'staging')
+  const { 'posts/2026-02-02-two.md': _, ...staged } = POSTS
+  site.github.push(staged, 'staging')
   site.go(`${LIST}&branch=staging`)
   await signIn()
-  await vi.waitFor(() => expect(titles()).toContain('Staged'))
+  await vi.waitFor(() => expect(titles()).toEqual(['One']))
   site.go(LIST)
   await vi.waitFor(() => expect(titles()).toEqual(['Two', 'One']))
 })
