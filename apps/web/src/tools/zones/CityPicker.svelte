@@ -16,7 +16,7 @@
   }: {
     places: Places
     at: number
-    /** the zones shown already */
+    /** the ids of the cities shown already */
     taken: readonly string[]
     time: (zone: string, at: number) => string
     add: (place: Place) => void
@@ -33,7 +33,7 @@
     typed.trim()
       ? findPlaces(places, typed)
           // a zone newer than the browser has no time here
-          .filter(({ zone }) => !taken.includes(zone) && isZone(zone))
+          .filter(({ id, zone }) => !taken.includes(id) && isZone(zone))
           .slice(0, 40)
       : [],
   )
@@ -102,7 +102,7 @@
       onmousedown={(event) => event.preventDefault()}
       {@attach dropdownOf(field)}
     >
-      {#each found as place, index (place.zone)}
+      {#each found as place, index (place.id)}
         <!-- svelte-ignore a11y_click_events_have_key_events (the field has the keys) -->
         <div
           id="{uid}-{index}"

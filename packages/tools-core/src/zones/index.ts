@@ -2,6 +2,7 @@
 // Time zones (docs/spec/tools.md, Time zones): the clock of a zone at a moment, its days, its
 // working hours and its clock changes, all from the runtime's own Intl. Moments are Unix
 // milliseconds, days ISO dates (YYYY-MM-DD), times of day minutes after midnight.
+export { isZone } from './is-zone'
 export { findPlaces, loadPlaces, type Place, type Places } from './places'
 
 const MINUTE = 60_000
@@ -39,15 +40,6 @@ function format(zone: string): Intl.DateTimeFormat {
     formats.set(zone, found)
   }
   return found
-}
-
-/** Whether this runtime knows the zone. */
-export function isZone(zone: string): boolean {
-  try {
-    return !!format(zone)
-  } catch {
-    return false
-  }
 }
 
 /** the clock's reading as if it were UTC */

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { CITIES, findCity, searchCities } from './cities'
+import { CITIES, findCity, searchCities } from '../src/cities'
 
 describe('cities', () => {
   it('every city has a name and coordinates in range', () => {

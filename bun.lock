@@ -1025,6 +1025,9 @@
     "packages/geo": {
       "name": "@gladoffice/geo",
       "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/i18n": "*",
+      },
       "devDependencies": {
         "@types/node": "^24.10.1",
         "typescript": "~6.0.3",
@@ -1610,6 +1613,7 @@
       "name": "@gladoffice/tools-core",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/geo": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/platform": "*",
         "qrcode-generator": "^1.5.2",

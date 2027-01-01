@@ -119,11 +119,14 @@ Tests: `packages/tools-core/tests/units/units.test.ts`, `apps/web/tests/componen
 
 - **Cities.** One's own, from the browser's zone, is first and stays. Others are added by typing a city, a country or a
   region, in the interface language or English; any of a zone's names finds it (Kolkata, Calcutta), and typing "China"
-  finds Mainland China, Hong Kong, Macau and Taiwan. The cities a country's times are known by come first (CLDR's zones
-  for the world: New York before Detroit). They are kept in `gladoffice.tools.zones` and stand in the address
-  (`#/tools/zones?with=Asia/Tokyo,America/New_York`); a link opens its cities without replacing the kept ones.
-- **Data.** Offsets, days and clock changes come from the runtime's Intl, never from a list of ours. Zones, their countries
-  and cities are CLDR's (`places.json`, `cities/<language>.json`, made by `packages/tools-core/tools/zone-places.mjs`;
+  finds Mainland China, Hong Kong, Macau and Taiwan. A city that shares its zone has its own name and place: Beijing beside
+  Shanghai, San Francisco beside Los Angeles. The cities a country's times are known by come first (CLDR's zones for the
+  world: New York before Detroit), for Mainland China Beijing. They are kept in `gladoffice.tools.zones` and stand in the
+  address (`#/tools/zones?with=Beijing;Asia/Tokyo`: a zone for the city it is named after, else the city's English name); a
+  link opens its cities without replacing the kept ones.
+- **Data.** Offsets, days and clock changes come from the runtime's Intl, never from a list of ours. The
+  cities are the capitals and large cities of `@gladoffice/geo/cities`, which the globe's stops use too, each with its zone
+  in `city-zones.ts` (ours), and, for the other zones, the city CLDR names them after. Zones, their countries and cities are CLDR's (`places.json`, `cities/<language>.json`, made by `packages/tools-core/tools/zone-places.mjs`;
   Unicode License V3, NOTICE.md); only English and the interface language load. A zone newer than the browser is not
   offered.
 - **Moment.** It follows the clock until a date or a time is chosen; Now goes back to that. The slider goes over the day of
@@ -134,6 +137,9 @@ Tests: `packages/tools-core/tests/units/units.test.ts`, `apps/web/tests/componen
 - **Working hours** are 9:00 to 18:00 by each city's own clock, every day of the week; those all cities share are filled
   in the accent and written beneath in one's own time, or a line says that there are none.
 - **Copy** gives the moment as text, a line a city: `Tokyo: Saturday, January 2, 2027 at 2:00 AM (UTC+9)`.
+
+Every capital is found, and the hundred largest cities but those in `tests/zones/large-cities.ts`, `WITHOUT_NAMES`: no
+source we use names them in all languages, so their country or region finds their time.
 
 Tests: `packages/tools-core/tests/zones`, `apps/web/tests/components/tools-zones.test.ts`.
 

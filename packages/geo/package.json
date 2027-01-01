@@ -7,12 +7,17 @@
   "description": "GladOffice map data and maths: Natural Earth countries, states and places, two projections, offline place lookup, great-circle routes (docs/spec/map-element.md)",
   "exports": {
     ".": "./src/index.ts",
+    "./cities": "./src/cities.ts",
+    "./city-names": "./src/city-names/index.ts",
     "./files": "./src/files.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit -p tsconfig.json",
     "test": "vitest run",
     "build-data": "node tools/build-data.mjs"
+  },
+  "dependencies": {
+    "@gladoffice/i18n": "*"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",

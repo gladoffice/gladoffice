@@ -34,6 +34,8 @@
   /** Several cities at one moment (docs/spec/tools.md, Time zones) */
 
   const KEY = 'gladoffice.tools.zones'
+  // not a comma: "Washington, D.C." has one
+  const SEPARATOR = ';'
   const MINUTE = 60_000
   /** the slider's step, and how far it goes at the end of a day */
   const QUARTER = 15 * MINUTE
@@ -55,14 +57,12 @@
     return () => (left = true)
   })
 
-  /** the zones beside one's own: a link's, else the kept ones */
-  let others = $state.raw(
-    (readQuery().get('with') ?? readLocalPref(KEY) ?? '').split(',').filter(isZone),
-  )
-  function keep(zones: string[]) {
-    others = zones
-    writeLocalPref(KEY, zones.join(','))
-    writeQuery({ with: zones.join(',') || undefined })
+  /** the cities beside one's own, by their ids: a link's, else the kept ones */
+  let others = $state.raw((readQuery().get('with') ?? readLocalPref(KEY) ?? '').split(SEPARATOR))
+  function keep(ids: string[]) {
+    others = ids
+    writeLocalPref(KEY, ids.join(SEPARATOR))
+    writeQuery({ with: ids.join(SEPARATOR) || undefined })
   }
 
   let at = $state(thisMinute())
@@ -146,12 +146,15 @@
   }
 
   const ownPlace = $derived(places?.of(home))
-  // once each: a link may name a zone twice, by two of its names
-  const shown = $derived(
-    places
-      ? [...new Map([home, ...others].map(places.of).map((place) => [place.zone, place])).values()]
-      : [],
-  )
+  // once each, and only what is a place: a link may hold anything
+  const shown = $derived([
+    ...new Map(
+      [home, ...others].flatMap((id) => {
+        const place = places?.of(id)
+        return place && isZone(place.zone) ? [[place.id, place] as const] : []
+      }),
+    ).values(),
+  ])
   // the days' drawings change with the day and the cities, not with the slider
   const rows = $derived(
     shown.map((place) => ({
@@ -177,8 +180,14 @@
     })),
   )
 
-  const add = (place: Place) => keep([...others, place.zone])
-  const remove = (zone: string) => keep(others.filter((each) => places?.of(each).zone !== zone))
+  const add = (place: Place) => keep([...shown.slice(1), place].map(({ id }) => id))
+  const remove = (id: string) =>
+    keep(
+      shown
+        .slice(1)
+        .map((place) => place.id)
+        .filter((each) => each !== id),
+    )
 </script>
 
 {#if failure && !places}
@@ -214,7 +223,7 @@
         }}>{t('now')}</button
       >
       <CopyButton text={momentText(shown, at, lang)} label={t('copy')} />
-      <CityPicker {places} {at} taken={shown.map(({ zone }) => zone)} {time} {add} />
+      <CityPicker {places} {at} taken={shown.map(({ id }) => id)} {time} {add} />
     </div>
 
     <div class="board">
@@ -241,7 +250,7 @@
         </div>
       </div>
       <ul>
-        {#each rows as { place, work, change }, row (place.zone)}
+        {#each rows as { place, work, change }, row (place.id)}
           <li data-zone={place.zone}>
             <div class="name">
               <strong>{place.city}</strong>
@@ -274,7 +283,7 @@
                 type="button"
                 class="tool-button quiet icon"
                 aria-label={t('remove', { city: place.city })}
-                onclick={() => remove(place.zone)}><Icon icon={X} size={16} /></button
+                onclick={() => remove(place.id)}><Icon icon={X} size={16} /></button
               >
             {/if}
             {#if change}<p class="tool-note change">{changeText(place.zone, change)}</p>{/if}

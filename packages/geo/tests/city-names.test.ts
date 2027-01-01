@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import { LANGS } from '@gladoffice/i18n'
 import { describe, expect, it } from 'vitest'
-import { CITIES, findCity, searchCities } from '../cities'
-import { cityNamesEnglish } from './en'
-import { loadCityNames } from '.'
+import { CITIES, findCity, searchCities } from '../src/cities'
+import { cityNamesEnglish } from '../src/city-names/en'
+import { loadCityNames } from '../src/city-names'
 
 const keys = Object.keys(cityNamesEnglish).sort()
 

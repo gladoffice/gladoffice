@@ -21,6 +21,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@gladoffice/geo": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/platform": "*",
     "qrcode-generator": "^1.5.2",

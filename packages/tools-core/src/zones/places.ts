@@ -1,12 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
-// The places with a time zone of their own (docs/spec/tools.md, Time zones), named in the
-// interface languages: CLDR's zones and cities (tools/zone-places.mjs).
+// The cities whose time can be shown (docs/spec/tools.md, Time zones), named in the interface
+// languages: our table of capitals and large cities (@gladoffice/geo), then the city CLDR names each
+// other zone after (tools/zone-places.mjs).
+import { CITIES, cityLabel } from '@gladoffice/geo/cities'
+import { loadCityNames } from '@gladoffice/geo/city-names'
 import type { Lang } from '@gladoffice/i18n'
 import { regionAliases, regionName } from '@gladoffice/i18n/region-name'
 import { normalize, rank, type RankFields } from '@gladoffice/i18n/search-rank'
+import { CITY_ZONES } from './city-zones'
+import { isZone } from './is-zone'
 
-/** A city that stands for a time zone. */
+/** A city and its time zone. */
 export interface Place {
+  /** what an address and the settings keep: the zone it gives its name, else its English name */
+  id: string
   zone: string
   city: string
   /** its country or region; '' for UTC, and for a zone that is not in the list */
@@ -14,19 +21,23 @@ export interface Place {
 }
 
 interface Entry extends Place {
-  /** the zone's other names: a browser may answer with any of them */
-  names: string[]
   fields: RankFields
-  /** the city the country's time is known by, such as New York */
-  main: boolean
+  /** before the others of its country or region, when that is what was typed */
+  leads: boolean
 }
 
 export interface Places {
   lang: Lang
   all: readonly Entry[]
-  /** the place of a zone by any of its names; one not in the list is named after its identifier */
-  of: (zone: string) => Place
+  /** the place of an id, or of any name of a zone; a zone that is not in the list is named after
+   *  its identifier, and anything else is no place */
+  of: (id: string) => Place | undefined
 }
+
+/** the city a list begins with, where its zone is named after another */
+const FIRST: Readonly<Record<string, string>> = { CN: 'Beijing' }
+/** a city in a zone that is named after another country's */
+const REGIONS: Readonly<Record<string, string>> = { Pristina: 'XK' }
 
 type Names = Promise<{ default: string[] }>
 const english = (): Names => import('./cities/en.json')
@@ -58,39 +69,88 @@ const lastPart = (zone: string) => zone.split('/').at(-1)!.replaceAll('_', ' ')
 
 /** All places, named in an interface language. */
 export async function loadPlaces(lang: Lang): Promise<Places> {
-  const [{ default: rows }, { default: inEnglish }, { default: names }] = await Promise.all([
-    import('./places.json') as Promise<{ default: (string | number)[][] }>,
-    english(),
-    cities[lang](),
-  ])
-  const all = rows.map(([ids, region, main], at): Entry => {
-    const own = String(ids).split(' ')
-    const code = String(region)
-    const place = {
-      zone: own[0]!,
-      city: names[at]!,
-      region: code && regionName(code, lang),
-    }
-    const en = normalize(inEnglish[at]!)
+  const [{ default: rows }, { default: inEnglish }, { default: names }, localNames] =
+    await Promise.all([
+      import('./places.json') as Promise<{ default: (string | number)[][] }>,
+      english(),
+      cities[lang](),
+      loadCityNames(lang),
+    ])
+  const zones = rows.map(([ids, code, main], at) => ({
+    names: String(ids).split(' '),
+    code: String(code),
+    main: !!main,
+    city: names[at]!,
+    english: inEnglish[at]!,
+  }))
+  const entry = (
+    place: Omit<Place, 'region'>,
+    code: string,
+    inEnglish: string,
+    others: readonly string[],
+    leads: boolean,
+  ): Entry => {
+    const region = code && regionName(code, lang)
+    const en = normalize(inEnglish)
     return {
       ...place,
-      names: own,
-      main: !!main,
+      region,
+      leads,
       fields: {
         name: normalize(place.city),
         en,
-        others: [en, ...own.map((id) => normalize(lastPart(id)))],
-        context: normalize(
-          [place.region, ...(code ? regionAliases(code, lang) : ['GMT'])].join(' '),
-        ),
+        others: [en, ...others.map(normalize)],
+        context: normalize([region, ...(code ? regionAliases(code, lang) : ['GMT'])].join(' ')),
       },
     }
-  })
-  const byName = new Map(all.flatMap((entry) => entry.names.map((name) => [name, entry])))
+  }
+
+  const byId = new Map<string, Entry>()
+  const all: Entry[] = []
+  for (const zone of zones) {
+    const id = zone.names[0]!
+    const others = [zone.city, zone.english, ...zone.names.map(lastPart)]
+    // not by its older names: Chongqing once had a zone, which is Shanghai's now
+    const known = [zone.english, lastPart(id)].map(normalize)
+    const here = CITIES.filter(({ name }) => CITY_ZONES[name] === id)
+    // the city the zone is named after, which may have another spelling here; a zone named like
+    // its country (Panama, Maldives) has no city of its own, and ours stands for it
+    const own =
+      here.find(({ name, aliases = [] }) =>
+        [name, ...aliases].some((each) => known.includes(normalize(each))),
+      ) ?? (zone.code && zone.english === regionName(zone.code, 'en') ? here[0] : undefined)
+    let named: Entry | undefined
+    for (const city of here) {
+      const { name, aliases = [] } = city
+      const code = REGIONS[name] ?? zone.code
+      const place = entry(
+        { id: city === own ? id : name, zone: id, city: cityLabel(name, localNames) },
+        code,
+        name,
+        city === own ? [...aliases, ...others] : aliases,
+        FIRST[code] ? FIRST[code] === name : city === own && zone.main,
+      )
+      if (city === own) named = place
+      all.push(place)
+      byId.set(name, place)
+    }
+    if (!named) {
+      named = entry(
+        { id, zone: id, city: zone.city },
+        zone.code,
+        zone.english,
+        others,
+        zone.main && !FIRST[zone.code],
+      )
+      all.push(named)
+    }
+    for (const name of zone.names) byId.set(name, named)
+  }
   return {
     lang,
     all,
-    of: (zone) => byName.get(zone) ?? { zone, city: lastPart(zone), region: '' },
+    of: (id) =>
+      byId.get(id) ?? (isZone(id) ? { id, zone: id, city: lastPart(id), region: '' } : undefined),
   }
 }
 
@@ -98,6 +158,5 @@ export async function loadPlaces(lang: Lang): Promise<Places> {
 export const findPlaces = (places: Places, typed: string): Place[] =>
   rank(places.all, typed, ({ fields }) => fields, {
     lang: places.lang,
-    // "China" means Shanghai before Hong Kong, which it finds too
-    first: ({ main, region }) => main && normalize(region).includes(normalize(typed)),
+    first: ({ leads, region }) => leads && normalize(region).includes(normalize(typed)),
   })
