@@ -195,14 +195,14 @@ it('the widths a PDF gives a shaped font are those of its glyphs, to one unit', 
 })
 
 it('characters a weight or an axis draws with another glyph keep their width and text in a PDF', async () => {
-  const cases = [
-    { family: 'outfit', weight: 900, axes: {}, text: '$900' },
-    { family: 'rubik', weight: 700, axes: {}, text: '€700' },
+  const cases: { family: string; weight: number; axes?: Record<string, number>; text: string }[] = [
+    { family: 'outfit', weight: 900, text: '$900' },
+    { family: 'rubik', weight: 700, text: '€700' },
     { family: 'font1-geistserif', weight: 400, axes: { ELSH: 100 }, text: 'Fiji.' },
   ]
   const cut = subsetter(async () => readFileSync(fileURLToPath(subsetWasmUrl)))
   const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs')
-  for (const { family, weight, axes, text } of cases) {
+  for (const { family, weight, axes = {}, text } of cases) {
     const hosted = resolve(repo, 'packages/fonts/hosted', family)
     const list = JSON.parse(readFileSync(resolve(hosted, 'faces.json'), 'utf8')) as HostedFaces
     const [face] = [...sliceText(list, facesForWeight(list.faces, weight), text).keys()]
