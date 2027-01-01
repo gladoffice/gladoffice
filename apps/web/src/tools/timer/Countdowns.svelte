@@ -27,7 +27,7 @@
   } from './timers.svelte'
 
   const MINUTE = 60_000
-  const quick = [1, 3, 5, 10, 15, 20, 30, 45, 60]
+  const quick = [1, 3, 5, 10, 15, 30, 60]
 
   const lang = $derived(currentLang())
   const minutes = $derived(
@@ -136,7 +136,12 @@
         </label>
       {/each}
     </div>
-    <button type="submit" class="tool-button primary" disabled={!possible}>{t('start')}</button>
+    <!-- beside a countdown, its own button is the one to see -->
+    <button
+      type="submit"
+      class={['tool-button', !timers.list.length && 'primary']}
+      disabled={!possible}>{t('start')}</button
+    >
     <div class="quick">
       {#each quick as each (each)}
         <button type="button" class="tool-button" onclick={() => startTimer(each * MINUTE)}

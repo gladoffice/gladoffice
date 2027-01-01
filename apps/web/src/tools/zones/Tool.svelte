@@ -1,6 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { addDays } from '@gladoffice/i18n/calendar'
   import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
   import {
     changeNear,
