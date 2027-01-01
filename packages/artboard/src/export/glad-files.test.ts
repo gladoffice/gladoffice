@@ -270,10 +270,15 @@ describe('.glad schema 6 files', () => {
     expect(notes).toEqual(newNotes())
   })
 
-  it("a clip that stands still over its scene's transition is kept, as minor 1", async () => {
+  it.each([
+    [
+      "that stands still over its scene's transition",
+      { muted: true as const, still: true as const },
+    ],
+    ['that is a recorded voice', { voice: true as const }],
+  ])('a clip %s is kept, as minor 1', async (_, clip) => {
     const doc = deck(1)
     const src = 'data:video/webm;base64,GkXfowEAAAAAAAAf'
-    const clip = { muted: true as const, still: true as const }
     doc.pages[0]!.elements = [
       { ...createMedia({ kind: 'video', src, mimeType: 'video/webm' }), clip },
     ]

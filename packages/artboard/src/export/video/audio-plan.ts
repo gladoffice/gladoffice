@@ -15,7 +15,7 @@ import type { Step } from '../../animation/timeline'
 import { loopSoundOf } from '../../sound/loop-sound'
 import { documentSounds, isEffectSound } from '../../sound/sounds'
 import { clipSettings, clipSource, isVideo, validRate } from '../../video/model'
-import { duckEnvelope, type DuckPoints } from '../../video/duck'
+import { duckEnvelope, sceneVoices, type DuckPoints } from '../../video/duck'
 import { heldTime, pageClock, type PlannedPage, type VideoPlan } from './plan'
 
 /** a sound on the video's clock */
@@ -54,7 +54,7 @@ export interface PlannedSound {
   loop: boolean
   /** a video clip may have no sound at all: one that cannot be read is not named */
   quiet?: true
-  /** an audio track's clip: the lane it sits on */
+  /** an audio track's clip: the lane it sits on; `voice` for a scene's recorded voice too */
   lane?: AudioClip['track']
   /**
    * a video's media clip played faster or slower (docs/spec/video.md, 11): the source is
@@ -244,6 +244,7 @@ export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[
               ...(parts.length > 1 ? { before, after } : {}),
               ...(rate !== 1 ? { rate } : {}),
               ...(el.kind === 'video' ? { quiet: true as const } : {}),
+              ...(el.clip?.voice ? { lane: 'voice' as const } : {}),
             }),
           )
           before += duration
@@ -253,10 +254,11 @@ export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[
   }
   const clips = doc.audio
   // the tracks are on the whole video's clock: only a video of every scene in order has them
-  if (clips?.length && playsWholeDocument(doc, plan))
+  if (clips?.length && playsWholeDocument(doc, plan)) {
+    const voices = [...clips, ...sceneVoices(doc)]
     for (const c of clips) {
       if (!(c.duration > 0) || c.start >= plan.duration) continue
-      const duck = duckEnvelope(c, clips)
+      const duck = duckEnvelope(c, voices)
       const rate = validRate(c.rate) ? c.rate : 1
       out.push(
         sound({
@@ -278,6 +280,7 @@ export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[
         }),
       )
     }
+  }
   const part = plan.pages.some((p) => p.whole !== undefined)
   const heard = part ? out.flatMap((s) => within(s, plan.duration)) : out
   return heard.sort((a, b) => a.start - b.start)

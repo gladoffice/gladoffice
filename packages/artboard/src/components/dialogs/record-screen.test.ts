@@ -125,12 +125,11 @@ it('Record asks for the screen first, then the microphone, and only for what was
   await stopAt(4000)
   await vi.waitFor(() => expect(elements()).toHaveLength(1))
   expect(asked).toEqual(['screen'])
-  expect(editor.doc.audio).toBeUndefined()
 
   asked = []
   await record({ voice: true, camera: true })
   await stopAt(6000)
-  await vi.waitFor(() => expect(editor.doc.audio).toHaveLength(1))
+  await vi.waitFor(() => expect(elements()).toHaveLength(4))
   expect(asked).toEqual(['camera', 'screen', 'voice'])
   await vi.waitFor(() => expect(released()).toEqual([true, true, true, true]))
 })
@@ -161,11 +160,10 @@ it('the recording lands in one undo step and its zooms in another', async () => 
   expect(elements()[0]).toMatchObject({ width: 1920, height: 1080 })
   expect(editor.selection).toEqual([elements()[0]!.id])
   editor.undo()
-  expect(elements()).toHaveLength(1)
+  expect(elements()).toHaveLength(2)
   expect(effectsOf(elements()[0]!)).toHaveLength(0)
   editor.undo()
   expect(elements()).toHaveLength(0)
-  expect(editor.doc.audio ?? []).toHaveLength(0)
 })
 
 it('a recording of 25 minutes is three scenes, taken back by one undo after its zooms', async () => {
@@ -181,14 +179,18 @@ it('a recording of 25 minutes is three scenes, taken back by one undo after its 
   await vi.waitFor(() => expect(zooms()).toEqual([1, 1, 0]))
   expect(editor.doc.pages.map((page) => page.advanceAfter)).toEqual([600_000, 600_000, 300_000])
   expect(editor.pageIndex).toBe(0)
-  expect(elements()).toHaveLength(6)
-  expect(editor.doc.audio).toHaveLength(3)
+  expect(elements()).toHaveLength(9)
+  // a scene deleted takes its voice along, and undo brings it back
+  const voices = () => elements().filter((el) => el.type === 'media' && el.clip?.voice)
+  editor.deletePages([1])
+  expect(voices()).toHaveLength(2)
+  editor.undo()
+  expect(voices()).toHaveLength(3)
   editor.undo()
   expect(zooms()).toEqual([0, 0, 0])
   editor.undo()
   expect(editor.doc.pages).toHaveLength(1)
   expect(elements()).toHaveLength(0)
-  expect(editor.doc.audio ?? []).toHaveLength(0)
 })
 
 it('screen, voice and camera together stop at 380 MB, with a message, and land', async () => {
@@ -206,7 +208,7 @@ it('screen, voice and camera together stop at 380 MB, with a message, and land',
   screen!.ondataavailable(piece(1))
   expect(screen!.state).toBe('inactive')
   expect(lastToast()?.text).toBe('The recording stopped because it reached 380 MB.')
-  await vi.waitFor(() => expect(elements()).toHaveLength(1))
+  await vi.waitFor(() => expect(elements()).toHaveLength(2))
 })
 
 it('a recording past the 30 minutes of the video is offered as a file', async () => {
@@ -217,9 +219,12 @@ it('a recording past the 30 minutes of the video is offered as a file', async ()
     height: 1080,
     context: { exportFile } as never,
   })
+  clip.reading = vi.fn()
   await record()
   await stopAt(29 * 60_000 + 58_000)
   await vi.waitFor(() => expect(exportFile).toHaveBeenCalledOnce())
+  // an imported clip stays in memory for the visit
+  expect(clip.reading).not.toHaveBeenCalled()
   expect(lastToast()?.text).toBe('A video is at most 30 minutes long.')
   expect(editor.doc.pages).toHaveLength(1)
 })
@@ -288,7 +293,6 @@ it('a voice that cannot be read leaves the recording', async () => {
   await record({ voice: true })
   await stopAt(4000)
   await vi.waitFor(() => expect(elements()).toHaveLength(1))
-  expect(editor.doc.audio ?? []).toHaveLength(0)
   expect(ui.recording).toBeNull()
 })
 
@@ -304,9 +308,18 @@ it('a recording the video cannot take is offered as files', async () => {
   await record({ voice: true })
   await stopAt(4000)
   await vi.waitFor(() => expect(exportFile).toHaveBeenCalledTimes(2))
+  vi.spyOn(FakeRecorder, 'isTypeSupported').mockImplementation(
+    ((type: string) => !/^audio\/(webm|mp4)/.test(type)) as () => boolean,
+  )
+  // the dialog keeps the microphone on
+  await record()
+  await stopAt(8000)
+  await vi.waitFor(() => expect(exportFile).toHaveBeenCalledTimes(4))
   expect(exportFile.mock.calls.map(([file]) => file.name)).toEqual([
     'Screen Recording.webm',
     'Voice Recording.webm',
+    'Screen Recording.webm',
+    'Voice Recording.ogg',
   ])
   expect(elements()).toHaveLength(0)
 })

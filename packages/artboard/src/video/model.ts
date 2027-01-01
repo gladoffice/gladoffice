@@ -426,6 +426,7 @@ export function sanitizeMediaClip(v: unknown): MediaClip | undefined {
   ms('fadeIn')
   ms('fadeOut')
   if (c.still === true) out.still = true
+  if (c.voice === true) out.voice = true
   return Object.keys(out).length ? out : undefined
 }
 

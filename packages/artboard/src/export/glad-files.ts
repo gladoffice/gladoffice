@@ -109,7 +109,7 @@ const usesMinor1 = (el: unknown, depth = 0): boolean =>
     el.diagramParts !== undefined ||
     (typeof el.alt === 'string' && (el.type !== 'image' || el.alt.length > 250)) ||
     (isObject(el.connector) && el.connector.bend !== undefined) ||
-    (isObject(el.clip) && el.clip.still !== undefined) ||
+    (isObject(el.clip) && (el.clip.still ?? el.clip.voice) !== undefined) ||
     [el.animation, ...(Array.isArray(el.animations) ? el.animations : [])].some(
       (animation) => isObject(animation) && animation.pptxPreset !== undefined,
     ) ||
