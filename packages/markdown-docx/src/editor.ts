@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice. Moved from index.ts, so the Markdown parse worker
 // (markup-worker.ts) loads the editor without the Word exporter.
-import type { Editor as TiptapEditor, JSONContent, MarkdownToken } from '@tiptap/core'
+import type { Editor as TiptapEditor, Extensions, JSONContent, MarkdownToken } from '@tiptap/core'
 import type { marked } from 'marked'
 import { footnoteReader, NOTE_MARK } from './footnotes'
 import { holdsEscapedPipe, matchHtmlCode, writtenHtmlCode } from './html-code'
@@ -491,6 +491,8 @@ export async function withEditor<T>(
   contentType: 'markdown' | 'html',
   fn: (editor: TiptapEditor) => Promise<T> | T,
   footnotes = false,
+  /** more of the schema, for what Markdown has no form for */
+  more?: (core: typeof import('@tiptap/core')) => Extensions,
 ): Promise<T> {
   const mods = await modules(footnotes)
   // Parsing and serialization need the schema and state, never an image-loading view.
@@ -498,7 +500,9 @@ export async function withEditor<T>(
     // tiptap's stylesheet ships as apps/docs/src/renderer/tiptap.css (Trusted Types)
     injectCSS: false,
     element: null,
-    extensions: mods.extensions,
+    extensions: more
+      ? [...mods.extensions, ...more(await import('@tiptap/core'))]
+      : mods.extensions,
     content,
     contentType,
   })

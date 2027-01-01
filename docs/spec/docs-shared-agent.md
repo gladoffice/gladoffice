@@ -58,8 +58,7 @@ same restricted HTML as `insert_content`: headings, paragraphs, lists, tables, c
 blocks, quotes, inline emphasis and links) and opens it with
 `EditorContext.openNew(file, { background: true })` as a new, unsaved
 `<title>.docx` tab behind the current one, as Sheets' CSV output does
-(`agent-rpc.md`, Output in another tab). The HTML becomes a docx through the same
-HTML import as `.html` files and HTML `w:altChunk` parts (`docs-alt-chunks.md`); no
+(`agent-rpc.md`, Output in another tab). The HTML becomes a docx as HTML `w:altChunk` parts do (`docs-alt-chunks.md`); no
 resource is fetched. The current document is unchanged: the call is not an edit,
 needs no editable document, and is not part of the run's undo. The output tab is
 undone or closed on its own. The tool is advertised only when the mount has

@@ -45,6 +45,12 @@ export function htmlToMarkdown(html: string): Promise<string> {
   return withEditor(html, 'html', (editor) => writtenMarkdown(editor))
 }
 
+/** HTML → a document for `mapDocToSaveBlocks`, with the look noted on its elements (html-look.ts). */
+export async function htmlToDocument(html: string): Promise<JSONContent> {
+  const { lookExtensions } = await import('./html-look')
+  return withEditor(html, 'html', (editor) => editor.getJSON(), false, lookExtensions)
+}
+
 /** Markdown, or a document of the shared schema, → an HTML page. */
 export function markdownToHtml(
   source: string | JSONContent,

@@ -1,17 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
-// HTML into a Word document through the Markdown import: `.html` files, HTML
-// `w:altChunk` parts (docs/spec/docs-alt-chunks.md) and the AI's create_document
-// (docs/spec/docs-shared-agent.md) share it.
+// HTML into a Word document: `.html` files through the Markdown import, HTML `w:altChunk`
+// parts (docs/spec/docs-alt-chunks.md) and the AI's create_document
+// (docs/spec/docs-shared-agent.md) with their colours.
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { encodeText } from '@gladoffice/platform'
 import { numberListItems } from '@gladoffice/docs-core/editor/list-starts'
 import { MARKUP_LIMITS, assertHtmlNesting } from '@gladoffice/markdown-docx/off-thread'
+import { buildBlankDocx, parseDocx, saveDocx } from '@gladoffice/docx-engine'
+import { defaultPaper } from '@gladoffice/platform/region-settings'
 import {
   importMarkdownFile,
+  inlineImage,
   type MarkdownDiagnostic,
   type MarkdownImportResult,
 } from './markdown-files'
 import { FILE_TOO_COMPLEX, FILE_TOO_LARGE } from './markdown-metadata'
+import { noteLook } from './html-look'
 import { readPage } from './html-page'
 
 const ACTIVE = 'script,iframe,object,embed,form,input,button,video,audio,canvas,svg'
@@ -32,13 +36,15 @@ interface HtmlImportOptions {
 
 /**
  * Detached parsing never mounts authored nodes, runs scripts or fetches resources.
- * The Markdown import embeds only `data:` pictures; any other picture becomes its
+ * Both ways to Word embed only `data:` pictures; any other picture becomes its
  * alternative text, so nothing is requested later either.
  */
-export async function importHtml(
+function readHtml(
   text: string,
-  options: HtmlImportOptions = {},
-): Promise<MarkdownImportResult> {
+  options: HtmlImportOptions,
+):
+  | { ok: true; html: Document; diagnostics: MarkdownDiagnostic[] }
+  | { ok: false; diagnostics: MarkdownDiagnostic[] } {
   // the Markdown limits (docs/spec/quality.md, Malformed files): Tiptap's HTML parse needs
   // a DOM, so it stays on the page, after a size check and an element count
   if (text.length > MARKUP_LIMITS.maxChars)
@@ -89,6 +95,16 @@ export async function importHtml(
     if (texts.length) diagnostics.push({ ...diagnostic(code, 'warning'), path: texts.join(', ') })
   }
   splitAtNumbers(html.body)
+  return { ok: true, html, diagnostics }
+}
+
+export async function importHtml(
+  text: string,
+  options: HtmlImportOptions = {},
+): Promise<MarkdownImportResult> {
+  const read = readHtml(text, options)
+  if (!read.ok) return read
+  const { html, diagnostics } = read
   const { htmlToMarkdown } = await import('@gladoffice/markdown-docx')
   const markdown = await htmlToMarkdown(html.body.innerHTML)
   const imported = await importMarkdownFile(encodeText(markdown, 'utf-8', false))
@@ -116,14 +132,24 @@ function splitAtNumbers(root: Element): void {
   }
 }
 
-/** The converted Word bytes, or null when the HTML cannot be imported. */
+/**
+ * HTML that is not saved back as HTML goes to Word without the step through Markdown text, which
+ * has no colours. Null when it cannot be imported.
+ */
 export async function htmlToDocxBytes(
   text: string,
   options: HtmlImportOptions = {},
 ): Promise<Uint8Array | null> {
   try {
-    const imported = await importHtml(text, options)
-    return imported.ok ? imported.docxBytes : null
+    const read = readHtml(text, options)
+    if (!read.ok) return null
+    const { body } = read.html
+    noteLook(body)
+    const { htmlToDocument, mapDocToSaveBlocks } = await import('@gladoffice/markdown-docx')
+    const document = await htmlToDocument(body.innerHTML)
+    const blank = await parseDocx(await buildBlankDocx({ paperSize: defaultPaper() }))
+    const mapping = await mapDocToSaveBlocks(document, blank, inlineImage, undefined, true)
+    return await saveDocx(blank, mapping.blocks, mapping.options)
   } catch {
     return null
   }

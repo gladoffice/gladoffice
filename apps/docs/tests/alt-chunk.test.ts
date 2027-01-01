@@ -137,6 +137,53 @@ describe('HTML w:altChunk', () => {
     expect(fetch).not.toHaveBeenCalled()
   })
 
+  it('an altChunk keeps the colours, fills and alignment its elements name', async () => {
+    const { parsed } = await open(
+      await hostDocx(
+        '<h2 style="color:#1F4E79;text-align:center">Report</h2>' +
+          '<p>Plain <span style="color:red">red <span style="color:black">black</span></span> ' +
+          '<span style="background:yellow"><b>marked</b></span> <font color="#00aa00">green</font></p>' +
+          '<div align="right" style="background-color:#EEEEEE"><div>Boxed</div><p>Left again</p></div>' +
+          '<center><p style="text-align:left">Left in the centre</p></center>' +
+          '<table><tr bgcolor="#1F4E79" style="color:#FFFFFF"><th>Head</th><th style="background:#C00000">Own</th></tr>' +
+          '<tr><td style="background-color:#FFF2CC;text-align:right"><p>1</p></td><td align="center">2</td></tr></table>' +
+          '<p style="color:white">White on a fill of a style sheet</p>',
+      ),
+    )
+    const blocks = parsed.blocks.filter((block) => block.altChunk)
+    const run = (text: string) =>
+      blocks.flatMap((block) => block.runs ?? []).find((each) => each.text.trim() === text)
+    expect(blocks[0]).toMatchObject({ type: 'heading', format: { align: 'center' } })
+    expect(run('Report')?.color).toBe('1F4E79')
+    expect(run('Plain')?.color).toBeUndefined()
+    expect(run('red')?.color).toBe('FF0000')
+    expect(run('black')?.color).toBeUndefined()
+    expect(run('marked')).toMatchObject({ shading: 'FFFF00', bold: true })
+    expect(run('green')?.color).toBe('00AA00')
+    expect(blocks[2]).toMatchObject({ format: { align: 'right', shadingFill: 'EEEEEE' } })
+    expect(run('Boxed')?.shading).toBeUndefined()
+    expect(blocks[3]).toMatchObject({ format: { align: 'right', shadingFill: 'EEEEEE' } })
+    expect(blocks[4].format?.align ?? 'left').toBe('left')
+    const [head, row] = blocks.find((block) => block.table)!.table!.rows
+    expect(head.map((cell) => cell.fill)).toEqual(['1F4E79', 'C00000'])
+    expect(head[0].richParas?.[0].runs?.[0]).toMatchObject({ color: 'FFFFFF' })
+    expect(row.map((cell) => cell.fill)).toEqual(['FFF2CC', undefined])
+    expect(row.map((cell) => cell.richParas?.[0].align)).toEqual(['right', 'center'])
+    // white text whose fill cannot be read would be lost on the page
+    expect(run('White on a fill of a style sheet')?.color).toBeUndefined()
+  })
+
+  it('an unsafe link in an altChunk is its text', async () => {
+    const { parsed } = await open(
+      await hostDocx(
+        '<p><a href="javascript:alert(1)">Click</a> <a href="https://a.test/">site</a></p>',
+      ),
+    )
+    expect(visibleText(parsed.blocks)).toContain('Click site')
+    expect(JSON.stringify(parsed.blocks)).not.toContain('javascript')
+    expect(JSON.stringify(parsed.blocks)).toContain('https://a.test/')
+  })
+
   it('shows merged altChunk table cells unmerged', async () => {
     const { parsed } = await open(
       await hostDocx(
