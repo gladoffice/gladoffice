@@ -87,6 +87,11 @@ describe('image text wrap (wp:anchor)', () => {
     )
     const doc = await parseDocx(await buildDocx({ bodyXml: withLn, withImage: true }))
     expect(doc.blocks[0].imageBorder).toEqual({ color: 'FFD428', widthPt: 2.25 })
+    const themed = withLn.replace('<a:srgbClr val="FFD428"/>', '<a:schemeClr val="tx1"/>')
+    expect(
+      (await parseDocx(await buildDocx({ bodyXml: themed, withImage: true }))).blocks[0]
+        .imageBorder,
+    ).toEqual({ color: '000000', widthPt: 2.25 })
     const noFill = withLn.replace(
       '<a:solidFill><a:srgbClr val="FFD428"/></a:solidFill>',
       '<a:noFill/>',
@@ -95,6 +100,28 @@ describe('image text wrap (wp:anchor)', () => {
       (await parseDocx(await buildDocx({ bodyXml: noFill, withImage: true }))).blocks[0]
         .imageBorder,
     ).toBeUndefined()
+  })
+
+  it('reads the round corners and the shadow of a picture', async () => {
+    const effectsOf = async (spPr: string) => {
+      const bodyXml = ANCHOR_SQUARE_RIGHT_XML.replace(
+        '</pic:blipFill></pic:pic>',
+        `</pic:blipFill><pic:spPr>${spPr}</pic:spPr></pic:pic>`,
+      )
+      return (await parseDocx(await buildDocx({ bodyXml, withImage: true }))).blocks[0].imageEffects
+    }
+    const geom = (prst: string, adj = '') =>
+      `<a:prstGeom prst="${prst}"><a:avLst>${adj}</a:avLst></a:prstGeom>`
+    expect(await effectsOf(geom('roundRect'))).toEqual({ corners: 0.16667 })
+    expect(await effectsOf(geom('roundRect', '<a:gd name="adj" fmla="val 8594"/>'))).toEqual({
+      corners: 0.08594,
+    })
+    expect(await effectsOf(geom('ellipse'))).toEqual({ corners: 'ellipse' })
+    expect(await effectsOf(geom('rect'))).toBeUndefined()
+    const shadow = '<a:outerShdw dist="95250" dir="0"><a:prstClr val="black"/></a:outerShdw>'
+    expect(await effectsOf(`${geom('rect')}<a:effectLst>${shadow}</a:effectLst>`)).toEqual({
+      shadow: { xPx: 10, yPx: 0, blurPx: 0, hex: '000000' },
+    })
   })
 
   it('derives the float side from wrapText and far posOffset (tdf#97090)', async () => {

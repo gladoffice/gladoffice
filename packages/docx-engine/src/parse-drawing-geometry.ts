@@ -98,7 +98,9 @@ export function lineBoxOf(
   const cy = ext ? parseInt(attrsOf(ext)['cy'] ?? '', 10) : NaN
   if (Number.isFinite(cx) && cx > 0) box.widthPx = Math.round((cx * (ctm?.sx ?? 1)) / EMU_PER_PX)
   const straight = box.prst === 'line' || box.prst === 'lineArrow' || box.prst === 'lineArrowDouble'
-  const vertical = straight && cx === 0 && Number.isFinite(cy) && cy > 0
+  // one drawn by hand leans a pixel or two: a box that narrow would cut its stroke and arrowhead
+  const narrow = cx * (ctm?.sx ?? 1) <= 3 * EMU_PER_PX && cx * 20 < cy
+  const vertical = straight && cy > 0 && narrow
   // flips apply at any height: Word's horizontal lines carry cy="0", and a
   // flipH there still reverses which tip holds the arrow
   applyXfrmFlips(box, xfrmAttrs)

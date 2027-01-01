@@ -7,6 +7,8 @@ import type { CharIndents } from '../types'
 import type { Locks } from './control-locks'
 import type { DocumentPass } from './document-pass'
 import type { SpacingLines } from './line-units'
+import type { ShapeGradient } from './shape-gradient'
+import type { ShapeShadow } from './shape-shadow'
 
 /** An inline content control: its properties as written and the text it held. */
 export interface InlineSdt {
@@ -267,11 +269,21 @@ declare module '../types' {
     imageRId?: string
   }
 
+  interface ImageEffects {
+    shadow?: ShapeShadow
+    /** the radius of round corners over the shorter side, or a picture cut to an ellipse */
+    corners?: number | 'ellipse'
+  }
+
   interface TextboxDisplay {
     /** Cell boxes move together. The first carries the drawings for a copy without a source cell. */
     cellDrawings?: string[]
-    /** Rounded callout preset adjustments from a:avLst. */
+    /** the preset's own adjustments from a:avLst */
     adjust?: Record<string, number>
+    /** the gradient `fill` stands for, display-only */
+    gradient?: ShapeGradient
+    /** display-only */
+    shadow?: ShapeShadow
     /** floating VML WordArt (fitshape textpath, e.g. a body watermark): the box draws the
      *  string stretched to its size instead of its paragraphs, display-only */
     wordArt?: WordArtPaint

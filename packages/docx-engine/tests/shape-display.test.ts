@@ -193,6 +193,16 @@ describe('anchored connectors', () => {
     expect(box!.heightPx).toBe(100)
   })
 
+  it('a line that leans by a pixel is drawn in the band of a vertical one', async () => {
+    const lineOf = async (cx: number) => {
+      const shape = wsp({ prst: 'straightConnector1', cx, cy: 952500, xfrmAttrs: ' flipH="1"' })
+      const bodyXml = anchorParagraph(shape, { extCx: cx, extCy: 952500 })
+      return (await parseDocx(await buildDocx({ bodyXml }))).blocks[0].textboxes![0]
+    }
+    expect(await lineOf(635)).toMatchObject({ lineVert: true, widthPx: 12, heightPx: 100 })
+    expect(await lineOf(95250)).toMatchObject({ lineDiag: true, widthPx: 10 })
+  })
+
   it('a shallow flipped connector still renders as a line box', async () => {
     const doc = await parseDocx(
       await buildDocx({

@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { t } from '../../i18n/locale'
-import type { ChartDisplay } from '@gladoffice/docx-engine'
+import type { ChartDisplay, ChartSeries } from '@gladoffice/docx-engine'
 import {
+  allSeries,
   seriesColor,
   maxNum,
   minNum,
   SVG_NS,
-  niceStep,
   type ChartGeom,
   PT_TO_PX,
   wrapChartText,
@@ -16,17 +16,38 @@ import {
   formatDataLabel,
   formatAxisValue,
 } from './chart'
+import { plotDepth } from './chart-depth'
+import { cutToPlot, drawMarker, drawSeriesLine } from './chart-lines'
+import { axisScale, places, stepsUp, tickEnds, type AxisScale } from './chart-scale'
 
-/** axis lines: value axis at the plot edge, category axis on the zero line */
+/** axis lines: value axis at the plot edge, category axis on the zero line; `marks` are the places
+ * of their tick marks, across and down */
 export function drawAxisLines(
   svg: SVGElement,
   chart: ChartDisplay,
   geom: ChartGeom,
   zeroY: number,
   zeroX: number,
+  marks: { x: number[]; y: number[] },
+  /** the side of the value axis that is away from the plot */
+  out: 1 | -1 = -1,
 ): void {
   const xLine = chart.xAxis && !chart.xAxis.deleted ? chart.xAxis.line : undefined
   const yLine = chart.yAxis && !chart.yAxis.deleted ? chart.yAxis.line : undefined
+  const xEnds = xLine && tickEnds(chart.xAxis, 1)
+  const yEnds = yLine && tickEnds(chart.yAxis, out)
+  const tick = (x1: number, y1: number, x2: number, y2: number, line: string) =>
+    svgEl(svg, 'line', {
+      x1: String(x1),
+      y1: String(y1),
+      x2: String(x2),
+      y2: String(y2),
+      class: 'doc-chart-tick',
+      stroke: `#${line}`,
+      'stroke-width': '1',
+    })
+  if (xEnds) for (const x of marks.x) tick(x, zeroY + xEnds[0], x, zeroY + xEnds[1], xLine)
+  if (yEnds) for (const y of marks.y) tick(zeroX + yEnds[0], y, zeroX + yEnds[1], y, yLine)
   if (xLine) {
     svgEl(svg, 'line', {
       x1: String(geom.left),
@@ -59,10 +80,7 @@ export function drawDataTable(
   headW: number,
   textPx: (text: string, fontPx: number) => number,
 ): void {
-  const cols = maxNum(
-    chart.series.map((s) => s.values.length),
-    Math.max(chart.categories.length, 1),
-  )
+  const cols = columnCount(chart)
   const rowH = fontPx * 1.6
   const style = chartTextStyle(table.font?.fontPt, table.font?.color)
   const x1 = geom.left
@@ -70,7 +88,8 @@ export function drawDataTable(
   const xEnd = geom.width - geom.right
   const slotW = (xEnd - x1) / cols
   const yTop = geom.height - geom.bottom
-  const yEnd = yTop + rowH * (chart.series.length + 1)
+  const series = allSeries(chart)
+  const yEnd = yTop + rowH * (series.length + 1)
   const stroke = `#${table.line ?? '000000'}`
   const line = (xa: number, ya: number, xb: number, yb: number) =>
     svgEl(svg, 'line', {
@@ -89,7 +108,7 @@ export function drawDataTable(
     line(xEnd, yTop, xEnd, yEnd)
   }
   if (table.horz) {
-    for (let r = 1; r <= chart.series.length; r++) line(x0, yTop + rowH * r, xEnd, yTop + rowH * r)
+    for (let r = 1; r <= series.length; r++) line(x0, yTop + rowH * r, xEnd, yTop + rowH * r)
   }
   if (table.vert) {
     for (let c = 0; c < cols; c++) line(x1 + slotW * c, yTop, x1 + slotW * c, yEnd)
@@ -111,7 +130,7 @@ export function drawDataTable(
     if (c < cols) cell(x1 + slotW * c + slotW / 2, yTop, cat, 'middle')
   })
   const nameX = fontPx * (table.keys ? 1.14 : 0.35)
-  chart.series.forEach((ser, s) => {
+  series.forEach((ser, s) => {
     const y = yTop + rowH * (s + 1)
     if (table.keys) {
       svgEl(svg, 'rect', {
@@ -162,8 +181,22 @@ export function stackSums(
   return { pos, neg, abs }
 }
 
-/** the value axis of the bar / line / area charts */
-function valueScale(chart: ChartDisplay, cols: number) {
+const numbers = (series: ChartSeries[]): number[] =>
+  series.flatMap((s) => s.values).filter((v): v is number => v !== null)
+
+/** whether the chart has series on a value axis at the right */
+export const hasRightAxis = (chart: ChartDisplay): boolean =>
+  !!chart.rightAxis && allSeries(chart).some((s) => s.right)
+
+/** the left or the right value axis of the bar / line / area charts, `plotH` high */
+function valueScale(
+  chart: ChartDisplay,
+  cols: number,
+  plotH: number,
+  labelPx: number,
+  right = false,
+) {
+  const first = !!chart.series[0]?.right === right
   const stacked =
     (chart.kind === 'bar' || chart.kind === 'area' || chart.kind === 'line') &&
     chart.grouping !== undefined
@@ -172,37 +205,35 @@ function valueScale(chart: ChartDisplay, cols: number) {
   // percentStacked: each value becomes its share of the category's absolute total
   const norm = (value: number, c: number) =>
     pct ? (sums!.abs[c] > 0 ? (value / sums!.abs[c]) * 100 : 0) : value
-  const values = stacked
-    ? [...sums!.pos.map(norm), ...sums!.neg.map(norm)]
-    : chart.series.flatMap((s) => s.values).filter((v): v is number => v !== null)
-  // Non-negative clustered columns: Word leaves 5% headroom with at most ten intervals.
-  const rawMax = maxNum(values, 0)
-  const rawMin = minNum(values, 0)
-  const autoColumn = chart.kind === 'bar' && !stacked && rawMin === 0
-  const targetMax = autoColumn ? rawMax * 1.05 : rawMax
-  const step = niceStep((targetMax - rawMin) / (autoColumn ? 10 : 5) || 1)
-  const min = Math.floor(rawMin / step) * step
-  // Word/LO leave headroom: the top tick sits strictly above the data maximum
-  // (percent axes stop at 100%)
-  let max = Math.ceil(targetMax / step) * step || step
-  if (!pct && rawMax > 0 && max <= rawMax + 1e-9) max += step
-  return { stacked, pct, norm, min, step, span: max - min || 1 }
+  const own = stacked ? [...sums!.pos.map(norm), ...sums!.neg.map(norm)] : numbers(chart.series)
+  const lines = numbers((chart.lines ?? []).filter((s) => !!s.right === right))
+  const values = first ? own.concat(lines) : lines
+  const lo = stacked && first ? minNum(values, 0) : minNum(values, Infinity)
+  const most = stepsUp(plotH, labelPx)
+  const hi = maxNum(values, -Infinity)
+  const axis = right ? chart.rightAxis : chart.yAxis
+  const scale = axisScale(lo, hi, most, axis, pct && first, chart.depth && 0)
+  const labels = scale.marks.map((v) => formatAxisValue(v) + (pct && first ? '%' : ''))
+  return { stacked, norm, axis, labels, ...scale }
 }
 
 /** from the value labels to the plot, in em of the labels */
 export const LABEL_GAP_EM = 0.91
 
-/** the texts left of the plot */
-export function yLabels(chart: ChartDisplay): string[] {
+/** the texts left or right of a plot `plotH` high */
+export function yLabels(
+  chart: ChartDisplay,
+  plotH: number,
+  labelPx: number,
+  right = false,
+): string[] {
   if (chart.kind === 'bar' && chart.horizontal) return chart.categories
-  const { min, step, span, pct } = valueScale(chart, columnCount(chart))
-  const ends = [min, min + step, min + span - step, min + span]
-  return ends.map((v) => formatAxisValue(v) + (pct ? '%' : ''))
+  return valueScale(chart, columnCount(chart), plotH, labelPx, right).labels
 }
 
 const columnCount = (chart: ChartDisplay): number =>
   maxNum(
-    chart.series.map((s) => s.values.length),
+    allSeries(chart).map((s) => s.values.length),
     Math.max(chart.categories.length, 1),
   )
 
@@ -218,49 +249,80 @@ export function barPlaces(
 }
 
 /** bar / line / area charts share the same axes and scale */
-export function drawAxes(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom): void {
+export function drawAxes(svg: SVGElement, chart: ChartDisplay, flat: ChartGeom): void {
   const cols = columnCount(chart)
-  const { stacked, pct, norm, min, step, span } = valueScale(chart, cols)
+  const { geom, back, grid: drawGrid, bar: drawBar } = plotDepth(svg, chart, flat, cols, false)
   const plotW = geom.width - geom.left - geom.right
   const plotH = geom.height - geom.top - geom.bottom
-  const yOf = (v: number) => geom.top + plotH - ((v - min) / span) * plotH
-  const slotW = plotW / cols
+  const left = valueScale(chart, cols, plotH, geom.labelPx)
+  const right = hasRightAxis(chart) ? valueScale(chart, cols, plotH, geom.labelPx, true) : undefined
+  const placeOn = (scale: typeof left) => (v: number) => geom.top + plotH * (1 - scale.at(v))
+  const first = (chart.series[0]?.right && right) || left
+  const { stacked, norm } = first
+  const yOf = placeOn(first)
+  const zeroY = yOf(first.zero)
+  const edges = !!chart.midCat && chart.kind !== 'bar' && cols > 1
+  const slotW = plotW / (edges ? cols - 1 : cols)
+  const xAt = (c: number) => geom.left + slotW * (c + (edges ? 0 : 0.5))
+  const drawLine = (
+    ser: ChartSeries,
+    s: number,
+    scale: AxisScale,
+    markers: boolean,
+    valueOf = (value: number, _c: number) => value,
+  ) => {
+    const points = ser.values.slice(0, cols).flatMap((value, c) => {
+      if (value === null) return []
+      const v = valueOf(value, c)
+      return [{ at: [xAt(c), geom.top + plotH * (1 - scale.beyond(v))], on: scale.has(v) }]
+    })
+    const color = seriesColor(chart, s)
+    const plot = points.every(({ on }) => on) ? svg : cutToPlot(svg, geom)
+    const line = points.map(({ at }) => at)
+    drawSeriesLine(plot, ser, line, color)
+    if (!markers) return
+    for (const { at, on } of points) if (on) drawMarker(svg, ser, s, at[0], at[1], color)
+  }
 
   // horizontal gridlines with value labels; a parsed value axis without
   // c:majorGridlines draws none, like Word
   const grid = chart.yAxis?.gridLine
   const labelPx = geom.labelPx
-  const yStyle = chartTextStyle(chart.yAxis?.fontPt, chart.yAxis?.color)
   const xStyle = chartTextStyle(chart.xAxis?.fontPt, chart.xAxis?.color)
-  const steps = Math.max(1, Math.round(span / step))
-  for (let i = 0; i <= steps; i++) {
-    const v = min + step * i
-    const y = yOf(v)
-    if (!chart.yAxis || grid !== undefined) {
-      svgEl(svg, 'line', {
-        x1: String(geom.left),
-        y1: String(y),
-        x2: String(geom.width - geom.right),
-        y2: String(y),
-        class: 'doc-chart-grid',
-        ...(grid ? { style: `stroke:#${grid}` } : {}),
-      })
-    }
-    if (chart.yAxis?.deleted) continue
-    svgEl(
-      svg,
-      'text',
-      {
-        x: String(geom.left - LABEL_GAP_EM * labelPx),
-        y: String(y + labelPx * 0.3),
-        class: 'doc-chart-axis-label',
-        'text-anchor': 'end',
-        ...yStyle,
-      },
-      formatAxisValue(v) + (pct ? '%' : ''),
+  if (!chart.yAxis || grid !== undefined)
+    for (const v of left.marks)
+      drawGrid(geom.left, placeOn(left)(v), plotW, grid ? { style: `stroke:#${grid}` } : {})
+  for (const scale of right ? [left, right] : [left]) {
+    if (scale.axis?.deleted) continue
+    const gap = LABEL_GAP_EM * labelPx
+    scale.marks.forEach((v, i) =>
+      svgEl(
+        svg,
+        'text',
+        {
+          x: String(scale === left ? geom.left - gap : geom.left + plotW + gap),
+          y: String(placeOn(scale)(v) + labelPx * 0.3),
+          class: 'doc-chart-axis-label',
+          'text-anchor': scale === left ? 'end' : 'start',
+          ...chartTextStyle(scale.axis?.fontPt, scale.axis?.color),
+        },
+        scale.labels[i],
+      ),
     )
   }
-  drawAxisLines(svg, chart, geom, yOf(0), geom.left)
+  // those of very many categories would be one black band
+  const every = Math.ceil(6 / slotW)
+  drawAxisLines(svg, chart, geom, placeOn(left)(left.zero), geom.left, {
+    x: places(geom.left, geom.left + plotW, edges ? cols : cols + 1).filter(
+      (_, i) => i % every === 0,
+    ),
+    y: left.marks.map(placeOn(left)),
+  })
+  if (right) {
+    const beside = { ...chart, xAxis: undefined, yAxis: chart.rightAxis }
+    const marks = { x: [], y: right.marks.map(placeOn(right)) }
+    drawAxisLines(svg, beside, geom, 0, geom.left + plotW, marks, 1)
+  }
 
   // category labels
   chart.categories.forEach((cat, c) => {
@@ -271,7 +333,7 @@ export function drawAxes(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom):
         svg,
         'text',
         {
-          x: String(geom.left + slotW * c + slotW / 2),
+          x: String(xAt(c)),
           y: String(
             geom.height - geom.bottom + Math.round(labelPx * 1.6) + k * Math.round(labelPx * 1.2),
           ),
@@ -316,13 +378,9 @@ export function drawAxes(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom):
         const to = from + v
         const y0 = yOf(from)
         const y1 = yOf(to)
-        svgEl(svg, 'rect', {
-          x: String(geom.left + slotW * (c + bar.at(0))),
-          y: String(Math.min(y0, y1)),
-          width: String(slotW * bar.width),
-          height: String(Math.max(1, Math.abs(y0 - y1))),
-          fill: seriesColor(chart, s),
-        })
+        const x = geom.left + slotW * (c + bar.at(0))
+        const high = Math.max(1, Math.abs(y0 - y1))
+        drawBar(x, Math.min(y0, y1), slotW * bar.width, high, seriesColor(chart, s))
         if (valueLabels && Math.abs(y0 - y1) >= valueLabelPx) {
           drawValueLabel(
             geom.left + slotW * c + slotW / 2,
@@ -340,19 +398,15 @@ export function drawAxes(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom):
       ser.values.forEach((value, c) => {
         if (value === null) return
         const x = geom.left + slotW * (c + bar.at(s))
-        const y0 = yOf(0)
+        const y0 = zeroY
         const y1 = yOf(value)
-        svgEl(svg, 'rect', {
-          x: String(x),
-          y: String(Math.min(y0, y1)),
-          width: String(slotW * bar.width),
-          height: String(Math.max(1, Math.abs(y0 - y1))),
-          fill: seriesColor(chart, s),
-        })
+        const high = Math.max(1, Math.abs(y0 - y1))
+        drawBar(x, Math.min(y0, y1), slotW * bar.width, high, seriesColor(chart, s))
         if (valueLabels) {
+          // above the middle of a bar with a depth
           drawValueLabel(
-            x + (slotW * bar.width) / 2,
-            value >= 0 ? Math.min(y0, y1) - 3 : Math.max(y0, y1) + valueLabelPx,
+            x + (slotW * bar.width + back.x) / 2,
+            value >= 0 ? Math.min(y0, y1) - 3 - back.y / 2 : Math.max(y0, y1) + valueLabelPx,
             value,
           )
         }
@@ -362,7 +416,6 @@ export function drawAxes(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom):
     // stacked / 100% stacked area: each band fills between the running total
     // below it and its own cumulated top (empty cells count as 0, like Excel)
     const bases = new Array<number>(cols).fill(0)
-    const xAt = (c: number) => geom.left + slotW * c + slotW / 2
     chart.series.forEach((ser, s) => {
       const tops = bases.map((b, c) => b + norm(ser.values[c] ?? 0, c))
       const upper = tops.map((v, c) => `${xAt(c)},${yOf(v)}`)
@@ -370,14 +423,6 @@ export function drawAxes(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom):
       svgEl(svg, 'polygon', {
         points: [...upper, ...lower].join(' '),
         fill: seriesColor(chart, s),
-        'fill-opacity': '0.35',
-        stroke: 'none',
-      })
-      svgEl(svg, 'polyline', {
-        points: upper.join(' '),
-        fill: 'none',
-        stroke: seriesColor(chart, s),
-        'stroke-width': '2',
       })
       tops.forEach((v, c) => (bases[c] = v))
     })
@@ -387,94 +432,21 @@ export function drawAxes(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom):
     const bases = new Array<number>(cols).fill(0)
     chart.series.forEach((ser, s) => {
       const points = ser.values
-        .map((value, c) => {
-          if (value === null || c >= cols) return null
-          const v = stacked ? bases[c] + norm(value, c) : value
-          if (stacked) bases[c] = v
-          return `${geom.left + slotW * c + slotW / 2},${yOf(v)}`
-        })
-        .filter((p): p is string => p !== null)
-      if (points.length === 0) return
+        .slice(0, cols)
+        .flatMap((value, c) => (value === null ? [] : [[xAt(c), yOf(value)]]))
       if (chart.kind === 'area' && points.length > 1) {
-        const first = points[0].split(',')[0]
-        const last = points[points.length - 1].split(',')[0]
-        svgEl(svg, 'polygon', {
-          points: `${first},${yOf(0)} ${points.join(' ')} ${last},${yOf(0)}`,
-          fill: seriesColor(chart, s),
-          'fill-opacity': '0.35',
-          stroke: 'none',
-        })
+        const [from, to] = [points[0][0], points[points.length - 1][0]]
+        const outline = [[from, zeroY], ...points, [to, zeroY]]
+        svgEl(svg, 'polygon', { points: outline.join(' '), fill: seriesColor(chart, s) })
+        return
       }
-      svgEl(svg, 'polyline', {
-        points: points.join(' '),
-        fill: 'none',
-        stroke: seriesColor(chart, s),
-        'stroke-width': '2',
-      })
-      if (chart.markers) {
-        for (const p of points) {
-          const [x, y] = p.split(',')
-          drawMarker(svg, Number(x), Number(y), s, seriesColor(chart, s))
-        }
-      }
+      drawLine(ser, s, first, !!chart.markers, (value, c) =>
+        stacked ? (bases[c] += norm(value, c)) : value,
+      )
     })
   }
-}
 
-/** c:marker/c:size default (5pt) in px */
-const MARKER_PX = (5 * 96) / 72
-
-/** Office's automatic marker symbol sequence by series index */
-const MARKER_SHAPES = ['diamond', 'square', 'triangle', 'x', 'star', 'circle', 'plus', 'dash']
-
-export function drawMarker(svg: Element, x: number, y: number, s: number, color: string): void {
-  const h = MARKER_PX / 2
-  const shape = MARKER_SHAPES[s % MARKER_SHAPES.length]
-  const line = (x1: number, y1: number, x2: number, y2: number) =>
-    svgEl(svg, 'line', {
-      x1: String(x1),
-      y1: String(y1),
-      x2: String(x2),
-      y2: String(y2),
-      stroke: color,
-      'stroke-width': '1.5',
-    })
-  if (shape === 'square') {
-    svgEl(svg, 'rect', {
-      x: String(x - h),
-      y: String(y - h),
-      width: String(MARKER_PX),
-      height: String(MARKER_PX),
-      fill: color,
-    })
-  } else if (shape === 'diamond') {
-    svgEl(svg, 'polygon', {
-      points: `${x},${y - h} ${x + h},${y} ${x},${y + h} ${x - h},${y}`,
-      fill: color,
-    })
-  } else if (shape === 'triangle') {
-    svgEl(svg, 'polygon', {
-      points: `${x},${y - h} ${x + h},${y + h} ${x - h},${y + h}`,
-      fill: color,
-    })
-  } else if (shape === 'circle') {
-    svgEl(svg, 'circle', { cx: String(x), cy: String(y), r: String(h), fill: color })
-  } else if (shape === 'dash') {
-    svgEl(svg, 'rect', {
-      x: String(x - h),
-      y: String(y - 1.5),
-      width: String(MARKER_PX),
-      height: '3',
-      fill: color,
-    })
-  } else {
-    if (shape !== 'plus') {
-      line(x - h, y - h, x + h, y + h)
-      line(x - h, y + h, x + h, y - h)
-    }
-    if (shape !== 'x') {
-      line(x - h, y, x + h, y)
-      line(x, y - h, x, y + h)
-    }
-  }
+  chart.lines?.forEach((ser, i) =>
+    drawLine(ser, chart.series.length + i, (ser.right && right) || left, true),
+  )
 }

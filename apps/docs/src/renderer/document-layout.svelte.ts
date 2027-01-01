@@ -211,7 +211,12 @@ export function createDocumentLayout(
     })()
   })
 
-  const { marked, footnoteIdsOf, sectionOf } = createNoteMarks(editor, () => blockByDocxIndex, hf)
+  const { marked, footnoteIdsOf, sectionOf } = createNoteMarks(
+    editor,
+    () => blockByDocxIndex,
+    hf,
+    () => panels.revisionDisplay,
+  )
 
   const noteNo = $derived.by(() => {
     void [st.doc]

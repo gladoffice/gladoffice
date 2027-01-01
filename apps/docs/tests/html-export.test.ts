@@ -54,6 +54,47 @@ describe('buildStandaloneHtml', () => {
     )
     root.remove()
   })
+  it('what a crop cuts off a picture stays out of the HTML file and the book', () => {
+    const whole = 'data:image/png;base64,V0hPTEU='
+    const root = mount(
+      `<p><img alt="Chart" src="${whole}" style="width:50px;object-view-box:inset(0.00% 50.00% 0.00% 25.00%)"></p>`,
+    )
+    const drawImage = vi.fn()
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage } as never)
+    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue(
+      'data:image/png;base64,S0VQVA==',
+    )
+    const img = root.querySelector('img')!
+    Object.defineProperties(img, { naturalWidth: { value: 400 }, naturalHeight: { value: 80 } })
+    for (const html of [buildStandaloneHtml(root, { title: 'T' }), buildBookHtml(root, {})]) {
+      expect(html).toContain('src="data:image/png;base64,S0VQVA=="')
+      expect(html).not.toContain(whole)
+    }
+    expect(drawImage).toHaveBeenCalledWith(img, 100, 0, 100, 80, 0, 0, 100, 80)
+    // a picture with a paragraph of its own lies larger behind a window
+    img.setAttribute('style', 'position:absolute;left:-25px;top:0px;width:100px;height:20px')
+    const window = document.createElement('span')
+    window.className = 'doc-img-crop-viewport'
+    const frame = document.createElement('span')
+    frame.setAttribute('style', 'display:inline-block;width:50px;height:20px')
+    img.replaceWith(frame)
+    frame.append(window)
+    window.append(img)
+    drawImage.mockClear()
+    const block = buildStandaloneHtml(root, { title: 'T' })
+    expect(block).not.toContain(whole)
+    expect(block).toMatch(/<img[^>]* width="50" height="20"[^>]*width:50px;height:20px/)
+    expect(drawImage).toHaveBeenCalledWith(img, 100, 0, 200, 80, 0, 0, 200, 80)
+    // one that cannot be cut is left out, not written whole
+    drawImage.mockImplementation(() => {
+      throw new Error('not decoded')
+    })
+    const without = buildStandaloneHtml(root, { title: 'T' })
+    expect(without).toContain('alt="Chart"')
+    expect(without).not.toContain('src=')
+    vi.restoreAllMocks()
+    root.remove()
+  })
   it("a photo's camera data stays out of the HTML file and the website folder", async () => {
     const photo = unzipSync(
       readFileSync(

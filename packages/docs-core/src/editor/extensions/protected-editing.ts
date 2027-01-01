@@ -703,7 +703,8 @@ export function mountTextboxEditors(
   const measureBox = (index: number) => {
     const el = boxEls[index]
     const minHeight = minHeights[index]
-    if (!el || !minHeight) return
+    // turned text runs out at the side: its height is the length of its lines
+    if (!el || !minHeight || knownBoxes?.[index]?.vert) return
     const borderHeight = el.offsetHeight - el.clientHeight
     el.style.height = 'auto'
     const naturalHeight = Math.ceil(el.scrollHeight + borderHeight)

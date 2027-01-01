@@ -114,6 +114,7 @@ export function runsToInline(runs: Run[]): PmNode[] {
           wrapDistLeftEmu: run.image.wrapDistLeftEmu ?? null,
           wrapDistRightEmu: run.image.wrapDistRightEmu ?? null,
           border: run.image.border ?? null,
+          effects: run.image.effects ?? null,
           lineCenterV: run.image.lineCenterV ?? false,
           rotDeg: run.image.rotDeg ?? null,
           flipH: run.image.flipH ?? false,

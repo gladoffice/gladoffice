@@ -52,6 +52,9 @@ function firstRunSizeHalfPoints(node: PmNode): number | null {
   return sz
 }
 
+/** the markLook attribute, read */
+type MarkerLook = { bold?: boolean; italic?: boolean; color?: string }
+
 /** the font the ::before marker actually inherits: the item's [data-style] rule,
  *  else the .doc-page baseline (Normal / docDefaults) — same chain as doc-style-css */
 function markerParagraphFont(
@@ -482,7 +485,15 @@ export const ListNumberingExtension = Extension.create<object, ListNumberingStor
               )
             }
           }
-          const markerColor = hexColor(level.color)
+          // the level's own run properties beat the mark's, and those the style's
+          const mark = JSON.parse(
+            String((!stray && nodes[i].node.attrs.markLook) || '{}'),
+          ) as MarkerLook
+          const bold = level.bold ?? mark.bold
+          const italic = level.italic ?? mark.italic
+          if (bold !== undefined) styles.push(`--li-marker-weight:${bold ? 700 : 400}`)
+          if (italic !== undefined) styles.push(`--li-marker-slant:${italic ? 'italic' : 'normal'}`)
+          const markerColor = hexColor(level.color ?? mark.color)
           if (markerColor) {
             styles.push(
               `--li-marker-color:#${markerColor}`,
@@ -510,7 +521,7 @@ export const ListNumberingExtension = Extension.create<object, ListNumberingStor
               text,
               marker.font ?? para.family,
               (szHalf ?? para.sizeHalf) / 2,
-              para.bold,
+              bold ?? para.bold,
             )
           }
           // lvlJc right/center: the marker's end/middle sits at the marker position,

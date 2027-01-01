@@ -611,9 +611,12 @@ export function tableHeaderFlags(tableXml: string): boolean[] {
 /** The footnote marks a block draws, in document order, not those its page gaps and repeated
  *  header rows draw again */
 export function footnoteMarks(el: HTMLElement): HTMLElement[] {
-  return Array.from(el.querySelectorAll<HTMLElement>('[data-note-kind="footnote"]')).filter(
+  const marks = Array.from(el.querySelectorAll<HTMLElement>('[data-note-kind="footnote"]')).filter(
     (mark) => !mark.closest('.page-gap, .page-float-host, .page-repeat-header'),
   )
+  // a Markup view hides the mark of a tracked change, and its note has no band (note-marks.ts)
+  const drawn = marks.filter((mark) => mark.getClientRects().length > 0)
+  return drawn.length > 0 ? drawn : marks
 }
 
 /** In-block virtual offsets of screen `tops`, same space as lineBoxes offsets (in-block inline

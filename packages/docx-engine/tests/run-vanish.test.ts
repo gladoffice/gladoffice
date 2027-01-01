@@ -83,6 +83,29 @@ describe('run-level hidden text (w:vanish)', () => {
   })
 })
 
+it('a hidden mark, as of a style separator, lets the next paragraph run on', async () => {
+  const para = (mark: string, content = '') =>
+    `<w:p><w:pPr><w:rPr>${mark}</w:rPr></w:pPr><w:r><w:t>Words</w:t></w:r>${content}</w:p>`
+  const doc = await parseDocx(
+    await buildDocx({
+      bodyXml:
+        para('<w:vanish/><w:specVanish/>') +
+        para('<w:vanish/>') +
+        para('<w:vanish/>', '<w:r><w:pict/></w:r>') +
+        para('<w:vanish w:val="0"/>') +
+        para('<w:b/>'),
+      stylesXml: STYLES,
+    }),
+  )
+  expect(doc.blocks.slice(0, 5).map((b) => b.runsOn)).toEqual([
+    true,
+    true,
+    undefined,
+    undefined,
+    undefined,
+  ])
+})
+
 describe('staysVanished falsy variants', () => {
   it('treats none, uppercase, and single-quoted falsy vals as visible', () => {
     expect(staysVanished('<w:p><w:rPr><w:vanish w:val="none"/></w:rPr></w:p>')).toBe(false)

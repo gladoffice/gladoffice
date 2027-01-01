@@ -971,6 +971,9 @@ export interface ParaFormat {
   markSizeHalfPoints?: number
   /** w:color the paragraph-mark rPr declares (hex, or 'auto'): it beats the style colour on a list marker (display only) */
   markColor?: string
+  /** w:b and w:i the paragraph-mark rPr declares, for the list marker too (display only) */
+  markBold?: boolean
+  markItalic?: boolean
   /** w:highlight of the paragraph-mark rPr: Word highlights the list marker with it (display only) */
   markHighlight?: string
   /** the paragraph resolved through its whole chain (display only; the direct fields above are what saves) */
@@ -1314,6 +1317,10 @@ export interface HfTextBox extends Pick<
   borderWidthPx?: number
   /** a:ln solid fill / VML `strokecolor` of the shape outline (RGB hex, no #) */
   borderColor?: string
+  /** the shape's fill (RGB hex, no #) and its opacity where it is not full */
+  fill?: string
+  fillAlpha?: number
+  prst?: 'roundRect' | 'ellipse'
 }
 
 /** one cell of a header/footer layout-table row */
@@ -1805,6 +1812,12 @@ export interface ChartAxis {
   line?: string
   /** c:delete: the axis (labels and line) is not drawn */
   deleted?: boolean
+  /** c:majorTickMark, `out` when the file does not say; absent = none */
+  ticks?: 'out' | 'in' | 'cross'
+  /** c:min, c:max and c:majorUnit of a value axis; absent = automatic */
+  min?: number
+  max?: number
+  step?: number
   /** tick-label size in pt (c:txPr sz); absent = renderer default */
   fontPt?: number
   /** tick-label color (c:txPr solid fill), hex without '#'; absent = renderer default */
@@ -1830,6 +1843,16 @@ export interface ChartSeries {
   sizes?: (number | null)[]
   /** scatter: connect the points (c:scatterStyle line*, unless the series line is a:noFill) */
   line?: boolean
+  /** lines: width in pt (0 = none) and bows instead of straight lines (c:smooth) */
+  linePt?: number
+  smooth?: true
+  /** c:marker: its shape (`none` for no marker) and size in pt; absent = automatic */
+  symbol?: string
+  symbolPt?: number
+  /** c:idx, where it is not the place of the series: the automatic colour goes by it */
+  idx?: number
+  /** measured on the value axis at the right (`ChartDisplay.rightAxis`) */
+  right?: true
 }
 
 export type ChartexLayout =
@@ -1865,6 +1888,10 @@ export interface ChartDisplay {
   holePct?: number
   /** pie: slice offset from the center as % of the radius (c:explosion) */
   explosionPct?: number
+  /** pie, in degrees: where the first slice starts, clockwise from the top (c:firstSliceAng), and how
+   *  high a 3-D pie is looked at from (c:rotX); it starts at c:rotY */
+  sliceStart?: number
+  tilt?: number
   /** data labels (c:dLbls show* flags, label text size/color, c:numFmt); absent = none */
   dataLabels?: {
     /** c:dLblPos="outEnd"; absent = existing best-fit placement */
@@ -1886,6 +1913,9 @@ export interface ChartDisplay {
   /** c:gapWidth and c:overlap of a bar chart, % of a bar; absent = 150 and 0 (100 stacked) */
   gapWidth?: number
   overlap?: number
+  /** a 3-D bar chart with right-angle axes: what a unit of depth is on the page, to the right and up,
+   *  and the free depth around a bar (c:gapDepth), in parts of a bar */
+  depth?: { x: number; y: number; gap: number }
   /** legend position (c:legend/c:legendPos); absent = no c:legend element */
   legendPos?: 'b' | 'l' | 'r' | 't' | 'tr'
   /** the chart part has no c:legend (models built without one keep the default legend) */
@@ -1895,6 +1925,15 @@ export interface ChartDisplay {
   /** bottom (x) and left (y) axes as classified by c:axPos; absent = not in the part */
   xAxis?: ChartAxis
   yAxis?: ChartAxis
+  /** the value axis at the right of a chart that has one at the left too */
+  rightAxis?: ChartAxis
+  /** c:crossBetween="midCat": the first and last category stand on the edges of the plot */
+  midCat?: true
+  /** c:plotArea's manual layout of the plot without its labels, in parts of the chart's size */
+  plotBox?: { x: number; y: number; w: number; h: number }
+  /** the manual layouts of the legend, and of the title's left edge, in the same parts */
+  legendBox?: { x: number; y: number; w: number; h: number }
+  titleX?: number
   /** c:dTable: data table under the plot (showKeys puts legend keys in the row header) */
   dataTable?: {
     keys: boolean
@@ -1908,6 +1947,8 @@ export interface ChartDisplay {
   title?: string
   categories: string[]
   series: ChartSeries[]
+  /** line charts drawn over the columns, lines or areas of `series`; shown, not edited */
+  lines?: ChartSeries[]
   /** series color cycle from the chart style + theme accents (hex, no '#'); absent = Office default */
   palette?: string[]
   /** display size (from wp:extent), editable via the corner resize handle */
@@ -2640,6 +2681,8 @@ export interface Block {
   paraMarkIns?: RevisionInfo
   /** Tracked formatting change of the paragraph mark (w:pPr/w:rPr/w:rPrChange). */
   paraMarkRPrChange?: { author: string; date?: string; dateUtc?: string; id?: string }
+  /** The mark is hidden (a style separator): the next paragraph goes on in its line. Display only. */
+  runsOn?: true
   /** Tracked numbering change (w:pPr/w:numPr/w:numberingChange); the record lives in rawPPr. */
   numberingChange?: PropChangeInfo
   /** Tracked section-property change (w:sectPr/w:sectPrChange) of a section-break paragraph or the trailing hidden sectPr block. */

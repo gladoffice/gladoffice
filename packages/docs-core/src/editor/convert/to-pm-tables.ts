@@ -63,7 +63,13 @@ export function formatAttrs(format: ParaFormat | undefined, runs?: Run[]): Recor
     emptyRunSize: format?.emptyRunSizeHalfPoints ?? null,
     emptyRunFont: format?.emptyRunFontFamily ?? null,
     markSize: format?.markSizeHalfPoints ?? null,
+    markLook: markLook(format),
   }
+}
+
+function markLook({ markBold, markItalic, markColor }: ParaFormat = {}): string | null {
+  const json = JSON.stringify({ bold: markBold, italic: markItalic, color: markColor })
+  return json === '{}' ? null : json
 }
 
 /** Effective row-height ceiling: one page of section content (Word truncates taller rows within the page) */

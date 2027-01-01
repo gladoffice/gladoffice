@@ -8,6 +8,7 @@ import { NodeSelection } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
 import { drawingRunImage } from '@gladoffice/docx-engine'
 import { DISPLAY_FIELDS, PICTURE_MOVED, selectedPicture, type Attrs } from '../run-picture'
+import { ownSpaceBeforePt } from './block-attrs'
 import { EMU_PER_PX, zoomOf } from './pictures'
 import { floatFlowChangedMeta } from '../pagination-gaps/gap-plugins'
 import { floatingRunPicture, imgAt } from './run-picture-plugin'
@@ -144,7 +145,16 @@ export function moveBy(
     anchor = $hit && $hit.depth > 0 && $hit.parent.isTextblock ? $hit.before() : null
     const target = anchor !== null ? view.nodeDOM(anchor) : null
     if (target instanceof HTMLElement) host = target
-    v = { relativeFrom: 'paragraph', offsetEmu: emu(top - host.getBoundingClientRect().top) }
+    const landed =
+      anchor !== null ? view.state.doc.nodeAt(anchor) : view.state.doc.resolve(picture.pos).parent
+    // a wrapped picture is drawn from the paragraph's first line on, and at the top of a page
+    // the space before is gone (styles-canvas.css)
+    const overlays =
+      (node.attrs.wrap === 'front' || node.attrs.wrap === 'behind') &&
+      !host.closest('.page-break-lead')
+    const above = overlays ? (ownSpaceBeforePt(landed?.attrs ?? {}) * 96) / 72 : 0
+    const offset = (top - host.getBoundingClientRect().top) / zoom + above
+    v = { relativeFrom: 'paragraph', offsetEmu: offset * EMU_PER_PX }
   }
   const paper = img.closest('.page-wrap')
   const hBase = hFrom === 'page' && paper ? pageLeft(paper, host, zoom) : columnOf(host, zoom).left

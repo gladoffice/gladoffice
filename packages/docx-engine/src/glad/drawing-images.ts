@@ -21,6 +21,15 @@ export function drawingSize(xml: string): { widthPx?: number; heightPx?: number 
   }
 }
 
+/** how much of its picture a drawing leaves out at each side, as parts of the whole */
+export function drawingCrop(xml: string): HfImage['crop'] {
+  const srcRect = /<a:srcRect\s[^>]*\/>/.exec(xml)?.[0]
+  if (!srcRect || (xml.match(/<pic:pic[\s>]/g)?.length ?? 0) > 1) return undefined
+  const side = (name: string) => rectFrac(srcRect, name)
+  const crop = { l: side('l'), t: side('t'), r: side('r'), b: side('b') }
+  return crop.l || crop.t || crop.r || crop.b ? crop : undefined
+}
+
 /** a run's DrawingML picture as the editor shows it */
 export function drawingRunImage(drawingXml: string, dataUrl: string): NonNullable<Run['image']> {
   const border = picBorderOf(drawingXml)
@@ -37,16 +46,8 @@ export function drawingRunImage(drawingXml: string, dataUrl: string): NonNullabl
 /** a header/footer drawing as the strip draws it: its size, crop and, floating, its place */
 export function hfDrawingImage(frag: string, dataUrl: string): HfImage {
   const image: HfImage = { dataUrl, ...drawingSize(frag) }
-  const srcRect = /<a:srcRect\s[^>]*\/>/.exec(frag)?.[0]
-  if (srcRect) {
-    const crop = {
-      l: rectFrac(srcRect, 'l'),
-      t: rectFrac(srcRect, 't'),
-      r: rectFrac(srcRect, 'r'),
-      b: rectFrac(srcRect, 'b'),
-    }
-    if (crop.l || crop.t || crop.r || crop.b) image.crop = crop
-  }
+  const crop = drawingCrop(frag)
+  if (crop) image.crop = crop
   const anchorTag = /<wp:anchor[\s>][^>]*/.exec(frag)?.[0]
   if (anchorTag) {
     image.floating = true

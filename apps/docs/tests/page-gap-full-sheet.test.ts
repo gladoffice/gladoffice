@@ -88,6 +88,7 @@ const turn = async (
         : []
     },
     gapIds: new Set(),
+    strips: [],
   })
   setPageGaps(editor!.view, gaps)
 }

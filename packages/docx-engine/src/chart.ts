@@ -13,6 +13,7 @@ import type {
   NewChart,
   ThemeColors,
 } from './types'
+import { linesOver, rightAxisOf, seriesLook, seriesNumber } from './glad/chart-lines'
 import {
   attrsOf,
   childrenOf,
@@ -35,6 +36,8 @@ const CHART_KINDS: Record<string, ChartDisplay['kind']> = {
   'c:pieChart': 'pie',
   'c:pie3DChart': 'pie',
   'c:doughnutChart': 'pie',
+  // all its values in the one pie
+  'c:ofPieChart': 'pie',
   'c:areaChart': 'area',
   'c:area3DChart': 'area',
   'c:scatterChart': 'scatter',
@@ -53,7 +56,7 @@ const MAX_CHART_CACHE_POINTS = 1_048_576
  * Largest series count honored: each one reads its own caches, so a part with
  * thousands of c:ser multiplied the point budget out to billions of slots.
  */
-const MAX_CHART_SERIES = 256
+export const MAX_CHART_SERIES = 256
 
 /**
  * Read the display model of a chart part (word/charts/chartN.xml). Only the
@@ -124,10 +127,19 @@ export function parseChartPartXml(
     kind === 'bar' ? parseInt(attrsOf(findChild(plot, tag) ?? {})['val'] ?? '', 10) : NaN
   const gapWidth = barNumber('c:gapWidth')
   const overlap = barNumber('c:overlap')
+  const view = findChild(chart, 'c:view3D')
+  const depth =
+    nameOf(plot) === 'c:bar3DChart' && view && boolFlag(view, 'c:rAngAx')
+      ? depthOf(view, plot)
+      : undefined
   const dataLabels = dataLabelsOf(plot, theme, base)
   const frameLine = lineHex(findChild(space, 'c:spPr'), theme, DEFAULT_FRAME_LINE)
   // chart-area fill (CU008: a dark theme fill under light text)
   const frameFill = solidFillHex(findChild(space, 'c:spPr'), theme)
+  const plotPlace = placeOf(plotArea)
+  const plotBox = plotPlace?.inner ? boxOf(plotPlace) : undefined
+  const legendBox = boxOf(placeOf(findChild(chart, 'c:legend')))
+  const titleX = placeOf(findChild(chart, 'c:title'))?.x
   const axes = axesOf(plotArea, theme, base)
   const dTable = findChild(plotArea, 'c:dTable')
   const tableLine = dTable
@@ -150,16 +162,16 @@ export function parseChartPartXml(
   const series: ChartSeries[] = []
   const sers = findChildren(plot, 'c:ser')
   // split the point budget over the series, so the total stays bounded
+  const count = childrenOf(plotArea).flatMap((p) => findChildren(p, 'c:ser')).length
   const maxPoints = Math.max(
     1,
-    Math.floor(MAX_CHART_CACHE_POINTS / Math.min(sers.length, MAX_CHART_SERIES)),
+    Math.floor(MAX_CHART_CACHE_POINTS / Math.min(count, MAX_CHART_SERIES)),
   )
+  const strokes = kind === 'line' || kind === 'scatter' || (radarStyle && radarStyle !== 'filled')
   for (const ser of sers) {
     if (series.length >= MAX_CHART_SERIES) break
-    // scatter/bubble series carry x/y pairs instead of category/value caches
-    const val = findChild(ser, 'c:val') ?? findChild(ser, 'c:yVal')
-    const values = val ? cacheNumbers(val, maxPoints) : []
-    if (values.length === 0) continue
+    const entry = chartSeriesOf(ser, maxPoints)
+    if (!entry) continue
     const cat = findChild(ser, 'c:cat') ?? findChild(ser, 'c:xVal')
     if (cat && categories.length === 0) {
       categories = cachePoints(cat, maxPoints).map((v) => v ?? '')
@@ -175,13 +187,9 @@ export function parseChartPartXml(
         })
       }
     }
-    const name = seriesName(ser)
-    const entry: ChartSeries = { ...(name !== undefined ? { name } : {}), values }
-    const spPr = findChild(ser, 'c:spPr')
-    const fill = solidFillHex(spPr, theme)
-    const lines = kind === 'line' || (kind === 'radar' && radarStyle !== 'filled')
-    const color = lines ? lineHex(spPr, theme, fill) : fill
+    const color = solidFillHex(findChild(ser, 'c:spPr'), theme)
     if (color) entry.color = color
+    Object.assign(entry, seriesNumber(ser, series.length), strokes ? seriesLook(ser, theme) : {})
     const pointColors = dataPointColors(ser, theme, maxPoints)
     if (pointColors) entry.pointColors = pointColors
     if (kind === 'pie' && series.length === 0) {
@@ -200,6 +208,11 @@ export function parseChartPartXml(
     series.push(entry)
   }
   if (series.length === 0) return null
+  const over =
+    kind === 'line' || kind === 'area' || (kind === 'bar' && !horizontal && !depth)
+      ? linesOver(plotArea, plot, series.length, maxPoints, theme)
+      : undefined
+  if (over?.lines.length && over.firstAtRight) for (const entry of series) entry.right = true
 
   const palette = chartPalette(chartStyleVal(space), theme)
   const titleProps = {
@@ -221,15 +234,20 @@ export function parseChartPartXml(
     ...(radarStyle ? { radarStyle } : {}),
     ...(holePct > 0 ? { holePct } : {}),
     ...(explosionPct ? { explosionPct } : {}),
+    ...(kind === 'pie' ? pieView(plot, view) : {}),
     ...(dataLabels ? { dataLabels } : {}),
     ...(legendPos ? { legendPos } : { noLegend: true }),
     ...(legendProps.fontPt !== undefined ? { legendFontPt: legendProps.fontPt } : {}),
     ...(legendProps.color ? { legendColor: legendProps.color } : {}),
     ...(Number.isFinite(gapWidth) ? { gapWidth } : {}),
     ...(Number.isFinite(overlap) ? { overlap } : {}),
+    ...(depth ? { depth } : {}),
     ...(frameLine ? { frameLine } : {}),
     ...(frameFill ? { frameFill } : {}),
     ...axes,
+    ...(plotBox ? { plotBox } : {}),
+    ...(legendBox ? { legendBox } : {}),
+    ...(titleX !== undefined && titleX >= 0 && titleX < 0.9 ? { titleX } : {}),
     ...(dataTable ? { dataTable } : {}),
     ...(title !== undefined ? { title } : {}),
     ...(titleFontPt !== undefined ? { titleFontPt } : {}),
@@ -237,16 +255,69 @@ export function parseChartPartXml(
     ...(titleProps.bold === false ? { titleRegular: true as const } : {}),
     categories,
     series,
+    ...(over?.lines.length ? { lines: over.lines } : {}),
     ...(palette ? { palette } : {}),
   }
 }
 
+/** name and values of a series; undefined without cached values */
+export function chartSeriesOf(ser: XNode, maxPoints: number): ChartSeries | undefined {
+  // scatter/bubble series carry x/y pairs instead of category/value caches
+  const val = findChild(ser, 'c:val') ?? findChild(ser, 'c:yVal')
+  const values = val ? cacheNumbers(val, maxPoints) : []
+  if (values.length === 0) return undefined
+  const name = seriesName(ser)
+  return { ...(name !== undefined ? { name } : {}), values }
+}
+
 /** CT_Boolean child: absent = false, a val-less element or val="1"/"true" = true */
-function boolFlag(parent: XNode, tag: string): boolean {
+export function boolFlag(parent: XNode, tag: string): boolean {
   const node = findChild(parent, tag)
   if (!node) return false
   const val = attrsOf(node)['val']
   return val === undefined || val === '1' || val === 'true'
+}
+
+function numberOf(parent: XNode | undefined, tag: string): number | undefined {
+  const value = parseFloat(attrsOf(findChild(parent ?? {}, tag) ?? {})['val'] ?? '')
+  return Number.isFinite(value) ? value : undefined
+}
+
+/** with right-angle axes the turns of the view only slant the depth (Word turns 15 and 20 degrees) */
+function depthOf(view: XNode, plot: XNode): NonNullable<ChartDisplay['depth']> {
+  const slant = (tag: string, usual: number) =>
+    (Math.abs(Math.sin(((numberOf(view, tag) ?? usual) * Math.PI) / 180)) *
+      Math.min(numberOf(view, 'c:depthPercent') ?? 100, 2000)) /
+    100
+  const gap = Math.min(Math.max(numberOf(plot, 'c:gapDepth') ?? 150, 0), 500) / 100
+  return { x: slant('c:rotY', 20), y: slant('c:rotX', 15), gap }
+}
+
+function pieView(plot: XNode, view: XNode | undefined) {
+  const solid = nameOf(plot) === 'c:pie3DChart'
+  const start = solid ? view && numberOf(view, 'c:rotY') : numberOf(plot, 'c:firstSliceAng')
+  return {
+    ...(start ? { sliceStart: ((start % 360) + 360) % 360 } : {}),
+    // Word's own 3-D pies are looked at from 30 degrees
+    ...(solid ? { tilt: Math.min(Math.max((view && numberOf(view, 'c:rotX')) ?? 30, 5), 90) } : {}),
+  }
+}
+
+/** a part's own place from the chart's corner, when the file gives one */
+function placeOf(part: XNode | undefined) {
+  const layout = findChild(findChild(part ?? {}, 'c:layout') ?? {}, 'c:manualLayout')
+  const val = (tag: string) => attrsOf(findChild(layout ?? {}, tag) ?? {})['val']
+  if (val('c:xMode') !== 'edge' || val('c:yMode') !== 'edge') return undefined
+  const [x, y, w, h] = ['c:x', 'c:y', 'c:w', 'c:h'].map((tag) => numberOf(layout, tag))
+  return { inner: val('c:layoutTarget') === 'inner', x, y, w, h }
+}
+
+/** the place, when the file gives all of it and it lies in the chart */
+function boxOf(place: ReturnType<typeof placeOf>): ChartDisplay['plotBox'] {
+  const { x, y, w, h } = place ?? {}
+  if (x === undefined || y === undefined || !w || !h) return undefined
+  const fits = x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= 1.001 && y + h <= 1.001
+  return fits ? { x, y, w, h } : undefined
 }
 
 /** size (pt), weight and solid color of the first a:defRPr / a:rPr under a text-properties node */
@@ -333,8 +404,9 @@ function axesOf(
   plotArea: XNode,
   theme?: ThemeColors | null,
   base: ChartFont = {},
-): Pick<ChartDisplay, 'xAxis' | 'yAxis'> {
-  const out: Pick<ChartDisplay, 'xAxis' | 'yAxis'> = {}
+): Pick<ChartDisplay, 'xAxis' | 'yAxis' | 'rightAxis' | 'midCat'> {
+  const out: Pick<ChartDisplay, 'xAxis' | 'yAxis' | 'rightAxis' | 'midCat'> = {}
+  const right = rightAxisOf(plotArea)
   const autoLine = autoLineHex(theme)
   for (const ax of childrenOf(plotArea)) {
     const name = nameOf(ax)
@@ -342,7 +414,13 @@ function axesOf(
       continue
     const pos = attrsOf(findChild(ax, 'c:axPos') ?? {})['val']
     const slot =
-      pos === 'b' || pos === 't' ? 'xAxis' : pos === 'l' || pos === 'r' ? 'yAxis' : undefined
+      pos === 'b' || pos === 't'
+        ? 'xAxis'
+        : ax === right
+          ? 'rightAxis'
+          : pos === 'l' || pos === 'r'
+            ? 'yAxis'
+            : undefined
     if (!slot || out[slot]) continue
     const axis: ChartAxis = {}
     const title = findChild(ax, 'c:title')
@@ -354,6 +432,20 @@ function axesOf(
     const line = lineHex(findChild(ax, 'c:spPr'), theme, autoLine)
     if (line) axis.line = line
     if (boolFlag(ax, 'c:delete')) axis.deleted = true
+    const ticks = attrsOf(findChild(ax, 'c:majorTickMark') ?? {})['val']
+    if (ticks !== 'none') axis.ticks = ticks === 'in' || ticks === 'cross' ? ticks : 'out'
+    const scaling = findChild(ax, 'c:scaling')
+    // the drawing knows no logarithmic axis
+    if (name === 'c:valAx' && !findChild(scaling ?? {}, 'c:logBase')) {
+      const given = {
+        min: numberOf(scaling, 'c:min'),
+        max: numberOf(scaling, 'c:max'),
+        step: numberOf(ax, 'c:majorUnit'),
+      }
+      for (const key of ['min', 'max', 'step'] as const)
+        if (given[key] !== undefined) axis[key] = given[key]
+    }
+    if (attrsOf(findChild(ax, 'c:crossBetween') ?? {})['val'] === 'midCat') out.midCat = true
     const text = { ...base, ...textProps(findChild(ax, 'c:txPr'), theme) }
     if (text.fontPt !== undefined) axis.fontPt = text.fontPt
     if (text.color) axis.color = text.color
@@ -395,7 +487,7 @@ function richText(node: XNode): string {
 function lineHex(
   spPr: XNode | undefined,
   theme: ThemeColors | null | undefined,
-  auto: string | undefined,
+  auto: string,
 ): string | undefined {
   const ln = spPr ? findChild(spPr, 'a:ln') : undefined
   if (!ln) return auto
@@ -470,7 +562,10 @@ const SCHEME_SLOTS: Record<string, keyof ThemeColors> = {
 }
 
 /** resolve an spPr solid fill to hex (no '#'); schemeClr goes through the theme */
-function solidFillHex(spPr: XNode | undefined, theme?: ThemeColors | null): string | undefined {
+export function solidFillHex(
+  spPr: XNode | undefined,
+  theme?: ThemeColors | null,
+): string | undefined {
   if (!spPr) return undefined
   const fill = findChild(spPr, 'a:solidFill')
   if (!fill) return undefined

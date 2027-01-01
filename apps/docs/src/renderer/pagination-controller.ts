@@ -48,7 +48,7 @@ import {
   syncPageSheets,
   clampCellBoxTops,
   clampCellImageTops,
-  pageBorderStyleOf,
+  pageBorderStyles,
   type PageGapSpec,
   LayoutBatch,
 } from '@gladoffice/docs-core/editor/pagination-gaps'
@@ -586,6 +586,7 @@ export function mountPagination(context: PaginationContext): () => void {
       const overlayCutAnchors: LineAnchor[] = []
       const lineRectsOf = createLineRectsCache()
       const gapIds = new Set<string>()
+      const strips: { header: boolean; footer: boolean }[] = []
       let firstPageFloats: { els: HTMLElement[]; key: string } | undefined
       if (viewMode === 'print' && !readMode) {
         // a cut in vertical text is found among the lines as they were measured
@@ -621,6 +622,7 @@ export function mountPagination(context: PaginationContext): () => void {
           overlayCutAnchors,
           lineRectsOf,
           gapIds,
+          strips,
         })
         if (hasVertical) pm.classList.remove('measuring-columns')
       }
@@ -698,15 +700,18 @@ export function mountPagination(context: PaginationContext): () => void {
       syncCutOverlays((pm.closest('.page-wrap') as HTMLElement) ?? pm, overlayCutAnchors, factor)
       stage('cutOverlays')
       {
-        // page border (w:pgBorders): per-page overlay boxes (w:display can
-        // exclude pages; the border must not run through the page gaps)
         const pbSec = secList?.[0]?.settings ?? section
-        const borderStyle = pbSec ? pageBorderStyleOf(pbSec) : null
+        const borders = pageBorderStyles(
+          slices.length
+            ? slices.map(({ section }, page) => ({ section, ...strips[page] }))
+            : [{ section: 0 }],
+          (at) => secList?.[Math.min(at, secList.length - 1)]?.settings ?? section ?? undefined,
+        )
         const wrapEl = (pm.closest('.page-wrap') as HTMLElement) ?? pm
         const firstFrame = pbSec
           ? { left: pageLeftOf(pbSec), width: twipsToPx(pbSec.pageWidth) }
           : undefined
-        syncPageBorders(wrapEl, borderStyle, factor, firstFrame)
+        syncPageBorders(wrapEl, borders, factor, firstFrame)
         syncColumnSeparators(
           wrapEl,
           slices,

@@ -84,6 +84,149 @@ describe('hidden drawings (wp:docPr hidden)', () => {
   })
 })
 
+it('a shape in a line of text is drawn there from its VML twin, and keeps its XML', async () => {
+  // 128197_compat15: a rule of 468 by 2 pt between two parts of a sentence
+  const shape = (docPr: string) =>
+    '<w:r><mc:AlternateContent><mc:Choice Requires="wps"><w:drawing><wp:inline>' +
+    `<wp:extent cx="5943600" cy="25400"/><wp:docPr id="7" name="Rectangle 7"${docPr}/>` +
+    `<a:graphic><a:graphicData uri="${WPS_URI}"><wps:wsp><wps:cNvSpPr/><wps:spPr>` +
+    '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></wps:spPr><wps:bodyPr/></wps:wsp>' +
+    '</a:graphicData></a:graphic></wp:inline></w:drawing></mc:Choice><mc:Fallback><w:pict>' +
+    '<v:rect style="width:468pt;height:2pt" fillcolor="#0d0d0d" stroked="f"/>' +
+    '</w:pict></mc:Fallback></mc:AlternateContent></w:r>'
+  const runsOf = async (docPr = '') => {
+    const bodyXml = `<w:p><w:r><w:t>before</w:t></w:r>${shape(docPr)}<w:r><w:t>after</w:t></w:r></w:p>`
+    return (await parseDocx(await buildDocx({ bodyXml }))).blocks[0].runs!
+  }
+  const runs = await runsOf()
+  expect(runs.map((r) => r.text)).toEqual(['before', '', 'after'])
+  expect(runs[1].image).toMatchObject({ widthPx: 624, heightPx: 3 })
+  expect(decodeURIComponent(runs[1].image!.dataUrl)).toContain('fill="#0d0d0d"')
+  expect(runs[1].image!.xml).toMatch(/^<mc:AlternateContent>.*<w:pict>.*<\/mc:AlternateContent>$/)
+  expect((await runsOf(' hidden="1"')).find((r) => r.image)?.image?.dataUrl).toBe('')
+})
+
+it('words beside a VML shape that draws nothing stay a paragraph of their own kind', async () => {
+  // fdo80997: an empty text box without line or fill in a list item
+  const picts = [
+    '<v:shape style="position:absolute;width:100pt;height:20pt" fillcolor="none" stroked="f">' +
+      '<v:textbox><w:txbxContent><w:p/></w:txbxContent></v:textbox></v:shape>',
+    '<v:polyline style="position:absolute" points="76pt,77pt,143pt,94pt,229pt,40pt"/>',
+  ]
+  for (const pict of picts) {
+    const bodyXml = `<w:p><w:r><w:t>words</w:t></w:r><w:r><w:pict>${pict}</w:pict></w:r></w:p>`
+    const block = (await parseDocx(await buildDocx({ bodyXml }))).blocks[0]
+    expect(block.type).toBe('paragraph')
+    expect(block.runs!.map((r) => r.text)).toEqual(['words', ''])
+    expect(block.runs![1].image).toEqual({ dataUrl: '', xml: `<w:pict>${pict}</w:pict>` })
+  }
+})
+
+it('a floating VML line is drawn from its run, with words beside it or alone', async () => {
+  const line = (style: string, points: string, more = '') =>
+    `<w:pict><v:line style="position:absolute;${style}" ${points}${more}/></w:pict>`
+  const read = async (pict: string, words: string) => {
+    const bodyXml = `<w:p><w:r>${pict}</w:r>${words}</w:p>`
+    return (await parseDocx(await buildDocx({ bodyXml }))).blocks[0]
+  }
+  const page = 'mso-position-horizontal-relative:page;mso-position-vertical-relative:page'
+  // cartier-plan: a rule at a place of the page, over a note
+  const rule = line(page, 'from="72pt,590.25pt" to="432pt,590.25pt"', ' strokeweight="1.5pt"')
+  for (const words of ['<w:r><w:t>note</w:t></w:r>', '']) {
+    const block = await read(rule, words)
+    expect(block.type).toBe('paragraph')
+    expect(block.runs![0].image).toMatchObject({
+      ...{ xml: rule, wrap: 'front', relH: 'page', relV: 'page', widthPx: 482, heightPx: 2 },
+      ...{ offsetXEmu: 95 * 9525, offsetYEmu: 786 * 9525 },
+    })
+  }
+  const path = async (style: string) => {
+    const pict = line(style, 'from="0,0" to="30pt,60pt"', ' strokeweight=".75pt"')
+    const { runs } = await read(pict, '')
+    return / d="([^"]+)"/.exec(decodeURIComponent(runs![0].image!.dataUrl))?.[1]
+  }
+  expect(await path('z-index:1')).toBe('M0.5 0.5L40.5 80.5')
+  expect(await path('flip:x;z-index:1')).toBe('M40.5 0.5L0.5 80.5')
+
+  // fdo67737: a straight connector, its arrowhead at the end that the flip moves to the left
+  const connector =
+    '<w:pict><v:shape type="#_x0000_t32" style="position:absolute;margin-left:6pt;margin-top:3pt;' +
+    'width:60pt;height:0;flip:x;z-index:1"><v:stroke endarrow="block"/></v:shape></w:pict>'
+  const { type, runs } = await read(connector, '<w:r><w:t>words</w:t></w:r>')
+  expect(type).toBe('paragraph')
+  expect(runs![0].image).toMatchObject({ widthPx: 87, heightPx: 7, offsetXEmu: 42863 })
+  const svg = decodeURIComponent(runs![0].image!.dataUrl)
+  expect(svg).toContain('<path d="M83.5 3.5L9.1 3.5"')
+  expect(svg.match(/translate\(3\.5 3\.5\)rotate\(180\)/g)).toHaveLength(1)
+})
+
+it('a floating VML line in a table cell is drawn over the cell and takes no room', async () => {
+  const cell = async (more: string) => {
+    const line = `<w:pict><v:line style="position:absolute${more}" from="0,30pt" to="90pt,30pt"/></w:pict>`
+    const bodyXml =
+      '<w:tbl><w:tblGrid><w:gridCol w:w="3000"/></w:tblGrid><w:tr><w:tc>' +
+      `<w:p><w:r>${line}</w:r><w:r><w:t>words</w:t></w:r></w:p></w:tc></w:tr></w:tbl>`
+    return (await parseDocx(await buildDocx({ bodyXml }))).blocks[0].table!.rows[0][0]
+  }
+  const { anchoredBoxes, paras } = await cell('')
+  expect(paras).toEqual(['words'])
+  expect(anchoredBoxes).toMatchObject([
+    { widthPx: 121, heightPx: 1, offsetYEmu: 376238, floating: true, noWrap: true },
+  ])
+  // a place on the page: the cell cannot reach it
+  expect((await cell(';mso-position-vertical-relative:page')).anchoredBoxes).toBeUndefined()
+})
+
+it('a VML group without text is drawn shape by shape, at its place on the page', async () => {
+  // Rec2017_011: a cover of pictures, bands and lines placed from the page's corner
+  const group =
+    '<v:group style="position:absolute;margin-left:0;margin-top:0;width:300pt;height:150pt;' +
+    'mso-position-horizontal-relative:page;mso-position-vertical-relative:page"' +
+    ' coordorigin="0,0" coordsize="600,300">' +
+    '<v:shape style="position:absolute;left:0;top:0;width:200;height:100"><v:imagedata r:id="rId10"/></v:shape>' +
+    '<v:rect style="position:absolute;left:200;top:0;width:400;height:100" fillcolor="#00718b" stroked="f"/>' +
+    '<v:line style="position:absolute" from="0,300" to="600,300" strokeweight=".75pt"/></v:group>'
+  const bodyXml = `<w:p><w:r><w:pict>${group}</w:pict></w:r></w:p>`
+  const block = (await parseDocx(await buildDocx({ bodyXml, withImage: true }))).blocks[0]
+  const margin = 96 * 9525
+  expect(block.textboxes).toMatchObject([
+    { widthPx: 133, heightPx: 67, offsetXEmu: -margin, offsetYEmu: -margin },
+    { widthPx: 267, heightPx: 67, fill: '00718b' },
+    { widthPx: 401, heightPx: 1, offsetYEmu: Math.round(199.5 * 9525) - margin },
+  ])
+  expect(block.textboxes![0].fillImageDataUrl).toMatch(/^data:image/)
+  expect(block.textboxes!.map((b) => b.pageRelVFrom)).toEqual(['page', 'page', 'page'])
+})
+
+it('a VML group beside words, or with a space in its style, is drawn whole at its place', async () => {
+  const pict =
+    '<w:pict><v:group style="position: absolute;margin-left:1in;margin-top:2in;width:300pt;height:150pt"' +
+    ' coordorigin="0,0" coordsize="600,300">' +
+    '<v:rect style="position:absolute;left:0;top:0;width:200;height:100" fillcolor="#00718b"/>' +
+    '<v:shape style="position:absolute;left:200;top:0;width:200;height:100"><v:imagedata r:id="rId10"/></v:shape>' +
+    '</v:group></w:pict>'
+  for (const words of ['', '<w:r><w:t>words</w:t></w:r>']) {
+    const bodyXml = `<w:p><w:r>${pict}</w:r>${words}</w:p>`
+    const block = (await parseDocx(await buildDocx({ bodyXml, withImage: true }))).blocks[0]
+    const [band, photo, ...more] = block.textboxes ?? []
+    expect(band).toMatchObject({ fill: '00718b', offsetXEmu: 914400, offsetYEmu: 1828800 })
+    expect(photo!.fillImageDataUrl).toMatch(/^data:image/)
+    expect(more.map((box) => box.paras[0]!.runs[0]!.text)).toEqual(words ? ['words'] : [])
+  }
+})
+
+it('a picture in the line beside a floating VML connector is shown', async () => {
+  const connector =
+    '<w:pict><v:shape type="#_x0000_t32" style="position:absolute;width:60pt;height:0"/></w:pict>'
+  const picture =
+    '<w:drawing><wp:inline><wp:extent cx="95250" cy="95250"/><a:graphic><a:graphicData>' +
+    '<pic:pic><pic:blipFill><a:blip r:embed="rId10"/></pic:blipFill></pic:pic>' +
+    '</a:graphicData></a:graphic></wp:inline></w:drawing>'
+  const bodyXml = `<w:p><w:r>${connector}</w:r><w:r>${picture}</w:r></w:p>`
+  const { runs } = (await parseDocx(await buildDocx({ bodyXml, withImage: true }))).blocks[0]
+  expect(runs!.map((run) => run.image?.dataUrl.slice(0, 10))).toEqual(['data:image', 'data:image'])
+})
+
 describe('wp:align on anchored text boxes', () => {
   it('a centred square-wrapped text box floats at the column centre', async () => {
     // WC037-Textbox-After1: positionH column + align center, wrapSquare, single column
@@ -103,6 +246,145 @@ describe('wp:align on anchored text boxes', () => {
     expect(box!.wrapEdgePx).toBeCloseTo((colPx - 240) / 2, 1)
     // Word's plain Square wrap: the Wrap Text control shows no side for it
     expect(box!.wrapCentered).toBe(true)
+  })
+})
+
+describe('shape fills', () => {
+  const boxOf = async (shape: string) => {
+    const doc = await parseDocx(await buildDocx({ bodyXml: `<w:p>${shape}</w:p>` }))
+    return doc.blocks[0].textboxes?.[0]
+  }
+  const solid = '<a:solidFill><a:srgbClr val="FFCC00"/></a:solidFill>'
+
+  it('a linear gradient is read with its stops, its angle and the one colour it stands for', async () => {
+    const box = await boxOf(
+      anchoredShape({ text: 'box' }).replace(
+        solid,
+        '<a:gradFill><a:gsLst><a:gs pos="100000"><a:srgbClr val="0000FF"/></a:gs>' +
+          '<a:gs pos="0"><a:srgbClr val="FF0000"><a:alpha val="50000"/></a:srgbClr></a:gs></a:gsLst>' +
+          '<a:lin ang="5400000" scaled="1"/></a:gradFill>',
+      ),
+    )
+    expect(box?.fill).toMatch(/^[0-9A-F]{6}$/i)
+    expect(box?.gradient).toEqual({
+      of: box!.fill,
+      angle: 90,
+      scaled: true,
+      stops: [
+        { at: 0, hex: 'FF0000', alpha: 0.5 },
+        { at: 1, hex: '0000FF' },
+      ],
+    })
+    const path = await boxOf(
+      anchoredShape({ text: 'box' }).replace(
+        solid,
+        '<a:gradFill><a:gsLst><a:gs pos="0"><a:srgbClr val="FF0000"/></a:gs>' +
+          '<a:gs pos="100000"><a:srgbClr val="0000FF"/></a:gs></a:gsLst>' +
+          '<a:path path="circle"/></a:gradFill>',
+      ),
+    )
+    expect(path?.fill).toBeDefined()
+    expect(path?.gradient).toBeUndefined()
+  })
+
+  it('a VML gradient has the colours between its two, and a VML fill its opacity', async () => {
+    const vml = (fill: string) =>
+      '<w:r><w:pict><v:rect style="position:absolute;width:100pt;height:50pt" fillcolor="#ff0000">' +
+      `${fill}<v:textbox><w:txbxContent><w:p><w:r><w:t>box</w:t></w:r></w:p></w:txbxContent>` +
+      '</v:textbox></v:rect></w:pict></w:r>'
+    const plain = await boxOf(vml('<v:fill color2="#0000ff" angle="-90" type="gradient"/>'))
+    expect(plain?.fill?.toLowerCase()).toBe('ff0000')
+    expect(plain?.gradient?.stops.map((s) => s.hex.toLowerCase()).sort()).toEqual([
+      '0000ff',
+      'ff0000',
+    ])
+    const three = await boxOf(
+      vml('<v:fill color2="#0000ff" colors="0 red;16384f #00ff00;1 blue" type="gradient"/>'),
+    )
+    const stops = three!.gradient!.stops
+    const first = stops.find((s) => s.hex.toLowerCase() === 'ff0000')!
+    const green = stops.find((s) => s.hex.toLowerCase() === '00ff00')!
+    expect(Math.abs(green.at - first.at)).toBeCloseTo(0.25)
+    expect(stops.map((s) => s.at)).toEqual(stops.map((s) => s.at).sort((a, b) => a - b))
+    expect((await boxOf(vml('<v:fill opacity="32768f"/>')))?.fillAlpha).toBe(0.5)
+  })
+
+  it("a shape in the theme's styles has the theme's gradient in its own colour, and its shadow", async () => {
+    const stop = (pos: number, shade: number) =>
+      `<a:gs pos="${pos}"><a:schemeClr val="phClr"><a:shade val="${shade}"/></a:schemeClr></a:gs>`
+    const theme =
+      '<a:theme name="T"><a:themeElements><a:clrScheme name="T"><a:accent2><a:srgbClr val="C86432"/>' +
+      '</a:accent2></a:clrScheme><a:fmtScheme name="T"><a:fillStyleLst><a:solidFill>' +
+      '<a:schemeClr val="phClr"/></a:solidFill><a:gradFill><a:gsLst>' +
+      `${stop(0, 50000)}${stop(100000, 100000)}</a:gsLst><a:lin ang="5400000"/></a:gradFill>` +
+      '</a:fillStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle>' +
+      '<a:effectStyle><a:effectLst><a:outerShdw dist="95250" dir="5400000"><a:srgbClr val="000000"/>' +
+      '</a:outerShdw></a:effectLst></a:effectStyle></a:effectStyleLst></a:fmtScheme></a:themeElements></a:theme>'
+    const styled = async (fill: number, effect: number, own = '') => {
+      const ref = (name: string, idx: number) =>
+        `<a:${name} idx="${idx}"><a:schemeClr val="accent2"/></a:${name}>`
+      const shape = anchoredShape({ text: 'box' })
+        .replace(solid, own)
+        .replace(
+          '</wps:spPr>',
+          `</wps:spPr><wps:style>${ref('fillRef', fill)}${ref('effectRef', effect)}</wps:style>`,
+        )
+      const contentType = 'application/vnd.openxmlformats-officedocument.theme+xml'
+      const extraParts = [{ path: 'word/theme/theme1.xml', xml: theme, contentType }]
+      const doc = await parseDocx(await buildDocx({ bodyXml: `<w:p>${shape}</w:p>`, extraParts }))
+      return doc.blocks[0].textboxes![0]
+    }
+    const blended = await styled(2, 2)
+    expect(blended.gradient).toMatchObject({
+      of: blended.fill,
+      angle: 90,
+      stops: [{ hex: '643219' }, { hex: 'C86432' }],
+    })
+    expect(blended.shadow).toMatchObject({ yPx: 10, hex: '000000' })
+    const plain = await styled(1, 1)
+    expect([plain.fill, plain.gradient, plain.shadow]).toEqual(['C86432', undefined, undefined])
+    // the shape's own fill goes before the style's
+    expect((await styled(2, 0, solid)).gradient).toBeUndefined()
+  })
+
+  it('a shadow is read with its offset, blur and colour, and a slanted one is left out', async () => {
+    const effects = (attrs: string) =>
+      anchoredShape({ text: 'box' }).replace(
+        '</wps:spPr>',
+        `<a:effectLst><a:outerShdw blurRad="19050" dist="95250" ${attrs}><a:srgbClr val="808080">` +
+          '<a:alpha val="40000"/></a:srgbClr></a:outerShdw></a:effectLst></wps:spPr>',
+      )
+    const shadow = (await boxOf(effects('dir="5400000"')))?.shadow
+    expect(shadow?.xPx).toBeCloseTo(0)
+    expect(shadow).toMatchObject({ yPx: 10, blurPx: 2, hex: '808080', alpha: 0.4 })
+    expect((await boxOf(effects('sy="23000" kx="-1200000"')))?.shadow).toBeUndefined()
+    // a glow is one that falls nowhere
+    const glow = effects('').replace(/outerShdw[^>]*/g, (m) =>
+      m.includes('dist') ? 'glow rad="95250"' : 'glow',
+    )
+    expect((await boxOf(glow))?.shadow).toMatchObject({ xPx: 0, blurPx: 10, glow: true })
+    const vml = (fill: string) =>
+      '<w:r><w:pict><v:rect style="position:absolute;width:100pt;height:50pt" fillcolor="red">' +
+      `${fill}<v:textbox><w:txbxContent><w:p><w:r><w:t>box</w:t></w:r></w:p></w:txbxContent>` +
+      '</v:textbox></v:rect></w:pict></w:r>'
+    expect((await boxOf(vml('<v:shadow on="t" opacity=".5" offset="6pt,3pt"/>')))?.shadow).toEqual({
+      xPx: 8,
+      yPx: 4,
+      blurPx: 0,
+      hex: '808080',
+      alpha: 0.5,
+    })
+    expect((await boxOf(vml('<v:shadow color="red"/>')))?.shadow).toBeUndefined()
+  })
+
+  it('a preset shape keeps its own adjustments', async () => {
+    const box = await boxOf(
+      anchoredShape({ text: 'box' }).replace(
+        '<a:prstGeom prst="rect"><a:avLst/>',
+        '<a:prstGeom prst="homePlate"><a:avLst><a:gd name="adj" fmla="val 20000"/></a:avLst>',
+      ),
+    )
+    expect(box?.adjust).toEqual({ adj: 20000 })
   })
 })
 

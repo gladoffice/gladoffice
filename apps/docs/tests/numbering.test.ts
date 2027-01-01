@@ -1038,6 +1038,35 @@ describe('list marker decorations', () => {
     destroy()
   })
 
+  it('a marker is as bold, slanted and coloured as its level says, else as the paragraph mark', async () => {
+    const level = (rPr: string) =>
+      `<w:start w:val="1"/><w:numFmt w:val="decimal"/><w:lvlText w:val="%1."/><w:rPr>${rPr}</w:rPr>`
+    const marked = li.replace(
+      '</w:pPr>',
+      '<w:rPr><w:b/><w:i/><w:color w:val="C00000"/></w:rPr></w:pPr>',
+    )
+    const look = async (bodyXml: string, rPr: string) => {
+      const numbering = numberingXml(level(rPr))
+      const parsed = await parseDocx(await buildDocx({ bodyXml, numberingXml: numbering }))
+      const editor = new Editor({
+        element: document.createElement('div'),
+        extensions: editorExtensions,
+      })
+      editor.storage.listNumbering.defs = parsed.numbering
+      editor.commands.setContent(blocksToPmDoc(parsed.blocks) as never)
+      const { style } = editor.view.dom.querySelector<HTMLElement>('.doc-li')!
+      const values = ['weight', 'slant', 'color'].map((name) =>
+        style.getPropertyValue(`--li-marker-${name}`),
+      )
+      editor.destroy()
+      return values
+    }
+    expect(await look(li, '')).toEqual(['', '', ''])
+    expect(await look(marked, '')).toEqual(['700', 'italic', '#C00000'])
+    const plain = '<w:b w:val="0"/><w:i w:val="0"/><w:color w:val="00B050"/>'
+    expect(await look(marked, plain)).toEqual(['400', 'normal', '#00B050'])
+  })
+
   it('the level rPr color and a text-font bullet reach the marker as custom properties', async () => {
     const colored = await renderLi(
       '<w:start w:val="1"/><w:numFmt w:val="ordinalText"/><w:lvlText w:val="%1."/>' +

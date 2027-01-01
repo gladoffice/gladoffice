@@ -29,9 +29,9 @@ describe('styles.css leading shift', () => {
     expect(block?.body).toMatch(/top:\s*var\(--doc-lead-shift\)/)
   })
 
-  it('anchored pictures translate back by the shift', () => {
+  it('anchored pictures translate back by the shift, and above the space before', () => {
     expect(ruleAt(anchored)?.body).toMatch(
-      /translate:\s*0 calc\(-1 \* var\(--doc-lead-shift, 0px\)\)/,
+      /translate:\s*0 calc\(-1 \* var\(--doc-lead-shift, 0px\) - var\(--doc-space-above, 0px\)\)/,
     )
   })
 
