@@ -163,7 +163,7 @@
     "@tiptap/suggestion": "3.31.0",
     "brace-expansion": "5.0.12",
     "source-map-js": "1.2.2",
-    "katex": "0.18.2",
+    "katex": "0.18.11",
     "@grpc/grpc-js": "1.14.6",
     "image-size": "2.0.4",
     "cross-spawn": "7.1.2",
