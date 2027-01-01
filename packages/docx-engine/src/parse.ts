@@ -384,6 +384,7 @@ import { paintHfBox, paintVmlHfBox } from './glad/hf-box-paint'
 import { hfSourceOf, lockHfParagraphs, numberHfParagraphs } from './glad/hf-paragraphs'
 import { hfPictureLine, hfPictureLineRanges } from './glad/hf-picture-lines'
 import { hfRowBoxes, pushHfRows } from './glad/hf-row-boxes'
+import { shapeGradient, vmlShapeFill } from './glad/shape-gradient'
 import { addHfStyleRuns } from './glad/hf-style-runs'
 import { passOnOpen, type DocumentPass } from './glad/document-pass'
 import {
@@ -3743,6 +3744,8 @@ function extractTextboxes(
         if (fill) box.fill = fill
         const alpha = solidFillAlpha(findChild(spPr, 'a:solidFill'))
         if (fill && alpha !== undefined) box.fillAlpha = alpha
+        const gradient = fill && shapeGradient(spPr, fill, ctx.themeColors)
+        if (gradient) box.gradient = gradient
         const blipFill = findChild(spPr, 'a:blipFill')
         if (blipFill) {
           const rId = attrsOf(findChild(blipFill, 'a:blip') ?? {})['r:embed']
@@ -3791,12 +3794,10 @@ function extractTextboxes(
       }
       const prst = prstOf
       if (prst && prst !== 'rect') box.prst = prst
-      if (prst === 'wedgeRoundRectCallout') {
-        const avLst = findChild(findChild(spPr, 'a:prstGeom') ?? {}, 'a:avLst')
-        for (const gd of childrenOf(avLst ?? {})) {
-          const { name, fmla } = attrsOf(gd)
-          if (name && fmla?.startsWith('val ')) (box.adjust ??= {})[name] = Number(fmla.slice(4))
-        }
+      const avLst = findChild(findChild(spPr, 'a:prstGeom') ?? {}, 'a:avLst')
+      for (const gd of childrenOf(avLst ?? {})) {
+        const { name, fmla } = attrsOf(gd)
+        if (name && fmla?.startsWith('val ')) (box.adjust ??= {})[name] = Number(fmla.slice(4))
       }
       const xfrm = findChild(spPr, 'a:xfrm')
       if (custGeomNode) {
@@ -4535,7 +4536,8 @@ function extractTextboxes(
       const typeAttrs = vmlShapeTypeAttrs(shapeAttrs['type'])
       const inherited = (name: string) => shapeAttrs[name] ?? typeAttrs[name]
       const fill = vmlColorHex(inherited('fillcolor'))
-      if (fill && !vmlFlagOff(inherited('filled'))) box.fill = fill
+      if (fill && !vmlFlagOff(inherited('filled')))
+        Object.assign(box, { fill, ...vmlShapeFill(shape, fill) })
       const shapeName = nameOf(shape)
       if (shapeName === 'v:roundrect') box.prst = 'roundRect'
       else if (shapeName === 'v:oval') box.prst = 'ellipse'

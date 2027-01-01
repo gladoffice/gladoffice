@@ -587,7 +587,7 @@ export function vmlShapeSvg(
  * in the middle) and, like LibreOffice's import, anything in 25%..75% is
  * approximated the same way; beyond that a linear fill with swapped ends.
  */
-function vmlGradient(fillNode: Record<string, string>): {
+export function vmlGradient(fillNode: Record<string, string>): {
   x1: number
   y1: number
   x2: number

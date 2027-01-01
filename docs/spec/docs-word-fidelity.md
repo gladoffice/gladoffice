@@ -543,6 +543,14 @@ their VML twins, as Word draws them.
   1-1 and the dash-dot mixes; a VML stroke's `dashstyle` the same), in the `a:ln` colour (scheme colours included) before the style's
   `a:lnRef`. A box thinner than its stroke grows about the line's centre so the stroke is not cut,
   and a line no taller than its stroke is drawn level.
+- **Shape fills.** A text box or shape is filled with its linear gradient (`a:gradFill` with `a:lin`;
+  a VML `v:fill type="gradient"` with its `color2`, `colors`, `angle` and `focus`), and a fill with
+  an opacity below 1 lets what is behind it show. The model keeps the gradient beside the one
+  colour it stands for (`fill`): another colour chosen for the shape replaces it, and an unchanged
+  one is saved as it was. Not yet: path gradients (one average colour), the gradients of shapes in a
+  group or a header.
+- **Preset adjustments.** A preset shape is drawn with its own `a:avLst` values (the point of a
+  `homePlate`, the corners of a `roundRect`, the depth of a star).
 - **Groups and canvases.** Children of a group (`wpg:wgp`, nested `wpg:grpSp`) map through each
   group's `chOff`/`chExt` onto its `off`/`ext`, sizes included (mapped from the child's own `a:ext`,
   never from a rounded pixel size). A drawing canvas (`wpc:wpc`) places its shapes and
@@ -575,6 +583,11 @@ Tests (`packages/docx-engine/tests/drawing-shapes-fidelity.test.ts`):
 - `a centred square-wrapped text box floats at the column centre` (it keeps Word's plain Square
   wrap in the Wrap Text control: `apps/docs/tests/floating-z-order.test.ts`, `shapeWrapOf reads
 the mode out of the box fields`)
+- `a linear gradient is read with its stops, its angle and the one colour it stands for`, `a VML
+gradient has the colours between its two, and a VML fill its opacity`, `a preset shape keeps its
+own adjustments`; in `apps/docs/tests/shape-svg.test.ts` `a gradient is painted until the fill is
+another colour`, `a clear fill lets what is behind it show`, `a preset is drawn with its own
+adjustments`
 - `a thick long-dashed connector keeps its width, dash and own colour`
 - `apps/docs/tests/image-page-relative.test.ts`: `a top-and-bottom picture sits at its
 page-relative X, not centred`, `a top-and-bottom picture at a page Y sits below the anchor

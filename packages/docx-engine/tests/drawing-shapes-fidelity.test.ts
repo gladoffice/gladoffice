@@ -106,6 +106,77 @@ describe('wp:align on anchored text boxes', () => {
   })
 })
 
+describe('shape fills', () => {
+  const boxOf = async (shape: string) => {
+    const doc = await parseDocx(await buildDocx({ bodyXml: `<w:p>${shape}</w:p>` }))
+    return doc.blocks[0].textboxes?.[0]
+  }
+  const solid = '<a:solidFill><a:srgbClr val="FFCC00"/></a:solidFill>'
+
+  it('a linear gradient is read with its stops, its angle and the one colour it stands for', async () => {
+    const box = await boxOf(
+      anchoredShape({ text: 'box' }).replace(
+        solid,
+        '<a:gradFill><a:gsLst><a:gs pos="100000"><a:srgbClr val="0000FF"/></a:gs>' +
+          '<a:gs pos="0"><a:srgbClr val="FF0000"><a:alpha val="50000"/></a:srgbClr></a:gs></a:gsLst>' +
+          '<a:lin ang="5400000" scaled="1"/></a:gradFill>',
+      ),
+    )
+    expect(box?.fill).toMatch(/^[0-9A-F]{6}$/i)
+    expect(box?.gradient).toEqual({
+      of: box!.fill,
+      angle: 90,
+      scaled: true,
+      stops: [
+        { at: 0, hex: 'FF0000', alpha: 0.5 },
+        { at: 1, hex: '0000FF' },
+      ],
+    })
+    const path = await boxOf(
+      anchoredShape({ text: 'box' }).replace(
+        solid,
+        '<a:gradFill><a:gsLst><a:gs pos="0"><a:srgbClr val="FF0000"/></a:gs>' +
+          '<a:gs pos="100000"><a:srgbClr val="0000FF"/></a:gs></a:gsLst>' +
+          '<a:path path="circle"/></a:gradFill>',
+      ),
+    )
+    expect(path?.fill).toBeDefined()
+    expect(path?.gradient).toBeUndefined()
+  })
+
+  it('a VML gradient has the colours between its two, and a VML fill its opacity', async () => {
+    const vml = (fill: string) =>
+      '<w:r><w:pict><v:rect style="position:absolute;width:100pt;height:50pt" fillcolor="#ff0000">' +
+      `${fill}<v:textbox><w:txbxContent><w:p><w:r><w:t>box</w:t></w:r></w:p></w:txbxContent>` +
+      '</v:textbox></v:rect></w:pict></w:r>'
+    const plain = await boxOf(vml('<v:fill color2="#0000ff" angle="-90" type="gradient"/>'))
+    expect(plain?.fill?.toLowerCase()).toBe('ff0000')
+    expect(plain?.gradient?.stops.map((s) => s.hex.toLowerCase()).sort()).toEqual([
+      '0000ff',
+      'ff0000',
+    ])
+    const three = await boxOf(
+      vml('<v:fill color2="#0000ff" colors="0 red;16384f #00ff00;1 blue" type="gradient"/>'),
+    )
+    const stops = three!.gradient!.stops
+    const first = stops.find((s) => s.hex.toLowerCase() === 'ff0000')!
+    const green = stops.find((s) => s.hex.toLowerCase() === '00ff00')!
+    expect(Math.abs(green.at - first.at)).toBeCloseTo(0.25)
+    expect(stops.map((s) => s.at)).toEqual(stops.map((s) => s.at).sort((a, b) => a - b))
+    expect((await boxOf(vml('<v:fill opacity="32768f"/>')))?.fillAlpha).toBe(0.5)
+  })
+
+  it('a preset shape keeps its own adjustments', async () => {
+    const box = await boxOf(
+      anchoredShape({ text: 'box' }).replace(
+        '<a:prstGeom prst="rect"><a:avLst/>',
+        '<a:prstGeom prst="homePlate"><a:avLst><a:gd name="adj" fmla="val 20000"/></a:avLst>',
+      ),
+    )
+    expect(box?.adjust).toEqual({ adj: 20000 })
+  })
+})
+
 describe('line width and dash', () => {
   it('a thick long-dashed connector keeps its width, dash and own colour', async () => {
     // fdo79256: a:ln w=127000 (10pt) + prstDash lgDash, schemeClr tx1 over lnRef accent1

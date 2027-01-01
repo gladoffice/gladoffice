@@ -21,6 +21,7 @@ import {
   SPACE_ONLY_RE,
 } from '../../line-metrics'
 import {
+  boxFillCss,
   custGeomBackgroundCss,
   connectorCss,
   isStraightLineKind,
@@ -146,6 +147,8 @@ export function textboxBoxStyle(box: TextboxDisplay, opts?: { inCell?: boolean }
     ...(box.lineDash ? { dash: box.lineDash } : {}),
     openArrow: box.openArrow,
     mirror,
+    fillAlpha: box.fillAlpha,
+    gradient: box.gradient,
   }
   const geomCss = box.pathData
     ? custGeomBackgroundCss(box.pathData, boxW, boxH, box.fill, box.borderColor, line)
@@ -188,7 +191,7 @@ export function textboxBoxStyle(box: TextboxDisplay, opts?: { inCell?: boolean }
     : ''
   return [
     geomCss ?? '',
-    !geomCss && box.fill ? `background-color:#${box.fill}` : '',
+    geomCss ? '' : boxFillCss(box, boxW, boxH),
     !geomCss && box.borderColor ? `border-color:#${box.borderColor}` : '',
     !geomCss && box.borderColor ? `border-width:${box.borderWidthPx ?? 1}px` : '',
     !geomCss && box.borderColor && box.borderDash ? `border-style:${box.borderDash}` : '',

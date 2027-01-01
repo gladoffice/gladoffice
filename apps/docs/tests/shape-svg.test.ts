@@ -21,6 +21,49 @@ function decodedSvg(url: string | null): string {
   return decodeURIComponent(url!.slice('url("data:image/svg+xml,'.length, -2))
 }
 
+describe('fills and adjustments of docs shapes', () => {
+  const gradient = {
+    of: '800080',
+    angle: 90,
+    stops: [
+      { at: 0, hex: 'FF0000', alpha: 0.5 },
+      { at: 1, hex: '0000FF' },
+    ],
+  }
+  const base = { paras: [], widthPx: 200, heightPx: 100, fill: '800080' }
+
+  it('a gradient is painted until the fill is another colour', () => {
+    const style = textboxBoxStyle({ ...base, gradient })
+    expect(style).toContain('linear-gradient(180deg,rgba(255,0,0,0.5) 0%,#0000FF 100%)')
+    expect(textboxBoxStyle({ ...base, fill: '00FF00', gradient })).toContain(
+      'background-color:#00FF00',
+    )
+    const svg = decodedSvg(
+      shapeBackgroundImage('star5', 200, 100, '800080', undefined, { gradient }),
+    )
+    expect(svg).toContain('x1="99" y1="-1" x2="99" y2="99"')
+    expect(svg).toContain('fill="url(#g)"')
+    expect(
+      decodedSvg(shapeBackgroundImage('star5', 200, 100, '00FF00', undefined, { gradient })),
+    ).toContain('fill="#00FF00"')
+  })
+
+  it('a clear fill lets what is behind it show', () => {
+    expect(textboxBoxStyle({ ...base, fillAlpha: 0.25 })).toContain('rgba(128,0,128,0.25)')
+    expect(
+      decodedSvg(shapeBackgroundImage('star5', 200, 100, '800080', undefined, { fillAlpha: 0.25 })),
+    ).toContain('fill-opacity="0.25"')
+  })
+
+  it('a preset is drawn with its own adjustments', () => {
+    expect(shapePaths('homePlate', 200, 100, { adj: 20000 })?.main).toContain('180 0')
+    expect(shapePaths('homePlate', 200, 100)?.main).toContain('150 0')
+    expect(shapePaths('roundRect', 200, 100, { adj: 0 })?.main).not.toBe(
+      shapePaths('roundRect', 200, 100)?.main,
+    )
+  })
+})
+
 describe('preset geometry coverage for docs shapes', () => {
   it.each(['triangle', 'star5', 'rightArrow', 'ellipse'])('%s has a path', (prst) => {
     const paths = shapePaths(prst, 100, 80)
