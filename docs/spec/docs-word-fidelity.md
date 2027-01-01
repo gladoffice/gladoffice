@@ -152,7 +152,9 @@ the text width of the default paper`; `packages/markdown-docx/tests/markdown-doc
   (`tdf166553`, `tdf153964_numberingAfterBreak14`). Only a column break with no text after it
   moves the next paragraph; one with no text before it moves the whole paragraph
   (`docs-columns.md`). The break ends the line of the text before it, formatted or not; first in
-  its paragraph it has no line. In a table Word ignores it (`tdf163178`).
+  its paragraph it has no line, but alone in its paragraph it has one, at the top of the next
+  column. A picture in the line counts as text here. In a table Word ignores the break
+  (`tdf163178`).
 - **A section without `w:type` starts a new page** (next page is the default), also when the
   sections before it hold no content and a continuous section sits between them: the
   block-less leading sections keep page 1 and the section opens page 2 (`fdo81380`).
@@ -256,7 +258,9 @@ text breaks the page before the picture`
 - `apps/docs/tests/pagination-column-breaks.test.ts`: `a column break inside a paragraph moves
 the text after it to the next column`, `from the last column the column break turns the page`,
   `in a single-column section the column break turns the page`, `measureBlocks reports a column
-break with text on both sides as an inner cut, not a break after the paragraph`
+break with text on both sides as an inner cut, not a break after the paragraph` (and with a
+  picture before or behind it); E2E `docs-columns.spec.ts`: `a column break alone in its paragraph, or
+behind a picture, moves only what follows it`
 - `apps/docs/tests/page-break-run-rpr.test.ts`: `a column break is hidden where it would add a line,
 and ends the line of text before it`
 - `apps/docs/tests/pagination-section-starts.test.ts`: `a final section without a type after a

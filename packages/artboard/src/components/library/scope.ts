@@ -8,6 +8,7 @@ import { docKindFor } from '../../utils/pages'
 import { catalogCategories } from '../../gallery/catalogSearch'
 import { isVideoCategory } from '@gladoffice/platform/video-categories'
 import { GALLERY_DEFAULTS, type GalleryFilters } from '../../gallery/galleryUrl'
+import { introductionFirst } from '../../gallery/introduction'
 import { thisSize } from '../../gallery/sizes'
 
 /** the category of the user's own templates (Save as template), first in Slides' library */
@@ -29,11 +30,15 @@ export function editorTemplates<T extends Pick<TemplateMeta, 'category'>>(
   })
 }
 
-/** Video's "All" view: its own templates, then the presentations it takes as scenes */
-export const videosFirst = <T extends Pick<TemplateMeta, 'category'>>(list: T[]): T[] => [
-  ...list.filter((meta) => isVideoCategory(meta.category)),
-  ...list.filter((meta) => !isVideoCategory(meta.category)),
-]
+/**
+ * Video's "All" view: its own templates, the introduction film before them, then the
+ * presentations it takes as scenes
+ */
+export const videosFirst = <T extends Pick<TemplateMeta, 'id' | 'category'>>(list: T[]): T[] =>
+  introductionFirst([
+    ...list.filter((meta) => isVideoCategory(meta.category)),
+    ...list.filter((meta) => !isVideoCategory(meta.category)),
+  ])
 
 /**
  * Design's "All" view: the categories in turn, in `order` (then any other, as first met),

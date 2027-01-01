@@ -18,7 +18,10 @@ in later, as those of a style of the file do, and only its lines are written on 
 (`packages/docx-engine/src/glad/table-cards.ts`) is added to the file when a table is saved that names
 it, unless the file defines a style of that id, which is used as it is. Tests
 (`apps/docs/tests/table-style-place.test.ts`): `a preset follows the Table Style Options and new rows,
-also in the saved file`, `a style of the file with a preset's id stays as it is`. The page's style sheet leaves the bands to the cells and the header
+also in the saved file`, `a style of the file with a preset's id stays as it is`. The agent, the CLI
+and MCP give a table a preset with `setTableStyle` by its style's id (`GladGrid`, `GladBlueHeader`,
+`GladBlueBanded`, `GladGrayBanded`, `GladGreenHeader`) or name, as the document's own table styles
+(`the agent's setTableStyle gives a table a card as the gallery does`). The page's style sheet leaves the bands to the cells and the header
 row out where the table has it off (`apps/docs/tests/table-style.test.ts`: `the page shows no header
 row and no bands of a style where the table has them off`).
 

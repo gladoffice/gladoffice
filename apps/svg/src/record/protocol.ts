@@ -17,8 +17,8 @@ export const MAX_VALUES = 20_000_000
 export const PATIENCE = 15_000
 /**
  * how long the page is waited for: less than the 30 s an assistant's call may be silent
- * (agent-rpc.md, Long calls). A loop that never returns holds up this timer too where the
- * browser runs the frame in the app's process (svg-record.md)
+ * (agent-rpc.md, Long calls). A script that never returns holds up this timer too where the
+ * browser runs the frame in the app's process: a loop ends after 5 s (svg-record.md)
  */
 export const RECORD_WAIT = 25_000
 

@@ -36,6 +36,11 @@ export const TABLE_CARDS = {
 } as const
 
 const ALL: readonly TableCard[] = Object.values(TABLE_CARDS)
+export const TABLE_CARD_IDS: readonly string[] = ALL.map(({ styleId }) => styleId)
+
+/** the card with this style id or name */
+export const findTableCard = (style: string): TableCard | undefined =>
+  ALL.find(({ styleId, name }) => styleId === style || name.toLowerCase() === style.toLowerCase())
 
 /** what a card's style gives the cells of a table, until the document defines the style itself */
 export function tableCardDisplay(styleId: string): TableStyleDisplay | undefined {

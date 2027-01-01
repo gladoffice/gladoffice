@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: Apache-2.0
+// Tools › Timer (docs/spec/tools.md).
+export const en = {
+  countdown: 'Countdown',
+  stopwatch: 'Stopwatch',
+  timer: 'Timer',
+  hours: 'Hours',
+  minutes: 'Minutes',
+  seconds: 'Seconds',
+  start: 'Start',
+  pause: 'Pause',
+  goOn: 'Continue',
+  startOver: 'Start over',
+  moreTime: 'Add {time}',
+  stopSound: 'Stop the sound',
+  remove: 'Remove this timer',
+  endsAt: 'Ends at {time}',
+  paused: 'Paused',
+  over: 'Time is up',
+  sound: 'Sound at the end',
+  notification: 'Notification at the end',
+  notificationBlocked:
+    'Notifications are turned off for GladOffice. You can allow them in the settings of your browser or computer.',
+  fullScreen: 'Full screen',
+  leaveFullScreen: 'Leave full screen',
+  stop: 'Stop',
+  lap: 'Lap',
+  laps: 'Laps',
+  lapTime: 'Time',
+  total: 'Total',
+  reset: 'Reset',
+}

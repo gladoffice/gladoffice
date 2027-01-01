@@ -66,7 +66,7 @@
       ...worked.map((date) => ({ date, last: date, items: [] as Holiday[] })),
     ]
       .filter(({ date }) => view === 'year' || date.startsWith(prefix(month)))
-      .sort((a, b) => a.date.localeCompare(b.date))
+      .sort((a, b) => a.date.localeCompare(b.date, 'en'))
       .reduce<{ date: string; last: string; items: Holiday[] }[]>((runs, next) => {
         const run = runs.at(-1)
         if (run && addDays(run.last, 1) === next.date && sameItems(run.items, next.items))
