@@ -898,7 +898,7 @@
         "@gladoffice/ui": "*",
         "@gladoffice/xlsx-gateway": "*",
         "@gladoffice/zip-gate": "*",
-        "@noble/hashes": "^2.0.1",
+        "@noble/hashes": "^2.5.1",
         "@tiptap/core": "3.31.0",
         "@tiptap/extensions": "3.31.0",
         "@tiptap/pm": "3.31.0",
@@ -926,7 +926,7 @@
         "@gladoffice/pptx-engine": "*",
         "@gladoffice/xlsx-gateway": "*",
         "@gladoffice/zip-gate": "*",
-        "@noble/hashes": "^2.0.1",
+        "@noble/hashes": "^2.5.1",
         "fast-xml-parser": "^5.12.1",
         "jszip": "^3.10.2",
         "utif2": "^4.1.0",
@@ -1418,7 +1418,7 @@
         "@gladoffice/ooxml-repair": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/zip-gate": "*",
-        "@noble/hashes": "^2.0.1",
+        "@noble/hashes": "^2.5.1",
         "buffer": "^6.0.3",
         "fast-xml-parser": "^5.12.1",
         "fflate": "^0.8.2",
@@ -1957,7 +1957,7 @@
         "@gladoffice/ooxml-repair": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/zip-gate": "*",
-        "@noble/hashes": "^2.0.1",
+        "@noble/hashes": "^2.5.1",
         "buffer": "^6.0.3",
         "jszip": "^3.10.2",
         "numfmt": "^3.2.6",
@@ -2670,7 +2670,7 @@
 
     "@napi-rs/wasm-runtime": ["@napi-rs/wasm-runtime@1.2.6", "", { "dependencies": { "@tybys/wasm-util": "^0.10.3" }, "peerDependencies": { "@emnapi/core": "^1.7.1 || 2.0.0-beta.2", "@emnapi/runtime": "^1.7.1 || 2.0.0-beta.2" } }, "sha512-mRyDmEw9/fCDXCGfL1sbgIw/GUK0PVxRW4YwgPN61F3LQ+fSyoBFarJVzgGyhF6kRzEQZ0FejDqm4WLXSeqQmw=="],
 
-    "@noble/hashes": ["@noble/hashes@2.2.0", "", {}, "sha512-IYqDGiTXab6FniAgnSdZwgWbomxpy9FtYvLKs7wCUs2a8RkITG+DFGO1DM9cr+E3/RgADRpFjrKVaJ1z6sjtEg=="],
+    "@noble/hashes": ["@noble/hashes@2.5.1", "", {}, "sha512-mhnBGOEFngMqupzVZ3fN0kiDrb5SMM9mXnG3FE4FlUSR+wRlaUr1P5GGvTc7aaiZfW5ZtDwPMILuy7IyNpIE4g=="],
 
     "@nodable/entities": ["@nodable/entities@3.1.0", "", {}, "sha512-LsS/DjHr+uDM647Gru/cA8+J3a3HfhttwCKLyuoyN7yXTFCxKBtSgMQBvrW9yNPa2/zDRUNuGPaH5QUFoa4arQ=="],
 
@@ -5250,7 +5250,7 @@
 
     "anymatch/picomatch": ["picomatch@2.3.2", "", {}, "sha512-V7+vQEJ06Z+c5tSye8S+nHUfI51xoXIXjHQ99cQtKUkQqqO1kO/KCJUfZXuB47h/YBlDhah2H3hdUGXn8ie0oA=="],
 
-    "app-builder-lib/@noble/hashes": ["@noble/hashes@1.8.0", "", {}, "sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A=="],
+    "app-builder-lib/@noble/hashes": ["@noble/hashes@1.8.2", "", {}, "sha512-VikVyIydzTgljeRv24Tm3dC6OlUzV9maz6WNtXgNsXXqSWsLggZ5SiVRjnIOuPIscCxpV/8PszvRW2mpsVgKBA=="],
 
     "app-builder-lib/ci-info": ["ci-info@4.3.1", "", {}, "sha512-Wdy2Igu8OcBpI2pZePZ5oWjPC38tmDVx5WKUXKwlLYkA0ozo85sLsLvkBbBn/sZaSCMFOGZJ14fvW9t5/d7kdA=="],
 

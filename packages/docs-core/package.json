@@ -28,7 +28,7 @@
     "@gladoffice/ui": "*",
     "@gladoffice/xlsx-gateway": "*",
     "@gladoffice/zip-gate": "*",
-    "@noble/hashes": "^2.0.1",
+    "@noble/hashes": "^2.5.1",
     "@tiptap/core": "3.31.0",
     "@tiptap/extensions": "3.31.0",
     "@tiptap/pm": "3.31.0",

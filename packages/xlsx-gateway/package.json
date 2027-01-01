@@ -28,7 +28,7 @@
     "@gladoffice/zip-gate": "*",
     "numfmt": "^3.2.6",
     "zod": "^4.6.7",
-    "@noble/hashes": "^2.0.1"
+    "@noble/hashes": "^2.5.1"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",

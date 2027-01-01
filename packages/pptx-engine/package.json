@@ -32,7 +32,7 @@
   },
   "dependencies": {
     "buffer": "^6.0.3",
-    "@noble/hashes": "^2.0.1",
+    "@noble/hashes": "^2.5.1",
     "fflate": "^0.8.2",
     "@gladoffice/ooxml-repair": "*",
     "@gladoffice/platform": "*",
