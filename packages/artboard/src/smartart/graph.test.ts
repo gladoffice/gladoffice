@@ -241,6 +241,18 @@ describe('mind maps and flowcharts on a page', () => {
     ])
   })
 
+  it('Alt+Left moves a branch a level down where the drawing grows to the left', () => {
+    add('mind-map', 'الخطة\n  أولا\n  ثانيا')
+    const outline = () => outlineText(group().diagram!)
+    const key = (k: string) =>
+      diagramNode.key!(editor.selection[0]!, { key: k, altKey: true } as KeyboardEvent)
+    editor.select([text('n3').id])
+    expect(key('ArrowLeft')).toBe(true)
+    expect(outline()).toBe('الخطة\n  أولا\n    ثانيا')
+    expect(key('ArrowRight')).toBe(true)
+    expect(outline()).toBe('الخطة\n  أولا\n  ثانيا')
+  })
+
   it('a branch is carried to another node by keyboard in one step', () => {
     add('mind-map', 'Root\n  A\n    a1\n  B\n  C')
     const steps = editor.past.length

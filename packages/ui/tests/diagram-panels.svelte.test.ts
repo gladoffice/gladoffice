@@ -68,6 +68,29 @@ it('the node panel enables what diagram-core can apply and sends the action', ()
   expect(sent).toEqual(['addChild'])
 })
 
+it('the arrows of a right-to-left drawing point the way it runs', () => {
+  const icons: Record<string, unknown> = {}
+  const button = createRawSnippet((b: () => { action: string; icon: unknown }) => {
+    icons[b().action] = b().icon
+    return { render: () => '<i></i>' }
+  })
+  const props = (text: string) => ({
+    diagram: { layout: 'mind-map' as const, nodes: [{ id: 'n1', text, level: 0 }] },
+    nodeId: 'n1',
+    label: (s: string) => s,
+    onaction: () => {},
+    button,
+  })
+  host = mount(DiagramNodePanel, { target: document.body, props: props('Plan') })
+  flushSync()
+  const { promote, demote } = icons
+  unmount(host)
+  host = mount(DiagramNodePanel, { target: document.body, props: props('الخطة') })
+  flushSync()
+  expect(icons.promote).toBe(demote)
+  expect(icons.demote).toBe(promote)
+})
+
 it('the outline is copied as Mermaid text, and what a pasted one loses is listed', async () => {
   const write = vi.fn(async () => {})
   vi.stubGlobal('navigator', { clipboard: { writeText: write } })

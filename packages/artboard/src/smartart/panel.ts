@@ -63,8 +63,11 @@ diagramNode.key = (id, e, typing = false) => {
   }
   if (e.shiftKey) return false
   if (e.altKey) {
-    const move = Object.hasOwn(MOVES, e.key) ? MOVES[e.key as keyof typeof MOVES] : undefined
+    let move = Object.hasOwn(MOVES, e.key) ? MOVES[e.key as keyof typeof MOVES] : undefined
     if (!move || typing || label) return false
+    // a right-to-left drawing grows to the left
+    if (isRightToLeft(group.diagram))
+      move = move === 'promote' ? 'demote' : move === 'demote' ? 'promote' : move
     editSmartArt(id, move)
     return true
   }
