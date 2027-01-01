@@ -106,8 +106,6 @@ export type RenderReply =
   /** every sample has been sent, none to be rendered again */
   | { id: number; kind: 'done'; ms: number; rendered: number }
 
-/** A piece of at most this many seconds is rendered at once; a longer one goes progressive. */
-const SHORT_SECONDS = 20
 /** Seconds rendered at once for an edit, warm-ups counted; more goes progressive. */
 const PATCH_SECONDS = 60
 /** The first chunk's length, doubling up to the longest. */
@@ -123,10 +121,14 @@ interface Job {
   id: number
   plan: ScorePlan
   began: number
-  pass: ProgressiveRender
-  /** where what needs no second render starts */
+  /** the exact render from the start, which waits while there is a detour */
+  main: ProgressiveRender
+  /** from where playback wants sound first */
+  detour: ProgressiveRender | null
+  /** where the main render may end: a long piece has the rest from a detour */
   until: number
   chunk: number
+  /** segments rendered in detours that are over */
   rendered: number
   /** a seek waiting to be taken up before the next chunk, in samples */
   seek: number | null
@@ -140,13 +142,18 @@ const fail = (id: number, error: unknown) =>
     error: error instanceof Error ? error.message : String(error),
   } satisfies RenderReply)
 
-/** Restart the job's progressive render at `from` samples, unless it already covers it. */
+function endDetour(current: Job): void {
+  current.rendered += current.detour?.rendered ?? 0
+  current.detour = null
+}
+
+/** Render from `from` samples next, unless what there is covers it. */
 function seekJob(current: Job, from: number): void {
-  const pass = current.pass
-  const covered = (pass.start <= from && from <= pass.position) || from >= current.until
-  if (covered) return
-  current.rendered += pass.rendered
-  current.pass = renderer.progressive(current.plan, from, current.until)
+  const { main, detour, plan, until } = current
+  if (from >= until || (detour && detour.start <= from && from <= detour.position)) return
+  endDetour(current)
+  // within a warm-up of its place, the main render is there as soon
+  if (from > main.position + plan.settle) current.detour = renderer.progressive(plan, from, until)
   current.chunk = FIRST_CHUNK_SECONDS * renderer.sampleRate
 }
 
@@ -161,8 +168,11 @@ async function pump(): Promise<void> {
           seekJob(current, current.seek)
           current.seek = null
         }
-        const pass = current.pass
-        const chunk = pass.next(current.chunk)
+        const { main, detour, until } = current
+        const left = until - main.position
+        const chunk = detour
+          ? detour.next(current.chunk)
+          : left > 0 && main.next(Math.min(current.chunk, left))
         if (chunk) {
           current.chunk = Math.min(current.chunk * 2, LONGEST_CHUNK_SECONDS * renderer.sampleRate)
           postMessage(
@@ -172,17 +182,15 @@ async function pump(): Promise<void> {
               from: chunk.from,
               left: chunk.left,
               right: chunk.right,
-              exact: pass.exact || current.plan.long,
+              exact: !detour || current.plan.long,
             } satisfies RenderReply,
             { transfer: [chunk.left.buffer, chunk.right.buffer] },
           )
-        } else if (!pass.exact) {
-          // the rest, exactly, from the start: of a long piece only what is missing, as its
-          // segments are no longer held and would take minutes again
-          if (current.plan.long) current.until = pass.start
-          current.rendered += pass.rendered
-          current.pass = renderer.progressive(current.plan, 0, current.until)
-          current.chunk = LONGEST_CHUNK_SECONDS * renderer.sampleRate
+        } else if (detour) {
+          // the main render makes these samples again, exactly; not those of a long piece, as
+          // its segments are no longer held and would take minutes again
+          if (current.plan.long) current.until = detour.start
+          endDetour(current)
         } else {
           job = null
           finished.set(current.id, current.plan)
@@ -190,7 +198,7 @@ async function pump(): Promise<void> {
             id: current.id,
             kind: 'done',
             ms: performance.now() - current.began,
-            rendered: current.rendered + pass.rendered,
+            rendered: current.rendered + main.rendered,
           } satisfies RenderReply)
         }
       } catch (error) {
@@ -220,7 +228,10 @@ async function render(request: RenderRequest): Promise<void> {
     const work = spans?.reduce((sum, [from, to]) => sum + plan.settle + to - from, 0)
     if (spans && work! <= PATCH_SECONDS * sr) {
       const passes = spans.map(([from, to]) => renderer.progressive(plan, from, to))
-      const parts = passes.map((pass) => pass.next(pass.end)!)
+      const parts: RenderChunk[] = []
+      // in steps, as what sounds in one is held until its end
+      for (const pass of passes)
+        for (let part; (part = pass.next(LONGEST_CHUNK_SECONDS * sr));) parts.push(part)
       finished.set(request.id, plan)
       postMessage(
         {
@@ -234,12 +245,10 @@ async function render(request: RenderRequest): Promise<void> {
       )
       return
     }
-    const short = plan.length <= SHORT_SECONDS * sr
-    const pass = renderer.progressive(plan, short ? 0 : (request.from ?? 0) * sr)
     postMessage({
       id: request.id,
       kind: 'begin',
-      length: pass.length,
+      length: plan.length,
       sampleRate: sr,
       long: plan.long,
     } satisfies RenderReply)
@@ -247,11 +256,12 @@ async function render(request: RenderRequest): Promise<void> {
       id: request.id,
       plan,
       began,
-      pass,
-      until: pass.length,
-      chunk: short ? pass.length : FIRST_CHUNK_SECONDS * sr,
+      main: renderer.progressive(plan),
+      detour: null,
+      until: plan.length,
+      chunk: FIRST_CHUNK_SECONDS * sr,
       rendered: 0,
-      seek: null,
+      seek: Math.round((request.from ?? 0) * sr),
     }
     void pump()
   } catch (error) {

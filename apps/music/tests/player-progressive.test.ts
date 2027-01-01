@@ -685,6 +685,59 @@ describe('music player progressive playback', () => {
     },
   )
 
+  it.each([
+    [30, 28, 34],
+    [635, 664, 672],
+  ])(
+    'a loop of a piece of %i s from %i to %i s is silent past its end',
+    async (length, start, end) => {
+      const subject = player()
+      const id = await begin(subject, length)
+      ScriptedWorker.latest.reply(chunk(id, 0, length))
+      ScriptedWorker.latest.reply({ id, kind: 'done', ms: 5, rendered: 5 })
+      subject.setLoop({ start, end })
+      await subject.play(start + 1)
+      const loop = started.at(-1)!
+      expect(loop).toMatchObject({ loop: true, offset: 1 })
+      expect(loop.node).toMatchObject({ loopStart: 0, loopEnd: end - start })
+      expect(loop.length / SR).toBeCloseTo(end - start, 2)
+      context.currentTime = loop.when + end - start
+      expect(subject.position()).toBeCloseTo(start + 1, 6)
+    },
+  )
+
+  it('a long count-in leaves no gap after the first node, and a node copies its samples once', async () => {
+    const subject = player()
+    const doc = score()
+    doc.global.bpm = 30
+    subject.setMetronome({ on: false, countIn: 2 })
+    subject.render(doc, 0)
+    await vi.runOnlyPendingTimersAsync()
+    const { id } = ScriptedWorker.latest.renders.at(-1)!
+    ScriptedWorker.latest.reply(beginning(id, 75))
+    ScriptedWorker.latest.reply(chunk(id, 0, 75))
+    ScriptedWorker.latest.reply({ id, kind: 'done', ms: 5, rendered: 5 })
+    const copied = vi.spyOn(Float32Array.prototype, 'slice')
+    await subject.play()
+    expect(copied).not.toHaveBeenCalled()
+    copied.mockRestore()
+    const parts = started.filter((s) => s.length > SR)
+    expect(parts[0]!.when).toBeGreaterThan(15)
+    expect(parts[1]!.when).toBeCloseTo(parts[0]!.when + 30, 6)
+  })
+
+  it('an edit that keeps the length of the sound takes the new speed', async () => {
+    const subject = player()
+    const id = await begin(subject, 4)
+    ScriptedWorker.latest.reply(chunk(id, 0, 4))
+    ScriptedWorker.latest.reply({ id, kind: 'done', ms: 5, rendered: 5 })
+    await subject.setSpeed(0.5)
+    await vi.runOnlyPendingTimersAsync()
+    const slow = ScriptedWorker.latest.renders.at(-1)!
+    ScriptedWorker.latest.reply({ id: slow.id, kind: 'patch', parts: [], ms: 1, rendered: 0 })
+    expect(subject.duration).toBe(2)
+  })
+
   it('music player puts an edit into the render it has, and plays on', async () => {
     const subject = player()
     const id = await begin(subject, 100)

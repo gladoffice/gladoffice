@@ -210,6 +210,15 @@ describe('music progressive render', () => {
     expect(most / 1e6).toBeLessThan(330)
   }, 120_000)
 
+  it('a long piece with its tracks muted renders nothing and reuses nothing', () => {
+    const doc = piece(1)
+    doc.global.bpm = 60
+    const bars = doc.sections[0]!.bars
+    doc.sections[0]!.bars = Array.from({ length: 160 }, (_, b) => structuredClone(bars[b % 12]!))
+    for (const track of doc.tracks) track.mix.mute = true
+    expect(new MusicRenderer(8_000).update(doc).stats).toMatchObject({ rendered: 0, reused: 0 })
+  }, 60_000)
+
   it('music progressive render from a later place matches the full render below -90 dB', () => {
     const doc = piece(1)
     const full = new MusicRenderer(SR).update(doc)

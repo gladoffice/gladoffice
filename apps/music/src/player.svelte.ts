@@ -429,6 +429,7 @@ export class Player {
         track.right.set(right, from)
       }
       this.track = track
+      this.duration = track.left.length / rateOf(track)
       this.finished({ ms: reply.ms, rendered: reply.rendered, full: false })
     } else {
       this.track = {
@@ -506,13 +507,18 @@ export class Player {
       })
   }
 
+  /** The samples [from, to) of `track`, silent past its end. */
   private audioBuffer(track: Track, from: number, to: number): AudioBuffer {
+    const { length } = track.left
     // a finished short piece's whole buffer is kept; a filling one changes with every chunk
-    const whole = from === 0 && to === track.left.length && track.complete && oneBuffer(track)
+    const whole = from === 0 && to === length && track.complete && oneBuffer(track)
     if (whole && this.buffer?.track === track) return this.buffer.buffer
     const buffer = this.context!.createBuffer(2, Math.max(1, to - from), track.sampleRate)
-    buffer.copyToChannel(track.left.slice(from, to) as Float32Array<ArrayBuffer>, 0)
-    buffer.copyToChannel(track.right.slice(from, to) as Float32Array<ArrayBuffer>, 1)
+    for (const [side, all] of [track.left, track.right].entries()) {
+      const range = [Math.min(from, length), Math.min(to, length)] as const
+      const part = all instanceof PackedSound ? all.slice(...range) : all.subarray(...range)
+      buffer.copyToChannel(part as Float32Array<ArrayBuffer>, side)
+    }
     if (whole) this.buffer = { track, buffer }
     return buffer
   }
@@ -666,13 +672,16 @@ export class Player {
     const loop = this.loop
     // a start outside the loop starts the loop
     const inside = !loop || (seconds >= loop.start && seconds < loop.end)
-    const from = Math.max(0, Math.min(Math.round((inside ? seconds : loop!.start) * rate), total))
+    // empty bars at the end have no samples: a loop over them goes on past the render's
+    const loopEnd = loop ? Math.ceil(loop.end * rate) + 1 : 0
+    const last = Math.max(total, loopEnd)
+    const from = Math.max(0, Math.min(Math.round((inside ? seconds : loop!.start) * rate), last))
     // the piece's samples in the first node: all of a short piece, a loop, or the next part
     let first = 0
     let end = total
-    if (loop && !oneBuffer(track)) {
+    if (loop && (!oneBuffer(track) || loop.end * rate > total)) {
       first = Math.floor(loop.start * rate)
-      end = Math.min(total, Math.ceil(loop.end * rate) + 1)
+      end = loopEnd
     } else if (!loop && !(track.complete && oneBuffer(track))) {
       first = from
       end = Math.max(from, this.nextEnd(track, from))
@@ -714,7 +723,8 @@ export class Player {
     for (;;) {
       const end = this.nextEnd(track, playback.end)
       const when = at + (playback.end - from) / track.sampleRate
-      if (loop || end <= playback.end || when > now + AHEAD) return
+      // (a count-in comes before `at`)
+      if (loop || end <= playback.end || when > Math.max(now, at) + AHEAD) return
       if (when < now + 0.005) {
         // too late to join on: start again from where the audio ran out
         if (track === this.track) this.start(playback.end / rateOf(track))

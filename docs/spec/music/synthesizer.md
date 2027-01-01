@@ -507,6 +507,7 @@ tab; now about 390 MB, and up to 600 MB while it renders).
   the bar, tempo, seed), the least recently used dropped first. They and the finished sound,
   which the page keeps, may take 320 MB together, the segments never less than 64 MB: a piece
   of three minutes keeps nearly all of its segments, a very long one those around the last edits.
+  What sounds in one window is held until its end, even above that: windows are at most 8 s.
 - **An edit.** `changes` compares two scores' segments, places and gains and gives the spans that
   sound different, each with `settle` after it; spans nearer than a warm-up are one. Only those
   are rendered, through the same windows, and put into the finished sound. A change of tempo,

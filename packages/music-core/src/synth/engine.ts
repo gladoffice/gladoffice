@@ -62,10 +62,10 @@ export interface ProgressiveRender {
   readonly exact: boolean
   /** where the next chunk starts; `end` once done */
   readonly position: number
-  /** segments rendered so far (the rest came from the cache) */
+  /** segments rendered so far */
   readonly rendered: number
-  /** segments the piece has */
-  readonly segments: number
+  /** segments taken from the cache so far */
+  readonly reused: number
   /** Renders the next `samples` of output (at least one), or returns null once done. */
   next(samples: number): RenderChunk | null
 }
@@ -150,12 +150,12 @@ export class MusicRenderer {
       left.set(chunk.left, chunk.from)
       right.set(chunk.right, chunk.from)
     }
-    const { rendered, segments } = pass
+    const { rendered, reused } = pass
     return {
       left,
       right,
       sampleRate: this.sampleRate,
-      stats: { rendered, reused: segments - rendered, ms: performance.now() - began },
+      stats: { rendered, reused, ms: performance.now() - began },
     }
   }
 
@@ -221,6 +221,7 @@ export class MusicRenderer {
     let active: (Placement & { samples: Float32Array })[] = []
     let position = base
     let rendered = 0
+    let reused = 0
 
     /** The mix of the tracks over [a, b) into silent buffers, and what goes to the reverb. */
     const mix = (
@@ -237,8 +238,10 @@ export class MusicRenderer {
         // what a mute or a solo silences is held for its return, but not at a long piece's cost
         if (spec.start + spec.length <= a || (long && silent(gains))) continue
         let samples = this.segments.get(spec.key)
-        if (samples) this.segments.delete(spec.key)
-        else {
+        if (samples) {
+          this.segments.delete(spec.key)
+          reused++
+        } else {
           samples = renderSegment(spec, doc.seed, sr)
           this.held += samples.length
           rendered++
@@ -281,12 +284,14 @@ export class MusicRenderer {
       start,
       end,
       exact: start === 0,
-      segments: placements.length,
       get position() {
         return Math.max(position, start)
       },
       get rendered() {
         return rendered
+      },
+      get reused() {
+        return reused
       },
       next: (samples: number): RenderChunk | null => {
         if (position >= end) return null
