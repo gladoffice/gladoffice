@@ -253,7 +253,7 @@ describe('a table cell holding a content control', () => {
     const written =
       'align bidi bookmarks borderLines borders contextualSpacing dropCap hiddenBookmarks indentFirstLine indentLeft indentRight keepLines keepNext lineRawTwips lineRule lineSpacing pPrChange pPrRejected pageBreakBefore paraMarkDel paraMarkIns paraUnits sdtShell shadingFill spaceAfter spaceBefore styleId suppressLineNumbers tabStops widowControl'
     const notOfTheParagraph =
-      'aiChanged bidiInferred borderReset caretMarks cellBefore cellSource commentEnds commentStarts docxIndex markHidden sectionBreak shadingClear shadingDisplay'
+      'aiChanged bidiInferred borderReset caretMarks cellBefore cellSource commentEnds commentStarts docxIndex markHidden markLook runsOn sectionBreak shadingClear shadingDisplay'
     expect(patched.sort()).toEqual(`${written} ${notOfTheParagraph}`.split(' ').sort())
     expect(patchableRows(editor.getJSON().content![0] as PmNode)).toEqual([0, 1])
   })
