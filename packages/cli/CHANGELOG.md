@@ -4,6 +4,9 @@
 
 ## Unreleased
 
+- Formulas: `sheet read`, `create` and the conversions compute ASC, DBCS, LENB, LEFTB, RIGHTB, MIDB, REPLACEB, FINDB and SEARCHB as the Sheets editor does; they were `#NAME?`.
+- `convert` of a Word document to HTML or Markdown keeps Chinese, Japanese and Korean list numbers (一、 第二条 가.); they became `1.`, `2.`.
+
 ### Breaking
 
 - The schemas and refusals of the `sound` fields (`design apply`, `slides apply`, `audio apply` and their MCP tools) no longer list the built-in sounds' ids: `sound` is a string, and an unknown id is refused with the nearest one. `guide audio sounds --query "door"` (MCP `guide` with topic `sounds` and `query`) finds ids by words or category, with each sound's length, peak and band; `guide audio sound` keeps the synthesizer's recipes only. The ids themselves are unchanged.
