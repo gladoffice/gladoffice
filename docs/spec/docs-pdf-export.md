@@ -204,7 +204,8 @@ spacing, not as wider glyphs`); the text fill colour (`-webkit-text-fill-color`,
   picture laid CJK lines out taller than the page (27 px instead of 24 for 12 pt SimSun
   at 1.15 lines). The text of a long paragraph then slid down the picture and lines of
   the previous page, which are not hidden, showed in it (`09-large-paragraph.docx`,
-  pages 2 to 5).
+  pages 2 to 5). They are known by name: WebKit drops `ascent-override` from their rules,
+  but its page lines still have the blank face's own height.
 - Hyperlinks (`http:`, `https:`, `mailto:`) become PDF link annotations over the
   linked words, on the page that shows them only: a sheet also holds hidden copies of the
   pages beside it (`a link is on the sheet that shows its words, a note or a box outside the
