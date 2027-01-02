@@ -2173,6 +2173,9 @@ seconds`.
 it waits, then runs once the load ends`, `an export with no full load running runs
 at once (and refuses with its own message)`, `a workbook replaced during the wait
 drops the export`.
+    - A read of the visible cells that ends after the full load leaves the status line at
+      "Workbook fully loaded" (`apps/sheets/tests/range-on-its-way.test.ts`: `a read that
+ends after the full load leaves the status line to it`).
     - A full load whose read fails says why (or "Unable to read the range.") in place of
       "Loading the entire workbook…", unless another workbook was opened meanwhile.
       Acceptance (unit, `apps/sheets/tests/after-full-load.test.ts`): `a whole-workbook load that

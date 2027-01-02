@@ -686,7 +686,8 @@ export async function loadRange(
         }, 250)
         state.retryTimers.set(sheetId, timer)
       }
-    } else if (isActiveSheet(runtime, sheetId)) {
+    } else if (!state.flags.preloadComplete && isActiveSheet(runtime, sheetId)) {
+      // once the full load has ended, the status line is its own
       setMessage(
         t('appStreamingRows', {
           name: state.file.name,
