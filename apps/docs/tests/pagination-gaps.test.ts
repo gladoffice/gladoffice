@@ -44,6 +44,35 @@ describe('page gap header push', () => {
   })
 })
 
+it('a page that only starts further down keeps the elements of its gap', () => {
+  const host = document.body.appendChild(document.createElement('div'))
+  const editor = new Editor({
+    element: host,
+    extensions: editorExtensions,
+    content: '<p>One</p><p>Two</p><p>Three</p>',
+  })
+  try {
+    const pm = editor.view.dom
+    const gapsAt = (...starts: number[]) => {
+      const blocks = pm.querySelectorAll<HTMLElement>(':scope > p')
+      setPageGaps(
+        editor.view,
+        starts.map((boundaryY, i) => ({ el: blocks[i + 1], metrics: m, boundaryY })),
+      )
+      return Array.from(pm.querySelectorAll<HTMLElement>('.page-gap'))
+    }
+    const before = gapsAt(500, 1000)
+    const after = gapsAt(520, 1020)
+    expect(after).toHaveLength(2)
+    after.forEach((gap, i) => expect(gap).toBe(before[i]))
+    // syncFloatShifts reads the boundary of this pass, not of the one that drew the gap
+    expect(after.map((gap) => gap.dataset.boundaryY)).toEqual(['520.0', '1020.0'])
+  } finally {
+    editor.destroy()
+    host.remove()
+  }
+})
+
 describe('in-row table cut decorations', () => {
   it("an in-row page cut draws the table's repeated header rows", async () => {
     const parsed = await parseDocx(await buildBlankDocx())

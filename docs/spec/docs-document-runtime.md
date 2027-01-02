@@ -69,6 +69,10 @@ elements. Page breaks do not depend on it.
 
 - `a pass makes no header, footer or notes again for the pages that stay as they were`
   (`apps/docs/tests/pagination-controller.test.ts`)
+- The place in the flow where a page starts is not in the key, because every page below an edit moves:
+  it is written on the gap's element after each pass (`data-boundary-y`).
+  `a page that only starts further down keeps the elements of its gap`
+  (`apps/docs/tests/pagination-gaps.test.ts`)
 
 An edit costs its own paragraph, not the document:
 
