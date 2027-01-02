@@ -2060,7 +2060,8 @@ asked for before` (`edit-journal.test.ts`), `a chart is redrawn once when its %s
       drawn: linear, exponential, logarithmic, power, polynomial (order 2 to 6) and the moving
       average, with the file's color, width and dash, its forecast (`forward`, `backward`) as far as
       the plot reaches, a fixed intercept, and the equation and R² Excel writes (compared with its
-      PDFs of 8 workbooks; only the linear one was drawn before). The equation leaves out a term
+      PDFs of 8 workbooks; only the linear one was drawn before). A factor under 0.0001 has one
+      digit and an exponent of two, `2E-05`, as in Excel's General format. The equation leaves out a term
       only when it adds nothing at the x of the data, and a level line has an R² of 0 unless it
       goes through every point. Categories count from 1. Not
       drawn: on stacked series and on the line series of a combo chart; a trendline's entry in the
