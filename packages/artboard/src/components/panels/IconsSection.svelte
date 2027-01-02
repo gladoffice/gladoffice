@@ -46,7 +46,7 @@
     let alive = true
     const { library, weight } = choice
     if (library === 'lucide')
-      loadLucide().then((m) => {
+      loadLucide(FEATURED_ICONS).then((m) => {
         if (alive) lucide = m
       })
     else

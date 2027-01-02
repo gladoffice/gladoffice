@@ -698,6 +698,10 @@
     color: var(--color-ink-700);
   }
 
+  .import-designmd ~ .import-designmd {
+    margin-top: 0.5rem;
+  }
+
   @media (hover: hover) {
     .import-designmd:hover {
       background-color: var(--color-ink-50);
