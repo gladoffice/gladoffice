@@ -60,7 +60,7 @@ export async function measurePictures(dir, items, options = {}) {
       for (let i = 1; i < Math.min(pages, Math.ceil(items.length / batch)); i++)
         workers.push(await browser.newPage())
       // an empty page on the server's origin, so the module and pictures are same-origin
-      await Promise.all(workers.map((page) => page.goto(`${base}${MODULE_PATH}`)))
+      await Promise.all(workers.map((page) => page.goto(`${base}${MODULE_PATH.slice(1)}`)))
       const out = new Array(items.length)
       let next = 0
       let done = 0
