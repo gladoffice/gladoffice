@@ -6286,7 +6286,8 @@ own size any more. `src/editor/large-view.ts`, loaded with the first such pictur
   one until the first is copied. Less would need a halving more, which is softer, or a resampling for
   each zoom. A 50 MP picture's composite took 200 MB.
 
-A change is composited once, in strips of 1024 rows, and written into both, so a change of the
+A change is composited once, in strips of 1024 rows (since 2027-01-02 a large one over several frames: A
+change draws only its own part, stage 3), and written into both, so a change of the
 whole picture holds no second whole picture. A pan or zoom composites only the tiles that come
 into view, for at most about 10 ms a frame; a tile still waiting shows the reduced picture, or the
 part shown before, enlarged. Colours are averaged by their alpha. A preview that is not in the
@@ -6383,12 +6384,30 @@ No tile store, no second document, and no tool knows of it.
    above, the copy of five layers blocks for 300 ms at 24 MP and 450 ms at 50 (1,840 and 4,050 before): the
    clone of the layers and the canvas that encodes the file. Its memory grows by one picture, at most.
 
-3. **Whole-picture changes show first and finish later** (about 60 lines in `large-view.ts`).
-   A new layer, an eye, an opacity, a whole-picture filter and its undo: the tiles in view first, the rest of
-   the reduced picture in slices of a frame. The page answers meanwhile, and the undo of such an edit composites
-   once, no longer twice (the step and the document each say so). With it, a pixel whose
-   upper layer is opaque is copied, not blended: 3.1 s became 1.4 to 3.1 s in a bench of five layers
-   of 50 MP in Node, with the same bytes, so its gain is not certain.
+3. **Whole-picture changes show first and finish later** (built 2027-01-02; about 45 lines, most in
+   `large-view.ts`). In a picture drawn by the large view, a change of more than 8 megapixels (`canvasLimit.sliced`:
+   a new layer, an eye, an opacity, a filter's OK, their undo) is not composited at once. Its 512 px squares wait, and each
+   frame composites some of them for about 30 ms, those in view first. The first frame takes up to 100 ms, so
+   a change that needs no more shows at once. The undo of a whole-layer edit composites once, no longer
+   twice. A square is read from the document when its turn comes, so a second change meanwhile is right
+   without more: a small one draws its box at once, a large one makes every square wait again.
+
+   At once, as before: a picture on one canvas (up to 16.8 megapixels), a dialog's preview, the end
+   of a Move drag (the canvas lacks the moved pixels until then), and a picture with effects, which cost
+   more in small parts.
+
+   | Five full layers, 24 and 50 MP          | Before                                      | In slices                            |
+   | --------------------------------------- | ------------------------------------------- | ------------------------------------ |
+   | the fifth layer added, blocked          | 2,260, 5,210 ms                             | 180, 340 ms                          |
+   | Invert colors, blocked                  | 2,140, 4,720 ms                             | 200, 550 ms (the filter itself)      |
+   | undo of it, blocked                     | 3,850, 8,570 ms                             | 110, 160 ms                          |
+   | an eye, blocked                         | 1,340, 3,480 ms                             | 110, 120 ms                          |
+   | undo of it at 50 MP, seen on the canvas | all after 8.9 s, the page frozen until then | from 0.3 s on, all of it after 4.8 s |
+   | memory of the whole browser, at most    | 2.0, 3.6 GB                                 | 2.3, 3.5 GB                          |
+
+   Copying a pixel whose upper layer is opaque instead of blending it was not built: 3.1 s became 1.4 to
+   3.1 s in Node, so its gain is not certain.
+
 4. **Tools by tiles: not worth it**, for the reasons under Tiled canvas: a photo fills every tile, and
    no measure above is the cost of a tool.
 
@@ -6417,7 +6436,9 @@ leave on the canvas what the document holds`; in `tests/large-view.test.ts`, `a 
 emptied is drawn again`, on one canvas and in the large view; in `tests/psd-hidden-colour.test.ts`, `the
 worker flattens Normal layers, and the file has the bytes of one flattened on the page` and `the page flattens
 layers with a blend mode`; in `tests/recovery-copy.test.ts`, `the flat copy of many layers is made in parts, with
-the bytes of a Save`.
+the bytes of a Save`; in `tests/large-view.test.ts`, `a change in slices shows first where the view is, and
+everywhere once they are done` and `seeded edits, undos and eyes, each during the slices of the one before,
+end on the canvas as the document holds them`.
 
 ## Budgets
 
