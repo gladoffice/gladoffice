@@ -689,6 +689,8 @@ function midBreakYs(
   zoom: number,
   gaps: Element[],
 ): number[] {
+  // a Range for every block of every pass made the DOM writes after it dear (rangeSlot)
+  if (breaks.length === 0) return []
   const gapRects = gaps.map((g) => g.getBoundingClientRect())
   const out: number[] = []
   const r = document.createRange()

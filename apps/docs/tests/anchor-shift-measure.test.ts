@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { DEFAULT_SECTION, type SectionInfo } from '@gladoffice/docx-engine'
 import {
   anchorBoxLift,
@@ -70,6 +70,14 @@ describe('measureBlocks — column breaks', () => {
     const { blocks } = measureBlocks(flowWithColBreak('<br class="doc-col-br">'), 0, 1)
     expect(blocks[1].colBreakBefore).toBe(true)
     expect(blocks[1].colBreakAfter).toBeUndefined()
+  })
+
+  it('measuring a paragraph without a break makes no Range', () => {
+    const pm = flow(1)
+    const made = vi.spyOn(document, 'createRange')
+    measureBlocks(pm, 0, 1)
+    expect(made).not.toHaveBeenCalled()
+    made.mockRestore()
   })
 
   it('a trailing column break pushes the next block', () => {

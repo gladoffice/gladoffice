@@ -78,6 +78,12 @@ elements. Page breaks do not depend on it.
   `one more page: the headers "Page " of the others stay`
   (`apps/docs/tests/pagination-controller.test.ts`)
 
+- Measuring makes no `Range` for a block that needs none. Chromium corrects every Range that still
+  exists at every removal of an element, so a Range for each block made the writes behind the
+  measuring take 2 s instead of 0.25 s, until the next garbage collection.
+  `measuring a paragraph without a break makes no Range`
+  (`apps/docs/tests/anchor-shift-measure.test.ts`)
+
 An edit costs its own paragraph, not the document:
 
 - No stylesheet rule may restyle every paragraph or text run when a block is inserted. In Chromium a
