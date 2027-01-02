@@ -110,8 +110,18 @@ for (const p of WORDART_PRESETS) {
  * color inside it authored (`.doc-textbox-filled` exclusion in styles.css).
  * Unfilled boxes sit directly on the paper and follow the page like body text.
  */
-export function textboxIsFilled(box: TextboxDisplay): boolean {
-  return Boolean(box.fill || box.fillImageDataUrl)
+const textboxIsFilled = (box: TextboxDisplay): boolean => Boolean(box.fill || box.fillImageDataUrl)
+
+/** a box with turned text is known by its class: a rule on its inline style would restyle every
+ *  paragraph whenever the page writes a style of its own (docs-document-runtime.md, Long documents) */
+const textboxClass = (box: TextboxDisplay): string =>
+  `doc-textbox${textboxIsFilled(box) ? ' doc-textbox-filled' : ''}${box.vert ? ' doc-textbox-turned' : ''}`
+
+/** draws a box that is on the page again as `box` says */
+export function restyleTextbox(el: HTMLElement, box: TextboxDisplay): void {
+  el.setAttribute('style', textboxBoxStyle(box))
+  el.classList.remove('doc-textbox-filled', 'doc-textbox-turned')
+  el.classList.add(...textboxClass(box).split(' '))
 }
 
 /** the box's authored X; a vertical line's band straddles its stroke */
@@ -490,7 +500,7 @@ function textboxRowSpec(para: TextboxParaDisplay): DomSpec {
 export function renderTextboxSpec(box: TextboxDisplay, opts?: { inCell?: boolean }): DomSpec {
   const style = textboxBoxStyle(box, opts)
   const boxAttrs: Record<string, string> = {
-    class: textboxIsFilled(box) ? 'doc-textbox doc-textbox-filled' : 'doc-textbox',
+    class: textboxClass(box),
   }
   if (style) boxAttrs.style = style
   // page-absolute V rendered from the anchor: syncFloatShifts re-pins it

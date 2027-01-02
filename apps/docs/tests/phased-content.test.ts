@@ -240,6 +240,26 @@ describe('setContentPhased', () => {
     expect(state.mounted.length).toBe(blocks)
   })
 
+  it('a long document that is dear to append to comes in fewer, larger chunks', () => {
+    const appends = (blocks: number) => {
+      const { host, state } = makeHost()
+      let clock = 0
+      const { appendNodes } = host
+      // what an append costs is the document around it: the walks and the layout that follow it
+      host.appendNodes = (nodes) => {
+        clock += state.mounted.length
+        appendNodes(nodes)
+      }
+      const s = makeScheduler()
+      setContentPhased(host, docOf(blocks), s.schedule, () => clock)
+      while (s.pending() > 0) s.drain()
+      expect(state.mounted).toHaveLength(blocks)
+      return state.events.filter((e) => e.startsWith('append')).length
+    }
+    // eight times the blocks, not eight times the appends
+    expect(appends(8000)).toBeLessThan(appends(1000) * 8)
+  })
+
   it('converts the tail chunk by chunk, not before the first paint', () => {
     const { host, state } = makeHost()
     const full = docOf(PHASE1_BLOCKS + PHASE_CHUNK_MAX_BLOCKS * 2)

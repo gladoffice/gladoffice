@@ -26,7 +26,8 @@
   --vert-trim: 0px !important;
 }
 /* these boxes' margins are trims, which share no space with their neighbours' (PageGapSpec.joinPx) */
-.doc-page:not(.measuring-columns) .doc-vert-block + .page-gap {
+[data-vertical-text] .doc-page:not(.measuring-columns) .doc-vert-block + .page-gap,
+.pv-content .doc-vert-block + .page-gap {
   margin-bottom: 0 !important;
 }
 /* the shift of the glyphs in a line's height would run along the line, off the page */
@@ -59,7 +60,7 @@
   display: none;
 }
 /* text turned in its box: the shifts and spaces above a line would push it along the line */
-.doc-page .doc-textbox[style*='writing-mode'] :is(p, .doc-textbox-para) {
+.doc-page .doc-textbox.doc-textbox-turned :is(p, .doc-textbox-para) {
   --doc-lead-shift: 0px !important;
   margin-top: 0 !important;
   margin-bottom: 0 !important;

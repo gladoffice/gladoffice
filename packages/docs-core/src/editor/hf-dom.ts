@@ -33,6 +33,7 @@ export {
 export type { HfTabSegment, HfTabLayout, HfCellTabOpts } from './hf-dom/tabs'
 export {
   hfUsesLegacyHash,
+  hfHasMark,
   hfHasPageField,
   hfWithoutPageMarks,
   hfWithPageNumber,

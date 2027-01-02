@@ -263,17 +263,17 @@ export function setPageGaps(
       pos = gap.pos
       kind = gap.kind ?? 'inline'
     }
-    // boundaryY in the key: a reused widget must not keep a stale boundary
-    // (cols too: a table-structure edit must rebuild the spanning cell)
-    const mKey = `${metrics.marginTop},${metrics.marginBottom},${metrics.marginLeft},${metrics.marginRight},${Math.round(pullUp)},${topPx.toFixed(1)},${Math.round(gap.boundaryY ?? -1)},${gap.cols ?? 0},${Math.round(metrics.pageLeft ?? -1)},${raisePx},${joinPx}`
+    // cols in the key: a table-structure edit must rebuild the spanning cell
+    const mKey = `${metrics.marginTop},${metrics.marginBottom},${metrics.marginLeft},${metrics.marginRight},${Math.round(pullUp)},${topPx.toFixed(1)},${gap.cols ?? 0},${Math.round(metrics.pageLeft ?? -1)},${raisePx},${joinPx}`
     const height =
       metrics.marginBottom + GAP_BAND + metrics.marginTop + (repeatHeaderStrip?.height ?? 0)
+    const gapNo = String(ordinal)
     decos.push(
       Decoration.widget(
         pos,
         () => {
           const el = makeGapEl(metrics, kind, gap.cols)
-          if (gap.boundaryY != null) el.dataset.boundaryY = gap.boundaryY.toFixed(1)
+          el.dataset.gap = gapNo
           if (raisePx) el.style.setProperty('--gap-raise', `${raisePx}px`)
           if (joinPx) el.style.marginBottom = `-${joinPx}px`
           // margins don't apply to table-rows and cuts are zero-height markers;
@@ -334,7 +334,7 @@ export function setPageGaps(
         decos.push(
           Decoration.widget(pos, () => notExported(rowEl), {
             side: 0,
-            key: `page-gap-rh-${pos}-${i}-${gap.repeatHeaderKey ?? ''}`,
+            key: `page-gap-rh-${gapNo}-${i}-${gap.repeatHeaderKey ?? ''}`,
           }),
         )
       })
@@ -346,9 +346,18 @@ export function setPageGaps(
     if (batch) batch.set(key, next)
     else view.dispatch(view.state.tr.setMeta(key, next).setMeta('addToHistory', false))
   }
-  const bridge = () => bridgePhantomRowspans(view)
-  if (batch) batch.then(bridge)
-  else bridge()
+  const finish = () => {
+    // not in the gap's key: an edit moves the boundary of every page below it, and a gap drawn
+    // anew for that alone costs its page's layout
+    for (const el of view.dom.querySelectorAll<HTMLElement>('[data-gap]')) {
+      const boundaryY = gaps[Number(el.dataset.gap)]?.boundaryY
+      if (boundaryY === undefined) delete el.dataset.boundaryY
+      else el.dataset.boundaryY = boundaryY.toFixed(1)
+    }
+    bridgePhantomRowspans(view)
+  }
+  if (batch) batch.then(finish)
+  else finish()
 }
 
 /** Enter or leave the pagination's natural-flow measuring state (`.measuring-natural`

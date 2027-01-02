@@ -5291,7 +5291,8 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
    regions paint their blocks by translate from the flow, so text cannot wrap
    around the band there — the region starts below it instead (Word keeps
    the band clear of every column) */
-.doc-protected-pageband ~ .doc-protected-sectbreak:has(+ .doc-col-block) {
+[data-page-bands] .doc-protected-pageband ~ .doc-protected-sectbreak:has(+ .doc-col-block),
+.pv-content .doc-protected-pageband ~ .doc-protected-sectbreak:has(+ .doc-col-block) {
   clear: both;
 }
 
@@ -5693,32 +5694,6 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
 .doc-inline-img--wrap-topBottom {
   display: block;
   margin: 2px auto;
-}
-
-/* Word moves a line below a side float when its first word does not fit beside it;
-   the editor's inherited break-word would shatter the word into the gap instead */
-.doc-page
-  p:has(
-    :is(
-      .doc-inline-img--wrap-square-left,
-      .doc-inline-img--wrap-tight-left,
-      .doc-inline-img--wrap-through-left,
-      .doc-inline-img--wrap-square-right,
-      .doc-inline-img--wrap-tight-right,
-      .doc-inline-img--wrap-through-right
-    )
-  ),
-.doc-page
-  :is(
-    .doc-protected.img-wrap-square-left,
-    .doc-protected.img-wrap-tight-left,
-    .doc-protected.img-wrap-through-left,
-    .doc-protected.img-wrap-square-right,
-    .doc-protected.img-wrap-tight-right,
-    .doc-protected.img-wrap-through-right
-  )
-  + p {
-  overflow-wrap: normal;
 }
 
 /* invisible drawing paragraph: Word still lays out its (empty) line */

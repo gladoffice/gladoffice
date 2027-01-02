@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
-import { syncAnchorBands, syncFloatShifts } from '@gladoffice/docs-core/editor/pagination-gaps'
+import {
+  markRareBlocks,
+  syncAnchorBands,
+  syncFloatShifts,
+} from '@gladoffice/docs-core/editor/pagination-gaps'
 
 const rectOf = (top: number, height: number) =>
   ({ top, bottom: top + height, height, width: 100, left: 0, right: 100 }) as DOMRect
@@ -153,6 +157,23 @@ describe('syncAnchorBands', () => {
     expect(w1.style.minHeight).toBe('300px')
     expect(w1.dataset.bandAdj).toBeUndefined()
   })
+})
+
+it('the page says which rare blocks it holds, and no longer once they are gone', () => {
+  const wrap = document.createElement('div')
+  wrap.className = 'page-wrap'
+  const pm = wrap.appendChild(document.createElement('div'))
+  const marks = () => wrap.getAttributeNames().filter((name) => name.startsWith('data-'))
+  markRareBlocks(pm, false)
+  expect(marks()).toEqual([])
+  pm.innerHTML =
+    '<div class="doc-protected doc-protected-pageband"></div>' +
+    '<table><tbody><tr><td><div class="doc-protected img-wrap-tight-left"></div></td></tr></tbody></table>'
+  markRareBlocks(pm, true)
+  expect(marks()).toEqual(['data-vertical-text', 'data-page-bands', 'data-side-pictures'])
+  pm.replaceChildren()
+  markRareBlocks(pm, false)
+  expect(marks()).toEqual([])
 })
 
 describe('syncFloatShifts with in-table gaps', () => {

@@ -29,7 +29,7 @@ export {
   chartTitleRowPx,
 } from './protected-render/chart'
 export {
-  textboxIsFilled,
+  restyleTextbox,
   textboxBoxStyle,
   runSpanSpecs,
   textSpecs,

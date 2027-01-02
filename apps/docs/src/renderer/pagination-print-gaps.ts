@@ -5,7 +5,14 @@
 // (moved out of mountPagination's remeasure pass, pagination-controller.ts).
 import type { Editor } from '@tiptap/core'
 import type { Node } from '@tiptap/pm/model'
-import type { HeaderFooter, HfImage, SectionInfo, SectionSettings } from '@gladoffice/docx-engine'
+import {
+  SECTION_PAGES_MARK,
+  TOTAL_PAGES_MARK,
+  type HeaderFooter,
+  type HfImage,
+  type SectionInfo,
+  type SectionSettings,
+} from '@gladoffice/docx-engine'
 import {
   anchorElement,
   breakLineAnchor,
@@ -41,6 +48,7 @@ import { GAP_BAND, type PageGapSpec } from '@gladoffice/docs-core/editor/paginat
 import { pageMargins } from '@gladoffice/docs-core/page-margins'
 import { revisionDisplayState } from '@gladoffice/docs-core/editor/revision-view'
 import {
+  hfHasMark,
   hfHasVisibleContent,
   hfStripGeom,
   makeGapHfEl,
@@ -295,8 +303,12 @@ export function buildPrintPageGaps(
   const hfSig = (v: HeaderFooter | null | undefined) =>
     v ? `${v.text}·${v.pageNumber ? 1 : 0}·${v.paras?.length ?? 0}` : ''
   // this page's field results baked into a strip (STYLEREF)
+  // a count of pages only where the strip shows it: one page more or less must not draw the
+  // headers and footers of all the others anew
   const hfFieldSig = (v: HeaderFooter | null | undefined, pageIdx: number) =>
-    (fields.hfField('SECTIONPAGES', pageIdx) ?? '') +
+    (hfHasMark(v, TOTAL_PAGES_MARK) ? visiblePages : '') +
+    '·' +
+    (hfHasMark(v, SECTION_PAGES_MARK) ? (fields.hfField('SECTIONPAGES', pageIdx) ?? '') : '') +
     '·' +
     (v?.paras ?? [])
       .flatMap((p) => p.runs)
@@ -501,7 +513,9 @@ export function buildPrintPageGaps(
     const gapFooter = pageHfOf(k, 'footer')
     const gapHeader = pageHfOf(k + 1, 'header')
     const hfEls: Array<() => HTMLElement> = []
-    if (!slices[k].parityBlank && gapStripNeeded(gapFooter, edgeFooterHf)) {
+    const hasFooter = !slices[k].parityBlank && gapStripNeeded(gapFooter, edgeFooterHf)
+    const hasHeader = !slices[k + 1].parityBlank && gapStripNeeded(gapHeader, edgeHeaderHf)
+    if (hasFooter) {
       const box = sectionPageBox(prevSec)
       hfEls.push(() => {
         const el = makeGapHfEl({
@@ -521,7 +535,6 @@ export function buildPrintPageGaps(
           hfVariant: gapFooter.variant,
           hfPageIdx: String(k),
           hfPage: pageNoTextOf(k),
-          hfTotal: String(visiblePages),
         })
         el.style.top = 'auto'
         el.style.bottom = `${GAP_BAND + metrics.marginTop + box.footerDist}px`
@@ -532,7 +545,7 @@ export function buildPrintPageGaps(
         return el
       })
     }
-    if (!slices[k + 1].parityBlank && gapStripNeeded(gapHeader, edgeHeaderHf)) {
+    if (hasHeader) {
       const box = sectionPageBox(nextSec)
       // the strip cannot start below the body top: a top margin under headerDist pins it higher
       const headerStripTop = Math.min(box.headerDist, metrics.marginTop)
@@ -557,7 +570,6 @@ export function buildPrintPageGaps(
           hfVariant: gapHeader.variant,
           hfPageIdx: String(k + 1),
           hfPage: pageNoTextOf(k + 1),
-          hfTotal: String(visiblePages),
         })
         el.style.bottom = 'auto'
         el.style.top = `calc(100% - ${metrics.marginTop - headerStripTop}px)`
@@ -575,12 +587,12 @@ export function buildPrintPageGaps(
         ? {
             hfEls,
             // key must cover everything baked into the widgets (both pages'
-            // formatted numbers + total count, both sections' strip geometry,
-            // and the (section, variant) each strip edits — a Different First
-            // Page / Odd & Even toggle can swap the variant behind identical
+            // formatted numbers, which strips there are, both sections' strip
+            // geometry, and the (section, variant) each strip edits — a Different
+            // First Page / Odd & Even toggle can swap the variant behind identical
             // text), or stale PAGE/NUMPAGES / strip insets / edit targets
             // survive reuse
-            hfKey: `${pageNoTextOf(k)}·${pageNoTextOf(k + 1)}·${visiblePages}·${gapFooter.section}${gapFooter.variant[0]}·${gapHeader.section}${gapHeader.variant[0]}·${hfSig(gapFooter.value)}·${hfSig(gapHeader.value)}·${hfFieldSig(gapFooter.value, k)}·${hfFieldSig(gapHeader.value, k + 1)}·f${nextFloats.key}·g${mixedWidths ? 1 : 0}:${stripGeomSig(prevSec, k)}:${stripGeomSig(nextSec, k + 1)}`,
+            hfKey: `${pageNoTextOf(k)}·${pageNoTextOf(k + 1)}·${hasFooter}${hasHeader}·${gapFooter.section}${gapFooter.variant[0]}·${gapHeader.section}${gapHeader.variant[0]}·${hfSig(gapFooter.value)}·${hfSig(gapHeader.value)}·${hfFieldSig(gapFooter.value, k)}·${hfFieldSig(gapHeader.value, k + 1)}·f${nextFloats.key}·g${mixedWidths ? 1 : 0}:${stripGeomSig(prevSec, k)}:${stripGeomSig(nextSec, k + 1)}`,
           }
         : {}
     // previous page's footnotes: rendered into the top of the gap (page-bottom area), with the

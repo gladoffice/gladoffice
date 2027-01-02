@@ -5,28 +5,26 @@ import {
   type HeaderFooter,
   type HfImage,
   type HfParagraph,
+  type Run,
 } from '@gladoffice/docx-engine'
 import { estimateHfHeight } from '../../line-metrics'
 import { makeGapHfEl } from './gap-hf'
 
 /** parsed parts carry PAGE fields as PAGE_MARK; only mark-free values fall back to the user-typed '#' (mirrors HeaderFooterArea) */
-function paraHasPageMark(p: HfParagraph): boolean {
-  return [p.runs, ...(p.cells?.flatMap((c) => c.paras) ?? [])].some((rs) =>
-    rs.some((r) => r.text.includes(PAGE_MARK)),
+export function hfHasMark(value: HeaderFooter | null | undefined, mark: string): boolean {
+  const inRuns = (rs: Run[]) => rs.some((r) => r.text.includes(mark))
+  return Boolean(
+    value?.text.includes(mark) ||
+    value?.paras?.some((p) => inRuns(p.runs) || p.cells?.some((c) => c.paras.some(inRuns))),
   )
 }
 
 export function hfUsesLegacyHash(value: HeaderFooter): boolean {
-  if (!value.pageNumber) return false
-  if (value.text.includes(PAGE_MARK)) return false
-  return !value.paras?.some(paraHasPageMark)
+  return !!value.pageNumber && !hfHasMark(value, PAGE_MARK)
 }
 
 export function hfHasPageField(value: HeaderFooter | null | undefined): boolean {
-  return Boolean(
-    value &&
-    (value.pageNumber || value.text.includes(PAGE_MARK) || value.paras?.some(paraHasPageMark)),
-  )
+  return Boolean(value?.pageNumber || hfHasMark(value, PAGE_MARK))
 }
 
 const parasText = (paras: HfParagraph[]) =>

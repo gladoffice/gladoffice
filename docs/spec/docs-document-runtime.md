@@ -41,12 +41,15 @@ per painted frame. Blocks become ProseMirror nodes only when their chunk is appe
 (`pmDocSource`), not all before the first paint. A chunk is sized by time, not by
 count: from the measured cost per block of the previous mount (conversion and append),
 as many blocks as fit about 12 ms (`SLICE_BUDGET_MS`, shared with find's time-sliced
-scan), never fewer than 8 and never more than 512 (the browser's layout of the appended
-blocks runs after the measured task).
+scan), never fewer than 8 or a thirty-second of what is mounted already, and never more than
+512 (the browser's layout of the appended blocks runs after the measured task). An append
+costs more the longer the document is, because numbering, notes and marks read it all again:
+with a fixed smallest chunk the time to open grew with the square of the length.
 
 - `streams a large document in chunks and lands the full content`
 - `sizes each streamed chunk to the time budget`
 - `appends at least a few blocks per chunk however slow a block is`
+- `a long document that is dear to append to comes in fewer, larger chunks`
 - `converts the tail chunk by chunk, not before the first paint`
 
 While the tail streams, pagination paces whole-document passes and schedules a new pass
@@ -66,6 +69,20 @@ elements. Page breaks do not depend on it.
 
 - `a pass makes no header, footer or notes again for the pages that stay as they were`
   (`apps/docs/tests/pagination-controller.test.ts`)
+- The place in the flow where a page starts is not in the key, because every page below an edit moves:
+  it is written on the gap's element after each pass (`data-boundary-y`).
+  `a page that only starts further down keeps the elements of its gap`
+  (`apps/docs/tests/pagination-gaps.test.ts`)
+- The number of pages of the document or of a section is in the key only where the header or footer
+  shows it: one page more must not draw all the others' anew.
+  `one more page: the headers "Page " of the others stay`
+  (`apps/docs/tests/pagination-controller.test.ts`)
+
+- Measuring makes no `Range` for a block that needs none. Chromium corrects every Range that still
+  exists at every removal of an element, so a Range for each block made the writes behind the
+  measuring take 2 s instead of 0.25 s, until the next garbage collection.
+  `measuring a paragraph without a break makes no Range`
+  (`apps/docs/tests/anchor-shift-measure.test.ts`)
 
 An edit costs its own paragraph, not the document:
 
@@ -74,6 +91,24 @@ An edit costs its own paragraph, not the document:
   it matches or not; a class, an id or an attribute on the left side prevents it.
   `no sibling rule restyles every paragraph or text run when a block is inserted`
   (`apps/docs/tests/insert-restyle.test.ts`)
+- A rule with `[style…]` on an outer element and a tag name inside it restyles every such element in
+  whatever writes an inline style, and each pass writes the page's height: a text box with turned text
+  is therefore known by its class (`doc-textbox-turned`).
+  `no rule on the inline style of a box restyles every paragraph when the page writes its own`
+  (`apps/docs/tests/insert-restyle.test.ts`)
+- Once a page holds a formula, Chromium loads a rule of its own for MathML
+  (`mprescripts ~ :nth-child(2n+1)`), and from then on every inserted block restyles all its
+  siblings if any `+` or `~` rule was tried on them. So the sibling rules for vertical text, page
+  bands and pictures beside the text, whose right side is found in every document, begin with a mark
+  (`data-vertical-text`, `data-page-bands`, `data-side-pictures` on `.page-wrap`) that each pass sets
+  only where the document has such a block. Print Preview and the split pane, where nobody types, keep
+  them by their own class. A document that does have one, and a formula, still pays.
+  The left side of a sibling rule names its classes: `[class*=…]` is tried whenever a block with any
+  class is removed, and restyled every paragraph at an undo.
+  `no sibling rule looks into the class attribute: removing any block with a class would try it`
+  `a sibling rule for a rare block is tried only in a document that has one`
+  (`apps/docs/tests/insert-restyle.test.ts`), `the page says which rare blocks it holds, and no longer
+once they are gone` (`apps/docs/tests/anchor-bands.test.ts`)
 - Tab stops are measured again only in a paragraph whose text, box or attributes changed. New styles,
   another default tab stop, a font that arrived and another markup view measure them all again. Known
   limit: a change inside the paragraph that alters none of these (spaces narrowed to justify a line)
@@ -101,9 +136,26 @@ again after typing in it, in 23 files with many tabs and in the heavy file: all 
 for this: some of its breaks differ by about 20 pixels between two openings of the same build.
 
 Not built, because ordinary long documents type and scroll smoothly without it: reading the document
-in idle slices, and leaving the pages out of view undrawn. What is left is the heavy file: a style
-recalculation of 1.4 s at Enter, of which no single rule is the cause, and about 1.5 s of the pass in
-the first layout after it writes (`tableGapFills`). Limits for a design, at most 250 lines:
+in idle slices, and leaving the pages out of view undrawn.
+
+Measured 2027-01-02, before and after the chunks that grow, the marks for rare blocks, the shorter keys
+of the page gaps, the class for turned text and the Ranges left out. Processor time of the page's main
+thread on the dev server; Enter and its undo near the start, medians. "Report" has 61 pages, with
+pictures beside the text. The parser, which works outside the main thread, is not in these numbers.
+
+|                       | Plain       | Mixed        | Report       | Heavy       |
+| --------------------- | ----------- | ------------ | ------------ | ----------- |
+| Opening               | 2.7 → 2.7 s | 7.0 → 5.0 s  | 3.1 → 2.6 s  | 72 → 24 s   |
+| Opening, by the clock | 11 → 11 s   | 16 → 15 s    | 14 → 13 s    | 90 → 41 s   |
+| Enter, until painted  | 38 → 39 ms  | 79 → 77 ms   | 31 → 31 ms   | 2.4 → 0.8 s |
+| The passes after it   | 322 → 99 ms | 588 → 229 ms | 160 → 119 ms | 6.2 → 1.7 s |
+
+The largest single piece left in the heavy file is its parser: the page waits 17 s or more for it. In
+one trace 7 to 10 s of that were its 160 WMF and EMF pictures. A WMF is drawn at two pixels for each of
+the file's own units: 3,712 × 1,088 pixels for the median one, shown at 77 × 23. A smaller scale
+would change how every WMF looks (`wmfRasterOptions`), so it is not changed here. Converting each picture
+only once, and keeping the pace of the passes when a font mounts the pagination anew, were tried and
+taken back: no gain that could be measured. Limits for a design of idle slices, at most 250 lines:
 
 - Slices may only read. Gaps, bands and strips are written in one go at the end, and an edit or a font
   that arrives in between throws the slices away; otherwise two halves come from different layouts.
