@@ -286,7 +286,8 @@ website, or on the token's field when GitHub did not take it. Both themes.
 
 **Narrow windows.** Under 1,000 px Settings is a sheet from below, opened by a button in the bar; Escape closes an open calendar or list in it first. Under 760 px
 the content is a menu above the list, there are rows only, "Save draft" and Preview are in the bar's menu, and
-every target is 44 px high, as on any touch screen. Preview takes the place of the writing.
+every target is 44 px high, as on any touch screen. Preview takes the place of the writing. A table or a line of code
+that is wider than the text moves in its own frame, never the page.
 
 ## 2. What is read of `.pages.yml`
 
@@ -961,6 +962,7 @@ served`.
 `e2e/web/site-content.spec.ts`:
 
 - `an article is written with a picture and saved as one commit`
+- `a wide table and a long line of code move in their own frames on a phone`
 - `the content manager works with the keyboard and at phone width`
 - `every target of the content manager is 44 px high` (on a tablet)
 - `what was typed right before the page is loaded anew is kept`
