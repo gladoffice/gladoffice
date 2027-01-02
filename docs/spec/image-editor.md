@@ -6261,14 +6261,24 @@ frame, its largest canvas is 268 MP (16384²), and WebKit was 23 times slower a 
   | save as JPEG                | 4.3 GB    | 4.8 GB           |
 
   Measured before a look worked in two buffers, which saves some of its row. Times say little, as the
-  computer was busy (a filter took about three minutes). Remove Scratches had done 64 % after
-  400 s and was not measured to its end; it needs about 40 bytes a pixel, 4 GB, by itself.
+  computer was busy (a filter took about three minutes).
+
+- **Measured again 2027-01-02** at the same size, one layer and three equal ones, the limit raised
+  for the test only. A brush stroke, Gaussian blur, Content-aware fill, One-click remove, their
+  undos, and JPEG and PNG saves work with at most 2.7 GB (one layer) and 6 GB (three). Remove
+  Scratches takes 5.6 minutes and 3.8 GB, with three layers 8.3 minutes and 7.9 GB. Smart Upscale
+  refuses 2× and 4×, and estimates over three hours for Enhance. Two saves do not fit:
+  - `.gladimage`: **refused** for the test photo, one layer or three, because the layer's PNG is
+    284 MB and an entry may have 256 MB (512 MB in all, `DEFAULT_ZIP_LIMITS`). With those limits
+    raised for the test too, it saved (3.5 and 8.8 GB) and opened again (3.7 and 4.1 GB).
+  - PSD: 4.6 GB with one layer, **10.6 GB** with three (a file of 1.2 GB). In a private window
+    Chromium cancelled that download.
 
 - **Proposed, not decided:** 12,288 px a side and 105 MP in a Chromium engine on a computer whose
   `navigator.deviceMemory` is at least 16 (Chromium 151 says 32 on a computer of 64 GB); 50 MP with
-  less memory or where it is not told. To settle first: Remove Scratches and Smart Upscale at that
-  size; and `.gladimage`, whose largest picture (`LARGEST`) would rise on every device, so a
-  version before the change refuses such a file, and a phone reads all of it before it scales it down.
+  less memory or where it is not told. To settle first: the two saves above; and `.gladimage`,
+  whose largest picture (`LARGEST`) would rise on every device, so a version before the change
+  refuses such a file, and a phone reads all of it before it scales it down.
 
 ### The composite of the view (step one, 2026-12-31)
 
@@ -6438,7 +6448,8 @@ worker flattens Normal layers, and the file has the bytes of one flattened on th
 layers with a blend mode`; in `tests/recovery-copy.test.ts`, `the flat copy of many layers is made in parts, with
 the bytes of a Save`; in `tests/large-view.test.ts`, `a change in slices shows first where the view is, and
 everywhere once they are done` and `seeded edits, undos and eyes, each during the slices of the one before,
-end on the canvas as the document holds them`.
+end on the canvas as the document holds them`; in `tests/move-live.test.ts`, `in a large picture the release
+shows the moved pixels in its first frame, not in slices`.
 
 ## Budgets
 
