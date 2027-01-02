@@ -20,6 +20,12 @@ photo's EXIF, XMP or save options.
 | `image.json`         | the picture: format version, size and the layer stack                                                                   |
 | `media/<sha256>.png` | one 8-bit RGBA PNG of the picture's size per layer pixels and per mask, and one of each one's pixels outside the canvas |
 
+- **The PNGs** are written by `src/formats/layer-png.ts`: each row behind the PNG filter (none, left,
+  above, Paeth) that leaves the smallest bytes, where that makes the file smaller, as it does for a
+  photo, and without filters otherwise, as for flat colours. A layer of up to 16 MB of pixels is made
+  both ways and the smaller kept; a larger one is tried on eight bands of its rows. The same pixels
+  always give the same bytes. A file saved before 2027-01-02 has unfiltered PNGs, so its first save
+  after that gives its layers new names.
 - **`image.json`**: `{ "format": "gladimage", "schema": 1, "info", "width", "height", "color",
 "paper", "layers" }`, the envelope of the other formats (docs/format/README.md, Versions and
   extensions; `minor` only when above 0); `info` (document-info.md, Image) and `paper` (a

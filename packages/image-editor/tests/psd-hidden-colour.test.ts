@@ -13,11 +13,13 @@ import { blank, flatten } from '../src/pixels'
 import { atRest, packed, unpacked } from '../src/rest'
 
 // the worker's answers without the Worker transport Node lacks
-let sent: Extract<FormatRequest, { op: 'encode-psd' }>
+let flat: Buffer
 vi.mock('../src/formats/run', () => ({
-  runFormat: async (request: typeof sent) => {
-    sent = { ...request, layers: unpacked(structuredClone(packed(request.layers))) }
-    return (await import('../src/formats/formats.worker')).answer(sent)
+  runFormat: async (request: Extract<FormatRequest, { op: 'encode-psd' }>) => {
+    const layers = unpacked(structuredClone(packed(request.layers)))
+    // kept here, as the worker gives the buffer up
+    if (request.op === 'encode-psd') flat = Buffer.from(request.pixels.data)
+    return (await import('../src/formats/formats.worker')).answer({ ...request, layers })
   },
 }))
 
@@ -59,7 +61,7 @@ describe("a PSD's flattened picture", () => {
     list[1]!.blend = 'multiply'
     await written(list)
     const pixels = withoutHiddenColour(composite(asLayers(list), W, H))
-    expect(Buffer.compare(Buffer.from(sent.pixels.data), Buffer.from(pixels.data))).toBe(0)
+    expect(Buffer.compare(flat, Buffer.from(pixels.data))).toBe(0)
   })
 })
 

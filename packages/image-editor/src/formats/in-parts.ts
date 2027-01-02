@@ -70,13 +70,12 @@ export async function psdInParts(picture: Omit<Of<'encode-psd'>, 'made'>): Promi
       ...(mask ? { mask: { visible: mask.visible, psdKept: mask.psdKept, pixels: none } } : {}),
     })
   }
-  const { bytes } = await runFormat<{ bytes: Uint8Array }>(
+  const { bytes } = await runFormat<{ bytes: Bytes }>(
     { op: 'encode-psd', ...picture, layers, made },
     buffers([
       ...made.flatMap(({ channels }) => channels.map(({ data }) => data)),
       picture.pixels.data as unknown as Uint8Array,
     ]),
   )
-  // the file alone, without the room its writer left behind it
-  return bytes.slice()
+  return bytes
 }

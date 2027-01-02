@@ -144,6 +144,12 @@ export function transfers(reply: FormatReply): ArrayBuffer[] {
   return [...found]
 }
 
+/** gives memory back at once that a collection may leave for seconds (ES2024; without it, it waits) */
+function free(used: (Uint8Array | Uint8ClampedArray | undefined)[]): void {
+  for (const data of used)
+    (data?.buffer as { transfer?(length: number): unknown } | undefined)?.transfer?.(0)
+}
+
 /** the answer to a request (exported for the tests) */
 export async function answer(request: FormatRequest): Promise<FormatReply> {
   switch (request.op) {
@@ -218,7 +224,12 @@ export async function answer(request: FormatRequest): Promise<FormatReply> {
     case 'encode-psd': {
       const { encodePsd } = await import('./psd')
       const { layers, width, height, pixels, paper, made } = request
-      return { bytes: encodePsd(layers, width, height, withoutHiddenColour(pixels), paper, made) }
+      const file = encodePsd(layers, width, height, withoutHiddenColour(pixels), paper, made)
+      // the file alone, without the room its writer left, and its parts given up first
+      free([pixels.data, ...made.flatMap(({ channels }) => channels.map(({ data }) => data))])
+      const bytes = file.slice()
+      free([file])
+      return { bytes }
     }
     case 'encode-gladimage': {
       const { gladImageEntries, packGladImage } = await import('./gladimage')
