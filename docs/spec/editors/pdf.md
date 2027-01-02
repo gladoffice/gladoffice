@@ -521,7 +521,8 @@ field`, `apps/pdf/tests/engine/formScripts.test.ts`). A
   a content security policy prohibit input scripts and external requests; the trusted
   renderer can finish loading its temporary frames. A kept stylesheet escapes every
   `<` it reads back from CSSOM, so an escaped `</style>` cannot end its element. Temporary frames are removed on
-  completion or failure.
+  completion or failure. The layout document has its page's width from the start, whatever width
+  its frame has by then, and a page begins where the one before ended: no line is cut in two.
   A link annotation opens in a new browser tab only for an `http`, `https` or `mailto`
   address; any other scheme in the file is ignored.
   The PDF chrome maps its palette's white to the theme surface, so text on the red danger

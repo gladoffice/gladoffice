@@ -129,6 +129,8 @@ export async function htmlToPdf(html: string, options: HtmlOptions): Promise<Uin
     });
     options.signal?.throwIfAborted();
     const source = frame.contentDocument!;
+    // WebKit can report the load while the frame has no width yet: a letter a line then
+    source.documentElement.style.width = `${cssWidth}px`;
     await Promise.all(Array.from(source.images).map((img) => img.decode().catch(() => {})));
     await source.fonts.ready;
     const body = source.body,
@@ -172,7 +174,9 @@ export async function htmlToPdf(html: string, options: HtmlOptions): Promise<Uin
       const canvas = await untilAborted(
         html2canvas(body, {
           x: 0,
-          y: slice.start,
+          // for a body html2canvas counts from the document's top, the slices from the body's,
+          // which the first element's margin moves down
+          y: origin + slice.start,
           width: cssWidth,
           height: slice.height,
           scale: 1.5,
