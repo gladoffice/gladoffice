@@ -7,6 +7,7 @@ import { tick } from 'svelte'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { TemplateLibrary } from '../components/config'
 import type { Template, TemplateMeta } from '../types'
+import { createText } from '../utils/factory'
 
 /** while `held` is set, each wait for a painted frame ends when the test says so */
 const paints = vi.hoisted(() => ({ held: undefined as (() => void)[] | undefined }))
@@ -18,6 +19,11 @@ vi.mock('@gladoffice/platform/yield-to-main', async (original) => {
       paints.held ? new Promise<void>((done) => paints.held!.push(done)) : real.nextPaint(),
   }
 })
+
+const { loadTextFonts } = vi.hoisted(() => ({
+  loadTextFonts: vi.fn(async (_pages: unknown[]) => undefined),
+}))
+vi.mock('../keep/measure', () => ({ loadTextFonts }))
 
 const template: Template = {
   id: 'poster-t',
@@ -222,6 +228,62 @@ describe('TemplateCard', () => {
       await fireEvent.pointerEnter(screen.getByTestId('template-card'), { pointerType: 'mouse' })
       expect(frame.hasAttribute('data-card-full')).toBe(true)
     } finally {
+      globalThis.IntersectionObserver = far
+    }
+  })
+
+  // docs/spec/quality.md, Startup scheduling. Before the tests with fake timers, as the next one
+  it('the font files of what a card shows are asked for before its turn to draw', async () => {
+    const far = globalThis.IntersectionObserver
+    globalThis.IntersectionObserver = class {
+      constructor(private report: (entries: { isIntersecting: boolean }[]) => void) {}
+      observe() {
+        queueMicrotask(() => this.report([{ isIntersecting: true }]))
+      }
+      disconnect() {}
+    } as never
+    const frames: (() => void)[] = (paints.held = [])
+    const top = createText({ text: 'Top', fontFamily: 'Lora', y: 10 })
+    const below = createText({ text: 'Below', fontFamily: 'Oswald', y: 5000 })
+    const page = { id: 'faces', background: '#fff', elements: [top, below] }
+    const site: Template = { ...template, id: 'faces', pages: [page] }
+    const words = [createText({ text: '你好', fontFamily: 'Noto Sans SC', y: 10 })]
+    const chinese = { ...site, id: 'zh', pages: [{ ...page, id: 'zh', elements: words }] }
+    const library: TemplateLibrary = {
+      index: [],
+      loadCategory: async () => [],
+      load: vi.fn(async (id: string) => (id === 'zh' ? chinese : site)),
+    }
+    try {
+      render(TemplateCard, {
+        meta: chinese as TemplateMeta,
+        library,
+        onPreview: vi.fn(),
+        height: 100,
+      })
+      const { container } = render(TemplateCard, {
+        meta: site as TemplateMeta,
+        library,
+        onPreview: vi.fn(),
+        height: 100,
+      })
+      await waitFor(
+        () => expect(loadTextFonts).toHaveBeenCalledWith([{ ...page, elements: [top] }]),
+        {
+          timeout: 10_000,
+        },
+      )
+      expect(container.querySelector('.live')).toBeNull()
+      await waitFor(() => expect(frames).not.toHaveLength(0), { timeout: 10_000 })
+      await waitFor(() => {
+        for (const painted of frames.splice(0)) painted()
+        expect(container.querySelector('.live')).not.toBeNull()
+      })
+      // a Chinese font's files are too many to come together
+      const asked = loadTextFonts.mock.calls.flatMap(([pages]) => pages as { id: string }[])
+      expect(asked.map(({ id }) => id)).not.toContain('zh')
+    } finally {
+      paints.held = undefined
       globalThis.IntersectionObserver = far
     }
   })
