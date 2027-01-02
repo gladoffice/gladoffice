@@ -420,10 +420,8 @@
     }
     .pe-looks-tiles {
       flex-wrap: nowrap;
-    }
-    /* inside the tile: the strip's edges cut a ring around it */
-    .pe-look:focus-visible {
-      outline-offset: -2px;
+      /* room for the focus ring, which the strip's edges cut */
+      padding: 4px;
     }
     .pe-looks-heading {
       position: sticky;
