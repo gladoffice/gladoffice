@@ -2,9 +2,10 @@
 // docs/spec/sheets-agent.md, addChart over formulas: a chart over cells whose formulas have
 // no stored result (create and sheet apply store none) plots the engine's results.
 import { readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { XlsxEngineClient } from '../src/formats/xlsx-engine'
 import { run, tempDir } from './helpers'
 
 async function book(dir: string): Promise<string> {
@@ -73,6 +74,30 @@ describe('charts over formulas', () => {
     const moved = await apply(out, next)
     expect(moved.code, moved.stdout).toBe(0)
     expect(chartsOf(out).flatMap(cached)).toEqual([[7, 40], [7]])
+  })
+
+  it('a batch has the engine calculate each workbook once, however many sheets and charts', async () => {
+    const out = await charted()
+    const more = [
+      { op: 'addSheet', name: 'More' },
+      { op: 'setFormula', sheet: 'More', address: 'A1', formula: '=SUM(summary!B2:B3)' },
+    ]
+    const added = await apply(out, more)
+    expect(added.code, added.stdout).toBe(0)
+    using calls = vi.spyOn(XlsxEngineClient.prototype, 'recalcCells')
+    expect((await apply(out, [{ op: 'setCell', address: 'B2', value: 7 }])).code).toBe(0)
+    expect(chartsOf(out).flatMap(cached)).toEqual([
+      [7, 40],
+      [7, 40],
+    ])
+    const results = await Promise.all(calls.mock.results.map(({ value }) => value))
+    for (const name of ['now.xlsx', 'was.xlsx']) {
+      const own = calls.mock.calls.flatMap(([{ path, edits }], i) =>
+        basename(path) === name ? [{ edits, cached: results[i].cached }] : [],
+      )
+      // the engine calculates when it loads the file and after every edit
+      expect(own.filter(({ edits, cached }) => edits.length || !cached).length, name).toBe(1)
+    }
   })
 
   it('a chart whose formulas give what they gave stays byte for byte', async () => {

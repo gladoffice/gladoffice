@@ -3937,9 +3937,11 @@ more, also one edited before`).
   the same results the chart stays byte for byte; what the engine cannot compute, and a workbook
   with array formulas, keeps the file's numbers. Each series is judged by its own reference. The
   file writer (`cell-copies.ts`) knows no results and takes no numbers out for a formula it did not
-  write. Acceptance (`packages/cli/tests/xlsx-chart-formulas.test.ts`): `a batch gives a chart the
-new results of its formulas, and each series its own`, `a chart whose formulas give what they gave
-stays byte for byte`.
+  write. The engine calculates each of the two workbooks once: which functions it lacks is asked of
+  an empty one. Acceptance (`packages/cli/tests/xlsx-chart-formulas.test.ts`): `a batch gives a chart
+the new results of its formulas, and each series its own`, `a batch has the engine calculate each
+workbook once, however many sheets and charts`, `a chart whose formulas give what they gave stays
+byte for byte`.
   Acceptance (`apps/sheets/tests/chart-formula-results.test.ts`): `a formula error stays the gap the file
 has, in another calculation and its Undo`, `a chart with cached values shows and saves
 the new results, redrawn once`, `a save right after an edit has the new results in its charts`, `a

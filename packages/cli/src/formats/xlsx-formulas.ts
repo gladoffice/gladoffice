@@ -22,6 +22,7 @@ import {
   INDEXING_DEADLINE_MS,
   type OpenedWorkbook,
   type RecalcResult,
+  blankWorkbook,
   withSidecar,
   withOpenWorkbook,
 } from './xlsx'
@@ -378,28 +379,33 @@ export async function workbookFormulas(
 }
 
 /**
- * The functions the engine lacks: `=NAME()` in a free row answers `#NAME?`. So does one it has, for
- * arguments it does not take (`AREAS()`), but then `COUNT(NAME())` too, which is 0 for an error.
+ * The functions the engine lacks: `=NAME()` answers `#NAME?`. So does one it has, for arguments it
+ * does not take (`AREAS()`), but then `COUNT(NAME())` too, which is 0 for an error. An empty
+ * workbook is asked: an edit of the real one has the engine calculate it all again, and once more
+ * for the next read without that edit.
  */
 async function missingFunctions(
   client: XlsxEngineClient,
-  path: string,
-  sheet: string,
   names: readonly string[],
 ): Promise<Set<string>> {
   if (!names.length) return new Set()
   // these it computes for some arguments only
   const partial = names.filter((name) => name === 'CELL' || name === 'INFO')
-  const row = 1_048_574
-  const range = { startRow: row, endRow: row + 1, startColumn: 0, endColumn: names.length - 1 }
+  const sheet = 'S'
+  const range = { startRow: 0, endRow: 1, startColumn: 0, endColumn: names.length - 1 }
   const edits = names.flatMap((name, column) => [
-    { sheet, row, column, input: `=${name}()` },
-    { sheet, row: row + 1, column, input: `=COUNT(${name}())` },
+    { sheet, row: 0, column, input: `=${name}()` },
+    { sheet, row: 1, column, input: `=COUNT(${name}())` },
   ])
   const reads = [{ sheet, range }]
-  const { cells } = (await client.recalcCells({ path, edits, reads })) as RecalcResult
+  const { withTempDir } = await import('./gladsheet')
+  const { cells } = await withTempDir(async (dir) => {
+    const path = join(dir, 'functions.xlsx')
+    writeFileSync(path, await blankWorkbook(sheet))
+    return (await client.recalcCells({ path, edits, reads })) as RecalcResult
+  })
   const unknown = cells.filter((c) => c.formatted === UNKNOWN_FUNCTION_RESULT)
-  const known = new Set(unknown.filter((c) => c.row > row).map((c) => c.column))
+  const known = new Set(unknown.filter((c) => c.row > 0).map((c) => c.column))
   return new Set([
     ...partial,
     ...unknown.filter((c) => !known.has(c.column)).map((c) => names[c.column]!),
@@ -429,7 +435,7 @@ export async function countedResults(
       if (!isGap(cell)) results.set(cellAt({ ...cell, sheet: name }), cell)
   }
   const names = [...new Set(formulas.flatMap(({ formula }) => extractFunctionNames(formula)))]
-  const missing = await missingFunctions(client, path, formulas[0]!.sheet, names)
+  const missing = await missingFunctions(client, names)
 
   // the cells without a result that counts: a byte for each row, by sheet and column
   const rows = 1 + formulas.reduce((most, { row }) => Math.max(most, row), 0)
