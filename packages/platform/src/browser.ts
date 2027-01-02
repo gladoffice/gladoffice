@@ -118,7 +118,8 @@ export async function downloadFile(
 ): Promise<void> {
   if (typeof document === 'undefined' || !URL.createObjectURL)
     throw new UnsupportedCapabilityError('File download')
-  const bytes = new Uint8Array(file.bytes)
+  // the Blob is the copy: a file may be half a gigabyte
+  const bytes = file.bytes as Uint8Array<ArrayBuffer>
   const url = URL.createObjectURL(new Blob([bytes], { type: file.mimeType }))
   const anchor = document.createElement('a')
   anchor.href = url

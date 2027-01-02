@@ -543,7 +543,13 @@ export async function encode(
  * they carry a GIF's delays or `options` has a delay, the others save the layers flattened
  * (`options` as for `encode`)
  */
-export async function encodeLayers(
+export async function encodeLayers(...picture: Parameters<typeof layeredFile>): Promise<Blob> {
+  const file = await layeredFile(...picture)
+  return file instanceof Blob ? file : new Blob([file], { type: picture[3] })
+}
+
+/** `encodeLayers`, a PSD and a .gladimage as the bytes they are made as: a Blob is a copy more */
+async function layeredFile(
   layers: readonly LayerData[],
   width: number,
   height: number,
@@ -552,7 +558,7 @@ export async function encodeLayers(
   active?: number,
   paper?: PaperId,
   info?: ImageInfo,
-): Promise<Blob> {
+): Promise<Blob | Uint8Array<ArrayBuffer>> {
   const o = optionsOf(options)
   const flat = async () => withoutHiddenColour(await flatLayers(layers, width, height))
   // an animation (a Frames group) as APNG, animated WebP or GIF (src/animation/, loaded only for one)
@@ -569,9 +575,7 @@ export async function encodeLayers(
     )
   // .gladimage keeps every layer as the model has it (docs/spec/gladimage.md)
   if (type === GLADIMAGE_MIMETYPE) {
-    const { runFormat } = await import('./formats/run')
-    const { bytes } = await runFormat<{ bytes: Uint8Array }>({
-      op: 'encode-gladimage',
+    return (await import('./formats/in-parts')).gladimageInParts({
       width,
       height,
       layers: withActive(layers, active).map(({ pixels, outside, mask, ...rest }) => ({
@@ -586,7 +590,6 @@ export async function encodeLayers(
       paper,
       info,
     })
-    return new Blob([bytes as Uint8Array<ArrayBuffer>], { type })
   }
   if (
     byCanvas(type, o) ||
@@ -620,6 +623,19 @@ export async function encodeLayers(
       delete layer.adjustment
       return layer
     })
+  if (type === 'image/vnd.adobe.photoshop') {
+    const list = plain((await import('./layers/psd')).forPsd(withActive(layers, active)))
+    const all = asLayers(layers)
+    return (await import('./formats/in-parts')).psdInParts({
+      layers: list,
+      width,
+      height,
+      pixels: isAdvanced(all)
+        ? await flat()
+        : (await oneLayer({ layers: all, width, height })).pixels,
+      ...(paper ? { paper } : {}),
+    })
+  }
   const { bytes } = await runFormat<{ bytes: Uint8Array }>(
     type === 'image/png'
       ? { op: 'encode-png', pixels: await flat(), colors: o.colors!, dither: !!o.dither }
@@ -629,22 +645,13 @@ export async function encodeLayers(
           ? { op: 'encode-tga', pixels: await flat() }
           : type === 'image/tiff'
             ? { op: 'encode-tiff', pixels: await flat(), compression: o.compression ?? 'none' }
-            : type === 'image/gif'
-              ? {
-                  op: 'encode-gif',
-                  layers: plain(layers.filter((l) => !l.kind)),
-                  width,
-                  height,
-                  options: o,
-                }
-              : {
-                  op: 'encode-psd',
-                  layers: plain((await import('./layers/psd')).forPsd(withActive(layers, active))),
-                  width,
-                  height,
-                  ...(isAdvanced(asLayers(layers)) ? { pixels: await flat() } : {}),
-                  ...(paper ? { paper } : {}),
-                },
+            : {
+                op: 'encode-gif',
+                layers: plain(layers.filter((l) => !l.kind)),
+                width,
+                height,
+                options: o,
+              },
   )
   return new Blob([bytes.slice()], { type })
 }
@@ -707,11 +714,11 @@ export async function saveBytes(
 ): Promise<Uint8Array> {
   // the layers keep their .gladimage ids on the document, for the next save's diff
   if (type === GLADIMAGE_MIMETYPE) (await import('./layer-keys')).keyLayers(doc.layers)
-  const encoded = async () =>
-    encodeLayers(doc.layers, doc.width, doc.height, type, options, doc.active, doc.paper, doc.info)
-  const bytes =
+  const { layers, width, height, active } = doc
+  const made =
     (await deepBytes(doc, type, options, source)) ??
-    new Uint8Array(await (await encoded()).arrayBuffer())
+    (await layeredFile(layers, width, height, type, options, active, doc.paper, doc.info))
+  const bytes = made instanceof Blob ? new Uint8Array(await made.arrayBuffer()) : made
   if (!CARRIES.has(type)) return bytes
   if (!source && (type !== 'image/png' || (!doc.info && doc.paper === 'smooth'))) return bytes
   const { runFormat } = await import('./formats/run')
@@ -743,8 +750,12 @@ const LAYERED_COPY_PIXELS = 64_000_000
 /** how many pixels of layers a flat one composites before the page may answer: some 40 ms */
 const PART_PIXELS = 2_000_000
 
-/** a recovery copy's Normal layers as one, flattened in parts: nobody else writes into them meanwhile */
-async function oneLayer({ layers, width, height }: Saved): Promise<Layer> {
+/** Normal layers as one, flattened in parts: nobody else writes into them meanwhile (Busy) */
+async function oneLayer({
+  layers,
+  width,
+  height,
+}: Pick<Saved, 'layers' | 'width' | 'height'>): Promise<Layer> {
   const pixels = blank(width, height)
   const rows = Math.ceil(PART_PIXELS / width / layers.length)
   for (let y = 0; y < height; y += rows) {
