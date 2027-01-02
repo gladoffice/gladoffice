@@ -8,6 +8,9 @@ import test from 'node:test'
 import sharp from 'sharp'
 import { makeThumbs, needsThumb } from '../offline-thumbs.mjs'
 
+// its cache keeps the files it read open, and Windows then refuses to delete them
+sharp.cache(false)
+
 test('only the large pictures of templates that have no thumbnail get one', async (t) => {
   const root = mkdtempSync(join(tmpdir(), 'gladoffice-offline-thumbs-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))
