@@ -3,7 +3,7 @@ import '@gladoffice/platform/trusted-types-default'
 // next, before any request: the page's connect-src (architecture.md, Connections narrowed at startup)
 import './connect-meta'
 // next, before any editor module: zod must not probe for code from strings when an editor defines its schemas
-import './zod-jitless'
+import '@gladoffice/platform/zod-jitless'
 import { focusStatusBar, isRegionKey, leaveStatusBar } from '@gladoffice/ui/region-keys'
 import { letterKey } from '@gladoffice/ui/letter-key'
 import {

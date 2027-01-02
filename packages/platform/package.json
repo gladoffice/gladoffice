@@ -112,6 +112,7 @@
     "./map-limited": "./src/map-limited.mjs",
     "./trusted-types": "./src/trusted-types.ts",
     "./trusted-types-default": "./src/trusted-types-default.ts",
+    "./zod-jitless": "./src/zod-jitless.ts",
     "./storage": "./src/storage.ts",
     "./platform": "./src/platform.ts",
     "./agent-rpc": "./src/agent-rpc.ts",

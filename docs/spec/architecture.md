@@ -1423,9 +1423,12 @@ nor offers a reload`.
     compiles its object parsers, runs `jitless` in the shell and the editor frame, set
     after the Trusted Types default policy, the shell's stored-key migration and the
     connect-src meta (Connections narrowed at startup). Those modules never reach zod
-    (`apps/web/src/zod-jitless.ts`;
-    `apps/web/tests/zod-jitless.test.ts`: `zod parses without making code from strings`,
-    `the shell and editor frame disable zod JIT before loading the app`). It is a header
+    (`@gladoffice/platform/zod-jitless`). A worker does not share the page's setting, so the
+    workers that load zod (Sheets' engine worker, Music's import worker) import it first too;
+    without it WebKit writes the refused probe to the page's console
+    (`apps/web/tests/zod-jitless.test.ts`: `zod parses without making code from strings`,
+    `the shell, the editor frame and the workers with zod disable its JIT before anything else`).
+    It is a header
     only: the desktop app serves the same `dist/` with its own desktop variant of the
     headers ([desktop-electron.md](desktop-electron.md#security-model)), which a second
     policy in a `<meta>` tag would narrow.

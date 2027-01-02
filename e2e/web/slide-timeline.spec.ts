@@ -59,8 +59,14 @@ function deck(timed = true): ArtboardDocument {
   return doc
 }
 
-/** its fade has ended, or not begun */
-const seen = (at: Locator, share: 0 | 1) => expect(at).toHaveCSS('opacity', String(share))
+/**
+ * Its fade has ended, or not begun: WebKit on macOS holds a fade that is paused as it starts
+ * some microseconds in (opacity 0.000109), which nobody sees
+ */
+const seen = (at: Locator, share: 0 | 1) =>
+  expect
+    .poll(() => at.evaluate((element) => Number(getComputedStyle(element).opacity)))
+    .toBeCloseTo(share, 2)
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)

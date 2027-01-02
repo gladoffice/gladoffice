@@ -17,7 +17,7 @@ it('zod parses without making code from strings', async () => {
       },
     }),
   )
-  await import('../src/zod-jitless')
+  await import('@gladoffice/platform/zod-jitless')
   const { z } = await import('zod')
   const schema = z.object({ a: z.number(), b: z.object({ c: z.string() }) })
   expect(schema.parse({ a: 1, b: { c: 'x' } })).toEqual({ a: 1, b: { c: 'x' } })
@@ -64,15 +64,22 @@ function packagesReached(file: URL, seen = new Set<string>(), out = new Set<stri
   return out
 }
 
-it('the shell and editor frame disable zod JIT before loading the app', () => {
+it('the shell, the editor frame and the workers with zod disable its JIT before anything else', () => {
   for (const entry of ['main.ts', 'editor-runtime.ts']) {
     const source = readFileSync(new URL(entry, SRC), 'utf8')
     const imports = [...source.matchAll(/^import .*$/gm)].map((m) => m[0])
     const before = entry === 'main.ts' ? [POLICY, MIGRATION, CONNECT] : [POLICY, CONNECT]
     expect(imports.slice(0, before.length + 1), entry).toEqual([
       ...before.map((spec) => `import '${spec}'`),
-      "import './zod-jitless'",
+      "import '@gladoffice/platform/zod-jitless'",
     ])
+  }
+  // a worker has a global of its own, so the page's setting does not reach it
+  for (const worker of ['sheets/src/web/engine.worker.ts', 'music/src/import-worker.ts']) {
+    const source = readFileSync(new URL(`apps/${worker}`, ROOT), 'utf8')
+    expect(source.match(/^import .*$/m)?.[0], worker).toBe(
+      "import '@gladoffice/platform/zod-jitless'",
+    )
   }
   for (const spec of [POLICY, MIGRATION, CONNECT]) {
     const reached = [...packagesReached(resolveImport(spec, SRC)!)]

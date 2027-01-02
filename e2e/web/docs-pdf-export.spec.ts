@@ -398,7 +398,9 @@ test.describe('with downloads', () => {
     const frame = await openSections(page)
     const next = page.waitForEvent('download', { timeout: 150_000 })
     await fileMenu(frame, 'Export Pages as Images…')
-    await continueReplacedFonts(page, 'SimSun')
+    // Windows has SimSun and a picture draws it as installed, so nothing is asked there; a PDF
+    // needs the font's file, which the browser does not give, and asks on every system
+    if (process.platform !== 'win32') await continueReplacedFonts(page, 'SimSun')
     // a failed export reports itself in the status bar and writes nothing: stop
     // waiting for the download then, with the reason
     const failed = frame.locator('.status-msg', { hasText: 'Image export failed' })
