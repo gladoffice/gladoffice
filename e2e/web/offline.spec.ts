@@ -450,6 +450,69 @@ test('a Markdown file opens as text and as a document for the first time offline
   await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
 })
 
+// docs/spec/shell.md, Idle preload of the main editors: the Workers that open a file load their
+// TIFF decoder on use
+test('a .docx with a TIFF picture opens for the first time offline', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  if (!(await prefetchedThenOffline(page, context, browserName, 'docs'))) return
+  const main = 'http://schemas.openxmlformats.org/drawingml/2006'
+  const office = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+  const size = 'cx="914400" cy="914400"'
+  const picture =
+    `<pic:pic xmlns:pic="${main}/picture"><pic:nvPicPr><pic:cNvPr id="1" name="P"/><pic:cNvPicPr/>` +
+    `</pic:nvPicPr><pic:blipFill><a:blip xmlns:r="${office}" r:embed="rIdTiff"/></pic:blipFill>` +
+    `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext ${size}/></a:xfrm>` +
+    '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>'
+  const bytes = await buildDocx({
+    bodyXml:
+      '<w:p><w:r><w:t>Scan</w:t></w:r><w:r><w:drawing>' +
+      `<wp:inline xmlns:wp="${main}/wordprocessingDrawing"><wp:extent ${size}/>` +
+      `<wp:docPr id="1" name="P"/><a:graphic xmlns:a="${main}/main">` +
+      `<a:graphicData uri="${main}/picture">${picture}</a:graphicData></a:graphic></wp:inline>` +
+      '</w:drawing></w:r></w:p>',
+    extraRels: `<Relationship Id="rIdTiff" Type="${office}/image" Target="media/scan.tiff"/>`,
+    binaryParts: [
+      {
+        path: 'word/media/scan.tiff',
+        base64: readFileSync(
+          resolve(repoRoot, 'packages/image-editor/tests/fixtures/tiny-lzw.tif'),
+        ).toString('base64'),
+        extension: 'tiff',
+        contentType: 'image/tiff',
+      },
+    ],
+  })
+  await dropFile(page, 'scan.docx', bytes, DOCX_MIME)
+  const text = (await editor(page, 'docs')).locator('.editor-scroll .tiptap').first()
+  await expect(text).toContainText('Scan')
+  await expect(text.locator('img[src^="data:image/png"]')).toHaveJSProperty('naturalWidth', 4)
+  await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
+})
+
+test('a .pptx with a TIFF picture opens for the first time offline', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  if (!(await prefetchedThenOffline(page, context, browserName, 'slides'))) return
+  const deck = resolve(repoRoot, 'packages/pptx-artboard/tests/fixtures/group-tiff.pptx')
+  await dropFile(
+    page,
+    'scan.pptx',
+    readFileSync(deck),
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  )
+  const frame = await editor(page, 'slides')
+  const picture = frame.locator(
+    '[data-artboard-page]:not([data-page-thumb] *) [data-el-type="image"] img',
+  )
+  await expect(picture).toHaveJSProperty('naturalWidth', 2)
+  await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
+})
+
 // docs/spec/docs-source-roundtrip.md, A field more never refuses
 test('a .docx with a copied field saves for the first time offline', async ({
   page,

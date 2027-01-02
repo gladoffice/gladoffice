@@ -79,7 +79,6 @@ const soundGroups = Object.fromEntries(
     ]),
 )
 
-const tiff = 'a gap, 35 KB: a file with a TIFF picture does not open for the first time offline'
 const colours = 'colours: without the connection the file opens as plain text'
 /**
  * What reads a file of each kind off the page, asked for its parts as a save is: a part that
@@ -93,7 +92,6 @@ export const openCode: Partial<Record<EditorKind, KindSaves>> = {
       'packages/markdown-docx/src/markup-worker.ts',
     ],
     leaves: {
-      'packages/docx-engine/src/tiff.ts': tiff,
       'packages/docx-engine/src/metafile.ts':
         "EMF and WMF: the page reads the file instead, with the decoder in Sheets' offline list",
     },
@@ -104,7 +102,6 @@ export const openCode: Partial<Record<EditorKind, KindSaves>> = {
       {
         formats: [],
         starts: ['packages/pptx-artboard/src/pptxImport.worker.ts'],
-        leaves: { 'packages/docx-engine/src/tiff.ts': tiff },
       },
     ]),
   ),

@@ -86,7 +86,13 @@ export const artboardWorkers: WorkerOnUseRule[] = [
     why: 'reads and writes a .glad file, zips and repairs exports',
   },
 ]
-/** the .glad and the .pptx save worker's own lazy parts (`workerPartsOnUse`) */
+/** what the workers that open a .docx or a .pptx load for a TIFF picture */
+const tiffDecoder: AfterOpenRule = {
+  module: /\/packages\/docx-engine\/src\/tiff\.ts$/,
+  why: 'the TIFF decoder, without which a file with such a picture does not open (docx-engine parse.ts, import-jobs.ts), so one opens for the first time offline',
+}
+
+/** the lazy parts of the .glad and the .pptx workers (`workerPartsOnUse`) */
 export const artboardWorkerParts: AfterOpenRule[] = [
   {
     module: /\/packages\/ooxml-repair\/src\//,
@@ -96,6 +102,7 @@ export const artboardWorkerParts: AfterOpenRule[] = [
     module: /\/packages\/pptx-artboard\/src\/model3d(?:-element)?\.ts$/,
     why: 'the 3D models of a .pptx, its import and its save (save-elements.ts, export.ts), so a first offline save finds them',
   },
+  tiffDecoder,
 ]
 export const docsWorkers: WorkerOnUseRule[] = [
   { worker: /(?:^|\/)docx-build\.worker-[^/]+\.js$/, why: 'builds the .docx of a Save' },
@@ -141,6 +148,7 @@ export const docsWorkerParts: AfterOpenRule[] = [
     why: "the 3D pictures' save pass the .docx build loads for a document with a 3D picture (model3d-open.ts), so a first offline save of one finds it",
   },
   docxReaders,
+  tiffDecoder,
 ]
 
 /** the shared colour field, which Image's tool rail loads after the first open (`likelyAfterOpen`) */
