@@ -338,6 +338,7 @@ export default {
   convertToPdfTimeout: 'Převod souboru „{name}“ do PDF trval příliš dlouho.',
   convertReasonCannot: 'Nelze převést',
   convertReasonOpenFailed: 'Tento soubor se nepodařilo otevřít',
+  convertReasonDamaged: 'Tento soubor je poškozený nebo není ve formátu {format}',
   convertReasonNotOffered: 'Formát {format} není pro tento soubor k dispozici',
   convertReasonTooLong: 'Převod trval příliš dlouho',
   convertSvgAsPicture:

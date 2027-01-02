@@ -337,6 +337,7 @@ export default {
   convertToPdfTimeout: 'Konwertowanie pliku „{name}” na PDF trwało zbyt długo.',
   convertReasonCannot: 'Nie można przekonwertować',
   convertReasonOpenFailed: 'Nie udało się otworzyć tego pliku',
+  convertReasonDamaged: 'Ten plik jest uszkodzony lub nie jest w formacie {format}',
   convertReasonNotOffered: 'Format {format} nie jest dostępny dla tego pliku',
   convertReasonTooLong: 'Konwersja trwała zbyt długo',
   convertSvgAsPicture:

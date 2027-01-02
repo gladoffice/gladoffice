@@ -1066,7 +1066,10 @@ Docs`, `allTargetExtensions lists each extension once`.
   (`nextPaint`; shell.md, Long actions). **Cancel** starts no other file, disposes a running
   hidden editor, lets running pictures finish and exports nothing. A file that cannot be read or converted is listed after the run with its reason
   (the editor's own message in the UI language, or "This file could not be opened",
-  "{format} is not offered for this file", "The conversion took too long") and skipped.
+  "{format} is not offered for this file", "The conversion took too long") and skipped. Of a file
+  the shared engines cannot read, whose messages are English, the page says in the UI language "This file is
+  damaged or is not in {format} format", or that it needs a newer GladOffice (`an engine's
+English words for a damaged or newer file give way to the page's own`); the CLI's texts stay.
 - **Output**: one ZIP `converted.zip` (fflate; already-compressed outputs stored, others
   deflated), handed to the shell's export (`exportFromEditor`); a single result is exported
   as itself. Names take the target's extension and are unique (`a.pdf`, `a-2.pdf`).

@@ -339,6 +339,7 @@ export default {
   convertToPdfTimeout: 'Преобразование «{name}» в PDF заняло слишком много времени.',
   convertReasonCannot: 'Невозможно преобразовать',
   convertReasonOpenFailed: 'Не удалось открыть этот файл',
+  convertReasonDamaged: 'Этот файл повреждён или имеет формат, отличный от {format}',
   convertReasonNotOffered: 'Формат {format} недоступен для этого файла',
   convertReasonTooLong: 'Преобразование заняло слишком много времени',
   convertSvgAsPicture:

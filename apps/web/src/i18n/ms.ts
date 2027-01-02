@@ -338,6 +338,7 @@ export default {
   convertToPdfTimeout: 'Penukaran “{name}” kepada PDF mengambil masa terlalu lama.',
   convertReasonCannot: 'Tidak dapat ditukar',
   convertReasonOpenFailed: 'Fail ini tidak dapat dibuka',
+  convertReasonDamaged: 'Fail ini rosak atau bukan dalam format {format}',
   convertReasonNotOffered: '{format} tidak ditawarkan untuk fail ini',
   convertReasonTooLong: 'Penukaran mengambil masa terlalu lama',
   convertSvgAsPicture:

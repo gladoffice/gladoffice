@@ -328,6 +328,7 @@ export default {
   convertToPdfTimeout: 'המרת “{name}” ל-PDF ארכה זמן רב מדי.',
   convertReasonCannot: 'לא ניתן להמיר',
   convertReasonOpenFailed: 'לא ניתן היה לפתוח את הקובץ הזה',
+  convertReasonDamaged: 'קובץ זה פגום או שאינו בפורמט {format}',
   convertReasonNotOffered: '{format} אינו זמין עבור קובץ זה',
   convertReasonTooLong: 'ההמרה ארכה זמן רב מדי',
   convertSvgAsPicture:

@@ -333,6 +333,7 @@ export default {
   convertToPdfTimeout: 'การแปลง “{name}” เป็น PDF ใช้เวลานานเกินไป',
   convertReasonCannot: 'แปลงไม่ได้',
   convertReasonOpenFailed: 'เปิดไฟล์นี้ไม่ได้',
+  convertReasonDamaged: 'ไฟล์นี้เสียหายหรือไม่ได้อยู่ในรูปแบบ {format}',
   convertReasonNotOffered: 'ไฟล์นี้ไม่รองรับ {format}',
   convertReasonTooLong: 'การแปลงใช้เวลานานเกินไป',
   convertSvgAsPicture:
