@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Sheets' engine worker: the spreadsheet engine with the tasks Sheets runs next to it
 // (engine-tasks.ts; docs/spec/editors/spreadsheet.md, Off the page).
+// first: the tasks load zod, which must not probe for code from strings
+import '@gladoffice/platform/zod-jitless'
 import init, { set_text_format, XlsxEngine } from '@gladoffice/xlsx-wasm/engine'
 import { serveEngine, type EngineScope } from '@gladoffice/xlsx-wasm/host'
 import { sheetsTasks } from './engine-tasks'

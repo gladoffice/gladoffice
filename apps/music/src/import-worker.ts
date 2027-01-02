@@ -4,6 +4,8 @@
  * the check of a long .gladmusic file. A refusal travels as `{ failed }` so its name, limit and
  * path survive the message (the page says them in the UI language).
  */
+// first: the song's schemas load zod, which must not probe for code from strings
+import '@gladoffice/platform/zod-jitless'
 import { MusicFileError, openMusicFile, type ImportResult } from '@gladoffice/music-core'
 import { importScore, type OpenedScore, type WorkerAnswer, type WorkerFile } from './import-score'
 
