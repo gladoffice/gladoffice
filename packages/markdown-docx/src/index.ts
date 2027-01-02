@@ -4,6 +4,7 @@
 // with Code & Text; reading local files stays in the CLI.
 import type { Editor, JSONContent } from '@tiptap/core'
 import { withEditor, writtenMarkdown } from './editor'
+import { lookExtensions } from './html-look'
 import { placeFootnotes } from './footnotes'
 import type { SourceBlock } from './source-blocks'
 import type { ImageLoader } from './docx'
@@ -46,8 +47,7 @@ export function htmlToMarkdown(html: string): Promise<string> {
 }
 
 /** HTML → a document for `mapDocToSaveBlocks`, with the look noted on its elements (html-look.ts). */
-export async function htmlToDocument(html: string): Promise<JSONContent> {
-  const { lookExtensions } = await import('./html-look')
+export function htmlToDocument(html: string): Promise<JSONContent> {
   return withEditor(html, 'html', (editor) => editor.getJSON(), false, lookExtensions)
 }
 
