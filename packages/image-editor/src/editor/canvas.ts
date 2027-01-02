@@ -11,21 +11,23 @@ import type { EditorState } from './state.svelte'
 /**
  * the most pixels a picture has on one canvas of its own size; a larger one is drawn by
  * ./large-view (Beyond 8 bits and 50 megapixels › The composite of the view)
+ * `sliced`: a change of more pixels than this is drawn there over several frames
  */
-export const canvasLimit = { whole: 4096 * 4096 }
+export const canvasLimit = { whole: 4096 * 4096, sliced: 4096 * 2048 }
 /** from how many pixels of layers in all the idle ones rest (./rest-layers): 256 MB */
 export const restFrom = { pixels: 64_000_000 }
 let largeCode: typeof import('./large-view') | undefined
 
-/** the picture inside `box`, from `source`, onto what `paint` draws */
-export function putPicture(ed: EditorState, box: Box, source: Source) {
+/** the picture inside `box`, from `source`, onto what `paint` draws; `later`: in slices, if it is large */
+export function putPicture(ed: EditorState, box: Box, source: Source, later = false) {
   const { width, height } = ed.doc
   const { composite } = ed
   if (width * height > canvasLimit.whole && !ed.noLarge) {
     if (largeCode) {
-      if (ed.large?.width === width && ed.large.height === height) return ed.large.put(box, source)
+      if (ed.large?.width === width && ed.large.height === height)
+        return ed.large.put(box, source, later)
       composite.width = composite.height = 0
-      ed.large = largeCode.largeView(width, height)
+      ed.large = largeCode.largeView(width, height, () => emptied(ed))
       return ed.large.put([0, 0, width, height], source)
     }
     if (ed.large === undefined) {
@@ -75,8 +77,14 @@ export function recomposite(ed: EditorState, box?: Box, source?: Source) {
   const x1 = Math.min(doc.width, Math.ceil(at[2]!))
   const y1 = Math.min(doc.height, Math.ceil(at[3]!))
   if (x0 >= x1 || y0 >= y1) return
+  // (at a Move drag's end the canvas lacks the moved pixels, and effects cost more in small parts)
+  const later =
+    (x1 - x0) * (y1 - y0) > canvasLimit.sliced &&
+    !source &&
+    ed.previewed !== 'move' &&
+    !doc.layers.some(styled)
   ed.previewed = !!source
-  putPicture(ed, [x0, y0, x1, y1], source ?? ((part) => doc.flattenBox(part)))
+  putPicture(ed, [x0, y0, x1, y1], source ?? ((part) => doc.flattenBox(part)), later)
   if (doc.layers.length > 1 && doc.layers.length * doc.width * doc.height > restFrom.pixels) {
     clearTimeout(ed.resting)
     ed.resting = setTimeout(
@@ -89,6 +97,12 @@ export function recomposite(ed: EditorState, box?: Box, source?: Source) {
     )
   }
   draw(ed)
+}
+
+/** the browser emptied a canvas of the picture (a GPU reset, which each of them hears of): all of it once more */
+export function emptied(ed: EditorState) {
+  cancelAnimationFrame(ed.refill)
+  ed.refill = requestAnimationFrame(() => recomposite(ed))
 }
 
 /** the document's `onChange`; `box`: the only part of the picture that changed */

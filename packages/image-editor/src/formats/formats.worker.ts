@@ -2,6 +2,7 @@
 // The formats loaded on use (docs/spec/image-editor.md, Formats) run here, off the page:
 // a large PSD or AVIF takes seconds, and their libraries never share a chunk with the
 // editors that use the same ones (UTIF.js in Docs). Each format loads on its first request.
+import { withoutHiddenColour } from '@gladoffice/cutout/colour'
 import type { LayerData } from '../codec'
 import { flatten, isAdvanced, resting, type Layer, type Pixels } from '../pixels'
 import { drawnPixels } from './canvas-codec'
@@ -40,7 +41,8 @@ export type FormatRequest =
       layers: LayerData[]
       width: number
       height: number
-      pixels: Pixels
+      /** the layers flattened, when they are not all Normal */
+      pixels?: Pixels
       paper?: PaperId | undefined
     }
   | ({ op: 'encode-gladimage' } & GladImage)
@@ -203,15 +205,11 @@ export async function answer(request: FormatRequest): Promise<FormatReply> {
       }
     case 'encode-psd': {
       const { encodePsd } = await import('./psd')
-      return {
-        bytes: encodePsd(
-          request.layers,
-          request.width,
-          request.height,
-          request.pixels,
-          request.paper,
-        ),
-      }
+      const { layers, width, height, paper } = request
+      // Normal layers are flattened here: on the page that took seconds (A change draws only its own part)
+      const pixels =
+        request.pixels ?? withoutHiddenColour(flatten(layers as unknown as Layer[], width, height))
+      return { bytes: encodePsd(layers, width, height, pixels, paper) }
     }
     case 'encode-gladimage': {
       const { gladImageEntries, packGladImage } = await import('./gladimage')

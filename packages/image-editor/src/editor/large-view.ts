@@ -16,6 +16,12 @@ const STRIP = 1024
 const REDUCED = 2048 * 2048
 /** how long a frame may composite tiles, ms */
 const FRAME_MS = 10
+/** the side of a slice of a large change, in the picture's pixels: a multiple of every cell */
+const SLICE = 512
+/** how long a frame may composite slices, ms */
+const SLICES_MS = 30
+/** … the first frame of a change: one that takes no longer shows at once, not in squares */
+const FIRST_MS = 100
 
 /** a canvas over [x, x + width) × [y, y + height) of the picture halved `level` times */
 interface Part {
@@ -68,8 +74,16 @@ export function reduce(p: Pixels, level: number, [x0, y0, x1, y1]: Box): Pixels 
   return { width, height, data }
 }
 
-function part(level: number, x: number, y: number, width: number, height: number): Part | null {
+function part(
+  level: number,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  emptied = () => {},
+): Part | null {
   const canvas = document.createElement('canvas')
+  canvas.addEventListener('contextrestored', emptied)
   canvas.width = width
   canvas.height = height
   const ctx = canvas.getContext('2d')
@@ -95,16 +109,26 @@ function write(to: Part, p: Pixels, px: number, py: number): void {
   else put(reduce(p, to.level, [x0 - px, y0 - py, x1 - px, y1 - py]), x0 / cell, y0 / cell)
 }
 
-export function largeView(width: number, height: number) {
+/** `emptied`: the browser threw the contents of one of its canvases away */
+export function largeView(width: number, height: number, emptied?: () => void) {
   let least = 1
   while (halved(width, least) * halved(height, least) > REDUCED) least++
-  const whole = part(least, 0, 0, halved(width, least), halved(height, least))
+  const whole = part(least, 0, 0, halved(width, least), halved(height, least), emptied)
   /** the part in view, while the view needs more than `whole` has */
   let near: Part | null = null
   /** the tiles of `near` (corners in its level's pixels) that still show `whole` enlarged */
   let waiting: [number, number][] = []
   let source: Source | undefined
+  /** the slices of a large change that `whole` and `near` do not show yet */
+  let slices: Box[] = []
+  let first = false
 
+  /** the picture inside `box` (corners on cells) onto both canvases */
+  function fill(box: Box, from: Source): void {
+    const p = from(box)
+    if (whole) write(whole, p, box[0], box[1])
+    if (near) write(near, p, box[0], box[1])
+  }
   const release = () => {
     if (near) near.canvas.width = near.canvas.height = 0
     near = null
@@ -124,7 +148,7 @@ export function largeView(width: number, height: number) {
     const top = Math.floor(y0 / TILE) * TILE
     const right = Math.min(halved(width, level), Math.ceil(x1 / TILE) * TILE)
     const bottom = Math.min(halved(height, level), Math.ceil(y1 / TILE) * TILE)
-    const next = part(level, left, top, right - left, bottom - top)
+    const next = part(level, left, top, right - left, bottom - top, emptied)
     if (!next || !whole) return false
     const old = near
     const draw = (from: Part) => {
@@ -154,23 +178,30 @@ export function largeView(width: number, height: number) {
   return {
     width,
     height,
-    /** the picture changed inside `box` (all of it at the first call): `from` gives it from now on */
-    put(box: Box, from: Source): void {
+    /**
+     * the picture changed inside `box` (all of it at the first call): `from` gives it from now on.
+     * `later`: the next frames composite it, a slice at a time, those in view first
+     */
+    put(box: Box, from: Source, later = false): void {
       source = from
       const cell = 2 ** least
       const down = (v: number) => Math.floor(v / cell) * cell
       const x0 = down(box[0])
       const x1 = Math.min(width, down(box[2] + cell - 1))
       const y1 = Math.min(height, down(box[3] + cell - 1))
-      for (let y = down(box[1]); y < y1; y += STRIP) {
-        const p = from([x0, y, x1, Math.min(y1, y + STRIP)])
-        if (whole) write(whole, p, x0, y)
-        if (near) write(near, p, x0, y)
+      const y0 = down(box[1])
+      const reachesOut = ([left, top, right, bottom]: Box) =>
+        left < x0 || top < y0 || right > x1 || bottom > y1
+      slices = slices.filter(reachesOut)
+      if (later) {
+        first = true
+        for (let y = y0; y < y1; y += SLICE)
+          for (let x = x0; x < x1; x += SLICE)
+            slices.push([x, y, Math.min(x1, x + SLICE), Math.min(y1, y + SLICE)])
+        return
       }
-      waiting = waiting.filter((tile) => {
-        const [left, top, right, bottom] = boxOf(near!.level, tile)
-        return left < x0 || top < box[1] || right > x1 || bottom > y1
-      })
+      for (let y = y0; y < y1; y += STRIP) fill([x0, y, x1, Math.min(y1, y + STRIP)], from)
+      waiting = waiting.filter((tile) => reachesOut(boxOf(near!.level, tile)))
     },
     /**
      * draws the picture at `view` in a canvas of `vw` × `vh` with `dpr` device pixels a pixel;
@@ -203,10 +234,17 @@ export function largeView(width: number, height: number) {
       )
         // no canvas to be had: the reduced picture alone
         if (!move(level, seen)) release()
-      const until = performance.now() + FRAME_MS
+      const until = performance.now() + (!slices.length ? FRAME_MS : first ? FIRST_MS : SLICES_MS)
+      first = false
       while (near && source && waiting.length) {
         const tile = boxOf(level, waiting.shift()!)
         write(near, source(tile), tile[0], tile[1])
+        if (performance.now() > until) break
+      }
+      const [left, top, right, bottom] = seen.map((v) => v << level) as Box
+      const inView = (b: Box) => b[0] < right && b[1] < bottom && b[2] > left && b[3] > top
+      while (source && slices.length && !waiting.length) {
+        fill(slices.splice(Math.max(0, slices.findIndex(inView)), 1)[0]!, source)
         if (performance.now() > until) break
       }
       const from = near ?? whole
@@ -220,7 +258,7 @@ export function largeView(width: number, height: number) {
         ctx.drawImage(from.canvas, x + from.x * k, y + from.y * k, from.width * k, from.height * k)
         ctx.restore()
       }
-      return waiting.length > 0
+      return waiting.length + slices.length > 0
     },
   }
 }

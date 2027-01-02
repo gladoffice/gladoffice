@@ -28,10 +28,17 @@ function context(canvas: HTMLCanvasElement) {
   const api: Record<string, unknown> = {
     canvas,
     clearRect: (...r: number[]) => each(r, (i) => buffer(canvas).fill(0, i, i + 4)),
-    putImageData: (p: Pixels, x: number, y: number) =>
-      each([x, y, p.width, p.height], (i, u, v) =>
-        buffer(canvas).set(at(p, Math.floor(u * p.width), Math.floor(v * p.height)), i),
-      ),
+    putImageData: (p: Pixels, x: number, y: number) => {
+      const [left, right] = [Math.max(0, x), Math.min(canvas.width, x + p.width)]
+      if (left >= right) return
+      for (let row = Math.max(0, y); row < Math.min(canvas.height, y + p.height); row++) {
+        const from = (row - y) * p.width - x
+        buffer(canvas).set(
+          p.data.subarray((from + left) * 4, (from + right) * 4),
+          (row * canvas.width + left) * 4,
+        )
+      }
+    },
     drawImage: (src: HTMLCanvasElement, ...r: number[]) =>
       each(r, (i, u, v) => {
         if (u < 0 || v < 0 || u >= 1 || v >= 1) return
@@ -59,7 +66,7 @@ let frames: FrameRequestCallback[] = []
 const flush = () => {
   for (let n = 0; frames.length && n < 50; n++) for (const f of frames.splice(0)) f(0)
 }
-const whole = canvasLimit.whole
+const { whole, sliced } = canvasLimit
 beforeEach(() => {
   stubBrowser()
   made = []
@@ -73,7 +80,7 @@ beforeEach(() => {
   vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => frames.push(f))
 })
 afterEach(async () => {
-  canvasLimit.whole = whole
+  Object.assign(canvasLimit, { whole, sliced })
   await vi.dynamicImportSettled()
   document.body.innerHTML = ''
   vi.restoreAllMocks()
@@ -172,6 +179,44 @@ describe('the composite of the view', () => {
     expect(at(near, 200, 200)).toEqual(colour(900, 700))
     expect(at(painted(view, 0.15, 0, 0), 127, 97)).toEqual([77, 77, 77, 255])
   })
+  it('a change in slices shows first where the view is, and everywhere once they are done', () => {
+    const view = largeView(W, H)
+    view.put(ALL, picture(50).source)
+    painted(view, 1, -700, -500)
+    // every slice takes longer than a frame has
+    let now = 0
+    vi.spyOn(performance, 'now').mockImplementation(() => (now += 1000))
+    const { source, asked } = picture(90)
+    view.put(ALL, source, true)
+    expect(asked).toEqual([])
+    const canvas = canvasOf(400, 300)
+    const paint = () =>
+      view.paint(canvas.getContext('2d')!, { zoom: 1, x: -700, y: -500 }, 1, 400, 300)
+    let frames = 0
+    for (; asked.length < 4; frames++) expect(paint()).toBe(true)
+    // the four slices of 512 px in view, one a frame
+    expect(frames).toBe(4)
+    expect(new Set(asked.map(([x, y]) => `${x},${y}`))).toEqual(
+      new Set(['512,0', '512,512', '1024,0', '1024,512']),
+    )
+    const shown = { width: 400, data: buffer(canvas) }
+    for (const [x, y] of [
+      [0, 0],
+      [399, 0],
+      [0, 299],
+      [399, 299],
+    ] as const)
+      expect(at(shown, x, y)).toEqual([90, 90, 90, 255])
+    // a small change meanwhile is not undone by the slices that follow
+    view.put([0, 0, 10, 10], picture(77).source)
+    while (paint());
+    const reduced = made.find((c) => c.width === W / 2)!
+    const all = { width: W / 2, data: buffer(reduced) }
+    expect(at(all, W / 2 - 1, H / 2 - 1)).toEqual([90, 90, 90, 255])
+    // the slices left were read from the newest source
+    expect(at(all, 0, 0)).toEqual([77, 77, 77, 255])
+    expect(at(all, 200, 400)).toEqual([77, 77, 77, 255])
+  })
   it('a tile not yet composited shows the reduced picture', () => {
     const view = largeView(W, H)
     view.put(ALL, picture(50).source)
@@ -209,5 +254,73 @@ describe('the editor on a very large picture', () => {
   it('a smaller one keeps the canvas of its size', async () => {
     await opened()
     expect(ofItsSize()).toBe(true)
+  })
+  it('seeded edits, undos and eyes, each during the slices of the one before, end on the canvas as the document holds them', async () => {
+    canvasLimit.whole = canvasLimit.sliced = 400 * 300
+    const size: [number, number] = [1100, 700]
+    const doc = new PictureDoc(...size, solid(...size, [10, 20, 30, 255]))
+    for (let i = 1; i < 4; i++) doc.addLayer(solid(...size, [60 * i, 0, 90, 120]), `layer ${i}`)
+    const { edit } = mountEditor({ doc })
+    await vi.waitFor(() => {
+      flush()
+      expect(made.some((c) => c.width === size[0] / 2)).toBe(true)
+    })
+    const reduced = made.find((c) => c.width === size[0] / 2)!
+    const same = () =>
+      Buffer.compare(
+        Buffer.from(buffer(reduced)),
+        Buffer.from(reduce(doc.flatten(), 1, [0, 0, ...size]).data),
+      ) === 0
+    // one slice a frame
+    let now = 0
+    vi.spyOn(performance, 'now').mockImplementation(() => (now += 1000))
+    let seed = 7
+    const random = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648
+      return Math.floor((seed / 2147483648) * n)
+    }
+    let under = 0
+    for (let n = 0; n < 30; n++) {
+      await edit(() => {
+        const act = random(6)
+        const [x, y] = [random(size[0] - 90), random(size[1] - 90)]
+        if (act === 0) doc.edit('brush', (p) => p.data.fill(random(256)))
+        else if (act === 1) doc.setLayer(random(4), { opacity: random(11) / 10 })
+        else if (act === 2) doc.undo()
+        else if (act === 3) doc.redo()
+        else
+          doc.edit(
+            'brush',
+            (p) => {
+              for (let row = y; row < y + 80; row++)
+                p.data.fill(random(256), (row * size[0] + x) * 4, (row * size[0] + x + 80) * 4)
+            },
+            doc.layer,
+            [x, y, x + 80, y + 80],
+          )
+      })
+      for (let k = random(4); k > 0; k--) for (const f of frames.splice(0)) f(0)
+      if (!same()) under++
+      if (n % 5 === 4) {
+        flush()
+        expect(same(), `after edit ${n}`).toBe(true)
+      }
+    }
+    // the edits did meet slices still waiting
+    expect(under).toBeGreaterThan(5)
+  })
+  it.each([
+    ['on one canvas', whole],
+    ['in the large view', 400 * 300],
+  ])('a canvas the browser emptied is drawn again, %s', async (_, limit) => {
+    canvasLimit.whole = limit
+    const { doc, colour, edit } = await opened()
+    await edit(() => doc.edit('brush', (p) => p.data.fill(255)))
+    expect(colour()).toEqual([255, 255, 255, 255])
+    // a GPU reset: every canvas is empty, and hears of it once it can be drawn on again
+    const canvases = [...made]
+    for (const c of canvases) buffer(c).fill(0)
+    for (const c of canvases) c.dispatchEvent(new Event('contextrestored'))
+    expect(colour()).toEqual([255, 255, 255, 255])
   })
 })

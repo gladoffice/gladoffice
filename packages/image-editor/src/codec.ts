@@ -15,7 +15,8 @@ import type { Loss } from './formats/losses'
 import type { ImageInfo } from './agent/info'
 import type { PaperId } from './brush/ids'
 import { withoutHiddenColour } from '@gladoffice/cutout/colour'
-import { blank, flatten, isAdvanced, type Layer, type Pixels } from './pixels'
+import { yieldToMain } from '@gladoffice/platform/yield-to-main'
+import { blank, flatten, flattenBox, isAdvanced, type Layer, type Pixels } from './pixels'
 // the save formats' small facts live with the format list, which the tab loads at once
 export { canvasWrites, QUALITY_START, typeFor } from './save-formats'
 
@@ -641,7 +642,7 @@ export async function encodeLayers(
                   layers: plain((await import('./layers/psd')).forPsd(withActive(layers, active))),
                   width,
                   height,
-                  pixels: await flat(),
+                  ...(isAdvanced(asLayers(layers)) ? { pixels: await flat() } : {}),
                   ...(paper ? { paper } : {}),
                 },
   )
@@ -739,6 +740,20 @@ async function othersInPsd(layers: readonly LayerData[]) {
 
 /** a recovery copy of more layer pixels than this is flat: making the PSD takes up to 30 bytes for each */
 const LAYERED_COPY_PIXELS = 64_000_000
+/** how many pixels of layers a flat one composites before the page may answer: some 40 ms */
+const PART_PIXELS = 2_000_000
+
+/** a recovery copy's Normal layers as one, flattened in parts: nobody else writes into them meanwhile */
+async function oneLayer({ layers, width, height }: Saved): Promise<Layer> {
+  const pixels = blank(width, height)
+  const rows = Math.ceil(PART_PIXELS / width / layers.length)
+  for (let y = 0; y < height; y += rows) {
+    await yieldToMain()
+    const part = flattenBox(layers, width, [0, y, width, Math.min(height, y + rows)])
+    pixels.data.set(part.data, y * width * 4)
+  }
+  return { id: 0, name: '', visible: true, opacity: 1, pixels }
+}
 
 /**
  * A recovery copy's bytes (docs/spec/image-editor.md, Recovery copies): as `saveBytes` where the
@@ -773,8 +788,13 @@ export async function recoveryBytes(
     (type === 'image/vnd.adobe.photoshop' &&
       !adjustments.length &&
       doc.layers.every((l) => Number.isInteger(l.opacity * 255)))
-  if (plain || own || pixels > LAYERED_COPY_PIXELS)
-    return saveBytes(doc, type, options, source, damaged)
+  if (plain || own || pixels > LAYERED_COPY_PIXELS) {
+    // (a PSD and a GIF of frames keep layers, and a picture of 16 bits is known by its own)
+    const keeps = type === 'image/vnd.adobe.photoshop' || type === 'image/gif' || doc.deep
+    const flat = !plain && !own && !keeps && !isAdvanced(doc.layers)
+    const copy = flat ? { ...doc, layers: [await oneLayer(doc)], active: 0 } : doc
+    return saveBytes(copy, type, options, source, damaged)
+  }
   try {
     const pixel = { id: 0, name: '', visible: true, opacity: 1, pixels: blank(1, 1) }
     const file = CARRIES.has(type)
