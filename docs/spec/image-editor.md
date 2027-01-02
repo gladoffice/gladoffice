@@ -6331,6 +6331,78 @@ made before it rested is undone, and the history counts what it keeps`; `lets a 
 while idle and never the one worked on`; `opens a layer smaller than the picture and an empty one
 at rest, and saves them so`.
 
+### A change draws only its own part (stage 1 built, 2027-01-02)
+
+**Where the time goes.** Measured on 2027-01-02 in headless Chromium 151 on the development
+server, a 1600 × 1000 window at pixel ratio 1, a synthetic photo as JPEG, one run each; the 50 MP
+limit was raised for the 102 MP one in the served script only. "Blocked" is the longest task of the page,
+in ms (Chromium reports none under 50); the brush is the default one, at about 100 %.
+
+| Step                                            | Before: 24, 50, 102 MP | With stage 1: 24, 50, 102 MP |
+| ----------------------------------------------- | ---------------------- | ---------------------------- |
+| open, blocked                                   | 200, 420, 660          | the same                     |
+| zoom, pan, brush while it is drawn: blocked     | under 60               | under 50                     |
+| brush let go, blocked                           | 190, 460, 640          | under 50                     |
+| undo of it, blocked                             | 370, 920, 1,240        | under 50                     |
+| brush let go, five full layers, blocked         | 1,690, 3,940, 7,990    | under 50                     |
+| undo of it, five full layers, blocked           | 3,400, 7,510, 15,290   | under 50                     |
+| the fifth full layer added, blocked             | 1,770, 4,290, 6,930    | the same                     |
+| recovery copy of five layers, blocked           | 1,820, 4,290, 8,720    | the same                     |
+| memory of the whole browser, one layer, at most | 1.0, 1.4, 2.4 GB       | the same                     |
+| the same with five layers                       | 1.8, 3.2, 6.3 GB       | the same                     |
+
+So the part in view (step one above) does what it was made for: zoom, pan and the brush under the
+pointer cost the same at every size. What was left was the **end** of each change. The document
+only said "changed", and the editor composited the whole picture, every layer of it, for a stroke
+of a few tiles; an undo did it twice, as the step and the document each said so. The undo's profile
+was that loop (`flattenBox`) and little else.
+
+**The model.** One optional field: `Step.box`, the only part of the picture that a step changes,
+in picture pixels. A tile edit knows it: the box round the tiles it touched. A step without one may
+have changed anything. `PictureDoc.changed(box)` hands it on, and the editor composites that box.
+No tile store, no second document, and no tool knows of it.
+
+**Stages.** Each can be joined by itself and leaves every tool working.
+
+1. **A change names its box** (built; about 75 lines of source). Brush, eraser, smudge,
+   retouching, Pencil, nudges of a small layer and an AI batch of such edits, with their undo and redo,
+   cost what their box costs, at any size and with any number of layers; a selection's step, a
+   Save's mark and a change of paper composite nothing. An edit
+   that touches the whole layer (a fill, a filter, a large layer moved) gains nothing yet: stage 3.
+2. **The recovery copy off the page** (about 30 lines). A PSD copy holds the flattened picture
+   beside its layers, and the page flattens it in one go some seconds after an edit (`encodeLayers`,
+   `src/codec.ts`). The worker that writes the file gets every layer anyway: it flattens them itself when
+   all are Normal, by the same function, so the file's bytes stay the same. What stays on the page is the
+   clone of the layers, about a tenth of it. Every PSD Save gains the same.
+3. **Whole-picture changes show first and finish later** (about 60 lines in `large-view.ts`).
+   A new layer, an eye, an opacity, a whole-picture filter and its undo: the tiles in view first, the rest of
+   the reduced picture in slices of a frame. The page answers meanwhile, and the undo of such an edit composites
+   once, no longer twice (the step and the document each say so). With it, a pixel whose
+   upper layer is opaque is copied, not blended: 3.1 s became 1.4 to 3.1 s in a bench of five layers
+   of 50 MP in Node, with the same bytes, so its gain is not certain.
+4. **Tools by tiles: not worth it**, for the reasons under Tiled canvas: a photo fills every tile, and
+   no measure above is the cost of a tool.
+
+**What stays as it is.** The layers' buffers, the 64 px tiles of the history, the files, every
+export (which flattens the document, never the canvas), and the part in view.
+
+**What could break, and the rule against it.** The canvas now keeps what an earlier call drew, so it
+must have shown the document everywhere outside the box:
+
+- After a picture that is **not the document** (a dialog's preview, the picture under a Move drag) the next
+  change is composited whole, whatever its box (`EditorState.previewed`).
+- A **layer with effects** draws outside its own pixels, and an **animation** shows one frame: with either in the
+  picture every change is composited whole, as before.
+- An edit that drops a **shape or a text source** may change which compositor draws the picture: no box.
+- Every step that is not a tile edit has no box: layers, groups, sizes, adjustment layers, restyled texts.
+
+Acceptance (`tests/change-box.test.ts`): `a stroke, its undo and its redo composite only the tiles it
+touched`; `a selection, a paper and a Save's mark composite nothing`; `a batch composites the box round its
+edits, and the whole picture when one of them may change it all`; `layers moved as one
+composite the box round all of them`; `after a dialog's preview a small change draws
+the whole picture`; `effects and a dropped shape are drawn whole`; `a hundred seeded edits, undos and redos
+leave on the canvas what the document holds`.
+
 ## Budgets
 
 The editor's code at most 120 KB Brotli, the patch worker at most 20 KB Brotli, both

@@ -3,7 +3,7 @@
 // one, the selection and the history. Layer objects stay the same across undo and redo,
 // so a tile step can always find its buffer.
 import type { Decoded } from './codec'
-import { History, TileEdit, weightOf, type Step } from './history'
+import { boxOf, History, NOWHERE, TileEdit, weightOf, type Step } from './history'
 import type { Key } from './i18n'
 import {
   beyond,
@@ -129,6 +129,8 @@ export function withShape(
     return (
       step && {
         ...step,
+        // without its shape the layer may be drawn by the other compositor
+        box: undefined,
         undo: () => (step.undo(), set(...before)),
         redo: () => (step.redo(), set(after, text)),
       }
@@ -186,7 +188,8 @@ export class PictureDoc {
     console.error(message)
     return false
   }
-  onChange: () => void = () => {}
+  /** `box`: the only part of the picture that changed (`Step.box`) */
+  onChange: (box?: Box4) => void = () => {}
   /**
    * Applies what the editor has pending (a free transform, a crop) before another step
    * starts, so that step never lands under it (docs/spec/image-editor.md, Pending
@@ -223,6 +226,7 @@ export class PictureDoc {
     this.record({
       label: 'brushSettings',
       bytes: 0,
+      box: NOWHERE,
       undo: () => (this.paper = before),
       redo: () => (this.paper = paper),
     })
@@ -248,10 +252,10 @@ export class PictureDoc {
     this.layers = [makeLayer(first ?? blank(width, height), name)]
   }
 
-  changed = (): void => {
+  changed = (box?: Box4): void => {
     if (!this.mayWrite()) return
     this.version++
-    this.onChange()
+    this.onChange(box)
   }
 
   /** what the tools change: the active layer, or its mask when that is the target */
@@ -314,7 +318,7 @@ export class PictureDoc {
     if (!this.mayWrite()) return
     if (point.starts !== this.starts) this.history.rebase()
     this.savedRevision = point.revision
-    this.changed()
+    this.changed(NOWHERE)
   }
 
   /** the steps `group` (doc-steps.ts) is collecting, while it runs */
@@ -335,12 +339,12 @@ export class PictureDoc {
     if (!step) return null
     if (this.grouped) {
       this.grouped.push(step)
-      this.changed()
+      this.changed(step.box)
       return step
     }
     const recorded = this.withSelection(step, this.recordedSelection, this.selection)
     this.history.push(recorded)
-    this.changed()
+    this.changed(step.box)
     return recorded
   }
   /**
@@ -359,6 +363,7 @@ export class PictureDoc {
       ...(step.prefix ? { prefix: step.prefix } : {}),
       ...(step.noPixels ? { noPixels: true } : {}),
       ...weightOf(step),
+      box: step.box,
       bytes: step.bytes + (after && after !== before ? after.byteLength : 0),
       selection: [before, after],
       undo: () => {
@@ -381,25 +386,26 @@ export class PictureDoc {
     if (!this.mayWrite()) return null
     const after = this.selection
     if (after === this.recordedSelection) return null
-    const none = { label, bytes: 0, undo() {}, redo() {} }
+    const none = { label, bytes: 0, box: NOWHERE, undo() {}, redo() {} }
     if (!join?.selection || this.grouped || this.history.last !== join) return this.record(none)
     const joined = this.withSelection(none, join.selection[0], after)
     this.history.replaceLast(joined)
-    this.changed()
+    this.changed(NOWHERE)
     return joined
   }
   undo(): void {
     if (!this.mayWrite()) return
+    const step = this.history.top
     if (this.history.undo()) {
       this.active = Math.min(this.active, this.layers.length - 1)
-      this.changed()
+      this.changed(step?.box)
     }
   }
   redo(): void {
     if (!this.mayWrite()) return
     if (this.history.redo()) {
       this.active = Math.min(this.active, this.layers.length - 1)
-      this.changed()
+      this.changed(this.history.top?.box)
     }
   }
 
@@ -457,6 +463,7 @@ export class PictureDoc {
       {
         label: step.label,
         ...weightOf(step, next),
+        box: boxOf(step, next),
         undo: () => {
           next.undo()
           step.undo()
@@ -470,7 +477,7 @@ export class PictureDoc {
       this.selection,
     )
     this.history.replaceLast(joined)
-    this.changed()
+    this.changed(next.box)
     return joined
   }
   /** one edit: `change` runs after the whole layer (or `box`) is saved for undo */

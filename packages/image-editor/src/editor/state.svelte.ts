@@ -257,6 +257,8 @@ export class EditorState {
   large: LargeView | null | undefined
   /** its code did not load */
   noLarge = false
+  /** the canvas holds something else than the document: a preview, the picture under a Move drag */
+  previewed = false
   /** the timer that puts idle layers to rest (./rest-layers) */
   resting: ReturnType<typeof setTimeout> | undefined
   /** the picture's size at the last change */

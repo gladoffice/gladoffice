@@ -143,7 +143,7 @@
     }
   })
 
-  doc.onChange = () => docChanged(ed)
+  doc.onChange = (box) => docChanged(ed, box)
   // an edit refused on a locked layer says so (Layer model › Lock)
   doc.onLocked = () => (ed.notice = ed.t('layerLocked'))
   $effect(() => untrack(() => recomposite(ed)))
