@@ -73,8 +73,14 @@ test('a site sends a file, and its edit comes back', async ({ context }) => {
 test('Cancel opens nothing', async ({ context }) => {
   const { page, open } = await send(context)
   const closed = open.waitForEvent('close')
-  await open.getByRole('button', { name: 'Cancel' }).click()
-  await closed
+  // the press closes its own page, which Firefox may do before the click is reported
+  await Promise.all([
+    closed,
+    open
+      .getByRole('button', { name: 'Cancel' })
+      .click()
+      .catch(() => {}),
+  ])
   await expect(page.locator('#status')).toHaveText('Cancelled')
   expect(context.pages()).not.toContain(open)
 })
