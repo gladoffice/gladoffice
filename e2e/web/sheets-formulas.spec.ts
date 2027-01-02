@@ -353,6 +353,9 @@ test("Enter accepts the first suggestion in a rule's formula field", async ({ pa
   // typed right away, without waiting for the caret: it is between the brackets by now
   await page.keyboard.type('1,2)')
   await expect.poll(ruleFormula).toBe(`=B1+${first}(1,2)`)
+  // an input method's full-width signs
+  await page.keyboard.type('＊（Ａ１＋２）')
+  await expect.poll(ruleFormula).toBe(`=B1+${first}(1,2)*(A1+2)`)
 })
 
 test('Suggestions in the formula bar, by mouse and during an IME composition', async ({ page }) => {

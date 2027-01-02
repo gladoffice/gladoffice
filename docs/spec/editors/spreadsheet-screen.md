@@ -189,6 +189,9 @@ statistics, whichever they are`.
   refused, and a filter hid every row (hand test, 2026-12-24).
 - What is typed stays as typed while the field has it. A date becomes its serial number, as Excel
   stores it. A formula keeps English notation, as in a cell.
+- A formula with an input method's full-width signs is held as its half-width form, as one typed in a
+  cell is (`halfWidthFormula`), in every formula field and limit of data validation and conditional
+  formats; the field goes on showing what was typed (`a rule's formula typed with full-width signs is held in half-width ones`).
 - Over cells of dates, the limit of a filter condition, of a number rule of the conditional formats
   (in the list too) and of a decimal or whole number validation (in its name too) is shown as the
   Region's short date, with the time where it has one; `1.5` came back as 46143. The first 1,000 rows of
