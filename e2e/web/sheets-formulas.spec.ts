@@ -4,7 +4,7 @@ import english from '@univerjs/sheets-formula/locale/en-US'
 import french from '@univerjs/sheets-formula/locale/fr-FR'
 import { editor, fallbackFileApis } from './helpers'
 import { cell } from './sheets-helpers'
-import { api, fill, newSheet } from './sheets-nightly-helpers'
+import { api, fill, newSheet, select } from './sheets-nightly-helpers'
 
 test.use({ serviceWorkers: 'block', actionTimeout: 30_000 })
 
@@ -541,6 +541,37 @@ test('an outside write to the cell being edited is kept when the edit ends', asy
       }),
     )
     .toEqual({ formula: '', value: 5 })
+})
+
+test('the formula bar has no scroll bar beside one line or a few', async ({ page }) => {
+  const frame = await newSheet(page)
+  await fill(frame, 'A1', [['Item'], ['one\ntwo\nthree\nfour']])
+  const bar = frame.locator('[data-u-comp="formula-bar"]')
+  /** the formula bar's height, and whether it draws text and a scroll bar at its right edge */
+  const drawn = () =>
+    bar.evaluate((el) => {
+      const canvas = el.querySelector('canvas')!
+      const ratio = canvas.width / canvas.getBoundingClientRect().width
+      const ctx = canvas.getContext('2d')!
+      const inked = (x: number, width: number) => {
+        const { data } = ctx.getImageData(x, 0, width, canvas.height)
+        return data.some((value, i) => value !== data[i % 4])
+      }
+      const edge = Math.ceil(8 * ratio)
+      return {
+        tall: el.getBoundingClientRect().height > 40,
+        text: inked(0, canvas.width - edge),
+        bar: inked(canvas.width - edge, edge),
+      }
+    })
+  for (const [a1, tall] of [
+    ['A1', false],
+    ['A2', true],
+    ['A1', false],
+  ] as const) {
+    await select(frame, a1)
+    await expect.poll(drawn).toEqual({ tall, text: true, bar: false })
+  }
 })
 
 test('an existing formula opens help from the formula bar after language changes', async ({

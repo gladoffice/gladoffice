@@ -803,7 +803,8 @@ describe('Docs PDF equations', () => {
     expect(isStrutFace(rule({ ...strut, 'font-family': '"GladOffice Strut FangSong"' }))).toBe(true)
     // ordinary faces are still cut to the document's characters
     expect(isStrutFace(rule({ ...strut, 'font-family': '"Carlito GO"' }))).toBe(false)
-    expect(isStrutFace(rule({ 'font-family': '"GladOffice Grid Strut"' }))).toBe(false)
+    // WebKit does not know ascent-override: the rule stands there without it
+    expect(isStrutFace(rule({ 'font-family': 'GladOffice Grid Strut' }))).toBe(true)
   })
 
   it('a piecewise brace opens with a stretchy { and has no closing delimiter', () => {

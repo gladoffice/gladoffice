@@ -203,10 +203,7 @@ function isSfnt(bytes: Uint8Array): boolean {
 
 /** A face that only sets line metrics: the Docs line-box struts (`GladOffice Grid Strut`, `GladOffice Strut …`). */
 export function isStrutFace(rule: Pick<CSSFontFaceRule, 'style'>): boolean {
-  const family = familyName(rule.style.getPropertyValue('font-family'))
-  return (
-    /^gladoffice (grid )?strut\b/.test(family) && !!rule.style.getPropertyValue('ascent-override')
-  )
+  return /^gladoffice (grid )?strut\b/.test(familyName(rule.style.getPropertyValue('font-family')))
 }
 
 function fontFaceRules(doc: Document): CSSFontFaceRule[] {

@@ -345,7 +345,8 @@ export function probeColWrap(
     for (let k = 0; k < n; k++) {
       const at = Math.max(shapeY[k] - padTop, 0)
       if (headNarrow) setFloat(at, 0)
-      else setFloat(PROBE_FLOAT_H, at)
+      // WebKit keeps the old lines when shape-outside alone changes, so the height does too
+      else setFloat(PROBE_FLOAT_H + at, at)
       const bottom = contentBottom()
       tailBottom[k] = bottom
       tailH[k] = Math.max(bottom - headH[k], 0)
