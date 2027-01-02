@@ -2,19 +2,23 @@
 // Files and documents that become articles (docs/spec/site-content.md, 12). Each is a draft of this device
 // from the moment it was read; the list of them stays while the website is open.
 import type { Collection } from '@gladoffice/site-content/config'
-import { localNow, type Data } from '@gladoffice/site-content/entry'
+import { replayed, type Data } from '@gladoffice/site-content/data'
+import { localNow, readEntry } from '@gladoffice/site-content/entry'
 import {
   articleFrom,
   articlePath,
   articleText,
+  inLanguage,
   type Left,
   type Source,
 } from '@gladoffice/site-content/import'
+import type { Added } from '@gladoffice/site-content/preview'
 import { ContentConflict } from '@gladoffice/site-content/repository'
 import type { Change } from '@gladoffice/site-content/store'
 import { problemsIn } from '@gladoffice/site-content/validate'
 import { wordFacts } from '@gladoffice/site-content/word'
 import { messageForError } from '../lib/error-message'
+import { notify } from '../lib/notices.svelte'
 import { EntryForm } from './entry.svelte'
 import { sayFailure, type Site } from './site.svelte'
 import { t } from './strings'
@@ -29,6 +33,8 @@ export interface AddedFile {
   key: string
   /** the file's name */
   name: string
+  /** when it was added: the day in its path stays that one */
+  now: string
   state: 'waiting' | 'reading' | 'ready' | 'failed'
   reason?: string
   form?: EntryForm
@@ -114,6 +120,7 @@ export class Adding {
         const row: AddedFile = {
           key: crypto.randomUUID(),
           name: file.name,
+          now: localNow(),
           state: known ? 'waiting' : 'failed',
           ...(known ? {} : { reason: t('notAnArticle') }),
           left: [],
@@ -138,11 +145,8 @@ export class Adding {
     try {
       const source = await sourceOf(file, pictures, fromDocs)
       const made = await articleFrom(source, collection, site.config, {
-        taken: [
-          ...site.content.paths(),
-          ...this.rows.flatMap(({ form }) => form?.files.map(({ path }) => path) ?? []),
-        ],
-        now: localNow(),
+        taken: site.content.paths(),
+        now: row.now,
         fit: (...picture) => fit(...picture).catch(() => undefined),
       })
       const form = await this.formOf(row)
@@ -167,31 +171,51 @@ export class Adding {
     return form
   }
 
-  /** the names of the fields that keep a file from being saved */
-  missing(row: AddedFile): string[] {
-    const { form } = row
-    if (!form || this.placeOf(row).over) return []
+  /** the names of the fields that keep a new article from being saved */
+  missing({ form }: AddedFile): string[] {
+    if (!form) return []
     const { fields, locales } = this.collection
     const found = problemsIn(fields, form.values, undefined, locales)
     return [...new Set(found.map(({ at }) => at.split(/[.[]/)[0]!))]
   }
 
-  /** where it goes, the entry that has the name, and whether it is to be written over */
-  placeOf({ form, language, agreed }: AddedFile, beside: string[] = []) {
+  /**
+   * Where each goes beside those before it, the entry that has the name, and whether it is to be written over. The
+   * list and the commit both go by it; one that stays in the list keeps its name for the others.
+   */
+  places() {
     const { content } = this.site
-    const { path, there } = articlePath(
-      this.collection,
-      form!.values,
-      localNow(),
-      content.paths(),
-      { ...(language ? { language } : {}), beside },
-    )
-    const over = !!there && agreed?.path === there && agreed.sha === content.shaOf(there)
-    return { path: over ? there : path, there, over }
+    const beside: string[] = []
+    const all = new Map<string, { path: string; there: string | undefined; over: boolean }>()
+    for (const { key, state, form, language, agreed, now } of this.rows) {
+      if (state !== 'ready' || !form) continue
+      const { path, there } = articlePath(this.collection, form.values, now, content.paths(), {
+        ...(language ? { language } : {}),
+        beside,
+      })
+      const over = !!there && agreed?.path === there && agreed.sha === content.shaOf(there)
+      const place = { path: over ? there : path, there, over }
+      beside.push(place.path)
+      all.set(key, place)
+    }
+    return all
   }
 
   replace(row: AddedFile, path: string | undefined): void {
     row.agreed = path ? { path, sha: this.site.content.shaOf(path) } : undefined
+  }
+
+  /** the leave to replace ends where the article no longer meets that entry */
+  lapse(): void {
+    const places = this.places()
+    for (const row of this.rows)
+      if (row.agreed && places.get(row.key)?.there !== row.agreed.path) row.agreed = undefined
+  }
+
+  speak(row: AddedFile, code: string): void {
+    row.language = code
+    const form = row.form!
+    form.values = inLanguage(this.collection, form.values as Data, code)
   }
 
   /** takes back each consent to replace what somebody changed since, and says one of them */
@@ -208,10 +232,13 @@ export class Adding {
   /** after an article was open: what was saved or thrown away there is not here any more */
   async resume(): Promise<void> {
     await this.site.leaving
+    // one that is opened waits for the save: the list still has the last word
+    if (this.saving) return
     for (const row of [...this.rows]) {
-      const { form } = row
-      if (!form) continue
-      if (this.site.drafted.has(form.draftKey)) row.form = await this.formOf(row)
+      if (!row.form) continue
+      const form = this.site.drafted.has(row.form.draftKey) ? await this.formOf(row) : undefined
+      // saved on its own meanwhile, it has a file
+      if (form && !form.path) row.form = form
       else this.rows = this.rows.filter(({ key }) => key !== row.key)
     }
   }
@@ -233,8 +260,15 @@ export class Adding {
   async save(draft: boolean): Promise<{ count: number; commit?: string | undefined } | undefined> {
     if (this.saving) return undefined
     this.saving = true
+    const paths = new Map<string, string>()
+    const run = this.commit(draft, paths)
+    for (const { form } of this.rows) {
+      const key = form?.draftKey
+      const path = () => key && paths.get(key)
+      if (key) this.site.saves.set(key, run.then(path, path))
+    }
     try {
-      return await this.commit(draft)
+      return await run
     } catch (error) {
       sayFailure(error)
       return undefined
@@ -243,24 +277,39 @@ export class Adding {
     }
   }
 
-  private async commit(draft: boolean): ReturnType<Adding['save']> {
+  /** `paths` gets the file of each draft that was saved */
+  private async commit(draft: boolean, paths: Map<string, string>): ReturnType<Adding['save']> {
     const { site, collection } = this
+    await Promise.all(this.rows.map(({ form }) => form?.settle()))
+    this.lapse()
     const changed = this.outdated()
     if (changed) throw new ContentConflict(changed, undefined, site.content.shaOf(changed))
+    // All is decided before anything is waited for again: what is typed from here on is for a later save.
+    const places = this.places()
+    const taken = [...site.content.paths(), ...[...places.values()].map(({ path }) => path)]
+    const all = this.rows.flatMap((row) => {
+      const { form, agreed } = row
+      const place = places.get(row.key)
+      if (!form || !place) return []
+      if (form.stuck.size) {
+        notify(() => t('notMarkdown'), true)
+        return []
+      }
+      form.freePictures(taken)
+      const { files, values } = form
+      taken.push(...files.map(({ path }) => path))
+      const base = place.over ? agreed!.sha : undefined
+      return [{ row, form, files, values: values as Data, base, ...place }]
+    })
     const changes: Change[] = []
-    const beside: string[] = []
-    const done: AddedFile[] = []
-    for (const row of this.rows) {
-      const { form } = row
-      if (row.state !== 'ready' || !form) continue
-      await form.settle()
-      const { path, over } = this.placeOf(row, beside)
-      const old = over ? await site.content.read(path) : undefined
-      const made = articleText(collection, form.values as Data, {
+    const done: ((typeof all)[number] & { pictures: Added[] })[] = []
+    for (const each of all) {
+      const { row, form, files, values, base, path, over } = each
+      const made = articleText(collection, values, {
         draft,
-        old: old?.text,
+        old: over ? (await site.content.read(path))?.text : undefined,
         start: row.start ?? {},
-        files: form.files,
+        files,
         media: site.config.media,
       })
       form.problems = made.problems
@@ -268,16 +317,25 @@ export class Adding {
         row.asks = [...new Set([...row.asks, ...this.missing(row)])]
         continue
       }
-      changes.push(...made.files, { path, base: old?.sha, content: made.text })
-      beside.push(path)
-      done.push(row)
+      changes.push(...made.files, { path, base, content: made.text })
+      done.push({ ...each, pictures: made.files })
     }
     if (!done.length) return undefined
     const count = done.length
     const what = count === 1 ? changes.at(-1)!.path : `${count} entries to ${collection.name}`
     try {
       const commit = await site.save(changes, `Add ${what}`)
-      for (const row of done) this.remove(row)
+      for (const { row, form, values, path, pictures } of done) {
+        const file = (await site.content.read(path))!
+        await form.settle()
+        // what was typed since is a change of the article that is there now
+        const started = readEntry(file.text, collection) as Data
+        form.values = replayed(form.values as Data, values, started)
+        paths.set(form.draftKey, path)
+        form.landed(path, file, started, pictures)
+        form.keepDraft()
+        this.rows = this.rows.filter(({ key }) => key !== row.key)
+      }
       return { count, commit }
     } catch (error) {
       // somebody else took a name or changed what is replaced: the list shows it as it is now, and asks

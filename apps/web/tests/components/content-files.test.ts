@@ -160,6 +160,9 @@ it('leave to replace holds for one article as it was, and is asked for again aft
   await vi.waitFor(() => expect(path()).toBe('posts/two-2.md'))
   expect(replace().checked).toBe(false)
   type(title(), 'One')
+  await vi.waitFor(() => expect(path()).toBe('posts/one-2.md'))
+  expect(replace().checked).toBe(false)
+  replace().click()
   await vi.waitFor(() => expect(path()).toBe('posts/one.md'))
 
   github.push({ 'posts/one.md': theirs })

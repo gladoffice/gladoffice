@@ -4,7 +4,14 @@ import { zipSync, strToU8 } from 'fflate'
 import { expect, it } from 'vitest'
 import { contentsOf, readConfig, type Collection } from '../src/config'
 import { BODY } from '../src/entry'
-import { articleFrom, articlePath, articleText, overOld, type Source } from '../src/import'
+import {
+  articleFrom,
+  articlePath,
+  articleText,
+  inLanguage,
+  overOld,
+  type Source,
+} from '../src/import'
 import { takesFiles } from '../src/places'
 import { wordFacts } from '../src/word'
 
@@ -249,6 +256,11 @@ it('an entry that is replaced keeps what the file says nothing of, and its draft
   const old = { title: 'Old', weight: 3, draft: false, extra: 1, [BODY]: 'Old.' }
   const made = { title: 'New', draft: true, description: '', [BODY]: 'New.' }
   expect(overOld(old, made, collection)).toEqual({ ...old, title: 'New', [BODY]: 'New.' })
+  // at every depth
+  const seo = { social: { title: 'Old', image: '/a.png' }, id: 1 }
+  expect(overOld({ seo }, { seo: { social: { title: 'New', image: '' } } }, collection)).toEqual({
+    seo: { social: { title: 'New', image: '/a.png' }, id: 1 },
+  })
   // one without the mark is on the website
   expect(overOld({ title: 'Old' }, made, collection)).not.toHaveProperty('draft')
 })
@@ -303,6 +315,39 @@ it('the number of a name that is taken stands before the language', () => {
   }
   expect(at('fr')).toEqual({ path: 'posts/news-2.fr.md', there: 'posts/news.fr.md' })
   expect(at()).toEqual({ path: 'posts/news-2.en.md', there: 'posts/news.en.md' })
+})
+
+it('the last word of a title is no language, and replaces no other article', () => {
+  const { collection } = site(
+    "    i18n: { locales: [en, it], scheme: files, path: { type: filename, position: suffix, separator: '-', default: omit } }\n    filename: '{primary}.md'\n",
+  )
+  const at = (title: string, paths: string[], language?: string) =>
+    articlePath(collection, { title }, NOW, paths, language ? { language } : {})
+  expect(at('Make It', ['posts/make.md'])).toEqual({ path: 'posts/make-it-2.md' })
+  // that file is the Italian article "Make"
+  expect(at('Make It', ['posts/make-it.md'])).toEqual({ path: 'posts/make-it-2.md' })
+  expect(at('Make It', ['posts/make-it-2.md'])).toEqual({
+    path: 'posts/make-it-3.md',
+    there: 'posts/make-it-2.md',
+  })
+  expect(at('Make', ['posts/make-it.md'], 'it')).toEqual({
+    path: 'posts/make-2-it.md',
+    there: 'posts/make-it.md',
+  })
+})
+
+it('the file is named for the language its own field says, and the field follows the choice', () => {
+  const { collection } = site(
+    "    i18n: { locales: [en, fr], scheme: files, path: { type: filename, position: suffix } }\n    filename: '{primary}.md'\n",
+  )
+  const values = { title: 'Rye', lang: 'fr-CA', [BODY]: '' }
+  const at = (values: Record<string, unknown>, language?: string) =>
+    articlePath(collection, values, NOW, [], language ? { language } : {}).path
+  expect(at(values, 'en')).toBe('posts/rye.fr.md')
+  expect(at({ title: 'Rye' }, 'fr')).toBe('posts/rye.fr.md')
+  const english = inLanguage(collection, values, 'en')
+  expect(english).toEqual({ ...values, lang: 'en' })
+  expect(at(english, 'fr')).toBe('posts/rye.en.md')
 })
 
 it('a collection takes files when new entries and a rich text are possible', () => {

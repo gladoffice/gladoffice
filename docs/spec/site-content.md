@@ -30,7 +30,7 @@ preview, drafts and desktop side 350; the desktop app's main process 200; the sc
 CSS, without the dictionary (2,940 before the new design, which may take a third more); `gladoffice
 content` 350. For a website without `.pages.yml` (11): `detect.ts` and `detect-fields.ts` 640 (480
 until the media folder and the forms of dates of real websites came in), `toml-edit.ts` 260, its component 170,
-the command 70. Files as articles (12): `import.ts` and `word.ts` 500, the screen with its CSS 720, the command 200.
+the command 70. Files as articles (12): `import.ts` and `word.ts` 610 (500 until the review of 2027-01-02: the language and replacing at every depth), the screen with its CSS 720, the command 200.
 
 ## 1. The screens
 
@@ -380,7 +380,9 @@ columns of a left-to-right text are at its left in a right-to-left app, and the 
 `files.ts`. A collection's entries are the files below its path with the extension of its `filename`,
 without hidden and excluded ones. A new entry is named by the template (default
 `{year}-{month}-{day}-{primary}.md`); letters of every script stay, and a name that is taken, in either
-case and in any language, gets `-2` before the language's mark (`hello-2.en.md`). An entry that is renamed may take its own name in another letter case. A picture goes into the library's `input` and is written with its `output`.
+case and in any language, gets `-2` before the language's mark (`hello-2.en.md`). So does a name whose last or first word the configuration would take for a
+language: "Make It" beside an Italian suffix `-it` is `make-it-2.md`. A picture whose path somebody took before the save
+gets another one there, in the files and in the values together (`freed`). An entry that is renamed may take its own name in another letter case. A picture goes into the library's `input` and is written with its `output`.
 
 ## 6. The list
 
@@ -630,9 +632,15 @@ accepted), formulas (they stay as LaTeX), pictures that could not be taken, and 
 **The name of the file** is that of a new entry (5). Where it is taken, both are kept unless the person chooses to
 replace the one that is there. Replacing keeps every field the new file says nothing of, and the date, the slug and
 the draft mark: an article that is on the website stays there, at its address and its place in the order. What the file
-does not say itself (a default, today's date, a title made from the file's name) replaces nothing. The leave to replace
-holds for one article as it was: another title, or a change by somebody else, asks again, and no save is tried
-a second time by itself.
+does not say itself (a default, today's date, a title made from the file's name) replaces nothing, at every depth of its
+groups. The leave to replace is for one path and the file as it was there: it ends when the article goes to another path (another
+title, language or order, also when it comes back) or somebody changes the file, and no save is tried a second time by itself.
+
+**Shown is saved.** The list and the commit take every path from one place (`Adding.places`): each article beside those
+before it, also those that stay because they lack something; the day in a name is that of the reading. The
+commit takes values, pictures and paths in one step. What is typed while GitHub answers stays as a draft of the article that
+was saved ("Changes not published"), and an article that is opened meanwhile waits for the answer. The language has one
+place: the article's own language field if it has one the website knows, which the choice in the row changes too.
 
 **The screen** (`AddFiles.svelte`, address `add=1`; loaded when it is opened, and the converter with the first file).
 "Add from files…" stands beside "New article", and files may be dropped on the list. Each file is a row: its title and date as
@@ -748,6 +756,8 @@ the others are saved in one commit; the exit code is an error when none was. No 
 - `no new article of a Hugo project is called index or a number alone`
 - `a path that would hide other articles of a Hugo project gets another name`
 - `a name that is taken in any language gets its number before the language`
+- `a name whose last or first word would be taken for a language gets a number`
+- `a picture whose name was taken meanwhile gets another, and so do its addresses`
 - `a translation lies where the configuration says, and is read back`
 - `languages in folders beside the entry are found in a collection at the root too`
 - `a picture’s address and its file are found from each other`
@@ -834,6 +844,8 @@ served`.
 - `an entry that is replaced keeps what the file says nothing of, and its draft mark`
 - `what is saved is a draft or not, and an entry that is replaced stays what it is`
 - `a name that is taken gets a number, and the entry that has it is said`
+- `the last word of a title is no language, and replaces no other article`
+- `the file is named for the language its own field says, and the field follows the choice`
 - `a collection takes files when new entries and a rich text are possible`
 - `a Word file says its title, authors and day, and what Markdown has no form for`
 
@@ -842,8 +854,18 @@ served`.
 - `content add makes drafts of Word and Markdown files with their pictures, in one commit`
 - `--replace keeps the date and the state of the entry, --publish saves no draft`
 - `--values changes one field of a group in an entry that is replaced, and not what is read-only`
+- `--replace takes no word of a title for a language, and keeps what is inside a group`
 - `a picture that --values takes out of the text is not committed`
 - `a dry run says what would be written, and a file that fails does not stop the others`
+
+`apps/web/tests/components/content-adding.test.ts`:
+
+- `two pictures of one name stay two, each in its own article`
+- `leave to replace ends when the row goes elsewhere, and is not the next one’s`
+- `what is typed while it is published is a draft of the published article`
+- `a picture whose name somebody took gets another with the next try`
+- `another language is that of the file’s name and of the article’s own field`
+- `no order of steps writes over a file without leave, or loses what was typed`: a random run
 
 `apps/web/tests/components/content-files.test.ts`:
 

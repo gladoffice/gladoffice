@@ -11,7 +11,11 @@ const mounted = new Map<Document, { host: SVGSVGElement; copies: WeakMap<Element
 function createHost(): SVGSVGElement {
   const host = document.createElementNS(SVG_NAMESPACE, 'svg')
   host.setAttribute('xmlns', SVG_NAMESPACE)
-  host.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden')
+  // without the interface's space between scripts, as on the canvas
+  host.setAttribute(
+    'style',
+    'position:absolute;width:0;height:0;overflow:hidden;text-autospace:no-autospace',
+  )
   document.body.appendChild(host)
   return host
 }
