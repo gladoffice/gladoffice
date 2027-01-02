@@ -14,6 +14,7 @@ import type { Finish, finish } from './finish'
 import type { GladImage } from './gladimage'
 import type { Loss } from './losses'
 import type { SaveOptions, TiffCompression } from './save-options'
+import type { psdPicture, PsdPicture } from './psd'
 import type { PaperId } from '../brush/ids'
 import { newerFormatOf, type NewerFormat } from '@gladoffice/platform/newer-format'
 
@@ -36,13 +37,18 @@ export type FormatRequest =
   | { op: 'encode-png'; pixels: Pixels; colors: number; dither: boolean }
   | { op: 'encode-webp-lossless'; pixels: Pixels }
   | { op: 'encode-avif'; pixels: Pixels; quality: number }
+  /** one layer's part of a layered file (in-parts.ts); a list of one, as layers at rest cross packed */
+  | { op: 'encode-layer-png'; layers: { pixels: Pixels }[] }
+  | { op: 'encode-psd-layer'; layers: Parameters<typeof psdPicture>[0][] }
   | {
       op: 'encode-psd'
+      /** without their pixels: `made` has what the file holds of them */
       layers: LayerData[]
+      made: PsdPicture[]
       width: number
       height: number
-      /** the layers flattened, when they are not all Normal */
-      pixels?: Pixels
+      /** the layers flattened */
+      pixels: Pixels
       paper?: PaperId | undefined
     }
   | ({ op: 'encode-gladimage' } & GladImage)
@@ -91,6 +97,7 @@ export type FormatReply =
   | ({ pixels: Pixels } & Partial<From>)
   | LayeredReply
   | { still: true }
+  | { picture: PsdPicture }
   /** a file of a newer major version: an error crosses the worker as text only */
   | { newerFormat: NewerFormat }
   | RawReply
@@ -128,12 +135,19 @@ export function transfers(reply: FormatReply): ArrayBuffer[] {
   }
   if ('bytes' in reply) add(reply.bytes)
   if ('pixels' in reply) add(reply.pixels?.data)
+  if ('picture' in reply) for (const { data } of reply.picture.channels) add(data)
   if ('layers' in reply)
     for (const layer of reply.layers) {
       add((resting.get(layer.pixels)?.pixels ?? layer.pixels).data)
       add(layer.mask?.pixels.data)
     }
   return [...found]
+}
+
+/** gives memory back at once that a collection may leave for seconds (ES2024; without it, it waits) */
+function free(used: (Uint8Array | Uint8ClampedArray | undefined)[]): void {
+  for (const data of used)
+    (data?.buffer as { transfer?(length: number): unknown } | undefined)?.transfer?.(0)
 }
 
 /** the answer to a request (exported for the tests) */
@@ -203,13 +217,19 @@ export async function answer(request: FormatRequest): Promise<FormatReply> {
       return {
         bytes: await (await import('./avif-encode')).avifBytes(request.pixels, request.quality),
       }
+    case 'encode-layer-png':
+      return { bytes: (await import('./layer-png')).layerPng(request.layers[0]!.pixels) }
+    case 'encode-psd-layer':
+      return { picture: (await import('./psd')).psdPicture(request.layers[0]!) }
     case 'encode-psd': {
       const { encodePsd } = await import('./psd')
-      const { layers, width, height, paper } = request
-      // Normal layers are flattened here: on the page that took seconds (A change draws only its own part)
-      const pixels =
-        request.pixels ?? withoutHiddenColour(flatten(layers as unknown as Layer[], width, height))
-      return { bytes: encodePsd(layers, width, height, pixels, paper) }
+      const { layers, width, height, pixels, paper, made } = request
+      const file = encodePsd(layers, width, height, withoutHiddenColour(pixels), paper, made)
+      // the file alone, without the room its writer left, and its parts given up first
+      free([pixels.data, ...made.flatMap(({ channels }) => channels.map(({ data }) => data))])
+      const bytes = file.slice()
+      free([file])
+      return { bytes }
     }
     case 'encode-gladimage': {
       const { gladImageEntries, packGladImage } = await import('./gladimage')
@@ -243,7 +263,9 @@ if (WorkerScope && self instanceof WorkerScope)
     const { id, request } = event.data
     try {
       const reply = await answer(
-        'layers' in request ? { ...request, layers: unpacked(request.layers) } : request,
+        'layers' in request
+          ? ({ ...request, layers: unpacked<{ pixels: Pixels }>(request.layers) } as FormatRequest)
+          : request,
       )
       if ('layers' in reply) for (const { pixels } of reply.layers) rest(pixels)
       const transfer = transfers(reply)

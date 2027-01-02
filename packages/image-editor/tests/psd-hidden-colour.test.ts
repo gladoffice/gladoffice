@@ -6,18 +6,20 @@ import { readPsd } from 'ag-psd'
 import { describe, expect, it, vi } from 'vitest'
 import { withoutHiddenColour } from '@gladoffice/cutout/colour'
 import { asLayers, encodeLayers, type LayerData } from '../src/codec'
-import { answer, type FormatRequest } from '../src/formats/formats.worker'
-import { decodePsd } from '../src/formats/psd'
+import type { FormatRequest } from '../src/formats/formats.worker'
+import { decodePsd, encodePsd } from '../src/formats/psd'
 import { composite } from '../src/layers/composite'
 import { blank, flatten } from '../src/pixels'
 import { atRest, packed, unpacked } from '../src/rest'
 
 // the worker's answers without the Worker transport Node lacks
-let sent: Extract<FormatRequest, { op: 'encode-psd' }>
+let flat: Buffer
 vi.mock('../src/formats/run', () => ({
-  runFormat: async (request: typeof sent) => {
-    sent = { ...request, layers: unpacked(structuredClone(packed(request.layers))) }
-    return (await import('../src/formats/formats.worker')).answer(sent)
+  runFormat: async (request: Extract<FormatRequest, { op: 'encode-psd' }>) => {
+    const layers = unpacked(structuredClone(packed(request.layers)))
+    // kept here, as the worker gives the buffer up
+    if (request.op === 'encode-psd') flat = Buffer.from(request.pixels.data)
+    return (await import('../src/formats/formats.worker')).answer({ ...request, layers })
   },
 }))
 
@@ -49,21 +51,17 @@ describe("a PSD's flattened picture", () => {
     return Buffer.from(await blob.arrayBuffer())
   }
 
-  it('the worker flattens Normal layers, and the file has the bytes of one flattened on the page', async () => {
+  it('Normal layers flattened in parts give the bytes of a PSD flattened in one go', async () => {
     const bytes = await written(layers())
-    expect(sent.pixels).toBeUndefined()
     const pixels = withoutHiddenColour(flatten(asLayers(layers()), W, H))
-    const { bytes: before } = (await answer({ ...sent, layers: layers(), pixels })) as {
-      bytes: Uint8Array
-    }
-    expect(Buffer.compare(bytes, Buffer.from(before))).toBe(0)
+    expect(Buffer.compare(bytes, Buffer.from(encodePsd(layers(), W, H, pixels)))).toBe(0)
   })
   it('the page flattens layers with a blend mode', async () => {
     const list = layers()
     list[1]!.blend = 'multiply'
     await written(list)
     const pixels = withoutHiddenColour(composite(asLayers(list), W, H))
-    expect(Buffer.compare(Buffer.from(sent.pixels!.data), Buffer.from(pixels.data))).toBe(0)
+    expect(Buffer.compare(flat, Buffer.from(pixels.data))).toBe(0)
   })
 })
 

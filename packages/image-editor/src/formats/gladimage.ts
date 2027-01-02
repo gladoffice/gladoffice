@@ -2,7 +2,7 @@
 // `.gladimage`, the git-friendly layered format (docs/spec/gladimage.md): one PNG per layer
 // and mask, named by its hash, and image.json with the stack, top first, groups nested.
 // Plain JavaScript, so the CLI reads and writes it in Node.
-import { concat, encodePng, PNG_SIGNATURE } from '@gladoffice/platform/png'
+import { concat, PNG_SIGNATURE } from '@gladoffice/platform/png'
 import { inflateWithin } from '@gladoffice/platform/unzip-capped'
 import {
   dec,
@@ -28,6 +28,7 @@ import type { LayerData } from '../codec'
 import { layerKeys } from '../layer-keys'
 import { LARGEST, LARGEST_LAYER, splitWhole, type Fill, type Outside } from '../whole'
 import { blank, BLEND_MODES, type Pixels } from '../pixels'
+import { layerPng } from './layer-png'
 import { textBoxOf } from '../text/extra'
 import { onPathOf } from '../text/on-path'
 
@@ -98,7 +99,10 @@ function withinHeld(held: number, width: number, height: number): number {
   return all
 }
 
-/** The entries of a `.gladimage` of the picture. */
+/** a layer's pixels already written (in-parts.ts): their size and their PNG, and no `data` */
+export type LayerPng = Pixels & { png: Uint8Array }
+
+/** The entries of a `.gladimage` of the picture, whose pixels may be PNGs already. */
 export function gladImageEntries({ width, height, layers, paper, info }: GladImage): Entries {
   // counted before anything is encoded, as the reader counts it
   let held = 0
@@ -112,7 +116,7 @@ export function gladImageEntries({ width, height, layers, paper, info }: GladIma
       if (p) held = withinHeld(held, p.width, p.height)
   const files: Entries = new Map([['mimetype', enc(GLADIMAGE_MIMETYPE)]])
   const media = (pixels: Pixels) => {
-    const png = encodePng(pixels.width, pixels.height, pixels.data)
+    const png = (pixels as Partial<LayerPng>).png ?? layerPng(pixels)
     // the .glad rule: the first 16 hex digits of the SHA-256 (GLAD_MEDIA)
     const path = `media/${sha256(png).slice(0, 16)}.png`
     files.set(path, png)
