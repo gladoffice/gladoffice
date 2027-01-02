@@ -17,8 +17,6 @@ import {
   type ChartPatch,
   type ChartSeriesPatch,
   type DrawingAlt,
-  type FieldDisplay,
-  type FieldTextPatch,
   type FormulaDisplay,
   type ImageWrap,
   type NewImage,
@@ -35,6 +33,7 @@ import type { PmNode } from '../convert'
 import { cellAsRejected, mergeRuns } from './generated-blocks'
 import { cellTexts, isTypedIn, markedText, withoutPictures } from './pm-table-model'
 import { normalizedFormat, normalizedRuns } from './signatures'
+import { boxStillEmpty, textboxParaSignature } from './typed-in-place'
 
 type Attrs = NonNullable<PmNode['attrs']>
 
@@ -567,16 +566,6 @@ export function nestedXmlWriter(doc: PmNode, originals: ReadonlyMap<number, Bloc
   })
 }
 
-/** rich-run signature of one textbox paragraph, for per-paragraph change detection */
-export function textboxParaSignature(para: TextboxDisplay['paras'][number]): string {
-  return JSON.stringify([para.align ?? null, normalizedRuns(para.runs)])
-}
-
-/** all-empty sub-editor content counts as "still no text" for a paras:[] box */
-export function boxStillEmpty(paras: TextboxDisplay['paras']): boolean {
-  return paras.every((p) => p.runs.every((r) => !r.image && r.text === ''))
-}
-
 /**
  * Per-box, per-paragraph rich-run patches on an original textbox block,
  * addressed by the box's txbxIndex (or shapeId for a box gaining its first
@@ -703,21 +692,6 @@ export function shapeWrapPatchOf(
     }
   }
   return out
-}
-
-export function fieldTextPatch(
-  attrs: PmNode['attrs'],
-  initial: FieldDisplay | undefined,
-): FieldTextPatch | null {
-  const current = attrs?.fieldDisplay as FieldDisplay | null
-  if (!current || !initial || current.kind !== initial.kind) return null
-  const patch: FieldTextPatch = {}
-  if ((current.left ?? '') !== (initial.left ?? '')) patch.left = current.left ?? ''
-  if (current.kind === 'tocLine' && (current.right ?? '') !== (initial.right ?? '')) {
-    patch.right = current.right ?? ''
-  }
-  if (!Object.keys(patch).length) return null
-  return { ...patch, opened: { left: initial.left ?? '', right: initial.right ?? '' } }
 }
 
 /** the file's paragraph with its equations replaced by the edited ones; null when unedited */

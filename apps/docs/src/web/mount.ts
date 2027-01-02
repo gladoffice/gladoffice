@@ -388,8 +388,9 @@ export async function mountEditor(
     }
     cleanups.push(common.onLanguageChanged(whenLoaded(setLang)))
     // only a text file's opening loads its session (docs-text chunk; docs-word-fidelity.md, Budgets)
-    const markdown = textFile
-      ? (await import('./markdown-session')).createMarkdownSession(
+    const textSession = textFile ? await import('./markdown-session') : undefined
+    const markdown = textSession
+      ? textSession.createMarkdownSession(
           {
             initializeDocx: (input) => controller!.initializeDocument(input),
             readDocument: () =>
@@ -541,6 +542,7 @@ export async function mountEditor(
       host,
       lang: currentLanguage,
       markdown: markdownFile,
+      markdownKeymap: textSession?.MarkdownKeymap,
       aiAvailable: document.documentElement.dataset.gladofficeAi === 'on',
       agentWriter: undefined,
       onReady: (value) => {

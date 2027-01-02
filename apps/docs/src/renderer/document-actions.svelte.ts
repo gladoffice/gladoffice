@@ -8,7 +8,6 @@ import {
   exportPdf as exportPdfImpl,
 } from './file-actions'
 import { createDocumentCommands } from './document-commands'
-import { asOneStep, settleElsewhere } from './settle-elsewhere'
 import { documentProperties } from './document-properties.svelte'
 import { mailMergeDialog } from './mail-merge-dialog.svelte'
 import { htmlExportDialog } from './html-export-dialog.svelte'
@@ -225,11 +224,13 @@ export function createDocumentActions(
         get doc() {
           return st.doc
         },
-        settledElsewhere: (mode) =>
-          asOneStep(
+        settledElsewhere: async (mode) => {
+          const { asOneStep, settleElsewhere } = await import('./settle-elsewhere')
+          return asOneStep(
             () => fileCtxRef.current,
             (draft) => settleElsewhere(draft, mode),
-          ),
+          )
+        },
         dirtyRef,
         setStatus,
         notePrompt,

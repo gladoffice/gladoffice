@@ -5,7 +5,6 @@ import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { MarkdownMetadata } from './markdown-metadata'
 import { Model3dPictures } from '@gladoffice/docs-core/model3d/picture'
 import { loadModel3dActions } from '../web-svelte/model3d-load'
-import { MarkdownKeymap } from './markdown-keymap'
 import { untrack } from 'svelte'
 import {
   DROPPED_IMAGE_TYPES,
@@ -83,17 +82,21 @@ export function createDocumentEditor(
             )
           },
         }),
-        MarkdownKeymap.configure({
-          canEdit: () =>
-            !st.disposed &&
-            !!editorRef.current?.isEditable &&
-            !st.readMode &&
-            !late.isProtected &&
-            !st.preparedLoading &&
-            options.active?.() !== false,
-          isCurrent: (current) =>
-            current === editorRef.current && !st.disposed && !st.preparedLoading,
-        }),
+        ...(options.markdownKeymap
+          ? [
+              options.markdownKeymap.configure({
+                canEdit: () =>
+                  !st.disposed &&
+                  !!editorRef.current?.isEditable &&
+                  !st.readMode &&
+                  !late.isProtected &&
+                  !st.preparedLoading &&
+                  options.active?.() !== false,
+                isCurrent: (current) =>
+                  current === editorRef.current && !st.disposed && !st.preparedLoading,
+              }),
+            ]
+          : []),
       ],
       content: { type: 'doc', content: [{ type: 'docParagraph' }] },
       editorProps: {

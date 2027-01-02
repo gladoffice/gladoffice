@@ -98,7 +98,8 @@ math preview are outside this module.
 ## Markdown typing keymap
 
 Register `MarkdownKeymap` from `renderer/markdown-keymap.ts` alongside
-`MarkdownMetadata`. The extension runs only for documents with a Markdown source
+`MarkdownMetadata`. The app registers it only for a Markdown, text or HTML file, with whose
+session it loads (`web/markdown-session.ts`). The extension runs only for documents with a Markdown source
 identity, above the native Word Enter handlers. Live `canEdit()` and
 `isCurrent(editor)` options guard ownership and loading; editor editability and
 active sub-editor ownership are checked independently. Ordinary DOCX documents

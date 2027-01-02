@@ -29,7 +29,8 @@ import { fileStem } from './file-export'
 import { currentDocGeneration, setFileStores } from './file-load'
 import { withModel3d } from './model3d-open'
 import { parseDocxOffThread } from './parse-off-thread'
-import { asOneStep, sourceOf } from './settle-elsewhere'
+import { sourceOf } from './ai/document-stores'
+import { asOneStep } from './settle-elsewhere'
 
 type Document = Pick<DocumentController, 'editor' | 'fileCtxRef' | 'serializeDocument'>
 type Ask = (request: { system: string; text: string }, signal?: AbortSignal) => Promise<string>

@@ -36,6 +36,7 @@
   import StatusBar from './StatusBar.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import type { MarkdownInsertRequest } from '../renderer/markdown-tools'
+  import type { MarkdownKeymap } from '../renderer/markdown-keymap'
   import DocsDialogs from './DocsDialogs.svelte'
   import { docsDialogs } from './docs-dialogs'
   import { docsPanels } from './docs-panels'
@@ -50,6 +51,7 @@
     aiAvailable = false,
     active = true,
     markdown = false,
+    markdownKeymap,
   }: {
     host: DocsHost
     lang: Lang
@@ -57,6 +59,7 @@
     aiAvailable?: boolean
     active?: boolean
     markdown?: boolean
+    markdownKeymap?: typeof MarkdownKeymap | undefined
   } = $props()
   let root: HTMLDivElement
   const vm = createDocumentController({
@@ -65,6 +68,7 @@
     root: () => root ?? null,
     aiAvailable: () => aiAvailable,
     active: () => active,
+    markdownKeymap: untrack(() => markdownKeymap),
   })
   const t: TFunc = (key, values) => translate(lang, key, values)
   /** a failure in the status bar, and as an error toast with Copy error details */

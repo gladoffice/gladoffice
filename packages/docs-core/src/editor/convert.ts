@@ -26,7 +26,7 @@ export {
   pmDocToSavePlanInSteps,
 } from './convert/save-plan'
 export type { SavePlan, ElementRanges } from './convert/save-plan'
-export { textboxParaSignature } from './convert/save-patches'
+export { textboxParaSignature } from './convert/typed-in-place'
 export { pmNodeToGeneratedBlock, inlineToRuns } from './convert/generated-blocks'
 export { signatureOfBlock, signatureOfGenerated } from './convert/signatures'
 

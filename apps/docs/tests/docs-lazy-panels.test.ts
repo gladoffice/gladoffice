@@ -204,4 +204,8 @@ it('Docs first open keeps assistant tools out of the static imports', () => {
       ),
     ),
   ).toEqual([])
+  // the first comes with a Markdown file's session, the other with Accept All or Reject All
+  expect(
+    [...seen].filter((path) => /\/(markdown-keymap|settle-elsewhere)\.ts$/.test(path)),
+  ).toEqual([])
 })

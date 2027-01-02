@@ -28,6 +28,7 @@ import { createDocumentRibbonActions } from './document-ribbon-actions.svelte'
 import { createDocumentPanels } from './document-panels.svelte'
 import { createDocumentEffects } from './document-effects.svelte'
 import { createDocumentView, type DocumentView } from './document-view.svelte'
+import type { MarkdownKeymap } from './markdown-keymap'
 export const EMPTY_BLOCKS: Block[] = []
 export interface DocumentControllerOptions {
   host: DocsHost
@@ -35,6 +36,7 @@ export interface DocumentControllerOptions {
   root: () => HTMLElement | null
   aiAvailable?: () => boolean
   active?: () => boolean
+  markdownKeymap?: typeof MarkdownKeymap | undefined
 }
 /** what a part made before the styles and agent part needs of it */
 export interface StoreUndo {
