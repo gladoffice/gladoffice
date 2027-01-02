@@ -506,6 +506,25 @@ describe('recoveryBytes', () => {
     expect(at(decodeTga(copy), 1, 1)).toEqual(red)
   })
 
+  it('the flat copy of many layers is made in parts, with the bytes of a Save', async () => {
+    noCanvas()
+    const doc = twoLayers()
+    const faint = solid(1000, 1000, [10, 200, 90, 70])
+    faint.data.fill(0, 5_000, 900_000)
+    doc.width = doc.height = 1000
+    doc.layers = Array.from({ length: 65 }, (_, i) => makeLayer(faint, `Layer ${i}`))
+    doc.layers[0]!.pixels = solid(1000, 1000, [240, 30, 20, 128])
+    doc.layers[1]!.opacity = 0.4
+    doc.layers[2]!.visible = false
+    const pauses = vi.fn(async () => {})
+    vi.stubGlobal('scheduler', { yield: pauses })
+    const copy = await recoveryBytes(doc, 'image/x-tga', undefined, undefined)
+    // parts of 2 megapixels of layers
+    expect(pauses.mock.calls.length).toBeGreaterThan(30)
+    const save = await saveBytes(doc, 'image/x-tga')
+    expect(Buffer.compare(Buffer.from(copy), Buffer.from(save))).toBe(0)
+  })
+
   it('a picture too large for a PSD gets a flat copy rather than none', async () => {
     psdFails = true
     noCanvas()

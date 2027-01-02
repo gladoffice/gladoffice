@@ -29,6 +29,8 @@
     "./native-sheets": "./src/native-sheets.ts",
     "./native-sheets-engines": "./src/native-sheets-engines.ts",
     "./op-catalog": "./src/op-catalog.ts",
+    "./chart-colors": "./src/chart-colors.ts",
+    "./palette-map": "./src/palette-map.ts",
     "./library-insert": "./src/library-insert.ts",
     "./agent-surface": "./src/agent-surface.ts",
     "./run-edits": "./src/run-edits.ts",
@@ -52,6 +54,7 @@
     "./quiet-platform": "./src/quiet-platform.ts",
     "./content-digest": "./src/content-digest.ts",
     "./same-bytes": "./src/same-bytes.ts",
+    "./history-size": "./src/history-size.ts",
     "./shared-strings": "./src/shared-strings.ts",
     "./base64": "./src/base64.ts",
     "./accessibility": "./src/accessibility.ts",
@@ -90,6 +93,7 @@
     "./mobile": "./src/mobile.ts",
     "./microphone": "./src/microphone.ts",
     "./sound-output": "./src/sound-output.ts",
+    "./keep-awake": "./src/keep-awake.ts",
     "./local-pref": "./src/local-pref.ts",
     "./ai-makes": "./src/ai-makes.ts",
     "./region": "./src/region.ts",
@@ -139,7 +143,7 @@
   "devDependencies": {
     "typescript": "~6.0.3",
     "vitest": "^4.1.12",
-    "fake-indexeddb": "^6.2.4",
+    "fake-indexeddb": "^6.2.9",
     "@playwright/test": "^1.61.1",
     "jsdom": "^30.1.2",
     "vite": "^7.3.7"
@@ -149,6 +153,6 @@
     "@embedpdf/pdfium": "^2.15.1",
     "@gladoffice/agent-core": "*",
     "@gladoffice/zip-gate": "*",
-    "fflate": "^0.8.3"
+    "fflate": "^0.8.4"
   }
 }

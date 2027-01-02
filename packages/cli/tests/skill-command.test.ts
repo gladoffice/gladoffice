@@ -37,6 +37,7 @@ const SKILLS: Record<string, string[]> = {
     'svg.md',
     'text.md',
     'viewers.md',
+    'everyday.md',
   ],
   'gladoffice-design': ['SKILL.md', 'guide.md'],
 }

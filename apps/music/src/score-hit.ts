@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Hit-testing on a drawn bar of the score (ScoreView.svelte): staves, ticks, staff steps
 // and the edited voice's events.
-import { rests, timeVoice, type Arrangement, type VoiceNo } from '@gladoffice/music-core'
+import { rests, timeVoice, type ArrangedTime, type VoiceNo } from '@gladoffice/music-core'
 import type { Address } from './controller.svelte'
 import { cursorX, tickAtX } from './layout'
 import { playbackAt } from './loop'
@@ -10,7 +10,7 @@ import type { DrawnBar, DrawnEvent, DrawnStaff } from './notation'
 /** Where the play cursor stands at `seconds`, or null outside the drawn bars. */
 export function cursorAt(
   drawn: readonly (DrawnBar[] | undefined)[],
-  arrangement: Arrangement,
+  arrangement: ArrangedTime,
   seconds: number,
 ) {
   const position = playbackAt(arrangement, seconds)

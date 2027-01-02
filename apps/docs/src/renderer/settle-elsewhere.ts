@@ -21,6 +21,7 @@ import {
   equalStoreValue,
   installDocsStoreHistory,
   installDocsStores,
+  sourceOf,
 } from './ai/document-stores'
 import type { FileActionContext } from './file-actions'
 import { parseDocxOffThread } from './parse-off-thread'
@@ -38,9 +39,6 @@ function storesOf(parsed: ParsedDocFull) {
     sections: { sections, section, titlePg: trailingTitlePg(parsed) },
   }
 }
-
-export const sourceOf = ({ doc, source }: FileActionContext) =>
-  doc?.sources?.[source] ?? doc?.parsed
 
 /** Settles the changes the editor does not list. */
 export async function settleElsewhere(

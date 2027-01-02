@@ -103,12 +103,12 @@
     {
       "glyph": "sparkles",
       "title": "Asisten AI dan gambar buatan AI",
-      "text": "Setelah Anda menghubungkan penyedia AI sendiri, asisten bisa membuat dan mengubah desain, dan **Terjemahkan dokumen…** membuat salinan dalam bahasa lain. **Buat gambar…** menggambar dari deskripsi Anda dengan OpenAI, Google Gemini, atau OpenRouter, atau mengubah gambar di bingkai terpilih, yang kemudian ikut dikirim. Dialognya menyebut siapa penerimanya dan bahwa penyedia mengenakan biaya."
+      "text": "Setelah Anda menghubungkan penyedia AI sendiri, asisten bisa membuat dan mengubah desain. **Terjemahkan dokumen…**, di samping kontrol halaman, membuat salinan dalam bahasa lain dengan bantuan penyedia Anda atau langsung di perangkat Anda. **Buat gambar…** membuat gambar dari deskripsi Anda dengan OpenAI, Google Gemini, atau OpenRouter. Jika Anda meminta agar gambar dalam bingkai terpilih diubah, gambar itu juga dikirim. Dialog menyebutkan siapa penerimanya dan bahwa penyedia mengenakan biaya."
     },
     {
       "glyph": "camera",
       "title": "Foto hidup",
-      "text": "Pilih sebuah foto lalu **Foto hidup** agar foto bergerak berulang: air beriak, awan berarak, matahari bersinar, dan subjek utama tetap diam. Lukis di mana air dan langitnya, biarkan **Deteksi** mencarinya di perangkat Anda, atau gunakan **Pilih di editor gambar…** untuk menandainya dengan alat seleksi di sana. Gerakannya diputar dalam peragaan dan dalam video atau situs web yang diekspor, dan PowerPoint menerimanya sebagai video berulang; PNG, JPG, atau PDF memuat foto diamnya."
+      "text": "Pilih sebuah foto lalu **Foto hidup** agar foto bergerak berulang: air beriak, awan berarak, matahari bersinar, dan subjek utama tetap diam. Tandai area air dan langit dengan kuas, biarkan **Deteksi** menemukannya di perangkat Anda, atau gunakan **Pilih di editor gambar…** untuk menandainya dengan alat seleksi di sana. Aktifkan **Kedalaman** agar objek dekat bergerak sedikit lebih banyak daripada objek jauh. Gunakan kuas **Dekat** dan **Jauh** untuk memperbaiki penandaan kedalaman. Gerakannya diputar dalam peragaan dan dalam video atau situs web yang diekspor, dan PowerPoint menerimanya sebagai video berulang. PNG, JPG, atau PDF memuat foto diamnya."
     }
   ],
   "sections": [

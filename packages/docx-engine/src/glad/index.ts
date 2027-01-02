@@ -17,7 +17,7 @@ export { PLUGIN_CITATION_FIELD_RE, RUN_GROUP_FIELD_RE } from './citation-fields'
 export { blockLocks, controlLock, type ControlLock } from './control-locks'
 export type { DocumentPass } from './document-pass'
 export { holdsParagraphs } from './inline-sdt'
-export { drawingRunImage, hfDrawingImage } from './drawing-images'
+export { drawingCrop, drawingRunImage, hfDrawingImage } from './drawing-images'
 export { isAnchorRun } from './hf-picture-lines'
 export { emptyFieldLabel } from './field-code'
 export { lineUnitTwips, ownUnits, withKeptUnits } from './line-units'
@@ -38,7 +38,13 @@ export { editedChart, type ChartEdit } from './chart-copy'
 export { standInPictures, textboxBlock } from './picture-blocks'
 export type { EditorSaveBlock } from './picture-blocks'
 export { paraIdOf } from './para-id'
-export { TABLE_CARDS, tableCardDisplay, type TableCard } from './table-cards'
+export {
+  findTableCard,
+  TABLE_CARD_IDS,
+  TABLE_CARDS,
+  tableCardDisplay,
+  type TableCard,
+} from './table-cards'
 export { drawingAltOf, openedAltOf, withDrawingAlt, type DrawingAlt } from './picture-alt'
 export { onPicture } from './picture-runs'
 export type { PagePicture } from './page-picture'

@@ -109,6 +109,12 @@ describe('first load of the shell', () => {
       expect(staticGraph(join(SRC, part)).has('i18n/en-late.ts'), part).toBe(false)
   })
 
+  it("the command palette, fetched on every visit, leaves the tools' names to its opening", () => {
+    const palette = [...staticGraph(join(SRC, 'components/CommandPalette.svelte'))]
+    expect(palette).toContain('page-cards.ts')
+    expect(palette.filter((file) => file.startsWith('tools/'))).toEqual([])
+  })
+
   it('the first load knows every folder kind that has a codec', async () => {
     expect(Object.keys(LATE_PACKAGE_FORMATS)).toEqual(Object.keys(PACKAGE_FORMATS))
     for (const [type, load] of Object.entries(PACKAGE_FORMATS))

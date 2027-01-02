@@ -1,0 +1,143 @@
+{
+  "title": "Máy tính, mã QR, múi giờ và ngày nghỉ lễ | GladOffice",
+  "description": "Trang Công cụ của GladOffice có máy tính, mã QR, múi giờ, hẹn giờ, lịch nghỉ lễ, phép tính ngày tháng, công cụ đổi đơn vị, công cụ văn bản và lối tắt xử lý PDF và hình ảnh.",
+  "h1": "Công cụ",
+  "lead": "Trang Công cụ có bảy tiện ích dùng hằng ngày, công cụ Chuyển đổi hàng loạt và các lối tắt xử lý tệp trong trình chỉnh sửa.",
+  "glyph": "layout-grid",
+  "sections": [
+    {
+      "h2": "Tìm công cụ",
+      "list": [
+        {
+          "text": "**Công cụ** là thẻ cuối trên Trang chủ. Bạn cũng có thể mở **Lệnh** (Ctrl+K, ⌘K trên Mac) để tìm từng công cụ theo tên hoặc nhập từ khóa phù hợp với nhu cầu, chẳng hạn như “đồng hồ bấm giờ” hay “khoản vay”."
+        },
+        {
+          "text": "Mỗi công cụ có một địa chỉ để bạn đánh dấu trang, chẳng hạn `gladoffice.com/#/tools/calculator`."
+        },
+        {
+          "text": "Nội dung bạn nhập chỉ giữ lại trong lúc GladOffice mở. Thiết bị sẽ ghi nhớ các bộ hẹn giờ, những thành phố bạn đã thêm, các đơn vị dùng gần nhất và quốc gia hoặc vùng lãnh thổ đã chọn."
+        }
+      ]
+    },
+    {
+      "h2": "Xử lý tệp",
+      "list": [
+        {
+          "text": "**Chuyển đổi hàng loạt** là ô lớn nhất. Xem cách dùng trong [Bắt đầu](guides/getting-started). Bạn có thể thả tệp vào bất cứ đâu trên trang Công cụ để đưa tệp vào danh sách chuyển đổi."
+        },
+        {
+          "text": "**Gộp PDF** cho bạn chọn các tệp PDF rồi gộp chúng thành một tệp mới và mở trong [ứng dụng PDF](apps/pdf)."
+        },
+        {
+          "text": "**Nén hình ảnh** mở **Chuyển đổi hàng loạt** với thiết lập sẵn để lưu bản sao ảnh có dung lượng nhỏ hơn ở định dạng WebP. Chọn các tùy chọn **Chất lượng** và **Đổi kích thước**, rồi thêm ảnh."
+        },
+        {
+          "text": "**Xóa nền** và **Lấy văn bản từ hình ảnh** cho bạn chọn một ảnh, mở ảnh đó trong [ứng dụng Hình ảnh](apps/image) và chạy công cụ tương ứng."
+        },
+        {
+          "text": "**Lấy văn bản từ bản ghi âm** cho bạn chọn một tệp âm thanh, mở tệp đó trong [ứng dụng Âm thanh](apps/audio) và chạy **Chép lời nói…**."
+        }
+      ]
+    },
+    {
+      "h2": "Máy tính",
+      "list": [
+        {
+          "text": "Thẻ **Máy tính** tính biểu thức có dấu ngoặc và phần trăm, rồi hiển thị kết quả ngay khi bạn nhập. Kết quả được tính chính xác, chẳng hạn 0.1 + 0.2 bằng 0.3. Phần trăm sau dấu + hoặc − được tính trên giá trị đứng trước, nên 200 + 10 % bằng 220."
+        },
+        {
+          "text": "Nhấn = hoặc Enter để lưu kết quả. **Kết quả gần đây** liệt kê 20 kết quả mới nhất. Bấm vào một kết quả để dùng lại."
+        },
+        {
+          "text": "**Phần trăm** tính phần trăm của một giá trị, tỷ lệ phần trăm giữa hai số, mức thay đổi giữa hai giá trị và giá sau khi giảm."
+        },
+        {
+          "text": "**Khoản vay** tính tiền trả hằng tháng từ số tiền vay, hoặc tính số tiền vay từ khoản trả hằng tháng, cùng tổng tiền lãi. Công cụ tính theo khoản trả đều vào cuối mỗi tháng và chưa tính phí, nên kết quả có thể hơi khác số liệu của ngân hàng."
+        }
+      ]
+    },
+    {
+      "h2": "Mã QR",
+      "list": [
+        {
+          "text": "**Tạo mã** tạo mã cho văn bản, địa chỉ web, mạng Wi-Fi hoặc thông tin liên hệ ngay khi bạn nhập. Bạn có thể lưu mã dưới dạng PNG hoặc SVG, hoặc sao chép hình ảnh."
+        },
+        {
+          "text": "Mã Wi-Fi chứa mật khẩu. Bất kỳ ai quét mã cũng có thể đọc được mật khẩu đó."
+        },
+        {
+          "text": "**Sửa lỗi** đặt tỷ lệ mã có thể bị bẩn hoặc bị che mà vẫn đọc được, từ 7% đến 30%. Mức cao hơn làm mã dày đặc hơn."
+        },
+        {
+          "text": "**Đọc mã** tìm mã trong hình bạn chọn, thả hoặc dán vào, hoặc đọc mã qua camera sau khi bạn bấm **Dùng camera**. Hình ảnh từ camera chỉ ở trên thiết bị của bạn."
+        },
+        {
+          "text": "Địa chỉ web trong mã sẽ không tự mở. Trước tiên, công cụ hiển thị bằng chữ lớn tên trang web mà địa chỉ thực sự dẫn đến."
+        }
+      ]
+    },
+    {
+      "h2": "Múi giờ",
+      "list": [
+        {
+          "text": "**Múi giờ** hiển thị cùng một thời điểm ở nhiều thành phố, với giờ địa phương của bạn ở đầu. Để thêm thành phố, hãy nhập tên thành phố, quốc gia hoặc vùng lãnh thổ."
+        },
+        {
+          "text": "Giờ hiển thị theo đồng hồ cho đến khi bạn chọn ngày, chọn giờ hoặc kéo thanh trượt. Bấm **Bây giờ** để trở về thời điểm hiện tại. Nếu thành phố đổi giờ trong vòng hai tuần quanh ngày bạn chọn, công cụ sẽ báo cho bạn."
+        },
+        {
+          "text": "Công cụ đánh dấu khung giờ mà mọi thành phố đều trong giờ làm việc (từ 9:00 đến 18:00), giúp bạn chọn giờ gọi. **Sao chép giờ tại mọi thành phố ở thời điểm này** cho bạn các giờ dưới dạng văn bản."
+        }
+      ]
+    },
+    {
+      "h2": "Hẹn giờ",
+      "list": [
+        {
+          "text": "**Đếm ngược** chạy nhiều bộ hẹn giờ cùng lúc, mỗi bộ tối đa 99:59:59. Chúng vẫn tính đúng giờ khi máy tính ngủ hoặc bạn tải lại trang."
+        },
+        {
+          "text": "Khi hết giờ, chuông sẽ reo nếu bạn bật **Âm báo khi hết giờ**. **Thông báo khi hết giờ** báo cho bạn cả khi GladOffice khuất khỏi màn hình. Trình duyệt sẽ hỏi quyền trước khi hiện thông báo. Hãy giữ GladOffice mở để nhận âm báo hoặc thông báo."
+        },
+        {
+          "text": "**Bấm giờ** đo đến một phần trăm giây và liệt kê thời gian từng vòng. **Toàn màn hình** phóng to bộ đếm ngược hoặc đồng hồ bấm giờ cho vừa màn hình và giữ màn hình sáng trong lúc chạy."
+        }
+      ]
+    },
+    {
+      "h2": "Ngày tháng và ngày nghỉ lễ",
+      "list": [
+        {
+          "text": "**Lịch** hiển thị một tháng hoặc một năm cùng các ngày nghỉ lễ theo **Quốc gia hoặc vùng lãnh thổ** bạn chọn trong số 247 nơi. Bạn cũng có thể xem ngày nghỉ riêng của một bang hoặc khu vực, nếu có."
+        },
+        {
+          "text": "Với Trung Quốc đại lục, lịch cũng đánh dấu những ngày làm bù đã được công bố. Ngày nghỉ lễ tính theo lịch trăng được đánh dấu là dự kiến vì ngày đó có thể xê dịch khoảng một ngày."
+        },
+        {
+          "text": "**Đếm ngày** tính số ngày giữa hai ngày, quy ra tuần và tháng, hoặc tính số ngày làm việc sau khi bỏ cuối tuần và ngày nghỉ lễ."
+        },
+        {
+          "text": "**Dời ngày** tìm ngày trước hoặc sau một mốc theo số năm, tháng, tuần, ngày hoặc ngày làm việc bạn nhập. **Tuổi** tính tuổi vào ngày bất kỳ và cho biết ngày sinh nhật tiếp theo."
+        }
+      ]
+    },
+    {
+      "h2": "Đơn vị",
+      "paragraphs": [
+        "**Đơn vị** chuyển đổi độ dài, cân nặng, nhiệt độ, diện tích, thể tích, tốc độ và dữ liệu. Bạn có thể nhập giá trị ở một trong hai bên. Giá trị tương đương theo mọi đơn vị cùng loại xuất hiện bên dưới. Các đơn vị của Mỹ và Anh có cùng tên, như pint và gallon, được tính riêng."
+      ]
+    },
+    {
+      "h2": "Văn bản",
+      "list": [
+        {
+          "text": "**Đếm và sửa** đếm từ, ký tự, câu, đoạn, dòng và ước tính thời gian đọc. Các nút cho phép đổi chữ hoa và chữ thường, sắp xếp dòng, xóa dòng trùng hoặc dòng trống và bỏ dấu cách ở hai đầu. Dùng **Hoàn tác** để lùi lại từng thay đổi."
+        },
+        {
+          "text": "**So sánh** đối chiếu hai văn bản theo từng dòng và đánh dấu những dòng và từ khác nhau. Để so sánh tài liệu Word, dùng So sánh trong [ứng dụng Tài liệu](apps/doc)."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/shortcuts", "guides/desktop"]
+}

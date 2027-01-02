@@ -259,7 +259,7 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
       'structure(insertRows/deleteRows/insertCols/deleteCols/insertCells/deleteCells/addSheet/deleteSheet/' +
       'duplicateSheet/setSheetHidden/moveSheet/protectSheet/protectWorkbook/setAllowEditRanges/setTabColor) | ' +
       'charts(addChart/editChart/deleteVisual/addSparkline/addShape/editShape/addImage/setAltText) | ' +
-      'pivot(addPivot/editPivot/refreshPivot) | ' +
+      'pivot(addPivot/editPivot/refreshPivot/deletePivot) | ' +
       'table(addTable/addTableRow/addTableColumn/deleteTableRow/deleteTableColumn/deleteTable) | ' +
       'data(setHyperlink/setFilter/clearFilter/reapplyFilter/setFilterCriteria/addConditionalFormat/' +
       'clearConditionalFormats/setDataValidation/setNote/addDefinedName/deleteDefinedName/removeDuplicates/textToColumns/subtotal/goalSeek/setCalculationMode/calculate/setDocumentInfo/writeTexts, the last two alone). ' +

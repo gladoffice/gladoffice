@@ -97,6 +97,8 @@ export default {
   viewersOpenAsHex: 'Otevřít soubor jako hex',
   label_convert: 'Hromadný převod',
   description_convert: 'Převod mnoha souborů najednou: dokumenty, tabulky, obrázky, zvuk a další',
+  convertCompress:
+    'Pomocí voleb „Kvalita“ a „Změnit velikost“ níže zmenšete obrázky a uložte komprimované kopie. Původní soubory zůstanou beze změny.',
   convertAddFiles: 'Přidat soubory…',
   convertFiles: 'Soubory k převodu',
   convertRemove: 'Odebrat {name}',
@@ -336,6 +338,7 @@ export default {
   convertToPdfTimeout: 'Převod souboru „{name}“ do PDF trval příliš dlouho.',
   convertReasonCannot: 'Nelze převést',
   convertReasonOpenFailed: 'Tento soubor se nepodařilo otevřít',
+  convertReasonDamaged: 'Tento soubor je poškozený nebo není ve formátu {format}',
   convertReasonNotOffered: 'Formát {format} není pro tento soubor k dispozici',
   convertReasonTooLong: 'Převod trval příliš dlouho',
   convertSvgAsPicture:
@@ -393,6 +396,8 @@ export default {
   label_content: 'Obsah webu',
   description_content:
     'Psaní článků, výměna obrázků, import souborů Word a publikování na vašem webu',
+  label_tools: 'Nástroje',
+  description_tools: 'Hromadný převod, kalkulačka, QR kódy, kalendář, práce s časem a další',
   label_movie: 'Video',
   action_movie: 'Nové video',
   description_movie: 'Animovaná videa a motion graphics s časovou osou a zvukem',

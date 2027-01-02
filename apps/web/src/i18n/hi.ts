@@ -97,6 +97,8 @@ export default {
   viewersOpenAsHex: 'फ़ाइल को हेक्स में खोलें',
   label_convert: 'बैच रूपांतरण',
   description_convert: 'एक साथ कई फ़ाइलें बदलें: दस्तावेज़, स्प्रेडशीट, इमेज, ध्वनि और बहुत कुछ',
+  convertCompress:
+    'तस्वीरों का आकार घटाने के लिए नीचे गुणवत्ता और आकार तय करें, फिर कंप्रेस की गई कॉपियाँ सहेजें। आपकी मूल फ़ाइलें जैसी हैं, वैसी ही रहेंगी।',
   convertAddFiles: 'फ़ाइलें जोड़ें…',
   convertFiles: 'बदली जाने वाली फ़ाइलें',
   convertRemove: '{name} हटाएँ',
@@ -332,6 +334,7 @@ export default {
   convertToPdfTimeout: '“{name}” को PDF में बदलने में बहुत ज़्यादा समय लगा।',
   convertReasonCannot: 'बदला नहीं जा सकता',
   convertReasonOpenFailed: 'यह फ़ाइल खोली नहीं जा सकी',
+  convertReasonDamaged: 'यह फ़ाइल क्षतिग्रस्त है या {format} फ़ॉर्मैट में नहीं है',
   convertReasonNotOffered: 'इस फ़ाइल के लिए {format} उपलब्ध नहीं है',
   convertReasonTooLong: 'रूपांतरण में बहुत ज़्यादा समय लगा',
   convertSvgAsPicture:
@@ -388,6 +391,8 @@ export default {
   label_content: 'वेबसाइट की सामग्री',
   description_content:
     'लेख लिखें, चित्र बदलें, Word फ़ाइलें इंपोर्ट करें और अपनी वेबसाइट पर प्रकाशित करें',
+  label_tools: 'टूल',
+  description_tools: 'बैच रूपांतरण, कैलकुलेटर, QR कोड, कैलेंडर, समय के टूल वगैरह',
   label_movie: 'वीडियो',
   action_movie: 'नया वीडियो',
   description_movie: 'टाइमलाइन और ध्वनि के साथ एनिमेटेड वीडियो और मोशन ग्राफ़िक्स',

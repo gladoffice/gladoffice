@@ -98,7 +98,8 @@ function frameJob(doc: ArtboardDocument) {
     },
     release() {},
   }
-  const canvas = { width: 320, height: 180, getContext: () => ({}) } as unknown as OffscreenCanvas
+  const getContext = () => ({ filter: 'none' })
+  const canvas = { width: 320, height: 180, getContext } as unknown as OffscreenCanvas
   const sink = {
     add: async () => {},
     finish: async () => ({ blob: new Blob(), ext: 'webm' }),

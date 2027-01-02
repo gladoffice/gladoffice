@@ -29,7 +29,7 @@ describe('handleSave', () => {
         current: {
           editJournal: journal,
           recalc: { timer: null, generation: 0, failed: false, formulaCells: new Map(), overlay },
-          file: { sessionId: '11111111-1111-4111-8111-111111111111' },
+          file: { sessionId: '11111111-1111-4111-8111-111111111111', sheets: [] },
           formulaText: new Map(),
         },
       } as never,

@@ -28,7 +28,7 @@ export interface AiWatermarkAccess {
 export type { Watermark }
 
 const HEX = /^#?([0-9a-f]{6})$/i
-const LENGTH_DESC = '"2.54cm", "1in", "72pt", "96px" or a bare number of points (any)'
+export const LENGTH_DESC = '"2.54cm", "1in", "72pt", "96px" or a bare number of points (any)'
 
 export const SET_WATERMARK_TOOL: AgentToolDef = {
   name: 'set_watermark',

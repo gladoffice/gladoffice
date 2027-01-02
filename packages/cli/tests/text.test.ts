@@ -216,6 +216,96 @@ describe('gladoffice text', () => {
     expect(readFileSync(path, 'utf8')).toBe('var a = 11\r\nvar b = 22\r\nconst c $\r\n')
   })
 
+  it('text read counts the whole file, whatever the range', async () => {
+    const path = file('One two. Three?\r\n\r\n中文\r\n')
+    const r = await run(['text', 'read', path, '--range', '1', '--json'])
+    expect(r.json().detail).toMatchObject({
+      lines: 3,
+      counts: {
+        words: 5,
+        characters: 20,
+        charactersNoSpaces: 15,
+        sentences: 3,
+        paragraphs: 2,
+        readingSeconds: 1,
+      },
+    })
+    const long = await run(['text', 'read', file('word '.repeat(200_001)), '--json'])
+    expect(long.json().detail).not.toHaveProperty('counts')
+  })
+
+  it('changeCase, sortLines and the cleaning of lines change all lines or a range', async () => {
+    const path = file('TITLE of the book\nitem 10\nitem 2\n')
+    const r = await apply(path, [
+      { op: 'changeCase', case: 'title', to: 1 },
+      { op: 'sortLines', from: 2 },
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    expect(readFileSync(path, 'utf8')).toBe('TITLE of the Book\nitem 2\nitem 10\n')
+    expect(r.json().detail.records).toEqual([
+      { op: 'changeCase', lines: 3, changed: 1 },
+      { op: 'sortLines', lines: 3, changed: 2 },
+    ])
+    const turkish = file('istanbul')
+    await apply(turkish, [{ op: 'changeCase', case: 'upper', language: 'tr' }])
+    expect(readFileSync(turkish, 'utf8')).toBe('İSTANBUL')
+    const messy = file('  b\na \n\nb\nb\n\n')
+    const clean = await apply(messy, [
+      { op: 'trimLines' },
+      { op: 'removeDuplicateLines' },
+      { op: 'removeEmptyLines' },
+      { op: 'sortLines', descending: true },
+    ])
+    expect(readFileSync(messy, 'utf8')).toBe('b\na\n')
+    expect(clean.json().detail.records.map((x: { changed: number }) => x.changed)).toEqual([
+      2, 2, 2, 0,
+    ])
+    const nothing = file('\n \n')
+    await apply(nothing, [{ op: 'removeEmptyLines' }])
+    expect(readFileSync(nothing, 'utf8')).toBe('')
+  })
+
+  it('the line ops keep the terminators of the lines they keep', async () => {
+    const path = file('b\r\n\nb\na\r\nc\r\n')
+    await apply(path, [{ op: 'removeDuplicateLines' }, { op: 'removeEmptyLines' }])
+    expect(readFileSync(path, 'utf8')).toBe('b\r\na\r\nc\r\n')
+    // a progress line with lone carriage returns stays one line
+    const log = file('z 1%\rz 2%\na\n')
+    await apply(log, [{ op: 'sortLines' }])
+    expect(readFileSync(log, 'utf8')).toBe('a\nz 1%\rz 2%\n')
+  })
+
+  it('the line ops say the lines and the final newline that the file then has', async () => {
+    for (const [before, op, after] of [
+      ['\nalpha', { op: 'sortLines', descending: true }, '\nalpha'],
+      ['alpha\n\nbeta', { op: 'sortLines', descending: true }, '\nbeta\nalpha'],
+      ['\n5', { op: 'sortLines' }, '\n5'],
+      ['b\na\n\n', { op: 'sortLines' }, '\na\nb\n'],
+      ['a\n  ', { op: 'trimLines' }, 'a\n'],
+      ['b\na', { op: 'sortLines' }, 'a\nb'],
+    ] as const) {
+      const path = file(before)
+      const r = await apply(path, [op])
+      expect(readFileSync(path, 'utf8'), JSON.stringify(before)).toBe(after)
+      const now = (await run(['text', 'read', path, '--json'])).json().detail
+      expect(r.json().detail.records[0].lines, JSON.stringify(before)).toBe(now.lines)
+    }
+  })
+
+  it('the line ops refuse a wrong range, case and language', async () => {
+    const path = file('a\nb\n')
+    const failure = async (op: object) => (await apply(path, [op])).json().detail.failures[0]
+    expect(await failure({ op: 'sortLines', from: 2, to: 9 })).toMatchObject({
+      code: 'out_of_range',
+    })
+    expect((await failure({ op: 'trimLines', from: 2, to: 1 })).message).toMatch(/before from/)
+    expect((await failure({ op: 'changeCase', case: 'camel' })).message).toMatch(/upper/)
+    expect((await failure({ op: 'sortLines', language: 'not a tag' })).message).toMatch(
+      /not a language tag/,
+    )
+    expect(readFileSync(path, 'utf8')).toBe('a\nb\n')
+  })
+
   it('has a guide and MCP tools', async () => {
     const guide = (await run(['guide', 'text', '--json'])).json().detail
     expect(guide.ops.map((o: { op: string }) => o.op)).toEqual([
@@ -223,6 +313,11 @@ describe('gladoffice text', () => {
       'insert',
       'replaceText',
       'applyDiff',
+      'changeCase',
+      'sortLines',
+      'removeDuplicateLines',
+      'removeEmptyLines',
+      'trimLines',
     ])
     expect(TOOLS.map((t) => t.name)).toEqual(
       expect.arrayContaining(['text_read', 'text_apply', 'text_diff']),

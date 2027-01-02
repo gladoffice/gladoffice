@@ -24,7 +24,7 @@ describe('docStyleCss first-line indent', () => {
       parsedWith('ListParagraph', { indentLeftTwips: 493, indentFirstLineTwips: -185 }),
     )
     expect(css).toContain(
-      '.doc-page [data-style="ListParagraph"]:not(.doc-li, .doc-li-stray) { text-indent:-9.3pt }',
+      '.doc-page [data-style="ListParagraph"]:not(.doc-li, .doc-li-stray) { text-indent:-9.3pt;--doc-hang:9.3pt }',
     )
     expect(css).toContain(
       '.doc-page :is(.doc-li, .doc-li-stray)[data-style="ListParagraph"] { --style-li-hang:9.3pt }',
@@ -40,7 +40,7 @@ describe('docStyleCss first-line indent', () => {
   it('keeps a positive first-line indent off list items without a hang fallback', () => {
     const css = docStyleCss(parsedWith('Body', { indentFirstLineTwips: 400 }))
     expect(css).toContain(
-      '.doc-page [data-style="Body"]:not(.doc-li, .doc-li-stray) { text-indent:20.0pt }',
+      '.doc-page [data-style="Body"]:not(.doc-li, .doc-li-stray) { text-indent:20.0pt;--doc-hang:0pt }',
     )
     expect(css).not.toContain('--style-li-hang')
   })

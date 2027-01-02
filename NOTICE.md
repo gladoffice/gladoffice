@@ -164,7 +164,7 @@ birthday words. Only CC0 or public-domain score material ships.
 
 ### Music editor: VexFlow, Bravura and tonal
 
-The music editor (`apps/music`) draws notation with VexFlow 5.0.0
+The music editor (`apps/music`) draws notation with VexFlow 5.12.0
 (https://github.com/vexflow/vexflow, MIT, Copyright (c) 2010 Mohit Muthanna Cheppudira and
 the VexFlow authors), imported from its `vexflow/core` entry, which bundles no fonts. Its
 music font is Bravura 1.392 (https://github.com/steinbergmedia/bravura), Copyright (c)
@@ -397,6 +397,27 @@ records remain intact. The original full licence texts are beside the families i
 and in the third-party notices. Pinned source hashes, naming decisions and reproduction are
 recorded in ASSET-MODIFICATIONS.md and `packages/fonts/tools/*.json`.
 
+### Allo, Geist Serif and Maple Mono
+
+Unicode-range WOFF2 slices of three fonts under SIL OFL 1.1 with no Reserved Font Name, made
+with FontTools 4.63.0 and keeping their names:
+
+- Allo v1.2.5 (https://github.com/joshpuckett/allo), copyright 2026 Josh Puckett and 2016 The
+  Inter Project Authors; its optical size is fixed at the default.
+- Geist Serif of Geist v1.10.0 (https://github.com/vercel/geist-font), copyright 2026 The Geist
+  Project Authors.
+- Maple Mono v8.1 (https://github.com/subframe7536/maple-font), copyright 2022 The Maple Mono
+  Project Authors, without its Chinese characters.
+
+Their licences are beside them in `packages/fonts/hosted/{font1-allo,font1-geistserif,font1-maplemono}/`
+and in the third-party notices; the source hashes are in ASSET-MODIFICATIONS.md.
+
+### Google Sans and TikTok Sans
+
+Google Sans, Google Sans Flex, Google Sans Code and TikTok Sans are open fonts under SIL OFL
+1.1, used unchanged under their own names. Google and TikTok are trademarks of their owners;
+GladOffice is not affiliated with or endorsed by them.
+
 ### BIZ UDGothic
 
 BIZ UDGothic (https://github.com/googlefonts/morisawa-biz-ud-gothic), copyright 2022 The BIZ
@@ -489,11 +510,11 @@ manager for websites (`packages/site-content`) reads front matter with the same 
 The Image editor (`packages/image-editor`) loads its extra formats only when a file of that
 format is opened or saved, each served from our own origin: TIFF with UTIF.js (utif2 4.1.0,
 https://github.com/photopea/UTIF.js, MIT, Copyright (c) 2017 Photopea, with pako, MIT AND
-Zlib), PSD with ag-psd 34.1.0 (https://github.com/Agamnentzar/ag-psd, MIT, Copyright (c) 2016
+Zlib), PSD with ag-psd 34.4.6 (https://github.com/Agamnentzar/ag-psd, MIT, Copyright (c) 2016
 Agamnentzar, with pako (MIT AND Zlib) and base64-js (MIT)), animated GIF with gifenc 1.0.3,
 the frames of an animated GIF with gifuct-js 2.1.2 (https://github.com/matt-way/gifuct-js,
 MIT, Copyright (c) 2015 Matt Way, with js-binary-schema-parser 2.0.3, MIT, by the same
-author), and AVIF with the encoder of jSquash 2.1.1 (https://github.com/jamsinclair/jSquash,
+author), and AVIF with the encoder of jSquash 3.0.0 (https://github.com/jamsinclair/jSquash,
 Apache License 2.0), a WebAssembly build of libavif 1.0.1 (BSD-2-Clause) and libaom 3.7.0
 (BSD-2-Clause, with the Alliance for Open Media Patent License 1.0). A page of a PDF is drawn
 by the PDF editor's PDFium build (@embedpdf/pdfium 2.15.1,
@@ -507,6 +528,17 @@ The desktop app (`apps/desktop`) encodes AVIF natively with ravif 0.13.0
 contributors, with the Alliance for Open Media Patent License 1.0), unmodified Cargo crates
 listed with their full licences in the desktop's native notices
 (`docs/spec/desktop-native-notices.md`).
+
+### QR codes
+
+The QR code tool and the Design editor make QR codes (`packages/tools-core`) with
+qrcode-generator 2.0.4 (https://github.com/kazuhikoarase/qrcode-generator, MIT, Copyright (c)
+2009 Kazuhiko Arase). The tool reads them with zxing-wasm 3.1.9
+(https://github.com/Sec-ant/zxing-wasm, MIT, Copyright (c) 2023 Ze-Zheng Wu), a WebAssembly
+build of ZXing-C++ 3.2.2 (https://github.com/zxing-cpp/zxing-cpp, Apache License 2.0) with
+stb_image (https://github.com/nothings/stb, MIT or public domain), unmodified, served from our
+own origin and loaded only when a code is read. The command line and MCP server (`everyday`) use
+both, with the WebAssembly file in their package.
 
 ### SVG editor boolean operations
 
@@ -752,6 +784,16 @@ in the third-party notices.
 
 ## Data
 
+### Public holidays
+
+The Dates tool's public holidays (`packages/tools-core/src/holidays/data`) are made from
+python-holidays 0.111 (https://github.com/vacanza/holidays), Copyright (c) Vacanza Team and
+individual contributors, dr-prodigy and ryanss, under the MIT License, by the generator of AHCal,
+Copyright (c) 2026 AHCal contributors, also under the MIT License. Mainland China's days off and
+make-up working days are those of the notices of the General Office of the State Council. English
+names of states and provinces are from Unicode CLDR 47, under the Unicode License V3. The full
+texts are in the third-party notices. What was changed: ASSET-MODIFICATIONS.md.
+
 ### Windows time zone names
 
 The Calendar viewer (`packages/viewer-calendar/src/windows-zones.json`) maps Windows time zone
@@ -761,6 +803,15 @@ Copyright © 1991-2013 Unicode, Inc., under the Unicode License V3, whose full t
 third-party notices. `tools/windows-zones.mjs` extracts the rows; the names are unchanged.
 Other components under the Unicode License, such as the Unicode Character Database tables
 inside HarfBuzz, are listed with it in the third-party notices.
+
+### Time zones and their cities
+
+Tools › Time zones (`packages/tools-core/src/zones/places.json` and `cities/*.json`) names the time
+zones, their countries and their cities in the interface languages with data taken from Unicode
+CLDR 49.1 (https://github.com/unicode-org/cldr-json, the packages `cldr-bcp47`, `cldr-core` and
+`cldr-dates-full`), Copyright © 2001–2026 Unicode, Inc., under the Unicode License V3, whose full
+text is in the third-party notices. `packages/tools-core/tools/zone-places.mjs` extracts them; the
+names are unchanged.
 
 ### Microsoft PowerPoint built-in table style XML
 

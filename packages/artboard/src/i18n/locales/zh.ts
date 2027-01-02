@@ -3464,5 +3464,5 @@ export default {
   'No steady beat was heard in the music, so the photos change at even times.':
     '音乐中未检测到稳定的节拍，因此照片按均匀间隔切换。',
   'This browser cannot draw some of the blurs, shadows and color changes in a video, so they are missing. Chrome, Edge and Firefox can.':
-    '此浏览器无法绘制视频中的部分模糊、阴影和颜色变化，因此这些效果缺失。Chrome、Edge 和 Firefox 可以。',
+    '此浏览器无法绘制视频中的部分模糊、阴影和颜色变化，因此这些效果缺失。Chrome、Edge和Firefox可以。',
 } satisfies Record<keyof typeof en, string>

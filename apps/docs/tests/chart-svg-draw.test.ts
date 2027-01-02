@@ -74,7 +74,7 @@ describe('chart svg drawing', () => {
     })
     // the Beta point (null x) is dropped, not plotted at index 2 (series 0 marks points with diamonds)
     const markers = [...dom.querySelectorAll('polygon')]
-    expect(markers.length).toBe(2)
+    expect(markers.length).toBe(3) // and the one in the legend
     const labels = [...dom.querySelectorAll('.doc-chart-axis-label')].map((t) => t.textContent)
     expect(labels).toContain('Alpha')
     expect(labels).toContain('Gamma')
@@ -108,10 +108,10 @@ describe('chart svg drawing', () => {
     const polygons = [...dom.querySelectorAll('polygon')]
     expect(polygons.length).toBe(2)
     // the top series' upper edge sits on the 100% line at both categories
-    const topLine = dom.querySelectorAll('polyline')[1]
-    const ys = topLine
+    const ys = polygons[1]
       .getAttribute('points')!
       .split(' ')
+      .slice(0, 2)
       .map((p) => Number(p.split(',')[1]))
     expect(ys[0]).toBeCloseTo(ys[1], 3)
     const hundred = [...dom.querySelectorAll('.doc-chart-axis-label')].find(
@@ -247,6 +247,33 @@ describe('chart svg drawing', () => {
     expect(texts).toContain('25%')
     expect(texts).toContain('50%')
     expect([...solid.querySelectorAll('text')].map((t) => t.textContent)).not.toContain('50%')
+  })
+
+  it('a tilted pie is flat and has a side under its lower rim', () => {
+    const pie: ChartDisplay = {
+      partPath: 'word/charts/chart1.xml',
+      kind: 'pie',
+      noLegend: true,
+      categories: ['A', 'B', 'C', 'D'],
+      series: [{ values: [1, 1, 1, 1] }],
+      tilt: 30,
+    }
+    const arcs = (dom: HTMLElement) =>
+      [...dom.querySelectorAll('path:not(.doc-chart-side)')].map((p) =>
+        p.getAttribute('d')!.split(/[ ,]+/).filter(Number).map(Number),
+      )
+    const dom = draw(pie)
+    // the two slices at the back have no side, and are drawn first
+    expect(dom.querySelectorAll('.doc-chart-side')).toHaveLength(2)
+    expect(dom.querySelector('path')!.classList.contains('doc-chart-side')).toBe(false)
+    const [[, , , , rx, ry]] = arcs(dom) as [number[]]
+    expect(ry! / rx!).toBeCloseTo(0.5)
+    expect(draw({ ...pie, explosionPct: 20 }).querySelectorAll('.doc-chart-side')).toHaveLength(10)
+    expect(draw({ ...pie, tilt: undefined }).querySelector('.doc-chart-side')).toBeNull()
+    // turned a quarter, the first slice starts on the right
+    const [[cx, cy, x, y]] = arcs(draw({ ...pie, tilt: undefined, sliceStart: 90 })) as [number[]]
+    expect(x! - cx!).toBeGreaterThan(50)
+    expect(y).toBeCloseTo(cy!)
   })
 
   it('stacks stacked line series on the running total', () => {
@@ -536,6 +563,235 @@ describe('chart geometry of Word', () => {
     const x = (i: number) => Number(bars[i].getAttribute('x'))
     expect(Number(bars[0].getAttribute('width')) / slot).toBeCloseTo(1 / 5.73, 3)
     expect((x(4) - x(0)) / slot).toBeCloseTo(1.27 / 5.73, 3)
+  })
+
+  describe('axes', () => {
+    const axes = {
+      xAxis: { line: '868686', ticks: 'out' },
+      yAxis: { line: '868686', ticks: 'out' },
+    }
+    const chart = (extra: Partial<ChartDisplay>, ...values: (number | null)[][]): ChartDisplay => ({
+      partPath: 'word/charts/chart1.xml',
+      kind: 'line',
+      noLegend: true,
+      widthPx: 576,
+      heightPx: 336,
+      categories: values[0]!.map((_, i) => `Q${i + 1}`),
+      series: values.map((v) => ({ values: v })),
+      ...(axes as Pick<ChartDisplay, 'xAxis' | 'yAxis'>),
+      ...extra,
+    })
+    const scale = (dom: HTMLElement, anchor = 'end') =>
+      [...dom.querySelectorAll(`.doc-chart-axis-label[text-anchor="${anchor}"]`)].map((l) =>
+        parseFloat(l.textContent!),
+      )
+    /** the first two values and the last of the value axis */
+    const ends = (values: number[]) => [values[0], values[1], values.at(-1)]
+
+    it('a value axis has the steps of Word', () => {
+      // CU005, testAreaChartLoad, stacked-column, UpDownBars, tdf130380, bar-chart-labels
+      expect(ends(scale(draw(chart({}, [320, 310, 180, 330]))))).toEqual([0, 50, 350])
+      expect(ends(scale(draw(chart({ kind: 'area' }, [32, 28, 12]))))).toEqual([0, 5, 35])
+      const stacked = { kind: 'bar', grouping: 'stacked' } as const
+      expect(ends(scale(draw(chart(stacked, [4.3, 6], [8, 2]))))).toEqual([0, 2, 14])
+      const percent = { grouping: 'percentStacked' } as const
+      expect(ends(scale(draw(chart(percent, [1, 2], [3, 1]))))).toEqual([0, 10, 100])
+      expect(ends(scale(draw(chart({ kind: 'area' }, [5, 6]))))).toEqual([4.4, 4.6, 6.2])
+      const across = { ...percent, kind: 'bar', horizontal: true, widthPx: 440 } as const
+      expect(ends(scale(draw(chart(across, [1, 2], [3, 1])), 'middle'))).toEqual([0, 20, 100])
+      // chart-Line: a low chart has fewer
+      const low = { heightPx: 201, grouping: 'stacked' } as const
+      expect(ends(scale(draw(chart(low, [4.3, 6.3], [8, 8]))))).toEqual([0, 5, 20])
+      expect(ends(scale(draw(chart({}, [-0.5, 4.4]))))).toEqual([-1, 0, 5])
+      expect(scale(draw(chart({}, [null, null]))).every(Number.isFinite)).toBe(true)
+    })
+
+    it('bars with a depth stand before the back wall', () => {
+      // 3d-bar-label: the axis ends at the highest bar
+      const depth = { x: 0.5, y: 0.25, gap: 1 }
+      const bars = { kind: 'bar', yAxis: { gridLine: 'd9d9d9' } } as const
+      const num = (el: Element, name: string) => Number(el.getAttribute(name))
+      for (const horizontal of [false, true]) {
+        const dom = draw(chart({ ...bars, depth, horizontal }, [2, 5]))
+        const values = scale(dom, horizontal ? 'middle' : 'end').filter(Number.isFinite)
+        expect(ends(values)).toEqual([0, horizontal ? 0.5 : 1, 5])
+        const [bar] = dom.querySelectorAll('rect')
+        const deep = num(bar, horizontal ? 'height' : 'width')
+        const [slant, wall] = dom.querySelectorAll('.doc-chart-grid')
+        // the floor is a bar and its gap deep
+        expect(num(slant, 'x2') - num(slant, 'x1')).toBeCloseTo(deep)
+        expect(num(slant, 'y1') - num(slant, 'y2')).toBeCloseTo(deep / 2)
+        expect(num(wall, 'x1')).toBeCloseTo(num(slant, 'x2'))
+        // a top and a side for each bar, darker than its front
+        const faces = [...dom.querySelectorAll('polygon')]
+        expect(faces).toHaveLength(4)
+        expect(new Set(faces.map((f) => f.getAttribute('fill'))).size).toBe(2)
+        expect(faces[0].getAttribute('fill')).not.toBe(bar.getAttribute('fill'))
+      }
+      expect(draw(chart(bars, [2, 5])).querySelector('polygon')).toBeNull()
+    })
+
+    it('a value axis keeps the ends and the step the file gives', () => {
+      const given = (yAxis: object, ...values: number[]) =>
+        scale(draw(chart({ yAxis: { ...axes.yAxis, ...yAxis } } as Partial<ChartDisplay>, values)))
+      expect(given({ min: 0, max: 900, step: 300 }, 133, 816)).toEqual([0, 300, 600, 900])
+      expect(given({ max: -50 }, -69.8, -52)).toEqual([-75, -70, -65, -60, -55, -50])
+      // a step that would draw thousands of lines, and ends the wrong way round, are left out
+      expect(given({ step: 0.001 }, 320)).toHaveLength(8)
+      expect(ends(given({ min: 500 }, 320))).toEqual([0, 50, 350])
+      const points = chart({ kind: 'scatter', yAxis: { max: 10 } }, [5, 20])
+      points.series[0]!.xValues = [1, 2]
+      points.categories = []
+      expect(draw(points).querySelectorAll('polygon')).toHaveLength(1)
+      // an end inside the values cuts them off there; it is not given up for theirs
+      expect(ends(given({ max: 10 }, 12, 18))).toEqual([0, 1, 10])
+      expect(ends(given({ min: -10 }, -12, -18))).toEqual([-10, -9, 0])
+    })
+
+    it('a line to a value beyond the axis is cut at the edge of the plot, without a marker', () => {
+      const yAxis = { min: 0, max: 10 }
+      const markers = (dom: Element) => dom.querySelectorAll('circle').length
+      const line = chart({ kind: 'line', markers: true, yAxis }, [5, 15, 5])
+      line.series[0]!.symbol = 'circle'
+      const xy = chart({ kind: 'scatter', markers: true, yAxis }, [5, 15, 5])
+      Object.assign(xy.series[0]!, { xValues: [1, 2, 3], line: true, symbol: 'circle' })
+      xy.categories = []
+      for (const dom of [draw(line), draw(xy)]) {
+        expect(markers(dom)).toBe(2)
+        const drawn = dom.querySelector('svg svg polyline')!
+        const ys = drawn
+          .getAttribute('points')!
+          .split(' ')
+          .map((p) => Number(p.split(',')[1]))
+        const top = Number(drawn.parentElement!.getAttribute('y'))
+        // 15 is as far above the edge as 5 is below it
+        expect(top - ys[1]!).toBeCloseTo(ys[0]! - top)
+      }
+      // nothing is cut where every value is on the axis
+      expect(draw(chart({ kind: 'line', yAxis }, [5, 10])).querySelector('svg svg')).toBeNull()
+    })
+
+    it('a line over columns keeps the points beyond the last column', () => {
+      const dataTable = { keys: false, horz: true, vert: true, outline: true }
+      const dom = draw({
+        ...chart({ kind: 'bar', dataTable }, [1, 2]),
+        categories: [],
+        lines: [{ name: 'Rate', values: [3, 1, 2] }],
+      })
+      expect(dom.querySelector('polyline')!.getAttribute('points')!.split(' ')).toHaveLength(3)
+      const texts = [...dom.querySelectorAll('text')].map((l) => l.textContent)
+      expect(texts.slice(texts.lastIndexOf('Rate') + 1).slice(0, 3)).toEqual(['3', '1', '2'])
+    })
+
+    it('a plot with its own layout stands where the file says', () => {
+      const plotBox = { x: 0.25, y: 0.1, w: 0.5, h: 0.6 }
+      const lined = chart({ plotBox, yAxis: { gridLine: 'd9d9d9' } }, [3, 4])
+      const area = draw(lined).querySelectorAll('.doc-chart-grid')
+      const ys = [...area].map((l) => Number(l.getAttribute('y1')))
+      expect(Number(area[0]!.getAttribute('x1'))).toBeCloseTo(144)
+      expect(Number(area[0]!.getAttribute('x2'))).toBeCloseTo(432)
+      expect(Math.min(...ys)).toBeCloseTo(33.6)
+      expect(Math.max(...ys)).toBeCloseTo(235.2)
+      const pie = draw(chart({ kind: 'pie', plotBox }, [1, 1])).querySelector('path')!
+      const [, cx, cy, , , , , radius] = pie.getAttribute('d')!.split(' ').map(Number)
+      expect([cx, cy, radius].map((n) => Math.round(n! * 10) / 10)).toEqual([288, 134.4, 100.8])
+    })
+
+    it('a legend and a title with their own layout stand where the file says', () => {
+      const keys = (legendBox: ChartDisplay['legendBox']) => {
+        const dom = draw(chart({ kind: 'bar', noLegend: undefined, legendBox }, [1], [1], [1]))
+        return [...dom.querySelectorAll('rect')].slice(-3).map((r) => {
+          const [x, y, h] = ['x', 'y', 'height'].map((a) => Number(r.getAttribute(a)))
+          return [x!, y! + h! / 2] as const
+        })
+      }
+      // tdf129095: one row, the free width shared out; tdf115630: one column over the height
+      const row = keys({ x: 0, y: 0.8, w: 1, h: 0.1 })
+      expect(row[1]![0] - row[0]![0]).toBeCloseTo(row[2]![0] - row[1]![0])
+      expect(row[0]![0]).toBeGreaterThan(40)
+      expect(new Set(row.map(([, y]) => y)).size).toBe(1)
+      expect(Math.abs(row[0]![1] - 0.85 * 336)).toBeLessThan(2)
+      const column = keys({ x: 0.7, y: 0.25, w: 0.12, h: 0.5 })
+      expect(new Set(column.map(([x]) => x)).size).toBe(1)
+      expect(column[1]![1] - column[0]![1]).toBeCloseTo(56)
+      expect(JSON.stringify(renderChartSpec({ ...word, titleX: 0.2 }))).toContain(
+        'margin-left:115px',
+      )
+    })
+
+    it('a line has the width, the bows and the markers of the file', () => {
+      const look = { linePt: 1.5, symbol: 'circle', symbolPt: 7.5 }
+      const dom = draw({
+        ...chart({ markers: true }, [1, 2, 3], [3, 2, 1]),
+        series: [
+          { values: [1, 2, 3], ...look },
+          { values: [3, 2, 1], symbol: 'none', smooth: true },
+        ],
+      })
+      expect(dom.querySelector('polyline')!.getAttribute('stroke-width')).toBe('2')
+      expect([...dom.querySelectorAll('circle')].map((c) => c.getAttribute('r'))).toEqual(
+        Array(3).fill('5'),
+      )
+      const smooth = dom.querySelector('path')!
+      expect(smooth.getAttribute('stroke-width')).toBe('3')
+      expect(smooth.getAttribute('d')!.match(/C/g)).toHaveLength(2)
+      expect(dom.querySelectorAll('rect')).toHaveLength(0)
+    })
+
+    it('lines over columns are measured on the axis at the right', () => {
+      const dom = draw({
+        ...chart({ kind: 'bar' }, [1, 2]),
+        noLegend: false,
+        rightAxis: { ticks: 'out', line: '868686' },
+        lines: [{ name: 'Rate', values: [40, 80], right: true, symbol: 'none' }],
+      })
+      expect(ends(scale(dom))).toEqual([0, 0.5, 2.5])
+      expect(ends(scale(dom, 'start').filter((v) => !Number.isNaN(v)))).toEqual([0, 10, 90])
+      const ys = dom
+        .querySelector('polyline')!
+        .getAttribute('points')!
+        .split(' ')
+        .map((p) => Number(p.split(',')[1]))
+      const ticks = [...dom.querySelectorAll('.doc-chart-tick')].map((l) =>
+        Number(l.getAttribute('y1')),
+      )
+      const [top, foot] = [Math.min(...ticks), Math.max(...ticks)]
+      expect((foot - ys[1]!) / (foot - top)).toBeCloseTo(80 / 90, 1)
+      expect([...dom.querySelectorAll('text')].map((l) => l.textContent)).toContain('Rate')
+    })
+
+    it('tick marks stand on the axis lines, between the categories', () => {
+      const ticks = (c: ChartDisplay) =>
+        [...draw(c).querySelectorAll('.doc-chart-tick')].map((l) =>
+          ['x1', 'y1', 'x2', 'y2'].map((a) => Number(l.getAttribute(a))),
+        )
+      const both = ticks(chart({ kind: 'bar' }, [3, 4, 5, 6]))
+      const down = both.filter(([x1, , x2]) => x1 === x2)
+      // five places around four categories, 0 to 7 on the other axis
+      expect([down.length, both.length]).toEqual([5, 13])
+      expect(down.every(([, y1, , y2]) => Math.abs(y1! - y2! - 4.23) < 0.01)).toBe(true)
+      const yAxis = { line: '868686', ticks: 'cross' } as const
+      const cross = ticks(chart({ xAxis: {}, yAxis }, [3, 4]))
+      expect(cross.every(([x1, , x2]) => Math.abs(x2! - x1! - 8.45) < 0.01)).toBe(true)
+      expect(ticks(chart({ xAxis: { line: '868686' }, yAxis: { ticks: 'out' } }, [3]))).toEqual([])
+    })
+
+    it('an area with its categories on the edges fills the plot', () => {
+      const dom = draw(chart({ kind: 'area', midCat: true }, [32, 28, 12]))
+      const grid = dom.querySelector('.doc-chart-tick')!.parentElement!
+      const area = grid.querySelector('polygon')!
+      const xs = area
+        .getAttribute('points')!
+        .split(' ')
+        .map((p) => Number(p.split(',')[0]))
+      const marks = [...dom.querySelectorAll('.doc-chart-tick')]
+        .filter((l) => l.getAttribute('x1') === l.getAttribute('x2'))
+        .map((l) => Number(l.getAttribute('x1')))
+      expect(marks).toHaveLength(3)
+      expect([Math.min(...xs), Math.max(...xs)]).toEqual([marks[0], marks[2]])
+      expect(area.getAttribute('fill-opacity')).toBeNull()
+      expect(dom.querySelector('polyline')).toBeNull()
+    })
   })
 
   it('draws a title regular only when the file says so', () => {

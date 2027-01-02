@@ -41,6 +41,17 @@ describe('filter conditions (docs/spec/sheets-agent.md, Filter by condition)', (
       true,
     ])
 
+    // what is not equal is what equal leaves out, a code (001) and a number as text too
+    const shown = (value: string, cells: (string | number | null)[]) =>
+      cells.filter((cell) =>
+        customFiltersMatch(customFilters({ filters: [{ operator: 'notEqual', value }] }), cell),
+      )
+    expect(shown('001', ['001', '002', null])).toEqual(['002', null])
+    expect(shown('5', ['5', 5, 6])).toEqual([6])
+    expect(shown('closed', ['Closed', 'Open'])).toEqual(['Open'])
+    // Excel writes "not blank" as not equal to a space
+    expect(shown(' ', ['a', 0, '', null])).toEqual(['a', 0])
+
     const band = customFilters({
       and: true,
       filters: [

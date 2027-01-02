@@ -152,7 +152,9 @@ the text width of the default paper`; `packages/markdown-docx/tests/markdown-doc
   (`tdf166553`, `tdf153964_numberingAfterBreak14`). Only a column break with no text after it
   moves the next paragraph; one with no text before it moves the whole paragraph
   (`docs-columns.md`). The break ends the line of the text before it, formatted or not; first in
-  its paragraph it has no line. In a table Word ignores it (`tdf163178`).
+  its paragraph it has no line, but alone in its paragraph it has one, at the top of the next
+  column. A picture in the line counts as text here. In a table Word ignores the break
+  (`tdf163178`).
 - **A section without `w:type` starts a new page** (next page is the default), also when the
   sections before it hold no content and a continuous section sits between them: the
   block-less leading sections keep page 1 and the section opens page 2 (`fdo81380`).
@@ -256,7 +258,9 @@ text breaks the page before the picture`
 - `apps/docs/tests/pagination-column-breaks.test.ts`: `a column break inside a paragraph moves
 the text after it to the next column`, `from the last column the column break turns the page`,
   `in a single-column section the column break turns the page`, `measureBlocks reports a column
-break with text on both sides as an inner cut, not a break after the paragraph`
+break with text on both sides as an inner cut, not a break after the paragraph` (and with a
+  picture before or behind it); E2E `docs-columns.spec.ts`: `a column break alone in its paragraph, or
+behind a picture, moves only what follows it`
 - `apps/docs/tests/page-break-run-rpr.test.ts`: `a column break is hidden where it would add a line,
 and ends the line of text before it`
 - `apps/docs/tests/pagination-section-starts.test.ts`: `a final section without a type after a
@@ -312,8 +316,33 @@ break before a line that opens with a superscript still gets its page gap`
   was a dashed line without room. It still is where the line that goes on stands in a table within
   the cell, which has no position of its own.
 
+- **Canvas and print turn the page at the same paragraph.** Both measure the text with no page gap in
+  it (`.measuring-natural`): a gap keeps the space after one paragraph and the space before the next
+  from sharing their room, so the canvas measured more than print does, and by where the turns of the
+  pass before had been. `roomAtTurn` then divides the room between the two: what is above the turn
+  ends the page, and may run into the bottom margin as Word lets it; what is below begins the next
+  page. At a turn that is not the start of a section nothing is below it: Word drops the space before
+  of a page's first paragraph (45 of the 49 such turns found in Word's PDFs of files in compatibility
+  mode 15; the other 4 are in files with odd headers). (16 paragraphs of 60 words with 9 and 24 pt
+  between them: 180 of the 960 words stood on another page than in print, and every page was 27 px
+  higher than its paper.)
+  A paragraph with "page break before" clears a picture or box that hangs below the page before, which
+  no longer reaches it on paper. At an ordinary turn, which is not known while measuring, such a box
+  still narrows the first lines of the next page.
+- **The room before a section that begins a page** is divided as if its first paragraph still stood
+  below the one before: that one keeps its space after, and the new page begins with the rest
+  (`foldSectionLeads`, once for the canvas, print and the page numbers of headings). Word shows
+  24 pt before and 9 after as 15 on the new page (`c3a8d920d05f` page 10, `5d7f35fbaaf4` page 14), and
+  the whole space before only where nothing stands after the paragraph above (`f2fcad974a48`,
+  `f930887d8291`). With the whole 24 pt the figure and the caption of that page 10 do not fit on it.
+  The rest takes room on the new page. A page break at the same place drops it, as before.
+
 Tests: `apps/docs/tests/page-gap-full-sheet.test.ts`: `when a page break inside a paragraph ends it
-early`, `when the turn falls in a row whose cells all go on`
+early`, `when it ends between two spaced paragraphs`, `when the turn falls in a row whose cells all
+go on`; `e2e/web/docs-columns.spec.ts`: `the canvas has every word where print has it: kept
+paragraphs with space before and after, in one column`, `… a paragraph that begins a page behind a picture that hangs below its text`, `… spaced paragraphs in sections that begin a
+page`; `apps/docs/tests/anchor-shift-measure.test.ts`: `the room before a section that begins a page is
+divided as in Word`
 
 - **A pagination pass never moves the selection.** Gap and cut decorations change by
   history-free meta transactions that keep the document and the selection, and ProseMirror
@@ -405,7 +434,13 @@ document through its editor, which puts the selection back with it`
   holds it, and a copied note keeps it hidden.
 - **Tracked deletions.** A note whose text is a tracked deletion (`w:delText`, its reference
   deleted with it) is not an empty entry: its text is shown struck through, as Word's
-  markup view does; the note's editable text holds the live text only.
+  markup view does; the note's editable text holds the live text only. Where the view hides the
+  change of a note's mark (a deleted one in the final views, an inserted one in Original), the page
+  has no such note, and the other marks keep their numbers (`RP050`, `tdf141660`): `a note whose mark
+is a tracked change goes where the view hides the change` in `apps/docs/tests/note-marks-view.test.ts`.
+  So it is with the marks in a deleted or inserted row, cell or block (`a note goes with the deleted or
+inserted row its mark stands in`, same file), and the notes that stay keep the line of their own
+  mark (`a mark the view hides takes no note band from the marks after it`, same file).
 
 Tests:
 
@@ -539,7 +574,56 @@ their VML twins, as Word draws them.
   (Word's patterns in line widths: `dash` 4-3, `lgDash` 8-3, `sysDash` 3-1, `dot` 1-3, `sysDot`
   1-1 and the dash-dot mixes; a VML stroke's `dashstyle` the same), in the `a:ln` colour (scheme colours included) before the style's
   `a:lnRef`. A box thinner than its stroke grows about the line's centre so the stroke is not cut,
-  and a line no taller than its stroke is drawn level.
+  and a line no taller than its stroke is drawn level. One that leans by up to 3 px over its whole
+  height is drawn upright, in the 12 px band of a vertical line, so its arrowhead is whole.
+- **Turned text in a text box.** The text runs down or up the box as `wps:bodyPr vert` or the VML
+  `layout-flow` says, also while it is edited; its lines are as long as the box is high, and such a
+  box does not grow with its text. Not yet: the spacing between its paragraphs, and text boxes of a
+  header.
+- **Shapes in a line of text.** A shape without text that stands inline among words (a rule across the
+  paragraph, `128197_compat15`) is drawn at its place, from the VML twin in `mc:Fallback`; its XML is
+  saved as it was. One without such a twin is not drawn. Words beside a VML shape that draws nothing
+  (an empty text box without line or fill) or that we cannot draw stay an editable paragraph or list
+  item, not an "Embedded object" card. A floating `v:line` or straight connector (shape type 32;
+  `glad/vml-line.ts`) is drawn at its place on the page or beside its paragraph as an anchored
+  picture of its run, turned, dashed and with filled arrowheads as the file says; one placed by a
+  keyword is not. In a table cell it is drawn over the cell, unless it is placed from the page. A
+  paragraph with such a line can be edited, and a save keeps all its words and marks; words that
+  share a run with a note's mark get a run of their own, in every paragraph. A paragraph that only
+  anchors floating drawings keeps its empty line, as high as its mark says.
+- **Pictures beside a paragraph with space before.** A run picture without text wrapping counts its Y
+  from above the paragraph's own space before, as Word measures it in every compatibility mode
+  (`tdf160049_anchorMargin14` and `15`); space before that only the style gives is not counted.
+- **Pictures in the line beside floating drawings.** When a paragraph anchors VML boxes and drawings,
+  the picture that stands in its line is drawn there with the paragraph's words.
+- **VML groups.** A floating `v:group` is drawn shape by shape, with or without text in it: its
+  pictures, straight-sided shapes, text boxes and lines. The group may be placed from the page or its
+  margins; its shapes then stay at that place on the page like a page-relative text box.
+- **VML places.** `margin-left` and `margin-top` of a floating VML shape, picture or group are read in
+  every unit Word writes (`216pt`, `4in`, `0`).
+- **Shape fills.** A text box or shape is filled with its linear gradient (`a:gradFill` with `a:lin`;
+  a VML `v:fill type="gradient"` with its `color2`, `colors`, `angle` and `focus`), and a fill with
+  an opacity below 1 lets what is behind it show. The model keeps the gradient beside the one
+  colour it stands for (`fill`): another colour chosen for the shape replaces it, and an unchanged
+  one is saved as it was. Not yet: path gradients (one average colour) and the gradients of shapes in
+  a header.
+- **Shadows.** A shape or text box with a fill or an outline, and a picture, has its outer shadow
+  (`a:outerShdw`, VML `v:shadow`) at its distance, direction, blur, colour and opacity; it falls the
+  same way when the shape is turned. A glow (`a:glow`) without a shadow is drawn as one that falls
+  nowhere, as wide as its radius, full in colour over half of it. Display only, saved as it was.
+  Not yet: shadows that are scaled or slanted (`sx`, `kx`, a VML `matrix`), those of shapes in a header and of text alone.
+- **Shapes in the theme's styles.** A gallery shape without a fill or effect of its own has the
+  gradient and the shadow its `a:fillRef` and `a:effectRef` point at in the theme
+  (`glad/theme-styles.ts`), in the colour the reference names. `a:satMod` is not counted, so a pale
+  stop is a little greyer than Word's.
+- **Pictures in a line of text** show their colours (`a:lum`, `a:grayscl`, `a:biLevel`) and only what
+  their crop leaves (`a:srcRect`), like a picture with a paragraph of its own. The crop is drawn with
+  `object-view-box`, which Chromium has: Firefox and Safari show the whole picture squeezed, as
+  before. An HTML or EPUB export cuts the data itself, so that the hidden part is not in the file
+  (`what a crop cuts off a picture stays out of the HTML file and the book`). A picture's outline may have a theme colour, and a picture cut to a `roundRect` or an
+  `ellipse` has round corners; the other shapes a picture can be cut to are not drawn.
+- **Preset adjustments.** A preset shape is drawn with its own `a:avLst` values (the point of a
+  `homePlate`, the corners of a `roundRect`, the depth of a star).
 - **Groups and canvases.** Children of a group (`wpg:wgp`, nested `wpg:grpSp`) map through each
   group's `chOff`/`chExt` onto its `off`/`ext`, sizes included (mapped from the child's own `a:ext`,
   never from a rounded pixel size). A drawing canvas (`wpc:wpc`) places its shapes and
@@ -557,7 +641,8 @@ their VML twins, as Word draws them.
 - **Right-to-left paragraphs of a text box** start at the right, in a box edited in place and in
   one drawn from its model.
 - **VML shape types.** A `v:shape` whose type's path has formulas (a triangle, a chevron) is drawn
-  as that type at its default adjust values, not as its box, also in a group.
+  as that type at its default adjust values, not as its box, also in a group. A path of its own may
+  have Bézier curves and start at any `coordorigin`; one with arcs is not drawn.
 - **Arrowheads** are filled triangles in the line's colour, as Word's `triangle`, `stealth` and
   the others nearly are; only `type="arrow"` is two open strokes.
 - **Flips.** A shape flipped left to right has its outline mirrored and its text as it was; one
@@ -572,6 +657,37 @@ Tests (`packages/docx-engine/tests/drawing-shapes-fidelity.test.ts`):
 - `a centred square-wrapped text box floats at the column centre` (it keeps Word's plain Square
   wrap in the Wrap Text control: `apps/docs/tests/floating-z-order.test.ts`, `shapeWrapOf reads
 the mode out of the box fields`)
+- `a shape in a line of text is drawn there from its VML twin, and keeps its XML`, `words
+beside a VML shape that draws nothing stay a paragraph of their own kind`, `a floating VML line is
+drawn from its run, with words beside it or alone`, `a floating VML line in a table cell is drawn over the cell and takes no
+room`, `a VML group without text is drawn shape by shape, at its place on the page`, `a VML group
+beside words, or with a space in its style, is drawn whole at its place`, `a picture in the line
+beside a floating VML connector is shown`
+- `packages/docx-engine/tests/vml-line-roundtrip.test.ts`: `an edit beside a floating VML line keeps
+…, or the paragraph is protected` (one a kind of content), `a comment keeps its words beside a
+floating VML line`; `packages/docx-engine/tests/vml-body-shapes.test.ts`: `is a line over the
+paragraph own empty line, not an object chip`, `keeps its dashes and its arrowhead`
+- `packages/docs-core/tests/run-picture-align.test.ts`: `a picture counts its Y from above the space
+before of its paragraph, as Word does`
+- `packages/docx-engine/tests/vml-textbox.test.ts`: `reads which way the text of a box runs`;
+  `packages/docs-core/tests/textbox-wordart.test.ts`: `turned text runs down or up its box, in lines as
+long as the box is high`; `packages/docx-engine/tests/shape-display.test.ts`: `a line that leans by a
+pixel is drawn in the band of a vertical one`
+- `packages/docx-engine/tests/vml-textbox.test.ts`: `keeps the picture in the line of a paragraph that
+also anchors a picture and a box`
+- `packages/docx-engine/tests/vml-textbox.test.ts`: `reads a place in whole inches and a nought
+without a unit, as Word writes them`
+- `a linear gradient is read with its stops, its angle and the one colour it stands for`, `a VML
+gradient has the colours between its two, and a VML fill its opacity`, `a shape in the
+theme's styles has the theme's gradient in its own colour, and its shadow`, `a shadow is read with its
+offset, blur and colour, and a slanted one is left out`, `a preset shape keeps its own
+adjustments`; in `apps/docs/tests/shape-svg.test.ts` `a gradient is painted until the fill is
+another colour`, `a clear fill lets what is behind it show`, `a shadow falls the same way beside a
+turned shape, a picture or a preset`, `a preset is drawn with its own adjustments`
+- `apps/docs/tests/image-rotation.test.ts`: `a picture in a line of text shows only what its crop
+leaves`, `the round corners of a picture are those of its crop window, else its own`
+- `packages/docx-engine/tests/image-wrap.test.ts`: `reads the round corners and the shadow of a
+picture`
 - `a thick long-dashed connector keeps its width, dash and own colour`
 - `apps/docs/tests/image-page-relative.test.ts`: `a top-and-bottom picture sits at its
 page-relative X, not centred`, `a top-and-bottom picture at a page Y sits below the anchor
@@ -588,6 +704,8 @@ outside its box`
 - `packages/docs-core/tests/textbox-wordart.test.ts`: `a right-to-left paragraph of a text box starts
 at the right`
 - `packages/docx-engine/tests/wordart-vml.test.ts`: `a shape of a group is outlined at its own stroke weight, else 1 px`
+- `packages/docx-engine/tests/vml-shape-svg.test.ts`: `draws a path of curves from the corner its
+coordinates start at`
 - `packages/docx-engine/tests/vml-shape-svg.test.ts`: `a shape type's path with formulas is drawn at
 its default adjust values`
 - `apps/docs/tests/shape-svg.test.ts`: `a line's arrowhead is filled in its colour and the line ends
@@ -622,12 +740,23 @@ shape`, `an outline takes the width of its line`
   wide and its text starts `0.81 f` after the key's left edge.
 - **Room.** The size of a chart, title included, is what the file says: a resize in one direction
   keeps the other. The plot keeps at least a quarter of it each way. The title takes at most 0.55 of
-  the height, in whole lines; then category labels, data table, legend and axis titles are asked in
-  that order, and one that finds no room is left out. A side legend sets its entries closer, then
+  the height, in whole lines; then the data table or, without one, the category labels, the legend and
+  the axis titles are asked in that order, and one that finds no room is left out. A side legend sets its entries closer, then
   leaves out the last; a name too long for its place is cut with an ellipsis; a pie shrinks for the
   labels beside it. Tests: `apps/docs/tests/chart-room.test.ts`.
 - **Bars.** With `n` series, a bar is `1 / (n - (n - 1) overlap + gap)` of its slot, from
   `c:gapWidth` (150 when absent) and `c:overlap` (0).
+- **Axes**, as Word scales a value axis the file gives no numbers for: 5 % of room beyond the values,
+  then steps of 1, 2 or 5 (times ten), at most ten of them and no closer than `1.9 f` upright or
+  `3.2 f` side by side. It starts at zero, unless the values differ by less than a sixth of the
+  largest. The ends and the step the file gives (`c:min`, `c:max`, `c:majorUnit`) are kept, also when
+  values lie beyond them: a line to such a value is cut at the plot's edge and the value has no
+  marker (`a line to a value beyond the axis is cut at the edge of the plot, without a marker`). A
+  plot with a manual layout of its own (`c:layoutTarget` inner) stands in that place. Major tick
+  marks are 3.17pt long, outside unless the file says inside, across or none; on a category axis they stand between the categories. Where the value axis crosses at the
+  categories (`midCat`), the first and last one of a line or area chart stand on the plot's edges.
+  An area is filled with its full colour, without an outline. Tests:
+  `apps/docs/tests/chart-svg-draw.test.ts`, axes.
 - Editing a native chart title creates it when absent or empty and leaves axis titles alone.
   Acceptance (`packages/docx-engine/tests/glad/chart-old-names.test.ts`):
   `adding a chart title leaves the axis title alone`.
@@ -636,9 +765,43 @@ shape`, `an outline takes the width of its line`
   so a double-click opens nothing to edit and `edit_chart` refuses with the reason. One just
   inserted can be edited until the document is opened again.
 
-Not yet: 3-D charts (`c:bar3DChart`, `c:view3D`) draw as 2-D; a lone anchored chart without
-text keeps its flow place; tick marks, a manual layout (`c:manualLayout`), and an axis title
-that runs over more than one line.
+- **Manual layout.** A legend with a place of its own fills it with as many columns as fit, each as
+  wide as the longest entry; the free width is shared out beside and between them, the height among
+  the rows. A title starts at the left edge the file gives. Test: `a legend and a title with their own
+layout stand where the file says` in `apps/docs/tests/chart-svg-draw.test.ts`.
+- **Depth.** The bars of a `c:bar3DChart` with right-angle axes (`c:rAngAx`) are as deep as they are
+  wide (times `c:depthPercent`). A unit of depth goes `sin(rotY)` to the right and `sin(rotX)` up (20
+  and 15 degrees when the file gives none). The floor is a bar and `c:gapDepth` (150 %) deep, the bar
+  in its middle; the grid stands on the back wall, and the value axis has no room beyond the values.
+  The top is 75 % and the side 60 % as light as the front (`3d-bar-label`, `tdf124243`). Cylinders
+  and cones are drawn as boxes. Tests: `reads the depth of 3-D bars with right-angle axes` in
+  `packages/docx-engine/tests/chart-parse-model.test.ts`, `bars with a depth stand before the back
+wall` in `apps/docs/tests/chart-svg-draw.test.ts`.
+
+- **Lines.** The line of a series in a line, scatter or radar chart has the colour and the width of
+  its `a:ln` (2.25pt when absent, none for `a:noFill`), and its marker the shape and the size of
+  `c:marker` (5pt when absent) with an outline of 0.75pt. With `c:smooth` it passes each point in the
+  direction from the one before to the one after. With lines among the series, every legend key is
+  19.2pt long and the text starts 21.4pt after its left edge. A series the file gives no colour takes
+  the one of its `c:idx`. Test: `a line has the width, the bows and the markers of the file` in
+  `apps/docs/tests/chart-svg-draw.test.ts`.
+- **Combined charts.** Line charts after the first chart of columns, lines or areas are drawn over it
+  and listed in the legend (`ChartDisplay.lines`). Series on a second value axis at the right are
+  measured on that axis, whose labels stand right of the plot. Editing the data changes the first
+  chart only. Tests: `reads the lines and markers of a series, and line charts over the columns` in
+  `packages/docx-engine/tests/chart-parse-model.test.ts`, `lines over columns are measured on the axis
+at the right` in `apps/docs/tests/chart-svg-draw.test.ts`.
+- **3-D pies** (`c:pie3DChart`), looked at from `c:rotX` degrees (30 when absent): the height of the
+  pie is `sin(rotX)` of its width, its side a quarter of the radius times `cos(rotX)`, 60 % as light
+  as the slice. The first slice starts at `c:rotY`, in a flat pie at `c:firstSliceAng`
+  (`pieChartRotation`). Test: `a tilted pie is flat and has a side under its lower rim` in
+  `apps/docs/tests/chart-svg-draw.test.ts`.
+
+Not yet: 3-D bars in perspective, 3-D areas and surfaces draw as 2-D; a lone anchored chart without
+text keeps its flow place; a pie of pie (`c:ofPieChart`) is one pie with all its values; up and down
+bars; a chart in a group; of combined charts, columns over areas, stock charts and a second scatter
+chart, and the title of the right axis; dashed chart lines; logarithmic axes, minor tick marks, the height of a manual layout of the
+title, and an axis title or a legend entry that runs over more than one line.
 
 Tests:
 
@@ -842,6 +1005,9 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   paragraphs it carries the join on (`tdf141660`): `deleted paragraphs between two joined ones carry
 the join on` in `packages/docs-core/tests/word-fidelity-render.test.ts`, `a paragraph whose mark is
 deleted runs on into the next one in the final views` in `apps/docs/tests/track-changes-views-css.test.ts`.
+- A paragraph whose text is all deleted but whose mark stays is an empty line in the final views
+  (`merge_hidden_redline`), as is one typed into an empty paragraph in Original: `a paragraph that
+loses all its words but not its mark keeps an empty line` in both test files.
 - Approximation: the joined line keeps each part's own run formatting and takes the flow's
   paragraph spacing; Word gives the joined paragraph the properties of the last paragraph mark.
 - **Paragraph marks.** Word tracks a paragraph's mark, which is its **end**, apart from its text:
@@ -1202,6 +1368,21 @@ own w:ind, without the level ladder`
   a 20 pt one, 12.2 pt apart in Word's PDF. Laid at the strip's 10.5 pt base they were
   3 px taller together, and the last body line moved to a second page. Shrink-only, like
   the strip base.
+- **Lines.** A line or straight connector of a header or footer is drawn from its VML form, which
+  Word writes beside the newer one too, with its colour, width, dashes and arrowheads
+  (`hfVmlLine`). Test: `a line of a header is drawn from its ends, a connector from its box` in
+  `packages/docx-engine/tests/hf-images.test.ts`.
+- **Shapes without words.** Rectangles, round ones, ellipses, lines and freeforms of a header or
+  footer, alone or in groups, are drawn as one picture (`glad/hf-shape-drawing.ts`), in their own
+  colours or the theme's; a single one Word also wrote as VML is drawn from that, with its gradient
+  and arrowheads. A drawing with any other shape in it is left out whole. Not yet: other presets,
+  gradients (one average colour), dashes, shadows. Test, in the same file:
+  `plain shapes in a group of a header are one picture, in the colours of the theme`.
+- **A picture beside the column pushes nothing.** A header's floating picture with text around it
+  pushes the body below its bottom, but not one that stands wholly beside the text column:
+  `fdo78420`'s tall "Press Release" in the right margin leaves the body at the top margin. Test:
+  `a wrapped floating header image still floors the DOM measure, unless it stands beside the column`
+  in `apps/docs/tests/hf-footer-reserved-height.test.ts`.
 - **A strip line looks as its style says.** The runs of a header or footer line, or of a cell
   of its table, take the size, font, weight, colour and so on that the line's paragraph style
   gives and they do not (`styleRun`, display only: a save writes the runs' own properties).
@@ -1217,10 +1398,22 @@ own w:ind, without the level ladder`
   In `test_segfault_while_save`, the first-page header's second row is 475 twips tall and
   carries the Student and Date line in a floating box. The first-page body starts below
   that header, at about 143 px from the top of the page in Word.
+- **The paint of a text box.** A floating text box of a header or footer is drawn with the fill, the
+  outline and the turn of its shape (a gradient or pattern as one colour; what the shape leaves
+  open comes from its theme style, or its `v:shapetype`), a rounded rectangle and an ellipse
+  with their corners. `tdf120760_ZOrderInHeader`'s white title stands on a green band; without
+  it the title could not be read. Tests: `a footer text box keeps the fill and the outline of its
+shape` in `packages/docx-engine/tests/header-footer-textbox.test.ts`, `a header box is painted
+with its fill, outline and turn` in `apps/docs/tests/hf-float-bands.test.ts`.
 - **Floating header drawings.** The canvas positions a first-page header drawing using
   that page's header and footer geometry and the actual canvas body origin. A drawing
   anchored to the page edge keeps its page coordinate when the first-page header
-  changes the body inset.
+  changes the body inset. A footer's drawings are placed on each page the same way, one
+  anchored to its paragraph from the top of the footer. An older VML shape whose offset names
+  nothing is anchored to its paragraph. Tests: `a footer's floating drawing
+stands on every page, a paragraph's from the top of the footer` in
+  `apps/docs/tests/pagination-controller.test.ts`; `a line of a header is drawn from its ends, a
+connector from its box` in `packages/docx-engine/tests/hf-images.test.ts`.
 - **Saving anchored text box edits.** The strip editor can edit the text of a box anchored in
   either a table cell or a top-level paragraph. Saving keeps unedited boxes byte-identical
   and writes edited paragraphs inside the original `w:txbxContent`, with any alternate
@@ -1319,6 +1512,11 @@ are paginated while the tail loads. Follow-up passes caused by applying page geo
 wait for the next eligible pass while the tail is loading. The outstanding pass runs
 as soon as the tail lands and can then follow up immediately to converge.
 
+A layout pass writes inline styles on the page and on many blocks. A rule that reaches
+descendants through `[style*=…]` makes the browser restyle all of them at each such write, so
+raised and lowered runs carry `data-raised` for the rule that keeps them from lifting their line
+(`raised and lowered runs never lift their line`).
+
 In `4e810e8cda2b-imagedata_without_rid.docx`, 724 OLE previews refer to 101 media parts.
 Word 2024 (16.0.17932) exported 392 pages in 231 seconds. The Word PDF keeps the pictures
 within their placed boxes, including the small previews on page 24. GladOffice must finish
@@ -1407,7 +1605,10 @@ text is not text. Headers and footers are neither refreshed nor written.
   edits of one node that disagree, and a store the save writes from its other
   options (the bibliography sources) or that Document Properties writes after the save (the
   core and extended properties, when the dialog changed them). A copy is not bound;
-  the original keeps the id and binding (docs-native-clipboard.md). An edit that removes the control
+  the original keeps the id and binding (docs-native-clipboard.md). What `w15:dataBinding` binds is
+  rich text, also without `w:richText`: its node holds a whole document as XML (Flat OPC), so the control
+  keeps its cached text at open and an edit drops its binding (`rich text stored as XML is neither
+shown nor overwritten, whether its control names its type or not`). An edit that removes the control
   keeps its text as plain text; typing over the whole value of an inline control keeps the
   control (`InlineSdtMark`).
 - Not done: a repeating section (`w15:repeatingSection`) is not expanded; lists are not written to their node.
@@ -1573,6 +1774,63 @@ read, a pattern is not`, `a page colour takes the place of the picture, and an e
 is as wide as the picture at its own resolution`; `apps/docs/tests/svelte-pagination-preview.test.ts`:
 `Docs preview draws the page picture on every page at its own size`.
 
+**Page borders** (`w:pgBorders`) are those of each page's own section, on the canvas as in the preview
+and the PDF; `w:display="firstPage"` and `notFirstPage` count from the section's first page. Test:
+`each section has its own page border, and first page means the first of the section`
+(`apps/docs/tests/pagination-gaps.test.ts`). One measured from the text goes around the header and
+the footer of a page that has them: `a border measured from the text goes around the header of a page
+that has one` (`apps/docs/tests/pagination-controller.test.ts`).
+
+## 20. Paragraph borders and fills
+
+Word leaves the text of a paragraph at its indents and draws its left and right lines (`w:pBdr`)
+outside them, `w:space` and 1.4 pt away (measured on Word's PDFs), so a border does not change
+where the lines of the text break. Lines and fill (`w:shd`) begin at the first line where it hangs.
+The indents, the first line and the border may each come from the style or from the paragraph.
+Inside a table cell the lines stand in the cell's margin.
+
+A double or triple line is as wide as all its strokes and gaps, as at a table cell, dotted and dashed
+lines are drawn so, and a line of automatic colour is black (`draws double, triple and dashed lines, a
+double one three times as wide as its w:sz` in `doc-style-css-borders.test.ts`).
+
+The width and the place of a frame (`w:framePr`) are those of its text too, its height that of the
+whole box.
+
+Not yet: list items, whose lines begin at the margin while their text keeps its indent; frames whose
+lines come from their style and paragraphs of a header or footer, whose text is still 4 px inside
+the lines.
+
+Tests: `apps/docs/tests/para-border-reset.test.ts` (`stands outside the indents, with a hanging first
+line inside`, `leaves plain and listed paragraphs as they are`, `is as much wider than its frame, whose width is that
+of the text`, `a side reset to none gives up
+the room its style kept for it`), `apps/docs/tests/doc-style-css-borders.test.ts` (`a style's side lines
+and fill stand outside the text, whatever indent the paragraph has`).
+
+## 21. Style separators and hidden paragraph marks
+
+A paragraph whose mark is hidden (`w:vanish`, with `w:specVanish` for a style separator) but whose
+text shows shares its line with the next paragraph, as a run-in heading does. Both stay paragraphs
+of their own in the editor and in the file; the stylesheet lays them out inline, as it does for a
+deleted mark (section 10), with the same approximation of the spacing. Enter in the first one parts
+the two. Word leaves the two on lines of their own when the first holds a drawing (`tdf119800`) or
+the next stands in a frame (`tdf164901`).
+
+Not yet: numbered paragraphs, whose marker needs a line of its own; paragraphs of a table cell.
+
+Tests: `packages/docx-engine/tests/run-vanish.test.ts` (`a hidden mark, as of a style separator, lets
+the next paragraph run on`), `packages/docs-core/tests/word-fidelity-render.test.ts` (`a paragraph
+with a hidden mark and the next one share a line, until Enter parts it`).
+
+## 22. The look of list markers
+
+A number or bullet is bold, slanted and coloured as the run properties of its level say
+(`w:lvl/w:rPr`, where `w:b w:val="0"` makes it plain in a bold heading), else as those of the
+paragraph's own mark, else as its style; never as the words of the item. Not yet: a mark of automatic
+colour under a coloured style, a highlighted mark, and the markers of text boxes.
+
+Test: `apps/docs/tests/numbering.test.ts` (`a marker is as bold, slanted and coloured as its level
+says, else as the paragraph mark`).
+
 ## Harness results
 
 The 500-file sample (`tools/docs-fidelity`, `--sample 500 --seed 1`, Word's own PDFs as the
@@ -1593,8 +1851,9 @@ first time. With `--font-hinting none` (section 14) more files match Word; the d
 ## Budgets
 
 The fixes above add about 6 KB Brotli to Docs' first open. To stay inside its budget, the chart
-preview's SVG drawing (`chart-svg.ts`, `chart-axes.ts`, `chart-plots.ts` in docs-core's
-protected-render) no longer loads with the opening: a chart block renders its frame, title,
+preview's SVG drawing (`chart-svg.ts` and every `chart-*.ts` part it imports, in docs-core's
+protected-render; a part not named in `docsTextParts` made `docs-text` and another chunk import
+each other, architecture.md, Chunk grouping rules 9) no longer loads with the opening: a chart block renders its frame, title,
 data grid and a canvas of the plot's height at once, and draws the plot when the drawing has
 loaded. When it cannot load (the connection is lost), the chart shows its table of values instead
 of an empty plot (`chart-caption-render.test.ts`: `a chart whose drawing does not load shows its

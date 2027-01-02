@@ -9,7 +9,7 @@ The domain: `text` (any plain text file).
 
 ## Commands
 
-- `gladoffice text read <file> [--range a-b] [--max-lines n]` / `gladoffice text apply <file> --ops <file> [--dry-run] [--out <path>]`: Any plain text file as numbered lines (1-based) with its line ending, BOM and final newline; edit with `replaceLines`, `insert`, `replaceText` (exact or `regex: true`; unique unless `all`) and `applyDiff` (a unified diff). The file keeps its line ending and BOM
+- `gladoffice text read <file> [--range a-b] [--max-lines n]` / `gladoffice text apply <file> --ops <file> [--dry-run] [--out <path>]`: Any plain text file as numbered lines (1-based) with its line ending, BOM and final newline; edit with `replaceLines`, `insert`, `replaceText` (exact or `regex: true`; unique unless `all`) and `applyDiff` (a unified diff). The file keeps its line ending and BOM. For all lines or `from`..`to`: `changeCase` (`case`: upper, lower, title, sentence), `sortLines` (`descending`; numbers by value), `removeDuplicateLines`, `removeEmptyLines`, `trimLines`; `language` (default en) sets the rules of case and order. `text read --json` has the whole file's words, characters, sentences, paragraphs and `readingSeconds` in `detail.counts`
 
 ## Which command
 

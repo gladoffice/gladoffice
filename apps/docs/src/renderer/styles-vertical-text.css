@@ -25,10 +25,6 @@
 .pv-content .doc-vert-block {
   --vert-trim: 0px !important;
 }
-/* The gap would keep the two paragraph margins from collapsing as they do in print. */
-.doc-page.measuring-natural > :is(.doc-vert-block, .page-gap) + .page-gap {
-  display: none !important;
-}
 /* these boxes' margins are trims, which share no space with their neighbours' (PageGapSpec.joinPx) */
 .doc-page:not(.measuring-columns) .doc-vert-block + .page-gap {
   margin-bottom: 0 !important;
@@ -61,6 +57,12 @@
 }
 .doc-vert-block:is([data-band], .doc-protected-pageband) > .doc-anchor-strut {
   display: none;
+}
+/* text turned in its box: the shifts and spaces above a line would push it along the line */
+.doc-page .doc-textbox[style*='writing-mode'] :is(p, .doc-textbox-para) {
+  --doc-lead-shift: 0px !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
 }
 /* areas of notes in vertical text: the separator stands beside them, as long as Word's; where
    a note goes on from the page before it runs all along, like Word's continuation separator */

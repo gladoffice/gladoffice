@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import { isCjk } from '../../line-metrics'
 import { t } from '../../i18n/locale'
-import { lumHex, type ChartDisplay } from '@gladoffice/docx-engine'
+import { lumHex, type ChartDisplay, type ChartSeries } from '@gladoffice/docx-engine'
 import type { DomSpec } from '../extensions/block-attrs'
 import { NOT_EXPORTED } from '../not-exported'
 
@@ -19,10 +19,16 @@ function chartColor(chart: ChartDisplay, i: number): string {
   return `#${round > 0 ? lumHex(base, 0.6 ** round, 0) : base}`
 }
 
-/** explicit c:ser fill beats the style cycle */
+/** the series of the chart's first plot, then the lines drawn over it */
+export const allSeries = (chart: ChartDisplay): ChartSeries[] => [
+  ...chart.series,
+  ...(chart.lines ?? []),
+]
+
+/** explicit c:ser fill beats the style cycle; `s` counts all series */
 export function seriesColor(chart: ChartDisplay, s: number): string {
-  const explicit = chart.series[s]?.color
-  return explicit ? `#${explicit}` : chartColor(chart, s)
+  const ser = allSeries(chart)[s]
+  return ser?.color ? `#${ser.color}` : chartColor(chart, ser?.idx ?? s)
 }
 
 /** per-point fill (pie slices): c:dPt beats the cycle */
@@ -64,6 +70,10 @@ export function renderChartSpec(chart: ChartDisplay): DomSpec {
     const style =
       `font-size:${chart.titleFontPt ?? CHART_TITLE_PT}pt;height:${chartTitleRowPx(chart)}px` +
       (chartTitleRowPx(chart) ? '' : ';display:none') +
+      // the lines of a title with a place of its own are centred on each other
+      (chart.titleX !== undefined
+        ? `;width:fit-content;padding-left:0;margin-left:${chart.titleX * chartPlotWidth(chart)}px`
+        : '') +
       (chart.titleRegular ? ';font-weight:400' : '') +
       (chart.titleColor ? `;color:#${chart.titleColor}` : '')
     frame.push([
@@ -248,10 +258,9 @@ export function wrapChartText(text: string, maxPx: number, fontPx: number): stri
 export function chartTitleRowPx(chart: ChartDisplay): number {
   if (chart.title === undefined) return 0
   const fontPx = (chart.titleFontPt ?? CHART_TITLE_PT) * PT_TO_PX
-  const lines = Math.max(
-    1,
-    Math.ceil(chartTextPx(chart.title, fontPx) / Math.max(1, chartPlotWidth(chart) - 16)),
-  )
+  const width = chartPlotWidth(chart)
+  const room = chart.titleX === undefined ? width - 16 : width * (1 - chart.titleX) - 8
+  const lines = Math.max(1, Math.ceil(chartTextPx(chart.title, fontPx) / Math.max(1, room)))
   const most = (chartHeight(chart) * 0.55 - 8.5 * PT_TO_PX) / fontPx - 0.03
   const shown = Math.min(lines, Math.floor(most / 1.22))
   return shown < 1 ? 0 : Math.round((shown * 1.22 + 0.03) * fontPx + 8.5 * PT_TO_PX)
@@ -275,6 +284,8 @@ export function formatDataLabel(value: number, fmt?: string): string {
 }
 
 export function formatAxisValue(v: number): string {
-  const rounded = Math.round(v * 100) / 100
+  // small values need more places; the sums of steps are a little off zero
+  const small = Number(v.toFixed(12))
+  const rounded = Math.abs(v) < 0.1 ? Number(small.toPrecision(3)) : Math.round(v * 100) / 100
   return Math.abs(rounded) >= 1000 ? String(Math.round(rounded)) : String(rounded)
 }

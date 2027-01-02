@@ -6,13 +6,14 @@
 export const LIBRARY_ALT = 'com.gladoffice.library-alt'
 
 // the mark is the text itself, so every edit of `alt`, by whatever path, makes it the user's
-export const hasLibraryAlt = (el) => !!el.alt && el.alt === el.extensions?.[LIBRARY_ALT]
+export const hasLibraryAlt = (el) => el.alt !== undefined && el.alt === el.extensions?.[LIBRARY_ALT]
 
-/** Takes the library's text off `el` and gives it `alt` instead; any other text stays. */
+/** Takes the library's text off `el` and gives it `alt` (`''`: decoration) instead; any other
+ * text stays. */
 export function setLibraryAlt(el, alt) {
   if (hasLibraryAlt(el)) delete el.alt
   ownAlt(el)
-  if (!alt || el.alt !== undefined) return
+  if (alt === undefined || el.alt !== undefined) return
   el.alt = alt
   el.extensions = { ...el.extensions, [LIBRARY_ALT]: alt }
 }

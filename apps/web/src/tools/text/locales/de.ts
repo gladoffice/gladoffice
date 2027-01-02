@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  views: 'Aufgabe',
+  edit: 'Zählen und ändern',
+  compare: 'Vergleichen',
+  text: 'Text',
+  textHint: 'Text eingeben oder einfügen',
+  failed: 'Der Vorgang ist fehlgeschlagen: {error}',
+
+  words: 'Wörter',
+  characters: 'Zeichen',
+  charactersNoSpaces: 'Ohne Leerzeichen',
+  sentences: 'Sätze',
+  paragraphs: 'Absätze',
+  lines: 'Zeilen',
+  reading: 'Lesezeit',
+
+  case: 'Groß- und Kleinschreibung',
+  upper: 'GROSSBUCHSTABEN',
+  lower: 'kleinbuchstaben',
+  title: 'Wortanfänge groß',
+  sentence: 'Satzanfänge groß',
+  sortUp: 'Von A bis Z sortieren',
+  sortDown: 'Von Z bis A sortieren',
+  duplicates: 'Doppelte Zeilen entfernen',
+  empty: 'Leere Zeilen entfernen',
+  trim: 'Leerzeichen am Zeilenrand entfernen',
+  undo: 'Rückgängig',
+  noChange: 'Keine Änderung nötig',
+
+  before: 'Vorher',
+  after: 'Nachher',
+  compareHint: 'Geben Sie in beide Felder einen Text ein, um die Unterschiede zu sehen.',
+  same: 'Die beiden Texte sind gleich.',
+  differences: 'Unterschiede',
+  linesChanged: 'Geänderte Zeilen: {count}',
+  linesRemoved: 'Entfernte Zeilen: {count}',
+  linesAdded: 'Hinzugefügte Zeilen: {count}',
+  removed: 'Entfernt',
+  added: 'Hinzugefügt',
+  showUnchanged: 'Unveränderte Zeilen anzeigen ({count})',
+  showMore: 'Mehr anzeigen',
+} satisfies Record<keyof typeof en, string>

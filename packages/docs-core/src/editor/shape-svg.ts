@@ -14,6 +14,7 @@ import {
   presetPolygon,
 } from '@gladoffice/pptx-render/preset-geometry'
 import { arrowHeadD, polygonPathD, round2, roundRectPathD } from '@gladoffice/ui/shape-paths'
+import { hexAlphaCss } from './text-color'
 
 interface ShapePaths {
   /** fill + stroke */
@@ -45,6 +46,47 @@ export interface LineRenderOpts {
   openArrow?: boolean
   /** a shape with an area is drawn mirrored left to right */
   mirror?: boolean
+  /** how clear the fill is, 0 to 1, and its gradient */
+  fillAlpha?: number
+  gradient?: TextboxDisplay['gradient']
+}
+
+/** a gradient in a w×h box, from the one end of its line to the other; the line is as long as in CSS */
+function gradientLine(g: NonNullable<TextboxDisplay['gradient']>, w: number, h: number) {
+  const turn = (g.angle * Math.PI) / 180
+  const [cos, sin] = [Math.cos(turn), Math.sin(turn)]
+  const a = g.scaled ? Math.atan2(h * sin, w * cos) : turn
+  const half = (Math.abs(w * Math.cos(a)) + Math.abs(h * Math.sin(a))) / 2
+  return { a, dx: half * Math.cos(a), dy: half * Math.sin(a) }
+}
+
+/** a shadow as a declaration, of the box or of what it draws; it falls the same way beside a turned
+ *  shape */
+export function shadowCss(
+  shadow: NonNullable<TextboxDisplay['shadow']>,
+  turnDeg: number,
+  of: 'box-shadow' | 'drop-shadow',
+): string {
+  const turn = (-turnDeg * Math.PI) / 180
+  const [cos, sin] = [Math.cos(turn), Math.sin(turn)]
+  const { xPx: x, yPx: y, blurPx, hex, alpha, glow } = shadow
+  const blur = glow ? blurPx / 2 : blurPx
+  const px = [x * cos - y * sin, x * sin + y * cos, blur].map((v) => `${round2(v)}px`)
+  const color = hexAlphaCss(hex, alpha)
+  if (of === 'box-shadow') return [...px, ...(glow ? [px[2]] : []), color].join(' ')
+  // drop-shadow() has no spread: a shadow of the shadow reaches as far
+  const drop = `drop-shadow(${px.join(' ')} ${color})`
+  return glow ? `${drop} ${drop}` : drop
+}
+
+/** the fill of a box without an outline of its own */
+export function boxFillCss(box: TextboxDisplay, w: number, h: number): string {
+  const g = box.gradient
+  if (!box.fill) return ''
+  if (g?.of !== box.fill) return `background-color:${hexAlphaCss(box.fill, box.fillAlpha)}`
+  const stops = g.stops.map((s) => `${hexAlphaCss(s.hex, s.alpha)} ${round2(s.at * 100)}%`)
+  const deg = (gradientLine(g, w, h).a * 180) / Math.PI + 90
+  return `background-image:linear-gradient(${round2(deg)}deg,${stops.join(',')})`
 }
 
 /** a:prstDash patterns in line widths (ECMA-376 20.1.10.48) */
@@ -139,16 +181,23 @@ function linePaths(prst: string, w: number, h: number): ShapePaths | null {
 }
 
 /** Preset → path channels in a w×h box; null when the geometry is unknown. */
-export function shapePaths(prst: string, w: number, h: number): ShapePaths | null {
+export function shapePaths(
+  prst: string,
+  w: number,
+  h: number,
+  adjust?: Record<string, number>,
+): ShapePaths | null {
   const line = linePaths(prst, w, h)
   if (line) return line
-  const poly = presetPolygon(prst, w, h)
+  const poly = presetPolygon(prst, w, h, adjust)
   if (poly) return { main: polygonPathD(poly) }
-  const path = presetPath(prst, w, h)
+  const path = presetPath(prst, w, h, adjust)
   if (path) return { main: path.path, fillOnly: path.fillPath, strokeOnly: path.strokePath }
   // Alternate Process is a rounded rectangle, not a pill like Terminator
-  if (prst === 'roundRect' || prst === 'flowChartAlternateProcess')
-    return { main: roundRectPathD(w, h, Math.min(w, h) * 0.16667) }
+  if (prst === 'roundRect' || prst === 'flowChartAlternateProcess') {
+    const part = Math.min(50000, Math.max(0, adjust?.adj ?? 16667)) / 100000
+    return { main: roundRectPathD(w, h, Math.min(w, h) * part) }
+  }
   if (isPillPreset(prst)) return { main: roundRectPathD(w, h, Math.min(w, h) / 2) }
   if (prst === 'ellipse') {
     const rx = w / 2
@@ -180,10 +229,11 @@ export function shapeBackgroundImage(
   fillHex?: string,
   borderHex?: string,
   line?: LineRenderOpts,
+  adjust?: Record<string, number>,
 ): string | null {
   const paths = isStraightLineKind(prst)
     ? straightLinePaths(prst, Math.max(8, w - 2), Math.max(8, h - 2), line)
-    : shapePaths(prst, Math.max(8, w - 2), Math.max(8, h - 2))
+    : shapePaths(prst, Math.max(8, w - 2), Math.max(8, h - 2), adjust)
   if (!paths) return null
   return pathsBackgroundImage(paths, w, h, fillHex, borderHex, -1, -1, line)
 }
@@ -201,12 +251,29 @@ function pathsBackgroundImage(
   const fill = fillHex ? `#${fillHex}` : 'none'
   const stroke = borderHex ? `#${borderHex}` : 'none'
   const parts: string[] = []
+  const g = fillHex && line?.gradient?.of === fillHex ? line.gradient : undefined
+  if (g) {
+    const { dx, dy } = gradientLine(g, w, h)
+    const [cx, cy] = [x + w / 2, y + h / 2]
+    const ends = [cx - dx, cy - dy, cx + dx, cy + dy].map(round2)
+    const stops = g.stops.map(
+      (s) =>
+        `<stop offset="${round2(s.at * 100)}%" stop-color="#${s.hex}"` +
+        `${s.alpha === undefined ? '' : ` stop-opacity="${s.alpha}"`}/>`,
+    )
+    parts.push(
+      `<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="${ends[0]}" y1="${ends[1]}"` +
+        ` x2="${ends[2]}" y2="${ends[3]}">${stops.join('')}</linearGradient>`,
+    )
+  }
+  const alpha = !g && line?.fillAlpha !== undefined ? ` fill-opacity="${line.fillAlpha}"` : ''
+  const area = (g ? 'fill="url(#g)"' : `fill="${fill}"`) + alpha
   if (paths.main)
     parts.push(
-      `<path d="${paths.main}" fill="${fill}" stroke="${stroke}"` +
+      `<path d="${paths.main}" ${area} stroke="${stroke}"` +
         `${lineStrokeAttrs(line, 2) || ' stroke-width="2"'}/>`,
     )
-  if (paths.fillOnly) parts.push(`<path d="${paths.fillOnly}" fill="${fill}" stroke="none"/>`)
+  if (paths.fillOnly) parts.push(`<path d="${paths.fillOnly}" ${area} stroke="none"/>`)
   if (paths.strokeOnly)
     parts.push(
       `<path d="${paths.strokeOnly}" fill="none" ` +
@@ -371,7 +438,7 @@ export function shapeBackgroundCss(
       ? outsetImageCss(image, w, h, w - r, t, w - l, b)
       : outsetImageCss(image, w, h, l, t, r, b)
   }
-  const image = shapeBackgroundImage(prst, w, h, fillHex, borderHex, line)
+  const image = shapeBackgroundImage(prst, w, h, fillHex, borderHex, line, adjust)
   if (!image) return null
   return `background-image:${image};background-size:100% 100%;background-repeat:no-repeat`
 }

@@ -4,7 +4,7 @@
 // and `layers` of the assistant's ops, the command line and MCP run it.
 import { alignOffset, type Align } from '../align-offset'
 import { makeLayer, shapeMoves, withShape, type PictureDoc } from '../doc'
-import { weightOf, type TileEdit } from '../history'
+import { boxOf, weightOf, type TileEdit } from '../history'
 import type { Key } from '../i18n'
 import { contentBounds, moveInEdit } from '../outside'
 import { blank, type Layer } from '../pixels'
@@ -164,6 +164,7 @@ export function joined([first, ...rest]: readonly TileEdit[]): TileEdit {
     return {
       ...steps[0]!,
       ...weightOf(...steps),
+      box: boxOf(...steps),
       undo: () => [...steps].reverse().forEach((s) => s.undo()),
       redo: () => steps.forEach((s) => s.redo()),
     }

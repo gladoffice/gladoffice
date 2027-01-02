@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 // The Word op catalog for the CLI and the MCP server (docx.ts).
+import { CHART_COLOR_ALIASES } from '@gladoffice/platform/chart-colors'
 import { camelCase, snakeCase } from '@gladoffice/platform/op-catalog'
 import {
   signatureFromSchema,
@@ -68,6 +69,7 @@ export const docsToolName = (op: string): string => CONTENT_BY_OP.get(op) ?? op
 /** defineStyle's paragraph takes setParagraphFormat's spelling too */
 const CONTENT_FIELD_ALIASES: Partial<Record<ContentTool, Record<string, string>>> = {
   define_style: { 'paragraph.indentFirstLine': 'firstLineIndent' },
+  insert_chart: CHART_COLOR_ALIASES,
 }
 
 const CONTENT_NOTES: Record<ContentTool, string> = {

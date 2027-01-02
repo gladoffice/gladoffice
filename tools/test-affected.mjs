@@ -55,6 +55,7 @@ export const ALIASES = {
   code: ['apps/code'],
   audio: ['apps/audio', 'packages/audio-core'],
   subtitles: ['apps/subtitles', 'packages/subtitles-core'],
+  tools: ['packages/tools-core'],
   viewer: ['packages/viewer-kit'],
   viewers: ['packages/viewer-kit'],
   template: ['packages/templates'],

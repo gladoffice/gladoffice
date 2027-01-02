@@ -52,8 +52,8 @@ const shape = fc.record({
   color: fc.constantFrom('#00aa88', '#ff7788', '#000000'),
   opacity: fc.nat(10),
 })
-it('static SVG preserves the painted model in world coordinates', () => {
-  fc.assert(
+it('static SVG preserves the painted model in world coordinates', async () => {
+  await fc.assert(
     fc.property(fc.array(shape, { minLength: 1, maxLength: 4 }), coord, (items, x) => {
       const p = createBlankProject()
       const children = items.map(({ x, y, rotation, width, height, oval, color, opacity }, i) => {
@@ -76,8 +76,8 @@ it('static SVG preserves the painted model in world coordinates', () => {
   )
 })
 
-it('imported styles, gradients and transformed instances keep their geometry and paint', () => {
-  fc.assert(
+it('imported styles, gradients and transformed instances keep their geometry and paint', async () => {
+  await fc.assert(
     fc.property(
       fc.constantFrom('10px', '1cm', '25%', '12pt', '0.001'),
       fc.constantFrom('fill="url(#ink)"', 'style="fill:url(#ink)"', 'class="ink"'),

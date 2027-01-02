@@ -134,6 +134,9 @@ export interface DrawnBar {
   staves: DrawnStaff[]
 }
 
+/** A system's drawing, which can rest after each step; its bars once it is whole. */
+export type SystemSteps = Generator<void, DrawnBar[], void>
+
 /** A drawn mark's box, y down. */
 export interface Rect {
   x0: number

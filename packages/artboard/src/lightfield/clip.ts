@@ -37,8 +37,11 @@ const makeCanvas = (width: number, height: number): AnyCanvas =>
     ? new OffscreenCanvas(width, height)
     : Object.assign(document.createElement('canvas'), { width, height })
 
-/** a light field's frames by the seconds on its clock: one canvas drawn again for each */
-export function lightFieldReader(view: LightFieldClip) {
+/**
+ * a light field's frames by the seconds on its clock: one canvas drawn again for each, its
+ * canvases from `make` (run.ts: with filters where the browser has none)
+ */
+export function lightFieldReader(view: LightFieldClip, make = makeCanvas) {
   let canvas: AnyCanvas | null = null
   let ctx: Ctx2D | null = null
   return {
@@ -48,11 +51,11 @@ export function lightFieldReader(view: LightFieldClip) {
       await new Promise((resolve) => setTimeout(resolve, 0))
       const { drawField } = await import('./draw')
       if (!canvas) {
-        canvas = makeCanvas(view.width, view.height)
+        canvas = make(view.width, view.height)
         ctx = canvas.getContext('2d') as Ctx2D | null
       }
       if (!ctx) return null
-      drawField(ctx, view.field, seconds * 1000, view.width, view.height, makeCanvas, view.samples)
+      drawField(ctx, view.field, seconds * 1000, view.width, view.height, make, view.samples)
       return canvas
     },
     close() {

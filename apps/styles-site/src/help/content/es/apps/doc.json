@@ -44,7 +44,7 @@
     {
       "glyph": "table",
       "title": "Tablas, imágenes, formas y ecuaciones",
-      "text": "La pestaña **Insertar** permite añadir tablas, imágenes, gráficos, diagramas SmartArt, mapas mentales, diagramas de flujo, formas, WordArt, cuadros de texto, letras capitales, portadas, símbolos, enlaces, marcadores y referencias cruzadas, además de dibujos o iconos de la biblioteca de **Recursos SVG**. Las ecuaciones se escriben en LaTeX y se muestran con Cambria Math si está instalada en tu dispositivo; en caso contrario, con STIX Two Math, una fuente matemática que proporciona GladOffice. El **Esquema…** de un mapa mental o un diagrama de flujo admite texto de Mermaid, y **Copiar como Mermaid**, allí mismo, te da el diagrama en ese formato."
+      "text": "La pestaña **Insertar** permite añadir tablas, imágenes, gráficos, diagramas SmartArt, mapas mentales, diagramas de flujo, formas, WordArt, cuadros de texto, letras capitales, portadas, símbolos, enlaces, marcadores y referencias cruzadas, además de dibujos o iconos de la **Biblioteca de recursos SVG**. La pestaña Diseño de tabla ofrece cinco estilos predefinidos que respetan las **Opciones de estilo de tabla** y dan formato también a las filas que se añadan más adelante. Las ecuaciones se escriben en LaTeX y se muestran con Cambria Math si está instalada en el dispositivo. Si no está instalada, se muestran con con STIX Two Math, una fuente matemática que proporciona GladOffice. El **Esquema…** de un mapa mental o un diagrama de flujo admite texto de Mermaid, y **Copiar como Mermaid**, allí mismo, devuelve el diagrama en ese formato."
     },
     {
       "glyph": "image-minus",
@@ -74,7 +74,7 @@
     {
       "glyph": "sparkles",
       "title": "Asistente de IA",
-      "text": "Al añadir la clave de tu proveedor de IA aparece el asistente. Puede redactar, traducir, resolver comentarios y resumir revisiones. Sus cambios se deshacen igual que los tuyos. Revisar › Traducir › **Traducir documento…** traduce todo el documento en una copia nueva o sobre el original, conservando el diseño y el formato y usando tu propia lista de términos. También puedes usar un agente que ejecutes tú, como Claude Code o Codex, para trabajar en el documento abierto mediante MCP o la línea de comandos. Quitar fondo no necesita ninguno de los dos: su modelo forma parte de la aplicación."
+      "text": "Al añadir la clave de su proveedor de IA aparece el asistente. Puede redactar, traducir, resolver comentarios y resumir revisiones. Pueden deshacer sus cambios igual que los propios. Revisar › Traducir › **Traducir documento…** traduce todo el documento en una copia nueva o sobre el original, conservando el diseño y el formato. Con IA, la traducción sigue su propia lista de términos. Sin proveedor de IA, su dispositivo traduce entre los idiomas que se indican en [Configurar la IA](guides/ai). También pueden ejecutar un agente, como Claude Code o Codex, para trabajar en el documento abierto mediante MCP o la línea de comandos. Quitar fondo no necesita ninguno de los dos: su modelo forma parte de la aplicación."
     },
     {
       "glyph": "contact",
@@ -112,7 +112,7 @@
     {
       "h2": "Con otras aplicaciones",
       "paragraphs": [
-        "Haz clic derecho en una imagen y elige **Editar imagen en una pestaña nueva** para abrirla en su propia pestaña de la [aplicación Imagen](apps/image). Al guardar allí se actualiza la imagen del documento. En una imagen SVG también puedes elegir **Editar en el editor de gráficos vectoriales SVG** para abrir el dibujo del mismo modo en la [aplicación SVG](apps/svg)."
+        "Hagan clic derecho en una imagen y elijan **Editar imagen en una pestaña nueva** para abrirla en su propia pestaña de la [aplicación Imagen](apps/image). Al guardar allí se actualiza la imagen del documento. En una imagen SVG también pueden elegir **Editar en el editor de vector SVG** para abrir el dibujo del mismo modo en la [aplicación SVG](apps/svg). En Archivo, **Publicar como artículo…** publica el documento como artículo en su sitio web. Consulten [Redactar los artículos de un sitio web](guides/website-content)."
       ]
     },
     {

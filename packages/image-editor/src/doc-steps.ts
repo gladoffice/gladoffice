@@ -2,7 +2,7 @@
 // The document's steps that only parts loaded on use take (a new size, a start again, several
 // steps as one): apart from doc.ts, which is in the first open (docs/spec/image-editor.md, Budgets).
 import { buffersOf, makeLayer, type PictureDoc } from './doc'
-import { weightOf, type Step } from './history'
+import { boxOf, weightOf, type Step } from './history'
 import type { Key } from './i18n'
 import type { Outside } from './outside'
 import type { Layer, Pixels } from './pixels'
@@ -66,6 +66,7 @@ export async function group(
       ...(prefix ? { prefix } : {}),
       ...(steps.every((s) => s.noPixels) ? { noPixels: true } : {}),
       ...weightOf(...steps),
+      box: boxOf(...steps),
       undo: () => {
         for (const s of [...steps].reverse()) s.undo()
       },

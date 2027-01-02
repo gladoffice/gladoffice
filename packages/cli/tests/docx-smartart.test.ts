@@ -31,6 +31,27 @@ it('docs apply insertSmartArt then editSmartArt saves Word SmartArt with the edi
   expect(read.stdout).toContain('n1: Plan; n2: Do; n3: Check')
 })
 
+it('docs apply insertSmartArt fits the diagram in the text column of a narrower page', async () => {
+  const dir = tempDir()
+  const [md, docx, ops] = ['a.md', 'a.docx', 'ops.json'].map((name) => join(dir, name))
+  writeFileSync(md!, 'Body.\n')
+  expect((await run(['create', '--type', 'docx', '--from', md!, '--out', docx!])).code).toBe(0)
+  writeFileSync(
+    ops!,
+    JSON.stringify([
+      { op: 'setPageSetup', paper: 'A5', margins: { left: '1in', right: '1in' } },
+      { op: 'insertSmartArt', layout: 'basic-process', items: [{ text: 'Plan' }] },
+    ]),
+  )
+  const r = await run(['docs', 'apply', docx!, '--ops', ops!, '--json'])
+  expect(r.code, r.stdout + r.stderr).toBe(0)
+  const parsed = await parseDocx(new Uint8Array(readFileSync(docx!)))
+  const display = parsed.blocks.find((b) => b.diagramDisplay)!.diagramDisplay!
+  // A5 is 148 mm wide, 97.2 mm between margins of 1 in
+  expect(display.widthPx).toBe(367)
+  expect(display.heightPx).toBe(212)
+})
+
 it('docs apply setDesign gives a flowchart of the file the new theme’s colours', async () => {
   const dir = tempDir()
   const docx = join(dir, 'a.docx')

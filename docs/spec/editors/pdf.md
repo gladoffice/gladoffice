@@ -266,6 +266,15 @@ whose code cannot load says so and creates nothing`.
       - Every mark is an `/Artifact`, as a tagged file needs, and a background covers what is seen of a
         turned or cropped page.
       - Pages of one size and turn share the drawing of a watermark or a background, and its picture.
+      - **In any script.** A text with Arabic, Hebrew, Thai, Hindi or Korean in it, which PDFium
+        cannot join, stack or order, or has no font for, is laid out as a field's is (Text in any
+        script) and drawn as a form (`script-marks.ts`); any other text stays a PDFium text object.
+        All texts of one decoration share one set of fonts, so a file whose pages each have their
+        own number keeps each font program once. A character no font has is refused, as before.
+        Tests: `apps/pdf/tests/engine/decoration-scripts.test.ts` (`a watermark in … is drawn in the
+middle and read back`, `headers, footers, page numbers and Bates numbers take the same scripts`,
+        `letters that join are no darker where they meet`, `pdftotext reads a watermark in … in its
+order`). Poppler may read a space beside a letter whose dots are a glyph of their own.
       - A group is taken out of the contents by its marks (`cutMarks`), also where PDFium wrote them.
         The fonts and pictures that nothing draws with any more then go by the rule of every deletion
         (`dropUndrawn` in `scrub.ts`), from a table that pages inherit too; what a form without
@@ -806,7 +815,8 @@ command line (pdf-agent.md).
     (redacting "5" leaves the field "1500.00" and a note on "paragraph 15"; in Chinese, Japanese, Korean, Thai, Lao, Khmer and
     Burmese, where spaces do not end every word, anywhere in the text), with its replies and its window. Every one that goes is
     named, a field by its name, a note by its page: in the toast, the assistant's answer and the warning `redacted_fields_and_notes`
-    (review, 2026-12-24). A name that holds the marked words is given as its page.
+    (review, 2026-12-24). In a field's name the marked words stand as `…`, never the page in its place, which
+    would say that its notes went (`a field named as the marked words is told as a field, not as the notes of its page`).
   - **The person is told which pages became pictures without text, why, and that Recognize text makes them searchable again**: the
     toast after Apply, the assistant's answer, and the command line's and MCP's warning `redacted_page_became_picture`.
   - **No other page changes**: a page's own text and paths are in its own contents, which PDFium writes anew; what pages can
@@ -835,7 +845,8 @@ command line (pdf-agent.md).
   - Named as not searched: attached files of any other kind (by name, with `…` for redacted
     words) and those that are not surely text; XMP that cannot be read, as in a protected
     PDF, whose XMP PDFium does not decrypt; a JPEG or JPEG 2000 whose own bytes hold Exif, XMP, IPTC
-    or a comment, but for an Exif block in which every byte is part of a number, as Word writes it; every other stream (a script or a field value
+    or a comment, but for an Exif block in which every byte is part of a number, as Word writes it, also one written into a
+    drawing itself (`BI … EI`; `a picture inside a drawing that holds …`); a drawing that cannot be read, by its page; every other stream (a script or a field value
     kept as a stream, a program's private data, sound, 3D). A place that is already named as holding the text is not
     named again. When the file's structure cannot be read, every place is named.
   - Neither searched nor named: two things that only a drawing's instructions say, **the

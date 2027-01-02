@@ -1,6 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
+import { MAX_CHART_SERIES } from '../src/chart'
+import { linesOver } from '../src/glad/chart-lines'
 import { parseChartPartXml } from '../src/index'
 import type { ThemeColors } from '../src/types'
+import { childrenOf, xmlParser, type XNode } from '../src/xml-utils'
 
 const THEME: ThemeColors = {
   dk1: '000000',
@@ -264,6 +269,13 @@ describe('parseChartPartXml doughnut hole and legend position', () => {
     expect(parseChartPartXml(doughnut('<c:holeSize val="large"/>'), 'p')!.holePct).toBe(50)
   })
 
+  it('reads a pie of pie as one pie', () => {
+    const xml = chartSpace(
+      `<c:ofPieChart><c:ofPieType val="bar"/><c:varyColors val="1"/>${pieSer}</c:ofPieChart>`,
+    )
+    expect(parseChartPartXml(xml, 'word/charts/chart1.xml')!.kind).toBe('pie')
+  })
+
   it('leaves plain pies without a hole', () => {
     const xml = chartSpace(`<c:pieChart><c:varyColors val="1"/>${pieSer}</c:pieChart>`)
     expect(parseChartPartXml(xml, 'p')!.holePct).toBeUndefined()
@@ -369,6 +381,16 @@ describe('parseChartPartXml presentation features', () => {
     const display = parseChartPartXml(chartSpace(`<c:pieChart>${ser}</c:pieChart>`), 'p')!
     expect(display.explosionPct).toBe(25)
     expect(display.dataLabels).toEqual({ pct: true })
+    expect([display.sliceStart, display.tilt]).toEqual([undefined, undefined])
+    const turned = `<c:pieChart>${ser}<c:firstSliceAng val="90"/></c:pieChart>`
+    expect(parseChartPartXml(chartSpace(turned), 'p')!.sliceStart).toBe(90)
+    const view = '<c:view3D><c:rotX val="40"/><c:rotY val="30"/></c:view3D><c:plotArea>'
+    const solid = chartSpace(`<c:pie3DChart>${ser}</c:pie3DChart>`)
+    expect(parseChartPartXml(solid, 'p')!.tilt).toBe(30)
+    expect(parseChartPartXml(solid.replace('<c:plotArea>', view), 'p')).toMatchObject({
+      sliceStart: 30,
+      tilt: 40,
+    })
   })
 
   it('flags parts without c:legend and resolves the chart-area border', () => {
@@ -398,9 +420,9 @@ describe('parseChartPartXml presentation features', () => {
   it('classifies axes by position with placeholder titles and automatic lines', () => {
     const xml = chartSpace(`<c:lineChart>${lineSer(0, [1, 2, 3])}</c:lineChart>${axes}`)
     const display = parseChartPartXml(xml, 'p', THEME)!
-    expect(display.xAxis).toEqual({ line: '404040' })
+    expect(display.xAxis).toEqual({ line: '404040', ticks: 'out' })
     // an empty c:title shows Word's placeholder text
-    expect(display.yAxis).toEqual({ title: 'Axis Title', line: '404040' })
+    expect(display.yAxis).toEqual({ title: 'Axis Title', line: '404040', ticks: 'out' })
     const titled = xml.replace(
       '<c:title/>',
       '<c:title><c:tx><c:rich><a:p><a:r><a:t>Units</a:t></a:r></a:p></c:rich></c:tx></c:title>',
@@ -410,7 +432,117 @@ describe('parseChartPartXml presentation features', () => {
       '<c:axPos val="b"/>',
       '<c:axPos val="b"/><c:delete val="1"/><c:spPr><a:ln><a:noFill/></a:ln></c:spPr>',
     )
-    expect(parseChartPartXml(hidden, 'p')!.xAxis).toEqual({ deleted: true })
+    expect(parseChartPartXml(hidden, 'p')!.xAxis).toEqual({ deleted: true, ticks: 'out' })
+    const marked = xml
+      .replace(
+        '<c:axPos val="b"/>',
+        '<c:axPos val="b"/><c:majorTickMark val="none"/><c:crossBetween val="midCat"/>',
+      )
+      .replace('<c:axPos val="l"/>', '<c:axPos val="l"/><c:majorTickMark val="cross"/>')
+    const axesOf = parseChartPartXml(marked, 'p')!
+    expect(axesOf.xAxis!.ticks).toBeUndefined()
+    expect(axesOf.yAxis!.ticks).toBe('cross')
+    expect([display.midCat, axesOf.midCat]).toEqual([undefined, true])
+    const manual = (x: string) =>
+      '<c:plotArea><c:layout><c:manualLayout><c:layoutTarget val="inner"/><c:xMode val="edge"/>' +
+      `<c:yMode val="edge"/><c:x val="${x}"/><c:y val="0.2"/><c:w val="0.5"/><c:h val="0.6"/>` +
+      '</c:manualLayout></c:layout>'
+    const placed = (x: string) =>
+      parseChartPartXml(xml.replace('<c:plotArea>', manual(x)), 'p')!.plotBox
+    expect(placed('0.1')).toEqual({ x: 0.1, y: 0.2, w: 0.5, h: 0.6 })
+    expect(placed('0.7')).toBeUndefined()
+    const at =
+      '<c:layout><c:manualLayout><c:xMode val="edge"/><c:yMode val="edge"/><c:x val="0.1"/>' +
+      '<c:y val="0.2"/><c:w val="0.3"/><c:h val="0.4"/></c:manualLayout></c:layout>'
+    const own = parseChartPartXml(
+      xml
+        .replace('<c:plotArea>', `<c:title>${at}</c:title><c:plotArea>`)
+        .replace('</c:plotArea>', `</c:plotArea><c:legend>${at}</c:legend>`),
+      'p',
+    )!
+    expect([own.titleX, own.legendBox]).toEqual([0.1, { x: 0.1, y: 0.2, w: 0.3, h: 0.4 }])
+    const scaled = xml.replace(
+      /<c:axPos val="l"\/>/,
+      '<c:scaling><c:max val="40"/><c:min val="-5"/></c:scaling>$&<c:majorUnit val="10"/>',
+    )
+    expect(parseChartPartXml(scaled, 'p')!.yAxis).toMatchObject({ min: -5, max: 40, step: 10 })
+  })
+
+  it('reads the lines and markers of a series, and line charts over the columns', () => {
+    const line =
+      '<c:spPr><a:ln w="19050"><a:solidFill><a:srgbClr val="00B050"/></a:solidFill></a:ln></c:spPr>' +
+      '<c:marker><c:symbol val="circle"/><c:size val="7"/></c:marker>'
+    const ids = (a: number, b: number) => `<c:axId val="${a}"/><c:axId val="${b}"/>`
+    const axis = (tag: string, id: number, pos: string, more = '') =>
+      `<c:${tag}><c:axId val="${id}"/>${more}<c:axPos val="${pos}"/></c:${tag}>`
+    const lineChart = (ser: string, at: string) =>
+      `<c:lineChart><c:grouping val="standard"/>${ser}<c:marker val="1"/>${at}</c:lineChart>`
+    const axes =
+      axis('catAx', 1, 'b') +
+      axis('valAx', 2, 'l') +
+      axis('valAx', 4, 'r') +
+      axis('catAx', 3, 'b', '<c:delete val="1"/>')
+    const alone = parseChartPartXml(
+      chartSpace(lineChart(barSer(0, [1, 2], line), ids(1, 2)) + axis('catAx', 1, 'b')),
+      'p',
+    )!
+    const look = { color: '00B050', linePt: 1.5, symbol: 'circle', symbolPt: 7 }
+    expect(alone.series[0]).toMatchObject(look)
+    expect(alone.lines).toBeUndefined()
+
+    const bars = `<c:barChart><c:barDir val="col"/>${barSer(0, [1, 2])}${ids(1, 2)}</c:barChart>`
+    const both = parseChartPartXml(
+      chartSpace(bars + lineChart(barSer(1, [30, 40], line), ids(3, 4)) + axes),
+      'p',
+    )!
+    expect(both.series).toHaveLength(1)
+    expect(both.series[0]!.right).toBeUndefined()
+    expect(both.lines).toEqual([{ name: 'Series 2', values: [30, 40], ...look, right: true }])
+    expect(both.rightAxis).toBeDefined()
+
+    // true is the other spelling of 1, and a flag without a value is on
+    const smooth = (flag: string) =>
+      barSer(1, [30, 40]).replace('</c:ser>', `<c:smooth${flag}/></c:ser>`)
+    for (const flag of [' val="true"', '']) {
+      const over = lineChart(smooth(flag), ids(1, 2)).replace(
+        '<c:marker val="1"/>',
+        `<c:marker${flag}/>`,
+      )
+      const [drawn] = parseChartPartXml(chartSpace(bars + over + axes), 'p')!.lines!
+      expect(drawn).toEqual({ name: 'Series 2', values: [30, 40], smooth: true })
+    }
+  })
+
+  it('reads no more series over the columns than it keeps', () => {
+    const many = Array.from({ length: 300 }, (_, i) => barSer(i + 1, [1, 2])).join('')
+    const lines = `<c:lineChart>${many}</c:lineChart>`
+    const [plotArea] = xmlParser.parse(
+      `<c:plotArea><c:barChart/>${lines}${lines}</c:plotArea>`,
+    ) as XNode[]
+    const bars = childrenOf(plotArea!)[0]!
+    expect(linesOver(plotArea!, bars, 1, 2).lines).toHaveLength(MAX_CHART_SERIES)
+  })
+
+  it('reads the depth of 3-D bars with right-angle axes', () => {
+    const depth = (view: string, gap = '') => {
+      const bars = `<c:bar3DChart><c:barDir val="col"/>${lineSer(0, [1, 2])}${gap}</c:bar3DChart>`
+      const xml = chartSpace(bars + axes).replace('<c:plotArea>', `${view}<c:plotArea>`)
+      return parseChartPartXml(xml, 'p')!.depth
+    }
+    const right = '<c:rAngAx val="1"/>'
+    const usual = depth(`<c:view3D>${right}</c:view3D>`)!
+    expect(usual.x).toBeCloseTo(0.342, 3)
+    expect(usual.y).toBeCloseTo(0.259, 3)
+    expect(usual.gap).toBe(1.5)
+    const turned = depth(
+      `<c:view3D><c:rotX val="30"/><c:rotY val="90"/><c:depthPercent val="50"/>${right}</c:view3D>`,
+      '<c:gapDepth val="0"/>',
+    )!
+    expect(turned.x).toBeCloseTo(0.5)
+    expect(turned.y).toBeCloseTo(0.25)
+    expect(turned.gap).toBe(0)
+    expect(depth('<c:view3D><c:rAngAx val="0"/></c:view3D>')).toBeUndefined()
+    expect(depth('')).toBeUndefined()
   })
 
   it('reads the data table flags', () => {

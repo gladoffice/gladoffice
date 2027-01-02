@@ -47,7 +47,7 @@
     {
       "glyph": "table",
       "title": "Tabellen, Diagramme, SmartArt und Formeln",
-      "text": "Fügen Sie Tabellen und Diagramme, SmartArt-Grafiken wie Einfacher Prozess und Organigramm, Mindmaps, Flussdiagramme sowie in LaTeX geschriebene Formeln ein. Die Schaltfläche **Infografik erstellen** einer ausgewählten Tabelle setzt ohne KI ein Diagramm, große Zahlen, eine Zeitleiste oder Karten an ihre Stelle. Eine Mindmap oder ein Flussdiagramm kann auch aus Mermaid-Text entstehen, in die **Gliederung…** eingefügt."
+      "text": "Fügen Sie Tabellen und Diagramme, SmartArt-Grafiken wie Einfacher Prozess und Organigramm, Mindmaps, Flussdiagramme sowie in LaTeX geschriebene Formeln ein. Die Schaltfläche **Infografik erstellen** einer ausgewählten Tabelle setzt ohne KI ein Diagramm, große Zahlen, eine Zeitleiste oder Karten an ihre Stelle. Eine Mindmap oder ein Flussdiagramm kann auch aus Mermaid-Text entstehen, in die **Gliederung…** eingefügt. PowerPoint erhält die Mindmap oder das Flussdiagramm als Formen mit Verbindungslinien. Bleibt die Anordnung dort erhalten, öffnet sich die Grafik hier wieder als Diagramm."
     },
     {
       "glyph": "layout-template",
@@ -107,7 +107,7 @@
     {
       "glyph": "sparkles",
       "title": "KI-Assistent und Übersetzung",
-      "text": "Ist Ihr eigener KI-Anbieter verbunden, entwirft und bearbeitet der Assistent Folien, und **Dokument übersetzen…** legt eine Kopie der Präsentation in einer anderen Sprache an, mit Layout, Notizen und Diagrammen. **Bild generieren…** im Bereich „Elemente“ fordert bei OpenAI, Google Gemini oder OpenRouter ein Bild an; dieser Anbieter erhält Ihre Beschreibung und berechnet Ihnen Kosten."
+      "text": "Ist Ihr eigener KI-Anbieter verbunden, entwirft und bearbeitet der Assistent Folien. **Dokument übersetzen…** legt eine Kopie der Präsentation in einer anderen Sprache an, mit Layout, Notizen und Diagrammen. Der Befehl steht auch ohne Anbieter zur Verfügung. Dann übersetzt Ihr Gerät. **Bild generieren…** im Bereich „Elemente“ fordert bei OpenAI, Google Gemini oder OpenRouter ein Bild an; dieser Anbieter erhält Ihre Beschreibung und berechnet Ihnen Kosten."
     }
   ],
   "sections": [

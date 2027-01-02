@@ -44,7 +44,7 @@
     {
       "glyph": "table",
       "title": "Tabellen, afbeeldingen, vormen en vergelijkingen",
-      "text": "Via het tabblad **Invoegen** voeg je tabellen, afbeeldingen, grafieken, SmartArt-diagrammen, mindmaps, stroomdiagrammen, vormen, WordArt, tekstvakken, initiaalletters, voorbladen, symbolen, links, bladwijzers en kruisverwijzingen toe. Uit de **SVG-materiaalbibliotheek** voeg je tekeningen of pictogrammen toe. Vergelijkingen typ je in LaTeX. Ze worden weergegeven in Cambria Math als je apparaat dat lettertype heeft, anders in STIX Two Math, een wiskundelettertype dat GladOffice zelf levert. **Overzicht…** van een mindmap of stroomdiagram accepteert Mermaid-tekst, en **Kopiëren als Mermaid** geeft je daar het diagram in die vorm."
+      "text": "Via het tabblad **Invoegen** voeg je tabellen, afbeeldingen, grafieken, SmartArt-diagrammen, mindmaps, stroomdiagrammen, vormen, WordArt, tekstvakken, initiaalletters, voorbladen, symbolen, links, bladwijzers en kruisverwijzingen toe. Uit de **SVG-materiaalbibliotheek** voeg je tekeningen of pictogrammen toe. Op het tabblad Tabelontwerp staan vijf kant-en-klare tabelstijlen die de **Opties voor tabelstijl** volgen en ook rijen opmaken die je later toevoegt. Vergelijkingen typ je in LaTeX. Ze worden weergegeven in Cambria Math als je apparaat dat lettertype heeft, anders in STIX Two Math, een wiskundelettertype dat GladOffice zelf levert. **Overzicht…** van een mindmap of stroomdiagram accepteert Mermaid-tekst, en **Kopiëren als Mermaid** geeft je daar het diagram in die vorm."
     },
     {
       "glyph": "image-minus",
@@ -74,7 +74,7 @@
     {
       "glyph": "sparkles",
       "title": "AI-assistent",
-      "text": "Zodra je de sleutel van je eigen AI-aanbieder toevoegt, verschijnt de assistent. Die kan schrijven, vertalen, opmerkingen oplossen en revisies samenvatten. Zijn bewerkingen kun je net als je eigen werk ongedaan maken. Controleren › Vertalen › **Document vertalen…** vertaalt het hele document naar een nieuwe kopie of ter plekke, met behoud van indeling en opmaak en met je eigen termenlijst. Een agent die je zelf uitvoert, zoals Claude Code of Codex, kan ook aan het geopende document werken via MCP of de opdrachtregel. Achtergrond verwijderen heeft geen van beide nodig: het model is ingebouwd."
+      "text": "Zodra je de sleutel van je eigen AI-aanbieder toevoegt, verschijnt de assistent. Die kan schrijven, vertalen, opmerkingen oplossen en revisies samenvatten. Zijn bewerkingen kun je net als je eigen werk ongedaan maken. Controleren › Vertalen › **Document vertalen…** vertaalt het hele document naar een nieuwe kopie of ter plekke, met behoud van indeling en opmaak. Met AI volgt de vertaling je eigen termenlijst. Zonder AI-aanbieder vertaalt je apparaat tussen de talen die in [AI instellen](guides/ai) staan. Een agent die je zelf uitvoert, zoals Claude Code of Codex, kan ook aan het geopende document werken via MCP of de opdrachtregel. Achtergrond verwijderen heeft geen van beide nodig: het model is ingebouwd."
     },
     {
       "glyph": "contact",
@@ -112,7 +112,7 @@
     {
       "h2": "Met andere apps werken",
       "paragraphs": [
-        "Klik met rechts op een afbeelding en kies **Afbeelding bewerken in een nieuw tabblad** om die op een eigen tabblad van de [app Afbeelding](apps/image) te openen. Als je daar opslaat, wordt de afbeelding in het document bijgewerkt. Voor een SVG-afbeelding opent **Bewerken in de SVG-vectoreditor** op dezelfde manier de [SVG-app](apps/svg)."
+        "Klik met de rechtermuisknop op een afbeelding en kies **Afbeelding in een nieuw tabblad bewerken** om die op een eigen tabblad van de [app Afbeelding](apps/image) te bewerken. Bij opslaan wordt de nieuwe afbeelding in het document teruggezet. Bij een SVG-afbeelding opent **Bewerken in de SVG-vectoreditor** de tekening op dezelfde manier in de [SVG-app](apps/svg). Bestand › **Publiceren als artikel…** publiceert het document als artikel op je website. Zie [Artikelen voor een website schrijven](guides/website-content)."
       ]
     },
     {

@@ -18,12 +18,12 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 404           |
-| pptx-engine  | `6f20ab6380`    | 1467          |
-| pptx-ops     | `6f20ab6380`    | 106           |
+| pptx-engine  | `6f20ab6380`    | 1471          |
+| pptx-ops     | `6f20ab6380`    | 115           |
 | pptx-render  | `6f20ab6380`    | 91            |
-| xlsx-gateway | `6f20ab6380`    | 3831          |
-| xlsx-engine  | `6f20ab6380`    | 7630          |
-| docx-engine  | `6f20ab6380`    | 4719          |
+| xlsx-gateway | `6f20ab6380`    | 3894          |
+| xlsx-engine  | `6f20ab6380`    | 7677          |
+| docx-engine  | `6f20ab6380`    | 5670          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -311,6 +311,8 @@ each changed part before a save (`save-check.ts`), the order of a changed slide'
   is read with its attributes in double quotes (`src/zip.ts`).
 - `package.json`: @noble/hashes and fflate stand in for Node's crypto and zlib; esbuild for our tests;
   `sideEffects`, so a bundle leaves out what it does not use.
+- `src/index.ts`: single series colours of a chart change also count the series the change adds.
+  Test: `packages/pptx-ops/tests/glad/ops.test.ts`.
 
 ### pptx-ops
 
@@ -342,6 +344,9 @@ our words in upstream's prompt files, and its test names each one whose place up
 - `tests/connector-group-follow.test.ts`: attributes in double quotes, as in pptx-engine.
 - `src/prompts/ops/deck.md`: `findReplace` with an `elementId` needs its `slideIndex`
   (`src/glad/ops.ts`). Test: `tests/glad/ops.test.ts`.
+- `src/ops/executor.ts`, `src/prompts/ops/insert.md`: `recolorDeck` changes the whole deck, and
+  `addChart` takes `colors` as every other editor does. Tests: `tests/glad/recolor.test.ts`,
+  `tests/op-docs-sync.test.ts`.
 
 ### pptx-render
 
@@ -413,6 +418,8 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   `tests/grow-references.test.ts`.
 - `src/domain/chart-visual.ts`, `src/shared/edit-schemas.ts`: a chart names its PivotTable, and the cells a
   chart may read are counted once. Test: `apps/sheets/tests/pivot-chart-replot.test.ts`.
+- `src/domain/chart-visual.ts`, `src/domain/in-memory-workbook.ts`: `colors` of a new or changed chart
+  (`src/glad/chart-colors.ts`). Test: `packages/cli/tests/xlsx-chart-series.test.ts`.
 - `src/domain/chart-visual.ts`: a new chart has one size over any column widths. Test:
   `tests/chart-visual-size.test.ts`.
 - `src/gateway/xlsx-drawing-add.ts`: which new chart is a PivotChart is decided by ours at the end of
@@ -465,6 +472,10 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/gateway/xlsx-gateway.ts`: the area a PivotTable reads goes with rows inserted in it, where upstream
   refuses the save (`movePivotSources` in `src/glad/save-parts.ts`, `src/glad/pivot-sources.ts`). Test:
   `tests/structural-pivot-source.test.ts`, where upstream expects the refusal.
+- `src/gateway/xlsx-gateway.ts`, `src/gateway/xlsx-pivot.ts`: the PivotTables a save deletes go first, in a
+  save of their own (`src/glad/pivot-remove.ts`). `src/gateway/xlsx-slicer.ts`: the frame of a slicer is
+  found by its name as the file writes it (`R&amp;D`). Tests: `tests/pivot-remove.test.ts`,
+  `packages/cli/tests/xlsx-trial-ops.test.ts`.
 - `src/gateway/xlsx-gateway.ts`: a table of a copied sheet that grew is found by the name the copy
   gave it (`copiedTableNames`); tests: apps/sheets/tests/table-growth.test.ts (`typing on a duplicate
 grows only its table`).
@@ -524,8 +535,12 @@ grows only its table`).
   words change (`src/glad/chart-titles.ts`), and
   `src/glad/chart-labels.ts` where the type or stacking changes. Test: `tests/chart-labels.test.ts`.
 - `src/gateway/xlsx-chart.ts`, `src/gateway/xlsx-drawing-add.ts`, `src/domain/chart-visual.ts`,
+  `src/shared/edit-schemas.ts`: a series' error bars and trendlines (`src/glad/chart-statistics.ts`).
+  Test: `tests/glad/chart-statistics.test.ts`.
+- `src/gateway/xlsx-chart.ts`, `src/gateway/xlsx-drawing-add.ts`, `src/domain/chart-visual.ts`,
   `src/shared/edit-schemas.ts`: a blank cell of a chart has no point in the file
-  (`src/glad/chart-values.ts`). Test: `tests/chart-values.test.ts`.
+  (`src/glad/chart-values.ts`); `setSeriesData` edits a bubble series as a scatter one. Test:
+  `tests/chart-values.test.ts`.
 - `src/shared/edit-schemas.ts` (`drawingAnchorSchema`): an anchor carries `editAs`, for
   pictures that do not size with the cells. Test: `apps/sheets/tests/kept-visual-size.test.ts`.
 - `src/gateway/xlsx-cf.ts`: a date rule carries Excel's formula (`src/glad/date-rule.ts`). Test:
@@ -535,7 +550,8 @@ grows only its table`).
 - `src/gateway/xlsx-cf.ts`, `src/gateway/xlsx-dv.ts`: upstream rewrites every format of a sheet and
   refuses the save for an extended data bar; ours writes the edited ones only, in place, and the
   formulas for the cell Excel counts from (`src/glad/cf-rules.ts`, `src/glad/file-formats.ts`,
-  `src/glad/format-origin.ts`), and a data bar with its x14 half (`src/glad/data-bar.ts`).
+  `src/glad/format-origin.ts`), and a data bar with its x14 half (`src/glad/data-bar.ts`), found by
+  its id however that is written (`src/glad/linked-ids.ts`).
   Test: `tests/file-formats.test.ts`.
 - `src/gateway/xlsx-dv.ts` exposes its x14 writer so cuts and copies can append validations
   without losing existing entries. Test: `packages/cli/tests/xlsx-moved-cells.test.ts`.
@@ -638,7 +654,9 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   (`tests/linked-image.test.ts`), our equation converter (`tests/math-display.test.ts`), page paper
   (`tests/sections.test.ts`), the link around an equation, note mark or field, and the grid space
   after a short row, what an export leaves out of a note, and a note marked in a field's result
-  (`tests/notes.test.ts`, `apps/docs/tests/citation-fields.test.ts`). In its lines: a picture deleted
+  (`tests/notes.test.ts`, `apps/docs/tests/citation-fields.test.ts`), and words in the run of a note mark
+  (`tests/vml-line-roundtrip.test.ts`). `src/glad/vml-line.ts` runs instead of `vmlFloatingRule`
+  (`tests/vml-body-shapes.test.ts`). In its lines: a picture deleted
   with the words beside it (`tests/block-revision-xml.test.ts`); text after a picture in its run read
   after it (`tests/hf-paragraphs.test.ts`); a field's end without its begin is a mark
   where it stands, and a result only part of which is a tracked change keeps the revision of each run
@@ -696,6 +714,9 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
 - `src/blank.ts`, `src/doc-properties.ts`: three styles of our gallery, any page size, settings always
   written, our name as the application, headings bold in right-to-left text too. Test:
   `tests/blank-template.test.ts`.
+- `src/chart.ts`, `src/types.ts`: the own colours of a new chart's series and slices
+  (`src/glad/chart-fills.ts`); a line's colour is its stroke before its fill. Test:
+  `tests/chart-insert.test.ts`.
 - `src/chart.ts`: colours of the chart area and title, labels off, a workbook that inflates past the
   limits, changes to chart cells and table names at the chart’s own references
   (`src/glad/chart-workbook.ts`), a chart of the 2014
@@ -771,10 +792,11 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   Test: `apps/docs/tests/field-paragraph-text.test.ts`.
 - `tests/blank-template.test.ts`, `tests/bugfix-regressions.test.ts`,
   `tests/built-in-doc-defaults.test.ts`, `tests/caption-number-format.test.ts`,
-  `tests/chart-insert.test.ts`, `tests/comments.test.ts`,
+  `tests/chart-insert.test.ts`, `tests/chart-parse-model.test.ts`, `tests/comments.test.ts`,
   `tests/content-loss-pic-caption-cell-math.test.ts`, `tests/deep-nested-table.test.ts`,
   `tests/drawing-docpr-id.test.ts`, `tests/entity-decoding.test.ts`, `tests/field-display.test.ts`,
-  `tests/font-settings.test.ts`, `tests/header-footer-rich.test.ts`, `tests/helpers/build-docx.ts`,
+  `tests/font-settings.test.ts`, `tests/header-footer-rich.test.ts`,
+  `tests/header-footer-textbox.test.ts`, `tests/helpers/build-docx.ts`,
   `tests/hf-anchored-textbox.test.ts`, `tests/hf-cell-rewrite.test.ts`,
   `tests/hf-deleted-content.test.ts`, `tests/hf-field-results.test.ts`, `tests/hf-images.test.ts`,
   `tests/hf-picture-edit.test.ts`, `tests/hf-picture-empty-rels.test.ts`,
@@ -785,8 +807,9 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   `tests/math.test.ts`, `tests/mathtype-roundtrip.test.ts`, `tests/metafile-render.test.ts`,
   `tests/new-cell-picture.test.ts`, `tests/no-break-hyphen.test.ts`, `tests/notes.test.ts`, `tests/numbering-defs.test.ts`,
   `tests/page-rel-v-from.test.ts`, `tests/para-frame-flow.test.ts`, `tests/para-mark-color.test.ts`,
-  `tests/rels-id-quote-styles.test.ts`, `tests/resource-cleanup.test.ts`,
+  `tests/rels-id-quote-styles.test.ts`, `tests/resource-cleanup.test.ts`, `tests/run-vanish.test.ts`,
   `tests/scan-multiple-body.test.ts`, `tests/sdt.test.ts`, `tests/sections.test.ts`,
+  `tests/shape-display.test.ts`,
   `tests/smartart-ole.test.ts`, `tests/style-link-bidi-defaults.test.ts`,
   `tests/svg-picture.test.ts`, `tests/table-formula-field.test.ts`,
   `tests/table-grid-reconcile.test.ts`, `tests/text-patch.test.ts`, `tests/tiff-dims.test.ts`,
@@ -807,9 +830,14 @@ are `src/glad/*_tests.rs`; "reader tests" below means `src/glad/reader_tests.rs`
 
 - `src/main.rs`, `src/protocol.rs`, `.cargo/config.toml`: left out, as nothing here runs a program.
 - `src/workbook.rs`, `src/worksheet.rs`, `src/types.rs`: the cell and the place a workbook was saved at
-  (`src/glad/saved_view.rs`), and its first window's sheet; `src/visuals.rs`, `src/visuals/charts.rs`:
-  high-low lines, up-down bars and which series the second value axis measures.
+  (`src/glad/saved_view.rs`), its first window's sheet, and the sheets that hide zeros; `src/visuals.rs`, `src/visuals/charts.rs`:
+  high-low lines, up-down bars, error bars, all of a trendline, the sizes of bubbles and which series
+  the second value axis measures.
   Tests: reader tests, `src/glad/visuals_tests.rs`.
+- `src/visuals.rs`, `src/visuals/styles.rs`: a cell style also carries its gradient fill
+  (`src/glad/gradients.rs`, with its test).
+- `src/worksheet.rs`, `src/types.rs`: the conditional formats of the extension list alone come after
+  the sheet's own (`src/glad/cf_extension.rs`). Test: `src/glad/reader_tests.rs`.
 - `src/recalc.rs`: left out for `src/glad/recalc.rs`, as upstream's needs IronCalc 0.9 and ours is the
   patched 0.7.1 in `packages/xlsx-wasm/vendor`. Goes when that is updated. Test:
   `src/glad/recalc_tests.rs`. The vendored importer preserves literal line breaks in table titles

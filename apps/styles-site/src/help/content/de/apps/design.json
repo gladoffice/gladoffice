@@ -103,12 +103,12 @@
     {
       "glyph": "sparkles",
       "title": "KI-Assistent und generierte Bilder",
-      "text": "Sobald Sie Ihren eigenen KI-Anbieter verbinden, kann der Assistent ein Design erstellen und ändern, und **Dokument übersetzen…** legt eine Kopie in einer anderen Sprache an. **Bild generieren…** erzeugt mit OpenAI, Google Gemini oder OpenRouter ein Bild nach Ihrer Beschreibung oder ändert das Bild im ausgewählten Rahmen, das dann mitgesendet wird. Der Dialog nennt den Empfänger und weist darauf hin, dass der Anbieter dafür Kosten berechnet."
+      "text": "Sobald Sie Ihren eigenen KI-Anbieter verbinden, kann der Assistent ein Design erstellen und ändern. **Dokument übersetzen…** neben den Seitensteuerelementen legt eine Kopie in einer anderen Sprache an, mit Ihrem Anbieter oder direkt auf Ihrem Gerät. **Bild generieren…** erzeugt mit OpenAI, Google Gemini oder OpenRouter ein Bild nach Ihrer Beschreibung oder ändert das Bild im ausgewählten Rahmen, das dann mitgesendet wird. Der Dialog nennt den Empfänger und weist darauf hin, dass der Anbieter dafür Kosten berechnet."
     },
     {
       "glyph": "camera",
       "title": "Bewegtes Foto",
-      "text": "Wählen Sie ein Foto und dann **Bewegtes Foto**, damit es sich in einer Schleife bewegt: Wasser schlägt Wellen, Wolken ziehen, die Sonne leuchtet, und das Hauptmotiv steht still. Malen Sie, wo Wasser und Himmel sind, lassen Sie **Erkennen** auf Ihrem Gerät danach suchen, oder markieren Sie sie über **Im Bildeditor auswählen…** mit dessen Auswahlwerkzeugen. Die Bewegung läuft in der Vorführung und in einem exportierten Video oder einer Website, und PowerPoint erhält sie als Endlosvideo; ein PNG, JPG oder PDF zeigt das stehende Foto."
+      "text": "Wählen Sie ein Foto und dann **Bewegtes Foto**, damit es sich in einer Schleife bewegt: Wasser schlägt Wellen, Wolken ziehen, die Sonne leuchtet, und das Hauptmotiv steht still. Malen Sie, wo Wasser und Himmel sind, lassen Sie **Erkennen** auf Ihrem Gerät danach suchen, oder markieren Sie sie über **Im Bildeditor auswählen…** mit dessen Auswahlwerkzeugen. Schalten Sie **Tiefe** ein, damit sich nahe Elemente etwas stärker bewegen als weiter entfernte. Mit den Pinselmodi **Nah** und **Fern** korrigieren Sie, welche Bereiche als nah gelten. Die Bewegung läuft in der Vorführung und in einem exportierten Video oder einer Website, und PowerPoint erhält sie als Endlosvideo; ein PNG, JPG oder PDF zeigt das stehende Foto."
     }
   ],
   "sections": [

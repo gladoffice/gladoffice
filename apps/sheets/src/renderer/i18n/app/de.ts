@@ -1108,6 +1108,7 @@ export const de = {
   appWatchValue: 'Wert',
   appWatchFormula: 'Formel',
   appGroupCalculation: 'Berechnung',
+  appCalculating: 'Wird berechnet…',
   appCalculationOptions: 'Berechnungsoptionen',
   appCalculationOptionsTitle: 'Automatische oder manuelle Neuberechnung',
   appCalcAuto: 'Automatisch',

@@ -26,6 +26,13 @@ import { hexColor } from '../text-color'
 import { t } from '../../i18n/locale'
 import type { AutoSpace, TabStop, ParaFrame, TextFlowDirection } from '@gladoffice/docx-engine'
 import { paraBorderCss, paraBorderPadding, paraBorderPaddingDecls } from '../hf-dom'
+import {
+  endIndentDecls,
+  firstLineDecls,
+  paraBoxDecls,
+  sideLineDecls,
+  startIndentDecls,
+} from '../para-box'
 import { paraFrameCss } from '../para-frame'
 import { DK_SIDE, dkBackground, dkBorder } from '../dark-page'
 import { fillInk } from '../shading-ink'
@@ -113,8 +120,12 @@ export const anchorAttrs = {
   emptyRunFont: { default: null as string | null },
   /** w:sz (half-points) of the paragraph mark; sizes the list marker */
   markSize: { default: null as number | null },
+  /** {bold?,italic?,color?} JSON of the paragraph mark, for the list marker (display-only) */
+  markLook: { default: null as string | null },
   /** last paragraph of a w:hideMark cell: its mark does not size the line (display-only) */
   markHidden: { default: false, keepOnSplit: false },
+  /** a hidden mark (style separator): the next paragraph goes on in its line (display-only) */
+  runsOn: { default: null as true | null, keepOnSplit: false },
   /** subset of "tblr": which sides have a single-line border */
   borders: { default: null as string | null },
   /** JSON per-side {color?,szPt?} for `borders` (w:pBdr declared look) */
@@ -513,6 +524,11 @@ export function lineDecls(attrs: Record<string, unknown>): Decls {
   return { styles, classes }
 }
 
+/** the paragraph's own space before, in pt: Word places its anchored pictures from above it */
+export function ownSpaceBeforePt(attrs: Record<string, unknown>): number {
+  return attrs.spaceBeforeAuto ? WORD_AUTO_SPACING_PT : Number(attrs.spaceBefore ?? 0) / 20
+}
+
 /** a paragraph's own space before and after */
 export function spaceDecls(attrs: Record<string, unknown>): Decls {
   const styles: string[] = []
@@ -664,7 +680,7 @@ export function blockAttrs(
   // explicit 0 still emits: it beats the style indent, the 0.55in list default
   // and the numbering level (Word merges w:ind per attribute, direct value first)
   if (includeIndent && node.attrs.indentLeft != null) {
-    styles.push(`margin-inline-start:${Number(node.attrs.indentLeft) / 20}pt`)
+    styles.push(...startIndentDecls(Number(node.attrs.indentLeft) / 20))
   } else if (listGeometry && node.attrs.indentLeft != null) {
     const left = Number(node.attrs.indentLeft) / 20
     // padding cannot go negative: a negative start indent moves the box instead
@@ -672,11 +688,11 @@ export function blockAttrs(
     else styles.push(`--li-left:${left}pt`)
   }
   if (node.attrs.indentRight != null)
-    styles.push(`margin-inline-end:${Number(node.attrs.indentRight) / 20}pt`)
+    styles.push(...endIndentDecls(Number(node.attrs.indentRight) / 20))
   if (node.attrs.indentFirstLine != null) {
     const firstLine = Number(node.attrs.indentFirstLine)
     if (listGeometry && firstLine < 0) styles.push(`--li-hang:${-firstLine / 20}pt`)
-    else if (!listGeometry || firstLine > 0) styles.push(`text-indent:${firstLine / 20}pt`)
+    else if (!listGeometry || firstLine > 0) styles.push(...firstLineDecls(firstLine / 20))
   }
   add(spaceDecls(node.attrs))
   if (classes.length > 0) attrs['class'] = classes.join(' ')
@@ -686,6 +702,12 @@ export function blockAttrs(
   else if (node.attrs.shadingClear) styles.push('background-color:transparent')
   const ink = fillInk(shdBg)
   if (ink) attrs['data-ink'] = ink
+  const rtl = !!(node.attrs.bidi || node.attrs.bidiInferred)
+  const sideLine = (side: 'left' | 'right', line: { spacePt?: number } | null, css?: string) =>
+    // a list's own geometry keeps the lines inside the text's room
+    listGeometry
+      ? []
+      : sideLineDecls((side === 'left') !== rtl ? 'l' : 'r', line, css ? parseFloat(css) : 0)
   if (node.attrs.borders) {
     const borders = String(node.attrs.borders)
     let borderLines: Partial<Record<string, { color?: string; szPt?: number; spacePt?: number }>> =
@@ -702,6 +724,8 @@ export function blockAttrs(
       if (!borders.includes(key)) continue
       const line = paraBorderCss(borderLines[key])
       styles.push(`border-${side}:${line}`, dkBorder(key, line))
+      if (side === 'left' || side === 'right')
+        styles.push(...sideLine(side, borderLines[key] ?? {}, line))
     }
     const padding = paraBorderPadding(borders, borderLines)
     // list items indent through padding-inline-start; a border must not replace it
@@ -717,8 +741,11 @@ export function blockAttrs(
       styles.push(`border-${side}:none`)
       // list items indent through padding-inline-start, so their reset l/r sides keep it
       if (!listGeometry || side === 'top' || side === 'bottom') styles.push(`padding-${side}:0`)
+      if (side === 'left' || side === 'right') styles.push(...sideLine(side, null))
     }
   }
+  if (!listGeometry && !node.attrs.frame && (shdBg || node.attrs.borders))
+    styles.push(...paraBoxDecls())
   if (node.attrs.tabStops) {
     // Tab advances are measured by TabStopExtension; bar stops only paint a rule.
     attrs['data-tab-stops'] = String(node.attrs.tabStops)
@@ -753,7 +780,8 @@ export function blockAttrs(
     try {
       const frame = JSON.parse(String(node.attrs.frame)) as ParaFrame
       if (frame) {
-        const fc = paraFrameCss(frame, node.attrs.textDirection as TextFlowDirection | null)
+        const dir = node.attrs.textDirection as TextFlowDirection | null
+        const fc = paraFrameCss(frame, dir, /[lr]/.test(String(node.attrs.borders ?? '')))
         attrs['class'] = [attrs['class'], ...fc.classes].filter(Boolean).join(' ')
         styles.push(...fc.styles)
         Object.assign(attrs, fc.data)

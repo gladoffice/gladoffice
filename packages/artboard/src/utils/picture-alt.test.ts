@@ -49,6 +49,17 @@ it('a library picture brings its own text, which goes with it too', () => {
   expect(photo().alt).toBeUndefined()
 })
 
+it('a library picture that is decoration is marked so until another takes its place', () => {
+  replace('')
+  expect(photo().alt).toBe('')
+  replace('A boat')
+  expect(photo().alt).toBe('A boat')
+  replace('')
+  replace()
+  expect(photo()).not.toHaveProperty('alt')
+  expect(photo().extensions).toBeUndefined()
+})
+
 it('a text written by hand and decoration stay', () => {
   editor.updateElements(['photo'], { alt: 'Our kite' })
   expect(photo().custom ?? []).not.toContain('alt')
@@ -99,6 +110,17 @@ it('a text written by hand stays after another template keeps the content', () =
   editor.loadDoc({ ...editor.doc, pages: kept.pages })
   editor.setImageSource([images[0]!.id], `${SRC}BB`, 1, 'boat.webp', undefined, 'A boat')
   expect((findElement(editor.doc.pages[0]!, images[0]!.id) as ImageElement).alt).toBe('Our kite')
+})
+
+it("what the library gave is still the library's after another template keeps the content", () => {
+  replace('')
+  const frame = { ...kite(), picture: 'cup.webp' }
+  const template = { ...SIZE, pages: [{ id: 't', background: '#ffffff', elements: [frame] }] }
+  editor.loadDoc({ ...editor.doc, pages: keepContent(editor.doc, template).pages })
+  const { id, alt } = editor.doc.pages[0]!.elements[0] as ImageElement
+  expect(alt).toBe('')
+  editor.setImageSource([id], `${SRC}BB`, 1)
+  expect(findElement(editor.doc.pages[0]!, id)).not.toHaveProperty('alt')
 })
 
 it("a video in the picture's place loses the library's text, not the user's", () => {

@@ -24,10 +24,21 @@ it("a template's pictures have their texts", async () => {
     lang: 'en',
     width: 9,
     height: 9,
-    pages: [{ elements: [picture] }],
+    pages: [
+      {
+        elements: [
+          picture,
+          { ...picture, id: 'boat', src: 'asset:b.webp' },
+          { ...picture, id: 'quiet', src: 'asset:c.webp' },
+        ],
+      },
+    ],
   }
   writeFileSync(join(h.dir, 'deck-a.json'), JSON.stringify(template))
-  const { langs, files } = altFiles({ 'a.webp': { subjectSentence: 'a red kite' } })
+  const { langs, files } = altFiles(
+    { 'a.webp': { subjectSentence: 'a red kite' } },
+    { en: { 'b.webp': 'A boat', 'c.webp': '' } },
+  )
   for (const [name, texts] of Object.entries({ 'index.json': { altLangs: langs }, ...files }))
     writeFileSync(join(root, 'src', 'library', name), JSON.stringify(texts))
   const loaded = await loadTemplate(
@@ -37,5 +48,6 @@ it("a template's pictures have their texts", async () => {
     () => {},
     () => {},
   )
-  expect((loaded.pages[0]!.elements[0] as ImageElement).alt).toBe('A red kite')
+  const alts = loaded.pages[0]!.elements.map((el) => (el as ImageElement).alt)
+  expect(alts).toEqual(['A red kite', 'A boat', ''])
 })

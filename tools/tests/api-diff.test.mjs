@@ -142,6 +142,29 @@ test('an input that takes any name instead of those of a list is an addition', (
   assert.ok(!breaks({ enum: [1, 2] }, { type: 'number' }))
 })
 
+test('a tool whose typed ops become ops by name alone is wider, unless a call would now fail', () => {
+  const ops = (items) => {
+    const c = contract()
+    c.tools.docs_read.params.ops = { type: 'array', items }
+    return c
+  }
+  const op = (name, more) => ({
+    type: 'object',
+    properties: { op: { enum: [name], required: true }, ...more },
+  })
+  const typed = { anyOf: [op('insert', { line: { type: 'integer', required: true } }), op('sort')] }
+  const breaks = (items) =>
+    classes(ops(typed), ops(items)).some((line) => line.startsWith('breaking'))
+  const name = { type: 'string', required: true }
+  assert.ok(!breaks({ type: 'object', properties: { op: name } }))
+  assert.ok(!breaks({ type: 'object' }))
+  assert.ok(breaks({ type: 'string' }))
+  assert.ok(breaks({ type: 'object', properties: { op: { type: 'number', required: true } } }))
+  assert.ok(breaks({ type: 'object', properties: { op: name, line: name } }))
+  assert.ok(breaks({ type: 'object', properties: { op: { ...name, enum: ['insert'] } } }))
+  assert.ok(breaks({ type: 'object', properties: { op: name, line: { type: 'string' } } }))
+})
+
 test('a name moved to aliases is neither breaking nor additive', () => {
   const renamed = contract({
     ops: {

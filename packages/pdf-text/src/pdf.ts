@@ -15,8 +15,9 @@ import {
   type PDFRef,
 } from 'pdf-lib'
 import type { Subsetter } from './subset'
-import type { FaceLoader, PageLink, Word } from './words'
+import { isQuote, type FaceLoader, type PageLink, type Word } from './words'
 import { pdfDestination, type PdfPlace, type PdfTarget } from './outline'
+import { loadFontkit } from './faces'
 import { embedShapedFont, type EncodedShape } from './shaped-font'
 
 /** An embedded face: the PDF font and where its baseline sits in a line box. */
@@ -40,6 +41,16 @@ export const NO_LIGATURES = { liga: false, clig: false, dlig: false, hlig: false
  */
 const STACKED = /[\u0900-\u109f\u1780-\u17ff]/
 
+/**
+ * Whether a weight or an axis draws characters with other glyphs (a heavy dollar sign, a dot
+ * as a heart): pdf-lib knows only the glyphs of the character map, so those would be as wide
+ * as the square and read back as control characters.
+ */
+const swapsGlyphs = async (bytes: Uint8Array) =>
+  (await loadFontkit())
+    .create(bytes)
+    .availableFeatures.some((tag) => tag === 'rvrn' || tag === 'rclt')
+
 /** Embeds every face `words` use, each subset to the characters drawn in it. */
 export async function embedFaces(
   pdf: PDFDocument,
@@ -59,9 +70,11 @@ export async function embedFaces(
     faces.set(url, {
       font,
       baseline: face.baseline,
-      shapes: uses.some((word) => word.direction === 'rtl' || STACKED.test(word.text))
-        ? await embedShapedFont(pdf, font, bytes, uses)
-        : undefined,
+      shapes:
+        uses.some((word) => word.direction === 'rtl' || STACKED.test(word.text)) ||
+        (await swapsGlyphs(bytes))
+          ? await embedShapedFont(pdf, font, bytes, uses)
+          : undefined,
     })
   }
   return faces
@@ -125,10 +138,14 @@ export async function drawWords(
       ? (shape.advance * sizePt) / shape.unitsPerEm
       : laid!.width * sizePt + spacing * letters
     const room = word.width * pxToPt - natural
-    // letters the browser fitted keep their shape: room goes between them, a blank half away
-    const fitted = word.fit === 'gap' ? room > 0 : !!word.fit && room < 0
-    if (fitted && room > 0) spacing += room / letters
-    const x = word.x * pxToPt + (fitted && word.fit === 'start' ? room : 0)
+    // letters the browser fitted keep their shape: room goes between them, a blank half away;
+    // a Latin quote for a full-width one stands at the side of the square where that has its ink
+    const quote = !!word.fit && isQuote(word.text)
+    const fitted = word.fit === 'gap' ? room > 0 : !!word.fit && (quote || room < 0)
+    if (word.fit === 'gap' && fitted) spacing += room / letters
+    // a justified line's gap comes after the square
+    const before = quote ? Math.min(room, sizePt - natural) : room
+    const x = word.x * pxToPt + (fitted && word.fit === 'start' ? before : 0)
     const squeeze =
       natural > 0 && !word.spread && !fitted ? (word.width * pxToPt * 100) / natural : 100
     const baseline = (word.top + word.height * (word.baseline ?? face.baseline)) * pxToPt
@@ -176,19 +193,32 @@ export async function drawWords(
       ops.setCharacterSqueeze(shape ? squeeze : Math.min(200, Math.max(50, squeeze))),
     )
     if (spacing) draw.push(ops.setCharacterSpacing(spacing))
+    const { Fill, FillAndOutline, Outline, Invisible } = ops.TextRenderingMode
+    const mode = !lineWidth ? Fill : fills ? FillAndOutline : Outline
     if (lineWidth)
       draw.push(
-        ops.setTextRenderingMode(
-          fills ? ops.TextRenderingMode.FillAndOutline : ops.TextRenderingMode.Outline,
-        ),
+        ops.setTextRenderingMode(mode),
         ops.setLineWidth(lineWidth),
         ops.setStrokingRgbColor(sr, sg, sb),
       )
     if (shape) {
       draw.push(
         ops.setTextMatrix(1, 0, word.fakeItalic ? 0.25 : 0, 1, word.x * pxToPt, height - baseline),
-        ops.PDFOperator.of(ops.PDFOperatorNames.ShowTextAdjusted, [shape.text]),
       )
+      let now = mode
+      let part = ops.PDFArray.withContext(page.doc.context)
+      const show = () =>
+        part.size() && draw.push(ops.PDFOperator.of(ops.PDFOperatorNames.ShowTextAdjusted, [part]))
+      for (const item of shape.text.asArray()) {
+        const wanted = shape.unseen.has(item) ? Invisible : mode
+        if (item instanceof ops.PDFHexString && wanted !== now) {
+          show()
+          draw.push(ops.setTextRenderingMode((now = wanted)))
+          part = ops.PDFArray.withContext(page.doc.context)
+        }
+        part.push(item)
+      }
+      show()
     } else
       draw.push(
         // Chromium's synthetic oblique: x shifts by a quarter of the height above the baseline

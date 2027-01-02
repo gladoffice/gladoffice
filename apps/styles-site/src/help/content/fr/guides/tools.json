@@ -1,0 +1,143 @@
+{
+  "title": "Calculatrice, codes QR, fuseaux horaires et jours fériés | GladOffice",
+  "description": "La page Outils de GladOffice regroupe une calculatrice, des codes QR, des fuseaux horaires, un minuteur, les jours fériés et le calcul de dates, des outils pour les unités et le texte, et des raccourcis pour les PDF et les images.",
+  "h1": "Outils",
+  "lead": "La page Outils réunit sept outils du quotidien, la conversion par lot et des raccourcis pour traiter des fichiers dans les éditeurs.",
+  "glyph": "layout-grid",
+  "sections": [
+    {
+      "h2": "Trouver les outils",
+      "list": [
+        {
+          "text": "**Outils** est la dernière carte de l’accueil. Dans **Commandes** (Ctrl+K, ⌘K sur Mac), vous pouvez aussi rechercher chaque outil par son nom ou par un mot qui correspond à votre besoin, comme « chronomètre » ou « prêt »."
+        },
+        {
+          "text": "Chaque outil a une adresse que vous pouvez ajouter à vos favoris, par exemple `gladoffice.com/#/tools/calculator`."
+        },
+        {
+          "text": "Ce que vous saisissez reste disponible tant que GladOffice est ouvert, sans être enregistré. Votre appareil mémorise toutefois les minuteurs, les villes ajoutées, les dernières unités et le pays ou la région sélectionnés."
+        }
+      ]
+    },
+    {
+      "h2": "Travailler sur des fichiers",
+      "list": [
+        {
+          "text": "**Conversion par lot** est la plus grande vignette. Le guide [Prise en main](guides/getting-started) explique son fonctionnement. Les fichiers déposés où que ce soit sur la page Outils s’ajoutent à sa liste."
+        },
+        {
+          "text": "**Fusionner des PDF** vous demande de choisir des PDF, puis ouvre dans [l’application PDF](apps/pdf) un nouveau PDF qui les réunit."
+        },
+        {
+          "text": "**Compresser des images** ouvre **Conversion par lot** avec les réglages prévus pour enregistrer des copies plus légères de vos images au format WebP. Réglez les options **Qualité** et **Redimensionner**, puis ajoutez vos images."
+        },
+        {
+          "text": "**Supprimer l’arrière-plan** et **Extraire le texte d’une image** vous demandent de choisir une image, puis l’ouvrent dans [l’application Image](apps/image) et y lancent la fonction correspondante."
+        },
+        {
+          "text": "**Transcrire un enregistrement** vous demande de choisir un fichier audio, l’ouvre dans [l’application Audio](apps/audio) et lance **Transcrire la parole…**."
+        }
+      ]
+    },
+    {
+      "h2": "Calculatrice",
+      "list": [
+        {
+          "text": "L’onglet **Calculatrice** calcule les expressions avec parenthèses et pourcentages et affiche le résultat à mesure que vous tapez. Le calcul est exact : 0,1 + 0,2 donne 0,3. Après + ou −, le pourcentage s’applique au montant qui précède. Ainsi, 200 + 10 % donne 220."
+        },
+        {
+          "text": "Appuyez sur = ou Entrée pour conserver un résultat. **Derniers résultats** affiche les 20 derniers résultats. Cliquez sur l’un d’eux pour le réutiliser."
+        },
+        {
+          "text": "**Pourcentages** calcule un pourcentage d’un montant, la part d’un nombre par rapport à un autre, le taux de variation entre deux valeurs ou le prix après remise."
+        },
+        {
+          "text": "**Prêt** calcule la mensualité à partir du montant emprunté, ou l’inverse, ainsi que le total des intérêts. Le calcul suppose des mensualités identiques en fin de mois et l’absence de frais. Le montant indiqué par une banque peut donc varier légèrement."
+        }
+      ]
+    },
+    {
+      "h2": "Code QR",
+      "list": [
+        {
+          "text": "**Créer** génère un code au fil de la saisie pour un texte, une adresse web, un réseau Wi-Fi ou un contact. Enregistrez-le en PNG ou SVG, ou copiez l’image."
+        },
+        {
+          "text": "Un code Wi-Fi contient le mot de passe, que toute personne qui scanne le code peut lire."
+        },
+        {
+          "text": "**Correction d’erreurs** règle la proportion du code qui peut être salie ou masquée, de 7 % à 30 %. Plus elle est élevée, plus le code est dense."
+        },
+        {
+          "text": "**Lire** repère les codes dans une image sélectionnée, déposée ou collée. Vous pouvez aussi en lire un avec la caméra après avoir choisi **Utiliser la caméra**. L’image de la caméra reste sur votre appareil."
+        },
+        {
+          "text": "Une adresse web contenue dans un code ne s’ouvre jamais automatiquement. L’outil affiche d’abord en gros caractères le site vers lequel elle mène réellement."
+        }
+      ]
+    },
+    {
+      "h2": "Fuseaux horaires",
+      "list": [
+        {
+          "text": "**Fuseaux horaires** affiche l’heure au même instant dans plusieurs villes, en commençant par la vôtre. Ajoutez-en d’autres en saisissant une ville, un pays ou une région."
+        },
+        {
+          "text": "L’affichage suit l’heure actuelle jusqu’à ce que vous choisissiez une date ou une heure, ou que vous déplaciez le curseur. **Maintenant** rétablit l’heure actuelle. Un changement d’heure dans les deux semaines qui entourent cette date est indiqué pour la ville concernée."
+        },
+        {
+          "text": "Les plages où toutes les villes sont aux heures de travail (de 9 h à 18 h) sont mises en évidence pour faciliter la planification d’un appel. **Copier l’heure affichée pour chaque ville** copie les heures sous forme de texte."
+        }
+      ]
+    },
+    {
+      "h2": "Minuteur",
+      "list": [
+        {
+          "text": "**Compte à rebours** lance plusieurs minuteurs en parallèle, chacun jusqu’à 99:59:59. Ils gardent le bon décompte si l’ordinateur se met en veille ou si la page est rechargée."
+        },
+        {
+          "text": "Une sonnerie retentit à la fin, sauf si **Son à la fin** est désactivé. **Notification à la fin** vous avertit même quand GladOffice est masqué, après autorisation de votre navigateur. Dans les deux cas, GladOffice doit rester ouvert."
+        },
+        {
+          "text": "**Chronomètre** mesure au centième de seconde et affiche les temps au tour. **Plein écran** agrandit au maximum un compte à rebours ou le chronomètre et maintient l’écran allumé pendant son fonctionnement."
+        }
+      ]
+    },
+    {
+      "h2": "Dates et jours fériés",
+      "list": [
+        {
+          "text": "**Calendrier** affiche un mois ou une année avec les jours fériés du **Pays ou région** choisi parmi 247, ainsi que ceux d’un État ou d’une zone qui a ses propres jours fériés."
+        },
+        {
+          "text": "Pour la Chine continentale, le calendrier indique aussi les jours travaillés en compensation, dès leur annonce. La date d’une fête liée à la lune est signalée comme approximative, car elle peut encore varier d’un jour environ."
+        },
+        {
+          "text": "**Écart en jours** calcule l’écart entre deux dates, en jours, en semaines, en mois ou en jours ouvrés, hors week-ends et jours fériés."
+        },
+        {
+          "text": "**Ajouter ou retirer** donne la date située un certain nombre d’années, de mois, de semaines, de jours ou de jours ouvrés avant ou après une autre. **Âge** indique l’âge à une date donnée et la date du prochain anniversaire."
+        }
+      ]
+    },
+    {
+      "h2": "Unités",
+      "paragraphs": [
+        "**Unités** convertit les longueurs, poids, températures, surfaces, volumes, vitesses et quantités de données. Saisissez une valeur de l’un ou l’autre côté pour afficher en dessous sa conversion dans toutes les autres unités du même type. Les unités américaines et britanniques de même nom, comme la pinte ou le gallon, sont distinctes."
+      ]
+    },
+    {
+      "h2": "Texte",
+      "list": [
+        {
+          "text": "**Compter et modifier** compte les mots, caractères, phrases, paragraphes et lignes et estime le temps de lecture. Les boutons changent la casse, trient les lignes, suppriment les lignes vides ou en double et retirent les espaces superflus. **Annuler** annule chaque modification."
+        },
+        {
+          "text": "**Comparer** affiche deux textes ligne par ligne et signale les lignes et les mots qui diffèrent. Pour les documents Word, utilisez la fonction Comparer dans [l’application Document](apps/doc)."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/shortcuts", "guides/desktop"]
+}

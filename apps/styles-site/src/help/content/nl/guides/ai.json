@@ -69,7 +69,7 @@
           "text": "Elke wijziging van de AI is een gewone bewerking die je met Ongedaan maken terugdraait. Met **Uitvoering ongedaan maken** draai je een hele uitvoering terug, zolang dit de laatste wijziging is. Vóór het verwijderen of overschrijven van veel inhoud vraagt het paneel om toestemming met **Eenmalig toestaan** en **Weigeren**."
         },
         {
-          "text": "**Document vertalen…** in Document, Spreadsheet, Presentatie, Ontwerp en PDF verstuurt de teksten van het hele bestand."
+          "text": "**Document vertalen…** in Document, Spreadsheet, Presentatie, Ontwerp en PDF verstuurt de teksten van het hele bestand, tenzij je bij **Vertalen met** **Dit apparaat** kiest."
         },
         {
           "text": "**Afbeelding genereren…** en **Generatief opvullen…** werken met OpenAI en Google Gemini, en het eerste ook met OpenRouter. De aanbieder krijgt je beschrijving, bij opvullen ook het deel van de afbeelding rond de selectie, en de afbeelding zelf als je vraagt die te wijzigen. Hij rekent per afbeelding, en er vertrekt niets voordat je op **Genereren** drukt. Wil de assistent een afbeelding, dan vraagt hij je eerst."
@@ -109,7 +109,7 @@
           "text": "Op het web heeft een lokale agent de browserextensie van GladOffice en de connector nodig. De desktopapp heeft alleen de connector nodig. In de AI-instellingen staat de opdracht om deze in te stellen, `npx gladoffice setup`. De mobiele app ondersteunt geen lokale agents."
         },
         {
-          "text": "Spelling controleren, Dia vertalen, Document vertalen en Afbeelding genereren benaderen rechtstreeks een aanbieder. Ze zijn daarom verborgen als een lokale agent de aanbieder is."
+          "text": "Spelling controleren, Dia vertalen en Afbeelding genereren benaderen rechtstreeks een aanbieder. Ze zijn daarom verborgen als een lokale agent de aanbieder is. Documenten vertalen blijft beschikbaar en gebeurt dan op je apparaat."
         }
       ]
     },
@@ -133,7 +133,7 @@
     {
       "h2": "Ingebouwde AI-modellen",
       "paragraphs": [
-        "Een paar hulpmiddelen gebruiken een AI-model op je apparaat. In een browser wordt elk model één keer van de eigen site van GladOffice gedownload, als je het bijbehorende hulpmiddel voor het eerst gebruikt. Daarna werkt het offline. De desktopapp heeft de modellen ingebouwd, behalve die voor Slimme ruisonderdrukking en spraakherkenning, die ze op dezelfde manier downloadt. Ze hebben geen AI-aanbieder nodig en staan los van de AI-assistent."
+        "Een paar hulpmiddelen gebruiken een AI-model op je apparaat. In een browser wordt elk model één keer van de eigen site van GladOffice gedownload, als je het bijbehorende hulpmiddel voor het eerst gebruikt. Daarna werkt het offline. De desktopapp heeft de modellen ingebouwd, behalve de modellen voor slimme ruisonderdrukking, spraakherkenning en vertaling, die de app op dezelfde manier downloadt. Ze hebben geen AI-aanbieder nodig en staan los van de AI-assistent."
       ],
       "list": [
         {
@@ -153,6 +153,9 @@
         },
         {
           "text": "**Slim vergroten en verbeteren…** en **Slimme ruisonderdrukking** in de [app Afbeelding](apps/image) vergroten een afbeelding of halen de ruis eruit."
+        },
+        {
+          "text": "Met **Document vertalen…** in Document, Spreadsheet, Presentatie, Ontwerp en PDF vertaal je een heel bestand tussen Engels, vereenvoudigd Chinees, Frans, Duits en Spaans. Per talenpaar download je eenmalig 27 tot 65 MB. De tekst blijft op je apparaat. Een vertaling tussen twee andere talen loopt via het Engels en verliest daardoor wat aan kwaliteit. Voor termenlijsten en de overige talen heb je een AI-aanbieder nodig."
         }
       ]
     }

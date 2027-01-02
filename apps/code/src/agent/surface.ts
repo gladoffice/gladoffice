@@ -14,9 +14,13 @@ import {
 import type { Params } from '@gladoffice/i18n'
 import { en, translate, type CodeKey } from '../strings'
 import { textDiff } from './text-diff'
-import { applyTextOps, type TextFile } from './text-ops'
+import type { TextFile } from './text-ops'
 import { textTools } from './tools'
 import { PROJECT_TOOL_NAMES, runProjectTool, type ProjectHost } from '../project/agent'
+
+// with the case rules and the sorting, out of Code's first open (its time budget)
+const textApply = () => import('./text-apply')
+type Apply = Awaited<ReturnType<typeof textApply>>['applyTextOps']
 
 /** Deleting this many lines in one batch is confirmed. */
 const LARGE_LINE_DELETION = 50
@@ -24,7 +28,9 @@ const LARGE_LINE_DELETION = 50
  * Whether `after` is `before` edited in place (a rename, a changed argument): what they
  * share at the start and the end is at least half of the longer line.
  */
-function editedLine(before: string, after: string): boolean {
+function editedLine(was: string, is: string): boolean {
+  // a line in capitals is the same line
+  const [before, after] = [was.toLowerCase(), is.toLowerCase()]
   const max = Math.max(before.length, after.length)
   const short = Math.min(before.length, after.length)
   let start = 0
@@ -41,7 +47,11 @@ function editedLine(before: string, after: string): boolean {
  * every line of the text before that the text after no longer holds counts, unless the
  * new line in its place is that line edited (a rename of 90 lines keeps them). Read-only.
  */
-function deletedLines(before: TextFile, input: Record<string, unknown>): DestructiveNotice | null {
+function deletedLines(
+  applyTextOps: Apply,
+  before: TextFile,
+  input: Record<string, unknown>,
+): DestructiveNotice | null {
   if (!Array.isArray(input.ops)) return null
   const result = applyTextOps(before, input.ops)
   // a batch that cannot apply is refused by execute itself
@@ -186,25 +196,27 @@ export function createTextAgentSurface(
     entry.tool.name === 'text_apply'
       ? {
           ...entry,
-          destructive: (input: Record<string, unknown>) => {
+          destructive: async (input: Record<string, unknown>) => {
+            const { applyTextOps } = await textApply()
             const state = view().state
-            return deletedLines(textFile(state.doc, state.lineBreak), input)
+            return deletedLines(applyTextOps, textFile(state.doc, state.lineBreak), input)
           },
         }
       : entry,
   )
 
-  function apply(
-    live: EditorView,
+  async function apply(
     ops: unknown,
     { id: runId, commit }: AgentSurfaceRun<TextSelection>,
-  ): ToolExecution {
+  ): Promise<ToolExecution> {
     if (!Array.isArray(ops) || !ops.length)
       return {
         output: 'ops must be a non-empty array of text ops',
         isError: true,
         summary: 'Rejected',
       }
+    const { applyTextOps } = await textApply()
+    const live = view()
     const state = live.state
     const before = textFile(state.doc, state.lineBreak)
     const result = applyTextOps(before, ops)
@@ -357,7 +369,7 @@ export function createTextAgentSurface(
           summary: say('aiReadLines', { from, to: last }),
         }
       }
-      return apply(live, call.input.ops, run)
+      return apply(call.input.ops, run)
     },
     undoRun(runId): UndoStatus {
       const edits = runs.get(runId)

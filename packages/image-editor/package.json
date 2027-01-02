@@ -77,12 +77,12 @@
     "@gladoffice/platform": "*",
     "@gladoffice/templates": "*",
     "@gladoffice/ui": "*",
-    "@jsquash/avif": "2.1.1",
-    "ag-psd": "34.1.0",
-    "fflate": "^0.8.3",
+    "@jsquash/avif": "3.0.0",
+    "ag-psd": "34.4.6",
+    "fflate": "^0.8.4",
     "gifenc": "1.0.3",
     "gifuct-js": "2.1.2",
-    "svelte": "^5.61.1",
+    "svelte": "^5.64.0",
     "utif2": "4.1.0"
   },
   "devDependencies": {
@@ -91,7 +91,7 @@
     "@types/node": "^24.10.1",
     "jsdom": "^28.1.0",
     "playwright": "^1.62.1",
-    "svelte-check": "^4.7.6",
+    "svelte-check": "^4.8.2",
     "typescript": "~6.0.3",
     "vite": "^7.3.7",
     "vitest": "^4.1.12"

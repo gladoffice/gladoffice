@@ -1095,6 +1095,7 @@ export const nl = {
   appWatchValue: 'Waarde',
   appWatchFormula: 'Formule',
   appGroupCalculation: 'Berekening',
+  appCalculating: 'Bezig met berekenen…',
   appCalculationOptions: 'Berekeningsopties',
   appCalculationOptionsTitle: 'Automatisch of handmatig herberekenen',
   appCalcAuto: 'Automatisch',

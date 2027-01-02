@@ -96,6 +96,8 @@ export default {
   viewersOpenAsHex: '파일을 16진수로 열기',
   label_convert: '일괄 변환',
   description_convert: '여러 파일을 한 번에 변환: 문서, 스프레드시트, 이미지, 오디오 등',
+  convertCompress:
+    '이미지를 압축해 파일 용량을 줄입니다. 아래에서 품질과 이미지 크기를 설정한 뒤 압축된 사본을 저장하세요. 원본 파일은 그대로 유지됩니다.',
   convertAddFiles: '파일 추가…',
   convertFiles: '변환할 파일',
   convertRemove: '{name} 제거',
@@ -333,6 +335,7 @@ export default {
   convertToPdfTimeout: '“{name}” 파일을 PDF로 변환하는 데 너무 오래 걸렸습니다.',
   convertReasonCannot: '변환할 수 없음',
   convertReasonOpenFailed: '이 파일을 열 수 없습니다',
+  convertReasonDamaged: '이 파일은 손상되었거나 {format} 형식이 아닙니다',
   convertReasonNotOffered: '이 파일은 {format} 형식을 지원하지 않습니다',
   convertReasonTooLong: '변환하는 데 너무 오래 걸렸습니다',
   convertSvgAsPicture:
@@ -386,6 +389,8 @@ export default {
   untitled_web: '제목 없는 웹사이트',
   label_content: '웹사이트 콘텐츠',
   description_content: '글 쓰기, 이미지 바꾸기, Word 파일 가져오기, 내 웹사이트에 게시하기',
+  label_tools: '도구',
+  description_tools: '일괄 변환, 계산기, QR 코드, 달력, 시간 도구 등',
   label_movie: '동영상',
   action_movie: '새 동영상',
   description_movie: '타임라인과 사운드를 갖춘 애니메이션 및 모션 그래픽 동영상',

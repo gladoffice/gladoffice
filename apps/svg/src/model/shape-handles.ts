@@ -12,9 +12,7 @@ import { roundedCorners, type HandledShape, type ShapePatch } from './handled-sh
 import type { EllipseNode, RectNode, Vec2 } from './types'
 
 export {
-  isHandledShape,
   resizeShapePatch,
-  roundedCorners,
   SQUARE_CORNERS,
   transformIsFree,
   type HandledShape,

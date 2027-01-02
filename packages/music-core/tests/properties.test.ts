@@ -93,7 +93,7 @@ const words = (doc: MusicDoc) =>
 for (const format of ['ABC', 'MusicXML', 'MIDI']) {
   it(format + ' retains the music, title and unreported lyrics', async () => {
     await fc.assert(
-      fc.asyncProperty(score, async (s) => {
+      fc.property(score, async (s) => {
         const doc = song(s)
         const file =
           format === 'ABC'

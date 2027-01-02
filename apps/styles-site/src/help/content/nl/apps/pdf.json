@@ -92,7 +92,7 @@
     {
       "glyph": "languages",
       "title": "Een hele PDF vertalen",
-      "text": "Met je eigen AI-aanbieder verbonden schrijft Controleren › **Document vertalen…** de tekst in een andere taal op dezelfde plaatsen, in een nieuwe kopie of in het geopende bestand. Het dialoogvenster somt op wat het moest laten zoals het was. De tekst gaat naar je aanbieder."
+      "text": "Controleren › **Document vertalen…** zet de vertaalde tekst op dezelfde plaatsen, in een nieuwe kopie of in het geopende bestand. In het venster zie je wat ongewijzigd moest blijven. Bij **Vertalen met** stuurt de AI-optie de tekst naar je aanbieder. Kies je **Dit apparaat** of heb je geen aanbieder, dan blijft de tekst op je computer. In [AI instellen](guides/ai) staat welke talen je apparaat kan vertalen."
     }
   ],
   "sections": [

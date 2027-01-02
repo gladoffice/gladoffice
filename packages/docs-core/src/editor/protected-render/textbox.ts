@@ -21,9 +21,11 @@ import {
   SPACE_ONLY_RE,
 } from '../../line-metrics'
 import {
+  boxFillCss,
   custGeomBackgroundCss,
   connectorCss,
   isStraightLineKind,
+  shadowCss,
   shapeBackgroundCss,
   shapeTextInsetsPx,
 } from '../shape-svg'
@@ -45,7 +47,13 @@ import {
   textEffectDecls,
 } from '../text-effects'
 import { emptyFieldLabel } from '@gladoffice/docx-engine'
-import type { AutoSpace, Run, TextboxDisplay, TextboxParaDisplay } from '@gladoffice/docx-engine'
+import type {
+  AutoSpace,
+  Run,
+  TextboxDisplay,
+  TextboxParaDisplay,
+  TextboxVert,
+} from '@gladoffice/docx-engine'
 import type { DomSpec } from '../extensions/block-attrs'
 import { floatZIndex } from '../extensions/pictures'
 
@@ -118,6 +126,15 @@ export function cellLeftCss(box: TextboxDisplay): string {
   return `max(0px, calc(${box.cellAlign === 'center' ? `(${free})/2` : free}))`
 }
 
+const TEXT_FLOW: Record<TextboxVert, string> = {
+  eaVert: 'writing-mode:vertical-rl',
+  vert: 'writing-mode:vertical-rl;text-orientation:sideways',
+  vert270: 'writing-mode:sideways-lr',
+  mongolianVert: 'writing-mode:vertical-lr',
+  wordArtVert: 'writing-mode:vertical-lr;text-orientation:upright',
+  wordArtVertRtl: 'writing-mode:vertical-rl;text-orientation:upright',
+}
+
 export function textboxBoxStyle(box: TextboxDisplay, opts?: { inCell?: boolean }): string {
   const boxW = box.widthPx ?? 189
   const boxH = box.heightPx ?? 113
@@ -146,6 +163,8 @@ export function textboxBoxStyle(box: TextboxDisplay, opts?: { inCell?: boolean }
     ...(box.lineDash ? { dash: box.lineDash } : {}),
     openArrow: box.openArrow,
     mirror,
+    fillAlpha: box.fillAlpha,
+    gradient: box.gradient,
   }
   const geomCss = box.pathData
     ? custGeomBackgroundCss(box.pathData, boxW, boxH, box.fill, box.borderColor, line)
@@ -164,6 +183,11 @@ export function textboxBoxStyle(box: TextboxDisplay, opts?: { inCell?: boolean }
         : 'background-repeat:no-repeat;background-size:100% 100%')
     : ''
   const turn = ((box.rotDeg ?? 0) + (turned ? 180 : 0)) % 360
+  // printing makes a picture of a filtered box, its text too: only an outline of its own needs that
+  const shadow =
+    box.shadow &&
+    (box.fill || box.borderColor) &&
+    shadowCss(box.shadow, turn, geomCss ? 'drop-shadow' : 'box-shadow')
   const transforms = pictureTransformFns(turn, box.picture && box.flipH, box.picture && box.flipV)
   // Word keeps floating drawing objects on the page: a column-relative X that
   // would hang past a paper edge is pulled back on (Word-authored files carry
@@ -188,7 +212,8 @@ export function textboxBoxStyle(box: TextboxDisplay, opts?: { inCell?: boolean }
     : ''
   return [
     geomCss ?? '',
-    !geomCss && box.fill ? `background-color:#${box.fill}` : '',
+    geomCss ? '' : boxFillCss(box, boxW, boxH),
+    shadow ? `${geomCss ? 'filter' : 'box-shadow'}:${shadow}` : '',
     !geomCss && box.borderColor ? `border-color:#${box.borderColor}` : '',
     !geomCss && box.borderColor ? `border-width:${box.borderWidthPx ?? 1}px` : '',
     !geomCss && box.borderColor && box.borderDash ? `border-style:${box.borderDash}` : '',
@@ -200,6 +225,9 @@ export function textboxBoxStyle(box: TextboxDisplay, opts?: { inCell?: boolean }
     box.widthPx ? `width:${box.widthPx}px` : '',
     // Word clips fixed-height (noAutofit) boxes instead of growing them
     box.heightPx ? `height:${box.heightPx}px` : '',
+    box.vert ? TEXT_FLOW[box.vert] : '',
+    // turned lines need a length to break at
+    box.vert && !box.heightPx && box.minHeightPx ? `height:${box.minHeightPx}px` : '',
     `padding:${insetTop}px ${insetRight}px ${insetBottom}px ${insetLeft}px`,
     transforms.length > 0 ? `transform:${transforms.join(' ')}` : '',
     waStyle?.color ? `-webkit-text-fill-color:${waStyle.color}` : '',

@@ -72,6 +72,8 @@ export function groupGlyphs(
 export function measureTextLines(el: TextElement): TextLine[] {
   const host = document.createElement('div')
   host.className = 'gladoffice-artboard'
+  // the spacing between scripts is the page's, not the interface's (packages/ui/src/tokens.css)
+  host.dataset.artboardPage = ''
   host.style.cssText = 'position:fixed;left:0;top:0;opacity:0;pointer-events:none;z-index:-1'
   document.body.appendChild(host)
   const app = mount(ElementNode, {

@@ -79,7 +79,7 @@ describe('footer reserved height follows the rendered strip', () => {
     expect(hfReservedHeightPx('footer', value, w)).toBe(estimateHfHeight(value, w))
   })
 
-  it('a wrapped floating header image still floors the DOM measure', () => {
+  it('a wrapped floating header image still floors the DOM measure, unless it stands beside the column', () => {
     const value = { text: '', paras: [{ runs: [calibri('Title')] }] }
     const geom = { marginTopPx: 96, headerDistPx: 48 }
     const images = [
@@ -95,6 +95,15 @@ describe('footer reserved height follows the rendered strip', () => {
     stubStripHeight(20)
     // image bottom at 200px on the page, 152px below the header strip top
     expect(hfReservedHeightPx('header', value, contentW, images, geom)).toBe(152)
+    const at = (posXPx: number) =>
+      hfReservedHeightPx(
+        'header',
+        value,
+        contentW,
+        [{ ...images[0]!, posHRel: 'margin', posXPx, widthPx: 50 }],
+        geom,
+      )
+    expect([-60, -40, contentW - 10, contentW + 10].map(at)).toEqual([20, 152, 152, 20])
   })
 })
 

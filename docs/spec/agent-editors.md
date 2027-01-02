@@ -11,8 +11,10 @@ editor yet" state disappears for these editors because the handle now has a surf
 
 ## Shared catalogs (one source of truth)
 
-- Text ops (`replaceLines`, `insert`, `replaceText`, `applyDiff`) live in
-  `apps/code/src/agent/text-ops.ts`. Design ops (`addElement` … `fillFields`) and
+- Text ops (`replaceLines`, `insert`, `replaceText`, `applyDiff`, and, by the Text tool's code
+  (`@gladoffice/tools-core/text`), `changeCase`, `sortLines`, `removeDuplicateLines`,
+  `removeEmptyLines`, `trimLines`) live in `apps/code/src/agent/text-ops.ts` (the catalog) and
+  `text-apply.ts` (what runs them). Design ops (`addElement` … `fillFields`) and
   `describeDesign` live in `packages/artboard/src/agent/design-ops.ts`. Both are
   DOM-free and Node-free; the CLI wraps them with file I/O, CLI errors and its
   `node:crypto` fingerprint. The CLI/MCP behaviour, op list and schemas stay as they
@@ -75,9 +77,8 @@ editor yet" state disappears for these editors because the handle now has a surf
   (`packages/artboard/src/agent/validate.test.ts`,
   `packages/templates/src/elements-validate.test.ts`, `packages/cli/tests/design.test.ts`).
 - In-app tools that share an MCP name (`text_read`, `text_apply`, `design_read`,
-  `design_apply`, `design_check`) expose the same `ops` schema the MCP server
-  derives from the same catalog (op names for design, typed ops for text; Guides and
-  the token budget, below). Both have a `guide` read tool of the same name with an
+  `design_apply`, `design_check`) take the same `ops`, of the same catalog (typed for text
+  in the app, by name elsewhere; Guides and the token budget, below). Both have a `guide` read tool of the same name with an
   input of their own: the in-app one takes a topic of the open editor, the MCP one a
   domain and a group. The MCP tools take a `file` path; the in-app tools
   act on the mounted document and its captured selection instead. MCP-only:
@@ -237,8 +238,8 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
   (`@gladoffice/platform/op-catalog`). Its description lists the topics with one line
   each; a topic answers its ops or tools with their fields (JSON schema with the field
   descriptions), notes and examples; an unknown topic is refused with the topic list
-  and a did-you-mean. Code & Text has four small ops and keeps its typed schema and no
-  guide.
+  and a did-you-mean. Code & Text has nine small ops and keeps its typed schema and no
+  guide in the app.
 - **Op catalogs by name.** `design_apply` advertises its `ops` as `{op: string}` items
   and lists the ops of each topic in its description, the one list of its op names (no
   enum since 2026-12-01, as in the MCP schemas: an unknown name is refused with the
@@ -260,7 +261,8 @@ guess`); the image and 3D agents keep `opNamesArray`. The topics are
   first op or tool of it.
 - **The CLI and MCP.** The MCP `docs_apply`, `sheet_apply`, `slides_apply`,
   `design_apply`, `music_apply`, `model3d_apply`, `svg_apply`, `audio_apply`,
-  `image_apply` and `create_pptx` advertise `ops` as `{op: string}` items, without the op
+  `image_apply`, `create_pptx` and, since 2027-01-01, `text_apply` (its description gives the
+  fields of the four editing ops) advertise `ops` as `{op: string}` items, without the op
   names (owner decision, 2026-11-19): the names were the only part of the tool list that
   grew with every new op (about 7.6 KB of the then 79 KiB cap; 80 KiB since 2026-11-25; 96 KiB since 2026-12-03, owner decision: about 4k more tokens, as trimming would invalidate 20 translated docs pages). Each tool's description says
   `guide("<domain>")` lists the ops; the MCP `guide` tool and
@@ -289,6 +291,7 @@ and ending`, `packages/cli/tests/errors.test.ts`). No MCP tool schema enumerates
   | MCP tool list on beta after next (2026-11-12)   |          | 78.3 KB | 79 KiB     |
   | MCP tool list, ops without names (2026-11-19)   | 80.9 KB  | 74.2 KB | 79 KiB     |
   | MCP tool list with the build-24 tools (12-03)   |          | 82.2 KB | 96 KiB     |
+  | MCP tool list with `everyday` (2027-01-01)      | 97.9 KB  | 98.1 KB | 96 KiB     |
   | Docs                                            | 57.1 KB  | 32.7 KB | 36,000     |
   | Docs with the Word dialog ops (2026-12-07)      |          | 37.7 KB | 37,700     |
   | PDF                                             | 35.2 KB  | 23.7 KB | 26,000     |
@@ -746,6 +749,7 @@ Docs answers (trial 2026-12-11):
 - A rejected op's message names its own index in the batch, never the in-app executor's
   `op #0`; an unknown op name gets the closest op, a shortened name (`setHeading`) the op
   it starts (`setHeadingLevel`) (`errors.test.ts`, `reports docs op failures the same way`).
+  The list of ops stands once in the answer, in the failure's `supported`, not in its message.
 - `setCoverPage` answers which blocks the cover is and how far the blocks after it moved.
 - `info` counts a chart as `chart`, not as the engine's `passthrough`; `docs check` counts
   unresolved comment threads, not their replies.
@@ -753,6 +757,12 @@ Docs answers (trial 2026-12-11):
   (`c:dLbls` with every `show*` 0), so no reader shows them
   (`a new chart has its data labels off, as Word writes them`,
   `packages/docx-engine/tests/chart-insert.test.ts`).
+- `insertChart` takes `colors` (Chart colours below) and `width` and `height` (lengths as for
+  a picture; one alone keeps the default 6 by 3.5 in proportions). `editChart` changes data only
+  (`takes colours and a size, which the saved chart has`, `apps/docs/tests/ai-chart-tools.test.ts`;
+  `a new chart keeps the own colours of its series and slices`, `chart-insert.test.ts`). A series
+  read from a file has its stroke's colour in a line and an unfilled radar chart, its fill's
+  elsewhere (`a line has the colour of its stroke, a filled shape that of its fill`, same file).
 
 ## Op batches (every `*_apply`)
 
@@ -869,6 +879,36 @@ The first aliases (API review, 2026-11-19):
 | audio  | `gain.db`                                                                                    | `gainDb`                                                    |
 | slides | `setTransition.kind`, `addChart.kind`, `addMedia.bytes`                                      | design's `effect`, `type`; `src` and `path`                 |
 | design | `setTransition.effect`, `addChart.type`, `addElement.element.src`, `updateElement.set.src`   | the slides words `kind`, `kind`; `bytes`                    |
+
+**Recolour a deck** (agent trial, 2027-01-01). `recolorDeck {palette, mode?}` of a .pptx is what
+`recolorDesign` is for a design, with the same mapping (`packages/platform/src/palette-map.ts`):
+by lightness rank, `whole` or `accents`. It moves the slots of every theme part and every
+`srgbClr` of the slides, layouts, masters, charts and diagrams; what refers to the theme follows.
+A theme's six accents and a chart's series stay apart, a series in a theme colour among them.
+What stands inside a picture (its duotone, its transparent colour) stays. A text of a shape or text box below 3:1
+on its shape, the shape under it or the slide's plain background takes the palette's colour that
+reads best; over a picture or a gradient, and in a table, it is left to `slides check`. The answer
+counts `colors` and `texts`. Acceptance (`packages/pptx-ops/tests/glad/recolor.test.ts`): `moves
+the theme and the colours of its own, in the saved file`, `"accents" leaves blacks, whites and
+greys`, `keeps the series of a chart apart`, `keeps a series apart from one in the theme's
+colour`, `leaves the colours inside a picture`, `a text over a picture or a blank slide keeps its
+colour`, `a text that would be hard to read takes the colour that reads best`.
+
+**Chart colours** (agent trial, 2027-01-01). A chart's colours are `colors` in every op and spec:
+slides `addChart` and `setChart.patch`, the deck spec's `chart`, sheets `addChart` and
+`editChart`, design `addChart` and `setChartData`. A list colours the series in order, repeated
+when it is shorter; on a pie or doughnut, the slices. `{"<index>": "#RRGGBB"}` colours single ones
+by 0-based index and leaves the others. The older names stay and mean the same everywhere:
+`colorScheme`, `palette` and `seriesColors` (in design a `palette` that is a word is still the
+named palette, and the `seriesColors` of `setChart.patch` and of sheets `editChart` is still a
+series' colour on a pie). In `setChart` the indices count the series the patch leaves, new ones
+included. Slides and the deck spec also read a series' own `color`, as design does. One module
+reads the field, `packages/platform/src/chart-colors.ts`. Acceptance: `chart colours go by one name, and the older
+names mean the same` and `setChart colours a series it adds`
+(`packages/pptx-ops/tests/glad/ops.test.ts`), `addChart and editChart take
+colors, and the older names mean the same`, `a pie's colors are its slices'`
+(`packages/cli/tests/xlsx-chart-series.test.ts`), `chart ops take colours under every editor's
+name, a list or by index, and the gap width` (`packages/artboard/src/agent/surface-ops.test.ts`).
 
 A design box (`x`, `y`, `width`, `height` in page px) and a slides `offset` (`{x, y, cx, cy}`
 in EMU) are not aliases of each other: the units differ, so a renamed field would land at the
@@ -987,7 +1027,10 @@ Docs: [docs-shared-agent.md](docs-shared-agent.md), Browser adapter mount;
   (bounded) and the captured selection (line range and bounded text).
 - `text_read {from?, count?}` pages numbered lines, at most 400 lines or 24,000
   characters per call, and says where the next page starts.
-- `text_apply {ops}` validates the whole batch with the shared `applyTextOps`, then
+- `text_apply {ops}` validates the whole batch with the shared `applyTextOps`
+  (`apps/code/src/agent/text-apply.ts`, which the first edit loads: with the case rules and the
+  sorting it put Code's first open at 1,661 ms of 1,650; `what runs the AI's text ops is out of
+Code's first open and kept for a first offline use`, `apps/web/tests/shell-registry.test.ts`), then
   installs one CodeMirror transaction (common prefix and suffix trimmed) isolated in
   the editor history, so Ctrl/Cmd+Z undoes it too. Encoding, BOM and line endings
   stay with the mount's save path. Its step summary, which the dock shows as given, is
@@ -2001,6 +2044,15 @@ box that bleeds off the page, one with text is clamped`.
   and percentages, and refuse unreadable labels. Full reads use the editable chart kind and
   x values. Acceptance: `scatter coordinates survive the chart and workbook`,
   `scatter refuses a nonnumeric coordinate`, `full reads return editable chart kinds and categories`.
+- **A folder of page specs.** `slides check <folder>` checks the outline in it and every page
+  file, in the folder itself and in its `pages`, as one by one; a file without findings is
+  `{file, clean: true}` (agent trial, 2027-01-01). A file that cannot be checked is `{file, error}`
+  and an error in the counts; the others are still reported, and the command fails. The allowed
+  roots are checked for both folders before they are listed and for every file before one is read.
+  Acceptance (`packages/cli/tests/slides-spec.test.ts`): `a folder is checked whole: its
+outline and every page, the clean ones in a word`, `a folder check reports every page, in the
+folder and in pages, and fails if one cannot be read`, `a folder check lists nothing outside the
+allowed roots`.
 - **Native elements in the deck spec.** A page spec (`create --type pptx --spec`,
   `slides check`, `slides replace`, `deck_page`, `deck_build`, `deck_replace`) takes two more
   element types, built by running the slides ops `addChart`, `addTable`, `setTableStyle` and
@@ -2016,15 +2068,23 @@ box that bleeds off the page, one with text is clamped`.
     where the ops say `fontSize`), `color` (chart text
     colour, default the theme's), `font`, `colors` (series colours, `#RRGGBB`, cycled;
     a pie or doughnut colours its slices, as `colorScheme` does in the ops: `the scheme colours
-of a pie are its slices, and a later scheme recolours them`) and `holeSizePct` (doughnut, 10 to 90, default 50).
+of a pie are its slices, and a later scheme recolours them`; single ones by index and the other
+    names as in Chart colours below), `holeSizePct` (doughnut, 10 to 90, default 50) and, as in
+    `addChart`, `dataLabelFmt`, `valAxisFmt`, `gapWidthPct`, `catAxisTitle`, `valAxisTitle`,
+    `catAxisHidden` and `valAxisHidden` (agent trial, 2027-01-01). Acceptance: `a chart takes its
+colours under every name, number formats, the gap and hidden axes`.
   - `table`: `rows` (1 to 50 rows of 1 to 20 cells, strings or numbers, every row the same
     length), `header` (default true: the first row is bold in `headerColor` on
     `headerFill`), `colWidths` (px, one per column, scaled to fill `w`; default equal),
     `style` (a `setTableStyle` preset: `none`, `lightGrid` (default), `zebraBlue`,
     `zebraGray`, `headerDarkBlue`, `headerOrange`, `noBorder`, `fullBorder`), `fill` (body
     cells), `headerFill`, `headerColor`, `borderColor` (1 pt lines on every cell), `color`,
-    `font` and `sizePt` (pt, 6 to 72, default 14). Rows split `h` evenly; PowerPoint grows a
-    row whose text needs more room.
+    `font` and `sizePt` (pt, 6 to 72, default 14), `padding` (px between a cell's edges and its
+    text, 0 to 200; absent: PowerPoint's own margins) and `valign` (`top`, `middle`, `bottom`).
+    Rows split `h` evenly; PowerPoint grows a row whose text needs more room. Acceptance: `a table
+takes cell padding and a vertical place for its text`.
+  - Every element type takes `name`, its name in the Selection Pane (`setElementName`), so an
+    op after the build finds it. Acceptance: `every element takes a name ops find it by`.
   - The palette check counts chart and table colours, the outline check reads chart titles,
     categories, series names and table cells as page text.
   - Every page is built as a one-slide deck and merged into the deck (`create --spec`,
@@ -2054,7 +2114,9 @@ of a pie are its slices, and a later scheme recolours them`) and `holeSizePct` (
   Docs terms: numbered lists, tables, `insert_chart`, a picture with a numbered caption) and
   in `agents.md` under Chart. Guide text only; the guide name and wording tests cover it.
 - **`slides_apply addChart`** takes `legend` (`none`, `bottom`, `top`, `right`, `left`;
-  default `bottom`), `dataLabels` (default false), `dataLabelFmt`, `valAxisFmt` (number format codes) and `fontSize` (chart text, pt, 6 to 72;
+  default `bottom`), `dataLabels` (default false), `dataLabelFmt`, `valAxisFmt` (number format codes), `gapWidthPct`, `catAxisTitle`, `valAxisTitle`,
+  `catAxisHidden`, `valAxisHidden` (`addChart and setChart hide an axis and set the gap between
+bars`) and `fontSize` (chart text, pt, 6 to 72;
   default the chart's own 10 pt) with design_apply's names, plus the chart text's `color`
   and `fontFamily` (a deck on a dark ground needs light chart text). The engine writes the text
   size, colour and typeface as the chart space's `c:txPr` (`ChartStyleOptions`
@@ -2079,8 +2141,8 @@ data` (same file), `slides read --full says which pictures are clips or 3D model
 a diagram's items as editSmartArtNode names them` (`packages/cli/tests/slides-ops-tables.test.ts`),
   `slides read lists the custom shows an action links to` (same file).
 - **`setChart`** is a documented op of the table group with a validated patch: `kind`,
-  `barDir`, `categories`, `series`, `title`, `colorScheme`, `legend`, `dataLabels`, `dataLabelFmt`, `valAxisFmt`,
-  `fontSize`, `color`, `fontFamily`, `gridlines`, `catAxisTitle`, `valAxisTitle`, `gapWidthPct`, `holeSizePct`,
+  `barDir`, `categories`, `series`, `title`, `colors`, `legend`, `dataLabels`, `dataLabelFmt`, `valAxisFmt`,
+  `fontSize`, `color`, `fontFamily`, `gridlines`, `catAxisTitle`, `valAxisTitle`, `catAxisHidden`, `valAxisHidden`, `gapWidthPct`, `holeSizePct`,
   `switchRowCol`, `pointColors`; a field it does not name is refused with the list. No
   CLI or MCP text names `edit_chart` for slides.
 - **Durable created ids.** `created` in a `slides_apply` (and `create --type pptx` ops)
@@ -2660,6 +2722,8 @@ a line through a picture that can have see-through parts`). A turned shape cover
     picture frames, owner decision 2026-11-09). The fix: a real picture, or remove the frame
     and carry the page with type, colour or pattern; keep it only where the user asked for a
     frame. A warning, not an error, because a template's frames wait for the user's pictures.
+  - `not-responsive`: a page of a website without auto layout (info; agent trial, 2027-01-01): its
+    export is the whole page drawn small on a phone. The fix: `makePageResponsive`.
   - `unlinked-page`: a page of a website or an app (kind `site` or `app`) that no link on
     another page points to (an element's `link {page}`, in groups too, or a text run's
     `page:` link), so the exported site cannot reach it (warn, boxed as the whole page; the
@@ -2795,6 +2859,7 @@ fixture per check):
 - `empty-frame flags a picture frame with no picture and passes a placed picture`
 - `unlinked-page flags a site page no other page links to and passes one the nav links to`
 - `unlinked-page never flags a deck or a design`
+- `not-responsive names a website page without auto layout, and only that`
 - `style flags a never item, a gradient, a shadow, a round corner and a never hue, with the style's alternative`
   and `style passes a document without a style or without a never list`
   (`packages/artboard/src/agent/critic-style.test.ts`)

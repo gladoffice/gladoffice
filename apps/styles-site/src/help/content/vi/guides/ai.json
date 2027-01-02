@@ -69,7 +69,7 @@
           "text": "Mỗi thay đổi AI thực hiện là một chỉnh sửa thông thường và có thể đảo ngược bằng Hoàn tác. **Hoàn tác cả lượt** đảo ngược toàn bộ lượt chạy nếu đó là thay đổi gần nhất. Trước khi xóa hoặc ghi đè nhiều nội dung, bảng sẽ hỏi bạn và đưa ra hai lựa chọn **Cho phép một lần** và **Từ chối**."
         },
         {
-          "text": "**Dịch tài liệu…** trong Tài liệu, Bảng tính, Bản trình bày, Thiết kế và PDF gửi văn bản của toàn bộ tệp."
+          "text": "**Dịch tài liệu…** trong Tài liệu, Bảng tính, Bản trình bày, Thiết kế và PDF gửi văn bản của toàn bộ tệp, trừ khi bạn đặt **Dịch bằng** thành **Thiết bị này**."
         },
         {
           "text": "**Tạo ảnh…** và **Lấp đầy tạo sinh…** hoạt động với OpenAI và Google Gemini, lệnh đầu còn hoạt động với OpenRouter. Nhà cung cấp nhận mô tả của bạn, với lệnh lấp đầy thì cả phần ảnh quanh vùng chọn, và chính bức ảnh khi bạn yêu cầu thay đổi nó. Họ tính phí cho mỗi ảnh, và không có gì được gửi đi trước khi bạn nhấn **Tạo**. Khi trợ lý muốn có một bức ảnh, trợ lý hỏi bạn trước."
@@ -109,7 +109,7 @@
           "text": "Trên web, tác nhân cục bộ cần cả tiện ích trình duyệt lẫn trình kết nối của GladOffice. Ứng dụng máy tính chỉ cần trình kết nối. Cài đặt AI hiện lệnh thiết lập trình kết nối, `npx gladoffice setup`. Ứng dụng di động không có tác nhân cục bộ."
         },
         {
-          "text": "Kiểm tra chính tả, Dịch trang chiếu, Dịch tài liệu và Tạo ảnh gọi thẳng đến nhà cung cấp, nên bị ẩn khi nhà cung cấp là tác nhân cục bộ."
+          "text": "Kiểm tra chính tả, Dịch trang chiếu và Tạo ảnh gọi trực tiếp nhà cung cấp nên bị ẩn khi bạn dùng tác nhân cục bộ làm nhà cung cấp. Bạn vẫn có thể dùng Dịch tài liệu ngay trên thiết bị của mình."
         }
       ]
     },
@@ -133,7 +133,7 @@
     {
       "h2": "Mô hình AI tích hợp",
       "paragraphs": [
-        "Một số công cụ chạy mô hình AI trên thiết bị của bạn. Trong trình duyệt, mỗi mô hình được tải một lần từ trang riêng của GladOffice khi bạn dùng công cụ lần đầu, sau đó hoạt động ngoại tuyến. Ứng dụng máy tính có sẵn các mô hình này, trừ Khử nhiễu thông minh và nhận dạng giọng nói, được tải theo cách tương tự. Chúng không cần nhà cung cấp AI và tách biệt với trợ lý AI."
+        "Một số công cụ chạy mô hình AI trên thiết bị của bạn. Trong trình duyệt, mỗi mô hình được tải một lần từ trang riêng của GladOffice khi bạn dùng công cụ lần đầu, sau đó hoạt động ngoại tuyến. Ứng dụng máy tính có sẵn các mô hình này, trừ các mô hình khử nhiễu thông minh, nhận dạng giọng nói và dịch thuật, được tải theo cách tương tự. Những công cụ này hoạt động riêng với trợ lý AI và không cần nhà cung cấp AI."
       ],
       "list": [
         {
@@ -153,6 +153,9 @@
         },
         {
           "text": "**Phóng to và cải thiện ảnh thông minh…** và **Khử nhiễu thông minh** trong [ứng dụng Ảnh](apps/image) phóng to ảnh hoặc loại nhiễu khỏi ảnh."
+        },
+        {
+          "text": "**Dịch tài liệu…** trong Tài liệu, Bảng tính, Bản trình bày, Thiết kế và PDF dịch toàn bộ tệp giữa tiếng Anh, tiếng Trung giản thể, tiếng Pháp, tiếng Đức và tiếng Tây Ban Nha. Mỗi cặp ngôn ngữ chỉ cần tải xuống một lần, từ 27 đến 65 MB, và văn bản vẫn nằm trên thiết bị của bạn. Khi dịch giữa hai ngôn ngữ khác tiếng Anh, ứng dụng dịch qua tiếng Anh nên chất lượng có thể giảm. Bạn cần nhà cung cấp AI để dùng danh sách thuật ngữ hoặc dịch các ngôn ngữ khác."
         }
       ]
     }

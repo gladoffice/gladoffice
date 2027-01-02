@@ -97,6 +97,8 @@ export default {
   label_convert: '一括変換',
   description_convert:
     '複数のファイルをまとめて変換：ドキュメント、スプレッドシート、画像、オーディオなど',
+  convertCompress:
+    '画像を圧縮してファイルサイズを小さくします。下で画質と画像のサイズを設定し、圧縮したコピーを保存できます。元のファイルはそのまま残ります。',
   convertAddFiles: 'ファイルを追加…',
   convertFiles: '変換するファイル',
   convertRemove: '{name}を削除',
@@ -336,6 +338,7 @@ export default {
   convertToPdfTimeout: '「{name}」のPDFへの変換に時間がかかりすぎました。',
   convertReasonCannot: '変換できません',
   convertReasonOpenFailed: 'このファイルを開けませんでした',
+  convertReasonDamaged: 'このファイルは破損しているか、{format}形式ではありません',
   convertReasonNotOffered: 'このファイルでは{format}を選択できません',
   convertReasonTooLong: '変換に時間がかかりすぎました',
   convertSvgAsPicture:
@@ -393,6 +396,8 @@ export default {
   label_content: 'ウェブサイトのコンテンツ',
   description_content:
     '記事の作成、画像の差し替え、Wordファイルの取り込み、自分のウェブサイトへの公開',
+  label_tools: 'ツール',
+  description_tools: '一括変換、電卓、QRコード、カレンダー、時刻・計時ツールなど',
   label_movie: 'ビデオ',
   action_movie: '新しいビデオ',
   description_movie: 'モーショングラフィックスのビデオ、タイムラインとサウンド',

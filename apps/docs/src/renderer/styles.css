@@ -2239,7 +2239,7 @@ th.cell-rev-del {
    stretched sparse until an at-boundary edit (r177). Hidden, the
    paragraph re-wraps naturally and every gapAbove/gapAccum read consistently
    sees zero-height gaps, so the virtual coordinates stay gapless by layout
-   instead of by arithmetic. */
+   instead of by arithmetic. The gaps between blocks are hidden in styles-canvas.css. */
 .editor-scroll .doc-page.measuring-natural .page-gap-inline {
   display: none !important;
 }
@@ -4118,12 +4118,6 @@ th.cell-rev-del {
   display: none;
 }
 
-/* Word drops space-before on the lead block of a page forced by an explicit break;
-   !important beats the inline spacing style, unscoped so pv clones and direct print match */
-.page-break-lead {
-  margin-top: 0 !important;
-}
-
 /* Sole line taller than its column (oversized inline picture): Word overflow-clips
    it at the page bottom. The max-height rides the setOversizeClips inline style;
    unscoped so pv clones and direct print match */
@@ -5665,9 +5659,9 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   top: var(--doc-lead-shift);
 }
 
-/* anchored pictures measure from the paragraph box, not from its glyphs */
+/* anchored pictures measure from above the paragraph's space before, not from its glyphs */
 .doc-page .doc-anchor-origin .doc-inline-img-anchor > img {
-  translate: 0 calc(-1 * var(--doc-lead-shift, 0px));
+  translate: 0 calc(-1 * var(--doc-lead-shift, 0px) - var(--doc-space-above, 0px));
 }
 
 /* page-relative run pictures also ride the floating-box shift channel (same

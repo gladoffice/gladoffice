@@ -67,7 +67,7 @@
     {
       "glyph": "shield-check",
       "title": "Os scripts continuam desativados",
-      "text": "Um script na raiz de um arquivo SVG é mantido com o desenho, mas nunca é executado no editor. Um aviso informa isso ao salvar ou exportar. **Exibição › Executar pré-visualização do script** reproduz o desenho com o script em uma caixa de diálogo. Assim como a pré-visualização da animação original, essa pré-visualização vem de outro site do GladOffice. Ela não tem acesso à página do editor nem à rede e só carrega imagens e fontes incluídas no arquivo. Ao abrir o desenho, o editor remove os manipuladores de eventos e os scripts que estejam em outras partes dele e avisa você."
+      "text": "Um script na raiz de um arquivo SVG é mantido com o desenho, mas nunca é executado no editor. Um aviso informa isso ao salvar ou exportar. **Exibir › Executar pré-visualização do script** reproduz o desenho com o script em uma caixa de diálogo. Assim como a pré-visualização da animação original, essa pré-visualização vem de outro site do GladOffice. Ela não tem acesso à página do editor nem à rede e só carrega imagens e fontes incluídas no arquivo. **Exibir › Gravar script como animação** executa o script uma vez nessa prévia e transforma o que se move em camadas com quadros-chave. Assim, o desenho se move sem o script. Dos movimentos que não se repetem, são preservados os primeiros 10 segundos. Ao abrir o desenho, o editor remove os manipuladores de eventos e os scripts que estejam em outras partes dele e avisa você."
     },
     {
       "glyph": "file-code",

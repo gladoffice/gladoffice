@@ -27,7 +27,9 @@ import {
   displayMathAlign,
   emptyFieldLabel,
   drawingAltOf,
+  drawingCrop,
   type EqLayout,
+  type ImageEffects,
   type TextboxListMarker,
 } from '@gladoffice/docx-engine'
 import { KEPT_ATTR, keptRun } from '../convert/run-kept'
@@ -74,7 +76,7 @@ import {
   paraLineFactor,
 } from './block-attrs'
 import { MARKER_NATURAL_LINE_HEIGHT, substituteMarkerStyles } from './list-numbering'
-import { persistableImage, EMU_PER_PX, floatZIndex } from './pictures'
+import { persistableImage, EMU_PER_PX, floatZIndex, pictureLookCss } from './pictures'
 import {
   BAND_SHIFT_CSS,
   PAGE_BAND_FLOAT_CSS,
@@ -302,6 +304,8 @@ export const DocInlineImage = Node.create({
       wrapDistRightEmu: { default: null as number | null },
       /** picture outline (pic:spPr a:ln solid fill, display-only) */
       border: { default: null as { color: string; widthPt: number } | null },
+      /** recolor and shadow (display only) */
+      effects: { default: null as ImageEffects | null, rendered: false },
       /** positionV line/center: the picture centers on its anchor line (display only) */
       lineCenterV: { default: false },
       /** pic a:xfrm rot (deg clockwise) / mirror flips (display only; the xml saves verbatim) */
@@ -390,6 +394,12 @@ export const DocInlineImage = Node.create({
     const h = Number(node.attrs.heightPx)
     const styles: string[] = []
     if (w > 0) styles.push(`width:${w}px`, h > 0 ? `height:${h}px` : 'height:auto')
+    // new bytes are the picture as cropped
+    const crop = node.attrs.replace ? undefined : drawingCrop(String(node.attrs.xml ?? ''))
+    if (crop && Math.min(crop.l, crop.t, crop.r, crop.b) >= 0) {
+      const sides = [crop.t, crop.r, crop.b, crop.l].map((v) => `${(v * 100).toFixed(2)}%`)
+      styles.push(`object-view-box:inset(${sides.join(' ')})`)
+    }
     const ib = node.attrs.border as { color: string; widthPt: number } | null
     if (ib) {
       // picture outline (document data, not chrome)
@@ -397,6 +407,8 @@ export const DocInlineImage = Node.create({
         `border:${((ib.widthPt * 96) / 72).toFixed(1)}px solid #${String(ib.color).replace(/[^0-9A-Fa-f]/g, '')}`,
       )
     }
+    const look = pictureLookCss(node.attrs.effects, Number(node.attrs.rotDeg ?? 0), w, h)
+    if (look) styles.push(look)
     const xf = pictureTransformFns(node.attrs.rotDeg, node.attrs.flipH, node.attrs.flipV)
     const px = (v: number) => `${v.toFixed(1)}px`
     const wrap = node.attrs.wrap as string | null

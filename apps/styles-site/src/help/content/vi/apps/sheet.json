@@ -27,17 +27,17 @@
     {
       "glyph": "chart-column",
       "title": "Biểu đồ và biểu đồ thu nhỏ",
-      "text": "Chèn biểu đồ cột, thanh, đường, vùng, tròn, phân tán, ra đa, vành khuyên hoặc kết hợp, hoặc dùng Biểu đồ đề xuất cho vùng chọn. Thẻ Thiết kế biểu đồ đổi loại, bố cục và màu. **Ngăn định dạng** đặt chú giải, nhãn dữ liệu, đường lưới và giá trị tối thiểu, tối đa của trục giá trị. Biểu đồ thu nhỏ hiển thị đường, cột hoặc thắng/thua trong một ô."
+      "text": "Chèn biểu đồ cột, thanh, đường, vùng, tròn, phân tán, ra đa, vành khuyên hoặc kết hợp, hoặc dùng Biểu đồ đề xuất cho vùng chọn. Thẻ Thiết kế biểu đồ đổi loại, bố cục và màu. **Ngăn định dạng** đặt chú giải, nhãn dữ liệu, đường lưới và giá trị tối thiểu, tối đa của trục giá trị. Ứng dụng cũng hiển thị đường xu hướng và thanh sai số trong các biểu đồ của tệp Excel. Biểu đồ thu nhỏ hiển thị đường, cột hoặc thắng/thua trong một ô."
     },
     {
       "glyph": "table",
       "title": "Bảng và PivotTable",
-      "text": "Định dạng phạm vi thành bảng Excel, tạo PivotTable hoặc PivotChart từ vùng chọn, rồi lọc bằng bộ cắt và dòng thời gian. Làm mới đưa vào các hàng và mục mới rồi vẽ lại PivotChart; trước khi bạn xóa cột mà PivotTable đang dùng, ứng dụng sẽ hỏi."
+      "text": "Định dạng phạm vi thành bảng Excel, tạo PivotTable hoặc PivotChart từ vùng chọn, rồi lọc bằng bộ cắt và dòng thời gian. Làm mới đưa vào các hàng và mục mới rồi vẽ lại PivotChart; trước khi bạn xóa cột mà PivotTable đang dùng, ứng dụng sẽ hỏi. Để xóa một PivotTable, chọn toàn bộ bảng rồi nhấn Delete. Các PivotChart của bảng đó trở thành biểu đồ thông thường."
     },
     {
       "glyph": "paintbrush",
       "title": "Định dạng như Excel",
-      "text": "Định dạng số, kiểu ô, đường viền, màu tô, ô gộp, Sao chép định dạng và Định dạng có điều kiện với thanh dữ liệu, thang màu và bộ biểu tượng. Định dạng ô có các thẻ như trong Excel: Số, Căn chỉnh, Phông chữ, Đường viền, Tô màu và Bảo vệ."
+      "text": "Định dạng số, kiểu ô, đường viền, màu tô, ô gộp, Sao chép định dạng và Định dạng có điều kiện với thanh dữ liệu, thang màu và bộ biểu tượng. Định dạng ô có các thẻ như trong Excel: Số, Căn chỉnh, Phông chữ, Đường viền, Tô màu và Bảo vệ. Màu tô chuyển sắc tuyến tính trong tệp Excel được giữ khi hiển thị, in và lưu tệp."
     },
     {
       "glyph": "funnel",
@@ -77,7 +77,7 @@
     {
       "glyph": "sparkles",
       "title": "Trợ lý AI",
-      "text": "Sau khi bạn thêm khóa của nhà cung cấp AI của riêng mình, nút AI trên thanh trên cùng mở trợ lý với Kiểm tra bằng AI và Phân tích bằng AI, còn lệnh Dịch xuất hiện trên thẻ Xem lại, cho vùng chọn hoặc, với **Dịch tài liệu…**, cho cả sổ làm việc. Các văn bản mà công thức, bộ lọc hoặc danh sách thả xuống dùng để so sánh được giữ nguyên và được nêu tên. Trợ lý, hoặc tác nhân bạn kết nối qua MCP hay dòng lệnh, cũng có thể đặt bước chia trục biểu đồ, chuyển chuỗi dữ liệu sang trục phụ hoặc thêm đường xu hướng tuyến tính."
+      "text": "Sau khi bạn thêm khóa của nhà cung cấp AI của riêng mình, nút AI trên thanh trên cùng mở trợ lý với Kiểm tra bằng AI và Phân tích bằng AI, còn lệnh Dịch trên thẻ Xem lại cũng dịch được vùng chọn. Lệnh **Dịch tài liệu…** trên thẻ này dịch cả sổ làm việc qua nhà cung cấp AI hoặc ngay trên thiết bị nếu bạn chưa có nhà cung cấp. Ứng dụng giữ nguyên và liệt kê các văn bản mà công thức, bộ lọc hoặc danh sách thả xuống dùng để so sánh. Trợ lý hoặc tác nhân bạn kết nối qua MCP hay dòng lệnh cũng có thể đặt bước chia trục biểu đồ, chuyển chuỗi dữ liệu sang trục phụ hoặc thêm đường xu hướng và thanh sai số."
     },
     {
       "glyph": "image-off",

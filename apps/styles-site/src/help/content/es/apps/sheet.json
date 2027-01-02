@@ -27,17 +27,17 @@
     {
       "glyph": "chart-column",
       "title": "Gráficos y minigráficos",
-      "text": "Inserta gráficos de columnas, barras, líneas, áreas, circulares, de dispersión, radiales, de anillos o combinados, o usa Gráficos recomendados para la selección. En Diseño de gráfico puedes cambiar el tipo, la disposición y los colores. En el **Panel de formato** puedes configurar la leyenda, las etiquetas de datos, las líneas de cuadrícula y los valores mínimo y máximo del eje de valores. Los minigráficos muestran líneas, columnas o ganancias y pérdidas dentro de una celda."
+      "text": "Inserta gráficos de columnas, barras, líneas, áreas, circulares, de dispersión, radiales, de anillos o combinados, o usa Gráficos recomendados para la selección. En Diseño de gráfico puedes cambiar el tipo, la disposición y los colores. En el **Panel de formato** puedes configurar la leyenda, las etiquetas de datos, las líneas de cuadrícula y los valores mínimo y máximo del eje de valores. También se muestran las líneas de tendencia y las barras de error de los gráficos de Excel. Los minigráficos muestran líneas, columnas o ganancias y pérdidas dentro de una celda."
     },
     {
       "glyph": "table",
       "title": "Tablas y tablas dinámicas",
-      "text": "Da formato de tabla Excel a un rango, crea una tabla o gráfico dinámico a partir de la selección y fíltralo con segmentaciones y escalas de tiempo. Actualizar incorpora las filas y los elementos nuevos y vuelve a dibujar los gráficos dinámicos; antes de eliminar una columna que usa una tabla dinámica, la aplicación pregunta."
+      "text": "Da formato de tabla Excel a un rango, crea una tabla o gráfico dinámico a partir de la selección y fíltralo con segmentaciones y escalas de tiempo. Actualizar incorpora las filas y los elementos nuevos y vuelve a dibujar los gráficos dinámicos; antes de eliminar una columna que usa una tabla dinámica, la aplicación pregunta. Para eliminar una tabla dinámica, selecciónenla entera y pulsen Supr. Sus gráficos dinámicos se conservan como gráficos normales."
     },
     {
       "glyph": "paintbrush",
       "title": "Formato como en Excel",
-      "text": "Formatos de número, estilos de celda, bordes, rellenos, celdas combinadas, Copiar formato y Formato condicional con barras de datos, escalas de color y conjuntos de iconos. Formato de celdas tiene las mismas pestañas que Excel: Número, Alineación, Fuente, Borde, Relleno y Protección."
+      "text": "Formatos de número, estilos de celda, bordes, rellenos, celdas combinadas, Copiar formato y Formato condicional con barras de datos, escalas de color y conjuntos de iconos. Formato de celdas tiene las mismas pestañas que Excel: Número, Alineación, Fuente, Borde, Relleno y Protección. Los rellenos de degradado lineal de los archivos de Excel se muestran y se conservan al imprimir y guardar."
     },
     {
       "glyph": "funnel",
@@ -77,7 +77,7 @@
     {
       "glyph": "sparkles",
       "title": "Asistente de IA",
-      "text": "Tras añadir la clave de tu proveedor de IA, el botón IA de la barra superior abre el asistente, que ofrece Comprobar con IA y Analizar con IA. Traducir aparece en la pestaña Revisar, para la selección o, con **Traducir documento…**, para todo el libro. Los textos con los que compara una fórmula, un filtro o una lista desplegable se quedan como están y se indican. El asistente, o un agente que conectes mediante MCP o la línea de comandos, también puede ajustar el intervalo de un eje de gráfico, mover una serie a un eje secundario o añadir una línea de tendencia lineal."
+      "text": "Tras añadir la clave de su proveedor de IA, el botón IA de la barra superior abre el asistente, que ofrece Comprobar con IA y Analizar con IA. Traducir, en la pestaña Revisar, también funciona con la selección. En esa misma pestaña, **Traducir documento…** traduce el libro entero con su proveedor o, si no tienen uno, en su dispositivo. Los textos con los que compara una fórmula, un filtro o una lista desplegable se quedan como están y se indican. El asistente, o un agente que conecten mediante MCP o la línea de comandos, también puede ajustar el intervalo de un eje de gráfico, mover una serie a un eje secundario o añadir líneas de tendencia y barras de error."
     },
     {
       "glyph": "image-off",

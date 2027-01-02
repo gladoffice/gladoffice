@@ -24,6 +24,7 @@ import {
   firstColumnDx,
   sectionVertical,
   sectionColGeom,
+  roomAtTurn,
   verticalNoteAreas,
   pageAt,
   singleCutCell,
@@ -56,6 +57,7 @@ import { getLang } from '@gladoffice/docs-core/i18n/locale'
 import { makeGapNotesEl } from './note-dom'
 import { twipsToPx } from './units'
 import { cellRepeatHeader, cloneRepeatedHeaderRows, hashStr } from './page-repeat-header'
+import { hfFloatKey } from './hf-float-key'
 import type { PaginationContext } from './pagination-context'
 
 /**
@@ -150,11 +152,12 @@ interface PrintGapsInput {
   overlayCutAnchors: LineAnchor[]
   lineRectsOf: DomLineRectsFn
   gapIds: Set<string>
+  strips: { header: boolean; footer: boolean }[]
 }
 
 /**
- * Build the print view's page gaps into `gaps` (and `carryGaps`,
- * `overlayCutAnchors`, `gapIds`); returns the first page's floats.
+ * Build the print view's page gaps into `gaps` (and `carryGaps`, `overlayCutAnchors`, `gapIds`, and
+ * into `strips` which pages have a header and a footer); returns the first page's floats.
  */
 export function buildPrintPageGaps(
   input: PrintGapsInput,
@@ -189,6 +192,7 @@ export function buildPrintPageGaps(
     overlayCutAnchors,
     lineRectsOf,
     gapIds,
+    strips,
   } = input
   let firstPageFloats: { els: HTMLElement[]; key: string } | undefined
   const pmRect = pm.getBoundingClientRect()
@@ -298,17 +302,30 @@ export function buildPrintPageGaps(
       .flatMap((p) => p.runs)
       .map((r) => (r.instrField ? (fields.hfField(r.instrField, pageIdx) ?? '') : ''))
       .join('')
-  // identity + placement of floating header images: widget keys must change
-  // when the watermark image or its position changes, not just its count
-  // (dataUrl hashed over the edges only — enough to tell images apart
-  // without walking megabytes of base64 per page per rebuild)
-  const floatSig = (imgs: HfImage[]) =>
-    imgs
-      .map(
-        (f) =>
-          `${f.dataUrl.length}:${hashStr(f.dataUrl.slice(0, 1024) + f.dataUrl.slice(-1024))}:${f.posXPx ?? f.posH ?? ''}:${f.posYPx ?? f.posV ?? ''}:${f.posHRel ?? ''}${f.posVRel ?? ''}:${f.widthPx ?? ''}x${f.heightPx ?? ''}${f.washout ? ':w' : ''}${f.rotationDeg ? `:r${f.rotationDeg}` : ''}${f.wordArt ? `:t${f.wordArt.text}` : ''}`,
-      )
-      .join('|')
+  for (const page of slices.keys()) {
+    const has = (kind: 'header' | 'footer') => {
+      const { value, images = [], floats } = pageHfOf(page, kind)
+      return !!value || images.length + floats.length > 0
+    }
+    strips.push({ header: has('header'), footer: has('footer') })
+  }
+  /** a page's floating header and footer drawings, all placed from the top of its body */
+  const pageFloatsOf = (pageIdx: number, host: 'gap' | 'lead') => {
+    const box = floatBoxOf(pageIdx)
+    const s = secList?.[slices[pageIdx].section]?.settings ?? section
+    const top = box.pageH - twipsToPx(s.footerDist ?? 720) - hfOfPage(pageIdx).footerPx
+    const footerBox = { ...box, paraOriginY: top }
+    const header = pageHfOf(pageIdx, 'header').floats
+    const footer = pageHfOf(pageIdx, 'footer').floats
+    return {
+      box,
+      els: [
+        ...header.map((img) => () => makeHfFloatImgEl(img, box, host)),
+        ...footer.map((img) => () => makeHfFloatImgEl(img, footerBox, host)),
+      ],
+      key: `${hfFloatKey(header)}/${footer.length ? `${hfFloatKey(footer)}@${top.toFixed(1)}` : ''}`,
+    }
+  }
   const visiblePages = visiblePageCount(slices)
   const canvasPaperW = pmRect.width / factor
   const canvasSet = secList?.[0]?.settings ?? section
@@ -478,15 +495,7 @@ export function buildPrintPageGaps(
     const physUsed = !sideways && slices[k].regions ? (slices[k].physHeight ?? used) : used
     // Endnotes are positioned over the paper and leave no room in the editor flow.
     const endPage = sideways && endTop !== undefined && slice.start >= endTop
-    const remaining = Math.max(
-      0,
-      prevContentH - (endPage ? Math.max(0, endTop - slices[k].start) : physUsed),
-    )
     const pullUp = Math.max(0, used - physUsed)
-    // used excludes the reserved footnote height (footnoteExtraPx inflates capacity
-    // bookkeeping, not DOM coordinates), and the notes area already extends the gap
-    // by fnH: pad covers only the rest of the shortfall
-    const pad = Math.max(0, Math.round(remaining - fnH))
     // previous page's footer (bottom-margin band) + next page's header (top-margin
     // band), so the canvas shows headers/footers on every page like Word
     const gapFooter = pageHfOf(k, 'footer')
@@ -557,12 +566,10 @@ export function buildPrintPageGaps(
         return el
       })
     }
-    // next page's floating header images (picture watermarks): behind-text,
-    // positioned from that page's origin (the gap's bottom edge is marginTop
+    // the next page's floats, from that page's origin (the gap's bottom edge is marginTop
     // above it), like PaginationPreview's per-page watermark layer
-    for (const img of gapHeader.floats) {
-      hfEls.push(() => makeHfFloatImgEl(img, floatBoxOf(k + 1), 'gap'))
-    }
+    const nextFloats = pageFloatsOf(k + 1, 'gap')
+    hfEls.push(...nextFloats.els)
     const hfProps =
       hfEls.length > 0
         ? {
@@ -573,15 +580,13 @@ export function buildPrintPageGaps(
             // Page / Odd & Even toggle can swap the variant behind identical
             // text), or stale PAGE/NUMPAGES / strip insets / edit targets
             // survive reuse
-            hfKey: `${pageNoTextOf(k)}·${pageNoTextOf(k + 1)}·${visiblePages}·${gapFooter.section}${gapFooter.variant[0]}·${gapHeader.section}${gapHeader.variant[0]}·${hfSig(gapFooter.value)}·${hfSig(gapHeader.value)}·${hfFieldSig(gapFooter.value, k)}·${hfFieldSig(gapHeader.value, k + 1)}·f${floatSig(gapHeader.floats)}·g${mixedWidths ? 1 : 0}:${stripGeomSig(prevSec, k)}:${stripGeomSig(nextSec, k + 1)}`,
+            hfKey: `${pageNoTextOf(k)}·${pageNoTextOf(k + 1)}·${visiblePages}·${gapFooter.section}${gapFooter.variant[0]}·${gapHeader.section}${gapHeader.variant[0]}·${hfSig(gapFooter.value)}·${hfSig(gapHeader.value)}·${hfFieldSig(gapFooter.value, k)}·${hfFieldSig(gapHeader.value, k + 1)}·f${nextFloats.key}·g${mixedWidths ? 1 : 0}:${stripGeomSig(prevSec, k)}:${stripGeomSig(nextSec, k + 1)}`,
           }
         : {}
     // previous page's footnotes: rendered into the top of the gap (page-bottom area), with the
     // gap enlarged by the reserved height; an in-table gap draws them in its fill
     let notes: (() => HTMLElement[]) | undefined
     let notesKey: string | undefined
-    let notesTop: string | undefined
-    let notesMetrics = metrics
     if (items.length > 0) {
       const contentW = twipsToPx(prevSec.pageWidth - prevSec.marginLeft - prevSec.marginRight)
       const bodyLeft = bodyLeftOf(prevSec, k)
@@ -606,12 +611,12 @@ export function buildPrintPageGaps(
             (id) => editNote('footnote', id),
           )
           if (flow) Object.assign(el.style, { top: 'auto', bottom: area.bottom })
-          else if (notesTop) el.style.top = notesTop
+          // at the paper bottom (Word), past the padding
+          else el.style.top = `${5 + pad}px`
           return el
         })
       notesKey = `${getLang()}:${Math.round(notesPx)}:${boxes.map((b) => `${b.left.toFixed(1)}${b.bottom}`)}:${items.map((n) => `${n.no}${n.text}${n.fromPx ?? ''}${n.band ?? ''}`).join('|')}`
       if (flow) notesKey += `:${flow.mode}${flow.linePx}`
-      notesMetrics = { ...metrics, marginBottom: metrics.marginBottom + fnH }
     }
     const markShown = () => items.forEach((n) => gapIds.add(n.id))
     // split floating table: the boundary is one of its row cuts, so the
@@ -650,20 +655,25 @@ export function buildPrintPageGaps(
       ? blocks[blockIndex.firstAtTop(fsplit.blockTop, (bb) => !!bb.el && !!bb.floatTable)]
       : undefined
     const i = fsBlock ? -1 : startBlockAt(slice.start)
-    if (i >= 0 && blocks[i].el) {
-      // footnotes sit at the paper bottom (Word): shift past the padding
-      if (pad > 0) notesTop = `${5 + pad}px`
+    const lead = i >= 0 ? blocks[i] : undefined
+    const broken = lead?.breakBefore || blocks[i - 1]?.breakAfter
+    const room = lead && !sideways ? roomAtTurn(blocks, i, slice.start) : undefined
+    // what the slicer lets run into the bottom margin: the last paragraph's space after and
+    // the leading of its last line
+    const last = lead ? room?.last : blockIndex.containing(slice.start, (bb) => !!bb.el)
+    const spill = Math.min((room?.abovePx ?? 0) + (last?.lineLeadPx ?? 0), metrics.marginBottom)
+    // `used` leaves out the room kept for footnotes (footnoteExtraPx is no DOM height)
+    const left = prevContentH - (endPage ? Math.max(0, endTop - slices[k].start) : physUsed) - fnH
+    const pad = Math.round(Math.max(left, -spill))
+    const gapMetrics = { ...metrics, marginBottom: metrics.marginBottom + fnH + pad }
+    if (lead?.el) {
       gaps.push({
-        el: blocks[i].el!,
+        el: lead.el,
         boundaryY: slice.start,
-        metrics:
-          pad > 0
-            ? { ...notesMetrics, marginBottom: notesMetrics.marginBottom + pad }
-            : notesMetrics,
+        metrics: gapMetrics,
         ...(pullUp > 0.5 ? { pullUp } : {}),
-        ...(blocks[i].breakBefore || (i > 0 && blocks[i - 1].breakAfter)
-          ? { suppressLeadMt: true }
-          : {}),
+        ...(room ? { room } : {}),
+        leadPx: room ? room.leadPx : broken ? 0 : undefined,
         ...(notes ? { notes, notesKey } : {}),
         ...hfProps,
       })
@@ -682,10 +692,7 @@ export function buildPrintPageGaps(
           pos: editor.state.doc.content.size,
           kind: 'inline',
           boundaryY: slice.start,
-          metrics:
-            pad > 0
-              ? { ...notesMetrics, marginBottom: notesMetrics.marginBottom + pad }
-              : notesMetrics,
+          metrics: gapMetrics,
           ...(pullUp > 0.5 ? { pullUp } : {}),
           ...(notes ? { notes, notesKey } : {}),
           ...hfProps,
@@ -746,18 +753,12 @@ export function buildPrintPageGaps(
             )
             for (let d = $pos.depth; d > 0; d--) {
               if ($pos.node(d).type.name === 'docTableRow') {
-                // the page's notes sit at the paper bottom of the gap's fill (Word)
-                if (pad > 0) notesTop = `${5 + pad}px`
-                const tableMetrics =
-                  pad > 0
-                    ? { ...notesMetrics, marginBottom: notesMetrics.marginBottom + pad }
-                    : notesMetrics
                 gaps.push({
                   pos: $pos.before(d),
                   kind: 'table',
                   cols: gridCols,
                   boundaryY: slice.start,
-                  metrics: tableMetrics,
+                  metrics: gapMetrics,
                   ...(notes ? { notes, notesKey } : {}),
                   ...hfProps,
                   ...(repeatHeaderEls.length > 0
@@ -775,7 +776,7 @@ export function buildPrintPageGaps(
                 if (fsplit) {
                   // below the header the page before repeated, too
                   const gapH =
-                    tableMetrics.marginBottom +
+                    gapMetrics.marginBottom +
                     GAP_BAND +
                     metrics.marginTop +
                     (page.start > fsplit.blockTop + 0.5 ? (page.repeatHeader?.height ?? 0) : 0)
@@ -837,15 +838,13 @@ export function buildPrintPageGaps(
           const inset = (padding: string, border: string) =>
             (parseFloat(padding) || 0) + (parseFloat(border) || 0)
           const paperLeft = pmRect.left + pageLeftOf(nextSec) * factor
-          if (pad > 0) notesTop = `${5 + pad}px`
           markShown()
           gaps.push({
             pos,
             kind: 'cell',
             boundaryY: slice.start,
             metrics: {
-              ...notesMetrics,
-              marginBottom: notesMetrics.marginBottom + pad,
+              ...gapMetrics,
               // rect offsets from the paper edge already include the page margins
               marginLeft:
                 (r.left - paperLeft) / factor + inset(css.paddingLeft, css.borderLeftWidth),
@@ -887,9 +886,7 @@ export function buildPrintPageGaps(
     }
     const placed = columnSpecs.get(b.el)
     if (placed || sideways) {
-      if (pad > 0) notesTop = `${5 + pad}px`
-      const marginBottom = notesMetrics.marginBottom + pad
-      const turn = marginBottom + GAP_BAND + metrics.marginTop - pullUp
+      const turn = gapMetrics.marginBottom + GAP_BAND + metrics.marginTop - pullUp
       const from = tails.get(b.el) ?? {
         dx: placed
           ? firstColumnDx(secList![slice.section]) - placed.dx - splitIndent(placed.split, 'tail')
@@ -921,7 +918,7 @@ export function buildPrintPageGaps(
         joinPx,
         tail: pos === undefined ? null : { pos, ...tail },
         boundaryY: slice.start,
-        metrics: { ...notesMetrics, marginBottom },
+        metrics: gapMetrics,
         ...(pullUp > 0.5 ? { pullUp } : {}),
         ...(notes ? { notes, notesKey } : {}),
         ...hfProps,
@@ -931,13 +928,11 @@ export function buildPrintPageGaps(
     }
     // fold the block's offset from the paper edge (page margin + indent) into negative margins so the gap spans exactly the paper width
     const elRect = b.el.getBoundingClientRect()
-    if (pad > 0) notesTop = `${5 + pad}px`
     gaps.push({
       pos: pos!,
       boundaryY: slice.start,
       metrics: {
-        ...notesMetrics,
-        marginBottom: notesMetrics.marginBottom + pad,
+        ...gapMetrics,
         marginLeft: (elRect.left - pmRect.left) / factor - pageLeftOf(nextSec),
         marginRight: (pmRect.right - elRect.right) / factor - pageLeftOf(nextSec),
       },
@@ -947,15 +942,14 @@ export function buildPrintPageGaps(
     })
     markShown()
   })
-  // first page has no gap widget; its floating header images ride a
-  // dedicated zero-height widget at the document start
+  // first page has no gap widget; its floats ride a dedicated zero-height widget at the
+  // document start
   if (slices.length > 0) {
-    const floats = pageHfOf(0, 'header').floats
-    if (floats.length > 0) {
-      const box = floatBoxOf(0)
+    const { box, els, key } = pageFloatsOf(0, 'lead')
+    if (els.length > 0) {
       firstPageFloats = {
-        els: floats.map((img) => makeHfFloatImgEl(img, box, 'lead')),
-        key: `${floatSig(floats)}·${Math.round(box.pageW)}x${Math.round(box.pageH)}·${Math.round(box.marginLeft)}·${Math.round(box.hostLeft ?? 0)}·${Math.round(box.marginTop)}·${Math.round(box.marginBottom)}·${Math.round(box.sectMarginTop)}·${Math.round(box.paperX ?? 0)}`,
+        els: els.map((make) => make()),
+        key: `${key}·${Math.round(box.pageW)}x${Math.round(box.pageH)}·${Math.round(box.marginLeft)}·${Math.round(box.hostLeft ?? 0)}·${Math.round(box.marginTop)}·${Math.round(box.marginBottom)}·${Math.round(box.sectMarginTop)}·${Math.round(box.paperX ?? 0)}`,
       }
     }
   }

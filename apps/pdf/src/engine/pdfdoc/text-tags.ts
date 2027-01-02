@@ -49,17 +49,10 @@ const HOLDS_PARAGRAPHS = new Set([
 const atom = (raw: string | number): Value => ({ kind: 'atom', raw: String(raw) });
 const isRef = (value: Value | undefined): value is Ref => value?.kind === 'ref';
 
-/**
- * Bytes that cannot be rewritten come back as they are: the text is then in no element. The numbers
- * given here are added to `drawn`, what each page draws.
- */
-export function withTextTags(
-  bytes: Uint8Array,
-  pages: readonly TextTags[],
-  drawn?: ReadonlyMap<number, Set<number>>,
-): Uint8Array {
+/** Bytes that cannot be rewritten come back as they are: the text is then in no element. */
+export function withTextTags(bytes: Uint8Array, tag: (pdf: EditablePdf) => void): Uint8Array {
   try {
-    return rewriteCanonicalPdf(bytes, { mutate: (pdf) => addTags(pdf, pages, drawn) });
+    return rewriteCanonicalPdf(bytes, { mutate: tag });
   } catch {
     return bytes;
   }
@@ -124,7 +117,8 @@ function numberParts(pdf: EditablePdf, { page, next, joined }: TextTags): Map<nu
   return parts;
 }
 
-function addTags(
+/** The numbers given here are added to `drawn`, what each page draws. */
+export function addTextTags(
   pdf: EditablePdf,
   pages: readonly TextTags[],
   drawn?: ReadonlyMap<number, Set<number>>,

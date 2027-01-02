@@ -47,9 +47,7 @@ async function openSheet(page: Page, name: string, rows = 3): Promise<FrameLocat
   await openFile(page, path)
   const frame = await editor(page, 'sheets')
   await expect(frame.locator('#univer-container canvas').first()).toBeVisible()
-  await expect(frame.locator('.status-msg')).toContainText(
-    /Streaming .+: \d+ rows available\.|Workbook fully loaded/,
-  )
+  await expect(frame.locator('.status-msg')).toContainText('Workbook fully loaded')
   return frame
 }
 
@@ -178,7 +176,7 @@ test("Export PDF prints fixture 02's overflowing text on a second page across", 
   await openFile(page, resolve(repoRoot, 'fixtures/sheets/02-fonts-fills-borders.xlsx'))
   const frame = await editor(page, 'sheets')
   await expect(frame.locator('#univer-container canvas').first()).toBeVisible()
-  await expect(frame.locator('.status-msg')).toContainText(/Workbook fully loaded|rows available/)
+  await expect(frame.locator('.status-msg')).toContainText('Workbook fully loaded')
   const next = page.waitForEvent('download')
   await fileMenu(frame, /^Export PDF/)
   await continueReplacedFonts(page, 'Georgia')
@@ -338,7 +336,7 @@ test('a WebP picture in a workbook saves as a JPEG or PNG', async ({ page }, tes
   await openFile(page, path)
   const frame = await editor(page, 'sheets')
   await expect(frame.locator('#univer-container canvas').first()).toBeVisible()
-  await expect(frame.locator('.status-msg')).toContainText(/Workbook fully loaded|rows available/)
+  await expect(frame.locator('.status-msg')).toContainText('Workbook fully loaded')
   const saved = await saveDownload(page, testInfo, 'photo-saved.xlsx')
   const zip = await JSZip.loadAsync(saved.bytes)
   const media = Object.keys(zip.files).filter((name) => /^xl\/media\/.+\./.test(name))

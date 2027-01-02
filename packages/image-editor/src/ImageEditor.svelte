@@ -20,7 +20,7 @@
   import { loadOnUse } from './editor/load-on-use'
   import { FIT_UP_TO } from './view'
   import { onCopy, onDragOver, onDrop, onPaste } from './editor/actions'
-  import { docChanged, draw, recomposite } from './editor/canvas'
+  import { docChanged, draw, emptied, recomposite } from './editor/canvas'
   import {
     editing as editingNow,
     canStep,
@@ -143,7 +143,8 @@
     }
   })
 
-  doc.onChange = () => docChanged(ed)
+  doc.onChange = (box) => docChanged(ed, box)
+  ed.composite.addEventListener('contextrestored', () => emptied(ed))
   // an edit refused on a locked layer says so (Layer model › Lock)
   doc.onLocked = () => (ed.notice = ed.t('layerLocked'))
   $effect(() => untrack(() => recomposite(ed)))
@@ -479,6 +480,7 @@
           }}
           onwheel={(e) => onWheel(ed, e)}
           oncontextmenu={(e) => onContextMenu(ed, e)}
+          {@attach (canvas) => canvas.addEventListener('contextrestored', () => draw(ed))}
           style:width="{ed.vw}px"
           style:height="{ed.vh}px"
           style:cursor={ed.canvasCursor}
@@ -842,6 +844,14 @@
   @media (max-width: 640px) {
     .pe-body {
       position: relative;
+    }
+    /* from left: 50% a notice had half the canvas at most, and its Cancel ran over its edges */
+    .pe-notices {
+      width: max-content;
+      max-width: calc(100% - 24px);
+    }
+    .pe-notices > .pe-notice-cancel {
+      flex: none;
     }
   }
   /* a touch screen: buttons, rows, fields and sliders 44 px (usability review, 2026-11-13) */

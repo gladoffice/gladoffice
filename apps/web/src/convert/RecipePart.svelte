@@ -278,7 +278,7 @@
     />
     <button
       type="button"
-      class="convert-button"
+      class="tool-button"
       {disabled}
       onclick={() => fileInput?.click()}
       data-recipe-open>{w('openFile')}</button
@@ -377,7 +377,7 @@
               {:else if rule.type === 'logo'}
                 {#if value}<img class="recipe-logo" src={value as string} alt="" />{/if}
                 <!-- a label opens the hidden file field, by pointer and, focused, by keyboard -->
-                <label class="convert-button recipe-choose"
+                <label class="tool-button recipe-choose"
                   >{w('chooseLogo')}<input
                     type="file"
                     class="recipe-pick"
@@ -451,19 +451,15 @@
     {#each [['save', save], ['saveFile', saveFile], ['copyLink', copyLink]] as const as [id, act] (id)}
       <button
         type="button"
-        class="convert-button"
+        class="tool-button"
         disabled={disabled || !steps.length}
         onclick={() => void act()}
         data-recipe-act={id}>{w(id)}</button
       >
     {/each}
     {#if picked}
-      <button
-        type="button"
-        class="convert-button"
-        {disabled}
-        onclick={remove}
-        data-recipe-act="delete">{w('delete')}</button
+      <button type="button" class="tool-button" {disabled} onclick={remove} data-recipe-act="delete"
+        >{w('delete')}</button
       >
     {/if}
   </div>

@@ -98,6 +98,8 @@ export default {
   label_convert: 'Conversion par lot',
   description_convert:
     'Convertir plusieurs fichiers à la fois : documents, feuilles de calcul, images, son et plus encore',
+  convertCompress:
+    'Pour réduire le poids de vos images, réglez le paramètre « Qualité » et les dimensions ci-dessous, puis enregistrez des copies compressées. Vos fichiers d’origine restent intacts.',
   convertAddFiles: 'Ajouter des fichiers…',
   convertFiles: 'Fichiers à convertir',
   convertRemove: 'Retirer {name}',
@@ -340,6 +342,7 @@ export default {
   convertToPdfTimeout: 'La conversion de « {name} » en PDF a pris trop de temps.',
   convertReasonCannot: 'Conversion impossible',
   convertReasonOpenFailed: 'Ce fichier n’a pas pu être ouvert',
+  convertReasonDamaged: 'Ce fichier est endommagé ou n’est pas au format {format}',
   convertReasonNotOffered: '{format} n’est pas proposé pour ce fichier',
   convertReasonTooLong: 'La conversion a pris trop de temps',
   convertSvgAsPicture:
@@ -396,6 +399,9 @@ export default {
   label_content: 'Contenu du site web',
   description_content:
     'Écrire des articles, remplacer des images, importer des fichiers Word et publier sur votre site web',
+  label_tools: 'Outils',
+  description_tools:
+    'Conversion par lot, calculatrice, codes QR, calendrier, outils de gestion du temps et plus encore',
   label_movie: 'Vidéo',
   action_movie: 'Nouvelle vidéo',
   description_movie: 'Vidéos animées et motion design, avec chronologie et son',

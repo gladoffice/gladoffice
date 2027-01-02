@@ -33,6 +33,7 @@ const ours = [
   schemas.insertColsSchema,
   schemas.deleteColsSchema,
   schemas.addSheetSchema,
+  schemas.addChartSchema,
   schemas.editChartSchema,
   schemas.addImageSchema,
   schemas.addTableRowSchema,
@@ -41,6 +42,7 @@ const ours = [
   schemas.deleteTableColumnSchema,
   schemas.addPivotSchema,
   schemas.editPivotSchema,
+  schemas.deletePivotSchema,
   schemas.setRowsHiddenSchema,
   schemas.setColsHiddenSchema,
   schemas.protectSheetSchema,
@@ -99,6 +101,7 @@ const FOLLOWS: Readonly<Record<string, string>> = {
   autofit_row_height: 'set_col_width',
   autofit_col_width: 'set_col_width',
   edit_pivot: 'add_pivot',
+  delete_pivot: 'add_pivot',
   reapply_filter: 'clear_filter',
   set_alt_text: 'add_image',
 }
@@ -150,6 +153,7 @@ export type SetRangeOperation = z.infer<typeof schemas.setRangeSchema>
 export type FormatRangeOperation = z.infer<typeof schemas.formatRangeSchema>
 export type CellFormatPatch = z.infer<typeof schemas.formatPatchSchema>
 export type BorderPatch = z.infer<typeof schemas.borderPatchSchema>
+export type AddChartOperation = z.infer<typeof schemas.addChartSchema>
 export type EditChartOperation = z.infer<typeof schemas.editChartSchema>
 export type AddImageOperation = z.infer<typeof schemas.addImageSchema>
 export type AddTableRowOperation = z.infer<typeof schemas.addTableRowSchema>
@@ -183,6 +187,7 @@ export type LayoutOperation =
       | 'autofit_row_height'
       | 'autofit_col_width'
       | 'edit_pivot'
+      | 'delete_pivot'
       | 'reapply_filter'
       | 'group_rows'
       | 'group_cols'

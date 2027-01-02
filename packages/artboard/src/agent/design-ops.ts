@@ -415,7 +415,7 @@ const OP_SCHEMAS = {
         ),
     })
     .describe(
-      "Resize this design (Resize): the document's page size in px, e.g. 1080x1920 for a vertical video; not on a website or app",
+      "Resize this design (Resize): the document's page size in px, e.g. 1080x1920 for a vertical video; the content is laid out again unless scaleContent is false; not on a website or app",
     ),
   ...DESIGN_SOURCE_OP_SCHEMAS,
   renameDocument: z

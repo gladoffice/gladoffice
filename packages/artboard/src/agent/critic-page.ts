@@ -658,6 +658,19 @@ export function checkUnlinked(c: Ctx, linked: Set<string>): void {
   })
 }
 
+/** a website page without auto layout: the export scales it down whole on a phone */
+export function checkResponsive(c: Ctx): void {
+  if (c.kind !== 'site' || c.page.autoLayout || c.page.elements.length === 0) return
+  push(c, {
+    check: 'not-responsive',
+    severity: 'info',
+    ids: [],
+    box: [0, 0, c.W, c.H],
+    message: `page ${c.index + 1}${c.page.name ? ` "${c.page.name}"` : ''} is not responsive: on a phone the exported page is the whole design drawn small`,
+    fix: `makePageResponsive {"page": ${c.index}}: its rows and columns then reflow on a phone`,
+  })
+}
+
 /** a website page's form with nowhere to send and its buttons that go nowhere (trial 2026-12-11) */
 export function checkDeadEnds(c: Ctx): void {
   for (const d of pageDeadEnds(c.doc, c.page)) {

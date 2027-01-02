@@ -53,12 +53,12 @@
     "@gladoffice/gladformat": "*",
     "@gladoffice/music-core": "*",
     "@gladoffice/platform": "*",
-    "fflate": "^0.8.3",
+    "fflate": "^0.8.4",
     "mediabunny": "1.61.6"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
-    "ajv": "8.20.0",
+    "ajv": "8.21.0",
     "typescript": "~6.0.3",
     "vitest": "^4.1.12"
   },

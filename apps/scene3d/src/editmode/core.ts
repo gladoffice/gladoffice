@@ -9,7 +9,6 @@ import { meshParts } from '@gladoffice/scene3d-core/doc'
 
 export {
   MeshEditError,
-  MeshEditRejected,
   applyMeshEdit,
   boxSelect,
   combineSelection,
@@ -28,8 +27,7 @@ export {
   type MeshTool,
   type SelectMode,
 } from '@gladoffice/scene3d-core/mesh'
-export type { BooleanMode } from '@gladoffice/scene3d-core/doc'
-export type { EditOverlay, EditPick } from '@gladoffice/scene3d-core/view'
+export type { EditOverlay } from '@gladoffice/scene3d-core/view'
 
 /** the mesh a `mesh` operation with `part` edits, of a node's three.js object */
 export const partOf = (object: unknown, part: number): Mesh | undefined =>

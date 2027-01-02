@@ -8,8 +8,6 @@
  * with none, the player waits (`waiting`) and starts by itself.
  */
 import {
-  arrange,
-  checkScore,
   clickSamples,
   metronomeClicks,
   SAMPLE_RATE,
@@ -26,6 +24,7 @@ import { longLoop, samePlace, wrapPosition, wrapSample, type SampleLoop } from '
 import { PackedSound } from './packed-sound'
 import type { RenderReply, WorkerRequest } from './render-worker'
 import { soon, startOnTime } from './schedule'
+import { arrangedTime, scoreIssues } from './score-read'
 import { renderFailed, type MusicMessage } from './strings'
 
 export interface LoopRange {
@@ -219,14 +218,13 @@ export class Player {
     this.rendering = true
     clearTimeout(this.timer)
     this.timer = setTimeout(() => {
-      // Svelte state proxies cannot be cloned; the score is plain data
-      const plain = $state.snapshot(doc) as MusicDoc
-      this.plain = plain
+      // plain data, never a Svelte state proxy: posting it is the one copy
+      this.plain = doc
       const slow = this.speed < 1 ? this.practice : null
-      this.asked = slow?.possibleSpeed(plain, this.speed) ?? 1
-      const played = slow?.atSpeed(plain, this.asked) ?? plain
+      this.asked = slow?.possibleSpeed(doc, this.speed) ?? 1
+      const played = slow?.atSpeed(doc, this.asked) ?? doc
       // a setting out of range plays clamped; only one that is not a number cannot play
-      const invalid = checkScore(plain).find(
+      const invalid = scoreIssues(doc).find(
         (issue) => issue.code === 'param-range' && issue.severity === 'error',
       )
       if (invalid) {
@@ -866,7 +864,7 @@ export class Player {
     const doc = this.plain
     if (doc && this.clicks.doc !== doc) {
       try {
-        const result = metronomeClicks(arrange(doc), { countIn: 2 })
+        const result = metronomeClicks(arrangedTime(doc), { countIn: 2 })
         this.clicks = { list: result.clicks, countInSeconds: result.countInSeconds, doc }
       } catch {
         this.clicks = { list: [], countInSeconds: 0, doc }

@@ -201,6 +201,8 @@ describe('Code & Text agent surface', () => {
         { op: 'replaceText', find: 'compute_total', replace: 'calculate_total', all: true },
       ]),
     ).toBeNull()
+    expect(await assess([{ op: 'changeCase', case: 'upper' }])).toBeNull()
+    expect(await assess([{ op: 'sortLines', descending: true }])).toBeNull()
     // the same lines replaced by other text are gone
     expect(await assess([{ op: 'replaceLines', from: 1, to: 90, text: 'pass' }])).toEqual({
       kind: 'delete-content',

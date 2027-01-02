@@ -25,9 +25,10 @@ import { journalCellContentAt } from '../edit-journal'
 import { tablesOn } from '../table-references'
 import { filtersOn } from '../univer-sync/grid-filters'
 import { lazySheetScreenExtent } from '../file-cells'
+import { hidesZeros } from '../hidden-zeros'
 import { type LazyWorkbookState, type UniverRuntime } from '../univer-state'
 import { loadedWorkbookVisuals, mayHaveCellPictures } from '../visuals-loader'
-import { pivotDefinition, pivotSourceSheetId, sheetPivots } from '../sheet-pivots'
+import { pivotAreas, pivotDefinition, pivotSourceSheetId, sheetPivots } from '../sheet-pivots'
 import type { ActiveSheetInfo, FrozenSelection } from './tools'
 
 /** The App refs the readers need; passed per call so they never go stale. */
@@ -111,9 +112,9 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
             : ' (recomputable)'),
       )
     }
-  } else if (fileMeta && fileMeta.pivotRanges.length > 0) {
+  } else if (state && pivotAreas(state, sheetId).length > 0) {
     lines.push(
-      `Pivot table output regions (read-only, writes are rejected): ${fileMeta.pivotRanges.map(a1).join(', ')}`,
+      `Pivot table output regions (read-only, writes are rejected): ${pivotAreas(state, sheetId).map(a1).join(', ')}`,
     )
   }
 
@@ -279,6 +280,7 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
       zoomScale: Math.round(worksheet.getZoom() * 100),
       tabColor: worksheet.getTabColor(),
       showFormulas: state.showFormulaSheets.has(sheetId),
+      ...(hidesZeros(state, sheetId) ? { showZeros: false } : {}),
     }
     lines.push(`View: ${JSON.stringify(view)}`)
     const breaks = effectivePageBreaks(state, sheetId)

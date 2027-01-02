@@ -10,7 +10,7 @@ import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
 import Docs from '../src/web-svelte/Docs.svelte'
 import type { DocumentController } from '../src/renderer/document-controller.svelte'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
-import { createMarkdownSession } from '../src/web/markdown-session'
+import { createMarkdownSession, MarkdownKeymap } from '../src/web/markdown-session'
 import { docsOpened, testHost } from './helpers/docs-host'
 import { pickOption } from './helpers/select'
 import { loadSelect } from '@gladoffice/ui/svelte/lazy-select'
@@ -106,6 +106,7 @@ async function ui(markdown: boolean | null = true, text = 'First\n\nSecond\n') {
     lang: 'en',
     active: true,
     ...(markdown === null ? {} : { markdown }),
+    markdownKeymap: MarkdownKeymap,
     onReady: (value: DocumentController) => {
       controller = value
     },

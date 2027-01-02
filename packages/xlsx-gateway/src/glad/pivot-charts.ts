@@ -37,6 +37,74 @@ export const renamePivotSource = (chartXml: string, from: string, to: string): s
     return open + escapeXmlText(to + text.slice(from.length))
   })
 
+/** The charts of a PivotTable that goes become ordinary charts of their last values, as in Excel. */
+export async function unbindPivotCharts(
+  pkg: SavePackage,
+  sheet: string,
+  name: string,
+  touched: Set<string>,
+): Promise<void> {
+  for (const path of await partsNamedBy(pkg, 'chart')) {
+    const xml = await pkg.readText(path)
+    const source = SOURCE.exec(xml)?.[3]
+    if (source === undefined || decodeXmlText(source).toLowerCase() !== key(sheet, name)) continue
+    pkg.write(
+      path,
+      xml.replace(PIVOT_PARTS, '').replace(SERIES, (series) => literal(series)),
+    )
+    touched.add(path)
+  }
+}
+
+const SERIES = /<(\w+:|)ser>[\s\S]*?<\/\1ser>/g
+
+/** A series with the values it last had in place of its references: the cells of a deleted PivotTable
+ *  are empty. A reference without stored values stays. */
+const literal = (series: string) =>
+  series
+    .replace(
+      /(<(\w+:|)order\b[^>]*>\s*<\2tx>)\s*<\2strRef>([\s\S]*?)<\/\2strRef>/,
+      (all, open: string, prefix: string, ref: string) => {
+        const text = new RegExp(`<${prefix}v>[^<]*</${prefix}v>`).exec(ref)
+        return text ? open + text[0] : all
+      },
+    )
+    .replace(
+      /<(\w+:|)(num|str|multiLvlStr)Ref>([\s\S]*?)<\/\1\2Ref>/g,
+      (all, prefix: string, kind: string, ref: string) => {
+        const cache = new RegExp(`<${prefix}${kind}Cache>([\\s\\S]*)</${prefix}${kind}Cache>`)
+        const points = cache.exec(ref)?.[1]
+        if (points === undefined) return all
+        const tag = `${prefix}${kind === 'num' ? 'num' : 'str'}Lit`
+        return `<${tag}>${kind === 'multiLvlStr' ? oneLevel(points, prefix) : points}</${tag}>`
+      },
+    )
+
+/** Labels of several levels as one, "East - Ann", like those of our own PivotCharts
+ *  (pivot-chart.ts): the format has levels only for references to cells. */
+function oneLevel(points: string, prefix: string): string {
+  const level = new RegExp(`<${prefix}lvl>([\\s\\S]*?)</${prefix}lvl>`, 'g')
+  const point = new RegExp(
+    `<${prefix}pt\\b[^>]*?\\bidx="(\\d+)"[^>]*>\\s*<${prefix}v>([^<]*)</${prefix}v>`,
+    'g',
+  )
+  // the file has the level beside the axis first; an outer label holds until the next one
+  const [inner, ...outer] = [...points.matchAll(level)].map(
+    ([, own]) => new Map([...own!.matchAll(point)].map(([, at, text]) => [Number(at), text!])),
+  )
+  if (!inner) return points
+  const held: string[] = outer.map(() => '')
+  const indexes = [...new Set([inner, ...outer].flatMap((labels) => [...labels.keys()]))]
+  const labels = indexes
+    .sort((a, b) => a - b)
+    .map((at) => {
+      outer.forEach((own, depth) => (held[depth] = own.get(at) ?? held[depth]!))
+      const text = [inner.get(at), ...held].filter(Boolean).reverse().join(' - ')
+      return `<${prefix}pt idx="${at}"><${prefix}v>${text}</${prefix}v></${prefix}pt>`
+    })
+  return points.slice(0, points.search(level)) + labels.join('')
+}
+
 /** The workbook's PivotTables by `sheet!name`, each with its sheet and its part. */
 async function pivotTables(reader: WorkbookReader) {
   const found = new Map<string, { sheet: string; name: string; xml: string }>()
@@ -71,7 +139,7 @@ function placed({ sheet, xml }: { sheet: string; xml: string }): PlottedPivot | 
 
 /** The last word on the charts a save adds, when every PivotTable is where it stays: one that plots
  *  a whole PivotTable becomes its PivotChart, and one that names a PivotTable the file does not get
- *  stays an ordinary chart. A PivotTable of the file never goes, so its charts keep theirs. */
+ *  stays an ordinary chart. The charts of a PivotTable this save deletes are done by then. */
 export async function settlePivotCharts(
   pkg: SavePackage,
   before: EntrySource,

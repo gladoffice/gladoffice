@@ -145,7 +145,7 @@ function containsRawHtml(markdown: string): boolean {
 }
 
 /** The only image decoder accepts embedded raster data; no URL is ever fetched. */
-async function inlineImage(src: string): Promise<NewImage | null> {
+export async function inlineImage(src: string): Promise<NewImage | null> {
   const match = /^data:(image\/(?:png|jpeg|gif));base64,([A-Za-z0-9+/=]+)$/i.exec(src)
   if (!match || typeof createImageBitmap !== 'function') return null
   try {
@@ -749,7 +749,7 @@ export async function exportMarkdownFile(
     return failed([diagnostic('missing-metadata', '')])
   const { numbering } = options
   const root = markdownTree(
-    numbering ? withNumberedHeadings(document, numbering) : document,
+    numbering ? withNumberedHeadings(document, numbering, true) : document,
     diagnostics,
     options,
   )

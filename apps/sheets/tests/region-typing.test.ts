@@ -102,6 +102,27 @@ it('a text typed into a column formatted as Text stays text', async () => {
   expect(typed(2, { v: '007' })).toEqual({ v: '007' })
 })
 
+it('a formula typed with full-width signs is a formula, a line of them a text', async () => {
+  const { runtime, sheet } = await openedCsv('x,y\n')
+  installRegionTyping(runtime, () => false)
+  sheet.setColumnDefaultStyle(1, { n: { pattern: '@' } })
+  const cells = runtime.univer.__getInjector().get(SheetInterceptorService).writeCellInterceptor
+  const typed = (column: number, cell: ICellData) =>
+    cells.fetchThroughInterceptors(AFTER_CELL_EDIT)(cell, {
+      worksheet: sheet.getSheet(),
+      row: 4,
+      col: column,
+    } as never)
+  expect(typed(2, { v: '＝ＳＵＭ（Ａ１，Ａ２）', f: null })).toMatchObject({
+    f: '=SUM(A1,A2)',
+    v: null,
+  })
+  // Univer took the half-width `=` for a formula already; the last bracket is added as it does
+  expect(typed(2, { f: '=sum（Ａ１，Ａ２', v: null })).toMatchObject({ f: '=SUM(A1,A2)' })
+  expect(typed(2, { v: '＝＝＝' })).toEqual({ v: '＝＝＝' })
+  expect(typed(1, { v: '＝Ａ１' })).toMatchObject({ v: '＝Ａ１', t: CellValueType.FORCE_STRING })
+})
+
 /** What a typed text becomes, Univer's en-US reading included; null for a text. */
 function valueOf(text: string): number | null {
   const cell = regionTypedCell({ v: text }, undefined, false)!

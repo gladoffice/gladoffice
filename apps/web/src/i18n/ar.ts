@@ -97,6 +97,8 @@ export default {
   viewersOpenAsHex: 'فتح ملف بالنظام السداسي عشري',
   label_convert: 'تحويل دفعي',
   description_convert: 'تحويل ملفات كثيرة دفعة واحدة: مستندات وجداول بيانات وصور وصوت وغير ذلك',
+  convertCompress:
+    'لتقليل حجم الصور، اضبط الجودة والأبعاد أدناه ثم احفظ نسخًا مضغوطة. تبقى ملفاتك الأصلية كما هي.',
   convertAddFiles: 'إضافة ملفات…',
   convertFiles: 'الملفات المراد تحويلها',
   convertRemove: 'إزالة {name}',
@@ -329,6 +331,7 @@ export default {
   convertToPdfTimeout: 'استغرق تحويل «{name}» إلى PDF وقتًا أطول من اللازم.',
   convertReasonCannot: 'لا يمكن تحويله',
   convertReasonOpenFailed: 'تعذّر فتح هذا الملف',
+  convertReasonDamaged: 'هذا الملف تالف أو ليس بتنسيق {format}',
   convertReasonNotOffered: 'التنسيق {format} غير متاح لهذا الملف',
   convertReasonTooLong: 'استغرق التحويل وقتًا طويلًا',
   convertSvgAsPicture:
@@ -382,6 +385,8 @@ export default {
   untitled_web: 'موقع بلا عنوان',
   label_content: 'محتوى الموقع',
   description_content: 'كتابة المقالات وتغيير الصور واستيراد ملفات Word والنشر على موقعك',
+  label_tools: 'أدوات',
+  description_tools: 'تحويل دفعي، وآلة حاسبة، ورموز QR، وتقويم، وأدوات للوقت، وغيرها',
   label_movie: 'فيديو',
   action_movie: 'فيديو جديد',
   description_movie: 'فيديوهات متحركة وموشن جرافيك مع خط زمني وصوت',

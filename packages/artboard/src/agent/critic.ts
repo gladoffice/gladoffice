@@ -31,6 +31,7 @@ import {
   checkHollow,
   checkDeadEnds,
   checkPictures,
+  checkResponsive,
   checkUnlinked,
   linkedPages,
 } from './critic-page'
@@ -133,6 +134,7 @@ export function critiqueDesign(doc: ArtboardDocument, opts: CriticOptions): Crit
     checkFontsAndColors(c)
     checkPictures(c)
     if (linked) checkUnlinked(c, linked)
+    checkResponsive(c)
     checkDeadEnds(c)
     if (habit) checkKickers(c, habit)
     if (opts.style) checkStyle(c, opts.style)

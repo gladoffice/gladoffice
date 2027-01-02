@@ -6,7 +6,7 @@ import {
   acceptCurrentRevision,
   rejectCurrentRevision,
 } from '@gladoffice/docs-core/editor/settle-current'
-import { holdsElsewhere } from '@gladoffice/docs-core/editor/settle-elsewhere'
+import { holdsElsewhere } from '@gladoffice/docs-core/editor/changes-elsewhere'
 import { placesLeft } from '@gladoffice/docs-core/editor/unsettled-changes'
 import { t } from '@gladoffice/docs-core/i18n/locale'
 import { currentDocGeneration } from './file-actions'

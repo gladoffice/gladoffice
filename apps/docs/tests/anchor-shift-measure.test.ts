@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
+import { DEFAULT_SECTION, type SectionInfo } from '@gladoffice/docx-engine'
 import {
   anchorBoxLift,
   computeSectionedSlicesF2,
+  foldSectionLeads,
   measureBlocks,
 } from '@gladoffice/docs-core/pagination'
 import { hoistWindow, pinnedCloneCss } from '../src/renderer/pagination-preview-model'
@@ -167,6 +169,31 @@ describe('anchorBoxLift', () => {
     expect(anchorBoxLift(1200, 2300, 1000, 1900)).toBe(-200)
   })
 })
+
+it.each(['nextPage', 'continuous'] as const)(
+  'the room before a section that begins a page is divided as in Word (%s)',
+  (startType) => {
+    const pm = document.body.appendChild(document.createElement('div'))
+    // 10 px after the first and 25 before the second are 25 between them
+    for (const [top, before, after] of [
+      [0, 0, 10],
+      [45, 25, 0],
+    ] as const) {
+      const el = pm.appendChild(document.createElement('p'))
+      el.textContent = 'text'
+      el.style.cssText = `margin-top:${before}px;margin-bottom:${after}px`
+      el.getBoundingClientRect = () => rectOf(top, 20)
+    }
+    const { blocks } = measureBlocks(pm, 0, 1, new Set([pm.firstChild]))
+    const section = { startType, settings: DEFAULT_SECTION, sectPrXml: '' } as SectionInfo
+    foldSectionLeads(blocks, [section, section])
+    const begins = startType === 'nextPage'
+    expect(blocks[0]).toMatchObject({ height: begins ? 30 : 45, spaceAfterPx: begins ? 10 : 25 })
+    expect(blocks[1]).toMatchObject({ top: begins ? 30 : 45, height: begins ? 35 : 20 })
+    expect(blocks[1]!.leadFoldPx ?? 0).toBe(begins ? 15 : 0)
+    pm.remove()
+  },
+)
 
 describe('measureBlocks — first-block lead fold', () => {
   it('records the folded lead so the slot top can be recovered', () => {

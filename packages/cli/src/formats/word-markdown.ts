@@ -13,7 +13,7 @@ export async function wordMarkdown(
 ) {
   const doc = await openDocument(docx, 'read')
   try {
-    const exported = documentHtml(doc, warn, { images })
+    const exported = documentHtml(doc, warn, { images, labelsAsText: true })
     // Markdown counts on by itself: another number starts a list of its own
     const html = exported.html.replace(/<\/li><li value="(\d+)"/g, '</li></ol><ol start="$1"><li')
     const markdown = notesMarkdown(await htmlToMarkdown(html), exported.notes)
@@ -22,6 +22,12 @@ export async function wordMarkdown(
       warn({
         code: 'raised_text_flattened',
         message: 'superscript and subscript have no Markdown form: 10² reads 102 there',
+        suggestion: 'convert to HTML when they matter',
+      })
+    if (exported.html.includes('<span style="text-emphasis:'))
+      warn({
+        code: 'formatting_dropped',
+        message: 'emphasis marks have no Markdown form and were left out',
         suggestion: 'convert to HTML when they matter',
       })
     if (!images && exported.skipped.images > 0)

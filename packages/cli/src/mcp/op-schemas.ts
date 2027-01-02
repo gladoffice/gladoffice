@@ -1,11 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import {
-  compactSchema,
-  DESCRIPTION_CHARS,
-  schemaOpsArray,
-  shortDescription,
-} from '@gladoffice/platform/op-catalog'
+import { compactSchema, DESCRIPTION_CHARS, shortDescription } from '@gladoffice/platform/op-catalog'
 import { readFileSync } from 'node:fs'
 import type { JsonSchema } from '../op-catalog'
 import { mcpSchemasPath } from '../resources'
@@ -15,9 +10,9 @@ import { mcpSchemasPath } from '../resources'
  * the model context on every request, so an apply tool's `ops` are `{op: string}` items
  * without the op names (owner decision, 2026-11-19): `guide <domain>` lists the ops by group
  * and `guide <domain> [group]` gives their fields, read on demand (docs/spec/agent-editors.md,
- * Guides and the token budget), and a new op costs no tool-list bytes. The text catalog has
- * four small ops and stays typed. Nothing here validates a call; that stays with the CLI's
- * structured op errors (an unknown op name: `unknown_op` with `did_you_mean`).
+ * Guides and the token budget), and a new op costs no tool-list bytes. Nothing here validates
+ * a call; that stays with the CLI's structured op errors (an unknown op name: `unknown_op`
+ * with `did_you_mean`).
  */
 
 // The compaction is shared with the in-app agent catalogs (packages/platform/src/op-catalog.ts).
@@ -118,17 +113,13 @@ export async function loadTypedSchemas(): Promise<TypedSchemas> {
 
 /** The typed schemas from the engines' op catalogs (build.mjs writes them to dist/mcp-schemas.json). */
 export async function computeTypedSchemas(): Promise<TypedSchemas> {
-  const [{ loadCatalog }, { WRITE_CONTENT_INPUT }] = await Promise.all([
-    import('../commands/guide-run'),
-    import('@gladoffice/artboard/agent/content'),
-  ])
-  const text = await loadCatalog('text')
+  const { WRITE_CONTENT_INPUT } = await import('@gladoffice/artboard/agent/content')
   return {
     'docs-ops': opsArray(),
     'sheets-ops': opsArray(),
     'slides-ops': opsArray(),
     'design-ops': opsArray(),
-    'text-ops': schemaOpsArray(text!),
+    'text-ops': opsArray(),
     'music-ops': opsArray(),
     'model3d-ops': opsArray(),
     'svg-ops': opsArray(),

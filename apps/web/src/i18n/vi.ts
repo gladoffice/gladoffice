@@ -98,6 +98,8 @@ export default {
   label_convert: 'Chuyển đổi hàng loạt',
   description_convert:
     'Chuyển đổi nhiều tệp cùng lúc: tài liệu, bảng tính, hình ảnh, âm thanh và hơn thế nữa',
+  convertCompress:
+    'Giảm dung lượng hình ảnh. Đặt chất lượng và kích thước bên dưới, rồi lưu bản sao đã nén. Các tệp gốc được giữ nguyên.',
   convertAddFiles: 'Thêm tệp…',
   convertFiles: 'Các tệp cần chuyển đổi',
   convertRemove: 'Xóa {name}',
@@ -335,6 +337,7 @@ export default {
   convertToPdfTimeout: 'Quá trình chuyển đổi “{name}” sang PDF mất quá nhiều thời gian.',
   convertReasonCannot: 'Không thể chuyển đổi',
   convertReasonOpenFailed: 'Không thể mở tệp này',
+  convertReasonDamaged: 'Tệp này bị hỏng hoặc không ở định dạng {format}',
   convertReasonNotOffered: 'Tệp này không hỗ trợ {format}',
   convertReasonTooLong: 'Quá trình chuyển đổi mất quá nhiều thời gian',
   convertSvgAsPicture:
@@ -388,6 +391,8 @@ export default {
   untitled_web: 'Trang web chưa đặt tên',
   label_content: 'Nội dung trang web',
   description_content: 'Viết bài, đổi hình ảnh, nhập tệp Word và xuất bản lên trang web của bạn',
+  label_tools: 'Công cụ',
+  description_tools: 'Chuyển đổi hàng loạt, máy tính, mã QR, lịch, công cụ thời gian, v.v.',
   label_movie: 'Video',
   action_movie: 'Video mới',
   description_movie: 'Video hoạt hình và đồ họa chuyển động, với dòng thời gian và âm thanh',

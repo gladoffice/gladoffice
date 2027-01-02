@@ -25,15 +25,16 @@
     "@gladoffice/platform": "*",
     "@gladoffice/pptx-render": "*",
     "@gladoffice/scene3d-core": "*",
+    "@gladoffice/tools-core": "*",
     "@gladoffice/ui": "*",
     "@gladoffice/xlsx-gateway": "*",
     "@gladoffice/zip-gate": "*",
-    "@noble/hashes": "^2.0.1",
+    "@noble/hashes": "^2.5.1",
     "@tiptap/core": "3.31.0",
     "@tiptap/extensions": "3.31.0",
     "@tiptap/pm": "3.31.0",
     "cfb": "^1.2.2",
-    "fflate": "^0.8.3",
+    "fflate": "^0.8.4",
     "marked": "^17.0.6"
   },
   "devDependencies": {

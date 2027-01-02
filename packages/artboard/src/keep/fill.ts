@@ -3,6 +3,7 @@
 // content): each content element takes the place and style of the template element with
 // the same role, collections repeat the template's item design, text that does not fit
 // shrinks, and what finds no slot is reported.
+import { hasLibraryAlt, ownAlt, setLibraryAlt } from '../template-rules/library-alt.mjs'
 import { mirrored, paragraphProps, setParagraphs, textParagraphs } from '../text/runs'
 import type {
   CanvasElement,
@@ -435,8 +436,10 @@ function fillPicture(el: ImageElement, item: ContentPicture) {
   else delete el.picture
   if (src.pictureOrigin) el.pictureOrigin = src.pictureOrigin
   else delete el.pictureOrigin
-  if (src.alt === undefined) delete el.alt
-  else el.alt = src.alt
+  delete el.alt
+  ownAlt(el)
+  if (hasLibraryAlt(src)) setLibraryAlt(el, src.alt)
+  else if (src.alt !== undefined) el.alt = src.alt
   if (src.link || (el.link && 'url' in el.link)) el.link = src.link
   delete el.generated
   delete el.stretch

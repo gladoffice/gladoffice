@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import type { EmittedAsset, OutputAsset, OutputBundle, OutputChunk } from 'rollup'
 import { afterEach, expect, it, vi } from 'vitest'
 import { kindRegistry, type KindBuild, type KindEntry } from '../src/shell-registry'
-import { saveCode, savedFormats } from '../src/save-code'
+import { openCode, saveCode, savedFormats } from '../src/save-code'
 
 afterEach(() => {
   vi.unstubAllEnvs()
@@ -230,6 +230,20 @@ it("every format a kind saves in, from the app's own lists, has a start or a rea
     const named = [...formats, ...Object.keys({ ...online, ...never })]
     expect(named.sort(), kind).toEqual(savedFormats(kind).sort())
   }
+})
+
+it('the build fails on a part of what opens a file that the offline copy leaves out', async () => {
+  const { saveParts } = await import('../config/editor-preload')
+  const worker = 'packages/markdown-docx/src/markup-worker.ts'
+  const part = 'packages/markdown-docx/src/editor.ts'
+  const modules = { 'worker:assets/markup-W.js': [worker], 'worker:assets/editor-E.js': [part] }
+  const imports = { [worker]: { still: [], lazy: [part] } }
+  const graph = { 'worker:assets/markup-W.js': ['assets/editor-E.js'] }
+  const docs = { ...openCode.docs!, starts: [worker], leaves: {} }
+  const missing = (kept: string[]) =>
+    saveParts(imports, modules, graph, { docs: kept }, {}, ['docs'], { docs }, () => []).missing
+  expect(missing(['assets/markup-W.js']).join()).toContain(`docs: ${worker} loads ${part}`)
+  expect(missing(['assets/markup-W.js', 'assets/editor-E.js'])).toEqual([])
 })
 
 it.each(Object.entries(saveCode))(
@@ -672,24 +686,30 @@ it("a worker's modules chunk goes wherever its worker goes, its lazy parts too",
 it('the worker that reads Markdown and HTML stays out of the opening of Docs, and offline', async () => {
   vi.resetModules()
   const { editorSources } = await import('../config/build-env')
-  const { workerImportGraph, workerStaticImports } = await import('../config/capture-worker-graph')
+  const { workerImportGraph, workerModuleGraph, workerStaticImports } =
+    await import('../config/capture-worker-graph')
   const { editorPreload } = await import('../config/editor-preload')
   const { bundle, chunks } = bundleFor(editorSources)
   const [entry, modules] = ['assets/markup-worker-W.js', 'assets/markup-worker-modules-M.js']
+  // its lazy part, which reads the file (`docsWorkerParts`)
+  const reader = 'assets/editor-R.js'
   ;(bundle['assets/docs.js'] as OutputChunk).code = 'new URL("markup-worker-W.js",import.meta.url)'
-  for (const fileName of [entry, modules])
+  for (const fileName of [entry, modules, reader])
     bundle[fileName] = { type: 'asset', fileName, source: '' } as unknown as OutputBundle[string]
   Object.assign(workerStaticImports, { [`worker:${entry}`]: [modules] })
   Object.assign(workerImportGraph, {
     [`worker:${entry}`]: [modules],
-    [`worker:${modules}`]: [],
+    [`worker:${modules}`]: [reader],
+  })
+  Object.assign(workerModuleGraph, {
+    [`worker:${reader}`]: ['packages/markdown-docx/src/editor.ts'],
   })
   const fail = (message: string): never => {
     throw new Error(message)
   }
   const preload = editorPreload(bundle, chunks, [], fail)
   const lists = JSON.parse(preload.source) as Record<string, Record<string, string[]>>
-  for (const file of [entry, modules]) {
+  for (const file of [entry, modules, reader]) {
     expect(preload.editorAssets.docs, file).toContain(file)
     expect(lists.onUse!.docs, file).toContain(file)
     expect(lists.opening!.docs, file).not.toContain(file)
@@ -732,6 +752,42 @@ it('Docs, Slides and Design keep the embedded-font code of their saves, outside 
       expect(lists.editors![kind], `${kind} ${file}`).toContain(file)
       expect(lists.opening![kind], `${kind} ${file}`).not.toContain(file)
     }
+})
+
+// docs/spec/shell.md, No editor before the first open
+it("Slides and Design open without the player of PowerPoint's own animations, and keep it offline", async () => {
+  const { editorSources } = await import('../config/build-env')
+  const { editorPreload } = await import('../config/editor-preload')
+  const { bundle, chunks } = bundleFor(editorSources)
+  const part = (module: string) => {
+    const fileName = `assets/${module.replaceAll(/\W/g, '-')}.js`
+    const id = `/repo/packages/${module}.ts`
+    bundle[fileName] = {
+      type: 'chunk',
+      fileName,
+      facadeModuleId: id,
+      modules: { [id]: {} },
+      imports: [],
+      dynamicImports: [],
+      code: '',
+    } as unknown as OutputChunk
+    chunks.push(bundle[fileName] as OutputChunk)
+    for (const island of ['slides', 'design'])
+      (bundle[`assets/${island}.js`] as OutputChunk).dynamicImports.push(fileName)
+    return fileName
+  }
+  const player = part('pptx-artboard/src/preset-player')
+  const atOnce = ['artboard/src/mount', 'templates/src/index', 'pptx-artboard/src/open'].map(part)
+  const { source } = editorPreload(bundle, chunks, [], (message) => {
+    throw new Error(message)
+  })
+  const lists = JSON.parse(source) as Record<string, Record<string, string[]>>
+  for (const kind of ['slides', 'design']) {
+    expect(lists.opening![kind]).toEqual(expect.arrayContaining(atOnce))
+    expect(lists.opening![kind]).not.toContain(player)
+    expect(lists.onUse![kind]).toContain(player)
+    expect(lists.editors![kind]).toContain(player)
+  }
 })
 
 // docs/spec/editors/design-slide-tools.md, Record a talk, PowerPoint

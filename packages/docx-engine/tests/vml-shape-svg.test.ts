@@ -76,12 +76,23 @@ describe('vmlShapeSvg', () => {
     expect(svg).toContain('stroke="#0000FF" stroke-width="4"')
   })
 
-  it('bails on curved paths, groups, textboxes and pictures', () => {
+  it('draws a path of curves from the corner its coordinates start at', () => {
+    const svg = (path: string) =>
+      svgOf(
+        '<w:pict><v:shape style="width:75pt;height:75pt" stroked="f" coordorigin="100,200"' +
+          ` coordsize="100,100" path="${path}"/></w:pict>`,
+      )
+    const d = 'd="M 0 0 C 10 10 20 20 30 30 L 100 30 Z"'
+    expect(svg('m100,200c110,210,120,220,130,230l200,230xe')).toContain(d)
+    expect(svg('m100,200v10,10,20,20,30,30r70,xe')).toContain(d)
+  })
+
+  it('bails on arcs, groups, textboxes and pictures', () => {
     const shape = (inner: string) => `<w:pict>${inner}</w:pict>`
     expect(
       vmlShapeSvg(
         shape(
-          '<v:shape style="width:10pt;height:10pt" coordsize="100,100" path="m0,0c10,10,20,20,30,30e"/>',
+          '<v:shape style="width:10pt;height:10pt" coordsize="100,100" path="wr0,0,20,20,0,0,9,9e"/>',
         ),
       ),
     ).toBeNull()

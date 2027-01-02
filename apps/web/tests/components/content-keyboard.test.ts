@@ -74,6 +74,25 @@ it('an item of a list keeps the focus while it moves, and hands it on when it is
   await vi.waitFor(() => expect(document.activeElement).not.toBe(document.body))
 })
 
+it('after a save the focus is on the heading when the button went off, and on the button when GitHub refused', async () => {
+  await open('&at=posts&entry=posts/2026-01-01-one.md')
+  type(await find('[data-at="title"] textarea'), 'One more')
+  const save = await find<HTMLButtonElement>('[data-content-save]')
+  const { fetch } = globalThis
+  vi.stubGlobal('fetch', async (url: string, init?: RequestInit) =>
+    init?.method === 'PATCH' ? new Response('{}', { status: 500 }) : fetch(url, init),
+  )
+  enter(save)
+  await vi.waitFor(() => expect(save.disabled).toBe(true))
+  await vi.waitFor(() => expect(save.disabled).toBe(false))
+  await vi.waitFor(() => expect(document.activeElement).toBe(save))
+  vi.stubGlobal('fetch', fetch)
+  enter(save)
+  const state = await find('[data-content-state]')
+  await vi.waitFor(() => expect(state.textContent!.trim()).toBe('Published'))
+  await vi.waitFor(() => expect(document.activeElement?.tagName).toBe('H1'))
+})
+
 it('a search that finds nothing says so', async () => {
   await open('&at=posts')
   await find('[data-content-row]')

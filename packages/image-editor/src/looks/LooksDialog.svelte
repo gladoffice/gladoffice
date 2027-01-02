@@ -420,6 +420,8 @@
     }
     .pe-looks-tiles {
       flex-wrap: nowrap;
+      /* room for the focus ring, which the strip's edges cut */
+      padding: 4px;
     }
     .pe-looks-heading {
       position: sticky;

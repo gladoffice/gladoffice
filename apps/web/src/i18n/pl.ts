@@ -97,6 +97,8 @@ export default {
   viewersOpenAsHex: 'Otwórz plik jako hex',
   label_convert: 'Konwersja zbiorcza',
   description_convert: 'Konwertuj wiele plików naraz: dokumenty, arkusze, obrazy, dźwięk i więcej',
+  convertCompress:
+    'Zmniejsz rozmiar obrazów. Dostosuj poniżej ustawienia „Jakość” i „Zmień rozmiar”, a następnie zapisz skompresowane kopie. Pliki źródłowe pozostaną bez zmian.',
   convertAddFiles: 'Dodaj pliki…',
   convertFiles: 'Pliki do konwersji',
   convertRemove: 'Usuń {name}',
@@ -335,6 +337,7 @@ export default {
   convertToPdfTimeout: 'Konwertowanie pliku „{name}” na PDF trwało zbyt długo.',
   convertReasonCannot: 'Nie można przekonwertować',
   convertReasonOpenFailed: 'Nie udało się otworzyć tego pliku',
+  convertReasonDamaged: 'Ten plik jest uszkodzony lub nie jest w formacie {format}',
   convertReasonNotOffered: 'Format {format} nie jest dostępny dla tego pliku',
   convertReasonTooLong: 'Konwersja trwała zbyt długo',
   convertSvgAsPicture:
@@ -391,6 +394,9 @@ export default {
   label_content: 'Treść witryny',
   description_content:
     'Pisz artykuły, zmieniaj obrazy, importuj pliki Word i publikuj w swojej witrynie',
+  label_tools: 'Narzędzia',
+  description_tools:
+    'Konwersja zbiorcza, kalkulator, kody QR, kalendarz, narzędzia do pomiaru czasu itp.',
   label_movie: 'Wideo',
   action_movie: 'Nowe wideo',
   description_movie: 'Animowane wideo i motion graphics z osią czasu i dźwiękiem',

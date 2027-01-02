@@ -1,0 +1,99 @@
+{
+  "title": "Rédiger et modifier les articles de votre site web sur GitHub | GladOffice",
+  "description": "Modifiez les articles et les images d’un site web hébergé sur GitHub, créé avec GladOffice, Astro, Hugo ou Jekyll, et transformez des fichiers Word et Markdown en articles.",
+  "h1": "Rédiger les articles d’un site web",
+  "lead": "**Contenu du site web** permet de modifier les articles et les images d’un site dont les fichiers se trouvent dans votre dépôt GitHub, que vous l’ayez conçu dans GladOffice ou ailleurs. Pour mettre un design en ligne, consultez [Publier un site web](guides/publish-website).",
+  "glyph": "pen-line",
+  "sections": [
+    {
+      "h2": "Connecter un site web existant",
+      "steps": [
+        {
+          "title": "Ouvrir Contenu du site web",
+          "text": "Dans l’application [Site web et application](apps/site), choisissez Fichier › **Connecter un site web…**, puis **J’ai un site web**."
+        },
+        {
+          "title": "Se connecter à GitHub",
+          "text": "Dans l’application web, cliquez sur **Ouvrir GitHub**, créez un jeton pour le dépôt de ce site et collez-le. Dans l’application de bureau, cliquez plutôt sur **Se connecter avec GitHub**."
+        },
+        {
+          "title": "Choisir votre site web",
+          "text": "Sélectionnez-le dans la liste. S’il manque, cliquez sur **Il n’est pas dans la liste** et saisissez son nom sous la forme `owner/name`."
+        },
+        {
+          "title": "Confirmer les articles trouvés",
+          "text": "Si le site n’a pas encore été configuré, GladOffice liste les articles trouvés. Décochez ceux que vous ne souhaitez pas modifier et cliquez sur **Utiliser ceux-ci**. Votre sélection est enregistrée dans le dépôt sous le nom `.pages.yml`. Le reste est conservé tel quel."
+        }
+      ],
+      "list": [
+        {
+          "text": "Cette fonction marche avec les sites composés de fichiers Markdown, notamment ceux d’Astro, Hugo et Jekyll. Le fichier `.pages.yml` utilise le format de [Pages CMS](https://pagescms.org), ce qui permet de modifier le même site avec les deux outils."
+        },
+        {
+          "text": "Une fois le site enregistré sur votre appareil, la carte **Contenu du site web** apparaît sur l’accueil après Site web et application et permet de l’ouvrir."
+        }
+      ]
+    },
+    {
+      "h2": "Créer un site web avec des articles",
+      "paragraphs": [
+        "Sur la même page, choisissez **Nouveau site web**, puis Astro ou Hugo pour générer le site, et **Choisir un modèle** ou **Partir d’une page vierge**. Le site s’ouvre dans Site web et application. Lorsque le design est prêt, publiez-le dans votre dépôt GitHub. Vous pouvez ensuite accéder aux articles via **Modifier les articles…** dans la boîte de dialogue de publication ou via la carte sur l’accueil."
+      ]
+    },
+    {
+      "h2": "Rédiger et publier un article",
+      "list": [
+        {
+          "text": "**Nouvel article** ouvre une page pour le titre, l’image de couverture et le texte. La date, le résumé et l’adresse se trouvent à côté, sous **Paramètres**."
+        },
+        {
+          "text": "**Publier** met l’article en ligne, **Mettre à jour** publie les modifications ultérieures et **Enregistrer le brouillon** garde l’article hors du site. Chaque commande enregistre dans votre dépôt, et le changement apparaît dès que le site est régénéré, généralement après quelques minutes."
+        },
+        {
+          "text": "Votre saisie est conservée automatiquement sur votre appareil et signalée par **Modifications non publiées**. Elle ne rejoint le dépôt qu’à l’enregistrement. Dans un dépôt public, tout le monde peut lire un brouillon enregistré."
+        },
+        {
+          "text": "Pour un site créé avec GladOffice, **Aperçu** affiche l’article avec le design du site pendant que vous écrivez."
+        },
+        {
+          "text": "**Médias** rassemble les images du site. Importez-y de nouvelles images, ou déposez ou collez une image dans le texte d’un article."
+        },
+        {
+          "text": "Si quelqu’un d’autre a modifié l’article entre-temps, les deux versions s’affichent côte à côte. Vous choisissez laquelle garder avant que quoi que ce soit soit écrasé."
+        },
+        {
+          "text": "Dans le menu de l’article, **Retirer du site web** remet un article publié à l’état de brouillon. Sous Adresse et fichier, **Versions antérieures** ouvre son historique sur GitHub. Si le site ne prévoit pas de brouillons, seules les commandes Publier et Mettre à jour sont disponibles."
+        }
+      ]
+    },
+    {
+      "h2": "Transformer des fichiers en articles",
+      "list": [
+        {
+          "text": "**Ajouter depuis des fichiers…** crée un article pour chaque fichier sélectionné, qu’il soit au format Word, `.odt`, `.rtf`, HTML ou Markdown. Le titre, la date, la description et les images sont tirés du fichier."
+        },
+        {
+          "text": "Avant l’enregistrement, chaque fichier indique les éléments qu’un article ne peut pas conserver, comme les commentaires, les couleurs du texte ou les colonnes. Enregistrez ensuite le tout en brouillons ou publiez-les ensemble."
+        },
+        {
+          "text": "Dans [l’application Document](apps/doc), Fichier › **Publier comme article…** fait de même avec le document ouvert, qu’il ait été enregistré ou non. Le document lui-même reste intact."
+        }
+      ]
+    },
+    {
+      "h2": "Limites",
+      "list": [
+        {
+          "text": "Cette fonction permet de modifier les articles, les images et les fichiers de données. Pour modifier un design créé dans GladOffice, utilisez Site web et application et publiez à nouveau le site. Vos articles sont conservés."
+        },
+        {
+          "text": "Les articles en AsciiDoc, Org ou reStructuredText ne peuvent pas être modifiés ici."
+        },
+        {
+          "text": "Pour inviter d’autres personnes, donnez-leur accès au dépôt sur GitHub."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/publish-website", "guides/privacy", "guides/desktop"]
+}

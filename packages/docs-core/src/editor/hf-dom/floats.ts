@@ -10,6 +10,7 @@ import {
   type WordArtPaint,
 } from '@gladoffice/docx-engine'
 import { escapeMarkup } from '@gladoffice/platform/escape'
+import { hexAlphaCss } from '../text-color'
 
 /** page (paper) geometry a floating header image positions against, px */
 export interface HfFloatBox {
@@ -368,7 +369,21 @@ export function hfTextBoxStyle(
     // Word clips a fixed-size box's overflow (a wrapped tail past the declared height is not drawn)
     if (!box.autofit) style.overflow = 'hidden'
   }
-  if (tx || ty) style.transform = `translate(${tx}%, ${ty}%)`
+  const turns = [
+    ...(tx || ty ? [`translate(${tx}%, ${ty}%)`] : []),
+    ...(box.rotDeg ? [`rotate(${box.rotDeg}deg)`] : []),
+  ]
+  if (turns.length) style.transform = turns.join(' ')
+  if (box.fill) style.backgroundColor = hexAlphaCss(box.fill, box.fillAlpha)
+  if (box.borderColor) {
+    const line = box.borderWidthPx ?? 1
+    style.border = `${line}px solid #${box.borderColor}`
+    // the insets count from the shape's edge, not from its outline
+    style.padding = [t, r, b, l].map((inset) => `${Math.max(0, inset - line)}px`).join(' ')
+  }
+  if (box.prst === 'ellipse') style.borderRadius = '50%'
+  // Word rounds a sixth of the shorter side
+  else if (box.prst) style.borderRadius = `${Math.min(w ?? 0, h ?? w ?? 0) / 6}px`
   if (box.vAlign === 'center') style.justifyContent = 'center'
   else if (box.vAlign === 'bottom') style.justifyContent = 'flex-end'
   // behindDoc: under the body text (a strip hosting boxes forms no stacking context)

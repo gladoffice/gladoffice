@@ -131,6 +131,38 @@ describe('the rules of the file in a save', () => {
     expect(save(xml, [], [{ n: 0, ...bar }])).toBe(sheet(''))
   })
 
+  it('a deleted data bar leaves the other rules of its range, however its id is written', () => {
+    const other =
+      '<x14:conditionalFormatting><x14:cfRule type="expression" priority="5" id="{OTHER}">' +
+      '<xm:f>Data!A1&gt;0</xm:f></x14:cfRule><xm:sqref>C1:C5</xm:sqref></x14:conditionalFormatting>'
+    for (const [id, twin] of [
+      ['<x14:id xmlns:x14="http://a">{BAR}</x14:id>', ''],
+      ['<y:id xmlns:y="http://a"> {BAR} </y:id>', ''],
+      // no link at all: nobody knows its part
+      ['<x14:id/>', TWIN],
+    ] as const) {
+      const rule = BAR.replace('<x14:id>{BAR}</x14:id>', id)
+      const xml = sheet(block('C1:C5', rule), extension(TWIN + other))
+      expect(save(xml, [], [{ n: 0, ...bar }])).toContain(extension(twin + other))
+    }
+  })
+
+  it('a linked data bar with an attribute on its id takes other settings in both halves', () => {
+    const rule = BAR.replace('<x14:id>', '<x14:id xmlns:x14="http://a">')
+    const twin = TWIN.replace(
+      '<x14:dataBar/>',
+      '<x14:dataBar><x14:negativeFillColor rgb="FFFF0000"/></x14:dataBar>',
+    )
+    const limits = { min: { type: 'min' }, max: { type: 'max' } }
+    const config = { ...limits, positiveColor: '#00FF00', nativeColor: '#0000FF' }
+    const change: CfKeptRule = {
+      ...resized(0, 'C1:C5'),
+      bar: { rule: { type: 'dataBar', config }, changed: ['nativeColor'] },
+    }
+    const xml = save(sheet(block('C1:C5', rule), extension(twin)), [change], [{ n: 0, ...bar }])
+    expect(xml).toContain('<x14:negativeFillColor rgb="FF0000FF"/>')
+  })
+
   it('one with other cells keeps all else but the numbers, also its part in the extension list', () => {
     const numbered = (rule: string, priority: number) =>
       rule.replace(/ priority="\d"/, ` priority="${priority}"`)

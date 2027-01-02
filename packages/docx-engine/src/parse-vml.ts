@@ -33,6 +33,12 @@ export function vmlStyleProp(style: string, key: string): string | undefined {
   return new RegExp(`(?:^|;)\\s*${key}:([^;]+)`).exec(style)?.[1]?.trim()
 }
 
+/** the margins that place a floating shape, in px; Word writes whole inches as "1in" and nought as "0" */
+export function vmlMarginsPx(style: string): { x?: number; y?: number } {
+  const [x, y] = ['margin-left', 'margin-top'].map((key) => vmlLengthPx(vmlStyleProp(style, key)))
+  return { ...(x === undefined ? {} : { x }), ...(y === undefined ? {} : { y }) }
+}
+
 /** VML style="width:189.9pt;height:626pt" dimension → CSS px */
 export function vmlStyleDimPx(style: string, key: 'width' | 'height'): number | undefined {
   const px = vmlLengthPx(vmlStyleProp(style, key))
@@ -104,12 +110,16 @@ export function vmlFloatAnchor(
   out: Pick<HfImage, 'posH' | 'posV' | 'posXPx' | 'posYPx' | 'posHRel' | 'posVRel'>,
 ): void {
   out.posHRel = anchorRelH(vmlStyleProp(style, 'mso-position-horizontal-relative'))
-  out.posVRel = anchorRelV(vmlStyleProp(style, 'mso-position-vertical-relative'))
   const posH = vmlStyleProp(style, 'mso-position-horizontal')
   const posV = vmlStyleProp(style, 'mso-position-vertical')
+  const aligned = posV === 'top' || posV === 'center' || posV === 'bottom'
+  // an offset that names nothing counts from the paragraph
+  out.posVRel = anchorRelV(
+    vmlStyleProp(style, 'mso-position-vertical-relative') ?? (aligned ? undefined : 'text'),
+  )
   if (posH === 'left' || posH === 'center' || posH === 'right') out.posH = posH
   else out.posXPx = Math.round(vmlLengthPx(vmlStyleProp(style, 'margin-left')) ?? 0)
-  if (posV === 'top' || posV === 'center' || posV === 'bottom') out.posV = posV
+  if (aligned) out.posV = posV
   else out.posYPx = Math.round(vmlLengthPx(vmlStyleProp(style, 'margin-top')) ?? 0)
 }
 
@@ -229,6 +239,8 @@ export interface VmlGroupScale {
 export interface VmlOrigin {
   x: number
   y: number
+  /** the edge the group's place on the page is measured from, absent beside its paragraph */
+  pageFrom?: 'page' | 'margin'
 }
 
 export function vmlGroupScale(
@@ -276,13 +288,19 @@ export function vmlCoordPx(
 }
 
 /**
- * VML path attribute → normalized (0..1) SVG path. Straight-edge subset only
- * (m/l absolute, t/r relative, x close, e end) — curve or arc commands bail so
+ * VML path attribute → normalized (0..1) SVG path. Lines and Bézier curves only
+ * (m/l/c absolute, t/r/v relative, x close, e end) — arc commands bail so
  * the caller draws nothing instead of a wrong solid box.
  */
-export function vmlPathToNormD(path: string, cw: number, ch: number): string | undefined {
+export function vmlPathToNormD(
+  path: string,
+  cw: number,
+  ch: number,
+  [ox, oy] = [0, 0],
+): string | undefined {
   if (!(cw > 0) || !(ch > 0)) return undefined
-  const norm = (v: number, c: number): number => Math.round((v / c) * 10000) / 10000
+  const round = (v: number): number => Math.round(v * 10000) / 10000
+  const at = (x: number, y: number) => `${round((x - ox!) / cw)} ${round((y - oy!) / ch)}`
   const parts: string[] = []
   let i = 0
   let cx = 0
@@ -329,7 +347,20 @@ export function vmlPathToNormD(path: string, cw: number, ch: number): string | u
       for (let k = 0; k < nums.length; k += 2) {
         cx = rel ? cx + nums[k]! : nums[k]!
         cy = rel ? cy + nums[k + 1]! : nums[k + 1]!
-        parts.push(`${k === 0 && move ? 'M' : 'L'} ${norm(cx, cw)} ${norm(cy, ch)}`)
+        parts.push(`${k === 0 && move ? 'M' : 'L'} ${at(cx, cy)}`)
+      }
+      continue
+    }
+    if (c === 'c' || c === 'v') {
+      i++
+      const nums = readPairs()
+      if (!nums || nums.length % 6 !== 0) return undefined
+      for (let k = 0; k < nums.length; k += 6) {
+        const [dx, dy] = c === 'v' ? [cx, cy] : [0, 0]
+        const points = [0, 2, 4].map((j) => at(dx + nums[k + j]!, dy + nums[k + j + 1]!))
+        parts.push(`C ${points.join(' ')}`)
+        cx = dx + nums[k + 4]!
+        cy = dy + nums[k + 5]!
       }
       continue
     }
@@ -379,12 +410,9 @@ export function vmlWordArtBox(shape: XNode): TextboxDisplay | null {
   // floating WordArt keeps the flow like other absolute shapes
   if (/position:\s*absolute/.test(style)) {
     box.floating = true
-    const marginPx = (key: string): number => {
-      const pt = parseFloat(new RegExp(`(?:^|;)\\s*${key}:(-?[\\d.]+)pt`).exec(style)?.[1] ?? '')
-      return Number.isFinite(pt) ? (pt / 72) * 96 : 0
-    }
-    box.offsetXEmu = Math.round(marginPx('margin-left') * EMU_PER_PX)
-    box.offsetYEmu = Math.round(marginPx('margin-top') * EMU_PER_PX)
+    const { x = 0, y = 0 } = vmlMarginsPx(style)
+    box.offsetXEmu = Math.round(x * EMU_PER_PX)
+    box.offsetYEmu = Math.round(y * EMU_PER_PX)
   }
   const tpStyle = attrsOf(tp)['style'] ?? ''
   const family = /font-family:\s*"?([^;"]+)"?/.exec(tpStyle)?.[1]?.trim()
@@ -463,9 +491,10 @@ const VML_SPT_PATHS: Record<string, string> = {
 /** the outline of a v:shape with its shapetype's attributes, 0 to 1. A path with formula
  *  references (`@0`) is one of a known shape type's, at its default adjust values */
 export function vmlOutline(a: Record<string, string>): string | undefined {
-  const cs = /^\s*(-?\d+)[,\s]+(-?\d+)/.exec(a['coordsize'] ?? '')
-  const own =
-    a['path'] && cs ? vmlPathToNormD(a['path'], parseInt(cs[1]!, 10), parseInt(cs[2]!, 10)) : null
+  const pair = (key: string) => (a[key] ?? '').split(/[,\s]+/).map((v) => parseInt(v, 10) || 0)
+  const [cw = 0, ch = 0] = pair('coordsize')
+  const [ox = 0, oy = 0] = pair('coordorigin')
+  const own = a['path'] ? vmlPathToNormD(a['path'], cw, ch, [ox, oy]) : undefined
   const known = a['path'] && !a['path'].includes('@') ? undefined : VML_SPT_PATHS[a['o:spt'] ?? '']
   return own ?? (known && vmlPathToNormD(known, 21600, 21600))
 }
@@ -587,7 +616,7 @@ export function vmlShapeSvg(
  * in the middle) and, like LibreOffice's import, anything in 25%..75% is
  * approximated the same way; beyond that a linear fill with swapped ends.
  */
-function vmlGradient(fillNode: Record<string, string>): {
+export function vmlGradient(fillNode: Record<string, string>): {
   x1: number
   y1: number
   x2: number

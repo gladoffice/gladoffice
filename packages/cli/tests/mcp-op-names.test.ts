@@ -74,9 +74,8 @@ describe('mcp op names', () => {
     const { tools } = await client.listTools()
     const found = tools.flatMap((t) => enumOfOpNames(t.inputSchema, t.name))
     expect(found).toEqual([])
-    // the four text ops keep their typed one-op variants
     const text = tools.find((t) => t.name === 'text_apply')!
-    expect(JSON.stringify(text.inputSchema)).toContain('"enum":["replaceLines"]')
+    expect(JSON.stringify(text.inputSchema)).not.toContain('replaceLines')
   })
 
   it('an unknown op name gets the structured error with a did-you-mean in every apply tool', async () => {

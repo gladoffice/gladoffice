@@ -7,7 +7,7 @@ import { typedNumberText, readTypedNumber } from '../src/typed-number'
 
 afterEach(() => setRegionMark('region', undefined))
 
-it('chart fields read back their own numbers in every region and reject digitless input', () => {
+it('chart fields read back their own numbers in every region and reject digitless input', async () => {
   const codes = regionCodes()
 
   const check = (current: string, value: number, text: string) => {
@@ -17,7 +17,7 @@ it('chart fields read back their own numbers in every region and reject digitles
     if (!/\p{Nd}/u.test(text)) expect(read).toBeNull()
   }
   codes.forEach((code) => check(code, -1234.5, '−'))
-  fc.assert(
+  await fc.assert(
     fc.property(
       fc.constantFrom(...codes),
       fc.double({ noNaN: true, noDefaultInfinity: true }),

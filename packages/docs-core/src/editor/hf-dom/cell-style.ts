@@ -7,10 +7,11 @@ import { setDkColor } from '../dark-page'
 import { hexColor } from '../text-color'
 import { TWIPS_PER_PX, hfParaLineHeightCss } from './tabs'
 
-/** w:pBdr line CSS: declared color/width when present, legacy 1px #444 otherwise (document content color) */
-export function paraBorderCss(line?: { color?: string; szPt?: number }): string {
-  const widthPx = line?.szPt ? Math.max(1, Math.round((line.szPt * 96) / 72)) : 1
-  return `${widthPx}px solid #${hexColor(line?.color) ?? '444'}`
+/** w:pBdr line CSS; w:sz is the width of one line of a double or triple border */
+export function paraBorderCss(line?: { color?: string; szPt?: number; val?: string }): string {
+  const style = line?.val ?? 'single'
+  const px = borderDrawnPx({ style, szEighths: line?.szPt && line.szPt * 8 })
+  return `${px}px ${borderCssStyle(style)} #${hexColor(line?.color) ?? '000'}`
 }
 
 export type ParaBorderPadding = Partial<

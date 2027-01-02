@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import type { ChartDisplay } from '@gladoffice/docx-engine'
+import { lumHex, type ChartDisplay } from '@gladoffice/docx-engine'
 import {
   seriesColor,
   pointColor,
@@ -13,7 +13,10 @@ import {
   chartTextStyle,
   formatAxisValue,
 } from './chart'
-import { barPlaces, drawAxisLines, drawMarker, LABEL_GAP_EM, svgEl, stackSums } from './chart-axes'
+import { barPlaces, drawAxisLines, LABEL_GAP_EM, svgEl, stackSums } from './chart-axes'
+import { plotDepth } from './chart-depth'
+import { cutToPlot, drawMarker, drawSeriesLine } from './chart-lines'
+import { axisScale, places, stepsAcross, stepsUp } from './chart-scale'
 
 /** radar: one spoke per category, polygon rings at the value steps, series as closed outlines (filled: opaque) */
 export function drawRadar(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom): void {
@@ -39,7 +42,7 @@ export function drawRadar(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom)
   const rOf = (v: number) => (r * (v - min)) / span
   const pt = (c: number, v: number) => {
     const rr = rOf(v)
-    return `${cx + rr * Math.cos(angleOf(c))},${cy + rr * Math.sin(angleOf(c))}`
+    return [cx + rr * Math.cos(angleOf(c)), cy + rr * Math.sin(angleOf(c))]
   }
 
   const steps = Math.max(1, Math.round(span / step))
@@ -49,7 +52,7 @@ export function drawRadar(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom)
     svgEl(svg, 'polygon', { points: ring, fill: 'none', class: 'doc-chart-grid' })
   }
   for (let c = 0; c < cols; c++) {
-    const [x, y] = pt(c, max).split(',')
+    const [x, y] = pt(c, max).map(String)
     svgEl(svg, 'line', { x1: String(cx), y1: String(cy), x2: x, y2: y, class: 'doc-chart-grid' })
   }
   if (!chart.yAxis?.deleted) {
@@ -93,29 +96,24 @@ export function drawRadar(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom)
       const v = ser.values[c]
       return v === null || v === undefined ? null : pt(c, v)
     })
-    const points = vertices.filter((p): p is string => p !== null)
+    const points = vertices.filter((p) => p !== null)
     if (points.length === 0) return
     const color = seriesColor(chart, s)
     if (chart.radarStyle === 'filled') {
       // a gap pulls the filled outline to the center instead of skipping the spoke
       svgEl(svg, 'polygon', {
-        points: vertices.map((p) => p ?? `${cx},${cy}`).join(' '),
+        points: vertices.map((p) => p ?? [cx, cy]).join(' '),
         fill: color,
         stroke: color,
         'stroke-width': '1',
       })
     } else if (points.length === cols) {
-      svgEl(svg, 'polygon', {
-        points: points.join(' '),
-        fill: 'none',
-        stroke: color,
-        'stroke-width': '2',
-      })
+      drawSeriesLine(svg, ser, points, color, true)
     } else {
       // gaps break the outline (dispBlanksAs gap); runs wrap around the last spoke
-      const runs: string[][] = []
+      const runs: number[][][] = []
       const start = vertices.findIndex((p) => p === null)
-      let run: string[] = []
+      let run: number[][] = []
       for (let i = 1; i <= cols; i++) {
         const p = vertices[(start + i) % cols]
         if (p === null) {
@@ -124,21 +122,9 @@ export function drawRadar(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom)
         } else run.push(p)
       }
       if (run.length > 1) runs.push(run)
-      for (const r of runs) {
-        svgEl(svg, 'polyline', {
-          points: r.join(' '),
-          fill: 'none',
-          stroke: color,
-          'stroke-width': '2',
-        })
-      }
+      for (const r of runs) drawSeriesLine(svg, ser, r, color)
     }
-    if (chart.markers) {
-      for (const p of points) {
-        const [x, y] = p.split(',')
-        drawMarker(svg, Number(x), Number(y), s, color)
-      }
-    }
+    if (chart.markers) for (const [x, y] of points) drawMarker(svg, ser, s, x, y, color)
   })
 }
 
@@ -161,30 +147,20 @@ export function drawScatter(svg: SVGElement, chart: ChartDisplay, geom: ChartGeo
   )
   const all = pts.flat()
   if (all.length === 0) return
-  const axis = (vals: number[]) => {
-    let rawMax = maxNum(vals, -Infinity)
-    let rawMin = minNum(vals, Infinity)
-    // Excel-style auto minimum: anchor at 0 unless the data sits far above it
-    // (date-serial x values must not squash the points against the right edge)
-    if (rawMin > 0 && rawMin <= rawMax - rawMin) rawMin = 0
-    if (rawMax < 0) rawMax = 0
-    const step = niceStep((rawMax - rawMin) / 5 || 1)
-    const min = Math.floor(rawMin / step) * step
-    let max = Math.ceil(rawMax / step) * step || step
-    if (rawMax > 0 && max <= rawMax + 1e-9) max += step
-    return { min, max, step, span: max - min || 1 }
-  }
-  const ax = axis(all.map((p) => p.x))
-  const ay = axis(all.map((p) => p.y))
   const plotW = geom.width - geom.left - geom.right
   const plotH = geom.height - geom.top - geom.bottom
-  const xOf = (v: number) => geom.left + ((v - ax.min) / ax.span) * plotW
-  const yOf = (v: number) => geom.top + plotH - ((v - ay.min) / ay.span) * plotH
+  const xs = all.map((p) => p.x)
+  const ys = all.map((p) => p.y)
+  const right = maxNum(xs, -Infinity)
+  const across = stepsAcross(plotW, geom.labelPx, right)
+  const ax = axisScale(minNum(xs, Infinity), right, across, chart.xAxis)
+  const up = stepsUp(plotH, geom.labelPx)
+  const ay = axisScale(minNum(ys, Infinity), maxNum(ys, -Infinity), up, chart.yAxis)
+  const xOf = (v: number) => geom.left + ax.at(v) * plotW
+  const yOf = (v: number) => geom.top + (1 - ay.at(v)) * plotH
 
   // horizontal gridlines with value labels, like the category charts
-  const ySteps = Math.max(1, Math.round(ay.span / ay.step))
-  for (let i = 0; i <= ySteps; i++) {
-    const v = ay.min + ay.step * i
+  for (const v of ay.marks) {
     const y = yOf(v)
     svgEl(svg, 'line', {
       x1: String(geom.left),
@@ -207,7 +183,8 @@ export function drawScatter(svg: SVGElement, chart: ChartDisplay, geom: ChartGeo
       formatAxisValue(v),
     )
   }
-  drawAxisLines(svg, chart, geom, yOf(Math.max(ay.min, 0)), xOf(Math.max(ax.min, 0)))
+  const marks = { x: ax.marks.map(xOf), y: ay.marks.map(yOf) }
+  drawAxisLines(svg, chart, geom, yOf(ay.zero), xOf(ax.zero), marks)
 
   // x labels: date/text categories sit under their own data points (Word puts
   // the cached texts along the axis); numeric x gets plain scale ticks
@@ -219,9 +196,7 @@ export function drawScatter(svg: SVGElement, chart: ChartDisplay, geom: ChartGeo
   if (chart.xAxis?.deleted || geom.noCatLabels) {
     // no labels
   } else if (catNumeric) {
-    const xSteps = Math.max(1, Math.round(ax.span / ax.step))
-    for (let i = 0; i <= xSteps; i++) {
-      const v = ax.min + ax.step * i
+    for (const v of ax.marks) {
       svgEl(
         svg,
         'text',
@@ -266,22 +241,24 @@ export function drawScatter(svg: SVGElement, chart: ChartDisplay, geom: ChartGeo
     0,
   )
   const rMax = Math.min(plotW, plotH) * 0.125
-  pts.forEach((points, s) => {
+  pts.forEach((every, s) => {
+    const points = every.filter((p) => ax.has(p.x) && ay.has(p.y))
     const color = seriesColor(chart, s)
-    if (chart.series[s]?.line && points.length > 1) {
-      svgEl(svg, 'polyline', {
-        points: points.map((p) => `${xOf(p.x)},${yOf(p.y)}`).join(' '),
-        fill: 'none',
-        stroke: color,
-        'stroke-width': '2',
-      })
+    const ser = chart.series[s]
+    if (ser?.line && every.length > 1) {
+      const places = every.map((p) => [
+        geom.left + ax.beyond(p.x) * plotW,
+        geom.top + (1 - ay.beyond(p.y)) * plotH,
+      ])
+      const plot = points.length < every.length ? cutToPlot(svg, geom) : svg
+      drawSeriesLine(plot, ser, places, color)
     }
     // scatterStyle "line"/"smooth" draws no point markers on lined series
     if (chart.kind === 'scatter' && !chart.markers && chart.series[s]?.line) return
     for (const p of points) {
       const bubble = chart.kind === 'bubble' && p.size !== null && maxSize > 0
       if (!bubble && chart.kind === 'scatter') {
-        drawMarker(svg, xOf(p.x), yOf(p.y), s, color)
+        drawMarker(svg, ser, s, xOf(p.x), yOf(p.y), color)
         continue
       }
       const r = bubble ? Math.max(3, rMax * Math.sqrt(Math.abs(p.size!) / maxSize)) : 3
@@ -298,11 +275,12 @@ export function drawScatter(svg: SVGElement, chart: ChartDisplay, geom: ChartGeo
 
 /** horizontal bar charts (c:barDir="bar"): value axis on x, categories on y,
  * first category in the bottom row and series 1 at the bottom of each group, like Word */
-export function drawAxesHorizontal(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom): void {
+export function drawAxesHorizontal(svg: SVGElement, chart: ChartDisplay, flat: ChartGeom): void {
   const rows = maxNum(
     chart.series.map((s) => s.values.length),
     Math.max(chart.categories.length, 1),
   )
+  const { geom, grid: drawGrid, bar: drawBar } = plotDepth(svg, chart, flat, rows, true)
   const stacked = chart.grouping !== undefined
   const pct = chart.grouping === 'percentStacked'
   const sums = stacked ? stackSums(chart, rows) : null
@@ -311,30 +289,20 @@ export function drawAxesHorizontal(svg: SVGElement, chart: ChartDisplay, geom: C
   const values = stacked
     ? [...sums!.pos.map(norm), ...sums!.neg.map(norm)]
     : chart.series.flatMap((s) => s.values).filter((v): v is number => v !== null)
-  const rawMax = maxNum(values, 0)
-  const rawMin = minNum(values, 0)
-  const step = niceStep((rawMax - rawMin) / 5 || 1)
-  const min = Math.floor(rawMin / step) * step
-  let max = Math.ceil(rawMax / step) * step || step
-  if (!pct && rawMax > 0 && max <= rawMax + 1e-9) max += step
-  const span = max - min || 1
   const plotW = geom.width - geom.left - geom.right
   const plotH = geom.height - geom.top - geom.bottom
-  const xOf = (v: number) => geom.left + ((v - min) / span) * plotW
+  const lo = stacked ? minNum(values, 0) : minNum(values, Infinity)
+  const hi = maxNum(values, -Infinity)
+  const most = stepsAcross(plotW, geom.labelPx, hi, pct ? '%' : '')
+  const { marks, at, zero } = axisScale(lo, hi, most, chart.xAxis, pct, chart.depth && 0)
+  const xOf = (v: number) => geom.left + at(v) * plotW
+  const zeroX = xOf(zero)
   const slotH = plotH / rows
 
   // vertical gridlines with value labels along the bottom
-  const steps = Math.max(1, Math.round(span / step))
-  for (let i = 0; i <= steps; i++) {
-    const v = min + step * i
+  for (const v of marks) {
     const x = xOf(v)
-    svgEl(svg, 'line', {
-      x1: String(x),
-      y1: String(geom.top),
-      x2: String(x),
-      y2: String(geom.height - geom.bottom),
-      class: 'doc-chart-grid',
-    })
+    drawGrid(x, geom.top + plotH, plotH, {})
     if (chart.xAxis?.deleted || geom.noCatLabels) continue
     svgEl(
       svg,
@@ -349,7 +317,10 @@ export function drawAxesHorizontal(svg: SVGElement, chart: ChartDisplay, geom: C
       formatAxisValue(v) + (pct ? '%' : ''),
     )
   }
-  drawAxisLines(svg, chart, geom, geom.height - geom.bottom, xOf(0))
+  drawAxisLines(svg, chart, geom, geom.height - geom.bottom, zeroX, {
+    x: marks.map(xOf),
+    y: places(geom.top + plotH, geom.top, rows + 1),
+  })
 
   chart.categories.forEach((cat, c) => {
     if (c >= rows || chart.yAxis?.deleted) return
@@ -379,13 +350,9 @@ export function drawAxesHorizontal(svg: SVGElement, chart: ChartDisplay, geom: C
         const to = from + v
         const x0 = xOf(from)
         const x1 = xOf(to)
-        svgEl(svg, 'rect', {
-          x: String(Math.min(x0, x1)),
-          y: String(geom.top + plotH - slotH * (c + bar.at(0) + bar.width)),
-          width: String(Math.max(1, Math.abs(x0 - x1))),
-          height: String(slotH * bar.width),
-          fill: seriesColor(chart, s),
-        })
+        const y = geom.top + plotH - slotH * (c + bar.at(0) + bar.width)
+        const long = Math.max(1, Math.abs(x0 - x1))
+        drawBar(Math.min(x0, x1), y, long, slotH * bar.width, seriesColor(chart, s))
         if (v >= 0) posBase[c] = to
         else negBase[c] = to
       })
@@ -398,15 +365,10 @@ export function drawAxesHorizontal(svg: SVGElement, chart: ChartDisplay, geom: C
     ser.values.forEach((value, c) => {
       if (value === null) return
       const y = geom.top + plotH - slotH * (c + bar.at(s) + bar.width)
-      const x0 = xOf(0)
+      const x0 = zeroX
       const x1 = xOf(value)
-      svgEl(svg, 'rect', {
-        x: String(Math.min(x0, x1)),
-        y: String(y),
-        width: String(Math.max(1, Math.abs(x0 - x1))),
-        height: String(slotH * bar.width),
-        fill: seriesColor(chart, s),
-      })
+      const long = Math.max(1, Math.abs(x0 - x1))
+      drawBar(Math.min(x0, x1), y, long, slotH * bar.width, seriesColor(chart, s))
     })
   })
 }
@@ -419,14 +381,20 @@ export function drawPie(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom): 
   const availW = geom.width - (geom.sideLeft ?? 0) - (geom.sideRight ?? 0)
   const availH = geom.height - geom.top - geom.bottom
   const cx0 = (geom.sideLeft ?? 0) + availW / 2
-  const cy0 = geom.top + availH / 2
+  const tilt = ((chart.tilt ?? 90) * Math.PI) / 180
+  // a tilted pie is flatter, and a quarter of its radius thick
+  const [flat, thick] = [Math.sin(tilt), 0.25 * Math.cos(tilt)]
+  const start = ((chart.sliceStart ?? 0) / 180 - 0.5) * Math.PI
   const labels = chart.dataLabels
   const explode = Math.min(Math.max(chart.explosionPct ?? 0, 0), 400) / 100
   // exploded slices and outside labels stay within the box: shrink the radius
-  const most = Math.max(8, (Math.min(availW, availH) / 2 - (labels ? 18 : 0)) / (1 + explode))
+  // in a place the file gives, the labels beside it stand outside
+  const around = labels && !chart.plotBox ? 18 : 0
+  const half = Math.min(availW / 2, availH / (2 * flat + thick))
+  const most = Math.max(8, (half - around) / (1 + explode))
   const single = values.filter((v) => v > 0).length === 1
   const labelPx = (labels?.fontPt ?? 10) * PT_TO_PX
-  let turned = -Math.PI / 2
+  let turned = start
   let fits = most
   const placed = values.map((value, i) => {
     const sweep = (value / total) * Math.PI * 2
@@ -440,7 +408,7 @@ export function drawPie(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom): 
     // bestFit: inside the slice when the arc at the label radius fits the text, else just outside
     const inside =
       labels?.position !== 'outEnd' && sweep * most * 0.65 >= text.length * labelPx * 0.6 && !single
-    if (value > 0 && text && !inside) {
+    if (value > 0 && text && !inside && !chart.plotBox) {
       // the pie shrinks until the label beside it ends in the chart
       const cos = Math.abs(Math.cos(mid))
       const wide = chartTextPx(text, labelPx) * (cos > 0.1 ? 1 : 0.5)
@@ -450,26 +418,48 @@ export function drawPie(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom): 
   })
   const r = Math.max(most / 2, fits)
   const ri = (r * Math.min(Math.max(chart.holePct ?? 0, 0), 90)) / 100
-  let angle = -Math.PI / 2
-  values.forEach((value, i) => {
-    if (value === 0) return
-    const sweep = (value / total) * Math.PI * 2
-    const mid = angle + sweep / 2
+  const cy0 = geom.top + (availH - r * thick) / 2
+  let angle = start
+  const slices = values.map((value, i) => {
+    const from = angle
+    angle += (value / total) * Math.PI * 2
+    return { value, i, from, to: angle, mid: (from + angle) / 2 }
+  })
+  // the slices in front hide the sides of those behind
+  if (thick > 1e-6) slices.sort((a, b) => Math.sin(a.mid) - Math.sin(b.mid))
+  for (const { value, i, from, to, mid } of slices) {
+    if (value === 0) continue
+    const sweep = to - from
     const cx = cx0 + r * explode * Math.cos(mid)
-    const cy = cy0 + r * explode * Math.sin(mid)
-    const x1 = cx + r * Math.cos(angle)
-    const y1 = cy + r * Math.sin(angle)
-    const ix1 = cx + ri * Math.cos(angle)
-    const iy1 = cy + ri * Math.sin(angle)
-    angle += sweep
-    const x2 = cx + r * Math.cos(angle)
-    const y2 = cy + r * Math.sin(angle)
-    const ix2 = cx + ri * Math.cos(angle)
-    const iy2 = cy + ri * Math.sin(angle)
+    const cy = cy0 + r * flat * explode * Math.sin(mid)
+    const at = (turn: number, radius: number) =>
+      [cx + radius * Math.cos(turn), cy + radius * flat * Math.sin(turn)] as const
+    const [x1, y1] = at(from, r)
+    const [ix1, iy1] = at(from, ri)
+    const [x2, y2] = at(to, r)
+    const [ix2, iy2] = at(to, ri)
     const large = sweep > Math.PI ? 1 : 0
+    if (thick > 1e-6) {
+      const fill = `#${lumHex(pointColor(chart, 0, i).slice(1), 0.6, 0)}`
+      const low = r * thick
+      const side = (d: string) => svgEl(svg, 'path', { d, fill, class: 'doc-chart-side' })
+      if (explode)
+        for (const [x, y] of [at(from, r), at(to, r)])
+          side(`M ${cx} ${cy} L ${x} ${y} L ${x} ${y + low} L ${cx} ${cy + low} Z`)
+      // the rim is seen on the lower half, which a large slice can touch twice
+      for (const lower of [0, 2 * Math.PI]) {
+        const [a, b] = [Math.max(from, lower), Math.min(to, lower + Math.PI)]
+        if (a >= b) continue
+        const [[ax, ay], [bx, by]] = [at(a, r), at(b, r)]
+        side(
+          `M ${ax} ${ay} A ${r} ${r * flat} 0 0 1 ${bx} ${by} L ${bx} ${by + low} ` +
+            `A ${r} ${r * flat} 0 0 0 ${ax} ${ay + low} Z`,
+        )
+      }
+    }
     let d: string
     if (single) {
-      d = `M ${cx - r} ${cy} A ${r} ${r} 0 1 1 ${cx - r} ${cy - 0.01} Z`
+      d = `M ${cx - r} ${cy} A ${r} ${r * flat} 0 1 1 ${cx - r} ${cy - 0.01} Z`
       // reverse-sweep inner circle cuts the hole under the nonzero fill rule
       if (ri > 0) d += ` M ${cx - ri} ${cy} A ${ri} ${ri} 0 1 0 ${cx - ri} ${cy - 0.01} Z`
     } else if (ri > 0) {
@@ -477,10 +467,10 @@ export function drawPie(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom): 
         `M ${ix1} ${iy1} L ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} ` +
         `L ${ix2} ${iy2} A ${ri} ${ri} 0 ${large} 0 ${ix1} ${iy1} Z`
     } else {
-      d = `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} Z`
+      d = `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r * flat} 0 ${large} 1 ${x2} ${y2} Z`
     }
     svgEl(svg, 'path', { d, fill: pointColor(chart, 0, i), stroke: '#fff', 'stroke-width': '1' })
-    if (!labels) return
+    if (!labels) continue
     const { text, inside } = placed[i]
     const lr = inside ? Math.max(ri, r * 0.65) : r + 10
     svgEl(
@@ -488,7 +478,7 @@ export function drawPie(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom): 
       'text',
       {
         x: String(cx + lr * Math.cos(mid)),
-        y: String(cy + lr * Math.sin(mid) + 3),
+        y: String(at(mid, lr)[1] + 3),
         class: inside ? 'doc-chart-axis-label doc-chart-label-in' : 'doc-chart-axis-label',
         ...chartTextStyle(labels.fontPt, labels.color),
         'text-anchor': inside
@@ -501,5 +491,5 @@ export function drawPie(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom): 
       },
       text,
     )
-  })
+  }
 }

@@ -39,13 +39,13 @@
           "text": "Mọi thứ cần để mở, chuyển đổi và lưu tài liệu đều có trong ứng dụng: trình chuyển đổi tài liệu, nhận dạng chữ cho cả 21 ngôn ngữ và **Xóa nền**. Không phần nào trong số này phải tải về khi dùng lần đầu."
         },
         {
-          "text": "**Khử nhiễu thông minh** của trình chỉnh sửa ảnh và tính năng nhận dạng giọng nói (**Chép lời nói…**, **Đọc chính tả**) vẫn tải mô hình từ trang của GladOffice khi bạn dùng lần đầu. Với nhận dạng văn bản và nhận dạng giọng nói, trên máy tính còn đủ bộ nhớ trống, ứng dụng có một mô hình lớn hơn mắc ít lỗi hơn. Công cụ hiển thị dung lượng và không tải gì cho đến khi bạn đồng ý; bạn có thể gỡ nó trong Cài đặt."
+          "text": "**Khử nhiễu thông minh** của trình chỉnh sửa ảnh và tính năng nhận dạng giọng nói (**Chép lời nói…**, **Đọc chính tả**) vẫn tải mô hình từ trang của GladOffice khi bạn dùng lần đầu. Dịch tài liệu khi chưa có nhà cung cấp AI cũng tải mô hình theo cách này. Với nhận dạng văn bản và nhận dạng giọng nói, trên máy tính còn đủ bộ nhớ trống, ứng dụng có một mô hình lớn hơn mắc ít lỗi hơn. Công cụ hiển thị dung lượng và không tải gì cho đến khi bạn đồng ý; bạn có thể gỡ nó trong Cài đặt."
         },
         {
           "text": "Mẫu, ảnh trong thư viện và phông chữ GladOffice vẫn được lấy từ các trang của GladOffice khi dùng lần đầu và được giữ trong bộ nhớ đệm của ứng dụng. Tài liệu chỉ dùng phông chữ của hệ thống và không có ảnh thư viện thì hoạt động đầy đủ mà không cần kết nối."
         },
         {
-          "text": "Trong **Cài đặt**, mục **Sử dụng ngoại tuyến** tải trước mẫu, ảnh và phông chữ. **Làm việc hoàn toàn ngoại tuyến (không dùng mạng)** chặn mọi yêu cầu ra internet, kể cả việc kiểm tra bản cập nhật."
+          "text": "Trong **Cài đặt**, mục **Sử dụng ngoại tuyến** tải trước mẫu, ảnh và phông chữ. Tùy chọn gọn hơn, Tệp thiết yếu, bỏ qua ảnh cỡ lớn. Khi không có kết nối, ứng dụng dùng ảnh cỡ nhỏ thay thế. **Làm việc hoàn toàn ngoại tuyến (không dùng mạng)** chặn mọi yêu cầu ra internet, kể cả việc kiểm tra bản cập nhật."
         },
         {
           "text": "Mở và Lưu dùng hộp thoại của hệ thống, và Lưu ghi vào đúng tệp bạn đã mở. Ứng dụng chỉ đọc và ghi những tệp, thư mục bạn đã chọn."

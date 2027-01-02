@@ -67,7 +67,7 @@
     {
       "glyph": "shield-check",
       "title": "Gli script restano disattivati",
-      "text": "Uno script al livello principale di un file SVG viene conservato insieme al disegno, ma non viene mai eseguito nell’editor, e il salvataggio o l’esportazione lo segnala. **Vista › Esegui anteprima dello script** riproduce il disegno con il suo script in una finestra di dialogo. Come l’anteprima dell’animazione originale, questa anteprima proviene da un sito separato di GladOffice: non può accedere né alla pagina dell’editor né alla rete e carica immagini e font solo dall’interno del file. All’apertura del disegno vengono rimossi i gestori di eventi e gli script presenti altrove, e l’editor lo segnala."
+      "text": "Uno script al livello principale di un file SVG viene conservato insieme al disegno, ma non viene mai eseguito nell’editor, e il salvataggio o l’esportazione lo segnala. **Vista › Esegui anteprima dello script** riproduce il disegno con il suo script in una finestra di dialogo. Come l’anteprima dell’animazione originale, questa anteprima proviene da un sito separato di GladOffice: non può accedere né alla pagina dell’editor né alla rete e carica immagini e font solo dall’interno del file. **Visualizza › Registra lo script come animazione** esegue lo script una volta nell’anteprima e trasforma ciò che si muove in livelli con fotogrammi chiave. Il disegno si anima così senza script. Dei movimenti che non si ripetono restano i primi 10 secondi. All’apertura del disegno vengono rimossi i gestori di eventi e gli script presenti altrove, e l’editor lo segnala."
     },
     {
       "glyph": "file-code",

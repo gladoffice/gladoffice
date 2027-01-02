@@ -57,6 +57,14 @@ it('a small chart keeps its plot: the legend and the lines of the title give way
   expect(textsOf(large)).toContain('S')
 })
 
+it('a data table of six series finds room in a low chart: its first row is the category labels', () => {
+  const series = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6'].map((name) => ({ name, values: [1, 3] }))
+  const dataTable = { keys: true, horz: true, vert: true, outline: true, font: { fontPt: 8 } }
+  const svg = expectRoom({ widthPx: 449, heightPx: 213, noLegend: true, series, dataTable })
+  expect(textsOf(svg)).toContain('S6')
+  expect(textsOf(svg).filter((text) => text === 'A')).toHaveLength(1)
+})
+
 it('the names of a data table are cut to the room beside the plot', () => {
   const dataTable = { keys: true, horz: true, vert: true, outline: true }
   const series = [{ name: 'North America retail sales', values: [1, 3] }]

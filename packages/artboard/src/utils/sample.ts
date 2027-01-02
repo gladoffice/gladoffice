@@ -20,7 +20,7 @@ export const LOOK: ReadonlySet<string> = new Set(
   colors bulletColor borderColor borderWidth background fill fillPattern fillSketch stroke strokeCap
   strokeCompound strokeGradient strokeKind strokeParams strokeStyle strokeWidth shapeId adjust
   plateCorners mask radius shadow glow filters recolor animation animations pointColors gridlines
-  gridColor lineWidth barRadius dataLabels marker texture naturalAspect`.split(/\s+/),
+  gridColor lineWidth barRadius gapWidthPct dataLabels marker texture naturalAspect`.split(/\s+/),
 )
 
 /** the hash of an object's long text (a picture), kept beside it */

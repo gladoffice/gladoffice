@@ -4,10 +4,10 @@ import { test } from 'node:test'
 import { failures, largestClones, LIMITS, shares } from '../check-duplicates.mjs'
 
 const formats = {
-  typescript: { total: { lines: 10_000, duplicatedLines: 15 } },
-  markup: { total: { lines: 5_000, duplicatedLines: 0 } },
-  tsx: { total: { lines: 5_000, duplicatedLines: 5 } },
-  css: { total: { lines: 1_000, duplicatedLines: 18 } },
+  typescript: { lines: 10_000, duplicatedLines: 15 },
+  html: { lines: 5_000, duplicatedLines: 0 },
+  tsx: { lines: 5_000, duplicatedLines: 5 },
+  css: { lines: 1_000, duplicatedLines: 18 },
 }
 
 test("splits jscpd's figures into code and CSS", () => {
@@ -20,11 +20,11 @@ test("splits jscpd's figures into code and CSS", () => {
 })
 
 test('fails only past a limit and names it', () => {
-  const under = { ...formats, typescript: { total: { lines: 10_000, duplicatedLines: 5 } } }
+  const under = { ...formats, typescript: { lines: 10_000, duplicatedLines: 5 } }
   assert.deepEqual(failures(shares(under), LIMITS), [])
-  const over = shares({ ...under, css: { total: { lines: 1_000, duplicatedLines: 21 } } })
+  const over = shares({ ...under, css: { lines: 1_000, duplicatedLines: 21 } })
   assert.deepEqual(failures(over, LIMITS), ['CSS duplication 2.10 % is over its limit of 1.83 %'])
-  const code = shares({ ...formats, typescript: { total: { lines: 10_000, duplicatedLines: 60 } } })
+  const code = shares({ ...formats, typescript: { lines: 10_000, duplicatedLines: 60 } })
   assert.match(failures(code, LIMITS)[0], /^code duplication 0\.33 % is over its limit of 0\.08 %$/)
 })
 

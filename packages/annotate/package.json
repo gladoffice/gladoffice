@@ -22,11 +22,11 @@
     "@gladoffice/i18n": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/ui": "*",
-    "lucide": "^1.48.0",
-    "svelte": "^5.61.1"
+    "lucide": "^1.98.0",
+    "svelte": "^5.64.0"
   },
   "devDependencies": {
-    "svelte-check": "^4.7.6",
+    "svelte-check": "^4.8.2",
     "typescript": "~6.0.3",
     "vite": "^7.3.7"
   }

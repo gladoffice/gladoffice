@@ -501,6 +501,31 @@ From the documents-and-sheets trial (2026-12-11). No feature switch: these fix e
   The same check applies to rows inserted by a subtotal (`a subtotal cannot insert rows inside a PivotTable on another sheet`).
   The grid uses the same rule for whole rows and columns (editors/spreadsheet-screen.md).
   The source can share the output sheet (`inserting above a pivot on its source sheet moves both ranges`).
+- **deletePivot** `{sheet?, cell | name}` (agent trial, 2027-01-01) deletes the PivotTable that
+  holds the cell or has the name, in the CLI, MCP and the in-app assistant; in the grid, Delete or
+  Clear All over a whole one does (editors/spreadsheet-screen.md, A new PivotTable). Its output and
+  its report filters with their choices are cleared; cells beside the filters and formats stay. Its
+  parts leave the file, and its cache goes with the last PivotTable that reads it. The removal is a
+  complete save of its own on the opened file, and the rest of the save starts from its result
+  (`withoutPivots`, `packages/xlsx-gateway/src/glad/pivot-remove.ts`), so that no other step has to
+  know of it: names, sources, copied, renamed and deleted sheets are those of a file that never had
+  the PivotTable. A removal is named by its part, which no rename changes. As in Excel its charts
+  stay as ordinary charts: their series hold their last values in place of references to the cleared
+  cells. Categories of several levels become one label each, `East - Ann`, as the format has levels
+  only for cells. A slicer goes with the last PivotTable it filters. One that a timeline filters, alone or
+  with others, is refused at the delete, and by the save. Acceptance: `deletePivot takes the
+PivotTable, its cache and its cells`, `deletePivot leaves the cells beside the report filters`, `a
+deleted PivotTable is nothing to the rest of its save` (`packages/cli/tests/xlsx-trial-ops.test.ts`),
+  `packages/xlsx-gateway/tests/pivot-remove.test.ts`.
+- **Clearing cells of a PivotTable.** `clearRange` and `clearCell` in the CLI and MCP refuse any
+  cell of one, also of one added earlier in the batch, and name `deletePivot`: cleared cells would
+  be back at the next refresh. Acceptance (`packages/cli/tests/xlsx-trial-ops.test.ts`): `clearing
+cells of a PivotTable is refused and names deletePivot`, `clearing cells of a PivotTable added
+earlier in the batch is refused too`.
+- **Heads over numbers.** A new PivotTable's heads of its value columns are aligned right, over
+  their numbers, in the editor and the CLI (`placePivot().headsNumbers`; agent trial, 2027-01-01).
+  Editing its fields leaves the alignment as the user has it. Acceptance: `addPivot aligns the heads
+of its numbers right` (`packages/cli/tests/xlsx-trial-ops.test.ts`).
 - A save checks room for a growing PivotTable and writes its new extent after moving rows
   and columns, before writing the totals. A layout edit and the cells share the same list of
   number formats. An untouched PivotTable stays byte for byte
@@ -624,22 +649,29 @@ Ships in Alpha (owner decision, 2026-11-19); no feature switch, it widens an exi
   combo chart; "primary" moves it back into the first group of its type and drops the
   secondary group and axes once empty. Bar, column, line, area, scatter and radar series; the
   primary axis keeps at least one series.
-- **trendlines** `{"<index>": "linear" | "none"}` writes `<c:trendline>` (linear, no equation,
-  no R²) in the series before its data, or removes it. Bar, column, line and scatter series.
-- **Where the writers live.** The chart part is the engine's (`xlsx-chart.ts`); the three
-  writers are GladOffice code in `@gladoffice/sheets-core/chart-axes`. The engine's hook is
+- **trendlines** `{"<index>": "linear" | {type, …} | "none"}` writes `<c:trendline>` in the series
+  before its data, in place of those it had, or removes it. `type` (2027-01-01) is `linear`,
+  `exponential`, `logarithmic`, `power`, `polynomial` with `order` (2–6), or `movingAverage` with
+  `period` (2–255); all but the last take `showEquation` and `showRSquared`. Bar, column, line and
+  scatter series. The chart on screen shows them at once; how they are drawn: spreadsheet.md,
+  Trendlines.
+- **errorBars** (2027-01-01) `{"<index>": {type, value?, direction?} | "none"}` puts error bars along
+  the value axis of a series, in place of those it had, or removes them: `standardError`,
+  `standardDeviation` (value = how many, 1), `percentage` (5) and `fixedValue` (1), `direction`
+  `both`, `plus` or `minus`. Column, bar, line, scatter and bubble series; the chart on screen shows
+  them at once, and a chart added this session is saved with them. Reader, writer and schema:
+  `xlsx-gateway/src/glad/chart-statistics.ts`; how they are drawn: spreadsheet.md, Error bars.
+- **Where the writers live.** The chart part is the engine's (`xlsx-chart.ts`); trendlines and
+  error bars are written by its `glad/chart-statistics.ts`, the unit and the axes by
+  `@gladoffice/sheets-core/chart-axes`. The engine's hook for these is
   `setChartPartPatch` (`glad/chart-patch.ts`): `applyChartEdit` runs the installed patch
-  after its own edits when an edit carries one of the three fields, and fails closed without
+  after its own edits when an edit carries one of the two fields, and fails closed without
   one. The CLI (`xlsx-write.ts`) and the editor's save (`web/save-plan.ts`) install
   `chartAxesPatch`; the chart edit schema (`shared/edit-schemas.ts`) carries the fields, and
   the editor's journal merges them per series.
-- **Editor side, not in this round.** The editor saves these edits (from the dock) and keeps
-  them on later saves, but its chart model and renderer (`domain/chart-visual.ts`, engine) and
-  the file reader (the Rust sidecar's chart parser) do not read them yet, so the grid shows the
-  chart without a secondary axis, trendline or the unit, and the Format Chart pane has no
-  fields for them. Reading them back (sidecar parser, then a WASM build) and drawing them is the
-  next step; the model extension belongs in `sheets-core` with a minimal hook in
-  `chart-visual.ts`, as here.
+- **Editor side.** The editor saves these edits (from the dock) and keeps them on later saves. A
+  second axis or a unit set in this session shows once the file is opened again; the Format Chart
+  pane has no fields for any of them.
 
 Acceptance (test names):
 
@@ -647,8 +679,14 @@ Acceptance (test names):
 bounds`, `editChart sets the major unit, a secondary-axis series and a linear trendline`.
 - `packages/sheets-core/tests/chart-axes.test.ts › the major unit sits after crossBetween and
 null removes it`, `a series moves to a secondary axis of its own and back`, `a scatter chart
-takes the major unit on its vertical axis and a secondary pair of value axes`, `a linear
-trendline goes before the series data and none removes it`.
+takes the major unit on its vertical axis and a secondary pair of value axes`.
+- `packages/xlsx-gateway/tests/glad/chart-statistics.test.ts › error bars go before the series
+data, past labels with an extension of their own`, `a new chart is saved with the error bars its
+series have`, `the chart on screen takes the error bars of an edit, and a pie chart has none`.
+  Also `a trendline goes before the error bars and the data, and none removes it`, `a new chart is
+saved with the trendlines its series have`.
+- `packages/cli/tests/xlsx-gateway-ops.test.ts › editChart puts error bars on a series`, `editChart
+puts a moving average and a polynomial trendline on a series`.
 
 ### Chart series
 
@@ -1000,11 +1038,12 @@ never both.
 
 - One model, `packages/sheets-core/src/filter-conditions.ts`: `customFilters` turns the op's
   conditions into the custom filters the dialog applies and the gateway saves
-  (`<customFilters>`), and `customFiltersMatch` decides a row's visibility the way the
-  editor's filter does (Univer's custom filters): `equal` matches text with `*` and `?`
-  wildcards, letter case ignored; `notEqual` with a number compares numbers, with text the
-  text; the four comparisons compare numbers with a number and texts with a text, in the order
-  Sort has. The CLI hides the rows it fails, as the editor does.
+  (`<customFilters>`), and `customFiltersMatch` decides a row's visibility, in the grid and in
+  the CLI: `equal` matches text with `*` and `?` wildcards, letter case ignored, and a number
+  with its value; `notEqual` shows what `equal` leaves out, a code (`001`) too, and not equal to
+  a space is "not blank", as Excel writes it; the four comparisons compare numbers with a number
+  and texts with a text, in the order Sort has. Each of two conditions is asked by itself, so a
+  size may stand beside an equality.
 - The sheet's own filter and each table's are set, changed, cleared and reapplied one by one, with
   `tableName` where several fit (editors/spreadsheet-screen.md, The filters of a sheet and its
   tables). `setFilter` inside a table covers all its rows and never its totals row, as the table's
@@ -1016,6 +1055,9 @@ Acceptance (test names):
 
 - `packages/sheets-core/tests/filter-conditions.test.ts › matches the editor's custom
 filter on numbers, text and wildcards`.
+- `apps/sheets/tests/dialog-results.test.ts › a code is a text, and a size may stand beside an
+equality, as in the saved file`, `a filter that something else refuses is said, not reported as
+applied` (the Advanced Filter dialog then stays open).
 - `apps/sheets/tests/editor-ops-data.test.ts › set_filter_criteria with conditions filters
 by a comparison in grid and save with undo`.
 - `packages/cli/tests/xlsx-gateway-ops.test.ts › filters by condition: amount > 100 hides

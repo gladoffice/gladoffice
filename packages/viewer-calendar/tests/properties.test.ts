@@ -7,8 +7,8 @@ import { parseVcf } from '../src/vcard'
 import { expand, parseIcs } from '../src/ics'
 import { writeCsv } from '../src/table'
 
-it('calendar CSV retains text and protects possible formulas', () => {
-  fc.assert(
+it('calendar CSV retains text and protects possible formulas', async () => {
+  await fc.assert(
     fc.property(table, (rows) => {
       const values = rows.map((row) =>
         row.map((s) =>
@@ -27,7 +27,7 @@ it('calendar CSV retains text and protects possible formulas', () => {
 
 it('iCalendar and vCard keep escaped text folded even inside a UTF-8 character', async () => {
   await fc.assert(
-    fc.asyncProperty(
+    fc.property(
       field,
       fc.nat(),
       fc.constantFrom('\r\n', '\n'),
@@ -70,8 +70,8 @@ const changes = fc.constantFrom(
   ['Europe/Paris', '2026-03-29', 1, 2] as const,
   ['Europe/Paris', '2026-10-25', 2, 1] as const,
 )
-it('daily and weekly starts follow local days across clock changes in order, once each', () => {
-  fc.assert(
+it('daily and weekly starts follow local days across clock changes in order, once each', async () => {
+  await fc.assert(
     fc.property(
       changes,
       fc.constantFrom('DAILY', 'WEEKLY'),
@@ -123,8 +123,8 @@ it('daily and weekly starts follow local days across clock changes in order, onc
   )
 })
 
-it('monthly and yearly additions stay inside the range once in date order', () => {
-  fc.assert(
+it('monthly and yearly additions stay inside the range once in date order', async () => {
+  await fc.assert(
     fc.property(
       fc.constantFrom('MONTHLY', 'YEARLY'),
       fc.array(fc.integer({ min: 1, max: 12 }), { minLength: 1, maxLength: 6 }),
@@ -157,8 +157,8 @@ it('monthly and yearly additions stay inside the range once in date order', () =
   )
 })
 
-it('a month-day filter counts from the beginning or end of each month', () => {
-  fc.assert(
+it('a month-day filter counts from the beginning or end of each month', async () => {
+  await fc.assert(
     fc.property(
       fc.constantFrom('DAILY', 'MONTHLY'),
       fc.integer({ min: 1, max: 28 }),

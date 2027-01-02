@@ -142,6 +142,8 @@ export function createShapeTabActions(context: () => ShapeTabProps) {
         const next = { ...box }
         if (value) next[key] = value
         else delete next[key]
+        // the save writes the new colour opaque
+        if (key === 'fill') delete next.fillAlpha
         return next
       })
     },

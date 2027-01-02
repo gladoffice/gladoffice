@@ -44,7 +44,7 @@
     {
       "glyph": "table",
       "title": "Jadual, imej, bentuk dan persamaan",
-      "text": "Tab **Sisipkan** menambah jadual, gambar, carta, rajah SmartArt, peta minda, carta alir, bentuk, WordArt, kotak teks, huruf awal besar, halaman kulit, simbol, pautan, penanda buku dan rujukan silang, serta lukisan atau ikon daripada pustaka **Aset SVG**. Persamaan ditaip dalam LaTeX dan dilukis dengan Cambria Math jika peranti anda mempunyainya, jika tidak dengan STIX Two Math, fon matematik yang disediakan oleh GladOffice sendiri. **Rangka…** bagi peta minda atau carta alir menerima teks Mermaid, dan **Salin sebagai Mermaid** di situ memberikan rajah dalam bentuk tersebut."
+      "text": "Tab **Sisip** menambah jadual, gambar, carta, rajah SmartArt, peta minda, carta alir, bentuk, WordArt, kotak teks, huruf awal besar, halaman kulit, simbol, pautan, penanda buku dan rujukan silang, serta lukisan atau ikon daripada **Pustaka aset SVG**. Tab Reka Bentuk Jadual mempunyai lima gaya jadual sedia guna yang mengikut **Pilihan Gaya Jadual** dan turut memformat baris yang anda tambah kemudian. Persamaan ditaip dalam LaTeX dan dipaparkan dengan Cambria Math jika fon itu tersedia pada peranti anda. Jika tiada, GladOffice menyediakan fon matematik STIX Two Math. **Rangka…** bagi peta minda atau carta alir menerima teks Mermaid. Gunakan **Salin sebagai Mermaid** di situ untuk menyalin rajah dalam format tersebut."
     },
     {
       "glyph": "image-minus",
@@ -74,7 +74,7 @@
     {
       "glyph": "sparkles",
       "title": "Pembantu AI",
-      "text": "Selepas anda menambah kunci penyedia AI sendiri, pembantu muncul dan menulis, menterjemah, menyelesaikan komen serta meringkaskan semakan; suntingannya boleh dibuat asal seperti suntingan anda. Semakan › Terjemah › **Terjemah dokumen…** menterjemah seluruh dokumen menjadi salinan baharu atau di tempat asal, dengan tataletak dan pemformatan dikekalkan serta senarai istilah anda sendiri. Ejen yang anda jalankan, seperti Claude Code atau Codex, juga boleh mengerjakan dokumen terbuka melalui MCP atau baris perintah. Alih Keluar Latar Belakang tidak memerlukan kedua-duanya: modelnya sebahagian daripada aplikasi."
+      "text": "Selepas anda menambah kunci penyedia AI sendiri, pembantu muncul dan boleh menulis, menterjemah, menyelesaikan komen serta meringkaskan semakan. Suntingannya boleh dibuat asal seperti suntingan anda. Semakan › Terjemah › **Terjemah dokumen…** menterjemah seluruh dokumen dalam salinan baharu atau dalam dokumen yang terbuka, dengan tataletak dan pemformatan dikekalkan. Terjemahan dengan AI mengikut senarai istilah anda sendiri. Tanpa penyedia AI, terjemahan dibuat pada peranti anda antara bahasa yang disenaraikan dalam [Menyediakan AI](guides/ai). Ejen yang anda jalankan, seperti Claude Code atau Codex, juga boleh menyunting dokumen yang terbuka melalui MCP atau baris perintah. Alih Keluar Latar Belakang menggunakan model yang tersedia dalam aplikasi dan tidak memerlukan penyedia atau ejen."
     },
     {
       "glyph": "contact",
@@ -112,7 +112,7 @@
     {
       "h2": "Dengan apl lain",
       "paragraphs": [
-        "Klik kanan pada imej dan pilih **Sunting imej dalam tab baharu** untuk menyuntingnya dalam tab tersendiri [apl Imej](apps/image). Menyimpan di situ mengemas kini imej dalam dokumen. Untuk imej SVG, **Sunting dalam editor Vektor SVG** membuka lukisan dengan cara yang sama dalam [apl SVG](apps/svg)."
+        "Klik kanan pada imej dan pilih **Sunting imej dalam tab baharu** untuk menyuntingnya dalam tab tersendiri [aplikasi Imej](apps/image). Menyimpan di situ mengemas kini imej dalam dokumen. Untuk imej SVG, **Sunting dalam editor vektor SVG** membuka lukisan dengan cara yang sama dalam [aplikasi SVG](apps/svg). Fail › **Terbitkan sebagai artikel…** menerbitkan dokumen sebagai artikel di laman web anda. Lihat [Tulis artikel laman web](guides/website-content)."
       ]
     },
     {

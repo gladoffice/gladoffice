@@ -476,13 +476,14 @@ class TabLayoutView {
     const paddingRight = parseFloat(cs.paddingRight) || 0
     const originX = rect.left - marginLeft * zoom
     // paragraph right content edge in tab-origin space
-    const paraW = marginLeft + el.clientWidth - paddingRight
+    const borderLeft = parseFloat(cs.borderLeftWidth) || 0
+    const paraW = marginLeft + borderLeft + el.clientWidth - paddingRight
     // CSS tab-size origin: the paragraph content edge, offset from the column
     // edge by the full indent. Known limit: a hanging list marker that escapes
     // its hang box (--li-tab) shifts Chromium's real anchor by amounts that
     // depend on the rendered marker width; such lines can settle one grid
     // cell off (rare TOC-style list entries with wide roman markers).
-    const contentEdge = marginLeft + paddingLeft
+    const contentEdge = marginLeft + borderLeft + paddingLeft
 
     // Chromium expands tabs in left-aligned space and only then shifts the
     // line by text-align (same order as Word). coordsAtPos returns post-shift
@@ -502,7 +503,7 @@ class TabLayoutView {
       lineRects = Array.from(range.getClientRects())
       for (const r of lineRects) if (r.height > 0) firstLineTop = Math.min(firstLineTop, r.top)
     }
-    const contentLeft = rect.left + ((parseFloat(cs.borderLeftWidth) || 0) + paddingLeft) * zoom
+    const contentLeft = rect.left + (borderLeft + paddingLeft) * zoom
     const textIndent = parseFloat(cs.textIndent) || 0
     const alignShiftAt = (coords: { top: number; bottom: number }): number => {
       if (!lineRects) return 0

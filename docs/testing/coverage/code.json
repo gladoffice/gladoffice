@@ -523,6 +523,58 @@
       "status": "covered"
     },
     {
+      "id": "ai.text_apply.changeCase",
+      "label": "changeCase",
+      "surface": "ai-op",
+      "defined": "apps/code/src/agent/text-ops.ts",
+      "tests": [
+        "packages/cli/tests/text.test.ts › changeCase, sortLines and the cleaning of lines change all lines or a range"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.text_apply.sortLines",
+      "label": "sortLines",
+      "surface": "ai-op",
+      "defined": "apps/code/src/agent/text-ops.ts",
+      "tests": [
+        "packages/cli/tests/text.test.ts › changeCase, sortLines and the cleaning of lines change all lines or a range"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.text_apply.removeDuplicateLines",
+      "label": "removeDuplicateLines",
+      "surface": "ai-op",
+      "defined": "apps/code/src/agent/text-ops.ts",
+      "tests": [
+        "packages/cli/tests/text.test.ts › changeCase, sortLines and the cleaning of lines change all lines or a range",
+        "packages/cli/tests/text.test.ts › the line ops keep the terminators of the lines they keep"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.text_apply.removeEmptyLines",
+      "label": "removeEmptyLines",
+      "surface": "ai-op",
+      "defined": "apps/code/src/agent/text-ops.ts",
+      "tests": [
+        "packages/cli/tests/text.test.ts › changeCase, sortLines and the cleaning of lines change all lines or a range",
+        "packages/cli/tests/text.test.ts › the line ops keep the terminators of the lines they keep"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.text_apply.trimLines",
+      "label": "trimLines",
+      "surface": "ai-op",
+      "defined": "apps/code/src/agent/text-ops.ts",
+      "tests": [
+        "packages/cli/tests/text.test.ts › changeCase, sortLines and the cleaning of lines change all lines or a range"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "file.compareDisk",
       "label": "Compare with file on disk",
       "surface": "file",

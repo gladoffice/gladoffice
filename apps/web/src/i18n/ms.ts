@@ -98,6 +98,8 @@ export default {
   viewersOpenAsHex: 'Buka fail sebagai hex',
   label_convert: 'Tukar kelompok',
   description_convert: 'Tukar banyak fail serentak: dokumen, hamparan, imej, bunyi dan banyak lagi',
+  convertCompress:
+    'Mampatkan imej untuk mengecilkan fail. Tetapkan kualiti dan saiz di bawah, kemudian simpan salinan yang telah dimampatkan. Fail asal anda kekal seperti sedia ada.',
   convertAddFiles: 'Tambah fail…',
   convertFiles: 'Fail untuk ditukar',
   convertRemove: 'Alih keluar {name}',
@@ -336,6 +338,7 @@ export default {
   convertToPdfTimeout: 'Penukaran “{name}” kepada PDF mengambil masa terlalu lama.',
   convertReasonCannot: 'Tidak dapat ditukar',
   convertReasonOpenFailed: 'Fail ini tidak dapat dibuka',
+  convertReasonDamaged: 'Fail ini rosak atau bukan dalam format {format}',
   convertReasonNotOffered: '{format} tidak ditawarkan untuk fail ini',
   convertReasonTooLong: 'Penukaran mengambil masa terlalu lama',
   convertSvgAsPicture:
@@ -391,6 +394,8 @@ export default {
   label_content: 'Kandungan laman web',
   description_content:
     'Tulis artikel, tukar gambar, import fail Word dan terbitkan pada laman web anda',
+  label_tools: 'Alat',
+  description_tools: 'Tukar kelompok, kalkulator, kod QR, kalendar, alat masa dan lain-lain',
   label_movie: 'Video',
   action_movie: 'Video baharu',
   description_movie: 'Video animasi dan motion graphics dengan garis masa dan bunyi',

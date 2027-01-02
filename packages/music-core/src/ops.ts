@@ -40,16 +40,16 @@ const late = (op: string) => {
 }
 
 /**
- * The bars that are not as they were in `before` must still open as a file (format-ops.md,
+ * The bars that are not `asBefore` the batch must still open as a file (format-ops.md,
  * Every op ends with a score that opens). The others are read without their notes, so an edit
  * of a long score stays quick; no op writes a kept voice, so none is read.
  */
-function changedBarsOpen(doc: MusicDoc, before: Map<Bar, string>): void {
+function changedBarsOpen(doc: MusicDoc, asBefore: (bar: Bar) => boolean): void {
   let changed = false
   const sections = doc.sections.map((section) => ({
     ...section,
     bars: section.bars.map((bar) => {
-      if (before.get(bar) === JSON.stringify(bar)) return { ...bar, notes: {} }
+      if (asBefore(bar)) return { ...bar, notes: {} }
       changed = true
       return bar
     }),
@@ -194,16 +194,33 @@ export function applyMusicOps(
   const rawOps = normalizeOps(opAliasIndex(musicOpCatalogBody().ops), ops)
   const result = runOps(doc, rawOps, ops.length, imported)
   if ('failure' in result) return result
+  const edited = withKeptBars(doc, result.doc, result.before)
   // a score an importer made is checked by the importer and by the save
-  if (result.doc !== imported?.doc)
+  if (edited !== imported?.doc)
     try {
-      changedBarsOpen(result.doc, result.before)
+      const were = new Set(doc.sections.flatMap((s) => s.bars))
+      changedBarsOpen(edited, (bar) => were.has(bar))
     } catch (err) {
       if (!(err instanceof OpError)) throw err
       // once more with a read after each op, which refuses the op that broke a bar
       return runOps(doc, rawOps, ops.length, imported, true)
     }
-  return { doc: result.doc, summary: result.summary, retired: result.retired }
+  return { doc: edited, summary: result.summary, retired: result.retired }
+}
+
+/**
+ * A bar the batch left as it was is the very bar of `doc`: what was worked out from it still
+ * holds, and the undo steps of a long score share it (format-ops.md, Op catalog).
+ */
+function withKeptBars(doc: MusicDoc, result: MusicDoc, before: Map<Bar, string>): MusicDoc {
+  // `before` has the copies in the order of the bars they are of
+  const copies = [...before.keys()]
+  const were = new Map(doc.sections.flatMap((s) => s.bars).map((bar, i) => [copies[i]!, bar]))
+  for (const section of result.sections)
+    section.bars = section.bars.map((bar) =>
+      before.get(bar) === JSON.stringify(bar) ? were.get(bar)! : bar,
+    )
+  return result
 }
 
 /** The batch's ops one by one on a copy; `before`: the copy's bars as they were. */
@@ -216,10 +233,17 @@ function runOps(
 ):
   | { doc: MusicDoc; summary: string[]; retired: string[]; before: Map<Bar, string> }
   | { failure: OpFailure } {
-  const copy = clone(doc)
-  const before = new Map(
-    copy.sections.flatMap((s) => s.bars.map((bar) => [bar, JSON.stringify(bar)] as const)),
-  )
+  const before = new Map<Bar, string>()
+  const copy = clone({ ...doc, sections: doc.sections.map((s) => ({ ...s, bars: [] as Bar[] })) })
+  // the text is needed anyway, and reading it back copies a long score in a third of the time
+  doc.sections.forEach(({ bars }, i) => {
+    copy.sections[i]!.bars = bars.map((bar) => {
+      const text = JSON.stringify(bar)
+      const own = JSON.parse(text) as Bar
+      before.set(own, text)
+      return own
+    })
+  })
   const summary: string[] = []
   // whether the song keeps its sounds: as before the batch, unless setMaster says otherwise
   let keep = keepsSounds(copy)
@@ -261,7 +285,7 @@ function runOps(
           did.push(`${where} is a plain note now: its two-note tremolo lost the second note`)
         }
       summary.push(did.join('; '))
-      if (readEach) changedBarsOpen(copy, before)
+      if (readEach) changedBarsOpen(copy, (bar) => before.get(bar) === JSON.stringify(bar))
     } catch (err) {
       if (!(err instanceof OpError)) throw err
       return { failure: { index, op: name, error: err.message, reason: err.reason, ...err.extra } }

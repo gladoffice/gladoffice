@@ -80,9 +80,14 @@ export function resolveCommentAnchor(editor: Editor, input: CommentAnchorInput):
   const needle = input.text
   const hits = liveMatches(block, needle)
   if (hits.length === 0) {
-    return {
-      error: `block ${number} does not contain "${clipText(needle)}"; text must match exactly`,
-    }
+    const holders: number[] = []
+    doc.forEach((other, _, i) => {
+      if (other.isTextblock && liveMatches(other, needle).length) holders.push(blockNumber(doc, i))
+    })
+    const where = holders.length
+      ? `; it is in block ${holders.slice(0, 5).join(', ')}${holders.length > 5 ? ', …' : ''}`
+      : '; text must match exactly'
+    return { error: `block ${number} does not contain "${clipText(needle)}"${where}` }
   }
   const occurrence = input.occurrence === undefined ? undefined : Number(input.occurrence)
   if (occurrence !== undefined && (!Number.isInteger(occurrence) || occurrence < 1)) {

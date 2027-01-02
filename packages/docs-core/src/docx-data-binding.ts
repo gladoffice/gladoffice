@@ -22,8 +22,10 @@ const BUILT_IN_STORES: Record<string, string> = {
   '{6668398D-A668-4E3E-A5EB-62B293D839F1}': 'docProps/app.xml',
 }
 
-// A list shows the display text, which need not be the stored value.
-const UNSUPPORTED = /<w:(?:richText|picture|docPartObj|group|dropDownList|comboBox)[\s/>]/
+// A list shows the display text, which need not be the stored value. What w15 binds is rich text,
+// named or not, whose node holds a whole document as XML.
+const UNSUPPORTED =
+  /<(?:w:(?:richText|picture|docPartObj|group|dropDownList|comboBox)|w15:dataBinding)[\s/>]/
 
 // content a text rewrite could damage: fields, objects, nested controls, tracked changes,
 // comment ranges, mc branches, page and column breaks

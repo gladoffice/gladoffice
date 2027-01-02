@@ -347,6 +347,56 @@ Profile: `packages/fonts/tools/fusion-pixel.json`. SHA-256:
 - `LICENSES/cubic-11/OFL.txt`: `2b6e5938e5cffa0b9e183bd05f8c363e174e7ebed1a0556e2855fd1707fa2188`
 - `LICENSES/galmuri/LICENSE.txt`: `86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1`
 
+## Ten open families (2027-01-01)
+
+Decision 2027-01-01; `docs/spec/fonts.md`, Ten families for the picker. All are under OFL-1.1,
+none declares a Reserved Font Name, and all keep their upstream names. "Google" and "TikTok"
+appear only as parts of the names of these fonts: GladOffice has no link with either company.
+
+### From Google Fonts
+
+WOFF2 files served by Google, byte for byte, through `packages/templates/tools/fonts/fetch.mjs`
+(google/fonts at `d50d12f162efc7bde4ce60f64b03949c56c9f317`). `OFL.txt` is in each folder.
+
+- **Google Sans** (v77): Copyright 2025 The Google Sans Project Authors. Its Arabic subset is not hosted; subsets without letters are left out here and in the next two.
+- **Google Sans Flex** (v28): Copyright 2015 The Google Sans Flex Authors.
+- **Google Sans Code** (v22): Copyright 2025 The Google Sans Code Project Authors.
+- **TikTok Sans** (v8): Copyright 2024 TikTok Inc.
+- **Geist Pixel** (v1): Copyright 2026 The Geist Project Authors.
+- **Redaction** (v1): Copyright 2019 The Redaction Project Authors.
+- **Firjar** (v1): Copyright 2025 The Firjar Project Authors.
+
+### Allo
+
+Source: [joshpuckett/allo v1.2.5](https://github.com/joshpuckett/allo/releases/tag/v1.2.5). Copyright 2026 Josh Puckett and (c) 2016 The Inter Project Authors. Modification: the optical size axis pinned to its default (14), then unicode-range WOFF2 slices made with FontTools 4.63.0; the weight and `ROND` axes, layout features, hinting and names are retained.
+
+Profile: `packages/fonts/tools/allo.json`. SHA-256:
+
+- [OFL.txt](https://raw.githubusercontent.com/joshpuckett/allo/v1.2.5/OFL.txt): `abd0d6f604be7d1471efaa0bf89bca030d4a666437bfb507b85974d127902690`
+- Release archive `Allo-1.2.5.zip`: `301c3bb758b13d5c4f1031a8f41642d2cd3132ec10540f6df68cc80afa5eb5a5`
+- `AlloVariable.ttf`: `57288cb3d84ea5646abbe4b0402baa81bfab62f83b41dfd9819e0b8b4746bb0e`
+
+### Geist Serif
+
+Source: [vercel/geist-font v1.10.0](https://github.com/vercel/geist-font/releases/tag/v1.10.0). Copyright 2026 The Geist Project Authors. Modification: unicode-range WOFF2 slices; the `ELSH` axis, layout features, hinting and names are retained.
+
+Profile: `packages/fonts/tools/geist-serif.json`. SHA-256:
+
+- [OFL.txt](https://raw.githubusercontent.com/vercel/geist-font/v1.10.0/OFL.txt): `021caa749f89fecd7c2e40a50499de29e84d2bc19251659b47d499c2fbfffc17`
+- Release archive `geist-font-v1.10.0.zip`: `d1d0044f445342e257e83689207d38c0ebb027906b37f353d31ffb773af13232`
+- `GeistSerif[ELSH].ttf`: `fd2039ee75e966b3672dd61fa75dcc5395b3c7c296c1dbb1863ddcdfcafaf91b`
+
+### Maple Mono
+
+Source: [subframe7536/maple-font v8.1](https://github.com/subframe7536/maple-font/releases/tag/v8.1), the variable edition without Chinese. Copyright 2022 The Maple Mono Project Authors. Modification: unicode-range WOFF2 slices; the weight axis, layout features (code ligatures among them), hinting and names are retained.
+
+Profile: `packages/fonts/tools/maple-mono.json`. SHA-256:
+
+- [OFL.txt](https://raw.githubusercontent.com/subframe7536/maple-font/v8.1/OFL.txt): `eb2d28d2e565a0757e3d64e34ebb452e75a0cad87c0ab3faf4e08ba7596de902`
+- Release archive `MapleMono-VF.zip`: `e9c35334e5e68894d26331794df29c8e80cd57b939e47b7a6507916094eb3624`
+- `MapleMono[wght].ttf`: `cf0b700838ab26b2d17f43c5bb1289f7618912282f87ef4682c2d3923201e61a`
+- `MapleMono-Italic[wght].ttf`: `c7e9ae3aa097db74692c583a48f0d3d35ffb282e9b7bafe131a75c56cde6579c`
+
 ## Design templates
 
 `packages/templates/` (templates, artwork under `assets/img` with its provenance in
@@ -1693,6 +1743,19 @@ the globe's rule (Globe places, above): Somaliland's and Northern Cyprus's outli
 into Somalia and Cyprus (their states and places too), Siachen is kept as land of no country,
 and a country takes the globe's neutral short name where the globe has one ("Mainland China",
 "DR Congo", "United States" and others), Natural Earth's names kept as search names.
+
+## Public holidays (packages/tools-core/src/holidays/data)
+
+`tools/holidays.mjs` writes one file a country or region from the output of AHCal's generator (MIT)
+of 2027-01-01, which reads python-holidays 0.111 (MIT, https://github.com/vacanza/holidays), the
+holiday notices of China's State Council of 2008 to 2027 (gov.cn) and Unicode CLDR 47's English
+names of states (docs/spec/holidays.md). The generator adds Chinese names and computes lunar dates
+beyond python-holidays' tables. Changed here: only days off are kept (no observances), days and
+weekends that differ from a government's list are corrected (the tables in the script), each
+holiday's years are packed into one row, a state's differences are in its country's file,
+"Macao" is spelled "Macau", and Traditional Chinese names are made from the Simplified ones with
+OpenCC (the local ones for Hong Kong, Macau and Taiwan). Three territories without any public
+holiday are left out.
 
 ## Spelling dictionaries (packages/fonts/dict, the dict pack)
 

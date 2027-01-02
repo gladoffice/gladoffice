@@ -2,7 +2,7 @@
 <script lang="ts">
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { t } from '../../i18n'
-  import type { CameraChoice } from '../../talk/camera-choice.svelte'
+  import type { CameraChoice } from '@gladoffice/ui/svelte/camera-choice'
   import Choice from '../ui/Choice.svelte'
 
   /**

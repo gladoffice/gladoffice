@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { Tools } from '@univerjs/core'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { DataToolsContext } from './data-tools-actions'
-import type { AdvancedFilterCriteria } from './dialog-models'
+import { buildCustomFilters, type AdvancedFilterCriteria } from './dialog-models'
 import { t } from './i18n/locale'
 import { plainNumber } from './text-to-columns'
 import { applyFilterCriteria } from './univer-sync'
@@ -34,6 +35,14 @@ export function handleApplyAdvancedFilter(
     applyFilterCriteria(worksheet, columnLabel(column), {
       customs: { and: criteria.and, filters },
     })
+    // a command gate cancels without a throw
+    const applied = filter.getColumnFilterCriteria(column)?.customFilters
+    if (!Tools.diffValue(applied, buildCustomFilters(criteria.and, filters)))
+      return t(
+        ctx.lazyWorkbookRef.current?.flags.preloadRunning
+          ? 'appFullLoadRunning'
+          : 'appAdvFilterFailed',
+      )
   } catch (error: unknown) {
     return error instanceof Error ? error.message : t('appAdvFilterFailed')
   }

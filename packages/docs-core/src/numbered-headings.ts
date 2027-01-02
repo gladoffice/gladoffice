@@ -11,6 +11,12 @@ export interface HeadingNumbering {
   styles?: HeadingStyles
 }
 
+/** a number that `1.` does not stand for: Chinese, kana, Hangul, circled */
+const EAST_ASIAN =
+  /[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}①-⑳㈠-㊿]/u
+/** a mark with its own blank */
+const FULL_WIDTH_END = /[、。，．）】]$/
+
 /**
  * What `exportContent` returns, each list item that is a heading through its style as a heading
  * whose text begins with its number: no format has a heading in a list, and the number of a
@@ -19,6 +25,8 @@ export interface HeadingNumbering {
 export function withNumberedHeadings(
   document: JSONContent,
   { defs, styles }: HeadingNumbering,
+  /** Markdown has Arabic numbers alone: an item with a Chinese one is a paragraph that begins with it */
+  labelsAsText = false,
 ): JSONContent {
   const items: JSONContent[] = []
   const refs: ListItemRef[] = []
@@ -34,10 +42,20 @@ export function withNumberedHeadings(
   const content = document.content?.map((node): JSONContent => {
     const level = headingLevelOf(node.type, node.attrs, styles)
     if (!level) {
-      const listValue = markers.get(node)?.value
-      return listValue === undefined || node.type !== 'docListItem'
-        ? node
-        : { ...node, attrs: { ...node.attrs, listValue } }
+      const { value: listValue, text: label = '' } = markers.get(node) ?? {}
+      if (listValue === undefined || node.type !== 'docListItem') return node
+      if (!EAST_ASIAN.test(label)) return { ...node, attrs: { ...node.attrs, listValue } }
+      const listLabel = label.trim()
+      // an item that came from a Markdown file has its list there
+      if (!labelsAsText || node.attrs?.markdown)
+        return { ...node, attrs: { ...node.attrs, listValue, listLabel } }
+      const { kind: _kind, numId: _numId, ilvl: _ilvl, ...attrs } = node.attrs ?? {}
+      const words = node.content ?? []
+      const lead = {
+        type: 'text',
+        text: FULL_WIDTH_END.test(listLabel) ? listLabel : `${listLabel} `,
+      }
+      return { ...node, type: 'docParagraph', attrs, content: [lead, ...words] }
     }
     if (node.type === 'docHeading') return node
     const text = node.content ?? []

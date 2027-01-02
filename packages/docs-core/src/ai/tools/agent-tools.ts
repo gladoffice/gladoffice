@@ -9,7 +9,12 @@ import { INSERT_BREAK_TOOL } from '../break-tool'
 import { SET_DESIGN_TOOL } from '../design-tool'
 import { SET_TRACK_CHANGES_TOOL } from '../track-mode'
 import { PAGE_SETUP_TOOL, SECTION_BREAK_TOOL } from '../page-setup'
-import { INSERT_PICTURE_TOOL, INSERT_TEXT_BOX_TOOL, SET_WATERMARK_TOOL } from '../floating-ops'
+import {
+  INSERT_PICTURE_TOOL,
+  INSERT_TEXT_BOX_TOOL,
+  LENGTH_DESC,
+  SET_WATERMARK_TOOL,
+} from '../floating-ops'
 import { DEFINE_STYLE_TOOL, LIST_STYLES_TOOL } from '../style-ops'
 
 const revisionSelectorSchema: AgentToolDef['inputSchema'] = {
@@ -206,7 +211,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
   {
     name: 'check_accessibility',
     description:
-      "What keeps the document from readers who hear it or see little: alternative text, headings, table headers, contrast, links, language, title. Each finding has its block and, where one is certain, the apply_ops op that settles it; setAltText needs your words or the user's.",
+      "Accessibility problems: alternative text, headings, table headers, contrast, links, language, title. Each has its block and, where certain, the apply_ops op that settles it; setAltText needs your words or the user's.",
     inputSchema: { type: 'object', properties: {}, required: [] },
   },
   {
@@ -438,6 +443,19 @@ export const AGENT_TOOLS: AgentToolDef[] = [
             },
             required: ['values'],
           },
+        },
+        colors: {
+          type: ['array', 'object'],
+          description:
+            '["#RRGGBB", …] for the series in order (a pie: its slices), or {"<index>": "#RRGGBB"}; default the theme',
+        },
+        width: {
+          type: ['number', 'string'],
+          description: `${LENGTH_DESC}; default 6in, or by the height`,
+        },
+        height: {
+          type: ['number', 'string'],
+          description: `${LENGTH_DESC}; default 3.5in, or by the width`,
         },
         afterBlockIndex: {
           type: 'integer',

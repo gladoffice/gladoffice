@@ -39,7 +39,8 @@ export interface HostedFamily {
   source?: {
     url: string
     version: string
-    files: { weight: number; file: string; sha256: string }[]
+    /** `weight` is a variable file's range */
+    files: { weight: number | [number, number]; italic?: boolean; file: string; sha256: string }[]
     modification: string
   }
 }

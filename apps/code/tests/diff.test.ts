@@ -6,7 +6,8 @@ import { EditorView } from '@codemirror/view'
 import type { AgentSurface, EditorContext, OfficeFile, Reply } from '@gladoffice/platform'
 import { mountEditor } from '../src/index'
 import { textDiff } from '../src/agent/text-diff'
-import { applyTextOps, type TextFile } from '../src/agent/text-ops'
+import { applyTextOps } from '../src/agent/text-apply'
+import type { TextFile } from '../src/agent/text-ops'
 
 const utf8 = (text: string) => new TextEncoder().encode(text)
 const file = (text: string, lastModified = 1): OfficeFile => ({

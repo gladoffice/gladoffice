@@ -92,7 +92,7 @@
     {
       "glyph": "languages",
       "title": "Terjemah seluruh PDF",
-      "text": "Dengan penyedia AI anda sendiri disambungkan, Semakan › **Terjemah dokumen…** menulis teks dalam bahasa lain di tempat yang sama, dalam salinan baharu atau dalam fail terbuka. Kotak dialog menyenaraikan apa yang terpaksa dibiarkan seperti asal. Teks dihantar kepada penyedia anda."
+      "text": "Semakan › **Terjemah dokumen…** meletakkan teks dalam bahasa lain di tempat yang sama, dalam salinan baharu atau fail yang terbuka. Dialog menyenaraikan perkara yang terpaksa dikekalkan seperti asal. Di bawah **Terjemah dengan**, pilihan AI menghantar teks kepada penyedia anda sendiri. Teks kekal pada komputer anda jika anda memilih **Peranti ini** atau jika anda tiada penyedia. [Menyediakan AI](guides/ai) menyenaraikan bahasa yang boleh diterjemahkan oleh peranti anda."
     }
   ],
   "sections": [

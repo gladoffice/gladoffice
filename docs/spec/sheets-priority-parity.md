@@ -40,7 +40,11 @@ Acceptance criteria:
 only the values there are: a blank is not a zero`, `averages numbers only; counts every
 non-empty value, as COUNTA does`, `matches labels literally: wildcards and comparison
 signs are just text`, `keeps a number label apart from the same digits as text`, `adds
-up several source areas`, `keeps the values through the save and a reopen`.
+up several source areas`, `keeps the values through the save and a reopen`. Labels not loaded
+  yet load the rest of the workbook first. What cannot be written (a formula past Excel's 8,192
+  characters, a workbook too large to load) is said in the dialog, which stays open: `a formula
+past 8,192 characters, and a write something else refuses, are said and change nothing`, `waits
+for source rows that are not loaded yet, unless the dialog closes`.
 - Text to Columns reads each field as if it were typed, by the Region (`1.234` is 1234 in
   Germany). Acceptance: `reads each field by the Region`.
 - Text to Columns rejects a multi-column selection without changing cells.

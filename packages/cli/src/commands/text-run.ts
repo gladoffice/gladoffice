@@ -2,7 +2,9 @@
 import { statSync } from 'node:fs'
 import { basename } from 'node:path'
 import { textDiff } from '@gladoffice/code/agent/text-diff'
+import type { TextFile } from '@gladoffice/code/agent/text-ops'
 import { listProject, ProjectError } from '@gladoffice/code/project'
+import { countText, type TextCounts } from '@gladoffice/tools-core/text'
 import { nodeDirectory } from '../node-directory'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { applyTextOps, decodeText, encodeText } from '../formats/text'
@@ -73,6 +75,17 @@ function positiveInt(raw: string, flag: string): number {
   return n
 }
 
+/** counting takes up to 0.6 s for so many characters, and a long file is read in many parts */
+const MAX_COUNTED_CHARS = 1_000_000
+
+/** `detail.counts`, those of the whole file whatever the range; `lines` says the lines */
+function counts(text: TextFile): { counts?: Omit<TextCounts, 'lines'> } {
+  const whole = text.lines.join('\n') + (text.finalNewline ? '\n' : '')
+  if (whole.length > MAX_COUNTED_CHARS) return {}
+  const { lines: _lines, ...rest } = countText(whole)
+  return { counts: rest }
+}
+
 function read(file: string | undefined, args: ParsedArgs, ctx: CommandContext): CommandResult {
   const path = resolveInput(file, ctx)
   const text = decodeText(readInput(path), path)
@@ -121,6 +134,7 @@ function read(file: string | undefined, args: ParsedArgs, ctx: CommandContext): 
             eol: text.eol === '\r\n' ? 'crlf' : 'lf',
             bom: text.bom,
             finalNewline: text.finalNewline,
+            ...counts(text),
             range: shown.length ? [from, last] : null,
             truncated,
             content: shown.map((t, i) => ({ line: from + i, text: t })),

@@ -25,13 +25,14 @@ export function workbookHtmlPage({ title, lang, css, sections }: WorkbookHtmlPag
   )
 }
 
-/** The styles `valuesTable` needs: gridlines, and a cell's line breaks kept. */
+/** The styles `valuesTable` needs: gridlines, a cell's line breaks kept, and each cell read from
+ * its own first letter, whichever way its sheet runs. */
 export const VALUES_TABLE_CSS =
   'table { border-collapse: collapse; }\n' +
-  'td { border: 1px solid #d4d4d4; padding: 2px 6px; white-space: pre-wrap; vertical-align: bottom; }'
+  'td { border: 1px solid #d4d4d4; padding: 2px 6px; white-space: pre-wrap; vertical-align: bottom; unicode-bidi: plaintext; }'
 
 /** A sheet's displayed text as a plain table, short rows padded to the widest. */
-export function valuesTable(rows: readonly (readonly string[])[]): string {
+export function valuesTable(rows: readonly (readonly string[])[], rightToLeft = false): string {
   const width = rows.reduce((widest, row) => Math.max(widest, row.length), 0)
   const body = rows
     .map(
@@ -39,5 +40,5 @@ export function valuesTable(rows: readonly (readonly string[])[]): string {
         `<tr>${Array.from({ length: width }, (_, i) => `<td>${escapeMarkup(row[i] ?? '')}</td>`).join('')}</tr>`,
     )
     .join('')
-  return `<table>${body}</table>`
+  return `<table${rightToLeft ? ' dir="rtl"' : ''}>${body}</table>`
 }

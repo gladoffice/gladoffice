@@ -17,6 +17,18 @@ export function same(a: unknown, b: unknown): boolean {
   )
 }
 
+/** what was changed from `was` to `now`, changed in `made` too, at every depth */
+export function replayed(now: Data, was: Data, made: Data): Data {
+  const all = { ...made }
+  for (const name of new Set([...Object.keys(was), ...Object.keys(now)])) {
+    const [value, before, own] = [now[name], was[name], made[name]]
+    if (same(value, before)) continue
+    all[name] =
+      isData(value) && isData(before) && isData(own) ? replayed(value, before, own) : value
+  }
+  return all
+}
+
 /** the value at `author.name` */
 export const valueAt = (value: unknown, path: string): unknown =>
   path

@@ -48,13 +48,24 @@ function pageY(frame: ParaFrame) {
 export function paraFrameCss(
   frame: ParaFrame,
   dir: TextFlowDirection | null | undefined,
+  // its own side lines, which stand outside the frame's width and place (para-box.ts)
+  lined = false,
 ): { classes: string[]; styles: string[]; data: Record<string, string> } {
+  const past = (sign: '+' | '-', ...sides: ('start' | 'end')[]) =>
+    lined
+      ? sides
+          .map((s) => ` ${sign} var(--doc-gap-${s},0px) ${sign} var(--doc-line-${s},0px)`)
+          .join('')
+      : ''
   const width = frame.wTwips ? pt(frame.wTwips) : undefined
   const classes = ['doc-para-frame', ...(width ? [] : ['doc-para-frame-auto'])]
   const data: Record<string, string> = {}
   const styles: string[] = [
     'box-sizing:border-box',
-    width ? `width:${width}` : `max-width:${CONTENT}`,
+    width
+      ? `width:${lined ? `calc(${width}${past('+', 'start', 'end')})` : width}`
+      : `max-width:${CONTENT}`,
+    ...(lined ? ['padding-inline:var(--doc-gap-start,0px) var(--doc-gap-end,0px)'] : []),
   ]
   const flow = textFlowCss(dir)
   if (frame.hTwips) {
@@ -93,8 +104,10 @@ export function paraFrameCss(
     classes.push('doc-para-frame-float', ...(right ? ['doc-para-frame-right'] : []))
     styles.push(`float:${side}`)
     if (over) styles.push(`margin-${inner}:-9999px`)
-    else if (band && width) styles.push(`margin-right:calc(${CONTENT} - (${x}) - ${width})`)
-    else if (frame.hSpaceTwips) styles.push(`margin-${inner}:${pt(frame.hSpaceTwips)}`)
+    else if (band && width) {
+      const rest = `${CONTENT} - (${x}) - ${width}${past('-', 'end')}`
+      styles.push(`margin-right:calc(${rest})`)
+    } else if (frame.hSpaceTwips) styles.push(`margin-${inner}:${pt(frame.hSpaceTwips)}`)
   }
   // a float cannot be centred by its margins; it takes its lines whole anyway
   if (centered && !width && floats)
@@ -102,7 +115,8 @@ export function paraFrameCss(
   else if (centered && !width)
     styles.push('margin-left:auto', 'margin-right:auto', `left:calc(${PAST_SECTION}/-2)`)
   else if (!right) {
-    if (!frame.xAlign || centered || fromPage) styles.push(`margin-left:calc(${x})`)
+    if (!frame.xAlign || centered || fromPage || lined)
+      styles.push(`margin-left:calc(${x}${past('-', 'start')})`)
   } else if (frame.xAlign)
     styles.push(
       `margin-right:${fromPage ? `calc(${PAST_SECTION} - ${MARGIN_RIGHT})` : PAST_SECTION}`,

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Univer's own panels follow a live language switch (univer-locales.ts): to a language
 // with packs, back to English, and to a language Univer has no pack for (English).
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { LocaleService, LocaleType, LogLevel, Univer, type ILocales } from '@univerjs/core'
 import { LANGS } from '@gladoffice/i18n'
 import { describe, expect, it } from 'vitest'
@@ -57,6 +59,22 @@ describe('Univer language follows the app', () => {
     await applyUniverLocale(rt, 'en')
     await chinese
     expect(locale.getCurrentLocale()).toBe(LocaleType.EN_US)
+  })
+
+  it('the progress of a long calculation has a label in every language', async () => {
+    const source = readFileSync(
+      createRequire(import.meta.url).resolve('@univerjs/sheets-formula'),
+      'utf8',
+    )
+    const keys = [...new Set(source.match(/sheets-formula\.progress\.[\w-]+/g))]
+    expect(keys).toHaveLength(5)
+    const { rt, locale } = runtime(await englishLocales())
+    for (const key of keys) expect(locale.t(key)).toBe('Calculating…')
+    for (const lang of LANGS) {
+      await applyUniverLocale(rt, lang)
+      for (const key of keys)
+        expect(locale.t(key), lang).toBe(translateSheets(lang, 'appCalculating'))
+    }
   })
 
   it('explains a number stored as text in the app language', async () => {

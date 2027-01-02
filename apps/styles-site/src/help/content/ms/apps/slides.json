@@ -47,7 +47,7 @@
     {
       "glyph": "table",
       "title": "Jadual, carta, SmartArt dan persamaan",
-      "text": "Sisipkan jadual dan carta, rajah SmartArt seperti Proses Asas dan Carta Organisasi, peta minda, carta alir, serta persamaan yang ditaip dalam LaTeX. Butang **Buat infografik** pada jadual yang dipilih meletakkan carta, angka besar, garis masa atau kad di tempatnya, tanpa AI. Peta minda atau carta alir juga boleh datang daripada teks Mermaid, yang ditampal ke dalam **Rangka…**-nya."
+      "text": "Sisipkan jadual dan carta, rajah SmartArt seperti Proses Asas dan Carta Organisasi, peta minda, carta alir, serta persamaan yang ditaip dalam LaTeX. Butang **Buat infografik** pada jadual yang dipilih menggantikan jadual dengan carta, angka besar, garis masa atau kad, tanpa AI. Anda juga boleh membuat peta minda atau carta alir dengan menampal teks Mermaid ke dalam **Rangka…**. Dalam PowerPoint, rajah muncul sebagai bentuk yang dihubungkan dengan penyambung. Jika susunannya tidak diubah di sana, ia akan dibuka semula sebagai rajah dalam GladOffice."
     },
     {
       "glyph": "layout-template",
@@ -107,7 +107,7 @@
     {
       "glyph": "sparkles",
       "title": "Pembantu AI dan terjemahan",
-      "text": "Dengan penyedia AI anda sendiri disambungkan, pembantu mendraf dan menyunting slaid, dan **Terjemah dokumen…** membuat salinan persembahan dalam bahasa lain, dengan tataletak, nota dan cartanya. **Jana gambar…** dalam panel Elemen meminta gambar daripada OpenAI, Google Gemini atau OpenRouter; penyedia itu menerima perihalan anda dan mengenakan caj kepada anda."
+      "text": "Dengan penyedia AI anda sendiri disambungkan, pembantu boleh mendraf dan menyunting slaid. **Terjemah dokumen…** membuat salinan persembahan dalam bahasa lain dengan tataletak, nota dan carta dikekalkan. Ciri itu juga tersedia tanpa penyedia dan berjalan pada peranti anda. **Jana imej…** dalam panel Elemen meminta imej daripada OpenAI, Google Gemini atau OpenRouter. Penyedia itu menerima perihalan anda dan mengenakan caj."
     }
   ],
   "sections": [

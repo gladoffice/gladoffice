@@ -19,7 +19,7 @@ import {
   chartPlotWidth,
   chartTitleRowPx,
 } from '../protected-render/chart'
-import { isStraightLineKind } from '../shape-svg'
+import { isStraightLineKind, shadowCss } from '../shape-svg'
 import { PERSISTABLE_IMAGE_URL } from '../sanitize-markdown-html'
 
 export type ImageResizeHandle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w'
@@ -84,8 +84,26 @@ function affineFilterCss(slope: number, offset: number): string[] {
   return [`brightness(${(1 / (1 - 2 * offset)).toFixed(4)})`, `contrast(${k.toFixed(4)})`]
 }
 
-/** a:lum / a:grayscl / a:biLevel → `filter:` declaration ('' when none) */
-export function pictureFilterCss(fx: ImageEffects | null | undefined): string {
+/** the round corners of a picture as it stands, before a turn ('' when none) */
+function cornersCss(fx: ImageEffects, width: number, height: number): string {
+  if (fx.corners === 'ellipse') return 'border-radius:50%'
+  const radius = (fx.corners ?? 0) * Math.min(width, height)
+  return radius > 0 ? `border-radius:${radius.toFixed(1)}px` : ''
+}
+
+/** everything a picture's effects say about its look, for the element that is as large as it */
+export function pictureLookCss(
+  fx: ImageEffects | null | undefined,
+  turnDeg: number,
+  width: number,
+  height: number,
+): string {
+  if (!fx) return ''
+  return [pictureFilterCss(fx, turnDeg), cornersCss(fx, width, height)].filter(Boolean).join(';')
+}
+
+/** a:lum / a:grayscl / a:biLevel and the shadow → `filter:` declaration ('' when none) */
+export function pictureFilterCss(fx: ImageEffects | null | undefined, turnDeg = 0): string {
   if (!fx) return ''
   const fns: string[] = []
   if (fx.grayscale || fx.biLevelThresh !== undefined) fns.push('grayscale(1)')
@@ -99,6 +117,7 @@ export function pictureFilterCss(fx: ImageEffects | null | undefined): string {
   if (fx.biLevelThresh !== undefined) {
     fns.push(...affineFilterCss(1000, 0.5 - Math.max(0, Math.min(1, fx.biLevelThresh))))
   }
+  if (fx.shadow) fns.push(shadowCss(fx.shadow, turnDeg, 'drop-shadow'))
   return fns.length ? `filter:${fns.join(' ')}` : ''
 }
 

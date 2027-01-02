@@ -226,15 +226,22 @@ it('palette arrow keys move the choice and Enter runs the chosen command', () =>
   expect(requestSave).toHaveBeenCalledWith(report, true)
 })
 
-it('palette Website content and Batch convert leave the editor for their page', () => {
+it('palette Website content, Tools, Batch convert and a tool leave the editor for their page', async () => {
   rememberSite({ repository: 'ada/bakery' })
   try {
-    for (const id of ['content', 'convert'] as const) {
+    for (const [command, page, part] of [
+      ['page-content', 'content', ''],
+      ['page-tools', 'tools', ''],
+      ['page-convert', 'convert', ''],
+      ['tool-units', 'tools', 'units'],
+    ] as const) {
       vi.mocked(activate).mockClear()
-      run(`page-${id}`)
+      run(command)
       // the page shows only over Home (App.svelte)
       expect(activate).toHaveBeenCalledWith('home', false)
-      expect(ui.page).toBe(id)
+      expect([ui.page, ui.pagePart]).toEqual([page, part])
+      // the first opening loads the tools' names
+      await vi.dynamicImportSettled()
     }
   } finally {
     removeLocalPref('gladoffice.content.sites')

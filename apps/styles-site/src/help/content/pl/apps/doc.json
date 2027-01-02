@@ -44,7 +44,7 @@
     {
       "glyph": "table",
       "title": "Tabele, obrazy, kształty i równania",
-      "text": "Na karcie **Wstawianie** dodasz tabele, obrazy, wykresy, diagramy SmartArt, mapy myśli, schematy blokowe, kształty, WordArt, pola tekstowe, inicjały, strony tytułowe, symbole, linki, zakładki, odsyłacze oraz rysunki lub ikony z **Biblioteki zasobów SVG**. Równania wpisuje się w LaTeX. Jeśli urządzenie ma czcionkę Cambria Math, równania są wyświetlane w niej. W przeciwnym razie używana jest czcionka matematyczna STIX Two Math udostępniana przez GladOffice. **Konspekt…** mapy myśli lub schematu blokowego przyjmuje tekst Mermaid, a **Kopiuj jako Mermaid** w tym samym miejscu daje diagram w tej postaci."
+      "text": "Na karcie **Wstawianie** dodasz tabele, obrazy, wykresy, diagramy SmartArt, mapy myśli, schematy blokowe, kształty, WordArt, pola tekstowe, inicjały, strony tytułowe, symbole, linki, zakładki, odsyłacze oraz rysunki lub ikony z biblioteki otwieranej poleceniem **Biblioteka zasobów SVG…**. Na karcie Projekt tabeli znajdziesz pięć gotowych stylów. Uwzględniają ustawienia w grupie **Opcje stylu tabeli** i obejmują także wiersze dodane później. Równania wpisuje się w LaTeX. Jeśli urządzenie ma czcionkę Cambria Math, równania są wyświetlane w niej. W przeciwnym razie używana jest czcionka matematyczna STIX Two Math udostępniana przez GladOffice. W oknie **Konspekt…** mapy myśli lub schematu blokowego możesz wkleić tekst Mermaid, a polecenie **Kopiuj jako Mermaid** kopiuje diagram w tej postaci."
     },
     {
       "glyph": "image-minus",
@@ -74,7 +74,7 @@
     {
       "glyph": "sparkles",
       "title": "Asystent AI",
-      "text": "Gdy dodasz klucz własnego dostawcy AI, pojawi się asystent. Może pisać, tłumaczyć, oznaczać komentarze jako rozwiązane i podsumowywać poprawki. Jego zmiany można cofać tak samo jak własne. Recenzja › Przetłumacz › **Przetłumacz dokument…** tłumaczy cały dokument do nowej kopii lub na miejscu, zachowując układ i formatowanie oraz twoją listę terminów. Agent, którego uruchamiasz, np. Claude Code lub Codex, może też pracować z otwartym dokumentem przez MCP lub wiersz poleceń. Usuń tło nie wymaga żadnego z nich: model jest częścią aplikacji."
+      "text": "Gdy dodasz klucz własnego dostawcy AI, pojawi się asystent. Może pisać, tłumaczyć, oznaczać komentarze jako rozwiązane i podsumowywać poprawki. Jego zmiany możesz cofać tak samo jak własne. Recenzja › Przetłumacz › **Przetłumacz dokument…** tłumaczy cały dokument w nowej kopii lub bezpośrednio w otwartym pliku, zachowując układ i formatowanie. Z dostawcą AI możesz użyć własnej listy terminów. Bez dostawcy tłumaczenie odbywa się na twoim urządzeniu i obejmuje języki wymienione w przewodniku [Konfigurowanie AI](guides/ai). Agent, którego uruchamiasz, np. Claude Code lub Codex, może też pracować z otwartym dokumentem przez MCP lub wiersz poleceń. Polecenie Usuń tło korzysta z modelu wbudowanego w aplikację i działa bez agenta oraz dostawcy AI."
     },
     {
       "glyph": "contact",
@@ -112,7 +112,7 @@
     {
       "h2": "Współpraca z innymi aplikacjami",
       "paragraphs": [
-        "Kliknij obraz prawym przyciskiem i wybierz **Edytuj obraz w nowej karcie**, aby edytować go w osobnej karcie [aplikacji Obraz](apps/image). Zapis w tej karcie wstawi zaktualizowany obraz do dokumentu. W przypadku obrazu SVG polecenie **Edytuj w edytorze grafiki wektorowej SVG** otwiera rysunek w ten sam sposób w [aplikacji SVG](apps/svg)."
+        "Kliknij obraz prawym przyciskiem i wybierz **Edytuj obraz w nowej karcie**, aby edytować go w osobnej karcie [aplikacji Obraz](apps/image). Zapis w tej karcie wstawi zaktualizowany obraz do dokumentu. W przypadku obrazu SVG polecenie **Edytuj w edytorze grafiki wektorowej SVG** otwiera rysunek w ten sam sposób w [aplikacji SVG](apps/svg). Polecenie Plik › **Opublikuj jako artykuł…** dodaje dokument do twojej witryny jako artykuł. Zobacz przewodnik [Pisanie artykułów do witryny](guides/website-content)."
       ]
     },
     {

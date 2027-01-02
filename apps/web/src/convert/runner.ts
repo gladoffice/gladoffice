@@ -140,7 +140,7 @@ export async function convertFiles(
       return { out: { ...out, notes }, ext: choice.target.ext }
     } catch (error) {
       // Cancel aborted the running file: nothing to report, nothing is exported
-      return signal?.aborted ? undefined : { reason: reasonFor(error, choice) }
+      return signal?.aborted ? undefined : { reason: reasonFor(error, choice, file.name) }
     }
   }
   // pictures leave the page's thread and run several at once; a hidden editor (DOM, one host
@@ -251,7 +251,19 @@ const COMPRESSED = new Set(
   ),
 )
 
-function reasonFor(error: unknown, choice: ConversionChoice | undefined): string {
+/**
+ * What the file engines, which the CLI shares, say in English of a file they cannot read. Only the
+ * text of an editor's failure crosses its frame, no code; `convert-runner.test.ts` has each.
+ */
+const DAMAGED =
+  /^(zip: (?!.*not supported)|pptx: missing|invalid Zip archive|specified file not found in archive|Unable to read the workbook|This file is not a workbook container|Not a valid \.glad design file)/
+const NEWER = /^This .+ was made with a newer GladOffice \(/
+
+function reasonFor(error: unknown, choice: ConversionChoice | undefined, name: string): string {
+  const said = error instanceof Error ? error.message : ''
+  if (DAMAGED.test(said))
+    return t('convertReasonDamaged', { format: name.split('.').pop()!.toUpperCase() })
+  if (NEWER.test(said)) return t('newerFile')
   if (
     choice &&
     (error instanceof NotOffered ||

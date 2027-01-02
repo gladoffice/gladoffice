@@ -1,0 +1,99 @@
+{
+  "title": "Scrivere e modificare gli articoli del tuo sito web su GitHub | GladOffice",
+  "description": "Modifica gli articoli e le immagini di un sito web su GitHub creato con GladOffice, Astro, Hugo o Jekyll e trasforma file Word e Markdown in articoli.",
+  "h1": "Scrivere gli articoli di un sito web",
+  "lead": "**Contenuto del sito web** permette di modificare articoli e immagini di un sito i cui file si trovano nel tuo repository GitHub, sia che tu l’abbia progettato in GladOffice o con un altro strumento. Per mettere un design online, vedi [Pubblicare un sito web](guides/publish-website).",
+  "glyph": "pen-line",
+  "sections": [
+    {
+      "h2": "Collegare un sito web esistente",
+      "steps": [
+        {
+          "title": "Aprire Contenuto del sito web",
+          "text": "Nell’app [Sito web e app](apps/site), scegli File › **Collega un sito web…**, poi **Ho già un sito web**."
+        },
+        {
+          "title": "Collegarsi a GitHub",
+          "text": "Nell’app web, premi **Apri GitHub**, crea un token per il repository del sito e incollalo. Nell’app desktop, premi invece **Accedi con GitHub**."
+        },
+        {
+          "title": "Scegliere il tuo sito web",
+          "text": "Sceglilo dall’elenco. Se manca, premi **Non è nell’elenco** e scrivi il nome nel formato `owner/name`."
+        },
+        {
+          "title": "Confermare gli articoli trovati",
+          "text": "Se il sito non è ancora configurato, GladOffice elenca gli articoli che ha trovato. Deseleziona quelli che non vuoi modificare e premi **Usa questi**. La scelta viene salvata nel repository come `.pages.yml`. Il resto rimane com’è."
+        }
+      ],
+      "list": [
+        {
+          "text": "La funzione supporta i siti composti da file Markdown, come quelli di Astro, Hugo e Jekyll. Il file `.pages.yml` usa il formato di [Pages CMS](https://pagescms.org), quindi entrambe le applicazioni possono modificare lo stesso sito."
+        },
+        {
+          "text": "Dopo che il dispositivo ha memorizzato il sito, nella schermata iniziale compare la scheda **Contenuto del sito web** dopo Sito web e app. Usala per aprirlo."
+        }
+      ]
+    },
+    {
+      "h2": "Creare un nuovo sito web con articoli",
+      "paragraphs": [
+        "Sulla stessa pagina scegli **Nuovo sito web**, poi Astro o Hugo per generare il sito e infine **Scegli un modello** o **Parti da una pagina vuota**. Il sito si apre in Sito web e app. Quando il design è pronto, pubblicalo nel tuo repository GitHub. Da quel momento puoi aprire gli articoli con **Modifica articoli…** nella finestra di pubblicazione o con la scheda della schermata iniziale."
+      ]
+    },
+    {
+      "h2": "Scrivere e pubblicare un articolo",
+      "list": [
+        {
+          "text": "**Nuovo articolo** apre una pagina per il titolo, l’immagine di copertina e il testo. Accanto, in **Impostazioni**, trovi data, riepilogo e indirizzo."
+        },
+        {
+          "text": "**Pubblica** mette online l’articolo, **Aggiorna** pubblica le modifiche successive e **Salva bozza** lo salva senza pubblicarlo. Tutti e tre salvano nel repository. La modifica si vede sul sito quando viene rigenerato, di solito dopo pochi minuti."
+        },
+        {
+          "text": "Quello che digiti viene conservato automaticamente sul tuo dispositivo e contrassegnato come **Modifiche non pubblicate**. Entra nel repository solo quando salvi. In un repository pubblico chiunque può leggere una bozza salvata."
+        },
+        {
+          "text": "Se il sito è stato creato con GladOffice, **Anteprima** mostra l’articolo con il design del sito mentre scrivi."
+        },
+        {
+          "text": "**Multimedia** raccoglie le immagini del sito. Puoi caricarne di nuove lì oppure trascinare o incollare un’immagine nel testo di un articolo."
+        },
+        {
+          "text": "Se nel frattempo qualcuno modifica l’articolo, vedrai entrambe le versioni affiancate e potrai sceglierne una. Prima della scelta non viene sovrascritto nulla."
+        },
+        {
+          "text": "**Togli dal sito web** nel menu dell’articolo riporta un articolo pubblicato allo stato di bozza. **Versioni precedenti**, sotto Indirizzo e file, apre la cronologia su GitHub. Se il sito non prevede un modo per indicare le bozze, offre solo Pubblica e Aggiorna."
+        }
+      ]
+    },
+    {
+      "h2": "Trasformare file in articoli",
+      "list": [
+        {
+          "text": "**Aggiungi da file…** crea un articolo per ogni file che scegli: Word, `.odt`, `.rtf`, HTML o Markdown. Titolo, data, descrizione e immagini provengono dal file."
+        },
+        {
+          "text": "Prima del salvataggio, per ogni file vengono indicati gli elementi che un articolo non può contenere, come commenti, colori del testo o colonne. Puoi quindi salvare tutti gli articoli come bozze o pubblicarli insieme."
+        },
+        {
+          "text": "Nell’[app Documento](apps/doc), File › **Pubblica come articolo…** fa lo stesso con il documento aperto, anche se non l’hai salvato. Il documento rimane com’è."
+        }
+      ]
+    },
+    {
+      "h2": "Limiti",
+      "list": [
+        {
+          "text": "Puoi modificare articoli, immagini e file di dati. Per cambiare il design di un sito creato in GladOffice, usa Sito web e app e pubblica di nuovo. Gli articoli vengono conservati."
+        },
+        {
+          "text": "Qui non puoi modificare articoli in AsciiDoc, Org o reStructuredText."
+        },
+        {
+          "text": "Per invitare altre persone, dai loro accesso al repository su GitHub."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/publish-website", "guides/privacy", "guides/desktop"]
+}

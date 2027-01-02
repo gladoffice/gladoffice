@@ -9,6 +9,66 @@
   background-size: var(--page-picture-size, auto);
 }
 
+/* a paragraph's own indents and side lines (para-box.ts), not those of one it stands in */
+@property --doc-ind-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --doc-ind-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --doc-hang {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --doc-gap-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --doc-gap-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --doc-line-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --doc-line-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* the weight and slant of a list marker, when they are not its paragraph's (list-numbering.ts) */
+.doc-li::before,
+.doc-page [data-stray-marker] .doc-li-stray::before {
+  font-weight: var(--li-marker-weight, inherit);
+  font-style: var(--li-marker-slant, inherit);
+}
+
+/* the space before of a page's first paragraph is gone there (page-gaps.ts) */
+.doc-page:not(.measuring-natural) > .page-break-lead {
+  --doc-space-above: 0px !important;
+  margin-top: var(--page-lead, 0px) !important;
+}
+
+/* without the gap a box that hangs below the page before would push its first lines aside */
+.doc-page:is(.measuring-natural, .pv-content) > .page-break-before {
+  clear: both;
+}
+
+/* a gap would keep the margins of its two neighbours from collapsing as they do in print */
+.doc-page.measuring-natural > .page-gap {
+  display: none !important;
+}
+
 @media screen {
   /* the room to scroll past the last page: as padding it would set a least height, and a short
      phone's viewport would draw over the status bar (docs-status-responsive-ui.md) */

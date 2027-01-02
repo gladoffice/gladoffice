@@ -23,13 +23,17 @@ export const GUIDE_DOMAINS: readonly GuideDomain[] = (
   ] as const
 ).filter((d) => (FEATURE_3D || d !== '3d') && (FEATURE_SVG || d !== 'svg'))
 
+/** guides of one page, without ops */
+export const GUIDE_PAGES = ['viewers', 'everyday', 'export'] as const
+export type GuidePage = (typeof GUIDE_PAGES)[number]
+
 /** `guide style --prompt --kind`: the app's prompt kinds and, outside the app, a DESIGN.md and a video */
 export const STYLE_PROMPT_CHOICES = [...STYLE_PROMPT_KINDS, 'designmd', 'video'] as const
 
 export const guideCommand: CommandDef = {
   name: 'guide',
   summary: `Print the op reference and design guides an agent needs before writing ops or specs; \`guide\` alone lists every domain with its groups. Use \`guide search "<words>"\` to find ops and topics or \`guide style <style-id>\` to read a visual style's brief or AI prompt. Run \`gladoffice guide\` for the topics available in each domain.`,
-  usage: `guide [<${[...GUIDE_DOMAINS, 'viewers', 'export'].join('|')}> [<group>|<op>|<topic>]] [--index] [--fingerprint] | guide search "<words>" | guide style <style-id> [--lang <lang>] [--prompt] [--kind <kind>]`,
+  usage: `guide [<${[...GUIDE_DOMAINS, ...GUIDE_PAGES].join('|')}> [<group>|<op>|<topic>]] [--index] [--fingerprint] | guide search "<words>" | guide style <style-id> [--lang <lang>] [--prompt] [--kind <kind>]`,
   options: [
     {
       name: 'query',

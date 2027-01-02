@@ -156,4 +156,9 @@
     font-family: var(--font-mono);
     overflow-wrap: anywhere;
   }
+  @media (max-width: 760px), (pointer: coarse) {
+    summary {
+      padding-block: 12px;
+    }
+  }
 </style>

@@ -101,6 +101,15 @@ it('a right-to-left paragraph of a text box starts at the right', () => {
   expect(inherited.querySelector<HTMLElement>('.doc-textbox-para')!.dir).toBe('rtl')
 })
 
+it('turned text runs down or up its box, in lines as long as the box is high', async () => {
+  const { textboxBoxStyle } = await import('../src/editor/protected-render')
+  const style = (vert?: TextboxDisplay['vert']) =>
+    textboxBoxStyle({ paras: [], widthPx: 40, minHeightPx: 200, vert })
+  expect(style('vert')).toContain('writing-mode:vertical-rl;text-orientation:sideways;height:200px')
+  expect(style('vert270')).toContain('writing-mode:sideways-lr;height:200px')
+  expect(style()).not.toMatch(/writing-mode|height/)
+})
+
 it('a line shape draws its own width and Word dash pattern', async () => {
   const { textboxBoxStyle } = await import('../src/editor/protected-render')
   const style = textboxBoxStyle({

@@ -92,7 +92,7 @@
     {
       "glyph": "languages",
       "title": "Traduci un intero PDF",
-      "text": "Con il tuo fornitore di AI collegato, Revisione › **Traduci documento…** scrive il testo in un’altra lingua negli stessi punti, in una nuova copia o nel file aperto. La finestra di dialogo elenca ciò che ha dovuto lasciare com’era. Il testo viene inviato al tuo fornitore."
+      "text": "Revisione › **Traduci documento…** inserisce il testo tradotto negli stessi punti, in una nuova copia o nel file aperto. La finestra di dialogo elenca ciò che ha dovuto lasciare com’era. In **Traduci con**, l’opzione AI invia il testo al tuo fornitore. Se scegli **Questo dispositivo** o non hai un fornitore, il testo resta sul tuo computer. [Configurare l’IA](guides/ai) elenca le lingue che il dispositivo può tradurre."
     }
   ],
   "sections": [

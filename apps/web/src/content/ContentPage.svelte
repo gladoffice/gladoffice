@@ -217,4 +217,10 @@
     margin: var(--space-5) 48px 0;
     color: var(--warning);
   }
+  /* a finger needs 44 px, as in Frame.svelte; the gap makes up the rest */
+  @media (max-width: 760px), (pointer: coarse) {
+    .wait a {
+      padding-block: 4px;
+    }
+  }
 </style>

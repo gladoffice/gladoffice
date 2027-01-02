@@ -188,6 +188,35 @@ it('deleted and inserted paragraph marks are marked for the Markup views', () =>
   ])
 })
 
+it('a paragraph with a hidden mark and the next one share a line, until Enter parts it', () => {
+  const para = (docxIndex: number, text: string, extra: object = {}) =>
+    ({ type: 'paragraph', docxIndex, runs: [{ text }], ...extra }) as Block
+  const dom = render([
+    para(0, 'Apple', { type: 'heading', level: 2, runsOn: true }),
+    para(1, ' shall mean a fruit;', { runsOn: true }),
+    para(2, ' and no more.'),
+    para(3, 'Before a frame', { runsOn: true }),
+    para(4, 'Framed', { format: { frame: { xTwips: 0, yTwips: 0 } } }),
+  ])
+  const classes = () =>
+    [...dom.querySelectorAll('h2, p')].map(
+      (p) => p.className.match(/doc-para-run[\w-]+/g)?.join(' ') ?? '',
+    )
+  const [on, into] = ['doc-para-runs-on', 'doc-para-run-in']
+  expect(classes()).toEqual([on, `${into} ${on}`, into, '', ''])
+  const { view } = editors[0]
+  // a page break before the second paragraph parts the two as long as it is there
+  const second = view.state.doc.child(0).nodeSize
+  const breaks = (on: boolean) =>
+    view.dispatch(view.state.tr.setNodeAttribute(second, 'pageBreakBefore', on))
+  breaks(true)
+  expect(classes().slice(0, 2)).toEqual(['', on])
+  breaks(false)
+  expect(classes().slice(0, 2)).toEqual([on, `${into} ${on}`])
+  view.dispatch(view.state.tr.split(3))
+  expect(classes()[0]).toBe('')
+})
+
 it('deleted paragraphs between two joined ones carry the join on', () => {
   const by = { author: 'A' }
   const para = (docxIndex: number, text: string, gone: boolean, mark: boolean) =>
@@ -210,6 +239,29 @@ it('deleted paragraphs between two joined ones carry the join on', () => {
     p.classList.contains('doc-para-del-through'),
   )
   expect(through).toEqual([false, true, true, false, false, false])
+})
+
+it('a paragraph that loses all its words but not its mark keeps an empty line', () => {
+  const by = { author: 'A' }
+  const para = (docxIndex: number, runs: object[]) =>
+    ({ type: 'paragraph', docxIndex, runs }) as Block
+  const dom = render([
+    para(0, [{ text: 'Gone.', del: by }]),
+    para(1, [{ text: 'Typed.', ins: by }]),
+    para(2, [{ text: 'Both.', ins: by, del: by }]),
+    para(3, [{ text: 'Kept. ' }, { text: 'Gone.', del: by }]),
+    para(4, []),
+  ])
+  const classes = () =>
+    [...dom.querySelectorAll('p')].map(
+      (p) => p.className.match(/doc-para-[\w-]+/g)?.join(' ') ?? '',
+    )
+  const first = ['doc-para-del-empty', 'doc-para-ins-empty']
+  expect(classes()).toEqual([...first, 'doc-para-ins-empty doc-para-del-empty', '', ''])
+  // a word typed into it gives it back its line
+  const { view } = editors[0]
+  view.dispatch(view.state.tr.insert(1, view.state.schema.text('New ')))
+  expect(classes()[0]).toBe('')
 })
 
 it('a text box with tracked changes shows its text in the box editor', () => {

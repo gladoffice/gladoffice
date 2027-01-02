@@ -86,7 +86,13 @@ export const artboardWorkers: WorkerOnUseRule[] = [
     why: 'reads and writes a .glad file, zips and repairs exports',
   },
 ]
-/** the .glad and the .pptx save worker's own lazy parts (`workerPartsOnUse`) */
+/** what the workers that open a .docx or a .pptx load for a TIFF picture */
+const tiffDecoder: AfterOpenRule = {
+  module: /\/packages\/docx-engine\/src\/tiff\.ts$/,
+  why: 'the TIFF decoder, without which a file with such a picture does not open (docx-engine parse.ts, import-jobs.ts), so one opens for the first time offline',
+}
+
+/** the lazy parts of the .glad and the .pptx workers (`workerPartsOnUse`) */
 export const artboardWorkerParts: AfterOpenRule[] = [
   {
     module: /\/packages\/ooxml-repair\/src\//,
@@ -96,6 +102,7 @@ export const artboardWorkerParts: AfterOpenRule[] = [
     module: /\/packages\/pptx-artboard\/src\/model3d(?:-element)?\.ts$/,
     why: 'the 3D models of a .pptx, its import and its save (save-elements.ts, export.ts), so a first offline save finds them',
   },
+  tiffDecoder,
 ]
 export const docsWorkers: WorkerOnUseRule[] = [
   { worker: /(?:^|\/)docx-build\.worker-[^/]+\.js$/, why: 'builds the .docx of a Save' },
@@ -111,8 +118,12 @@ const docxReaders: AfterOpenRule = {
   why: 'the MathType equations and the SmartArt of a .docx that has them, on its open and its save (docx-engine parse.ts, patch.ts), so one opens and saves the same the first time offline',
 }
 
-/** the .docx build worker's own lazy parts (`workerPartsOnUse`) */
+/** the lazy parts of the .docx build worker and of the Markdown worker (`workerPartsOnUse`) */
 export const docsWorkerParts: AfterOpenRule[] = [
+  {
+    module: /\/packages\/markdown-docx\/src\/(?:editor|math-tokens)\.ts$/,
+    why: 'the editor that reads a Markdown file and the formulas of a Markdown paste (markup-jobs.ts), so "Edit as a document" opens one for the first time offline',
+  },
   {
     module: /\/packages\/docs-core\/src\/editor\/convert\/field-check\.ts$/,
     why: 'the field check the .docx build loads with every Save and recovery copy (docx-build-jobs.ts), so a new document made offline keeps its recovery copy',
@@ -137,6 +148,7 @@ export const docsWorkerParts: AfterOpenRule[] = [
     why: "the 3D pictures' save pass the .docx build loads for a document with a 3D picture (model3d-open.ts), so a first offline save of one finds it",
   },
   docxReaders,
+  tiffDecoder,
 ]
 
 /** the shared colour field, which Image's tool rail loads after the first open (`likelyAfterOpen`) */
@@ -199,6 +211,12 @@ export const artboardOnUse: AfterOpenRule[] = [
     why: 'what every PowerPoint save and export loads, which fail without it: it cuts the camera data of photos and makes a Living Photo a clip',
   },
   {
+    // not `space/webgl` and `model/live`, which bring three.js
+    module:
+      /\/packages\/artboard\/src\/(?:fly-through\/(?:load|slide-faces|(?:strip|model|road|space|canvas|fixed)\/index|(?:strip|road)\/themes|model\/(?:layer|refresh|poster)|canvas\/(?:art|paint)|layers\/(?:part|hook))|lightfield\/draw)\.ts$/,
+    why: 'what draws a fly-through and its stills, 58 KB, without which a deck with one cannot be exported to PowerPoint (fly-through.md, 7)',
+  },
+  {
     module: /\/packages\/pptx-artboard\/src\/preset-player\.ts$/,
     why: "what plays PowerPoint's own animation presets in a show, which plays the nearest without it",
   },
@@ -258,8 +276,8 @@ export const imageOnUse: AfterOpenRule[] = [
   },
   {
     module:
-      /\/packages\/image-editor\/src\/(?:(?:layer-keys|size\/fit-editor|text\/commit|layers\/(?:psd|composite)|formats\/(?:loss-text|deep|save-options|ask-options|avif-native|bmp|ico))\.ts|formats\/Notice\.svelte)$/,
-    why: "the BMP and ICO writers, the layer ids of a .gladimage, a layered picture's fit to the editor's size, its text layers' fonts, a PSD's adjustment layers and their flattening (codec.ts, layered), the notice of what it or a flat save does not keep, what tells whether a save keeps 16 bits a channel, Save As' options card and AVIF's page side (the desktop's native encoder or the formats Worker's), so a PSD opens and a JPEG, WebP or AVIF saves for the first time offline",
+      /\/packages\/image-editor\/src\/(?:(?:layer-keys|size\/fit-editor|text\/commit|layers\/(?:psd|composite)|formats\/(?:in-parts|loss-text|deep|save-options|ask-options|avif-native|bmp|ico))\.ts|formats\/Notice\.svelte)$/,
+    why: "the BMP and ICO writers, the layer-by-layer save of a PSD and a .gladimage, the layer ids of a .gladimage, a layered picture's fit to the editor's size, its text layers' fonts, a PSD's adjustment layers and their flattening (codec.ts, layered), the notice of what it or a flat save does not keep, what tells whether a save keeps 16 bits a channel, Save As' options card and AVIF's page side (the desktop's native encoder or the formats Worker's), so a PSD opens and a JPEG, WebP or AVIF saves for the first time offline",
   },
   colorField,
 ]
@@ -272,8 +290,8 @@ export const imageOnUse: AfterOpenRule[] = [
 export const imageWorkerParts: AfterOpenRule[] = [
   {
     module:
-      /\/packages\/image-editor\/src\/(?:formats\/(?:gif-frames|gif|psd|gladimage|tga|tiff|png-info|finish|carry|losses|deep-file|png-indexed|webp-lossless|avif-encode)|animation\/gif-out|size\/fit-editor)\.ts$/,
-    why: "the formats Worker's GIF, PSD, .gladimage, TGA and TIFF readers and writers, a PNG's Info and profile, the EXIF, XMP and profile a save of an opened file carries, its writer of 16 bits a channel, its indexed PNG, lossless WebP and AVIF encoders and the fit of a decoded picture to the editor's size, so these open and save offline",
+      /\/packages\/image-editor\/src\/(?:formats\/(?:gif-frames|gif|psd|gladimage|layer-png|tga|tiff|png-info|finish|carry|losses|deep-file|png-indexed|webp-lossless|avif-encode|raw-preview)|animation\/gif-out|size\/fit-editor)\.ts$/,
+    why: "the formats Worker's GIF, PSD, .gladimage, TGA and TIFF readers and writers, a PNG's Info and profile, the EXIF, XMP and profile a save of an opened file carries, its writer of 16 bits a channel, its indexed PNG, lossless WebP and AVIF encoders, the fit of a decoded picture to the editor's size and the finder of a camera RAW's preview, so these open and save offline",
   },
 ]
 
@@ -426,6 +444,12 @@ export const cadOnUse = /* @__PURE__ */ viewerOnUse(
   /\/packages\/platform\/src\/text-legacy/,
   true,
 )
+export const cadWorkerParts: AfterOpenRule[] = [
+  {
+    module: /\/packages\/platform\/src\/text-legacy\.ts$/,
+    why: "the code page of a DXF that names none (groups.ts), the worker's own copy, so one opens offline",
+  },
+]
 export const hexOnUse = /* @__PURE__ */ viewerOnUse('viewer-hex', 'the reader view')
 
 /** the SVG editor's lazy parts very likely needed soon (`likelyAfterOpen`; svg-editor.md, Lazy) */
@@ -494,10 +518,20 @@ export const codeDiffOnUse: AfterOpenRule = {
   why: 'the diff view of Compare with current and Compare with file on disk, so a first offline use finds it',
 }
 
+export const codeEditsOnUse: AfterOpenRule = {
+  module: /\/apps\/code\/src\/agent\/text-apply\.ts$/,
+  why: "what runs the AI's text ops, which the first edit loads, so a local provider's first offline use finds it",
+}
+
 export const codeSaveOnUse: AfterOpenRule = {
   module:
     /\/apps\/code\/src\/convert\/data\.ts$|\/packages\/platform\/src\/text-legacy\.ts$|\/node_modules\/(?:yaml|smol-toml)\//,
   why: 'Save As between the data and subtitle formats, and a save in an encoding other than Unicode',
+}
+
+export const codeMarkdownOnUse: AfterOpenRule = {
+  module: /\/node_modules\/@codemirror\/lang-markdown\//,
+  why: 'the colours of a Markdown file, with those of HTML, CSS and JavaScript, which it imports',
 }
 
 /** Audio's lazy parts very likely needed soon (`likelyAfterOpen`; audio.md, Budgets) */
@@ -624,8 +658,8 @@ export const docsLikely: AfterOpenRule[] = [
     why: "the pt inside the Home tab's font size (FontGroup.svelte), drawn once it is in",
   },
   {
-    module: /\/apps\/docs\/src\/web-svelte\/PasteOptions\.svelte$/,
-    why: 'Paste Options beside pasted text (docs-dialogs.ts); a paste before it is in shows none',
+    module: /\/apps\/docs\/src\/web-svelte\/(?:PasteOptions|StyleMenu)\.svelte$/,
+    why: "Paste Options beside pasted text and the style cards' right-click menu (docs-dialogs.ts); a paste or a right-click before they are in shows none",
   },
 ]
 

@@ -85,6 +85,14 @@ export interface FlowBar {
   endingStart?: boolean
   endingEnd?: boolean
   repeatPass?: number
+  /** what was worked out from its events, which an edit of other bars leaves as it is */
+  kept?: KeptLayout
+}
+export interface KeptLayout {
+  /** the bar's own width, and its events as JSON for the keys of its systems */
+  own?: { room: number; text: string }
+  /** the spacing of the system it starts, and what that was worked out from */
+  spacing?: { from: string; is: ReturnType<typeof staffSpacing> }
 }
 export type LaidBar = FlowBar
 export interface LaidSystem {
@@ -338,6 +346,7 @@ export function flowSystems(
   const usable = Math.max(160, Math.floor(width) - 2 * MARGIN)
   // each voice's verses decide their syllables' drawn text across system breaks
   staves.forEach((_, s) => {
+    if (!bars.some((bar) => bar.events[s]?.some((e) => e.lyric))) return
     for (const v of VOICE_NUMBERS)
       settleLyrics(
         bars.flatMap((bar) =>
@@ -375,17 +384,24 @@ export function flowSystems(
     (changedKey(i) ? 12 + (signs(b) + signs(bars[i - 1]!)) * ACCIDENTAL : 0) +
     (changedTime(i) ? TIME : 0) +
     (b.marks.repeatStart ? 16 : 0)
-  const rooms = new Map(bars.map((bar) => [bar, natural(bar, staves)]))
+  // words are as wide as their syllables are drawn, which other bars decide too (settleLyrics)
+  const own = (bar: FlowBar) => {
+    if (bar.kept?.own) return bar.kept.own
+    const is = { room: natural(bar, staves), text: JSON.stringify(bar.events) }
+    if (bar.kept && !bar.events.some((staff) => staff.some((e) => e.lyric))) bar.kept.own = is
+    return is
+  }
+  const owns = new Map(bars.map((bar) => [bar, own(bar)]))
   const systems: FlowBar[][] = []
   let row: FlowBar[] = [],
     used = 0
   bars.forEach((bar, i) => {
-    let need = rooms.get(bar)! + heading(bar, i, !row.length)
+    let need = owns.get(bar)!.room + heading(bar, i, !row.length)
     if (row.length && used + need > usable) {
       systems.push(row)
       row = []
       used = 0
-      need = rooms.get(bar)! + heading(bar, i, true)
+      need = owns.get(bar)!.room + heading(bar, i, true)
     }
     used += need
     row.push(bar)
@@ -394,14 +410,18 @@ export function flowSystems(
   const tieIn: NonNullable<StaffSpec['tieInVoices']>[] = staves.map(() => [])
   const hairpinIn: StaffSpec['hairpinIn'][] = staves.map(() => undefined)
   const hairpinTextIn: StaffSpec['hairpinTextIn'][] = staves.map(() => undefined)
-  const slurs = pairSlurs(
+  /** the slurs over each system */
+  const slurs: ReturnType<typeof pairSlurs>[] = systems.map(() => [])
+  const systemOf = systems.flatMap((row, s) => row.map(() => s))
+  for (const pair of pairSlurs(
     bars,
     staves.map((_, k) => parts[k]),
-  )
+  ))
+    for (let s = systemOf[pair.from.bar]!; s <= systemOf[pair.to.bar]!; s++) slurs[s]!.push(pair)
   const ottavaIn: StaffSpec['ottavaIn'][] = staves.map(() => undefined)
   const trillIn: NonNullable<StaffSpec['trillIn']>[] = staves.map(() => [])
   return systems.map((row, s) => {
-    const widths = row.map((b, i) => rooms.get(b)! + heading(b, bars.indexOf(b), i === 0))
+    const widths = row.map((b, i) => owns.get(b)!.room + heading(b, bars.indexOf(b), i === 0))
     const total = widths.reduce((a, b) => a + b, 0)
     const scale = s === systems.length - 1 && total < usable * fillLast ? 1 : usable / total
     let x = MARGIN
@@ -450,15 +470,18 @@ export function flowSystems(
       })),
     }
     const first = bars.indexOf(row[0]!)
-    const pieces = systemSlurs(slurs, first, first + row.length - 1)
+    const pieces = systemSlurs(slurs[s]!, first, first + row.length - 1)
     if (pieces.length) spec.slurs = pieces
-    Object.assign(
-      spec,
-      staffSpacing(
-        spec,
-        row.some((b) => b.chords.length > 0),
-      ),
-    )
+    const chords = row.some((b) => b.chords.length > 0)
+    const from = [
+      chords,
+      JSON.stringify({ ...spec, bars: specs.map((bar) => ({ ...bar, events: 0 })) }),
+      ...row.map((bar) => owns.get(bar)!.text),
+    ].join('')
+    const kept = row[0]!.kept
+    const spacing = kept?.spacing?.from === from ? kept.spacing.is : staffSpacing(spec, chords)
+    if (kept) kept.spacing = { from, is: spacing }
+    Object.assign(spec, spacing)
     for (const b of row)
       b.events.forEach((events, k) => {
         tieIn[k] = staffVoices(events).filter(
@@ -480,7 +503,7 @@ export function flowSystems(
         ottavaIn[k] = ottavaBar(events, ottavaIn[k]).out
         trillIn[k] = staffVoices(events).filter((v) => trillOut(events, v, trillIn[k]!.includes(v)))
       })
-    return { spec, bars: row, key: JSON.stringify(spec) }
+    return { spec, bars: row, key: `${from}${JSON.stringify(spacing)}` }
   })
 }
 

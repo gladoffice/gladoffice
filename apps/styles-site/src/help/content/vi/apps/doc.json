@@ -44,7 +44,7 @@
     {
       "glyph": "table",
       "title": "Bảng, ảnh, hình và phương trình",
-      "text": "Thẻ **Chèn** thêm bảng, ảnh, biểu đồ, sơ đồ SmartArt, sơ đồ tư duy, lưu đồ, hình, WordArt, hộp văn bản, chữ cái lớn đầu đoạn, trang bìa, ký hiệu, liên kết, dấu trang và tham chiếu chéo, cùng bản vẽ hoặc biểu tượng từ thư viện **Tài nguyên SVG**. Phương trình được nhập bằng LaTeX và hiển thị bằng Cambria Math nếu thiết bị có phông đó, nếu không thì bằng STIX Two Math, một phông toán học do chính GladOffice cung cấp. **Dàn ý…** của sơ đồ tư duy hoặc lưu đồ nhận văn bản Mermaid, còn **Sao chép dạng Mermaid** ở đó cho bạn sơ đồ ở dạng này."
+      "text": "Thẻ **Chèn** thêm bảng, ảnh, biểu đồ, sơ đồ SmartArt, sơ đồ tư duy, lưu đồ, hình, WordArt, hộp văn bản, chữ cái lớn đầu đoạn, trang bìa, ký hiệu, liên kết, dấu trang và tham chiếu chéo, cùng bản vẽ hoặc biểu tượng từ **Thư viện tài nguyên SVG**. Thẻ Thiết kế bảng có năm kiểu bảng dựng sẵn áp dụng các **Tùy chọn kiểu bảng** và định dạng cả những hàng bạn thêm sau này. Phương trình được nhập bằng LaTeX và hiển thị bằng Cambria Math nếu thiết bị có phông đó, nếu không thì bằng STIX Two Math, một phông toán học do chính GladOffice cung cấp. **Dàn ý…** của sơ đồ tư duy hoặc lưu đồ nhận văn bản Mermaid, còn **Sao chép dạng Mermaid** ở đó cho bạn sơ đồ ở dạng này."
     },
     {
       "glyph": "image-minus",
@@ -74,7 +74,7 @@
     {
       "glyph": "sparkles",
       "title": "Trợ lý AI",
-      "text": "Sau khi bạn thêm khóa của nhà cung cấp AI của riêng mình, trợ lý xuất hiện và viết, dịch, xử lý nhận xét, tóm tắt bản sửa đổi; các chỉnh sửa của trợ lý hoàn tác được như của bạn. Xem lại › Dịch › **Dịch tài liệu…** dịch toàn bộ tài liệu thành bản sao mới hoặc ngay tại chỗ, giữ bố cục, định dạng và danh sách thuật ngữ của riêng bạn. Tác nhân do bạn chạy, như Claude Code hoặc Codex, cũng có thể làm việc với tài liệu đang mở qua MCP hoặc dòng lệnh. Xóa nền không cần đến cả hai: mô hình của nó nằm sẵn trong ứng dụng."
+      "text": "Sau khi bạn thêm khóa của nhà cung cấp AI của riêng mình, trợ lý xuất hiện và có thể viết, dịch, xử lý nhận xét và tóm tắt các bản sửa đổi. Bạn có thể hoàn tác các chỉnh sửa của trợ lý như chỉnh sửa của mình. Xem lại › Dịch › **Dịch tài liệu…** dịch toàn bộ tài liệu sang bản sao mới hoặc ngay trong tệp đang mở, giữ nguyên bố cục và định dạng. Khi dùng AI, bản dịch tuân theo danh sách thuật ngữ của bạn. Khi chưa có nhà cung cấp AI, thiết bị của bạn có thể dịch giữa các ngôn ngữ liệt kê trong [Thiết lập AI](guides/ai). Tác nhân do bạn chạy, như Claude Code hoặc Codex, cũng có thể làm việc với tài liệu đang mở qua MCP hoặc dòng lệnh. Xóa nền dùng mô hình có sẵn trong ứng dụng."
     },
     {
       "glyph": "contact",
@@ -112,7 +112,7 @@
     {
       "h2": "Kết hợp với ứng dụng khác",
       "paragraphs": [
-        "Bấm chuột phải vào ảnh rồi chọn **Chỉnh sửa ảnh trong thẻ mới** để làm việc trong một thẻ riêng của [ứng dụng Ảnh](apps/image). Khi lưu ở đó, ảnh mới sẽ thay ảnh trong tài liệu. Ảnh SVG cũng có **Chỉnh sửa trong trình Đồ họa vectơ SVG**, mở bản vẽ trong [ứng dụng SVG](apps/svg) theo cách tương tự."
+        "Bấm chuột phải vào ảnh rồi chọn **Chỉnh sửa hình ảnh trong thẻ mới** để làm việc trong một thẻ riêng của [ứng dụng Ảnh](apps/image). Khi lưu ở đó, ảnh mới sẽ thay ảnh trong tài liệu. Ảnh SVG cũng có **Chỉnh sửa trong trình chỉnh sửa vector SVG**, mở bản vẽ trong [ứng dụng SVG](apps/svg) theo cách tương tự. Tệp › **Xuất bản thành bài viết…** đưa tài liệu lên trang web của bạn dưới dạng bài viết. Xem [Viết bài cho trang web](guides/website-content)."
       ]
     },
     {

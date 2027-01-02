@@ -255,7 +255,9 @@ Reading View and Slide Sorter in a deck; Fly-through in a deck and on a website 
 of the shared toolbar (`ToolbarOverflow`). On a phone (below 40rem) the group's row is only
 as wide as its More (…) button, so every view folds into More at the bar's right end, its menu
 opening upwards, each row with the button's name and command id; from 40rem the buttons show
-as before. Command search finds them there: More opens and the row is spotlit. Test (phone,
+as far as they fit, as on a tablet or beside open panels; the zoom group's last button never
+leaves the window (`Slides on a tablet: the fits stay in the window, in German too`,
+`e2e/web/status-zoom.spec.ts`). Command search finds them there: More opens and the row is spotlit. Test (phone,
 390 × 844): `phone: Slides and Website & App: the status bar's views fold into More and the
 search shows Slide Sorter and Fly-through there` (`e2e/web/command-search-spotlight.spec.ts`).
 
@@ -505,6 +507,9 @@ limit? }` answers the ranked matches of the tab's index (id, name in the interfa
   right-click menu", "Not available here right now"). Neither ever runs a command: Run is not
   offered to an agent; the assistant explains the steps by the names shown, or does the work
   with the editor's own tools.
+- **The shell may press one.** `showControl` takes `run: true` from the shell's own code: it presses the
+  control where it lives instead of pointing at it, and answers `unavailable` while it is disabled. The
+  shortcuts of the Tools page use it ([tools.md](tools.md), 2); `show_control` never passes it on.
 - **Reaching the editor's index.** `QuickAccess` keeps its `search` provider, its interface
   language and the loader of the assistant's entry on the group it draws
   (`.gladoffice-quick-access`, `CommandSearchHost` in `command-search/types.ts`): a property,
@@ -540,7 +545,8 @@ finds Settings in the bar Menu and shows its row`, `e2e/web/ai-assistant-where.s
 Tests: `the assistant finds a control by the command search's ranking, with its names, path
 and place`, `the assistant shows a control as a row does: it is revealed and spotlit, and
 nothing runs`, `the assistant hears the note of a shortcut-only, a context-only and an
-unavailable command`, `an editor without quick access has no controls index`
+unavailable command`, `a control that is asked to run is pressed once where it lives, and says when it
+is not there`, `an editor without quick access has no controls index`
 (`packages/ui/tests/command-search-assistant.test.ts`); `find_control and show_control reach
 the tab's editor and the shell's controls`, `the assistant guide sends where and how questions
 to find_control and show_control` (`apps/web/tests/control.test.ts`); `on a French Home the

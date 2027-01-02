@@ -120,8 +120,8 @@ export const SETS = [
   // the city names of the 3D space fly-through's Globe stop (fly-through.md, City stops): proper
   // names, so a language's value may be the English name (Berlin, New York) without a list entry
   {
-    en: 'packages/artboard/src/fly-through/space/city-names/en.ts',
-    dir: 'packages/artboard/src/fly-through/space/city-names',
+    en: 'packages/geo/src/city-names/en.ts',
+    dir: 'packages/geo/src/city-names',
     properNames: true,
   },
   // the globe's places (fly-through.md, Places on the globe): proper names too

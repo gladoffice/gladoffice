@@ -395,6 +395,13 @@
       min-height: 44px;
       box-sizing: border-box;
     }
+    .leave {
+      gap: 0;
+    }
+    .leave a {
+      align-content: center;
+      min-height: 44px;
+    }
     .cms
       :global(
         :is(

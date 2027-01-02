@@ -33,6 +33,7 @@
   import { syncPreviewLineNumbers } from '@gladoffice/docs-core/editor/line-numbers'
 
   import {
+    aroundStrips,
     pageBorderArtStripStyle,
     pageBorderStyleOf,
   } from '@gladoffice/docs-core/editor/pagination-gaps'
@@ -419,17 +420,12 @@
         nums[i],
         secs[Math.min(slice.section, secs.length - 1)]?.pageNumberFmt,
       )}
-      {@const pageBorder = pageBorderStyleOf({
-        ...s,
-        marginTop:
-          parts.header || parts.headerImages?.length
-            ? Math.min(s.marginTop, s.headerDist ?? 720)
-            : s.marginTop,
-        marginBottom:
-          parts.footer || parts.footerImages?.length
-            ? Math.min(s.marginBottom, s.footerDist ?? 720)
-            : s.marginBottom,
-      })}
+      {@const pageBorder = pageBorderStyleOf(
+        aroundStrips(s, {
+          header: !!(parts.header || parts.headerImages?.length),
+          footer: !!(parts.footer || parts.footerImages?.length),
+        }),
+      )}
       {@const firstOfSection = i === 0 || slices[i - 1].section !== slice.section}
       {@const drawPageBorder =
         pageBorder &&

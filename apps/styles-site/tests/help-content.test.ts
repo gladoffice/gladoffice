@@ -79,6 +79,19 @@ describe('help content', () => {
     expect(CONTENT.pages.length).toBeGreaterThan(0)
   })
 
+  it('no text in any language leaves a code mark open', () => {
+    const open = CONTENT.pages.flatMap((p) =>
+      [['en', p.en], ...Object.entries(p.byLang)].flatMap(([lang, data]) =>
+        [...objects(data)].flatMap(([each, path]) =>
+          Object.entries(each)
+            .filter(([, v]) => typeof v === 'string' && v.split('`').length % 2 === 0)
+            .map(([key]) => `${lang}/${p.id} ${path}.${key}`),
+        ),
+      ),
+    )
+    expect(open, 'the page of such a text stops the build').toEqual([])
+  })
+
   it('every English fact names a source', () => {
     const missing: string[] = []
     for (const page of CONTENT.pages)

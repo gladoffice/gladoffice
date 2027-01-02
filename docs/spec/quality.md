@@ -1047,7 +1047,10 @@ sizes of the build report`; the whole `editor-preload.json` is not on the path).
   of 2670c02a0e (2026-12-30): Sheets 15,360 (measured 14,918 ms), Slides and Design 5,690
   (5,528), PDF 11,160 (10,842), Music 2,370 (2,306), Calendar 670, Font 650, Email, Archive and
   Notebook 630, Hex 620, and E-book, Video, 3D model, DjVu & XPS and CAD drawing 600; the
-  others kept theirs. A change that pushes an editor over its time budget is trimmed, merged or
+  others kept theirs. Raised on 2027-01-01, measured + 3 ms: Subtitles 761 (758) and Calendar 677
+  (674), as the runtime of Svelte 5.64 is 1,000 B Brotli larger than that of 5.61 (31,890 B for
+  30,890), about 5 ms in every editor; the growth is in parts every component needs (attributes,
+  proxies, form resets), with nothing to leave out. A change that pushes an editor over its time budget is trimmed, merged or
   deferred, never budgeted in. The byte caps stay as a second guard: Docs' and Sheets'
   first-open Brotli (below), Slides' first-open CSS, the image editor's first open
   (image-editor.md, Budgets) and each viewer's own code (viewers.md, Budgets). The number of
@@ -1557,16 +1560,15 @@ preview worker, within its gzip budget`.
   `bun run check:duplicates` (`tools/check-duplicates.mjs`, in CI) runs jscpd (`.jscpd.json`)
   over `apps/` and `packages/` without the engine packages, generated files, dictionaries
   (`i18n/`, `locales/`), tests, fixtures, vendored code and the template library. A clone is
-  15 lines and 80 tokens or more; files over 1,000 lines are not scanned (jscpd's default,
-  the file-size ceiling above). Two limits on the duplicated share of lines: **code** (every
+  15 lines and 80 tokens or more, in files of any length. Two limits on the duplicated share of lines: **code** (every
   format but CSS, the scripts and markup of Svelte files included) at most 0.08 %, and
   **CSS** (stylesheets and Svelte `<style>` blocks) at most 1.83 %: the Tailwind removal left
   2.8 %, and the shared artboard and PDF classes took it to 1.7 % (2026-11-15); the reuse
   audit's third wave measured code 0.07 % and CSS 1.73 %, and the limits sit just above
   (2026-11-16); the dedupe of 2026-11-28 (24 clones moved into one helper each) brought code to
   0.03 %, so about 0.05 % of headroom is free for the next change, and the limit stays. A failure
-  lists the largest clones. One scan takes about 2.5 minutes and 2.5 GB, inside Node's
-  default heap. Acceptance (`tools/tests/check-duplicates.test.mjs`):
+  lists the largest clones. One scan takes about 2 seconds (jscpd 5). Acceptance
+  (`tools/tests/check-duplicates.test.mjs`):
   `splits jscpd's figures into code and CSS`, `fails only past a limit and names it`,
   `lists the largest clones first`.
 - **Sheets style writes keep formulas** (owner, 2026-12-08: a review finding a tool can decide becomes a check). `bun run check:sheets-style-writes` (`tools/check-sheets-style-writes.mjs`, in CI and `test:affected`) refuses, in `apps/sheets/src` (Svelte markup expressions included), a Univer `setValue` whose argument has `s` as its only key and a `setValues` holding such a cell: the write rewrites the cell and Univer drops its formula (found twice on 2026-12-08). Style goes through the facade's style setters or `setRangeStyleKey`; the script's `ALLOWED` list holds the known sites with a reason and only shrinks. Acceptance (`tools/tests/check-sheets-style-writes.test.mjs`): `refuses setValue and setValues cells that carry only a style`, `allows writes that carry a value or formula, and style setters`, `the tree passes`.
@@ -1644,7 +1646,8 @@ preview worker, within its gzip budget`.
 expression reads nothing its content writes mounts it once`, `an await block that reads a store
 its content writes as it mounts mounts it again`.
 - **Delete promptly.** `bun run check:dead-code` (knip, configured in `knip.ts`) runs
-  in CI and fails on unused files, exports, types and dependencies. The engine packages
+  in CI and fails on unused files, exports, types and dependencies; an export that its own file
+  uses is not reported (`ignoreExportsUsedInFile`, since knip 6). The engine packages
   are analysed for their imports but never reported. knip reads no workspace tsconfig
   (`--tsConfig` names a file that does not exist), so every workspace shares one TypeScript
   program and the check fits Node's default heap (3.6 GB peak instead of 7.4 GB); the one
@@ -2669,6 +2672,14 @@ most 20 seconds`). The copy of a new document nobody has edited is
   the next (`a slow copy of a new document nobody edited is followed by no pause`,
   `apps/web/tests/workspace-recovery.test.ts`). A hidden page has no such pause, and when a copy was
   being made as it was hidden, another follows if something was edited since.
+- **Before a file's own script** (`EditorContext.keepWork`, `lib/workspace/keep-work.ts`): a script
+  that hangs the page takes every tab with it. So the editor first asks the shell, which makes the
+  copies a hidden page would and answers once they and the session are stored. When one cannot be
+  stored, or its editor cannot answer now, a notice names the document and the editor does not run
+  the script (svg-editor.md, A script that never returns). Acceptance
+  (`apps/web/tests/keep-work.test.ts`): `keepWork answers once the unsaved work of every tab is in
+its recovery copy`, `keepWork during a copy waits for one more, with the edit made meanwhile`,
+  `keepWork says no, and why, each time the work could not be kept`.
 - **What a copy holds.** The whole open document. Where the file's own format cannot hold it, the
   copy never leads to less or something else being written over the file. A Docs .txt, .md or .html
   then has a .docx copy marked `asNew` (docs-markdown-ui.md), restored as a new document of that
@@ -2953,7 +2964,11 @@ both presets, the LCP target`.
   an editor is active and cancels pending idle loads; returning Home still loads its
   daily cards and opens previews normally. Visible cards start loading their template before the page-renderer
   chunk, and mount live previews in separate tasks, each after a paint of the one before, so
-  that the first card's picture does not wait for the row and its fonts; offscreen cards keep
+  that the first card's picture does not wait for the row and its fonts. A card asks for the font
+  files of what it shows before its turn, not as it is drawn: each frame in which a file arrives
+  lays out all of Home again, so a row's files come together (`the font files of what a card shows
+are asked for before its turn to draw`). Not with Chinese, Japanese or Korean text, whose fonts
+  have too many files for it to help. Offscreen cards keep
   their fixed-size palette placeholders (`previews ready together are drawn one a frame, and a
 card out of view takes no frame`, `packages/artboard/src/gallery/TemplateCard.test.ts`). PDF reserves its sidebar and stage while the
   first document loads; its chrome gets a separate task before opening the file.

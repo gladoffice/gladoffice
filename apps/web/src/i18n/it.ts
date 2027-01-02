@@ -98,6 +98,8 @@ export default {
   label_convert: 'Conversione batch',
   description_convert:
     'Converti molti file in una volta: documenti, fogli di calcolo, immagini, audio e altro',
+  convertCompress:
+    'Riduci il peso delle immagini regolando il parametro «Qualità» e le dimensioni qui sotto, poi salva le copie compresse. I file originali restano intatti.',
   convertAddFiles: 'Aggiungi file…',
   convertFiles: 'File da convertire',
   convertRemove: 'Rimuovi {name}',
@@ -336,6 +338,7 @@ export default {
   convertToPdfTimeout: 'La conversione di «{name}» in PDF ha richiesto troppo tempo.',
   convertReasonCannot: 'Non convertibile',
   convertReasonOpenFailed: 'Impossibile aprire questo file',
+  convertReasonDamaged: 'Questo file è danneggiato o non è in formato {format}',
   convertReasonNotOffered: '{format} non è disponibile per questo file',
   convertReasonTooLong: 'La conversione ha richiesto troppo tempo',
   convertSvgAsPicture:
@@ -391,6 +394,9 @@ export default {
   label_content: 'Contenuto del sito web',
   description_content:
     'Scrivere articoli, cambiare immagini, importare file Word e pubblicare sul tuo sito web',
+  label_tools: 'Strumenti',
+  description_tools:
+    'Conversione batch, calcolatrice, codici QR, calendario, fusi orari, timer e altro',
   label_movie: 'Video',
   action_movie: 'Nuovo video',
   description_movie: 'Video animati e motion graphics, con timeline e audio',

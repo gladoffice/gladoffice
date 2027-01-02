@@ -1,0 +1,60 @@
+diff --git a/esm/browser.js b/esm/browser.js
+--- a/esm/browser.js
++++ b/esm/browser.js
+@@ -255,6 +255,8 @@
+                         err(0);
+                     break;
+                 }
++                if ((l ^ (dat[s - 2] | (dat[s - 1] << 8))) != 65535)
++                    err(1, 'invalid stored block lengths');
+                 // ensure size
+                 if (resize)
+                     cbuf(bt + l);
+diff --git a/esm/index.mjs b/esm/index.mjs
+--- a/esm/index.mjs
++++ b/esm/index.mjs
+@@ -276,6 +276,8 @@
+                         err(0);
+                     break;
+                 }
++                if ((l ^ (dat[s - 2] | (dat[s - 1] << 8))) != 65535)
++                    err(1, 'invalid stored block lengths');
+                 // ensure size
+                 if (resize)
+                     cbuf(bt + l);
+diff --git a/lib/browser.cjs b/lib/browser.cjs
+--- a/lib/browser.cjs
++++ b/lib/browser.cjs
+@@ -281,6 +281,8 @@
+                         err(0);
+                     break;
+                 }
++                if ((l ^ (dat[s - 2] | (dat[s - 1] << 8))) != 65535)
++                    err(1, 'invalid stored block lengths');
+                 // ensure size
+                 if (resize)
+                     cbuf(bt + l);
+diff --git a/lib/index.cjs b/lib/index.cjs
+--- a/lib/index.cjs
++++ b/lib/index.cjs
+@@ -261,6 +261,8 @@
+                         err(0);
+                     break;
+                 }
++                if ((l ^ (dat[s - 2] | (dat[s - 1] << 8))) != 65535)
++                    err(1, 'invalid stored block lengths');
+                 // ensure size
+                 if (resize)
+                     cbuf(bt + l);
+diff --git a/lib/node.cjs b/lib/node.cjs
+--- a/lib/node.cjs
++++ b/lib/node.cjs
+@@ -300,6 +300,8 @@
+                         err(0);
+                     break;
+                 }
++                if ((l ^ (dat[s - 2] | (dat[s - 1] << 8))) != 65535)
++                    err(1, 'invalid stored block lengths');
+                 // ensure size
+                 if (resize)
+                     cbuf(bt + l);

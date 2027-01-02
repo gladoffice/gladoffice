@@ -27,6 +27,7 @@ import { install } from '../../src/lib/install.svelte'
 import { createTab } from '../../src/lib/workspace.svelte'
 import { homeCategories } from '../../src/file-kind'
 import { en } from '../../src/i18n/en'
+import { setLanguage } from '../../src/i18n/runtime.svelte'
 import { rememberSite } from '@gladoffice/platform/known-sites'
 import { removeLocalPref } from '@gladoffice/platform/local-pref'
 
@@ -35,6 +36,7 @@ afterEach(async () => {
   if (component) await unmount(component)
   component = undefined
   document.body.replaceChildren()
+  await setLanguage('en')
   install.open = false
   Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal')
   Reflect.deleteProperty(HTMLDialogElement.prototype, 'close')
@@ -110,22 +112,29 @@ it('the command palette offers Website content once a website is known', () => {
   try {
     const shown = ids()
     expect(shown.indexOf('command-page-content')).toBe(homeCategories.length)
-    expect(shown.indexOf('command-page-convert')).toBe(homeCategories.length + 1)
+    expect(shown.indexOf('command-page-tools')).toBe(homeCategories.length + 1)
   } finally {
     removeLocalPref('gladoffice.content.sites')
   }
 })
 
-it('the command palette offers Batch convert', () => {
+it('the command palette offers Tools, Batch convert, every tool and every shortcut', async () => {
   stubDialog()
   component = mount(PaletteHarness, { target: document.body })
   flushSync()
   const view = within(document.body)
   fireEvent.click(view.getByRole('button', { name: 'Open commands' }))
   flushSync()
+  await vi.waitFor(() => expect(document.getElementById('command-tool-calculator')).not.toBeNull())
   // right after the New entries (docs/spec/shell.md, Command palette)
   const ids = view.getAllByRole('option').map((option) => option.id)
-  expect(ids.indexOf('command-page-convert')).toBe(homeCategories.length)
+  expect(ids.slice(homeCategories.length).slice(0, 14)).toEqual(
+    [
+      ...['page-tools', 'page-convert', 'tool-calculator', 'tool-qr', 'tool-zones', 'tool-timer'],
+      ...['tool-dates', 'tool-units', 'tool-text', 'tool-merge-pdf', 'tool-compress-pictures'],
+      ...['tool-remove-background', 'tool-picture-text', 'tool-recording-text'],
+    ].map((id) => `command-${id}`),
+  )
   expect(ids).not.toContain('command-page-viewers')
   const search = view.getByRole('searchbox', { name: 'Type a command' })
   fireEvent.input(search, { target: { value: 'Batch convert' } })
@@ -147,6 +156,59 @@ it('the command palette offers Batch convert', () => {
   expect(location.hash).toBe('#/convert')
   ui.page = undefined
   history.replaceState(null, '', '#/home')
+})
+
+it('the command palette finds the tools by what people type, best first', async () => {
+  stubDialog()
+  component = mount(PaletteHarness, { target: document.body })
+  flushSync()
+  const view = within(document.body)
+  fireEvent.click(view.getByRole('button', { name: 'Open commands' }))
+  flushSync()
+  await vi.waitFor(() => expect(document.getElementById('command-tool-calculator')).not.toBeNull())
+  const search = view.getByRole('searchbox', { name: 'Type a command' })
+  const found = (value: string) => {
+    fireEvent.input(search, { target: { value } })
+    flushSync()
+    // by selector: a role query over the whole list takes a quarter of a second
+    return [...document.querySelectorAll('#command-list [role="option"]')].map((option) =>
+      option.id.replace('command-', ''),
+    )
+  }
+  for (const [query, first] of Object.entries({
+    stopwatch: 'tool-timer',
+    Countdown: 'tool-timer',
+    holiday: 'tool-dates',
+    // not the 21 entries "Language: …"
+    age: 'tool-dates',
+    percent: 'tool-calculator',
+    loan: 'tool-calculator',
+    'world clock': 'tool-zones',
+    'word count': 'tool-text',
+    'count words': 'tool-text',
+    barcode: 'tool-qr',
+    fahrenheit: 'tool-units',
+    combine: 'tool-merge-pdf',
+    shrink: 'tool-compress-pictures',
+    transparent: 'tool-remove-background',
+    ocr: 'tool-picture-text',
+    transcribe: 'tool-recording-text',
+    'file converter': 'page-convert',
+    // a name goes before search words
+    timer: 'tool-timer',
+    text: 'tool-text',
+  }))
+    expect(found(query)[0], query).toBe(first)
+  expect(found('scan')).toEqual(expect.arrayContaining(['tool-qr', 'tool-picture-text']))
+  // equals stand in the palette's own order
+  expect(found('New ').slice(0, homeCategories.length)).toEqual(
+    homeCategories.map(({ id }) => `new-${id}`),
+  )
+  expect(found('zzzz')).toEqual([])
+  await setLanguage('de')
+  await vi.waitFor(() => expect(found('Stoppuhr')[0]).toBe('tool-timer'))
+  await setLanguage('zh')
+  await vi.waitFor(() => expect(found('秒表')[0]).toBe('tool-timer'))
 })
 
 it('the command palette builds commands when opened and runs the chosen command', () => {

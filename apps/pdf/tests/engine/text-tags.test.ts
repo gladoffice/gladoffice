@@ -6,8 +6,15 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PDFDocument, PDFName, type PDFObject, type PDFRef } from 'pdf-lib';
-import { expect, it } from 'vitest';
-import { get, pageNumbers, readCanonicalPdf } from '@/engine/pdfdoc/compact';
+import { expect, it, vi } from 'vitest';
+import {
+  get,
+  pageNumbers,
+  readCanonicalPdf,
+  rewriteCanonicalPdf,
+  type EditablePdf,
+} from '@/engine/pdfdoc/compact';
+import { withoutDeleted } from '@/engine/pdfdoc/scrub';
 import { itemsOf, markedContents } from '@/engine/pdfdoc/structure';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { readUtf16 } from '@/engine/pdfium/memory';
@@ -22,6 +29,11 @@ import { decodeFormContent } from '@/engine/text/pdfdoc/formContent';
 import { asRead } from '@/engine/text/pdfium/textOrder';
 import { openForEditing, readPage, serialize, type EditSession } from '@/engine/text/session';
 import { encryptFixture } from './helpers/fixtures';
+
+vi.mock('@/engine/pdfdoc/compact', async (original) => {
+  const compact = await original<typeof import('@/engine/pdfdoc/compact')>();
+  return { ...compact, rewriteCanonicalPdf: vi.fn(compact.rewriteCanonicalPdf) };
+});
 
 const name = (key: string) => PDFName.of(key);
 
@@ -238,6 +250,36 @@ it('an edited text keeps its element, in reading order', async () => {
     return serialize(session.doc);
   });
   expect(await read(out)).toEqual(['H1 New name', 'P The quick brown fox jumps', ...PAGE.slice(2)]);
+});
+
+it('the tags of a text and what was deleted are written in one rewrite of the file', async () => {
+  await editing(await report(), async (session) => {
+    change(session, 'The quick', 'The quick brown fox');
+    vi.mocked(rewriteCanonicalPdf).mockClear();
+    const out = await serialize(session.doc);
+    expect(rewriteCanonicalPdf).toHaveBeenCalledTimes(1);
+    expect(await read(out)).toEqual(['H1 Title', 'P The quick brown fox', ...PAGE.slice(2)]);
+  });
+});
+
+it('tags that cannot be written leave the save as it is without them', async () => {
+  const plain = await (await PDFDocument.load(await report())).save({ useObjectStreams: false });
+  const bytes = await editing(plain, ({ doc }) => serialize(doc));
+  const clean = (tag?: (pdf: EditablePdf) => void) =>
+    withoutDeleted(
+      bytes,
+      { pages: new Set(), info: new Set(), deleted: true },
+      () => readCanonicalPdf(bytes),
+      null,
+      false,
+      tag,
+    );
+  const halfway = vi.fn((pdf: EditablePdf) => {
+    pdf.trailer = { kind: 'dict', pairs: [] };
+    throw new Error('no tags');
+  });
+  expect(clean(halfway)).toEqual(clean());
+  expect(halfway).toHaveBeenCalledTimes(1);
 });
 
 it('an edited line of a list stays in its own item', async () => {

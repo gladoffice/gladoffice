@@ -109,10 +109,21 @@ it('a paragraph whose mark is deleted runs on into the next one in the final vie
     ['simple', 'del'],
     ['none', 'del'],
     ['original', 'ins'],
-  ])
+  ]) {
     expect(
       declsFor(`.rev-display-${view} .doc-para-${kind}-through + :is(p, h1, h2, h3, h4, h5, h6)`),
     ).toMatch(/display:\s*inline/)
+    // and these stay hidden, though the one before them joins
+    expect(
+      declsFor(
+        `.rev-display-${view} .doc-para-mark-${kind}.doc-para-${kind}-collapse.doc-para-${kind}-through`,
+      ),
+    ).toMatch(/display:\s*none/)
+    // nor does the editor's own line break after a footnote mark part the two
+    expect(
+      declsFor(`.rev-display-${view} .doc-para-mark-${kind} > .ProseMirror-trailingBreak`),
+    ).toMatch(/display:\s*none/)
+  }
   // Original shows an inserted mark as rejected
   const rejected = declsFor(
     '.rev-display-original .doc-para-mark-ins:not(.doc-para-ins-collapse, .doc-li) + :is(p, h1, h2, h3, h4, h5, h6)',
@@ -120,6 +131,15 @@ it('a paragraph whose mark is deleted runs on into the next one in the final vie
   expect(rejected).toMatch(/display:\s*inline/)
   expect(declsFor('.rev-display-original .doc-para-ins-collapse')).toMatch(/display:\s*none/)
   expect(mount).toMatch(/import '\.\.\/renderer\/styles-track-changes\.css'/)
+})
+
+it('a paragraph that loses all its words but not its mark keeps an empty line', () => {
+  for (const view of ['.rev-balloon .doc-para-del', '.rev-display-original .doc-para-ins'])
+    expect(declsFor(`${view}-empty:not(.doc-li)::before`)).toContain(String.raw`'\200b'`)
+  for (const view of ['none', 'simple'])
+    expect(declsFor(`.rev-display-${view} .doc-para-del-empty:not(.doc-li)::before`)).toContain(
+      String.raw`'\200b'`,
+    )
 })
 
 // docs/spec/docs-pdf-export.md, Markup: No Markup shades no commented text, as Word

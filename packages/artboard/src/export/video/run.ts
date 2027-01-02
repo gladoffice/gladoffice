@@ -15,6 +15,7 @@ import {
 } from './draw'
 import { frameCount, frameTime, videoAt, type VideoPlan } from './plan'
 import { frameScene, type PageInput } from './scene'
+import type { FilterPass } from './canvas-filters'
 import type { FrameSink } from './encoder'
 import type { VideoTags } from './tags'
 import type { AudioJob } from './audio-mix'
@@ -202,18 +203,50 @@ export function makeCanvas(width: number, height: number): HTMLCanvasElement | O
 
 /**
  * The 2D context of `canvas`. WebKit has no canvas filters (Safari 26) and takes one silently:
- * there `missed` is called for each that a frame asks for.
+ * there `pass` (canvas-filters.ts) draws each picture that has one, and where it cannot,
+ * `missed` is called and the picture is drawn without. Only pictures: no path has a filter.
  */
-export function contextOf(canvas: HTMLCanvasElement | OffscreenCanvas, missed: () => void): Ctx2D {
+export function contextOf(
+  canvas: HTMLCanvasElement | OffscreenCanvas,
+  missed: () => void,
+  pass?: FilterPass | null,
+): Ctx2D {
   const ctx = canvas.getContext('2d') as Ctx2D
-  if (ctx && !('filter' in ctx))
-    Object.defineProperty(ctx, 'filter', {
-      get: () => 'none',
-      set: (v: string) => {
-        if (v !== 'none') missed()
+  if (!ctx || 'filter' in ctx) return ctx
+  const native = ctx as CanvasRenderingContext2D
+  const { save, restore, drawImage } = native
+  let filter = 'none'
+  const saved: string[] = []
+  return Object.defineProperties(native, {
+    filter: { get: () => filter, set: (v: string) => void (filter = v || 'none') },
+    save: {
+      value: () => {
+        saved.push(filter)
+        save.call(native)
       },
-    })
-  return ctx
+    },
+    restore: {
+      value: () => {
+        filter = saved.pop() ?? filter
+        restore.call(native)
+      },
+    },
+    drawImage: {
+      value: (...args: Parameters<FilterPass>[2]) => {
+        if (filter !== 'none') {
+          if (pass?.(native, filter, args)) return
+          missed()
+        }
+        ;(drawImage as (...a: typeof args) => void).apply(native, args)
+      },
+    },
+  })
+}
+
+/** whether filters can be drawn here, by the browser or through WebGL2 (a worker may lack both) */
+export function filtersHere(): boolean {
+  const ctx = makeCanvas(1, 1).getContext('2d')
+  return !ctx || 'filter' in ctx || !!makeCanvas(1, 1).getContext('webgl2')
 }
 
 /** Every frame of `job` drawn on `canvas` and handed to `sink`. */
@@ -225,14 +258,25 @@ export async function runFrames(
   hooks: RunHooks,
 ): Promise<void> {
   const missed = () => hooks.onNote?.('no-filters')
-  const ctx = contextOf(canvas, missed)
+  const bare = !('filter' in (canvas.getContext('2d') ?? { filter: '' }))
+  const filters = bare ? (await import('./canvas-filters')).filterPass(makeCanvas) : null
+  const ctx = contextOf(canvas, missed, filters)
+  /** canvases for the code of light fields and living pictures, which asks them for a context */
+  const filtering = bare
+    ? (w: number, h: number) => {
+        const c = makeCanvas(w, h)
+        const g = contextOf(c, missed, filters)
+        // WebKit may hand out another wrapper of the context, without what was put on this one
+        return Object.assign(c, { getContext: () => g }) as typeof c
+      }
+    : undefined
   const scratches = new Map<string, { canvas: HTMLCanvasElement | OffscreenCanvas; ctx: Ctx2D }>()
   const scratch: Scratch = (name, w = 0, h = 0) => {
     let s = scratches.get(name)
     if (!s) {
       const small = name.endsWith('-small') || name.startsWith('group-')
       const c = small ? makeCanvas(SMALL, SMALL) : makeCanvas(job.width, job.height)
-      s = { canvas: c, ctx: contextOf(c, missed) }
+      s = { canvas: c, ctx: contextOf(c, missed, filters) }
       scratches.set(name, s)
     }
     // in steps: a group that grows would have a new canvas every frame
@@ -264,7 +308,7 @@ export async function runFrames(
               : c.living
                 ? // here (the worker's OffscreenCanvas) when WebGL works, else on the page;
                   // a bounded loop holds its end, its still (living.ts `livingClock`)
-                  ((await livingReader(c.living)) ??
+                  ((await livingReader(c.living, filtering)) ??
                   (source.artwork
                     ? artworkReader(
                         c.living.plan.d * (c.living.plan.r || 1),
@@ -275,7 +319,7 @@ export async function runFrames(
                 : c.model3d
                   ? await model3dReader(c.blob, c.model3d)
                   : c.lightfield
-                    ? lightFieldReader(c.lightfield)
+                    ? lightFieldReader(c.lightfield, filtering)
                     : await clipReader(c.blob, c.loop),
           )
         const page: Loaded = {
@@ -331,7 +375,7 @@ export async function runFrames(
   // the bloom's code loads only for a film with bloom (11.8)
   const level = (w: number, h: number) => {
     const c = makeCanvas(w, h)
-    return { canvas: c, g: contextOf(c, missed) }
+    return { canvas: c, g: contextOf(c, missed, filters) }
   }
   const bloom = film?.bloom ? (await import('./bloom')).bloomPass(level) : null
   /** the scene at `s` ms (inside the video), or null while one of its pages is not loaded */

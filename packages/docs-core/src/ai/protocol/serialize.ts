@@ -5,6 +5,7 @@ import { effectiveBidi } from '../../editor/direction'
 import type { PmMark, PmNode } from '../../editor/convert'
 import { headingLevelOf, writtenLevel } from '../../editor/headings'
 import { safeLinkHref } from '../../editor/link-actions'
+import { emphasisDecls } from '../../editor/text-effects'
 import { blockRangePositions, isTrackedDeleted } from '../doc-utils'
 import { clip } from './context'
 import { formulaLatex, inlineMathLatex } from '../../editor/equation'
@@ -29,7 +30,9 @@ function wrapInlineText(raw: string, marks: PmMark[]): string {
     marks.some((m) => m.type === 'docTextStyle' && m.attrs?.styleId === 'HTMLCode')
   )
     text = `<code>${text}</code>`
-  const raised = marks.find((m) => m.type === 'docTextStyle')?.attrs?.vertAlign
+  const { vertAlign: raised, em } = marks.find((m) => m.type === 'docTextStyle')?.attrs ?? {}
+  if (inlineImageMarkup && em)
+    text = `<span style="${emphasisDecls(String(em)).join(';')}">${text}</span>`
   if (raised === 'superscript') text = `<sup>${text}</sup>`
   if (raised === 'subscript') text = `<sub>${text}</sub>`
   if (has('bold')) text = `<strong>${text}</strong>`
@@ -258,13 +261,15 @@ interface ExportMarkup {
   block(node: PmNode): string
   /** the document's styles, for its code paragraphs */
   styles?: StyleNames
+  /** a paragraph's first-line indent in letters */
+  firstLine?(node: PmNode): number
 }
 
 /** The blocks of an export (exportContent in export-content.ts) as the same restricted HTML. */
 export function blocksToHtml(blocks: PmNode[], markup: ExportMarkup): string {
   inlineImageMarkup = markup.inlineImage
   try {
-    return serializeBlocks(blocks, markup.styles, undefined, undefined, markup.block)
+    return serializeBlocks(blocks, markup.styles, undefined, undefined, markup)
   } finally {
     inlineImageMarkup = null
   }
@@ -281,7 +286,7 @@ export function serializeBlocks(
   styles?: StyleNames,
   inlineSel?: (index: number) => InlineSelection | undefined,
   isDeleted?: (index: number) => boolean,
-  block?: ExportMarkup['block'],
+  markup?: ExportMarkup,
   kept?: KeptInline,
 ): string {
   const parts: string[] = []
@@ -322,7 +327,12 @@ export function serializeBlocks(
     const number = tag === 'ol' && typeof value === 'number' ? value : list.next
     const jump = number === list.next ? '' : ` value="${number}"`
     list.next = number + 1
-    listHtml += `<li${jump}${dir}>${inner}`
+    // an export's Chinese, Japanese or Korean number, which `<ol>` alone would show as 1.
+    const label = node.attrs?.listLabel as string | undefined
+    const mark = label
+      ? ` style="list-style-type: '${escapeHtml(label.replace(/[\\']/g, '\\$&'))} '"`
+      : ''
+    listHtml += `<li${jump}${mark}${dir}>${inner}`
   }
 
   // the last part is code of a code style
@@ -358,14 +368,16 @@ export function serializeBlocks(
       } else if (isQuoteParagraph(node)) {
         parts.push(`<blockquote${dir}>${inline()}</blockquote>`)
       } else {
-        parts.push(`<p${dir}>${inline()}</p>`)
+        const indent = markup?.firstLine?.(node)
+        const style = indent ? ` style="text-indent: ${indent}em"` : ''
+        parts.push(`<p${style}${dir}>${inline()}</p>`)
       }
     } else if (node.type === 'docTable') {
       flushList()
       parts.push(targetsOf(node) + tableToHtml(node, kept))
-    } else if (block) {
+    } else if (markup) {
       flushList()
-      parts.push(targetsOf(node) + block(node))
+      parts.push(targetsOf(node) + markup.block(node))
     } else {
       flushList()
       const formula = node.attrs?.formulaDisplay as { tokens?: string[]; latex?: string } | null

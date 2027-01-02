@@ -6,7 +6,7 @@
  * 288pt), and a raised or lowered run never lifts its line. The render paths
  * expose the object height as --doc-obj-h; docStyleCss turns it into padding.
  */
-import { Editor } from '@tiptap/core'
+import { Editor, getSchema } from '@tiptap/core'
 import { parseDocx } from '@gladoffice/docx-engine'
 import type { ParsedDocFull } from '@gladoffice/docx-engine'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -158,14 +158,19 @@ describe('docStyleCss grid object rules', () => {
 
   it('raised and lowered runs never lift their line', () => {
     const css = docStyleCss(parsedWith(null))
-    const raised =
-      ':is(sup.doc-note-ref, span[style*="vertical-align:super"], span[style*="vertical-align: super"], span[style*="vertical-align:sub"], span[style*="vertical-align: sub"])'
+    const raised = ':is(sup.doc-note-ref, span[data-raised])'
     const blocks = '.doc-page :is(p, h1, h2, h3, h4, h5, h6, .doc-li, .doc-textbox-para)'
-    // the DOM serialises the mark as `vertical-align: super`; the run's inner
-    // spans carry their own line-height rules and must collapse too
+    // the run's inner spans carry their own line-height rules and must collapse too
     expect(css).toContain(
       `${blocks} ${raised}, ${blocks} ${raised} :is(span, .doc-run-lf) { line-height:0 }`,
     )
+    const span = (attrs: object) => {
+      const mark = getSchema(editorExtensions).marks.docTextStyle.create(attrs)
+      return (mark.type.spec.toDOM!(mark, true) as [string, Record<string, string>])[1]
+    }
+    expect(span({ vertAlign: 'superscript' })).toHaveProperty('data-raised')
+    expect(span({ vertAlign: 'subscript' })).toHaveProperty('data-raised')
+    expect(span({ color: 'FF0000' })).not.toHaveProperty('data-raised')
     // after the typed-grid span rules and the .doc-run-lf rules so it wins every tie
     const grid = docStyleCss(parsedWith(GRID_SECT))
     const at = grid.indexOf('sup.doc-note-ref')

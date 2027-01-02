@@ -103,12 +103,12 @@
     {
       "glyph": "sparkles",
       "title": "Assistant IA et images générées",
-      "text": "Une fois votre propre fournisseur d’IA connecté, l’assistant peut créer et modifier un design, et **Traduire le document…** crée une copie dans une autre langue. **Générer une image…** dessine une image d’après votre description avec OpenAI, Google Gemini ou OpenRouter, ou modifie l’image du cadre sélectionné, qui est alors envoyée elle aussi. La fenêtre indique qui la reçoit et précise que le fournisseur facture ce service."
+      "text": "Une fois votre propre fournisseur d’IA connecté, l’assistant peut créer et modifier un design. **Traduire le document…**, à côté des commandes de page, crée une copie dans une autre langue, avec votre fournisseur ou directement sur votre appareil. **Générer une image…** dessine une image d’après votre description avec OpenAI, Google Gemini ou OpenRouter, ou modifie l’image du cadre sélectionné, qui est alors envoyée elle aussi. La fenêtre indique qui la reçoit et précise que le fournisseur facture ce service."
     },
     {
       "glyph": "camera",
       "title": "Photo animée",
-      "text": "Sélectionnez une photo et choisissez **Photo animée** pour l’animer en boucle\u00a0: l’eau ondule, les nuages dérivent, le soleil brille et le sujet principal reste immobile. Peignez les zones d’eau et de ciel, laissez **Détecter** les chercher sur votre appareil, ou utilisez **Sélectionner dans l’éditeur d’images…** pour les marquer avec ses outils de sélection. Le mouvement se voit dans un diaporama et dans une vidéo ou un site web exportés, et PowerPoint la reçoit sous forme de vidéo en boucle\u00a0; un PDF, un PNG ou un JPG contient la photo fixe."
+      "text": "Sélectionnez une photo et choisissez **Photo animée** pour l’animer en boucle : l’eau ondule, les nuages dérivent, le soleil brille et le sujet principal reste immobile. Peignez les zones d’eau et de ciel, laissez **Détecter** les chercher sur votre appareil, ou utilisez **Sélectionner dans l’éditeur d’images…** pour les marquer avec ses outils de sélection. Activez **Profondeur** pour accentuer le mouvement des éléments proches par rapport aux éléments éloignés. Les modes **Près** et **Loin** du pinceau permettent de corriger les zones considérées comme proches. Le mouvement se voit dans un diaporama et dans une vidéo ou un site web exportés, et PowerPoint la reçoit sous forme de vidéo en boucle ; un PDF, un PNG ou un JPG contient la photo fixe."
     }
   ],
   "sections": [

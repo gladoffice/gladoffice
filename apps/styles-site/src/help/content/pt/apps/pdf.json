@@ -92,7 +92,7 @@
     {
       "glyph": "languages",
       "title": "Traduza um PDF inteiro",
-      "text": "Com o seu provedor de IA conectado, Revisão › **Traduzir documento…** escreve o texto em outro idioma nos mesmos lugares, em uma nova cópia ou no arquivo aberto. A caixa de diálogo lista o que precisou ficar como estava. O texto é enviado ao seu provedor."
+      "text": "Revisão › **Traduzir documento…** coloca o texto traduzido nos mesmos lugares, em uma nova cópia ou no arquivo aberto. A caixa de diálogo lista o que precisou ficar como estava. Em **Traduzir com**, a opção IA envia o texto ao seu provedor. Com **Este dispositivo**, ou quando você não tem provedor, o texto fica no seu computador. [Configurar a IA](guides/ai) lista os idiomas que o dispositivo pode traduzir."
     }
   ],
   "sections": [

@@ -23,6 +23,7 @@ import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 import { SheetsNumfmtCellContentController } from '@univerjs/sheets-numfmt'
 import { setWorkbookMdw, getWorkbookMdw } from '../app-constants'
 import { excelRowPitchPx } from '../autofit-line-pitch'
+import { gradientBackground } from '../cell-gradient'
 import { EXCEL_DIGIT_PER_PT, fontAvailable } from '../numfmt-fix'
 import { INDENT_STEP_PX } from '../selection-format'
 import {
@@ -216,14 +217,10 @@ export function applyFormatPatchToRange(
     else range.setFontSize(patch.fontSize)
   }
   if (patch.fontColor !== undefined) range.setFontColor(displayColor(patch.fontColor))
-  if (patch.fill !== undefined) {
-    const display =
-      patch.fill === null
-        ? null
-        : 'gradient' in patch.fill
-          ? (patch.fill.gradient.stops[0]?.color ?? null)
-          : patch.fill.fg
-    range.setBackground(displayColor(display) as unknown as string)
+  if (patch.fill && 'gradient' in patch.fill) {
+    setRangeStyleKey(range, 'bg', gradientBackground(patch.fill.gradient))
+  } else if (patch.fill !== undefined) {
+    range.setBackground(displayColor(patch.fill && patch.fill.fg) as unknown as string)
   } else if (patch.fillColor !== undefined) {
     range.setBackground(displayColor(patch.fillColor) as unknown as string)
   }

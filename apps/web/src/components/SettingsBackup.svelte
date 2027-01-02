@@ -93,14 +93,16 @@
 <section class="settings-section" aria-labelledby="settings-backup">
   <h3 id="settings-backup">{s('settingsBackup')}</h3>
   {#if browserDocuments}
+    <!-- eslint-disable svelte/no-useless-mustaches -- {' '} keeps the space before the size, which Svelte trims at the start of an {#if} block -->
     <label class="settings-choice"
-      ><input type="checkbox" id="settings-export-documents" bind:checked={withDocuments} />{s(
-        'settingsExportDocuments',
-      )}{#if withDocuments && documentBytes !== undefined}<span
-          class="settings-size"
-          id="settings-export-size">{s('settingsExportSize', { size: size(documentBytes) })}</span
-        >{/if}</label
+      ><input type="checkbox" id="settings-export-documents" bind:checked={withDocuments} /><span
+        >{s('settingsExportDocuments')}{#if withDocuments && documentBytes !== undefined}{' '}<span
+            class="settings-size"
+            id="settings-export-size">{s('settingsExportSize', { size: size(documentBytes) })}</span
+          >{/if}</span
+      ></label
     >
+    <!-- eslint-enable svelte/no-useless-mustaches -->
   {/if}
   <div class="settings-buttons">
     <button
@@ -183,8 +185,7 @@
   .settings-choice {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 4px 10px;
+    gap: 10px;
     min-height: 32px;
     font-size: 13px;
     color: var(--text-secondary);

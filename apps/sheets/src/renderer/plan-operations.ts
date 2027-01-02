@@ -26,6 +26,7 @@ import {
 import { seriesDataProblem } from '@gladoffice/sheets-core/chart-series'
 import { tableMoveError } from '@gladoffice/sheets-core/table-edits'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
+import { statisticsProblem } from '@gladoffice/xlsx-gateway/glad/chart-statistics'
 import { PASSWORD_REFUSAL } from '@gladoffice/xlsx-gateway/glad/sheet-protection-wish'
 import { sortKeyError, sortKeys } from '@gladoffice/xlsx-gateway/glad/sort-keys'
 import {
@@ -51,6 +52,7 @@ import {
   lazyCellEditable,
   shownRangeValues,
 } from './univer-sync'
+import { pivotToDelete } from './pivot-delete'
 import { pivotAreas, pivotDefinition, sheetPivots } from './sheet-pivots'
 import { tablesOn } from './table-references'
 import { visualDescribable } from './visual-edit-sync'
@@ -275,10 +277,11 @@ export function proposeOperations(
             }
           }
           const pending = state.editJournal.chartEdits.get(operation.chartPath)
-          const seriesProblem = seriesDataProblem(
-            applyChartStateEdit(visual.chart, pending),
-            operation,
-          )
+          const chart = applyChartStateEdit(visual.chart, pending)
+          const types = CHART_EDIT_TYPES[operation.chartType ?? '']?.chartTypes ?? chart.chartTypes
+          const seriesProblem =
+            statisticsProblem(types, chart.series.length, operation) ??
+            seriesDataProblem(chart, operation)
           if (seriesProblem)
             return { ok: false, error: `Chart ${operation.chartPath}: ${seriesProblem}` }
           for (const entry of operation.seriesData ?? []) {
@@ -428,6 +431,16 @@ export function proposeOperations(
           }
           const target = editPivotTarget(state, ctx.univerRef.current, operation)
           if ('error' in target) return { ok: false, error: target.error }
+          continue
+        }
+        if (operation.op === 'delete_pivot') {
+          if (!state.flags.preloadComplete)
+            return {
+              ok: false,
+              error: 'delete_pivot: the workbook is still loading — retry shortly.',
+            }
+          const pivot = pivotToDelete(state, operation)
+          if ('error' in pivot) return { ok: false, error: pivot.error }
           continue
         }
         if (operation.op === 'refresh_pivot') {

@@ -27,17 +27,17 @@
     {
       "glyph": "chart-column",
       "title": "Bagan dan grafik mini",
-      "text": "Sisipkan bagan kolom, batang, garis, area, lingkaran, sebar, radar, donat, dan kombinasi, atau pilih Bagan yang Direkomendasikan dari data yang dipilih. Tab Desain Bagan mengubah jenis, tata letak, dan warna. **Panel Format** mengatur legenda, label data, garis kisi, serta nilai minimum dan maksimum sumbu nilai. Grafik mini menampilkan bagan garis, kolom, atau menang/kalah dalam sel."
+      "text": "Sisipkan bagan kolom, batang, garis, area, lingkaran, sebar, radar, donat, dan kombinasi, atau pilih Bagan yang Direkomendasikan dari data yang dipilih. Tab Desain Bagan mengubah jenis, tata letak, dan warna. **Panel Format** mengatur legenda, label data, garis kisi, serta nilai minimum dan maksimum sumbu nilai. Garis tren dan bilah galat pada bagan di file Excel juga ditampilkan. Grafik mini menampilkan bagan garis, kolom, atau menang/kalah dalam sel."
     },
     {
       "glyph": "table",
       "title": "Tabel dan PivotTable",
-      "text": "Format rentang sebagai tabel Excel, buat PivotTable atau PivotChart dari pilihan, dan filter dengan pemotong dan garis waktu. Segarkan membawa masuk baris dan anggota baru serta menggambar ulang PivotChart; sebelum Anda menghapus kolom yang dipakai PivotTable, aplikasi bertanya dulu."
+      "text": "Format rentang sebagai tabel Excel, buat PivotTable atau PivotChart dari pilihan, dan filter dengan pemotong dan garis waktu. Segarkan memuat baris dan anggota baru serta menggambar ulang PivotChart. Aplikasi meminta konfirmasi sebelum Anda menghapus kolom yang digunakan PivotTable. Untuk menghapus PivotTable, pilih seluruh tabel lalu tekan Delete. PivotChart yang terkait tetap ada sebagai bagan biasa."
     },
     {
       "glyph": "paintbrush",
       "title": "Pemformatan seperti Excel",
-      "text": "Format angka, gaya sel, garis batas, isian, sel gabungan, Salin Format, dan Pemformatan Bersyarat dengan bilah data, skala warna, dan set ikon. Format Sel memiliki tab yang sama seperti di Excel: Angka, Perataan, Font, Garis Batas, Isian, dan Perlindungan."
+      "text": "Format angka, gaya sel, garis batas, isian, sel gabungan, Salin Format, dan Pemformatan Bersyarat dengan bilah data, skala warna, dan set ikon. Format Sel memiliki tab yang sama seperti di Excel: Angka, Perataan, Font, Garis Batas, Isian, dan Perlindungan. Isian gradasi linier dari file Excel ikut ditampilkan, dicetak, dan disimpan."
     },
     {
       "glyph": "funnel",
@@ -77,7 +77,7 @@
     {
       "glyph": "sparkles",
       "title": "Asisten AI",
-      "text": "Setelah Anda menambahkan kunci penyedia AI sendiri, tombol AI di bilah atas membuka asisten, yang menawarkan Pemeriksaan AI dan Analisis AI, dan Terjemahkan muncul di tab Tinjau, untuk pilihan atau, dengan **Terjemahkan dokumen…**, untuk seluruh buku kerja. Teks yang dibandingkan oleh rumus, filter, atau daftar tarik-turun dibiarkan apa adanya dan disebutkan. Asisten, atau agen yang Anda hubungkan lewat MCP atau baris perintah, juga bisa mengatur interval sumbu bagan, memindahkan seri ke sumbu sekunder, atau menambahkan garis tren linear."
+      "text": "Setelah Anda menambahkan kunci penyedia AI sendiri, tombol AI di bilah atas membuka asisten yang menawarkan Pemeriksaan AI dan Analisis AI. Dengan penyedia itu, Terjemahkan di tab Tinjau juga bisa menerjemahkan pilihan. **Terjemahkan dokumen…** di sana menerjemahkan seluruh buku kerja dengan penyedia Anda atau, jika belum ada penyedia, di perangkat Anda. Teks yang dipakai sebagai pembanding oleh rumus, filter, atau daftar tarik-turun dibiarkan apa adanya dan dicantumkan dalam laporan. Asisten atau agen yang Anda hubungkan lewat MCP atau baris perintah juga bisa mengatur interval sumbu bagan, memindahkan seri ke sumbu sekunder, atau menambahkan garis tren dan bilah galat."
     },
     {
       "glyph": "image-off",

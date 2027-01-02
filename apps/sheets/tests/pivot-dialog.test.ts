@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // The PivotTable dialog: a value filter belongs to its value row, so removing an
 // earlier value keeps the filter on the value it was set for.
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import PivotDialog from '../src/chrome/dialogs/PivotDialog.svelte'
 import type { OoXmlPivotConfig } from '../src/renderer/dialog-models'
 import { click, mountChromePart, type Mounted } from './chrome-harness'
@@ -64,6 +64,34 @@ it('a value filter stays on its value when an earlier value is removed', () => {
   click(target.querySelector<HTMLElement>('.gladoffice-dialog-primary')!)
   expect(created()?.values).toEqual([{ fieldIndex: 2, agg: 'sum' }])
   expect(created()?.valueFilters).toEqual([{ valueIndex: 0, rule: { op: 'top', count: 10 } }])
+})
+
+it('a value filter chosen and taken back leaves an edited PivotTable as it was', () => {
+  const editPivot = vi.fn(() => null)
+  mounted = mountChromePart(
+    PivotDialog,
+    {
+      seed: {
+        sourceRange: 'A1:B5',
+        fields: [
+          { label: 'Region', colIndex: 0 },
+          { label: 'Sales', colIndex: 1 },
+        ],
+        initial: {
+          rowFieldIndices: [0],
+          colFieldIndices: [],
+          values: [{ fieldIndex: 1, agg: 'sum' }],
+          targetCell: 'D1',
+        },
+      },
+    },
+    { actions: { editPivot } },
+  )
+  const filter = () => dropdowns(valueRows(mounted!.target)[0]!).at(-1)!
+  pick(filter(), 'top')
+  pick(filter(), '')
+  click(mounted.target.querySelector<HTMLElement>('.gladoffice-dialog-primary')!)
+  expect(editPivot).not.toHaveBeenCalled()
 })
 
 it('removing a filtered value drops its filter', () => {

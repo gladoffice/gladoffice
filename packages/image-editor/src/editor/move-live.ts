@@ -238,6 +238,7 @@ function start(ed: EditorState, grab: Grab, moving: Moving): NonNullable<EditorS
       layers: doc.layers.slice(0, first + 1),
     })
     putPicture(ed, [0, 0, doc.width, doc.height], (box) => view.flattenBox(box))
+    ed.previewed = 'move'
     let run: Layer[] = []
     const between = () => {
       const top = run.length ? flattenBox(run, doc.width, [0, 0, doc.width, doc.height]) : null

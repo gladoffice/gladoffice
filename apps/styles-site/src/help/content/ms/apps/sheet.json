@@ -27,17 +27,17 @@
     {
       "glyph": "chart-column",
       "title": "Carta dan garis kilau",
-      "text": "Sisipkan carta lajur, bar, garis, kawasan, pai, taburan, radar, donat atau kombo, atau pilih Carta Disyorkan berdasarkan pilihan. Tab Reka Bentuk Carta menukar jenis, tataletak dan warna. **Anak Tetingkap Format** menetapkan petunjuk, label data, garis grid dan nilai minimum serta maksimum paksi nilai. Carta mini memaparkan carta garis, lajur atau menang/kalah kecil dalam sel."
+      "text": "Sisipkan carta lajur, bar, garis, kawasan, pai, taburan, radar, donat atau kombo, atau pilih Carta Disyorkan berdasarkan pilihan. Tab Reka Bentuk Carta menukar jenis, tataletak dan warna. **Anak Tetingkap Format** menetapkan petunjuk, label data, garis grid dan nilai minimum serta maksimum paksi nilai. Garis arah aliran dan bar ralat dalam carta fail Excel turut dipaparkan. Carta mini memaparkan carta garis, lajur atau menang/kalah kecil dalam sel."
     },
     {
       "glyph": "table",
       "title": "Jadual dan Jadual Pangsi",
-      "text": "Format julat sebagai jadual Excel, bina Jadual Pangsi atau Carta Pangsi daripada pilihan, dan tapis dengan penghiris serta garis masa. Muat semula membawa masuk baris dan ahli baharu serta melukis semula Carta Pangsi; sebelum anda memadam lajur yang digunakan oleh Jadual Pangsi, aplikasi bertanya."
+      "text": "Format julat sebagai jadual Excel, bina Jadual Pangsi atau Carta Pangsi daripada pilihan, dan tapis dengan penghiris serta garis masa. Segar Semula memasukkan baris dan ahli baharu serta melukis semula Carta Pangsi. Aplikasi meminta pengesahan sebelum anda memadam lajur yang digunakan oleh Jadual Pangsi. Untuk memadam Jadual Pangsi, pilih seluruh jadual dan tekan Delete. Carta Pangsinya kekal sebagai carta biasa."
     },
     {
       "glyph": "paintbrush",
       "title": "Pemformatan seperti Excel",
-      "text": "Format nombor, gaya sel, sempadan, isian, sel digabungkan, Penyalin Format dan Pemformatan Bersyarat dengan bar data, skala warna serta set ikon. Format Sel mempunyai tab yang sama seperti Excel: Nombor, Penjajaran, Fon, Sempadan, Isian dan Perlindungan."
+      "text": "Format nombor, gaya sel, sempadan, isian, sel digabungkan, Penyalin Format dan Pemformatan Bersyarat dengan bar data, skala warna serta set ikon. Format Sel mempunyai tab yang sama seperti Excel: Nombor, Penjajaran, Fon, Sempadan, Isian dan Perlindungan. Isian kecerunan linear dalam fail Excel dikekalkan apabila fail dipaparkan, dicetak dan disimpan."
     },
     {
       "glyph": "funnel",
@@ -77,7 +77,7 @@
     {
       "glyph": "sparkles",
       "title": "Pembantu AI",
-      "text": "Selepas anda menambah kunci penyedia AI sendiri, butang AI pada bar atas membuka pembantu, yang menawarkan Semakan AI dan Analisis AI, dan Terjemah muncul pada tab Semakan, untuk pilihan atau, dengan **Terjemah dokumen…**, untuk seluruh buku kerja. Teks yang dibandingkan oleh formula, penapis atau senarai juntai bawah kekal seperti asal dan dinamakan. Pembantu, atau ejen yang anda sambungkan melalui MCP atau baris perintah, juga boleh menetapkan langkah paksi carta, mengalihkan siri ke paksi sekunder atau menambah garis arah aliran linear."
+      "text": "Selepas anda menambah kunci penyedia AI sendiri, butang AI pada bar atas membuka pembantu yang menawarkan Semakan AI dan Analisis AI. Terjemah pada tab Semakan juga boleh menterjemah pilihan. **Terjemah dokumen…** pada tab yang sama menterjemah seluruh buku kerja melalui penyedia anda atau, jika anda tiada penyedia, pada peranti anda. Teks yang digunakan dalam perbandingan oleh formula, penapis atau senarai juntai bawah disenaraikan dan dikekalkan seperti asal. Pembantu atau ejen yang anda sambungkan melalui MCP atau baris perintah juga boleh menetapkan langkah paksi carta, mengalihkan siri ke paksi sekunder atau menambah garis arah aliran dan bar ralat."
     },
     {
       "glyph": "image-off",

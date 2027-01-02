@@ -7,7 +7,7 @@ import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-doc
 import { Editor } from '@tiptap/core'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
-import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { editorExtensions, pictureFilterCss } from '@gladoffice/docs-core/editor/extensions'
 import {
   connectorCss,
   shapeBackgroundImage,
@@ -20,6 +20,74 @@ function decodedSvg(url: string | null): string {
   expect(url).toBeTruthy()
   return decodeURIComponent(url!.slice('url("data:image/svg+xml,'.length, -2))
 }
+
+describe('fills and adjustments of docs shapes', () => {
+  const gradient = {
+    of: '800080',
+    angle: 90,
+    stops: [
+      { at: 0, hex: 'FF0000', alpha: 0.5 },
+      { at: 1, hex: '0000FF' },
+    ],
+  }
+  const base = { paras: [], widthPx: 200, heightPx: 100, fill: '800080' }
+
+  it('a gradient is painted until the fill is another colour', () => {
+    const style = textboxBoxStyle({ ...base, gradient })
+    expect(style).toContain('linear-gradient(180deg,rgba(255,0,0,0.5) 0%,#0000FF 100%)')
+    expect(textboxBoxStyle({ ...base, fill: '00FF00', gradient })).toContain(
+      'background-color:#00FF00',
+    )
+    const svg = decodedSvg(
+      shapeBackgroundImage('star5', 200, 100, '800080', undefined, { gradient }),
+    )
+    expect(svg).toContain('x1="99" y1="-1" x2="99" y2="99"')
+    expect(svg).toContain('fill="url(#g)"')
+    expect(
+      decodedSvg(shapeBackgroundImage('star5', 200, 100, '00FF00', undefined, { gradient })),
+    ).toContain('fill="#00FF00"')
+  })
+
+  it('a clear fill lets what is behind it show', () => {
+    expect(textboxBoxStyle({ ...base, fillAlpha: 0.25 })).toContain('rgba(128,0,128,0.25)')
+    expect(
+      decodedSvg(shapeBackgroundImage('star5', 200, 100, '800080', undefined, { fillAlpha: 0.25 })),
+    ).toContain('fill-opacity="0.25"')
+  })
+
+  it('a shadow falls the same way beside a turned shape, a picture or a preset', () => {
+    const shadow = { xPx: 4, yPx: 0, blurPx: 2, hex: '808080', alpha: 0.5 }
+    const colour = 'rgba(128,128,128,0.5)'
+    expect(textboxBoxStyle({ ...base, shadow })).toContain(`box-shadow:4px 0px 2px ${colour}`)
+    expect(textboxBoxStyle({ ...base, shadow, rotDeg: 90 })).toContain(
+      `box-shadow:0px -4px 2px ${colour}`,
+    )
+    expect(textboxBoxStyle({ ...base, shadow, prst: 'star5' })).toContain(
+      `filter:drop-shadow(4px 0px 2px ${colour})`,
+    )
+    // a glow is full in colour near the shape: half of its reach is spread
+    const glow = { ...shadow, xPx: 0, blurPx: 10, glow: true as const }
+    expect(textboxBoxStyle({ ...base, shadow: glow })).toContain(
+      `box-shadow:0px 0px 5px 5px ${colour}`,
+    )
+    const half = `drop-shadow(0px 0px 5px ${colour})`
+    expect(textboxBoxStyle({ ...base, shadow: glow, prst: 'star5' })).toContain(
+      `filter:${half} ${half}`,
+    )
+    expect(textboxBoxStyle({ ...base, fill: undefined, shadow })).not.toContain('shadow')
+    expect(pictureFilterCss({ grayscale: true, shadow })).toBe(
+      `filter:grayscale(1) drop-shadow(4px 0px 2px ${colour})`,
+    )
+  })
+
+  it('a preset is drawn with its own adjustments', () => {
+    expect(shapePaths('homePlate', 200, 100, { adj: 20000 })?.main).toContain('180 0')
+    expect(shapePaths('homePlate', 200, 100)?.main).toContain('150 0')
+    expect(shapePaths('roundRect', 200, 100, { adj: 0 })?.main).not.toBe(
+      shapePaths('roundRect', 200, 100)?.main,
+    )
+  })
+})
 
 describe('preset geometry coverage for docs shapes', () => {
   it.each(['triangle', 'star5', 'rightArrow', 'ellipse'])('%s has a path', (prst) => {

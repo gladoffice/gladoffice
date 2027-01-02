@@ -5,6 +5,7 @@ import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import { describe, expect, it } from 'vitest'
 import { buildChartDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { newChartBlock } from '@gladoffice/docs-core/editor/convert/save-gen-blocks'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { executeTool } from '@gladoffice/docs-core/ai/tools'
 
@@ -67,6 +68,31 @@ describe('insert_chart tool', () => {
     expect(gen.title).toBe('Quarterly Sales')
     expect(gen.series[0]!.values).toEqual([10, 20, null]) // numeric strings normalized; non-numeric → null
     expect(node.attrs.chartDisplay).toBeTruthy()
+    editor.destroy()
+  })
+
+  it('takes colours and a size, which the saved chart has', async () => {
+    const editor = blankEditor()
+    const data = {
+      categories: ['a', 'b'],
+      series: [
+        { name: 'S', values: [1, 2] },
+        { name: 'T', values: [2, 3] },
+      ],
+      afterBlockIndex: 0,
+    }
+    const run = (more: object) =>
+      executeTool(editor, call('insert_chart', { kind: 'line', ...data, ...more }), NUM_IDS)
+    const saved = () => newChartBlock(editor.state.doc.child(1).attrs)
+    expect((await run({ colors: ['#112233'], width: '4in' })).isError).toBeUndefined()
+    expect(saved()).toMatchObject({
+      chart: { series: [{ color: '112233' }, { color: '112233' }] },
+      extentPx: { w: 384, h: 224 },
+    })
+    await run({ kind: 'pie', colors: { '1': '#AABBCC' } })
+    expect(saved()).toMatchObject({ chart: { series: [{ pointColors: [null, 'AABBCC'] }, {}] } })
+    expect((await run({ colors: ['red'] })).output).toContain('#RRGGBB')
+    expect((await run({ width: 'wide' })).isError).toBe(true)
     editor.destroy()
   })
 

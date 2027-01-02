@@ -40,6 +40,45 @@ describe('VML textbox display extraction', () => {
     expect(box?.paras[0].runs[0].text).toBe('Sidebar title')
   })
 
+  it('reads which way the text of a box runs', async () => {
+    const flowOf = async (style: string) => {
+      const bodyXml = vmlTextboxParagraph('<w:p><w:r><w:t>x</w:t></w:r></w:p>').replace(
+        '<v:textbox>',
+        `<v:textbox style="${style}">`,
+      )
+      const box = (await parseDocx(await buildDocx({ bodyXml }))).blocks[0].textboxes![0]
+      return [box.vert, box.heightPx]
+    }
+    const turned = 'layout-flow:vertical;mso-layout-flow-alt:bottom-to-top'
+    expect(await flowOf('mso-fit-shape-to-text:t')).toEqual([undefined, undefined])
+    expect(await flowOf('layout-flow:vertical;mso-fit-shape-to-text:t')).toEqual(['vert', 72])
+    expect(await flowOf(turned)).toEqual(['vert270', 72])
+    expect(await flowOf('layout-flow:vertical-ideographic')).toEqual(['eaVert', 72])
+  })
+
+  it('keeps the picture in the line of a paragraph that also anchors a picture and a box', async () => {
+    // coral-sea report: the cover picture, its title, the logos and two bands are one paragraph
+    const drawing = (wrap: string, place: string) =>
+      `<w:r><w:drawing><wp:${wrap}>${place}<wp:extent cx="952500" cy="952500"/><wp:docPr id="1" name="p"/>` +
+      '<a:graphic><a:graphicData><pic:pic><pic:blipFill><a:blip r:embed="rId10"/></pic:blipFill>' +
+      `<pic:spPr/></pic:pic></a:graphicData></a:graphic></wp:${wrap}></w:drawing></w:r>`
+    const offset = (axis: string, from: string) =>
+      `<wp:position${axis} relativeFrom="${from}"><wp:posOffset>0</wp:posOffset></wp:position${axis}>`
+    const anchored = drawing('anchor', offset('H', 'margin') + offset('V', 'paragraph'))
+    for (const title of ['<w:r><w:t>Title</w:t></w:r>', '']) {
+      const bodyXml = vmlTextboxParagraph('<w:p><w:r><w:t>band</w:t></w:r></w:p>').replace(
+        '<w:p>',
+        `<w:p>${anchored}${drawing('inline', '')}${title}`,
+      )
+      const { blocks } = await parseDocx(await buildDocx({ bodyXml, withImage: true }))
+      const boxes = blocks[0].textboxes!
+      expect(boxes.map((b) => !!b.floating)).toEqual([true, true, false])
+      const runs = boxes[2].paras[0].runs
+      expect(runs.filter((r) => r.image).map((r) => r.image!.widthPx)).toEqual([100])
+      expect(runs.map((r) => r.text).join('')).toBe(title && 'Title')
+    }
+  })
+
   it('reads fillcolor / strokecolor, honoring filled="f" / stroked="f"', async () => {
     const parse = async (attrs: string) => {
       const doc = await parseDocx(
@@ -219,6 +258,13 @@ describe('VML textbox frame and Word placement keywords', () => {
     expect(box?.floating).toBe(true)
     expect(box?.offsetXEmu).toBe(19050)
     expect(box?.offsetYEmu).toBe(-38100)
+  })
+
+  it('reads a place in whole inches and a nought without a unit, as Word writes them', async () => {
+    const box = await boxOf(
+      para('position:absolute;margin-left:4in;margin-top:0;width:204pt;height:54pt'),
+    )
+    expect([box?.offsetXEmu, box?.offsetYEmu]).toEqual([4 * 914400, 0])
   })
 
   it('inherits stroked="f" and stroke colors from the shapetype, honors strokeweight', async () => {

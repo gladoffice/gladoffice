@@ -99,7 +99,8 @@ export function nearView(
       return
     }
     const io = new IntersectionObserver(
-      (entries) => onChange(entries.some((e) => e.isIntersecting)),
+      // while the page is busy, entering and leaving arrive together: the last one holds
+      (entries) => onChange(entries.at(-1)!.isIntersecting),
       { root, rootMargin, scrollMargin },
     )
     io.observe(node)

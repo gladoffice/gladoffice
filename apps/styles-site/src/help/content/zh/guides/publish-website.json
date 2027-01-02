@@ -56,7 +56,7 @@
       ],
       "paragraphs": [
         "此后每次发布都会更新网站。",
-        "也可以不做第5步，而是开启“选项 › **使用GitHub Actions发布**”，并在仓库中添加机密`CLOUDFLARE_API_TOKEN`和`CLOUDFLARE_ACCOUNT_ID`。这样令牌还需要Workflows, Read and write权限。“选项 › **发布形式**”决定放入仓库的内容：网站文件、Astro项目或Hugo项目。选择项目时，Cloudflare使用对话框中显示的构建命令（`npm run build`或`hugo`）构建网站，你还可以编辑文章：发布对话框中的**编辑文章…**会在GladOffice中打开它们，每次保存都会写入仓库。如果从一种项目换成另一种，你的文章会一并迁移。"
+        "也可以在第5步改用“选项 › **使用GitHub Actions发布**”，并在仓库中添加机密`CLOUDFLARE_API_TOKEN`和`CLOUDFLARE_ACCOUNT_ID`。这样令牌还需要Workflows, Read and write权限。“选项 › **发布形式**”决定放入仓库的内容：网站文件、Astro项目或Hugo项目。选择项目时，Cloudflare使用对话框中显示的构建命令（`npm run build`或`hugo`）构建网站。点击发布对话框中的**编辑文章…**即可在GladOffice中打开文章，每次保存都会写入仓库，详见[撰写网站文章](guides/website-content)。如果从一种项目换成另一种，你的文章会一并迁移。"
       ]
     }
   ],

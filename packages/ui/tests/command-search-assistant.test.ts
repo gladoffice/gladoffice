@@ -102,6 +102,15 @@ it(
   },
 )
 
+it('a control that is asked to run is pressed once where it lives, and says when it is not there', async () => {
+  const view = editor()
+  const run = async (id: string) => answer(await showControl(document.body, { id, run: true }))
+  expect(await run('home.bold')).toMatchObject({ shown: true })
+  expect(view.bold).toHaveBeenCalledOnce()
+  expect(await run('panel.gone')).toMatchObject({ shown: false, outcome: 'unavailable' })
+  expect(await run('no.such')).toBe('invalid')
+})
+
 it('the assistant shows a control as a row does: it is revealed and spotlit, and nothing runs', async () => {
   const view = editor()
   const shown = await show(document.body, 'home.bold')

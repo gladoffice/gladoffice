@@ -110,7 +110,9 @@ describe('merging over filled cells', () => {
 
   it('a merge that is refused says nothing about cleared cells', async () => {
     fill([['a', 'b', 'c']])
-    f.state.file.sheets.find((sheet) => sheet.id === 'data')!.pivotRanges.push('A1:B2' as never)
+    f.state.file.sheets
+      .find((sheet) => sheet.id === 'data')!
+      .pivotRanges.push({ startRow: 0, startColumn: 0, endRow: 1, endColumn: 1 })
     for (const kind of ['cells', 'across']) await merge('F11:H11', kind)
     expect(values('F11:H11')).toEqual([['a', 'b', 'c']])
     expect(toasts).toEqual([])

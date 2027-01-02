@@ -41,6 +41,8 @@ export function documentHtml(
     images?: boolean
     /** `COVER_END_HTML` after the cover page (a book) */
     cover?: boolean
+    /** for Markdown: Chinese list numbers as text */
+    labelsAsText?: boolean
   } = {},
 ): ExportHtml {
   const source = doc.editor.getJSON()
@@ -57,7 +59,7 @@ export function documentHtml(
       message: `${charts} chart(s) are not drawn here: only the title of each is kept`,
     })
   const { numbering: defs, styles } = doc.parsed
-  const document = withNumberedHeadings(exported.document, { defs, styles })
+  const document = withNumberedHeadings(exported.document, { defs, styles }, opts.labelsAsText)
   if (hidden) warnHiddenText(warn)
   const skipped = { images: 0, fields: 0 }
   let formulasAsText = 0
@@ -104,7 +106,12 @@ export function documentHtml(
   const onCover = new Set(blocks.slice(0, coverEnd + 1))
   const cover = shown.filter((node) => onCover.has(node))
   const write = (nodes: JSONContent[]) =>
-    doc.mods.protocol.blocksToHtml(nodes as PmNode[], { inlineImage, block, styles })
+    doc.mods.protocol.blocksToHtml(nodes as PmNode[], {
+      inlineImage,
+      block,
+      styles,
+      firstLine: (node) => doc.mods.paraUnits.firstLineEm(node, doc.parsed),
+    })
   const html =
     `${cover.length ? write(cover) + COVER_END_HTML : ''}${write(shown.slice(cover.length))}`
       // the protocol escapes & < > in formula text but not quotes, which would end the attribute

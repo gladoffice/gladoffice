@@ -99,6 +99,8 @@ export default {
   label_convert: 'Konversi massal',
   description_convert:
     'Konversi banyak file sekaligus: dokumen, spreadsheet, gambar, suara, dan lainnya',
+  convertCompress:
+    'Kompres gambar untuk memperkecil ukuran file. Atur kualitas dan ukuran di bawah, lalu simpan salinan yang sudah dikompres. File asli tetap seperti semula.',
   convertAddFiles: 'Tambah file…',
   convertFiles: 'File yang akan dikonversi',
   convertRemove: 'Hapus {name}',
@@ -336,6 +338,7 @@ export default {
   convertToPdfTimeout: 'Konversi “{name}” ke PDF memakan waktu terlalu lama.',
   convertReasonCannot: 'Tidak dapat dikonversi',
   convertReasonOpenFailed: 'File ini tidak dapat dibuka',
+  convertReasonDamaged: 'File ini rusak atau tidak berformat {format}',
   convertReasonNotOffered: '{format} tidak tersedia untuk file ini',
   convertReasonTooLong: 'Konversi memakan waktu terlalu lama',
   convertSvgAsPicture:
@@ -391,6 +394,9 @@ export default {
   label_content: 'Konten situs web',
   description_content:
     'Tulis artikel, ganti gambar, impor file Word, dan publikasikan ke situs web Anda',
+  label_tools: 'Alat',
+  description_tools:
+    'Konversi massal, kalkulator, kode QR, kalender, alat pengelola waktu, dan lainnya',
   label_movie: 'Video',
   action_movie: 'Video baru',
   description_movie: 'Video animasi dan motion graphic dengan lini masa dan suara',

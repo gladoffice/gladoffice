@@ -7,7 +7,7 @@ export const DEFAULT_MAX_LINES = 2000
 export const textCommand: CommandDef = {
   name: 'text',
   summary:
-    'Read a plain text file with line numbers, edit it with ops (replace a line range, insert lines, replace exact text, apply a unified diff), diff it against another file, or list a project folder as Code & Text shows it.',
+    'Read a plain text file with line numbers (--json: with its words, characters, sentences, paragraphs and reading time), edit it with ops (replace a line range, insert lines, replace exact text, apply a unified diff, change case, sort lines, remove duplicate or empty lines, trim spaces), diff it against another file, or list a project folder as Code & Text shows it.',
   usage:
     'text read <file> [--range a-b] [--max-lines n] | text apply <file> --ops <file|-> [--dry-run] [--out <path>] [--force] | text diff <file> --from <older> | text list <folder> [--path <sub/folder>]',
   options: [

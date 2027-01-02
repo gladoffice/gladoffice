@@ -96,6 +96,8 @@ export default {
   viewersOpenAsHex: 'เปิดไฟล์เป็นเลขฐานสิบหก',
   label_convert: 'แปลงเป็นชุด',
   description_convert: 'แปลงหลายไฟล์พร้อมกัน: เอกสาร สเปรดชีต รูปภาพ เสียง และอื่น ๆ',
+  convertCompress:
+    'บีบอัดรูปภาพให้มีขนาดเล็กลง ตั้งค่าคุณภาพและขนาดด้านล่าง แล้วบันทึกสำเนาที่บีบอัดแล้ว ไฟล์ต้นฉบับจะยังคงเดิม',
   convertAddFiles: 'เพิ่มไฟล์…',
   convertFiles: 'ไฟล์ที่จะแปลง',
   convertRemove: 'ลบ {name}',
@@ -331,6 +333,7 @@ export default {
   convertToPdfTimeout: 'การแปลง “{name}” เป็น PDF ใช้เวลานานเกินไป',
   convertReasonCannot: 'แปลงไม่ได้',
   convertReasonOpenFailed: 'เปิดไฟล์นี้ไม่ได้',
+  convertReasonDamaged: 'ไฟล์นี้เสียหายหรือไม่ได้อยู่ในรูปแบบ {format}',
   convertReasonNotOffered: 'ไฟล์นี้ไม่รองรับ {format}',
   convertReasonTooLong: 'การแปลงใช้เวลานานเกินไป',
   convertSvgAsPicture:
@@ -381,6 +384,8 @@ export default {
   untitled_web: 'เว็บไซต์ไม่มีชื่อ',
   label_content: 'เนื้อหาเว็บไซต์',
   description_content: 'เขียนบทความ เปลี่ยนรูปภาพ นำเข้าไฟล์ Word และเผยแพร่บนเว็บไซต์ของคุณ',
+  label_tools: 'เครื่องมือ',
+  description_tools: 'แปลงเป็นชุด เครื่องคิดเลข คิวอาร์โค้ด ปฏิทิน เครื่องมือเกี่ยวกับเวลา ฯลฯ',
   label_movie: 'วิดีโอ',
   action_movie: 'วิดีโอใหม่',
   description_movie: 'วิดีโอแอนิเมชันและโมชันกราฟิก พร้อมไทม์ไลน์และเสียง',

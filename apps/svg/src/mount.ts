@@ -62,6 +62,7 @@ export async function mountEditor(
       request: (command) => context.request?.(command),
       imported: () => imported(),
       onBusy: (message) => context.onBusy?.(message),
+      ...(context.keepWork ? { keepWork: context.keepWork } : {}),
       exportFile: (file) =>
         context.exportFile({
           id: crypto.randomUUID(),

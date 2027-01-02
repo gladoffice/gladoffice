@@ -13,7 +13,7 @@
   import { keepInk } from '../show/keep-ink'
   import { mirrorHead } from '../show/head-mirror'
   import { EscapeLock, fullScreenLeft } from '../show/escape-lock'
-  import { keepAwake } from '../show/wake-lock'
+  import { keepAwake } from '@gladoffice/platform/keep-awake'
   import { calcLiveContext, provideCalcLive } from '../../calc/live.svelte'
   import { htmlDir, htmlLang } from '@gladoffice/i18n'
   import { locale } from '../../i18n'

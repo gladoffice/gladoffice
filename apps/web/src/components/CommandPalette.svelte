@@ -7,7 +7,7 @@
   import { cloudHere } from '../cloud/here'
   import { homeCategories } from '../file-kind'
   import { nativeLanguageNames } from '../language'
-  import { t } from '../i18n/runtime.svelte'
+  import { currentLang, t } from '../i18n/runtime.svelte'
   import { changeLanguage } from '../lib/language-switch'
   import { theme, toggleTheme } from '../lib/theme.svelte'
   import {
@@ -22,6 +22,7 @@
   import { agentDock, toggleAgentDock } from '../lib/agent-dock.svelte'
   import { openHomePage } from '../lib/ui.svelte'
   import { pageCards } from '../page-cards'
+  import type { PageId } from '../shell-registry'
   import { appUpdatesEntry, install, installEntry, openInstall } from '../lib/install.svelte'
 
   let { open = $bindable(false) }: { open: boolean } = $props()
@@ -29,12 +30,29 @@
   interface Command {
     id: string
     label: string
+    /** what people type for it, separated by commas */
+    words?: string
     run(): void
   }
 
   let dialog = $state<HTMLDialogElement>()
   let query = $state('')
   let selected = $state(0)
+  let everyday = $state.raw<typeof import('../tools/commands')>()
+  $effect(() => {
+    // offline before its first use the palette goes without the tools, which need the network too
+    if (open) void import('../tools/commands').then((loaded) => (everyday = loaded)).catch(() => {})
+  })
+
+  /** a page in Home's place, or `part` of it */
+  const page = (id: PageId, label: string, part?: string): Command => ({
+    id: part ? `tool-${part}` : `page-${id}`,
+    label,
+    run: () => {
+      activate('home', false)
+      openHomePage(id, part)
+    },
+  })
 
   const commands = $derived.by((): Command[] => {
     // a website can have become known since the palette was last open, and no event says so
@@ -48,17 +66,21 @@
         label: t(`action_${category.id}`),
         run: () => createNew(category),
       })),
-      // then Website content and Batch convert (docs/spec/shell.md, Command palette)
+      // then Website content and Tools, Batch convert and each tool (docs/spec/shell.md, Command palette)
       ...pageCards()
         .filter((card) => 'palette' in card)
-        .map((card) => ({
-          id: `page-${card.id}`,
-          label: t(`label_${card.id}`),
-          run: () => {
-            activate('home', false)
-            openHomePage(card.id)
-          },
-        })),
+        .map((card) => page(card.id, t(`label_${card.id}`))),
+      { ...page('convert', t('label_convert')), words: everyday?.t('words_convert') },
+      ...(everyday?.tools ?? []).map(({ id }) => ({
+        ...page('tools', everyday!.t(`tool_${id}`), id),
+        words: everyday!.t(`words_${id}`),
+      })),
+      ...(everyday?.shortcuts ?? []).map((shortcut) => ({
+        id: `tool-${shortcut.id}`,
+        label: everyday!.t(`short_${shortcut.id}`),
+        words: everyday!.t(`words_${shortcut.id}`),
+        run: () => ('run' in shortcut ? void shortcut.run() : void (location.hash = shortcut.href)),
+      })),
       { id: 'open-pdf', label: t('openPdf'), run: () => void openFiles(['.pdf']) },
       { id: 'open', label: t('openFile'), run: () => void openFiles() },
       ...(cloudHere
@@ -122,6 +144,7 @@
   })
   const matches = $derived.by(() => {
     const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
+    if (words.length && everyday) return everyday.findCommands(commands, query, currentLang())
     return commands.filter((command) =>
       words.every((word) => command.label.toLowerCase().includes(word)),
     )

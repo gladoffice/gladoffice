@@ -79,6 +79,54 @@ const soundGroups = Object.fromEntries(
     ]),
 )
 
+const colours = 'colours: without the connection the file opens as plain text'
+/**
+ * What reads a file of each kind off the page, asked for its parts as a save is: a part that
+ * does not load keeps the file closed (docs/spec/shell.md, Idle preload of the main editors).
+ */
+export const openCode: Partial<Record<EditorKind, KindSaves>> = {
+  docs: {
+    formats: [],
+    starts: [
+      'apps/docs/src/renderer/parse-worker.ts',
+      'packages/markdown-docx/src/markup-worker.ts',
+    ],
+    leaves: {
+      'packages/docx-engine/src/metafile.ts':
+        "EMF and WMF: the page reads the file instead, with the decoder in Sheets' offline list",
+    },
+  },
+  ...Object.fromEntries(
+    ['slides', 'design'].map((kind) => [
+      kind,
+      {
+        formats: [],
+        starts: ['packages/pptx-artboard/src/pptxImport.worker.ts'],
+      },
+    ]),
+  ),
+  code: {
+    formats: [],
+    starts: ['apps/code/src/languages.ts', 'packages/markdown-docx/src/markup-worker.ts'],
+    leaves: {
+      'packages/markdown-docx/src/editor.ts': "Docs' reading; the preview takes the tokens alone",
+      'apps/code/src/legacy-languages.ts': colours,
+      ...Object.fromEntries(
+        ['json', 'xml', 'yaml', 'python'].map((language) => [
+          `node_modules/@codemirror/lang-${language}/dist/index.js`,
+          colours,
+        ]),
+      ),
+    },
+  },
+  pdf: { formats: [], starts: ['apps/pdf/src/engine/pdfium/pdfium.worker.ts'] },
+  music: { formats: [], starts: ['apps/music/src/import-worker.ts'] },
+  image: { formats: [], starts: ['packages/image-editor/src/formats/formats.worker.ts'] },
+  cad: { formats: [], starts: ['packages/viewer-cad/src/parse-worker.ts'] },
+  paged: { formats: [], starts: ['packages/viewer-paged/src/djvu-worker.ts'] },
+  model: { formats: [], starts: ['packages/viewer-model/src/obj.worker.ts'] },
+}
+
 const glad = {
   formats: ['glad', 'recovery'],
   starts: [

@@ -1047,6 +1047,16 @@
       "status": "covered"
     },
     {
+      "id": "editor-op.delete_pivot",
+      "surface": "ai-op",
+      "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
+      "tests": [
+        "apps/sheets/tests/pivot-delete.test.ts › the assistant deletes by cell or name, and is told when there is none",
+        "apps/sheets/tests/pivot-delete.test.ts › Delete over a whole new PivotTable takes it with its slicer and its chart, as one step"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "editor-op.delete_rows",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
@@ -2158,6 +2168,16 @@
       "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
       "tests": [
         "packages/cli/tests/xlsx-gateway-ops.test.ts › manages defined names, protection and sheet tabs"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.delete_pivot",
+      "surface": "ai-op",
+      "defined": "packages/xlsx-gateway/src/glad/dsl-schemas.ts",
+      "tests": [
+        "packages/cli/tests/xlsx-trial-ops.test.ts › deletePivot takes the PivotTable, its cache and its cells",
+        "packages/cli/tests/xlsx-trial-ops.test.ts › a deleted PivotTable is nothing to the rest of its save"
       ],
       "status": "covered"
     },

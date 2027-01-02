@@ -388,6 +388,15 @@ describe("Docs' right-click menu chunk", () => {
     ])
       expect(sharedLibraryChunk(`/repo/${file}`), file).toBe('format-dialog-session.svelte')
   })
+
+  it("the style cards' menu is one chunk with Paste Options, which loads as soon", () => {
+    for (const file of [
+      'apps/docs/src/web-svelte/PasteOptions.svelte',
+      'apps/docs/src/web-svelte/StyleMenu.svelte',
+      'apps/docs/src/renderer/style-form.ts',
+    ])
+      expect(sharedLibraryChunk(`/repo/${file}`), file).toBe('PasteOptions')
+  })
 })
 
 describe('the design editor in the export-fonts chunk', () => {
@@ -698,10 +707,17 @@ describe("PDF's idle part", () => {
   it('Docs draws a chart and opens a text file without pdf-lib in the chunk', () => {
     // docs/spec/docs-word-fidelity.md, Budgets (bundle regroup): the chart drawing, the
     // text-file parts and the HTML export are `docs-text`; only the PDF export is `docs-print`
+    // every part the drawing imports: one left to Rollup joined a chunk that `docs-text`
+    // imports, and the two imported each other (architecture.md, Chunk grouping rules 9)
+    const drawing = new Set(['chart-svg'])
+    for (const part of drawing) {
+      const file = `packages/docs-core/src/editor/protected-render/${part}.ts`
+      const source = readFileSync(resolve(repo, file), 'utf8')
+      for (const [, next] of source.matchAll(/from '\.\/(chart-[\w-]+)'/g)) drawing.add(next!)
+    }
+    expect(drawing).toContain('chart-scale')
     const docsText = [
-      'packages/docs-core/src/editor/protected-render/chart-svg.ts',
-      'packages/docs-core/src/editor/protected-render/chart-axes.ts',
-      'packages/docs-core/src/editor/protected-render/chart-plots.ts',
+      ...[...drawing].map((p) => `packages/docs-core/src/editor/protected-render/${p}.ts`),
       'apps/docs/src/web/markdown-session.ts',
       'apps/docs/src/web/text-format-adapter.ts',
       'apps/docs/src/renderer/markdown-files.ts',

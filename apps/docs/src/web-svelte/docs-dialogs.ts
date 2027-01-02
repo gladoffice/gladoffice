@@ -48,6 +48,8 @@ export const docsDialogs = {
   source: lazyPart(() => import('./ReferencesSourceDialog.svelte')),
   // the button beside a paste, listening once this arrives (just after the first paint)
   pasteOptions: lazyPart(() => import('./PasteOptions.svelte')),
+  // the right-click menu of the style cards, in the same chunk and there as soon
+  styleMenu: lazyPart(() => import('./StyleMenu.svelte')),
   // the ribbon font size's unit, drawn once this arrives (just after the first paint)
   unitBox: lazyPart(() => import('@gladoffice/ui/svelte/UnitBox.svelte')),
   // the ribbon font size's typed units (`16px`), loaded when the field takes the focus; the

@@ -47,7 +47,7 @@
     {
       "glyph": "table",
       "title": "Tabel, bagan, SmartArt, dan persamaan",
-      "text": "Sisipkan tabel dan bagan, diagram SmartArt seperti Proses Dasar dan Bagan Organisasi, mindmap, flowchart, serta persamaan yang diketik dalam LaTeX. Tombol **Buat infografik** pada tabel terpilih menggantinya dengan bagan, angka besar, lini masa, atau kartu, tanpa AI. Mindmap atau flowchart juga bisa dibuat dari teks Mermaid, yang ditempel ke **Kerangka…**."
+      "text": "Sisipkan tabel dan bagan, diagram SmartArt seperti Proses Dasar dan Bagan Organisasi, mindmap, flowchart, serta persamaan yang diketik dalam LaTeX. Tombol **Buat infografik** pada tabel terpilih menggantinya dengan bagan, angka besar, lini masa, atau kartu, tanpa AI. Mindmap atau flowchart juga bisa dibuat dari teks Mermaid yang ditempel ke **Kerangka…**. Di PowerPoint, diagram ini tampil sebagai bentuk-bentuk yang terhubung oleh konektor. Jika susunannya tidak diubah di sana, diagram bisa dibuka kembali sebagai diagram di GladOffice."
     },
     {
       "glyph": "layout-template",
@@ -107,7 +107,7 @@
     {
       "glyph": "sparkles",
       "title": "Asisten AI dan terjemahan",
-      "text": "Dengan penyedia AI Anda sendiri terhubung, asisten menyusun draf dan mengedit slide, dan **Terjemahkan dokumen…** membuat salinan presentasi dalam bahasa lain, lengkap dengan tata letak, catatan, dan bagannya. **Buat gambar…** di panel Elemen meminta gambar ke OpenAI, Google Gemini, atau OpenRouter; penyedia itu menerima deskripsi Anda dan mengenakan biaya."
+      "text": "Dengan penyedia AI Anda sendiri terhubung, asisten menyusun draf dan mengedit slide. **Terjemahkan dokumen…** membuat salinan presentasi dalam bahasa lain, lengkap dengan tata letak, catatan, dan bagannya. Tanpa penyedia AI, fitur ini tetap tersedia dan penerjemahan berjalan di perangkat Anda. **Buat gambar…** di panel Elemen meminta gambar ke OpenAI, Google Gemini, atau OpenRouter. Penyedia itu menerima deskripsi Anda dan mengenakan biaya."
     }
   ],
   "sections": [

@@ -32,6 +32,12 @@ it('the convert route reads to and from from the hash or the search', () => {
   expect(addressWithoutConvertQuery('https://gladoffice.com/#/convert?to=pdf')).toBeUndefined()
 })
 
+it('the convert route takes a quality from 1 to 100 and no other', () => {
+  expect(parseConvertQuery('to=webp&quality=80').quality).toBe(80)
+  for (const wrong of ['', '0', '101', '7.5', 'high'])
+    expect(parseConvertQuery(`quality=${wrong}`), wrong).toEqual({ from: [] })
+})
+
 it('the convert route takes another name of a target as that target', () => {
   expect(parseConvertQuery('to=JPEG').to).toBe('jpg')
   expect(parseConvertQuery('to=.tiff').to).toBe('tif')

@@ -7,16 +7,24 @@ import { gifSink, webCodecsSink, type FrameSink } from './encoder'
 import type { ExportChoice } from './animated-image'
 import type { Picture } from './draw'
 import type { CapturedPage } from './layers'
-import { runFrames, type VideoJob } from './run'
+import { filtersHere, runFrames, type VideoJob } from './run'
 
 export type ToWorker =
-  | { type: 'start'; job: VideoJob; choice: Exclude<ExportChoice, { kind: 'recorder' }> }
+  | {
+      type: 'start'
+      job: VideoJob
+      choice: Exclude<ExportChoice, { kind: 'recorder' }>
+      /** the page can draw filters (run.ts `filtersHere`) */
+      filters: boolean
+    }
   | { type: 'page'; index: number; page: CapturedPage }
   | { type: 'page-error'; index: number; message: string }
   | { type: 'sampled'; id: number; picture: Picture | null; message?: string }
   | { type: 'cancel' }
 
 export type FromWorker =
+  /** nothing was drawn: the page can draw filters and this worker cannot (WebKit on Linux) */
+  | { type: 'page-instead' }
   | { type: 'need'; index: number }
   | { type: 'sample'; id: number; index: number; layer: number; local: number }
   /** an SVG editor picture `element` at `ms` on its clock (answered with `sampled`) */
@@ -50,7 +58,9 @@ scope.onmessage = (e) => {
     if (msg.message !== undefined) wait?.reject(new Error(msg.message))
     else wait?.resolve(msg.picture)
   } else if (msg.type === 'cancel') abort.abort()
-  else if (msg.type === 'start') void start(msg.job, msg.choice)
+  else if (msg.type === 'start')
+    if (msg.filters && !filtersHere()) scope.postMessage({ type: 'page-instead' })
+    else void start(msg.job, msg.choice)
 }
 
 async function start(job: VideoJob, choice: Exclude<ExportChoice, { kind: 'recorder' }>) {

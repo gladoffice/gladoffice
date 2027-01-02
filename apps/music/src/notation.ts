@@ -41,7 +41,7 @@ import {
 import { lyricRoom, lyricWidth, shownSyllables } from './lyric-text'
 import { drawSlurs } from './notation-slurs'
 import { drawTab } from './notation-tab'
-import type { SystemSpec, DrawnBar, Rect } from './notation-types'
+import type { StaffSpec, SystemSpec, SystemSteps, DrawnBar, Rect } from './notation-types'
 import {
   LIGHT_INK,
   STAVE_Y,
@@ -92,6 +92,15 @@ export function loadNotationFont(): Promise<void> {
 
 /** Draw one system with one formatter for all voices on all staves. */
 export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
+  const steps = systemSteps(target, spec)
+  for (;;) {
+    const { done, value } = steps.next()
+    if (done) return value
+  }
+}
+
+/** `drawSystem`, which can rest after each staff of a bar (near-systems.ts). */
+export function* systemSteps(target: HTMLElement, spec: SystemSpec): SystemSteps {
   target.replaceChildren()
   const renderer = new Renderer(target as HTMLDivElement, Renderer.Backends.SVG)
   renderer.resize(spec.width, spec.height ?? systemHeight(spec.staves.length))
@@ -179,6 +188,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
     const notesX = Math.max(...staves.map((stave) => stave.getNoteStartX()))
     const notesEnd = Math.min(...staves.map((stave) => stave.getNoteEndX()))
     for (const stave of staves) stave.setNoteStartX(notesX).draw()
+    yield
     // Jump texts may coexist (D.S. al Fine, for example), so draw each explicitly.
     if (marks.jump || marks.fine || marks.toCoda)
       group('music-navigation', () => {
@@ -245,12 +255,13 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
     }
     /** every voice's notes in the bar with their syllables' room (`reserveLyricRooms`) */
     const lyricVoices: Parameters<typeof reserveLyricRooms>[0] = []
-    const parts = spec.staves.map((staff, s) => {
+    const parts: { voices: ReturnType<typeof barVoices> }[] = []
+    const barVoices = (staff: StaffSpec, s: number) => {
       const lines8 = ottavaBar(bar.events[s]!, ottava[s])
       ottava[s] = lines8.out
       const multi = staffVoices(bar.events[s]!).length > 1
       const voices = staffVoices(bar.events[s]!).flatMap((v) => {
-        const timed = timeStaff(bar.events[s]!, v)
+        const timed = [...timeStaff(bar.events[s]!, v)]
         // A dangling grace is a check warning; it has no main note to attach to.
         while (timed.at(-1)?.event.grace) timed.pop()
         if (!timed.length) return []
@@ -334,8 +345,12 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
           voices.map((v) => v.voice),
           writtenKey(key, staff.transpose).signature,
         )
-      return { voices }
-    })
+      return voices
+    }
+    for (const [s, staff] of spec.staves.entries()) {
+      parts.push({ voices: barVoices(staff, s) })
+      yield
+    }
     reserveLyricRooms(lyricVoices, notesEnd - notesX - 10)
     const formatter = new Formatter()
     for (const part of parts)
@@ -356,7 +371,8 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
             for (const note of beam.getNotes()) (note as StaveNote).setBeam(beam)
           keepRestLines(v.placed)
         }
-    parts.forEach((part, s) => {
+    for (const [s, part] of parts.entries()) {
+      yield
       const light = spec.staves[s]!.light
       if (light) {
         context.save()
@@ -382,7 +398,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
       }
       context.closeGroup()
       if (light) context.restore()
-    })
+    }
     const tabs = spec.staves.map((staff, s) => {
       const down = spec.tabs?.[s]
       if (!staff.tab || down === undefined) return undefined
@@ -704,12 +720,15 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
   ) =>
     group(
       'music-pedal',
-      () =>
-        new PedalMarking([anchor as StaveNote])
+      () => {
+        const mark = new PedalMarking([anchor as StaveNote])
           .setCustomText(pedal === 'down' ? 'Ped.' : pedal === 'up' ? '*' : '* Ped.')
           .setLine(2)
-          .setContext(context)
-          .draw(),
+        // else VexFlow looks for the notes of the anchor's voice, which a mark inside an event
+        // has none of, and moves the mark away from the room that the lyrics leave for it
+        mark.setLayoutBaseline(anchor.checkStave().getYForBottomText(5))
+        mark.setContext(context).draw()
+      },
       data,
     )
   /**
@@ -805,7 +824,8 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
     })
   }
   drawSlurs({ context, lines, group, topLine, bottomLine, systemStart, systemEnd }, spec)
-  lines.forEach((line, s) => {
+  for (const [s, line] of lines.entries()) {
+    yield
     for (const v of VOICE_NUMBERS) {
       const own = line.filter((p) => p.voice === v && !p.event.grace)
       const incoming = spec.staves[s]!.tieInVoices ?? (spec.staves[s]!.tieIn ? [1] : [])
@@ -893,7 +913,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
       if (p.event.words?.length) textAbove(s, 'music-words', p.event.words.join(' '), x, 'italic')
       if (p.event.rehearsal) textAbove(s, 'music-rehearsal', p.event.rehearsal, x, 'boxed')
     }
-  })
+  }
   for (const pair of pairs) drawTremoloPair(pair)
   // Mid-bar tempos above the first staff, at the first event at or after their tick.
   spec.bars.forEach((bar, b) => {

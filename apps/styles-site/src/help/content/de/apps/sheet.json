@@ -27,17 +27,17 @@
     {
       "glyph": "chart-column",
       "title": "Diagramme und Sparklines",
-      "text": "Fügen Sie Säulen-, Balken-, Linien-, Flächen-, Kreis-, Punkt-, Netz-, Ring- und Verbunddiagramme ein oder nutzen Sie die für Ihre Auswahl empfohlenen Diagramme. Unter „Diagrammentwurf“ ändern Sie Typ, Layout und Farben. Im **Formatbereich** stellen Sie Legende, Datenbeschriftungen, Gitternetzlinien sowie Minimum und Maximum der Wertachse ein. Sparklines zeigen ein kleines Linien-, Säulen- oder Gewinn/Verlust-Diagramm in einer Zelle."
+      "text": "Fügen Sie Säulen-, Balken-, Linien-, Flächen-, Kreis-, Punkt-, Netz-, Ring- und Verbunddiagramme ein oder nutzen Sie die für Ihre Auswahl empfohlenen Diagramme. Unter „Diagrammentwurf“ ändern Sie Typ, Layout und Farben. Im **Formatbereich** stellen Sie Legende, Datenbeschriftungen, Gitternetzlinien sowie Minimum und Maximum der Wertachse ein. Auch Trendlinien und Fehlerindikatoren in den Diagrammen einer Excel-Datei werden angezeigt. Sparklines zeigen ein kleines Linien-, Säulen- oder Gewinn/Verlust-Diagramm in einer Zelle."
     },
     {
       "glyph": "table",
       "title": "Tabellen und PivotTables",
-      "text": "Formatieren Sie einen Bereich als Excel-Tabelle, erstellen Sie eine PivotTable oder ein PivotChart aus der Auswahl und filtern Sie sie mit Datenschnitten und Zeitachsen. „Aktualisieren“ übernimmt neue Zeilen und Elemente und zeichnet die PivotCharts neu; bevor Sie eine Spalte löschen, die eine PivotTable verwendet, fragt die App nach."
+      "text": "Formatieren Sie einen Bereich als Excel-Tabelle, erstellen Sie eine PivotTable oder ein PivotChart aus der Auswahl und filtern Sie sie mit Datenschnitten und Zeitachsen. „Aktualisieren“ übernimmt neue Zeilen und Elemente und zeichnet die PivotCharts neu; bevor Sie eine Spalte löschen, die eine PivotTable verwendet, fragt die App nach. Um eine PivotTable zu löschen, wählen Sie die ganze Tabelle aus und drücken Entf. Ihre PivotCharts bleiben als gewöhnliche Diagramme erhalten."
     },
     {
       "glyph": "paintbrush",
       "title": "Formatierung wie in Excel",
-      "text": "Zahlenformate, Zellformatvorlagen, Rahmen, Füllungen, verbundene Zellen, Format übertragen und bedingte Formatierung mit Datenbalken, Farbskalen und Symbolsätzen. „Zellen formatieren“ enthält wie Excel die Registerkarten Zahlen, Ausrichtung, Schrift, Rahmen, Ausfüllen und Schutz."
+      "text": "Zahlenformate, Zellformatvorlagen, Rahmen, Füllungen, verbundene Zellen, Format übertragen und bedingte Formatierung mit Datenbalken, Farbskalen und Symbolsätzen. „Zellen formatieren“ enthält wie Excel die Registerkarten Zahlen, Ausrichtung, Schrift, Rahmen, Ausfüllen und Schutz. Lineare Verlaufsfüllungen in Excel-Dateien werden angezeigt und beim Drucken und Speichern beibehalten."
     },
     {
       "glyph": "funnel",
@@ -77,7 +77,7 @@
     {
       "glyph": "sparkles",
       "title": "KI-Assistent",
-      "text": "Nachdem Sie den Schlüssel Ihres KI-Anbieters hinzugefügt haben, öffnet die KI-Schaltfläche in der oberen Leiste den Assistenten mit „KI-Prüfung“ und „KI-Analyse“. „Übersetzen“ finden Sie unter „Überprüfen“, für die Auswahl oder mit **Dokument übersetzen…** für die ganze Arbeitsmappe. Texte, mit denen eine Formel, ein Filter oder eine Dropdown-Liste vergleicht, bleiben, wie sie sind, und werden genannt. Der Assistent oder ein Agent, den Sie über MCP oder die Befehlszeile verbinden, kann auch den Abstand der Teilstriche auf einer Diagrammachse festlegen, eine Datenreihe auf eine Sekundärachse verschieben oder eine lineare Trendlinie hinzufügen."
+      "text": "Nachdem Sie den Schlüssel Ihres KI-Anbieters hinzugefügt haben, öffnet die KI-Schaltfläche in der oberen Leiste den Assistenten mit „KI-Prüfung“ und „KI-Analyse“. Unter „Überprüfen“ übersetzt „Übersetzen“ auch die Auswahl. **Dokument übersetzen…** an derselben Stelle übersetzt die gesamte Arbeitsmappe mit Ihrem Anbieter oder ohne Anbieter direkt auf Ihrem Gerät. Texte, mit denen eine Formel, ein Filter oder eine Dropdown-Liste vergleicht, bleiben, wie sie sind, und werden genannt. Der Assistent oder ein Agent, den Sie über MCP oder die Befehlszeile verbinden, kann auch den Abstand der Teilstriche auf einer Diagrammachse festlegen, eine Datenreihe auf eine Sekundärachse verschieben oder Trendlinien und Fehlerindikatoren hinzufügen."
     },
     {
       "glyph": "image-off",

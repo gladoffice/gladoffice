@@ -13,6 +13,7 @@ from urllib.request import urlopen
 from zipfile import ZipFile
 
 from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parents[3]
 HOSTED = ROOT / 'packages/fonts/hosted'
@@ -69,14 +70,14 @@ def unicode_range(points):
     return ','.join(f'U+{a:X}' if a == b else f'U+{a:X}-{b:X}' for a, b in spans)
 
 
-def complete_ranges(reference, cmap):
-    """Keep Google's table unchanged; cover remaining characters in small blocks."""
+def complete_ranges(reference, cmap, block=256):
+    """Keep Google's table unchanged; cover remaining characters in blocks of `block`."""
     ranges = list(reference)
     groups = [codepoints(value) & cmap for value in ranges]
     remaining = sorted(cmap - set().union(*groups))
     blocks = {}
     for cp in remaining:
-        blocks.setdefault(cp // 256, set()).add(cp)
+        blocks.setdefault(cp // block, set()).add(cp)
     for group in blocks.values():
         ranges.append(unicode_range(group))
         groups.append(group)
@@ -111,6 +112,29 @@ def archive_member(archive_path, asset):
     return data
 
 
+def hosted_axes(source, axes, directory):
+    """`source` with no variable axes but `wght` and the hosted `axes`: the others are pinned to
+    their defaults, as Google pins the axes a request does not name."""
+    with TTFont(source, recalcTimestamp=False) as font:
+        found = [axis.axisTag for axis in font['fvar'].axes] if 'fvar' in font else []
+        pinned = {tag: None for tag in found if tag != 'wght' and tag not in axes}
+        if not pinned:
+            return source
+        target = directory / f'{source.stem}-axes.ttf'
+        instantiateVariableFont(font, pinned).save(target)
+        return target
+
+
+def named_weights(fonts):
+    """The weights the picker offers: a variable file's range gives every hundred in it."""
+    weights = set()
+    for asset in fonts:
+        weight = asset['weight']
+        weights.update(range(weight[0], weight[1] + 1, 100) if isinstance(weight, list)
+                       else [weight])
+    return sorted(weights)
+
+
 def build_family(profile, family, reference, output, jobs):
     cache = CACHE / profile['source'].rstrip('/').split('/')[-1] / profile['version']
     license_path = verified_download(profile['licenseUrl'],
@@ -129,7 +153,7 @@ def build_family(profile, family, reference, output, jobs):
                          + archive_member(archive_path, asset))
     sources = []
     for asset in family['fonts']:
-        source = cache / asset['file']
+        source = cache / Path(asset['file']).name
         if archive:
             source.write_bytes(archive_member(archive_path, asset))
         else:
@@ -138,7 +162,9 @@ def build_family(profile, family, reference, output, jobs):
         with TTFont(source) as font:
             sources.append((asset, source, set(font.getBestCmap())))
     cmap = set().union(*(points for _, _, points in sources))
-    ranges, groups = complete_ranges(reference, cmap)
+    # a family without Han has few characters outside its table: one slice holds them
+    block = 0x110000 if profile.get('ranges') else 256
+    ranges, groups = complete_ranges(reference, cmap, block)
     directory = output / family['slug']
     directory.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='gladoffice-font-slices-') as temporary:
@@ -160,18 +186,21 @@ def build_family(profile, family, reference, output, jobs):
                     for record in font['name'].names:
                         if record.nameID in names:
                             record.string = names[record.nameID].encode(record.getEncoding())
-                    source = Path(temporary) / asset['file']
+                    source = Path(temporary) / source.name
                     font.save(source)
-            prepared.extend((asset['weight'], source, i, group & points)
+            source = hosted_axes(source, family.get('axes', {}), Path(temporary))
+            prepared.extend((asset, source, i, group & points)
                             for i, group in enumerate(groups) if group & points)
 
         def build(item):
-            weight, source, index, points = item
-            path = Path(temporary) / f'{weight}-{index}.woff2'
+            asset, source, index, points = item
+            path = Path(temporary) / f'{source.stem}-{index}.woff2'
             slice_font(source, path, points)
             digest = hashlib.sha256(path.read_bytes()).hexdigest()
-            return {'weight': [weight] * 2, 'file': digest[:16] + '.woff2',
-                    'sha256': digest, 'r': index}, path
+            weight = asset['weight']
+            return {'weight': weight if isinstance(weight, list) else [weight] * 2,
+                    **({'italic': True} if asset.get('italic') else {}),
+                    'file': digest[:16] + '.woff2', 'sha256': digest, 'r': index}, path
 
         with ThreadPoolExecutor(max_workers=jobs) as pool:
             built = list(pool.map(build, prepared))
@@ -193,8 +222,11 @@ def build_family(profile, family, reference, output, jobs):
     print(f"{family['name']}: {len(keep)} files, {size} bytes, {len(cmap)} code points", flush=True)
     return {
         'slug': family['slug'], 'category': family['category'],
-        'popularity': family['popularity'], 'weights': [asset['weight'] for asset in family['fonts']],
-        'subsets': sorted(family['subsets']), 'license': profile['license'],
+        'popularity': family['popularity'], 'weights': named_weights(family['fonts']),
+        'subsets': sorted(family['subsets']),
+        **({'axes': family['axes']} if family.get('axes') else {}),
+        **({'italic': True} if any(asset.get('italic') for asset in family['fonts']) else {}),
+        'license': profile['license'],
         'licenseFile': profile['licenseFile'], 'files': len(keep), 'bytes': size,
         'source': {'url': profile['source'], 'version': profile['version'],
                    'files': family['fonts'],
@@ -209,7 +241,8 @@ def main():
     parser.add_argument('--jobs', type=int, default=2)
     args = parser.parse_args()
     profile = json.loads(args.profile.read_text())
-    reference = json.loads((HOSTED / 'notosanssc/faces.json').read_text())['ranges']
+    table = profile.get('ranges', 'notosanssc')
+    reference = json.loads((HOSTED / table / 'faces.json').read_text())['ranges']
     manifest_path = args.output / 'manifest.json'
     manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {
         'version': 1, 'families': {}}

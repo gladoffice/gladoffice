@@ -11,12 +11,15 @@ import { SAVE_OPERATIONS } from '@gladoffice/xlsx-gateway/glad/formula-results'
 import {
   changesValues,
   REQUEST_OPERATIONS,
+  requestBatch,
   saveOperations,
   withoutFormulaValues,
 } from '../src/web/formula-results'
+import { sheetsTasks } from '../src/web/engine-tasks'
 import type { WorkbookFile, WorkbookSaveRequest } from '../src/shared/desktop-api'
 import { parts, save, saveRequest } from './helpers/browser-save'
 import { nodeWorker } from './helpers/node-worker'
+import { loadXlsxEngine } from './xlsx-wasm-engine'
 
 const FIXTURES = path.join(__dirname, '../../../fixtures/sheets')
 const client = new XlsxWorkerClient({ workerFactory: nodeWorker, timeoutMs: 60_000 })
@@ -201,6 +204,42 @@ describe('formula results in the saved file', () => {
     }
     expect(formulas).toBeGreaterThan(0)
     expect(text(large, 'xl/workbook.xml')).toMatch(/fullCalcOnLoad="1"/)
+  }, 60_000)
+
+  it("the pass in the engine worker writes what it writes from the page, with each archive's own input checks", async () => {
+    const cell = { row: 3, column: 1, writeValue: true, value: 999 }
+    const name = '08-formulas-basic-shared.xlsx'
+    const bytes = fixture(name)
+    const meta = await open(name, bytes)
+    const sheetId = meta.sheets.find((sheet) => sheet.name === 'Budget')!.id
+    const request = saveRequest(meta.sessionId, [{ sheetId, ...cell }])
+    const { saved } = await save(client, bytes, meta, request)
+    const batch = requestBatch(request, new Map(meta.sheets.map((sheet) => [sheet.id, sheet.name])))
+    await client.close(meta.sessionId)
+    const rules = { batch, generated: true, originalGenerated: false }
+
+    const engine = (await loadXlsxEngine()) as unknown as Record<
+      string,
+      (...args: unknown[]) => never
+    >
+    const checks = new Map<unknown, Set<unknown>>()
+    const context = {
+      call: (command: string, ...args: unknown[]) => {
+        checks.set(args[0], (checks.get(args[0]) ?? new Set()).add(args.at(-1)))
+        return engine[command.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`)]!(...args)
+      },
+      progress: () => {},
+    }
+    const run = (from: Uint8Array) =>
+      sheetsTasks.withoutFormulaValues(context as never, from, bytes, rules)
+    const inWorker = (await run(saved))!
+    expect(inWorker).toEqual(
+      await withoutFormulaValues(client, saved, { ...rules, original: bytes }),
+    )
+    expect(inWorker).not.toEqual(saved)
+    expect([checks.get(saved), checks.get(bytes)]).toEqual([new Set([true]), new Set([false])])
+    // nothing left to take out: no package crosses back
+    expect(await run(inWorker)).toBeNull()
   }, 60_000)
 
   it('a part the pass cannot find fails the save, naming it', async () => {

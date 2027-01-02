@@ -16,12 +16,13 @@
           ]
         },
         {
-          "text": "The document converter, text recognition data, the models for background removal, object removal, upscaling, noise and speech recognition, and the speech voices, from GladOffice's own site the first time you use them, unless the full web app or the desktop app already holds them. What they work on stays on your device.",
+          "text": "The document converter, text recognition data, the models for background removal, object removal, upscaling, noise, speech recognition and translation, and the speech voices, from GladOffice's own site the first time you use them, unless the full web app or the desktop app already holds them. What they work on stays on your device.",
           "src": [
             "docs/spec/architecture.md › Heavy files on use",
             "docs/spec/shell.md › Install (Sizes come from the build)",
             "docs/spec/desktop.md › What the app carries",
             "docs/spec/stt.md › Models",
+            "docs/spec/translate-offline.md › Files",
             "docs/spec/image-editor.md"
           ]
         },
@@ -84,14 +85,19 @@
           ]
         },
         {
-          "text": "Publishing a website sends its files and your access token or sign-in to Cloudflare or GitHub when you press **Publish**, as [Publish a website](guides/publish-website) describes. Signing in, and opening or saving the articles of a published website, also contact that service.",
-          "src": ["docs/spec/publish-site.md", "apps/web/site/en.ts publishText, publishToken"]
+          "text": "Publishing a website sends its files and your access token or sign-in to Cloudflare or GitHub when you press **Publish**, as [Publish a website](guides/publish-website) describes. Signing in, and opening or saving the articles of a website, also contact that service.",
+          "src": [
+            "docs/spec/publish-site.md",
+            "docs/spec/site-content.md",
+            "apps/web/site/en.ts publishText, publishToken"
+          ]
         },
         {
-          "text": "The camera, the microphone and the screen are read only while you record or dictate, after your browser or system has asked you. A recording goes into your document and nowhere else. Of what you dictate, only the words go in; the sound is not kept.",
+          "text": "The camera, the microphone and the screen are read only while you record, dictate or scan a QR code with the camera, after your browser or system has asked you. A recording goes into your document and nowhere else. Of what you dictate, only the words go in; the sound is not kept.",
           "src": [
             "docs/spec/stt.md › 9. Docs: Dictate",
-            "docs/spec/video.md › 15. Screen recording and zooms"
+            "docs/spec/video.md › 15. Screen recording and zooms",
+            "docs/spec/tools.md › 10. QR code (Read)"
           ]
         }
       ]

@@ -1051,6 +1051,7 @@ export const vi = {
   appWatchValue: 'Giá trị',
   appWatchFormula: 'Công thức',
   appGroupCalculation: 'Tính toán',
+  appCalculating: 'Đang tính toán…',
   appCalculationOptions: 'Tùy chọn tính toán',
   appCalculationOptionsTitle: 'Tính toán lại tự động hoặc thủ công',
   appCalcAuto: 'Tự động',

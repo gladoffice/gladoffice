@@ -101,15 +101,15 @@
   }
   function setValueFilter(index: number, op: PivotValueFilterOption['op'] | ''): void {
     const previous = values[index]?.filter
+    // no key at all: the value is then again the one the PivotTable has
+    if (op === '') return void delete values[index]?.filter
     updateValue(index, {
       filter:
-        op === ''
-          ? undefined
-          : op === 'top'
-            ? { op, count: previous?.count ?? 10 }
-            : op === 'greaterThan'
-              ? { op, from: previous?.from ?? 0 }
-              : { op, from: previous?.from ?? 0, to: previous?.to ?? 100 },
+        op === 'top'
+          ? { op, count: previous?.count ?? 10 }
+          : op === 'greaterThan'
+            ? { op, from: previous?.from ?? 0 }
+            : { op, from: previous?.from ?? 0, to: previous?.to ?? 100 },
     })
   }
 

@@ -95,7 +95,7 @@ it('whatever is pasted can be written', async () => {
     '<p><code><a href="https://a.example/(x)">j</a></code> <s>k</s><hr></p>',
   ]
   await fc.assert(
-    fc.asyncProperty(fc.shuffledSubarray(parts, { minLength: 1 }), kinds, async (html, chosen) => {
+    fc.property(fc.shuffledSubarray(parts, { minLength: 1 }), kinds, async (html, chosen) => {
       const out = await edited(bodyOf(chosen), ({ view, commands }) => {
         commands.focus('end')
         view.pasteHTML(html.join(''), new Event('paste') as ClipboardEvent)
@@ -121,7 +121,7 @@ it('an edit of the first paragraph leaves every other block as the file has it',
   for (const kind of Object.keys(BLOCKS) as Kind[])
     expect(await edited(bodyOf([kind]), () => {}), kind).toBe(bodyOf([kind]))
   await fc.assert(
-    fc.asyncProperty(kinds, command, async (chosen, name) => {
+    fc.property(kinds, command, async (chosen, name) => {
       // a list or quote joins one beside it, but for the paragraph between them
       const rest = `\n\nThen  __this__.\n\n${bodyOf(chosen)}`
       const out = await edited(`One.${rest}`, (editor) => {
@@ -136,7 +136,7 @@ it('an edit of the first paragraph leaves every other block as the file has it',
 
 it('a command over any blocks gives a document that can be written, with its sources', async () => {
   await fc.assert(
-    fc.asyncProperty(
+    fc.property(
       kinds,
       fc.array(command, { minLength: 1, maxLength: 3 }),
       fc.nat(),

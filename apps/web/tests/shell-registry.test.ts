@@ -77,7 +77,7 @@ it('every document kind is one registry entry read by the routes, Home and the b
   expect(listHomeCards(true, true, true)).toEqual([
     ...ids.filter((id) => id !== 'subtitles'),
     'viewers',
-    'convert',
+    'tools',
   ])
   const words = en as Record<string, string>
   for (const card of homeCardRegistry) {
@@ -110,11 +110,11 @@ it('every document kind is one registry entry read by the routes, Home and the b
 })
 
 it('the page cards are registry entries', async () => {
-  // docs/spec/shell.md, Batch convert page: Other viewers/editors, then Batch convert
+  // docs/spec/shell.md, Tools card: Other viewers/editors, then Tools
   expect(homePageCards.map(({ id, route, icon }) => [id, route, icon])).toEqual([
     ['content', '#/content', 'newspaper'],
     ['viewers', '#/viewers', 'eye'],
-    ['convert', '#/convert', 'convert'],
+    ['tools', '#/tools', 'wrench'],
   ])
   const words = en as Record<string, string>
   for (const card of homePageCards) {
@@ -157,6 +157,41 @@ it("editor-preload.json keeps Code & Text's and Audio's shortcuts lists on use, 
     expect(matches(kindBuild[kind].onUseAfterOpen, id), kind).toBe(true)
     expect(matches(kindBuild[kind].likelyAfterOpen, id), kind).toBe(false)
   }
+})
+
+it("what runs the AI's text ops is out of Code's first open and kept for a first offline use", () => {
+  const source = (name: string) =>
+    readFileSync(new URL(`../../code/src/agent/${name}.ts`, import.meta.url), 'utf8')
+  for (const name of ['surface', 'tools', 'text-ops'])
+    expect(source(name), name).not.toMatch(
+      /^(?:import|export|\}) (?!type )[^\n]*'(?:\.\/text-apply|@gladoffice\/tools-core\/[^']*)'/m,
+    )
+  const id = '/repo/apps/code/src/agent/text-apply.ts'
+  expect(kindBuild.code.onUseAfterOpen?.some(({ module }) => module.test(id))).toBe(true)
+})
+
+// docs/spec/fly-through.md, 7 (Offline)
+it('what a fly-through loads to be drawn or exported is kept for a first offline use, but for WebGL', () => {
+  const root = new URL('../../../', import.meta.url)
+  const lightField = 'packages/artboard/src/lightfield/draw.ts'
+  const webgl = ['space/webgl', 'space/bodies/maps', 'model/live']
+  const loaders = ['load', 'load-art', 'shot', 'pptx', 'canvas/pptx', 'road/index', 'space/index']
+  const parts = [...loaders, 'model/layer'].flatMap((name) => {
+    const file = new URL(`packages/artboard/src/fly-through/${name}.ts`, root)
+    const source = readFileSync(file, 'utf8').replaceAll(/typeof import\([^)]*\)/g, '')
+    return [...source.matchAll(/import\('(\.[^']+)'\)/g)].map(([, path]) =>
+      new URL(`${path}.ts`, file).href.slice(root.href.length),
+    )
+  })
+  expect(parts).toContain(lightField)
+  const own = (name: string) => `packages/artboard/src/fly-through/${name}.ts`
+  expect(parts).toEqual(expect.arrayContaining([...webgl, 'slide-faces', 'fixed/index'].map(own)))
+  for (const kind of ['design', 'slides'] as const)
+    for (const part of parts)
+      expect(
+        kindBuild[kind].onUseAfterOpen!.some(({ module }) => module.test(`/repo/${part}`)),
+        `${kind}: ${part}`,
+      ).toBe(!webgl.map(own).includes(part))
 })
 
 it("editor-preload.json lists the website parts for design and not for slides, and Docs' text parts as likely", () => {

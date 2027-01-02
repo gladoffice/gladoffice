@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { OpGroup } from '../op-docs'
 import layoutOps from './guide/layout-ops.md?raw'
+import recolorDeck from './guide/recolor-deck.md?raw'
 import setChart from './guide/set-chart.md?raw'
 
 const blocks = (md: string) => md.slice(md.indexOf('### '))
@@ -11,6 +12,9 @@ const ADD_CHART_ROWS = `\
 | dataLabels  | boolean | Default false; true writes each value on its bar, point or slice |
 | dataLabelFmt | string | Data label number format, e.g. 0% |
 | valAxisFmt | string | Value axis number format, e.g. 0.0% |
+| gapWidthPct | number | Gap between bars, % of a bar's width (0..500, default 150; 50 draws thick bars) |
+| catAxisTitle, valAxisTitle | string | Axis titles |
+| catAxisHidden, valAxisHidden | boolean | Hide an axis with its labels: the value axis where \`dataLabels\` say the numbers |
 | fontSize    | number, pt | Chart text (axes, legend, labels) 6..72; default 10 pt, small on a slide: 14 to 18 reads from the back of a room |
 | color       | \`"#RRGGBB"\` | Chart text color; default the theme's text color (set a light one on a dark slide) |
 | fontFamily  | string | Chart text typeface; default the theme's |
@@ -57,6 +61,7 @@ export const GUIDE_EDITS: [OpGroup, string | RegExp, string][] = [
     'Matches that span two differently formatted runs are not\nreplaced.\n',
     'Common beginnings and ends stay in their runs. The changed middle takes its first run’s formatting. A middle crossing link targets is skipped. Speaker notes, chart and SmartArt text stay as they are: `remaining` in\nthe answer names where the text is still found (change notes with `setNotes`).\n',
   ],
+  ['deck', '### replaceFont', `${blocks(recolorDeck)}\n### replaceFont`],
   ['deck', 'Restrict to one page ', 'Restrict to one page (0-based index) '],
   [
     'deck',
@@ -97,7 +102,7 @@ export const GUIDE_EDITS: [OpGroup, string | RegExp, string][] = [
   [
     'insert',
     'holeSizePct?}`',
-    'holeSizePct?,legend?,dataLabels?,dataLabelFmt?,valAxisFmt?,fontSize?,color?,fontFamily?,barDir?}`',
+    'holeSizePct?,legend?,dataLabels?,dataLabelFmt?,valAxisFmt?,gapWidthPct?,catAxisTitle?,valAxisTitle?,catAxisHidden?,valAxisHidden?,fontSize?,color?,fontFamily?,barDir?}`',
   ],
   [
     'insert',

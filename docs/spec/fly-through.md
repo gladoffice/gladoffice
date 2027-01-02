@@ -1078,6 +1078,13 @@ the fly-through).
   writer (`fly-through/sanitize.ts`, `fly-through/edit.ts`), the hosts' `fly-through/shot.ts` and the names
   (`fly-through/names.ts`). The first-open budgets (`firstOpenMs` in `kindBuild`) are unchanged.
 - The runtimes' budgets: 5.
+- **Offline.** What draws the kinds, their stills and the slides' pictures (58 KB Brotli) is fetched
+  while idle with the on-use parts of Slides and Design (`artboardOnUse`,
+  apps/web/src/kind-build-rules.ts), so the first drawing of a fly-through and its first export to
+  PowerPoint work offline. What needs three.js (190 KB: a 3D space's objects and bodies, the live 3D
+  model) is not kept, as for 3D models elsewhere: offline it is there only once it was drawn online;
+  a model fly-through is exported from its stops' posters, where they are up to date. Acceptance (`apps/web/tests/shell-registry.test.ts`):
+  `what a fly-through loads to be drawn or exported is kept for a first offline use, but for WebGL`.
 
 ## 8. Acceptance
 
@@ -1413,17 +1420,17 @@ interface SpaceFlyThrough extends FlyThroughBase {
 a CLI video shows the planets` (`packages/cli/tests/design-page-maps.test.ts`).
 - **City stops.** A stop's `globe` puts the camera over the first Earth at `lat`, `lon`,
   `alt` units above the surface (absent `0.6 × radius`), looking at the point, north up.
-  `name` is the label the ops and the panel show. The city table (`fly-through/space/cities.ts`,
-  about 250 capitals and large cities: English name, aliases, lat, lon; data from public
+  `name` is the label the ops and the panel show. The city table (`packages/geo/src/cities.ts`,
+  about 320 capitals and large cities: English name, aliases, lat, lon; data from public
   domain sources) is used by the panel's search and the ops, never by a runtime. The
   document keeps the stable English `name`; the panel lists, searches and shows a city by
-  its name in the interface language (a set of its own, `fly-through/space/city-names/`, one
+  its name in the interface language (a set of its own, `packages/geo/src/city-names/`, one
   `<lang>.ts` per language, English name → local name, loaded with the panel through
   `lazyStrings`; English has no table), and the search ranks with
   `@gladoffice/i18n/search-rank` over the local name, the English name and the aliases.
   The ops take the English name or an alias. Acceptance: `in zh the picker finds a city by
 its local name, shows it so, and the document keeps the English name` (`sections.test.ts`,
-  also ru and ar), `searchCities` by a local name (`city-names/index.test.ts`).
+  also ru and ar), `searchCities` by a local name (`packages/geo/tests/city-names.test.ts`).
 - **Places on the globe** (owner decision, 2026-11-28). Besides the cities the same search
   finds **countries and regions** (about 230, from Natural Earth admin-0, public domain), the
   **seven continents** (Africa, Antarctica, Asia, Europe, North America, Oceania, South

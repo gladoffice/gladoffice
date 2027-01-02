@@ -59,7 +59,7 @@ export function describePictures(template, altOf) {
       if (el.type !== 'image' || !(el.alt === undefined || hasLibraryAlt(el))) continue
       // a template in the editor has its pictures' addresses already, and their names beside them
       const name = assetName(el.src) ?? el.picture ?? ''
-      if (!name && !el.alt) continue
+      if (!name && el.alt === undefined) continue
       const key = `${page}/${el.id}#alt`
       wanted.push({ key, name })
       setLibraryAlt(el, altOf(name, key))

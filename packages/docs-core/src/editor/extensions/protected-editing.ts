@@ -25,7 +25,7 @@ import {
   setActiveSubEditor,
 } from '../active-editor'
 import { inlineToRuns, runsToInline, textboxParaSignature, type PmNode as PmJson } from '../convert'
-import { boxStillEmpty, fieldTextPatch } from '../convert/save-patches'
+import { boxStillEmpty, fieldTextPatch } from '../convert/typed-in-place'
 import { formulaLatex, inlineMathML } from '../equation'
 import { notExported } from '../not-exported'
 import { namePastedMissing } from '../paste-source'
@@ -703,7 +703,8 @@ export function mountTextboxEditors(
   const measureBox = (index: number) => {
     const el = boxEls[index]
     const minHeight = minHeights[index]
-    if (!el || !minHeight) return
+    // turned text runs out at the side: its height is the length of its lines
+    if (!el || !minHeight || knownBoxes?.[index]?.vert) return
     const borderHeight = el.offsetHeight - el.clientHeight
     el.style.height = 'auto'
     const naturalHeight = Math.ceil(el.scrollHeight + borderHeight)

@@ -13,6 +13,28 @@ fn bonds_excel() {
     check_cases(include_str!("../../../../../sheets-core/tests/bonds-excel.json"));
 }
 
+#[test]
+fn east_asian_text() {
+    check_cases(include_str!("../../../../../sheets-core/tests/east-asian-text.json"));
+}
+
+#[test]
+fn east_asian_text_held() {
+    let mut m = new_empty_model();
+    for (i, formula) in [
+        // half a letter, a start behind full-width letters, katakana
+        "LEFTB(\"中文\",3)", "RIGHTB(\"中文\",1)", "MIDB(\"中文ab\",3,2)", "ASC(\"カ\")", "LENB(B1:B3)",
+        // other marks in a Japanese Excel, dates only some regions read
+        "JIS(\"\\\")", "DATEVALUE(\"2024年5月1日\")", "VALUE(\"２０２４年５月\")", "DATEVALUE(\"2024년 5월 1일\")",
+    ].iter().enumerate() {
+        m._set(&format!("A{}", i + 1), &format!("=IFERROR({formula},0)"));
+    }
+    evaluate_import(&mut m);
+    for row in 1..=9 {
+        assert_eq!(m._get_text(&format!("A{row}")), "#NAME?", "{row}");
+    }
+}
+
 fn check_cases(json: &str) {
     let table: serde_json::Value = serde_json::from_str(json).unwrap();
     let mut m = new_empty_model();

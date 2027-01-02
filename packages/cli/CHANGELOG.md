@@ -4,6 +4,12 @@
 
 ## Unreleased
 
+- Formulas: `sheet read`, `create` and the conversions compute ASC, DBCS, LENB, LEFTB, RIGHTB, MIDB, REPLACEB, FINDB and SEARCHB as the Sheets editor does; they were `#NAME?`.
+- Formulas: JIS is computed, and VALUE and DATEVALUE read full-width digits and marks (`１２３`). A date in Chinese, Japanese or Korean words in VALUE or DATEVALUE keeps the file's result, as it depends on the computer's region; it became `#VALUE!`.
+- `convert` of a Word document to HTML or Markdown keeps Chinese, Japanese and Korean list numbers; they became `1.`, `2.`.
+- `convert` of a Word document to HTML keeps first-line indents and emphasis marks. To Markdown, which has no form for emphasis marks, it says that they were left out (`formatting_dropped`).
+- `convert` of a workbook to HTML: a right-to-left sheet has column A at the right, and Arabic and Hebrew cells read from the right.
+
 ### Breaking
 
 - The schemas and refusals of the `sound` fields (`design apply`, `slides apply`, `audio apply` and their MCP tools) no longer list the built-in sounds' ids: `sound` is a string, and an unknown id is refused with the nearest one. `guide audio sounds --query "door"` (MCP `guide` with topic `sounds` and `query`) finds ids by words or category, with each sound's length, peak and band; `guide audio sound` keeps the synthesizer's recipes only. The ids themselves are unchanged.
@@ -67,6 +73,10 @@
 
 ### Added
 
+- `everyday <calc|percent|loan|units|zones|dates|holidays|qr_make|qr_read>` (MCP `everyday` with `name`, `input` and `out`): exact sums, percentages, loans, units, the time in other places, days between, working days and ages, the public holidays of 247 countries and regions, and QR codes made (SVG, PNG) and read from a picture. Nothing is asked of a server. `guide everyday` has the fields.
+- `text apply` (MCP `text_apply`): `changeCase`, `sortLines`, `removeDuplicateLines`, `removeEmptyLines` and `trimLines`, each for all lines or a range. `text read --json` (MCP `text_read`): `counts`, the file's words, characters, sentences, paragraphs and reading time.
+- `sheet apply` (MCP `sheet_apply`): `editChart`'s `trendlines` also takes `{"type": "movingAverage", "period": 3}`, `{"type": "polynomial", "order": 2}` and the types `exponential`, `logarithmic` and `power`, with `showEquation` and `showRSquared`.
+- `sheet apply` (MCP `sheet_apply`): `editChart` takes `errorBars`, by series index: `{"0": {"type": "standardError"}}`, also `standardDeviation`, `percentage` and `fixedValue` with a `value`, and `direction`; `"none"` removes them.
 - `convert plan.docx --to glad --width 1080 --height 1920` (also `.md`, `--to video`; MCP `convert` `width`, `height`) makes the plain slides portrait, for a phone. Without them they stay 1920 × 1080.
 - `design apply` (MCP `design_apply`): `setPage`'s `post` takes `slug`, an article's address `blog/<slug>/`. Without it the article keeps the one it has; a new one gets it from its title when the website is first published, and `publish` writes it into the file.
 - `tts` and the `tts` ops take the voice `robot`: Chinese and English in a machine's voice made by code alone, without the speech files. Where those are missing, the refusal names it.

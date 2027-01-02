@@ -257,6 +257,8 @@ export class EditorState {
   large: LargeView | null | undefined
   /** its code did not load */
   noLarge = false
+  /** the canvas holds something else than the document: a preview, the picture under a Move drag */
+  previewed: boolean | 'move' = false
   /** the timer that puts idle layers to rest (./rest-layers) */
   resting: ReturnType<typeof setTimeout> | undefined
   /** the picture's size at the last change */
@@ -278,6 +280,8 @@ export class EditorState {
   /** Patch's drag from the selection to its source, and the offset so far */
   patchDrag: { from: Point; d: Point } | null = null
   frame = 0
+  /** the frame that draws emptied canvases again (./canvas, emptied) */
+  refill = 0
   /** bumps at every redraw: what a tool has pending is read again then (Undo and Redo) */
   ticks = $state(0)
   /** the marquee's corners; Shift while dragging keeps it square */

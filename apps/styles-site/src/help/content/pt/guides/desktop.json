@@ -39,13 +39,13 @@
           "text": "Tudo o que um documento precisa para ser aberto, convertido e salvo está no aplicativo: o conversor de documentos, o reconhecimento de texto em todos os 21 idiomas e **Remover plano de fundo**. Nada disso é baixado no primeiro uso."
         },
         {
-          "text": "A **Redução de ruído inteligente** do editor de imagens e o reconhecimento de fala (**Transcrever fala…**, **Ditar**), porém, baixam o modelo do site do GladOffice no primeiro uso. Para o reconhecimento de texto e o de fala, o aplicativo oferece, em um computador com memória livre suficiente, um modelo maior que comete menos erros. A ferramenta mostra o tamanho dele e não baixa nada até você concordar; você pode removê-lo depois em Configurações."
+          "text": "A **Redução de ruído inteligente** do editor de imagens e o reconhecimento de fala (**Transcrever fala…**, **Ditar**), porém, baixam o modelo do site do GladOffice no primeiro uso. O mesmo vale para a tradução de um documento sem provedor de IA. Para o reconhecimento de texto e o de fala, o aplicativo oferece, em um computador com memória livre suficiente, um modelo maior que comete menos erros. A ferramenta mostra o tamanho dele e não baixa nada até você concordar; você pode removê-lo depois em Configurações."
         },
         {
           "text": "Os modelos, as imagens da biblioteca e as fontes do GladOffice continuam vindo dos sites do GladOffice no primeiro uso e ficam no cache do aplicativo. Um documento que usa apenas as fontes do seu sistema e nenhuma imagem da biblioteca funciona totalmente sem conexão."
         },
         {
-          "text": "Em **Configurações**, **Uso offline** baixa antecipadamente modelos, imagens e fontes. **Trabalhar totalmente offline (sem rede)** interrompe toda solicitação à internet, inclusive a busca por atualizações."
+          "text": "Em **Configurações**, **Uso offline** baixa antecipadamente modelos, imagens e fontes. A opção “Essencial” deixa de fora as imagens grandes. Sem conexão, versões pequenas aparecem no lugar delas. **Trabalhar totalmente offline (sem rede)** interrompe toda solicitação à internet, inclusive a busca por atualizações."
         },
         {
           "text": "Abrir e Salvar usam as caixas de diálogo do seu sistema, e Salvar grava no arquivo que você abriu. O aplicativo lê e grava apenas os arquivos e as pastas que você escolheu."

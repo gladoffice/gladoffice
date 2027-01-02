@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { PAGE_MARK, parseDocx } from '../src/index'
 import { buildDocx } from './helpers/build-docx'
@@ -104,6 +106,48 @@ describe('footer content inside a VML textbox', () => {
     expect(parsed.footerParas!.flatMap((p) => p.runs.map((r) => r.text)).join('')).toBe(
       `\u2014 ${PAGE_MARK} \u2014`,
     )
+  })
+
+  it('a footer text box keeps the fill and the outline of its shape', async () => {
+    const A = 'http://schemas.openxmlformats.org/drawingml/2006'
+    const WPS = 'http://schemas.microsoft.com/office/word/2010/wordprocessingShape'
+    const boxOf = async (drawing: string) => {
+      const ns = `${FTR_NS} xmlns:wp="${A}/wordprocessingDrawing" xmlns:a="${A}/main" xmlns:wps="${WPS}"`
+      const xml = `${XML_DECL}<w:ftr ${ns}><w:p><w:r>${drawing}</w:r></w:p></w:ftr>`
+      return (await parseWithFooter(xml)).footerParas!.find((p) => p.box)!.box!
+    }
+    const text = '<w:txbxContent><w:p><w:r><w:t>Band</w:t></w:r></w:p></w:txbxContent>'
+    const shape = (spPr: string, style = '') =>
+      '<w:drawing><wp:anchor behindDoc="0"><wp:positionH relativeFrom="page"><wp:posOffset>0</wp:posOffset>' +
+      '</wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionV>' +
+      `<wp:extent cx="952500" cy="381000"/><wp:wrapNone/><a:graphic><a:graphicData uri="${WPS}"><wps:wsp>` +
+      `<wps:spPr>${spPr}</wps:spPr>${style}<wps:txbx>${text}</wps:txbx><wps:bodyPr/></wps:wsp>` +
+      '</a:graphicData></a:graphic></wp:anchor></w:drawing>'
+    const solid = (val: string, more = '') =>
+      `<a:solidFill><a:srgbClr val="${val}">${more}</a:srgbClr></a:solidFill>`
+    const own = await boxOf(
+      shape(
+        `<a:prstGeom prst="roundRect"/>${solid('00B050', '<a:alpha val="40000"/>')}<a:ln w="19050">${solid('112233')}</a:ln>`,
+      ),
+    )
+    expect(own).toMatchObject({ fill: '00B050', fillAlpha: 0.4, prst: 'roundRect' })
+    expect(own).toMatchObject({ borderColor: '112233', borderWidthPx: 2 })
+    const style =
+      '<wps:style><a:lnRef idx="2"><a:srgbClr val="445566"/></a:lnRef>' +
+      '<a:fillRef idx="1"><a:srgbClr val="778899"/></a:fillRef></wps:style>'
+    expect(await boxOf(shape('', style))).toMatchObject({ fill: '778899', borderColor: '445566' })
+    const bare = await boxOf(shape('<a:noFill/><a:ln><a:noFill/></a:ln>', style))
+    expect([bare.fill, bare.borderColor]).toEqual([undefined, undefined])
+    const vml = (type: string, attrs: string) =>
+      `<w:pict><v:shapetype id="t" ${type}/><v:shape type="#t" style="position:absolute;width:75pt;height:30pt;margin-left:0;margin-top:0" ${attrs}>` +
+      `<v:textbox>${text}</v:textbox></v:shape></w:pict>`
+    const filled = await boxOf(vml('stroked="f"', 'fillcolor="#ff0000"'))
+    expect([filled.fill?.toUpperCase(), filled.borderColor]).toEqual(['FF0000', undefined])
+    expect((await boxOf(vml('filled="f"', 'fillcolor="#ff0000"'))).fill).toBeUndefined()
+    // Word writes a v:shapetype once, with the first shape of the part that uses it
+    const [type, shapeOfIt] = vml('fillcolor="#ff0000" stroked="f"', '').split('/>')
+    const typed = await boxOf(`${type}/></w:pict></w:r></w:p><w:p><w:r><w:pict>${shapeOfIt}`)
+    expect([typed.fill?.toUpperCase(), typed.borderColor]).toEqual(['FF0000', undefined])
   })
 
   it('an empty decorative textbox still contributes no footer paragraphs', async () => {

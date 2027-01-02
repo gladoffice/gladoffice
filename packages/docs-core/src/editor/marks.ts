@@ -32,6 +32,7 @@ import { parseTextOutlineAttr, textOutlineDecl } from './text-outline'
 import {
   charScaleXDecls,
   doubleStrikeDecl,
+  emphasisDecls,
   glowDecl,
   paperColorEffect,
   parseGlowAttr,
@@ -901,14 +902,7 @@ export const TextStyleMark = Mark.create({
     if (mark.attrs.bdr) styles.push(...runBorderDecls(String(mark.attrs.bdr)))
     if (mark.attrs.vertAlign === 'superscript') styles.push('vertical-align:super;font-size:0.75em')
     if (mark.attrs.vertAlign === 'subscript') styles.push('vertical-align:sub;font-size:0.75em')
-    if (mark.attrs.em) {
-      const em = String(mark.attrs.em)
-      const shape =
-        em === 'circle' ? 'open circle' : em === 'comma' ? 'filled sesame' : 'filled dot'
-      // Word renders Chinese emphasis marks (dot/underDot) below the text; comma/circle kenten go above
-      const pos = em === 'comma' || em === 'circle' ? 'over' : 'under'
-      styles.push(`text-emphasis:${shape}`, `text-emphasis-position:${pos} right`)
-    }
+    if (mark.attrs.em) styles.push(...emphasisDecls(String(mark.attrs.em)))
     if (mark.attrs.boldOff) styles.push('font-weight:normal')
     if (mark.attrs.italicOff) styles.push('font-style:normal')
     if (mark.attrs.vanish) styles.push('display:none')
@@ -930,6 +924,7 @@ export const TextStyleMark = Mark.create({
     if (mark.attrs.styleId) attrs['data-style'] = String(mark.attrs.styleId)
     // paraContentSpec's wrapper lets go of a line that has such a run (styles.css)
     if (mark.attrs.rtl || mark.attrs.cs) attrs['data-rtl'] = ''
+    if (mark.attrs.vertAlign) attrs['data-raised'] = ''
     {
       const ink = fillInk(shading)
       if (ink) attrs['data-ink'] = ink

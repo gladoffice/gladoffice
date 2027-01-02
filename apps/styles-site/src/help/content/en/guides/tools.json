@@ -1,0 +1,207 @@
+{
+  "title": "Calculator, QR codes, time zones and holidays | GladOffice",
+  "description": "The Tools page of GladOffice: a calculator, QR codes, time zones, a timer, public holidays and date sums, units and text tools, and shortcuts for PDFs and pictures.",
+  "h1": "Tools",
+  "lead": "The Tools page has seven small tools for everyday questions, Batch convert, and shortcuts to what the editors do with a file.",
+  "glyph": "layout-grid",
+  "sections": [
+    {
+      "h2": "Find the tools",
+      "list": [
+        {
+          "text": "**Tools** is the last card on Home. **Commands** (Ctrl+K, ⌘K on a Mac) also finds each tool, by its name or by what you need, such as “stopwatch” or “loan”.",
+          "src": ["docs/spec/shell.md › Tools card", "docs/spec/tools.md › 1. The page (Commands)"]
+        },
+        {
+          "text": "Every tool has an address that you can bookmark, such as `gladoffice.com/#/tools/calculator`.",
+          "src": [
+            "docs/spec/tools.md › 1. The page (Addresses)",
+            "apps/web/src/tools/registry.ts tools"
+          ]
+        },
+        {
+          "text": "What you type into a tool stays while GladOffice is open and is not stored. Your device does remember timers, the cities you added, the last units and the country or region you chose.",
+          "src": [
+            "docs/spec/tools.md › 1. The page (What is typed stays)",
+            "docs/spec/tools.md › 6. Units",
+            "docs/spec/tools.md › 7. Time zones",
+            "docs/spec/tools.md › 9. Dates",
+            "apps/web/src/tools/timer/timers.svelte.ts COUNTDOWNS, STOPWATCH"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "Work on files",
+      "list": [
+        {
+          "text": "**Batch convert** is the largest tile; [Getting started](guides/getting-started) says what it does. Files you drop anywhere on the Tools page go into its list.",
+          "src": ["docs/spec/tools.md › 1. The page (Files)"]
+        },
+        {
+          "text": "**Merge PDFs** asks for PDF files and opens one new PDF made from them in the [PDF app](apps/pdf).",
+          "src": ["docs/spec/tools.md › 2. Shortcuts", "apps/web/src/tools/shortcuts.ts mergePdfs"]
+        },
+        {
+          "text": "**Compress pictures** opens Batch convert, set to save smaller copies of your pictures as WebP. Set **Quality** and **Resize**, then add the pictures.",
+          "src": ["docs/spec/tools.md › 2. Shortcuts", "apps/web/src/tools/shortcuts.ts shortcuts"]
+        },
+        {
+          "text": "**Remove background** and **Text from a picture** ask for a picture, open it in the [Image app](apps/image) and start that function there.",
+          "src": ["docs/spec/tools.md › 2. Shortcuts", "apps/web/src/tools/shortcuts.ts openAt"]
+        },
+        {
+          "text": "**Text from a recording** asks for a sound file, opens it in the [Audio app](apps/audio) and starts **Transcribe speech…**.",
+          "src": ["docs/spec/tools.md › 2. Shortcuts", "apps/web/src/tools/shortcuts.ts openAt"]
+        }
+      ]
+    },
+    {
+      "h2": "Calculator",
+      "list": [
+        {
+          "text": "The **Calculator** tab works out a line with brackets and percentages and shows the result as you type. It counts exactly: 0.1 + 0.2 is 0.3. A percentage after + or − is taken of the amount before it, so 200 + 10 % is 220.",
+          "src": ["docs/spec/tools.md › 5. Calculator (Exact numbers, Expressions)"]
+        },
+        {
+          "text": "Press = or Enter to keep a result. **Last results** lists the newest 20; click one to use it again.",
+          "src": ["docs/spec/tools.md › 5. Calculator (The line and its result)"]
+        },
+        {
+          "text": "**Percent** answers four questions: a percentage of an amount, one number as a percentage of another, the change from one value to another, and a price less a discount.",
+          "src": [
+            "docs/spec/tools.md › 5. Calculator (Percent)",
+            "apps/web/src/tools/calculator/locales/en.ts"
+          ]
+        },
+        {
+          "text": "**Loan** works out the monthly payment from the amount, or the amount from the payment, and the interest in all. It reckons with equal payments at the end of each month and without fees, so a bank's figure can differ a little.",
+          "src": [
+            "docs/spec/tools.md › 5. Calculator (Loan)",
+            "apps/web/src/tools/calculator/locales/en.ts loanNote"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "QR code",
+      "list": [
+        {
+          "text": "**Make** draws a code for a text or web address, a Wi-Fi network or a contact while you type. Save it as PNG or SVG, or copy the picture.",
+          "src": ["docs/spec/tools.md › 10. QR code (Make)"]
+        },
+        {
+          "text": "A Wi-Fi code contains the password, and everybody who scans the code can read it.",
+          "src": ["docs/spec/tools.md › 10. QR code (Make)"]
+        },
+        {
+          "text": "**Error correction** sets how much of the code may be dirty or covered, from 7% to 30%. More makes the code denser.",
+          "src": [
+            "docs/spec/tools.md › 10. QR code (Make)",
+            "apps/web/src/tools/qr/locales/en.ts levelNote"
+          ]
+        },
+        {
+          "text": "**Read** finds the codes in a picture you choose, drop or paste, or reads one with the camera after you press **Use camera**. The camera's picture stays on your device.",
+          "src": ["docs/spec/tools.md › 10. QR code (Read)"]
+        },
+        {
+          "text": "A web address in a code never opens by itself. The tool first shows the site it really leads to in large letters.",
+          "src": ["docs/spec/tools.md › 10. QR code (What a code says)"]
+        }
+      ]
+    },
+    {
+      "h2": "Time zones",
+      "list": [
+        {
+          "text": "**Time zones** shows the same moment in several cities, yours first. Add others by typing a city, a country or a region.",
+          "src": ["docs/spec/tools.md › 7. Time zones (Cities)"]
+        },
+        {
+          "text": "The times follow the clock until you choose a date or time or drag the slider; **Now** goes back. A city whose clocks change within two weeks of that date says so.",
+          "src": ["docs/spec/tools.md › 7. Time zones (Moment, Each city)"]
+        },
+        {
+          "text": "The hours that are working hours (9:00 to 18:00) in all the cities are marked, which helps to find a time for a call. **Copy this moment in all cities** gives you the times as text.",
+          "src": [
+            "docs/spec/tools.md › 7. Time zones (Working hours, Copy)",
+            "apps/web/src/tools/zones/locales/en.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "Timer",
+      "list": [
+        {
+          "text": "**Countdown** runs several timers side by side, each up to 99:59:59. They keep the right time when the computer sleeps or the page is reloaded.",
+          "src": ["docs/spec/tools.md › 8. Timer (Measured against the clock, Countdown)"]
+        },
+        {
+          "text": "At the end a chime sounds, unless **Sound at the end** is off. **Notification at the end** also tells you when GladOffice is out of sight; your browser asks for permission first. GladOffice must stay open for either.",
+          "src": ["docs/spec/tools.md › 8. Timer (The end, Notification at the end)"]
+        },
+        {
+          "text": "**Stopwatch** measures to the hundredth of a second and lists laps. **Full screen** shows a countdown or the stopwatch as large as fits and keeps the screen on while it runs.",
+          "src": ["docs/spec/tools.md › 8. Timer (Full screen, Stopwatch)"]
+        }
+      ]
+    },
+    {
+      "h2": "Dates and public holidays",
+      "list": [
+        {
+          "text": "**Calendar** shows a month or a year with the public holidays of the **Country or region** you choose, out of 247, and of a state or area where it has its own.",
+          "src": [
+            "docs/spec/tools.md › 9. Dates (Country or region, Calendar)",
+            "docs/spec/holidays.md"
+          ]
+        },
+        {
+          "text": "For Mainland China it also marks the make-up working days, as far ahead as they are announced. A holiday that depends on the moon is marked approximate, because it can still move by a day or so.",
+          "src": [
+            "docs/spec/tools.md › 9. Dates (Calendar)",
+            "docs/spec/holidays.md › The files",
+            "apps/web/src/tools/dates/locales/en.ts approximateNote"
+          ]
+        },
+        {
+          "text": "**Days between** counts the days from one date to another, also in weeks, in months and as working days without weekends and public holidays.",
+          "src": ["docs/spec/tools.md › 9. Dates (Days between)"]
+        },
+        {
+          "text": "**Add or take away** gives the date a number of years, months, weeks, days or working days before or after another. **Age** gives an age on any day and the next birthday.",
+          "src": ["docs/spec/tools.md › 9. Dates (Add or take away, Age)"]
+        }
+      ]
+    },
+    {
+      "h2": "Units",
+      "paragraphs": [
+        "**Units** converts length, weight, temperature, area, volume, speed and data. Type on either side, and the same amount shows below in every other unit of that kind. US and UK measures with the same name, such as pints and gallons, are separate units."
+      ],
+      "src": ["docs/spec/tools.md › 6. Units", "apps/web/src/tools/units/locales/en.ts"]
+    },
+    {
+      "h2": "Text",
+      "list": [
+        {
+          "text": "**Count and change** counts words, characters, sentences, paragraphs and lines and estimates the reading time. Its buttons change upper and lower case, sort lines, remove duplicate or empty lines and trim spaces; **Undo** takes each change back.",
+          "src": [
+            "docs/spec/tools.md › 11. Text (Counts, Case, Lines, Undo)",
+            "apps/web/src/tools/text/locales/en.ts"
+          ]
+        },
+        {
+          "text": "**Compare** shows two texts line by line and marks the lines and words that differ. To compare Word documents, use Compare in the [Document app](apps/doc).",
+          "src": [
+            "docs/spec/tools.md › 11. Text (Compare)",
+            "apps/styles-site/src/help/content/en/apps/doc.json Comments, tracked changes and Compare"
+          ]
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/shortcuts", "guides/desktop"]
+}

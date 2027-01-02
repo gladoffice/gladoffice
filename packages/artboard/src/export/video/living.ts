@@ -129,13 +129,16 @@ function canvasOf(width: number, height: number): OffscreenCanvas | HTMLCanvasEl
 /**
  * A living picture's frames from the runtime, where this code runs (the worker or the
  * page); null without WebGL here (the page tries, then the still shows: run.ts). Each frame
- * is drawn on one canvas, which the frame loop draws before it asks for the next.
+ * is drawn on one canvas from `make`, which the frame loop draws before it asks for the next.
  */
-export async function livingReader(clip: LivingClip): Promise<LivingReader | null> {
+export async function livingReader(
+  clip: LivingClip,
+  make = canvasOf,
+): Promise<LivingReader | null> {
   try {
     const runtime = await loadLivingRuntime()
     if (!runtime || !(await runtime.prepare(clip.plan))) return null
-    const canvas = canvasOf(clip.width, clip.height)
+    const canvas = make(clip.width, clip.height)
     return {
       async frame(seconds) {
         const t = livingClock(clip.plan, seconds)

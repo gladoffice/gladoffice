@@ -33,7 +33,7 @@ async function consolidate(
   const b = parityWorkbook(cells, true)
   books.push(b)
   b.select('D1')
-  expect(handleCreateConsolidate(b.data, { fn, references, leftLabels: true })).toBeNull()
+  expect(await handleCreateConsolidate(b.data, { fn, references, leftLabels: true })).toBeNull()
   return b
 }
 const out = (b: ReturnType<typeof parityWorkbook>, rows: number) =>
@@ -121,6 +121,57 @@ describe('Consolidate by labels', () => {
       expect(out(b, 2)).toEqual([
         ['x', 8],
         ['y', 7],
+      ]),
+    )
+  })
+
+  it('a formula past 8,192 characters, and a write something else refuses, are said and change nothing', async () => {
+    const b = parityWorkbook({ 0: { 0: { v: 'x', t: 1 }, 1: { v: 1 } } }, true)
+    books.push(b)
+    b.select('D1')
+    const go = (references: string[]) =>
+      handleCreateConsolidate(b.data, { fn: 'average', references, leftLabels: true })
+    expect(await go(Array.from({ length: 60 }, () => 'A1:B1'))).toMatch(/8,192/)
+    expect(out(b, 1)).toEqual([[null, null]])
+    const gate = b.univerAPI.addEvent(b.univerAPI.Event.BeforeCommandExecute, (event) => {
+      if (event.id === 'sheet.command.set-range-values') event.cancel = true
+    })
+    expect(await go(['A1:B1'])).toBe('Unable to write the consolidation.')
+    gate.dispose()
+    expect(await go(['A1:B1'])).toBeNull()
+  })
+
+  it('waits for source rows that are not loaded yet, unless the dialog closes', async () => {
+    const b = parityWorkbook({ 0: { 0: { v: 'x', t: 1 }, 1: { v: 1 } } }, true)
+    books.push(b)
+    b.select('D1')
+    const sheetId = b.sheet.getSheetId()
+    const { flags } = b.state
+    Object.assign(b.state, {
+      file: { sheets: [{ id: sheetId, name: 'Data', rowCount: 2, columnCount: 2 }] },
+      loadedRanges: new Map([[sheetId, { startRow: 0, endRow: 0, startColumn: 0, endColumn: 1 }]]),
+    })
+    flags.preloadComplete = false
+    const fullLoad = vi.fn(async () => {
+      b.sheet.getRange('A2:B2').setValues([['y', 2]])
+      flags.preloadComplete = true
+    })
+    const go = (isOpen: boolean, load: () => Promise<void> = fullLoad) =>
+      handleCreateConsolidate(
+        b.data,
+        { fn: 'sum', references: ['A1:B2'], leftLabels: true },
+        { fullLoad: load, isOpen: () => isOpen },
+      )
+    expect(await go(true, async () => {})).toBe('This command needs the full workbook')
+    expect(await go(false)).toBeNull()
+    expect(out(b, 1)).toEqual([[null, null]])
+    flags.preloadComplete = false
+    expect(await go(true)).toBeNull()
+    expect(fullLoad).toHaveBeenCalledTimes(2)
+    await vi.waitFor(() =>
+      expect(out(b, 2)).toEqual([
+        ['x', 1],
+        ['y', 2],
       ]),
     )
   })

@@ -5,7 +5,7 @@ import { readFileSync, realpathSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
-import { flagBool, parseArgs, type ParsedArgs } from './args'
+import { flagBool, parseArgs, watchFlags, type ParsedArgs } from './args'
 import { appendAudit } from './audit'
 import { withWrites } from './fs'
 import { failOnExit, failOnLevel } from './check'
@@ -15,6 +15,7 @@ import { docsCommand } from './commands/docs'
 import { gladdocCommand } from './commands/gladdoc'
 import { gladsheetCommand } from './commands/gladsheet'
 import { exportCommand } from './commands/export'
+import { everydayCommand } from './commands/everyday'
 import { createCommand } from './commands/create'
 import { designCommand } from './commands/design'
 import { guideCommand } from './commands/guide'
@@ -103,6 +104,7 @@ export function defaultRegistry(
     .register(gladsheetCommand)
     .register(designCommand)
     .register(textCommand)
+    .register(everydayCommand)
     .register(musicCommand)
   registry.register(with3d ? model3dCommand : model3dSearchCommand)
   if (withSvg) registry.register(svgCommand)
@@ -278,8 +280,16 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
       cwd: ctx.cwd,
     })
   try {
+    const unread = watchFlags(args)
     const failOn = failOnLevel(args, tool)
     const run = await withWrites(() => withOpenScope(ctx, () => runFingerprinted(def, args, ctx)))
+    // --force is a permission: a command that overwrites nothing has no use for it
+    const ignored = unread().filter((f) => f !== 'force' && f !== 'json')
+    if (ignored.length) {
+      const message = `${ignored.map((f) => `--${f}`).join(', ')} had no effect on this ${tool}`
+      if (json) warnings.push({ code: 'option_ignored', message })
+      else io.stderr(`warning: ${message}`)
+    }
     const result = warnings.length
       ? { ...run, warnings: [...(run.warnings ?? []), ...warnings] }
       : run
@@ -345,7 +355,8 @@ export function commandPath(def: CommandDef, first: string | undefined): string 
   return verb.test(def.usage) ? `${def.name} ${first}` : def.name
 }
 
-const SECRET_FLAG = /^--(password|api[-_]?key|token|secret)$/i
+// `everyday qr_make --wifi` holds a network's password
+const SECRET_FLAG = /^--(password|api[-_]?key|token|secret|wifi)$/i
 
 /** Secrets never reach the audit log; the flag stays so the call is still recognizable. */
 export function redactArgv(argv: readonly string[]): string[] {

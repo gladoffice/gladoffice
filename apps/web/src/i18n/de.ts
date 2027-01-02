@@ -98,6 +98,8 @@ export default {
   label_convert: 'Stapelkonvertierung',
   description_convert:
     'Viele Dateien auf einmal konvertieren: Dokumente, Tabellen, Bilder, Audio und mehr',
+  convertCompress:
+    'Komprimieren Sie Bilder, um die Dateigröße zu verringern. Passen Sie unten die Einstellungen „Qualität“ und „Größe ändern“ an und speichern Sie komprimierte Kopien. Die Originaldateien bleiben unverändert.',
   convertAddFiles: 'Dateien hinzufügen…',
   convertFiles: 'Zu konvertierende Dateien',
   convertRemove: '{name} entfernen',
@@ -339,6 +341,7 @@ export default {
   convertToPdfTimeout: 'Die Umwandlung von „{name}“ in PDF hat zu lange gedauert.',
   convertReasonCannot: 'Nicht konvertierbar',
   convertReasonOpenFailed: 'Diese Datei konnte nicht geöffnet werden',
+  convertReasonDamaged: 'Diese Datei ist beschädigt oder liegt nicht im Format {format} vor',
   convertReasonNotOffered: '{format} wird für diese Datei nicht angeboten',
   convertReasonTooLong: 'Die Konvertierung hat zu lange gedauert',
   convertSvgAsPicture:
@@ -398,6 +401,9 @@ export default {
   label_content: 'Website-Inhalte',
   description_content:
     'Artikel schreiben, Bilder austauschen, Word-Dateien importieren und auf Ihrer Website veröffentlichen',
+  label_tools: 'Werkzeuge',
+  description_tools:
+    'Stapelkonvertierung, Taschenrechner, QR-Codes, Kalender, Zeitfunktionen und mehr',
   label_movie: 'Video',
   action_movie: 'Neues Video',
   description_movie: 'Animierte Videos und Motion Graphics mit Zeitleiste und Ton',

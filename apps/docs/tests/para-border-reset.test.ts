@@ -56,6 +56,49 @@ describe('drawn borders on a list item', () => {
   })
 })
 
+describe('the box of a paragraph', () => {
+  const room = (style: CSSStyleDeclaration, ...names: string[]) =>
+    names.map((name) => style.getPropertyValue(`--doc-${name}`))
+
+  it('stands outside the indents, with a hanging first line inside', () => {
+    const borderLines = JSON.stringify({ l: { spacePt: 4, szPt: 0.5 }, r: { szPt: 3 } })
+    const hang = { indentLeft: 720, indentFirstLine: -360 }
+    const style = paraStyle({ borders: 'lr', borderLines, ...hang })
+    expect(room(style, 'ind-start', 'hang', 'gap-start', 'line-start')).toEqual([
+      '36pt',
+      '18pt',
+      '5.4pt',
+      '1px',
+    ])
+    expect(room(style, 'gap-end', 'line-end')).toEqual(['1.4pt', '4px'])
+    expect(style.getPropertyValue('margin-inline')).toContain('var(--doc-hang')
+    const filled = paraStyle({ shadingFill: 'FFFF00', ...hang })
+    expect(filled.getPropertyValue('margin-inline')).toContain('var(--doc-hang')
+    // right to left, the line at the right edge is the one before the text
+    const rtl = paraStyle({ borders: 'r', borderLines, bidi: true })
+    expect(room(rtl, 'line-start', 'line-end')).toEqual(['4px', ''])
+  })
+
+  it('leaves plain and listed paragraphs as they are', () => {
+    const plain = paraStyle({ indentLeft: 720 })
+    expect(plain.getPropertyValue('margin-inline-start')).toBe('36pt')
+    expect(room(listItemStyle({ borders: 'l' }), 'line-start')).toEqual([''])
+  })
+
+  it('is as much wider than its frame, whose width is that of the text', () => {
+    const frame = JSON.stringify({ wTwips: 3000, xTwips: 400, yTwips: 0, hAnchor: 'text' })
+    const style = paraStyle({ borders: 'lr', frame })
+    expect(style.width).toMatch(/^calc\(150\.00pt \+ var\(--doc-gap-start/)
+    expect(style.marginLeft).toMatch(/^calc\(20\.00pt - var\(--doc-gap-start/)
+    expect(paraStyle({ borders: 'tb', frame }).width).toBe('150pt')
+  })
+
+  it('a side reset to none gives up the room its style kept for it', () => {
+    const style = paraStyle({ borderReset: 'l' })
+    expect(room(style, 'line-start', 'gap-start')).toEqual(['0px', '0pt'])
+  })
+})
+
 describe('direct w:pBdr none over a style border', () => {
   it('emits an inline border-none for the reset sides only', () => {
     const style = paraStyle({ styleId: 'HDR', borderReset: 'b' })

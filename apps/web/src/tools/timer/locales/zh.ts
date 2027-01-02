@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  countdown: '倒计时',
+  stopwatch: '秒表',
+  timer: '计时器',
+  hours: '小时',
+  minutes: '分钟',
+  seconds: '秒',
+  start: '开始',
+  pause: '暂停',
+  goOn: '继续',
+  startOver: '重新开始',
+  moreTime: '增加{time}',
+  stopSound: '停止提示音',
+  remove: '移除此计时器',
+  endsAt: '{time}结束',
+  paused: '已暂停',
+  over: '时间到',
+  sound: '结束时播放提示音',
+  notification: '结束时发送通知',
+  notificationBlocked: 'GladOffice的通知已关闭。你可以在浏览器或电脑的设置中启用通知。',
+  fullScreen: '全屏',
+  leaveFullScreen: '退出全屏',
+  stop: '停止',
+  lap: '计次',
+  laps: '计次记录',
+  lapTime: '用时',
+  total: '总用时',
+  reset: '重置',
+} satisfies Record<keyof typeof en, string>

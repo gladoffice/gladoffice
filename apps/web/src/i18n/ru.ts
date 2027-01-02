@@ -97,6 +97,8 @@ export default {
   label_convert: 'Пакетное преобразование',
   description_convert:
     'Преобразование сразу многих файлов: документы, таблицы, изображения, звук и другое',
+  convertCompress:
+    'Уменьшите размер изображений. Настройте параметры «Качество» и «Изменить размер» ниже и сохраните сжатые копии. Исходные файлы останутся без изменений.',
   convertAddFiles: 'Добавить файлы…',
   convertFiles: 'Файлы для преобразования',
   convertRemove: 'Удалить {name}',
@@ -337,6 +339,7 @@ export default {
   convertToPdfTimeout: 'Преобразование «{name}» в PDF заняло слишком много времени.',
   convertReasonCannot: 'Невозможно преобразовать',
   convertReasonOpenFailed: 'Не удалось открыть этот файл',
+  convertReasonDamaged: 'Этот файл повреждён или имеет формат, отличный от {format}',
   convertReasonNotOffered: 'Формат {format} недоступен для этого файла',
   convertReasonTooLong: 'Преобразование заняло слишком много времени',
   convertSvgAsPicture:
@@ -393,6 +396,9 @@ export default {
   label_content: 'Содержимое сайта',
   description_content:
     'Написание статей, замена изображений, импорт файлов Word и публикация на своём сайте',
+  label_tools: 'Инструменты',
+  description_tools:
+    'Пакетное преобразование, калькулятор, QR-коды, календарь, инструменты для работы со временем и др.',
   label_movie: 'Видео',
   action_movie: 'Новое видео',
   description_movie: 'Анимация и моушн-графика с таймлайном и звуком',

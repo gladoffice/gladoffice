@@ -138,6 +138,12 @@
     cursor: pointer;
   }
 
+  @media (pointer: coarse) {
+    summary {
+      padding-block: 0.5rem;
+    }
+  }
+
   .options {
     display: flex;
     flex-direction: column;

@@ -50,6 +50,13 @@ export function parseGlowAttr(raw: string): TextGlow | undefined {
   }
 }
 
+/** w:em. Word draws Chinese marks (dot, underDot) below the text, comma and circle (kenten) above. */
+export function emphasisDecls(em: string): string[] {
+  const shape = em === 'circle' ? 'open circle' : em === 'comma' ? 'filled sesame' : 'filled dot'
+  const side = em === 'comma' || em === 'circle' ? 'over' : 'under'
+  return [`text-emphasis:${shape}`, `text-emphasis-position:${side} right`]
+}
+
 export function positionDecl(halfPoints: number): string {
   return `vertical-align:${halfPoints / 2}pt`
 }

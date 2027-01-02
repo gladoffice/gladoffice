@@ -98,6 +98,8 @@ export default {
   label_convert: 'Conversão em lote',
   description_convert:
     'Converta muitos arquivos de uma só vez: documentos, planilhas, imagens, áudio e mais',
+  convertCompress:
+    'Para reduzir o tamanho das imagens, ajuste a opção “Qualidade” e as dimensões abaixo e salve cópias compactadas. Os arquivos originais são preservados.',
   convertAddFiles: 'Adicionar arquivos…',
   convertFiles: 'Arquivos a converter',
   convertRemove: 'Remover {name}',
@@ -337,6 +339,7 @@ export default {
   convertToPdfTimeout: 'A conversão de “{name}” para PDF demorou demais.',
   convertReasonCannot: 'Não pode ser convertido',
   convertReasonOpenFailed: 'Não foi possível abrir este arquivo',
+  convertReasonDamaged: 'Este arquivo está danificado ou não está no formato {format}',
   convertReasonNotOffered: '{format} não está disponível para este arquivo',
   convertReasonTooLong: 'A conversão demorou demais',
   convertSvgAsPicture:
@@ -396,6 +399,9 @@ export default {
   label_content: 'Conteúdo do site',
   description_content:
     'Escrever artigos, trocar imagens, importar arquivos do Word e publicar no seu site',
+  label_tools: 'Ferramentas',
+  description_tools:
+    'Conversão em lote, calculadora, códigos QR, calendário, ferramentas de tempo etc.',
   label_movie: 'Vídeo',
   action_movie: 'Novo vídeo',
   description_movie: 'Vídeos animados e motion graphics, com linha do tempo e som',

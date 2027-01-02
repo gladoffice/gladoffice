@@ -1,0 +1,140 @@
+{
+  "title": "Write and edit your website's articles on GitHub | GladOffice",
+  "description": "Edit the articles and pictures of a website kept on GitHub, made with GladOffice, Astro, Hugo or Jekyll, and turn Word and Markdown files into articles.",
+  "h1": "Write a website's articles",
+  "lead": "**Website content** edits the articles and pictures of a website whose files are in your GitHub repository, whether you designed it in GladOffice or not. To put a design on the web in the first place, see [Publish a website](guides/publish-website).",
+  "glyph": "pen-line",
+  "sections": [
+    {
+      "h2": "Connect a website you already have",
+      "steps": [
+        {
+          "title": "Open Website content",
+          "text": "In the [Website & App](apps/site) app, choose File › **Connect a website…**, then **I have a website**.",
+          "src": [
+            "docs/spec/editors/website-app.md › Connect a website…",
+            "docs/spec/site-content.md › 1. The screens (A. Your websites)"
+          ]
+        },
+        {
+          "title": "Connect to GitHub",
+          "text": "In the web app, press **Open GitHub**, make a token for this website's repository and paste it. In the desktop app, press **Sign in with GitHub** instead.",
+          "src": ["docs/spec/site-content.md › 1. The screens (A. Your websites)"]
+        },
+        {
+          "title": "Choose your website",
+          "text": "Pick it from the list. If it is missing, press **It is not in the list** and write its name as `owner/name`.",
+          "src": [
+            "docs/spec/site-content.md › 1. The screens (A. Your websites)",
+            "apps/web/src/content/locales/en.ts notInList"
+          ]
+        },
+        {
+          "title": "Confirm what was found",
+          "text": "For a website that was not set up before, GladOffice lists the articles it found. Untick what you do not want to edit and press **Use these**. Your choice is saved in the repository as `.pages.yml`, and nothing else changes.",
+          "src": [
+            "docs/spec/site-content.md › 11. A website without .pages.yml",
+            "apps/web/src/content/locales/en.ts foundNote"
+          ]
+        }
+      ],
+      "list": [
+        {
+          "text": "It works with websites made of Markdown files, such as those of Astro, Hugo and Jekyll. `.pages.yml` is the format of [Pages CMS](https://pagescms.org), so both programs can edit the same website.",
+          "src": ["docs/spec/site-content.md", "apps/web/src/content/locales/en.ts haveSiteAbout"]
+        },
+        {
+          "text": "Once your device knows a website, Home has a **Website content** card after Website & App that opens it.",
+          "src": ["docs/spec/shell.md › Website content card"]
+        }
+      ]
+    },
+    {
+      "h2": "Start a new website with articles",
+      "paragraphs": [
+        "On the same page choose **New website**, then Astro or Hugo, the program that builds the website, and **Choose a template** or **Start blank**. The website opens in the Website & App app. When the design is ready, publish it to your GitHub repository; after that, **Edit articles…** in the Publish dialog and the card on Home lead to its articles."
+      ],
+      "src": ["docs/spec/site-content.md › 1. The screens (A. Your websites, New website)"]
+    },
+    {
+      "h2": "Write and publish an article",
+      "list": [
+        {
+          "text": "**New article** opens a page for the title, a cover picture and the text. The date, the summary and the address are beside it under **Settings**.",
+          "src": ["docs/spec/site-content.md › 1. The screens (C. The article)"]
+        },
+        {
+          "text": "**Publish** puts the article on the website, **Update** brings later changes there, and **Save draft** keeps it off the website. Each of them saves to your repository, and the website shows the change once it has been built again, usually after a few minutes.",
+          "src": [
+            "docs/spec/site-content.md › 1. The screens (Draft and published, After publishing)"
+          ]
+        },
+        {
+          "text": "What you type is kept on your device without a button and marked **Changes not published**. It is not in the repository until you save. In a public repository anybody can read a saved draft.",
+          "src": [
+            "docs/spec/site-content.md › 1. The screens (Draft and published)",
+            "docs/spec/site-content.md › 9. Drafts"
+          ]
+        },
+        {
+          "text": "For a website made with GladOffice, **Preview** shows the article in the website's own design as you type.",
+          "src": ["docs/spec/site-content.md › 8. Preview"]
+        },
+        {
+          "text": "**Media** holds the website's pictures. Upload new ones there, or drop or paste a picture into the text of an article.",
+          "src": ["docs/spec/site-content.md › 1. The screens (C. The article, D. Media)"]
+        },
+        {
+          "text": "If somebody else changed the article meanwhile, you see both versions side by side and choose one. Nothing is overwritten before that.",
+          "src": ["docs/spec/site-content.md › 1. The screens (Questions)"]
+        },
+        {
+          "text": "**Take off the website** in the article's menu turns a published article back into a draft. **Earlier versions**, under Address and file, opens its history on GitHub. A website that has no mark for drafts offers only Publish and Update.",
+          "src": [
+            "docs/spec/site-content.md › 1. The screens (C. The article, Draft and published)"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "Turn files into articles",
+      "list": [
+        {
+          "text": "**Add from files…** makes an article of each file you choose: Word, `.odt`, `.rtf`, HTML or Markdown. Title, date, description and pictures come from the file.",
+          "src": ["docs/spec/site-content.md › 12. Files and documents as articles"]
+        },
+        {
+          "text": "Before anything is saved, each file shows what an article cannot hold, such as comments, text colors or columns. Then save them all as drafts or publish them together.",
+          "src": [
+            "docs/spec/site-content.md › 12. Files and documents as articles (What is left out is named, The screen)"
+          ]
+        },
+        {
+          "text": "In the [Document app](apps/doc), File › **Publish as article…** does the same with the open document, saved or not. The document itself does not change.",
+          "src": ["docs/spec/site-content.md › 12. Files and documents as articles (From Docs)"]
+        }
+      ]
+    },
+    {
+      "h2": "Limits",
+      "list": [
+        {
+          "text": "It edits articles, pictures and data files, not the design of the website. A design made in GladOffice is changed in the Website & App app and published again; your articles stay.",
+          "src": ["docs/spec/site-content.md", "docs/spec/publish-site.md › 7. A GitHub repository"]
+        },
+        {
+          "text": "Articles in AsciiDoc, Org or reStructuredText cannot be edited here.",
+          "src": ["docs/spec/site-content.md › 11. A website without .pages.yml (Where is looked)"]
+        },
+        {
+          "text": "GladOffice cannot invite other people. Give them access to the repository on GitHub.",
+          "src": [
+            "docs/spec/site-content.md › Not in the first version",
+            "general: GitHub documentation, inviting collaborators to a repository"
+          ]
+        }
+      ]
+    }
+  ],
+  "related": ["guides/publish-website", "guides/privacy", "guides/desktop"]
+}

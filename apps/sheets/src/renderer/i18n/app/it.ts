@@ -1098,6 +1098,7 @@ export const it = {
   appWatchValue: 'Valore',
   appWatchFormula: 'Formula',
   appGroupCalculation: 'Calcolo',
+  appCalculating: 'Calcolo in corso…',
   appCalculationOptions: 'Opzioni di calcolo',
   appCalculationOptionsTitle: 'Ricalcolo automatico o manuale',
   appCalcAuto: 'Automatico',

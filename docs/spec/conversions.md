@@ -578,7 +578,9 @@ its JSON`.
   (`@gladoffice/sheets-core/workbook-html`, shared with the editor) from the visible
   sheets' values as displayed, the cells the CSV export writes; it has no grid layout in
   Node, so its tables have no merged cells or cell formats, and charts and pictures are
-  left out as in the app. Hidden rows and columns stay out of the page, in the app and in
+  left out as in the app. A right-to-left sheet has column A at the right, and each cell reads
+  from its own first letter (`packages/cli/tests/xlsx-html.test.ts`: `the HTML of a right-to-left
+sheet has column A at the right`). Hidden rows and columns stay out of the page, in the app and in
   the CLI, as on paper (spreadsheet.md, Hidden rows and columns on paper); CSV, TSV and JSON
   keep them.
 
@@ -924,7 +926,7 @@ EPUB writes every picture of the document`.
 
 One tool converts many files of mixed types at once, through the same code as a manual
 open and Save As or Export in each editor and viewer. It is a shell page, **Batch
-convert**, at `#/convert` (shell.md, Home › Batch convert card; Batch convert page). It
+convert**, at `#/convert` (shell.md, Batch convert page), reached from Home's Tools card ([tools.md](tools.md)). It
 also converts a single file.
 
 ### 10.1 The capability table (`@gladoffice/platform/conversions`)
@@ -1028,7 +1030,8 @@ Docs`, `allTargetExtensions lists each extension once`.
   only the `from` extensions of the route) and a drop on the page add files. Each file is
   listed with its name, its category's name (`label_<kind>`, "Images" for `images`), the
   target it will be written as, and a Remove button. A file no kind opens is listed as
-  "Cannot be converted" and skipped.
+  "Cannot be converted" and skipped. On a phone the category and the target stand under the
+  name, and Remove at the end of both lines.
 - **Convert to**, two ways (radio group):
   - **One format for all**: one menu of every target extension any listed file reaches
     (labelled like Save as type, `saveFormat_<id>`, with the extension). A file that
@@ -1063,7 +1066,10 @@ Docs`, `allTargetExtensions lists each extension once`.
   (`nextPaint`; shell.md, Long actions). **Cancel** starts no other file, disposes a running
   hidden editor, lets running pictures finish and exports nothing. A file that cannot be read or converted is listed after the run with its reason
   (the editor's own message in the UI language, or "This file could not be opened",
-  "{format} is not offered for this file", "The conversion took too long") and skipped.
+  "{format} is not offered for this file", "The conversion took too long") and skipped. Of a file
+  the shared engines cannot read, whose messages are English, the page says in the UI language "This file is
+  damaged or is not in {format} format", or that it needs a newer GladOffice (`an engine's
+English words for a damaged or newer file give way to the page's own`); the CLI's texts stay.
 - **Output**: one ZIP `converted.zip` (fflate; already-compressed outputs stored, others
   deflated), handed to the shell's export (`exportFromEditor`); a single result is exported
   as itself. Names take the target's extension and are unique (`a.pdf`, `a-2.pdf`).
@@ -1169,8 +1175,12 @@ bitrate?: number }`, the values a Save As dialog would ask for.
 in **One format for all** with that target; `&from=<ext>[,<ext>…]` limits Add files to
 those extensions. `to` and `from` are lower-cased, a leading dot is dropped, `to` takes another name of a
 target as that target (`jpeg` is `jpg`, `tiff` is `tif`, `htm` is `html`, `midi` is `mid`,
-`markdown` is `md`), and an unknown value is ignored. The same query on the address's search (`/?to=pdf#/convert`, as
+`markdown` is `md`), and an unknown value is ignored. Until a file is listed the target is named for the types of
+`from`: WebP for pictures is WebP Image, not the Animated WebP of a presentation. The same query on the address's search (`/?to=pdf#/convert`, as
 a host redirect may leave it) is read the same way and then removed from the address.
+`&quality=<1 to 100>`, in the hash only, is how Compress pictures opens the page (tools.md, 2; decision
+2027-01-01): with a target that has a quality, the page says that it makes pictures smaller (`convertCompress`),
+Quality starts there, and the options of that target show before a file is listed. What is set then stays for the files.
 The main site redirects the exact path `/convert` to `/#/convert` with its query, never
 `/convert/*`, where the converter's files live; the Help site's conversion pages are at
 `/help/conversions` (shell.md, Batch convert page).
@@ -1192,15 +1202,18 @@ to its caller`; `convertOfficeToPdf` keeps its tests (`office-pdf.test.ts`).
 - Component (`apps/web/tests/components/convert-page.test.ts`): `one format for all marks
 the files that cannot be written in it`, `a format per type offers only each category's
 real targets`, `options show only for chosen targets that have them`, `the route's to and
-from preselect the target and the accepted types`; (`apps/web/tests/convert-route.test.ts`) `the convert route takes another name of a target as that target`.
+from preselect the target and the accepted types`, `a target is named for the asked types before a file is there`, `Compress pictures says so and shows quality and size
+before a file is there`, `a link without a quality says nothing of compressing and shows no options yet`;
+  (`apps/web/tests/convert-route.test.ts`) `the convert route takes another name of a target as that target`, `the convert
+route takes a quality from 1 to 100 and no other`.
 - Editors: `Save As CSV with agent asks nothing` (Sheets), `Save As MP3 takes the given
 bitrate` (Audio), `an export through the workspace control never asks about missing
 fonts` (artboard).
 - E2E (`e2e/web/batch-convert.spec.ts`): `Batch convert turns a DOCX, an XLSX, a PNG and an
 MP3 into one ZIP and reports a skipped file` (DOCX → PDF, XLSX → CSV, PNG → WebP, or PNG
   where the browser does not write WebP, MP3 → WAV; a `.bin` file is listed as skipped with
-  its reason; selectors are the page's data attributes), `the Home card opens Batch convert
-at #/convert`, `#/convert?to=pdf preselects PDF for all`.
+  its reason; selectors are the page's data attributes), `the largest tile of Tools opens
+Batch convert at #/convert`, `#/convert?to=pdf preselects PDF for all`.
 
 ### 10.6 Budgets
 

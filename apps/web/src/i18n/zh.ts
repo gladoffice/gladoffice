@@ -96,6 +96,8 @@ export default {
   viewersOpenAsHex: '以十六进制打开文件',
   label_convert: '批量转换',
   description_convert: '一次转换多个文件：文档、表格、图片、声音等',
+  convertCompress:
+    '压缩图片可减小文件体积。在下方设置质量和尺寸，然后保存压缩后的副本。原始文件会原样保留。',
   convertAddFiles: '添加文件…',
   convertFiles: '待转换的文件',
   convertRemove: '移除{name}',
@@ -323,6 +325,7 @@ export default {
   convertToPdfTimeout: '将“{name}”转换为PDF用时过长。',
   convertReasonCannot: '无法转换',
   convertReasonOpenFailed: '无法打开此文件',
+  convertReasonDamaged: '此文件已损坏，或不是{format}格式',
   convertReasonNotOffered: '此文件不支持转换为{format}',
   convertReasonTooLong: '转换耗时过长',
   convertSvgAsPicture:
@@ -369,6 +372,8 @@ export default {
   untitled_web: '未命名网站',
   label_content: '网站内容',
   description_content: '撰写文章、更换图片、导入Word文件并发布到你的网站',
+  label_tools: '工具',
+  description_tools: '批量转换、计算器、二维码、日历、时间工具等',
   label_movie: '视频',
   action_movie: '新建视频',
   description_movie: '动画和动效视频，带时间轴和声音',

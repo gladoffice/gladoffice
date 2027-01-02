@@ -8,6 +8,8 @@ export interface SpecBase {
   y: number
   w: number
   h: number
+  /** the element's name in the Selection Pane, by which an op finds it after the build */
+  name?: string
 }
 
 export function asRecord(v: unknown): Record<string, unknown> {

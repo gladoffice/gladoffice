@@ -1,16 +1,27 @@
 // SPDX-License-Identifier: Apache-2.0
 // What the reader asks of a paragraph besides its text (docs/spec/docs-source-roundtrip.md).
 import { IMAGE_RUN_CHILDREN } from '../parse-props'
+import { vmlShapeSvg } from '../parse-vml'
+import { onOffOf } from '../parse-xml-text'
 import type { RevisionInfo, Run, TableParagraph } from '../types'
 import { attrsOf, childrenOf, findChild, nameOf, serializeXNode, type XNode } from '../xml-utils'
 import { controlLock, lockedAmong, type ControlLock } from './control-locks'
 import { holdsParagraphs, isRepeatingItem } from './inline-sdt'
+import { vmlLinePicture } from './vml-line'
 
 /** a tracked change around content of the paragraph; one inside an equation is the equation's own */
 export function tracksEquations(xml: string): boolean {
   const around = xml.replace(/<m:oMath(?=[\s>])[\s\S]*?<\/m:oMath>/g, '')
   // a paragraph mark's own w:ins or w:del is empty
   return /<w:(?:ins|del|moveFrom|moveTo)\s(?:[^>]*[^/>])?>/.test(around)
+}
+
+/** The mark of a paragraph is hidden, by itself (a style separator among these) or by its style.
+ *  Word 2024 does not join one that holds a drawing to the next paragraph (tdf119800). */
+export function marksRunOn(pPr: XNode | undefined, hiddenByStyle: boolean, xml: string) {
+  const rPr = pPr && findChild(pPr, 'w:rPr')
+  const hidden = (rPr && onOffOf(rPr, 'w:vanish')) ?? hiddenByStyle
+  return hidden && !/<w:(?:drawing|pict|object)\b/.test(xml) ? { runsOn: true as const } : {}
 }
 
 /** The tracked insertion and deletion of a paragraph's mark, a move among them. */
@@ -43,10 +54,10 @@ function paraMarkChange(pPr: XNode | undefined, tag: string, move: string) {
 
 /**
  * The drawing child of a single-drawing run part (w:drawing, w:pict, w:object,
- * or an mc:AlternateContent whose choice holds one) that has content, serialized
- * whole; `first` when it precedes the run's text.
+ * or an mc:AlternateContent whose choice holds one) that has content;
+ * `first` when it precedes the run's text.
  */
-function unseenDrawing(rNode: XNode): { xml: string; first: boolean } | null {
+function unseenDrawing(rNode: XNode): { node: XNode; first: boolean } | null {
   const kids = childrenOf(rNode).filter((c) => nameOf(c) !== 'w:rPr')
   const at = kids.findIndex((c) => {
     const name = nameOf(c) ?? ''
@@ -60,12 +71,22 @@ function unseenDrawing(rNode: XNode): { xml: string; first: boolean } | null {
     )
   })
   if (at < 0) return null
-  return { xml: serializeXNode(kids[at]!), first: at === 0 && kids.length > 1 }
+  return { node: kids[at]!, first: at === 0 && kids.length > 1 }
+}
+
+/** a text-less shape in the line, drawn from the VML twin Word writes beside it */
+function inlineShapePicture(xml: string): Partial<NonNullable<Run['image']>> {
+  const twin = /<mc:Fallback>\s*(<w:pict[\s>][\s\S]*?<\/w:pict>)/.exec(xml)?.[1]
+  const inline = /<mc:Choice\b[^>]*>\s*<w:drawing>\s*<wp:inline[\s>]/.test(xml)
+  const shape =
+    twin && inline && !/<wp:docPr\b[^>]*\bhidden="(?:1|true)"/.test(xml) && vmlShapeSvg(twin)
+  if (!shape) return {}
+  return { dataUrl: shape.dataUrl, widthPx: shape.widthPx, heightPx: shape.heightPx }
 }
 
 /**
  * The runs of one w:r, read as `run`, in the file's order. A drawing the run model does not
- * show (a text-less shape, a chart, a floating VML shape) rides along unseen in an image run
+ * show (an anchored text-less shape, a chart, a floating VML shape) rides along unseen in an image run
  * without a picture, so an edited paragraph saves it back at its position. Text and a picture
  * in one w:r are two runs, as the editor hands them back (a save without edits keeps the
  * paragraph).
@@ -80,11 +101,12 @@ export function runPieces(
   const unseen = keepDrawings && !run?.image && !run?.math ? unseenDrawing(rNode) : null
   if (unseen) {
     const rPr = findChild(rNode, 'w:rPr')
+    const xml = serializeXNode(unseen.node)
     const drawing: Run = {
       text: '',
       ...(rPr ? { rawRPr: serializeXNode(rPr) } : {}),
       ...(link ? { link } : {}),
-      image: { dataUrl: '', xml: unseen.xml },
+      image: { dataUrl: '', xml, ...(vmlLinePicture(unseen.node) ?? inlineShapePicture(xml)) },
     }
     if (!run) return [drawing]
     return unseen.first ? [drawing, run] : [run, drawing]

@@ -6261,14 +6261,24 @@ frame, its largest canvas is 268 MP (16384²), and WebKit was 23 times slower a 
   | save as JPEG                | 4.3 GB    | 4.8 GB           |
 
   Measured before a look worked in two buffers, which saves some of its row. Times say little, as the
-  computer was busy (a filter took about three minutes). Remove Scratches had done 64 % after
-  400 s and was not measured to its end; it needs about 40 bytes a pixel, 4 GB, by itself.
+  computer was busy (a filter took about three minutes).
+
+- **Measured again 2027-01-02** at the same size, one layer and three equal ones, the limit raised
+  for the test only. A brush stroke, Gaussian blur, Content-aware fill, One-click remove, their
+  undos, and JPEG and PNG saves work with at most 2.7 GB (one layer) and 6 GB (three). Remove
+  Scratches takes 5.6 minutes and 3.8 GB, with three layers 8.3 minutes and 7.9 GB. Smart Upscale
+  refuses 2× and 4×, and estimates over three hours for Enhance. Two saves did not fit, and do since
+  a save is made in parts (A save in parts, below; three layers that differ, a normal window):
+  - `.gladimage` was refused, as the layer's PNG of 284 MB is over the 256 MB an entry may have
+    (`DEFAULT_ZIP_LIMITS`). It is 127 MB now: 2.0 GB with one layer, 3.5 GB with three.
+  - PSD took 4.6 GB with one layer and 10.6 GB with three (a file of 1.2 GB): now 2.5 and 5.5 GB. In a
+    private window Chromium had cancelled the download of three layers; not tried again.
 
 - **Proposed, not decided:** 12,288 px a side and 105 MP in a Chromium engine on a computer whose
   `navigator.deviceMemory` is at least 16 (Chromium 151 says 32 on a computer of 64 GB); 50 MP with
-  less memory or where it is not told. To settle first: Remove Scratches and Smart Upscale at that
-  size; and `.gladimage`, whose largest picture (`LARGEST`) would rise on every device, so a
-  version before the change refuses such a file, and a phone reads all of it before it scales it down.
+  less memory or where it is not told. To settle first: `.gladimage`,
+  whose largest picture (`LARGEST`) would rise on every device, so a version before the change
+  refuses such a file, and a phone reads all of it before it scales it down.
 
 ### The composite of the view (step one, 2026-12-31)
 
@@ -6286,7 +6296,8 @@ own size any more. `src/editor/large-view.ts`, loaded with the first such pictur
   one until the first is copied. Less would need a halving more, which is softer, or a resampling for
   each zoom. A 50 MP picture's composite took 200 MB.
 
-A change is composited once, in strips of 1024 rows, and written into both, so a change of the
+A change is composited once, in strips of 1024 rows (since 2027-01-02 a large one over several frames: A
+change draws only its own part, stage 3), and written into both, so a change of the
 whole picture holds no second whole picture. A pan or zoom composites only the tiles that come
 into view, for at most about 10 ms a frame; a tile still waiting shows the reduced picture, or the
 part shown before, enlarged. Colours are averaged by their alpha. A preview that is not in the
@@ -6330,6 +6341,155 @@ hold the same pixels`; `is drawn, measured and found without being woken, as whe
 made before it rested is undone, and the history counts what it keeps`; `lets a layer rest only
 while idle and never the one worked on`; `opens a layer smaller than the picture and an empty one
 at rest, and saves them so`.
+
+### A change draws only its own part (stage 1 built, 2027-01-02)
+
+**Where the time goes.** Measured on 2027-01-02 in headless Chromium 151 on the development
+server, a 1600 × 1000 window at pixel ratio 1, a synthetic photo as JPEG, one run each; the 50 MP
+limit was raised for the 102 MP one in the served script only. "Blocked" is the longest task of the page,
+in ms (Chromium reports none under 50); the brush is the default one, at about 100 %.
+
+| Step                                            | Before: 24, 50, 102 MP | With stage 1: 24, 50, 102 MP |
+| ----------------------------------------------- | ---------------------- | ---------------------------- |
+| open, blocked                                   | 200, 420, 660          | the same                     |
+| zoom, pan, brush while it is drawn: blocked     | under 60               | under 50                     |
+| brush let go, blocked                           | 190, 460, 640          | under 50                     |
+| undo of it, blocked                             | 370, 920, 1,240        | under 50                     |
+| brush let go, five full layers, blocked         | 1,690, 3,940, 7,990    | under 50                     |
+| undo of it, five full layers, blocked           | 3,400, 7,510, 15,290   | under 50                     |
+| the fifth full layer added, blocked             | 1,770, 4,290, 6,930    | the same                     |
+| recovery copy of five layers, blocked           | 1,820, 4,290, 8,720    | the same                     |
+| memory of the whole browser, one layer, at most | 1.0, 1.4, 2.4 GB       | the same                     |
+| the same with five layers                       | 1.8, 3.2, 6.3 GB       | the same                     |
+
+So the part in view (step one above) does what it was made for: zoom, pan and the brush under the
+pointer cost the same at every size. What was left was the **end** of each change. The document
+only said "changed", and the editor composited the whole picture, every layer of it, for a stroke
+of a few tiles; an undo did it twice, as the step and the document each said so. The undo's profile
+was that loop (`flattenBox`) and little else.
+
+**The model.** One optional field: `Step.box`, the only part of the picture that a step changes,
+in picture pixels. A tile edit knows it: the box round the tiles it touched. A step without one may
+have changed anything. `PictureDoc.changed(box)` hands it on, and the editor composites that box.
+No tile store, no second document, and no tool knows of it.
+
+**Stages.** Each can be joined by itself and leaves every tool working.
+
+1. **A change names its box** (built; about 75 lines of source). Brush, eraser, smudge,
+   retouching, Pencil, nudges of a small layer and an AI batch of such edits, with their undo and redo,
+   cost what their box costs, at any size and with any number of layers; a selection's step, a
+   Save's mark and a change of paper composite nothing. An edit
+   that touches the whole layer (a fill, a filter, a large layer moved) gains nothing yet: stage 3.
+2. **The recovery copy no longer blocks the page** (built 2027-01-02; about 25 lines, `src/codec.ts`). The
+   page flattened the layers in one go some seconds after an edit. Two cases, with the same bytes as before:
+   - A **PSD** (a copy of up to 64 megapixels of layers, and every PSD Save) holds the flattened picture beside its
+     layers. The worker that writes the file gets every layer anyway, so it flattens them itself, by the same
+     function.
+   - A **flat copy** (more layers than that: five of 24 MP) is flattened on the page in parts of some 40 ms, with the
+     page answering in between (`oneLayer`). Its layers are the copy's own, so an edit made meanwhile is
+     not in it. Sending them to the worker would hold all of them a second time.
+
+   Both are for Normal layers. With a blend mode, a mask, effects or an adjustment layer the page
+   still flattens in one go: that compositor comes with the adjustments' dialogs. Measured as
+   above, the copy of five layers blocks for 300 ms at 24 MP and 450 ms at 50 (1,840 and 4,050 before): the
+   clone of the layers and the canvas that encodes the file. Its memory grows by one picture, at most.
+
+3. **Whole-picture changes show first and finish later** (built 2027-01-02; about 45 lines, most in
+   `large-view.ts`). In a picture drawn by the large view, a change of more than 8 megapixels (`canvasLimit.sliced`:
+   a new layer, an eye, an opacity, a filter's OK, their undo) is not composited at once. Its 512 px squares wait, and each
+   frame composites some of them for about 30 ms, those in view first. The first frame takes up to 100 ms, so
+   a change that needs no more shows at once. The undo of a whole-layer edit composites once, no longer
+   twice. A square is read from the document when its turn comes, so a second change meanwhile is right
+   without more: a small one draws its box at once, a large one makes every square wait again.
+
+   At once, as before: a picture on one canvas (up to 16.8 megapixels), a dialog's preview, the end
+   of a Move drag (the canvas lacks the moved pixels until then), and a picture with effects, which cost
+   more in small parts.
+
+   | Five full layers, 24 and 50 MP          | Before                                      | In slices                            |
+   | --------------------------------------- | ------------------------------------------- | ------------------------------------ |
+   | the fifth layer added, blocked          | 2,260, 5,210 ms                             | 180, 340 ms                          |
+   | Invert colors, blocked                  | 2,140, 4,720 ms                             | 200, 550 ms (the filter itself)      |
+   | undo of it, blocked                     | 3,850, 8,570 ms                             | 110, 160 ms                          |
+   | an eye, blocked                         | 1,340, 3,480 ms                             | 110, 120 ms                          |
+   | undo of it at 50 MP, seen on the canvas | all after 8.9 s, the page frozen until then | from 0.3 s on, all of it after 4.8 s |
+   | memory of the whole browser, at most    | 2.0, 3.6 GB                                 | 2.3, 3.5 GB                          |
+
+   Copying a pixel whose upper layer is opaque instead of blending it was not built: 3.1 s became 1.4 to
+   3.1 s in Node, so its gain is not certain.
+
+4. **Tools by tiles: not worth it**, for the reasons under Tiled canvas: a photo fills every tile, and
+   no measure above is the cost of a tool.
+
+**What stays as it is.** The layers' buffers, the 64 px tiles of the history, the files, every
+export (which flattens the document, never the canvas), and the part in view.
+
+**What could break, and the rule against it.** The canvas now keeps what an earlier call drew, so it
+must have shown the document everywhere outside the box:
+
+- After a picture that is **not the document** (a dialog's preview, the picture under a Move drag) the next
+  change is composited whole, whatever its box (`EditorState.previewed`).
+- A **layer with effects** draws outside its own pixels, and an **animation** shows one frame: with either in the
+  picture every change is composited whole, as before.
+- An edit that drops a **shape or a text source** may change which compositor draws the picture: no box.
+- Every step that is not a tile edit has no box: layers, groups, sizes, adjustment layers, restyled texts.
+- The **browser may empty a canvas** (a GPU reset). Each of the picture's canvases hears `contextrestored`,
+  and the next frame draws the whole picture once more (`emptied`, `src/editor/canvas.ts`; 2027-01-02, tried
+  in Chromium by crashing its GPU process). A dialog's preview shows again at its next change.
+
+Acceptance (`tests/change-box.test.ts`): `a stroke, its undo and its redo composite only the tiles it
+touched`; `a selection, a paper and a Save's mark composite nothing`; `a batch composites the box round its
+edits, and the whole picture when one of them may change it all`; `layers moved as one
+composite the box round all of them`; `after a dialog's preview a small change draws
+the whole picture`; `effects and a dropped shape are drawn whole`; `a hundred seeded edits, undos and redos
+leave on the canvas what the document holds`; in `tests/large-view.test.ts`, `a canvas the browser
+emptied is drawn again`, on one canvas and in the large view; in `tests/psd-hidden-colour.test.ts`, `Normal
+layers flattened in parts give the bytes of a PSD flattened in one go` and `the page flattens
+layers with a blend mode`; in `tests/recovery-copy.test.ts`, `the flat copy of many layers is made in parts, with
+the bytes of a Save`; in `tests/large-view.test.ts`, `a change in slices shows first where the view is, and
+everywhere once they are done` and `seeded edits, undos and eyes, each during the slices of the one before,
+end on the canvas as the document holds them`; in `tests/move-live.test.ts`, `in a large picture the release
+shows the moved pixels in its first frame, not in slices`.
+
+### A save in parts (built 2027-01-02)
+
+A PSD and a `.gladimage` are saved a layer at a time. Before, the page copied every layer to the format
+worker at once, and the file was then copied up to four times more: as the writer's buffer grew, for the
+page, into a Blob and out of it, and for the download.
+
+- `src/formats/in-parts.ts` posts one layer, waits for it compressed (a PNG, or a PSD's channels), and posts
+  the next. The worker then puts the file together from the parts alone. The document does not
+  change meanwhile (Busy); a recovery copy works on its own copies.
+- **PSD:** `psdPicture` compresses a layer's channels with ag-psd's own code, and ag-psd writes them as they
+  are (`rawData`): the file has the same bytes as before. Its writer starts at the file's size. Normal
+  layers are flattened on the page in parts of about 40 ms, as a large recovery copy is.
+- **`.gladimage`:** each PNG has filtered rows where that is smaller (gladimage.md, Entries).
+- A save hands on the bytes it was given, not a Blob of them, and the download makes one copy, not two.
+
+Measured in headless Chromium on the development server, a synthetic photo with noise, every layer
+different, on a busy computer; most memory of the whole browser, before → now:
+
+|                               | One layer, 24 MP | Five, 24 MP  | One, 50 MP   | Five, 50 MP      |
+| ----------------------------- | ---------------- | ------------ | ------------ | ---------------- |
+| PSD, memory                   | 1.2 → 1.0 GB     | 3.9 → 2.1 GB | 2.4 → 1.9 GB | 7.8 → 4.0 GB     |
+| PSD, longest stop of the page | 250 → 130 ms     | 740 → 380 ms | 480 → 210 ms | 1,710 → 540 ms   |
+| `.gladimage`, memory          | 0.9 → 0.7 GB     | 2.5 → 1.4 GB | 1.8 → 1.2 GB | refused → 2.5 GB |
+| `.gladimage`, the file        | 60 → 30 MB       | 301 → 149 MB | 123 → 61 MB  | 615 → 305 MB     |
+
+Five different noisy photos of 50 MP were refused before, as a reader opens at most 512 MB in all. At five
+layers of 50 MP the save still takes 2.7 GB (PSD) and 1.2 GB (`.gladimage`) above the open picture. The PSD's
+most is no longer in making the file (1.8 GB) but in the download: the page holds the file, 0.9 GB, while
+Chromium's own process takes in up to twice as much.
+
+**Not built: less than that.** The file would go to its place part by part: a ZIP writer that takes
+stored entries one at a time (the sizes and CRCs are known, so about 60 lines), a PSD's head written with the channels'
+lengths before the channels, and a shell that takes a file as a list of parts where it now takes `bytes`, which
+every editor, the recovery copies and the desktop app share.
+
+Acceptance (`tests/save-in-parts.test.ts`): `a PSD sends the worker one layer at a time and has the bytes of
+one made in one go`; `a .gladimage sends the worker one layer at a time and has the bytes of one made in one
+go`; `… keeps every pixel and is no larger than without filters`, for five kinds of picture; `a photo is at
+least a quarter smaller than without filters`.
 
 ## Budgets
 

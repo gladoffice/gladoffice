@@ -26,6 +26,33 @@ export const pivotTaken = (location: CellArea, filters: number): CellArea =>
 export const pivotBlock = (ref: string, xml: string) =>
   pivotTaken(parseRange(ref), [...xml.matchAll(/<pageField\b/g)].length)
 
+/** The report filters of a PivotTable's part: how many rows they take, and how many lie side by side. */
+export function pageGrid(xml: string): readonly [rows: number, across: number] {
+  const filters = [...xml.matchAll(/<pageField\b/g)].length
+  const count = (name: string) =>
+    Number(new RegExp(`<location\\b[^>]*\\b${name}="(\\d+)"`).exec(xml)?.[1] ?? 0)
+  return filters === 0
+    ? [0, 0]
+    : [count('rowPageCount') || filters, Math.max(1, count('colPageCount'))]
+}
+
+/** The cells only the PivotTable fills: its body, and each report filter with its choice. Filters
+ *  side by side leave a column between them. What stands beside them is the user's. */
+export function pivotCells(
+  body: CellArea,
+  [rows, across]: ReturnType<typeof pageGrid>,
+): CellArea[] {
+  const endRow = body.startRow - 2
+  return [
+    body,
+    ...Array.from({ length: rows > 0 && endRow >= 0 ? across : 0 }, (_, at) => {
+      const startColumn = body.startColumn + 3 * at
+      const startRow = Math.max(0, endRow - rows + 1)
+      return { startRow, endRow, startColumn, endColumn: startColumn + 1 }
+    }),
+  ]
+}
+
 export function splitsPivot(area: CellArea, axis: 'row' | 'column', at: number, delta: number) {
   const first = axis === 'row' ? area.startRow : area.startColumn
   const last = axis === 'row' ? area.endRow : area.endColumn
@@ -78,6 +105,10 @@ export function placePivot(layout: PivotLayout, targetCell: string) {
       (row < above.length + layout.headerRows
         ? layout.headerFormats.filter(({ rowOffset }) => rowOffset === row - above.length)
         : layout.numberFormats.filter(({ columnOffset }) => columnOffset === column))[0]?.format,
+    /** whether the cell heads a column of numbers: it stands right, as they do */
+    headsNumbers: (row: number, column: number) =>
+      row === above.length + layout.headerRows - 1 &&
+      column >= layout.definition.rowFieldIndices.length,
     /** every cell the pivot takes */
     block: { ...location, startRow: anchor.row },
     location,

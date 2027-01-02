@@ -7,6 +7,7 @@ import {
   parseRange,
   rangeAddresses,
   rangeCellCount,
+  type RangeBounds,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { splitsPivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
@@ -40,6 +41,7 @@ import type { PathContext } from '../fs'
 import { classifyOpError, RESEND } from '../op-errors'
 import { CliError, EXIT, type ErrorHints, type ErrorReason } from '../result'
 import { sheetNotFoundHints } from '../suggest'
+import { clearsPivot, takePivot } from './xlsx-pivots'
 import { computedValues, fileVisuals, type FileVisual } from './xlsx'
 import { fileTables, findFileVisual, rowColumnOp, TABLE_OPS } from './xlsx-file-objects'
 import {
@@ -191,6 +193,8 @@ const ADAPTER_DSL_OPS = [
   'deleteTableRow',
   'deleteTableColumn',
   'deleteTable',
+  // a clearRange, and the save takes the PivotTable out (xlsx-pivots.ts)
+  'deletePivot',
 ] as const
 
 export const SUPPORTED_DSL_OPS = [...ADAPTER_DSL_OPS, ...GATEWAY_DSL_OPS] as const
@@ -321,6 +325,7 @@ export async function runWorkbookDsl(
   const copies = new Map<object, ReturnType<typeof tableRowCopies>>()
   const tables = fileTables(meta.tables, idByName)
   const noops: DslOutcome['noops'] = []
+  const pivotRemovals: string[] = []
   const rejected = (index: number, op: string, err: unknown): never => {
     const message = describeError(err)
     throw new CliError(
@@ -414,7 +419,18 @@ export async function runWorkbookDsl(
     }
     // convertToValues expands into several ops that all pin the caller's index
     let expanded: NormalizedOp[] = []
-    if (TABLE_OPS.has(normalized.op)) {
+    const pivotNow = (area: RangeBounds) =>
+      shiftBounds(area, shiftsAfter(ops, -1, normalized.sheetId))
+    if (normalized.op === 'deletePivot') {
+      try {
+        const { path, name, clear } = takePivot(normalized, sheetName, meta.sheets, pivotNow)
+        pivotRemovals.push(path)
+        expanded = clear
+        labels.push(`delete PivotTable "${name}"`)
+      } catch (err) {
+        rejected(index, normalized.op, err)
+      }
+    } else if (TABLE_OPS.has(normalized.op)) {
       try {
         expanded = tables.expand(normalized, adapter.getSnapshot().sheets)
       } catch (err) {
@@ -445,6 +461,8 @@ export async function runWorkbookDsl(
     setSortLocale(regionLocale())
     const labelsBefore = labels.length
     for (const op of expanded) {
+      const held = clearsPivot(op, meta.sheets.get(sheetName)?.pivots, pivotNow)
+      if (held) rejected(index, normalized.op, held)
       if (isGrown(op)) {
         const plan = growPlan(adapter.getSnapshot(), op)
         adapter.apply(plan)
@@ -916,19 +934,18 @@ export async function runWorkbookDsl(
         true,
       ),
   })
+  gateway.pivotRemovals = pivotRemovals
   for (const { sheetName, ops: hiddenOps } of gateway.hiddenOps) {
     for (const op of hiddenOps) push(sheetName, op)
   }
-  for (const cell of gateway.bakedCells) {
-    edits.set(`${cell.sheetName}|${cell.row}|${cell.column}`, {
-      sheetName: cell.sheetName,
-      row: cell.row,
-      column: cell.column,
+  for (const { sheetName, row, column, value, ...format } of gateway.bakedCells) {
+    edits.set(`${sheetName}|${row}|${column}`, {
+      sheetName,
+      row,
+      column,
       writeValue: true,
-      cell: { value: cell.value },
-      ...(cell.numberFormat === undefined
-        ? {}
-        : { style: patchToStyleEdit({ numberFormat: cell.numberFormat }) }),
+      cell: { value },
+      ...(Object.keys(format).length > 0 ? { style: patchToStyleEdit(format) } : {}),
     })
   }
 

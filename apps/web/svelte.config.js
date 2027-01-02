@@ -2,6 +2,7 @@
 import { relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte'
+import { warningFilter } from '../../tools/svelte-warnings.mjs'
 
 /**
  * Svelte's scoped class name (`svelte-1abc2d`) from the file's path inside the repository, not
@@ -17,5 +18,8 @@ export const cssHashFrom =
 
 export default {
   preprocess: vitePreprocess(),
-  compilerOptions: { cssHash: cssHashFrom(fileURLToPath(new URL('../../', import.meta.url))) },
+  compilerOptions: {
+    cssHash: cssHashFrom(fileURLToPath(new URL('../../', import.meta.url))),
+    warningFilter,
+  },
 }

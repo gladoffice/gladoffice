@@ -1,0 +1,99 @@
+{
+  "title": "Artikel Ihrer Website auf GitHub schreiben und bearbeiten | GladOffice",
+  "description": "Bearbeiten Sie Artikel und Bilder einer auf GitHub gespeicherten Website, die mit GladOffice, Astro, Hugo oder Jekyll erstellt wurde. Wandeln Sie Word- und Markdown-Dateien in Artikel um.",
+  "h1": "Artikel für eine Website schreiben",
+  "lead": "Mit **Website-Inhalte** bearbeiten Sie Artikel und Bilder einer Website, deren Dateien in Ihrem GitHub-Repository liegen, unabhängig davon, womit Sie sie entworfen haben. Wie Sie einen Entwurf ins Internet stellen, erfahren Sie unter [Eine Website veröffentlichen](guides/publish-website).",
+  "glyph": "pen-line",
+  "sections": [
+    {
+      "h2": "Eine vorhandene Website verbinden",
+      "steps": [
+        {
+          "title": "Website-Inhalte öffnen",
+          "text": "Wählen Sie in [Website & App](apps/site) Datei › **Website verbinden…** und dann **Ich habe eine Website**."
+        },
+        {
+          "title": "Bei GitHub anmelden",
+          "text": "Klicken Sie in der Web-App auf **GitHub öffnen**, erstellen Sie ein Token für das Repository der Website und fügen Sie es ein. Klicken Sie in der Desktop-App stattdessen auf **Mit GitHub anmelden**."
+        },
+        {
+          "title": "Ihre Website auswählen",
+          "text": "Wählen Sie sie aus der Liste aus. Fehlt sie, klicken Sie auf **Sie ist nicht in der Liste** und geben Sie ihren Namen als `owner/name` ein."
+        },
+        {
+          "title": "Gefundene Artikel bestätigen",
+          "text": "Bei einer noch nicht eingerichteten Website listet GladOffice die gefundenen Artikel auf. Entfernen Sie die Häkchen bei den Artikeln, die Sie nicht bearbeiten möchten, und klicken Sie auf **Diese verwenden**. Die Auswahl wird als `.pages.yml` im Repository gespeichert. Alles andere bleibt erhalten."
+        }
+      ],
+      "list": [
+        {
+          "text": "Die Funktion arbeitet mit Websites aus Markdown-Dateien, etwa von Astro, Hugo und Jekyll. Die Datei `.pages.yml` verwendet das Format von [Pages CMS](https://pagescms.org). Beide Programme können daher dieselbe Website bearbeiten."
+        },
+        {
+          "text": "Sobald Ihr Gerät eine Website kennt, erscheint auf der Startseite nach Website & App die Kachel **Website-Inhalte**. Damit öffnen Sie die Website-Inhalte."
+        }
+      ]
+    },
+    {
+      "h2": "Eine neue Website mit Artikeln erstellen",
+      "paragraphs": [
+        "Wählen Sie auf derselben Seite **Neue Website**, dann Astro oder Hugo zum Erstellen der Website und anschließend **Vorlage auswählen** oder **Mit leerer Seite beginnen**. Die Website öffnet sich in Website & App. Wenn das Design fertig ist, veröffentlichen Sie es in Ihrem GitHub-Repository. Die Artikel erreichen Sie danach über **Artikel bearbeiten…** im Veröffentlichungsdialog oder über die Kachel auf der Startseite."
+      ]
+    },
+    {
+      "h2": "Einen Artikel schreiben und veröffentlichen",
+      "list": [
+        {
+          "text": "**Neuer Artikel** öffnet eine Seite für Titel, Titelbild und Text. Datum, Zusammenfassung und Adresse stehen daneben unter **Einstellungen**."
+        },
+        {
+          "text": "**Veröffentlichen** stellt den Artikel auf die Website, **Aktualisieren** übernimmt spätere Änderungen, und **Entwurf speichern** speichert den Artikel, ohne ihn zu veröffentlichen. Alle drei speichern in Ihrem Repository. Auf der Website erscheint die Änderung nach der erneuten Erstellung, in der Regel nach wenigen Minuten."
+        },
+        {
+          "text": "Ihre Eingaben werden automatisch auf Ihrem Gerät behalten und als **Änderungen nicht veröffentlicht** gekennzeichnet. Erst beim Speichern gelangen sie ins Repository. In einem öffentlichen Repository kann jeder einen gespeicherten Entwurf lesen."
+        },
+        {
+          "text": "Bei einer mit GladOffice erstellten Website zeigt **Vorschau** den Artikel schon beim Schreiben im Design der Website an."
+        },
+        {
+          "text": "Unter **Medien** liegen die Bilder der Website. Laden Sie dort neue Bilder hoch oder ziehen Sie ein Bild in den Artikeltext oder fügen Sie es dort ein."
+        },
+        {
+          "text": "Hat jemand den Artikel inzwischen geändert, sehen Sie beide Fassungen nebeneinander und können eine auswählen. Vor der Auswahl wird nichts überschrieben."
+        },
+        {
+          "text": "**Von der Website nehmen** macht im Artikelmenü aus einem veröffentlichten Artikel wieder einen Entwurf. **Frühere Versionen** unter „Adresse und Datei“ öffnet den Verlauf auf GitHub. Wenn die Website keine Kennzeichnung für Entwürfe kennt, stehen nur „Veröffentlichen“ und „Aktualisieren“ zur Verfügung."
+        }
+      ]
+    },
+    {
+      "h2": "Dateien in Artikel umwandeln",
+      "list": [
+        {
+          "text": "**Aus Dateien hinzufügen…** erstellt aus jeder ausgewählten Datei einen Artikel. Unterstützt werden Word, `.odt`, `.rtf`, HTML und Markdown. Titel, Datum, Beschreibung und Bilder stammen aus der Datei."
+        },
+        {
+          "text": "Vor dem Speichern sehen Sie für jede Datei, welche Inhalte ein Artikel nicht übernehmen kann, etwa Kommentare, Textfarben oder Spalten. Danach können Sie alle Artikel als Entwürfe speichern oder gemeinsam veröffentlichen."
+        },
+        {
+          "text": "In der [Dokument-App](apps/doc) übernimmt Datei › **Als Artikel veröffentlichen…** das geöffnete Dokument, auch wenn es noch nicht gespeichert ist. Das Dokument selbst bleibt erhalten."
+        }
+      ]
+    },
+    {
+      "h2": "Grenzen",
+      "list": [
+        {
+          "text": "Sie können Artikel, Bilder und Datendateien bearbeiten. Um ein in GladOffice erstelltes Design zu ändern, bearbeiten Sie es in Website & App und veröffentlichen die Website erneut. Ihre Artikel bleiben erhalten."
+        },
+        {
+          "text": "Artikel in AsciiDoc, Org oder reStructuredText lassen sich hier nicht bearbeiten."
+        },
+        {
+          "text": "Wenn Sie weitere Personen einladen möchten, geben Sie ihnen auf GitHub Zugriff auf das Repository."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/publish-website", "guides/privacy", "guides/desktop"]
+}

@@ -1000,6 +1000,7 @@ export const he = {
   appWatchValue: 'ערך',
   appWatchFormula: 'נוסחה',
   appGroupCalculation: 'חישוב',
+  appCalculating: 'מחשב…',
   appCalculationOptions: 'אפשרויות חישוב',
   appCalculationOptionsTitle: 'חישוב מחדש אוטומטי או ידני',
   appCalcAuto: 'אוטומטי',

@@ -50,7 +50,7 @@ export function isValidConsolidateReference(text: string): boolean {
   return parseConsolidateReference(text) !== null
 }
 
-function sheetPrefix(name: string): string {
+export function sheetPrefix(name: string): string {
   return /^[A-Za-z_][A-Za-z0-9_.]*$/.test(name) ? `${name}!` : `'${name.replaceAll("'", "''")}'!`
 }
 

@@ -22,9 +22,9 @@ import type { UniverRuntime } from './univer-state'
 /// Univer's own heights: h-7 collapsed, h-20 after the expand arrow.
 const COLLAPSED_PX = 28
 const EXPANDED_PX = 80
-/// The doc paints from the bar's top edge; this keeps a single line's
-/// position identical to the stock 28px bar when a second line appears.
-const VERTICAL_PAD_PX = 9
+/// The editor's own margins of 5px above and below, and the bar's 1px border: with any
+/// less Univer shows a scroll bar, in Firefox beside a single line.
+const VERTICAL_PAD_PX = 11
 /// Never grow past ~5 wrapped lines; a longer formula clips at a clean
 /// line boundary and the expand arrow still offers the 80px mode.
 const MAX_PX = 124
@@ -83,6 +83,13 @@ export function installFormulaBarAutosize(runtime: UniverRuntime): { dispose(): 
     const fit = Math.ceil(height) + VERTICAL_PAD_PX
     const target = Math.min(Math.max(fit, base), MAX_PX)
     const next = target > base ? target : null
+    // Univer adds its scroll bar for the old height and looks again only at the next key
+    if (fit <= target)
+      renderManagerService
+        .getRenderById(DOCS_FORMULA_BAR_EDITOR_UNIT_ID_KEY)
+        ?.scene.getViewport('viewMain')
+        ?.getScrollBar()
+        ?.dispose()
     if (next === appliedPx) return
     appliedPx = next
     bar.style.height = next === null ? '' : `${next}px`

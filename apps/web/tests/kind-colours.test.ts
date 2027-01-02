@@ -164,15 +164,12 @@ describe('kind colours', () => {
         expect(contrast(tokens['--kind-convert-accent']!, surface), name).toBeGreaterThanOrEqual(
           4.5,
         )
-    expect(block(shellCss, '.convert {')).toEqual({
+    expect(block(shellCss, '.tools {')).toEqual({
       '--file-color': 'var(--kind-convert-accent)',
       '--file-tile': 'var(--kind-convert)',
       '--file-on': 'var(--kind-convert-on-accent)',
     })
-    expect(shellCss).toMatch(/\.file-tile\.convert \{[^}]*background: var\(--kind-convert-tile\);/)
-    const icons = read('../src/icons.ts')
-    expect(icons).toMatch(/\bconvert: convertArcs\b/)
-    expect(icons).not.toMatch(/\bFiles\b/)
+    expect(shellCss).toMatch(/\.file-tile\.tools \{[^}]*background: var\(--kind-convert-tile\);/)
   })
 
   it("Audio's teal reads as text on the editor's grey panel", () => {

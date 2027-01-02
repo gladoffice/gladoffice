@@ -8,11 +8,19 @@
 import {
   initializeCanvas,
   readPsd,
-  writePsdUint8Array,
   type BlendMode as PsdBlend,
   type Layer as PsdLayer,
+  type LayerRawDataChannel,
   type PixelData,
+  type Psd,
 } from 'ag-psd'
+import { writeDataRLE } from 'ag-psd/dist-es/helpers.js'
+import {
+  createWriter,
+  getRLEChannelBound,
+  getWriterBufferNoCopy,
+  writePsd,
+} from 'ag-psd/dist-es/psdWriter.js'
 import { fromBase64 } from '@gladoffice/platform/base64'
 import { unzlibSync } from 'fflate'
 import type { LayerData } from '../codec'
@@ -404,9 +412,65 @@ function psdMask(mask: Pixels): Pixels {
   return out
 }
 
+type Edges = { top: number; left: number; bottom: number; right: number }
+/** what a PSD holds of a layer's pixels and its mask's, compressed as ag-psd compresses them */
+export interface PsdPicture extends Partial<Edges> {
+  channels: LayerRawDataChannel[]
+  mask?: Edges & { defaultColor: number }
+}
+
+const edgesOf = ({ x, y, pixels }: { x: number; y: number; pixels: Pixels }): Edges => ({
+  top: y,
+  left: x,
+  bottom: y + pixels.height,
+  right: x + pixels.width,
+})
+
+/** one layer's part of a PSD, made by itself so that a save needs the pixels of one at a time */
+export function psdPicture(
+  layer: Pick<LayerData, 'kind' | 'pixels' | 'outside' | 'mask'>,
+): PsdPicture {
+  let room = new Uint8Array()
+  const channel = (id: number, pixels: Pixels): LayerRawDataChannel => {
+    const { width, height } = pixels
+    if (!width || !height) return { id, compression: 0, data: undefined }
+    const size = getRLEChannelBound(width, height, false)
+    if (room.length < size) room = new Uint8Array(size)
+    // alpha (-1) is the fourth byte of a pixel, a mask (-2) is drawn in the first
+    const data = writeDataRLE(room, pixels, [id === -1 ? 3 : Math.max(0, id)], false).slice()
+    return { id, compression: 1, data }
+  }
+  const ids = [-1, 0, 1, 2]
+  const out: PsdPicture = { channels: [] }
+  if (layer.kind) out.channels = ids.map((id) => ({ id, compression: 0, data: undefined }))
+  else {
+    // a layer's pixels outside the canvas go with it: its rectangle reaches past the canvas
+    const rest = resting.get(layer.pixels)
+    const whole = layer.outside
+      ? wholeLayer({ pixels: layer.pixels, outside: layer.outside })
+      : rest
+        ? // a pixel at least: a layer with none reads as one that lost its pixels
+          { ...rest, pixels: rest.pixels.width ? rest.pixels : blank(1, 1) }
+        : { x: 0, y: 0, pixels: layer.pixels }
+    Object.assign(out, edgesOf(whole))
+    out.channels = ids.map((id) => channel(id, whole.pixels))
+  }
+  if (layer.mask) {
+    // a mask with pixels outside the canvas goes with its whole rectangle, white round it:
+    // where our masks keep nothing outside the canvas the layer shows, and a black default
+    // would hide a layer's own pixels outside the canvas in Photoshop
+    const { outside, pixels } = layer.mask
+    const whole = outside ? wholeLayer({ pixels, outside }, 255) : { x: 0, y: 0, pixels }
+    out.mask = { ...edgesOf(whole), defaultColor: outside || layer.outside ? 255 : 0 }
+    out.channels.push(channel(-2, psdMask(whole.pixels)))
+  }
+  return out
+}
+
 /**
  * A PSD with each layer (name, visibility, opacity, blend mode, mask), its groups and the
- * adjustment layers given as ag-psd's (`psd`), with the flattened picture.
+ * adjustment layers given as ag-psd's (`psd`), with the flattened picture; `made` is what
+ * `psdPicture` made of each layer, whose own pixels are then not read.
  */
 export function encodePsd(
   layers: readonly LayerData[],
@@ -414,6 +478,7 @@ export function encodePsd(
   height: number,
   flat: Pixels,
   paper?: PaperId,
+  made: readonly PsdPicture[] = layers.map(psdPicture),
 ): Uint8Array {
   const root: PsdLayer[] = []
   const groups = new Map<number, PsdLayer>()
@@ -462,15 +527,6 @@ export function encodePsd(
       if (layer.kind === 'adjustment') {
         if (layer.psd) out.adjustment = layer.psd as NonNullable<PsdLayer['adjustment']>
       } else {
-        // a layer's pixels outside the canvas go with it: its rectangle reaches past the canvas
-        const rest = resting.get(layer.pixels)
-        const whole = layer.outside
-          ? wholeLayer({ pixels: layer.pixels, outside: layer.outside })
-          : rest
-            ? // a pixel at least: a layer with none reads as one that lost its pixels
-              { ...rest, pixels: rest.pixels.width ? rest.pixels : blank(1, 1) }
-            : { x: 0, y: 0, pixels: layer.pixels }
-        Object.assign(out, { top: whole.y, left: whole.x, imageData: whole.pixels })
         if (layer.text)
           out.text = text ? textOverPsd(layer.text, layer, text) : textToPsd(layer.text, layer)
         const record = layer.text && textRecordToPsd(layer.text, layer)
@@ -478,40 +534,31 @@ export function encodePsd(
         if (layer.shape) Object.assign(out, shapeToPsd(layer.shape))
       }
     }
-    if (layer.mask) {
-      // a mask with pixels outside the canvas goes with its whole rectangle, white round it:
-      // where our masks keep nothing outside the canvas the layer shows, and a black default
-      // would hide a layer's own pixels outside the canvas in Photoshop
-      const { outside, pixels } = layer.mask
-      const whole = outside ? wholeLayer({ pixels, outside }, 255) : { x: 0, y: 0, pixels }
-      out.mask = {
-        top: whole.y,
-        left: whole.x,
-        right: whole.x + whole.pixels.width,
-        bottom: whole.y + whole.pixels.height,
-        defaultColor: outside || layer.outside ? 255 : 0,
-        disabled: !layer.mask.visible,
-        imageData: psdMask(whole.pixels),
-        ...layer.mask.psdKept,
-      }
-    }
+    const { channels, mask, ...edges } = made[i]!
+    const rawData = { colorMode: 3, bitsPerChannel: 8, large: false, channels }
+    Object.assign(out, edges, { rawData })
+    if (layer.mask) out.mask = { ...mask, disabled: !layer.mask.visible, ...layer.mask.psdKept }
     const into =
       layer.parent !== undefined && known.has(layer.parent) ? groupOf(layer.parent).children! : root
     into.push(out)
   }
-  return writePsdUint8Array(
-    {
-      width,
-      height,
-      imageData: flat,
-      children: root,
-      imageResources: {
-        ...(selected !== undefined ? { layerSelectionIds: [selected] } : {}),
-        ...(textRecords.size || (paper && paper !== 'smooth')
-          ? { xmpMetadata: textsXmp(textRecords, paper) }
-          : {}),
-      },
+  // room for the whole file at once: a writer that grows copies what it holds
+  const channels = made.flatMap((part) => part.channels)
+  const size = channels.reduce((sum, { data }) => sum + 2 + (data?.length ?? 0), 1 << 20)
+  const writer = createWriter(size + 4 * getRLEChannelBound(width, height, false))
+  const psd: Psd = {
+    width,
+    height,
+    imageData: flat,
+    children: root,
+    imageResources: {
+      ...(selected !== undefined ? { layerSelectionIds: [selected] } : {}),
+      ...(textRecords.size || (paper && paper !== 'smooth')
+        ? { xmpMetadata: textsXmp(textRecords, paper) }
+        : {}),
     },
-    { noBackground: true },
-  )
+  }
+  // the same types, declared a second time beside the writer
+  writePsd(writer, psd as unknown as Parameters<typeof writePsd>[1], { noBackground: true })
+  return getWriterBufferNoCopy(writer)
 }

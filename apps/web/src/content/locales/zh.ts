@@ -243,7 +243,7 @@ export default {
   addFromFiles: '从文件添加…',
   addFilesTitle: '从文件生成文章',
   addFilesAbout:
-    '选择 Word、OpenDocument、Markdown 或 HTML 文件，或把它们拖到这里。每个文件变成一篇文章。在你确认之前，什么都不会发布。',
+    '选择Word、OpenDocument、Markdown或HTML文件，或把它们拖到这里。每个文件变成一篇文章。在你确认之前，什么都不会发布。',
   chooseFiles: '选择文件…',
   notAnArticle: '这种文件无法做成文章。',
   waiting: '等待中',
@@ -257,7 +257,7 @@ export default {
   left_columns: '分栏',
   left_boxes: '文本框（其中的文字保留）',
   left_changes: '修订记录（保留最新的文字）',
-  left_formulas: '公式（以 LaTeX 形式保留）',
+  left_formulas: '公式（以LaTeX形式保留）',
   left_pictures: '图片（{names}）',
   left_details: '这里没有对应栏目的信息（{names}）',
   nameTaken: '这个名称已经被使用：{file}',

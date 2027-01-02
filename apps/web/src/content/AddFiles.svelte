@@ -3,7 +3,7 @@
   import { inputFiles } from '@gladoffice/platform/browser'
   import type { Collection, Field } from '@gladoffice/site-content/config'
   import { isData, type Data } from '@gladoffice/site-content/data'
-  import type { Left } from '@gladoffice/site-content/import'
+  import { languageOf, type Left } from '@gladoffice/site-content/import'
   import { placesOf, takesFiles } from '@gladoffice/site-content/places'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
@@ -58,19 +58,12 @@
 
   const rows = $derived(adding?.rows ?? [])
   const ready = $derived(rows.filter(({ state }) => state === 'ready'))
-  const open = $derived(adding ? ready.filter((row) => adding!.missing(row).length) : [])
+  const placed = $derived(adding?.places())
+  const open = $derived(
+    ready.filter((row) => !placed?.get(row.key)?.over && adding!.missing(row).length),
+  )
   const count = $derived(ready.length - open.length)
-  /** each beside those before it, as they are saved */
-  const placed = $derived.by(() => {
-    const beside: string[] = []
-    return new Map(
-      ready.map((row) => {
-        const place = adding!.placeOf(row, beside)
-        beside.push(place.path)
-        return [row.key, place]
-      }),
-    )
-  })
+  $effect(() => adding?.lapse())
   const busy = $derived(!!adding && (adding.saving || adding.reading || !count))
   const list = $derived(addressOf({ ...site.place, at: collection?.name }))
 
@@ -131,6 +124,9 @@
   {/if}
 {/snippet}
 
+<!-- the page may go at any moment: what was typed is written -->
+<svelte:document onvisibilitychange={() => document.hidden && void adding?.leave()} />
+
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
   class="files"
@@ -189,7 +185,7 @@
     {:else}
       <ul class="rows">
         {#each rows as row (row.key)}
-          {@const place = placed.get(row.key)}
+          {@const place = placed?.get(row.key)}
           <li data-content-added={row.state}>
             <div class="head">
               <Icon icon={FileText} size={18} strokeWidth={1.75} />
@@ -237,9 +233,10 @@
                     <span class="label" id="{row.key}-language">{t('language')}</span>
                     <Select
                       labelledby="{row.key}-language"
-                      value={row.language ?? locales.default}
+                      value={languageOf(collection, row.form.values, row.language) ??
+                        locales.default}
                       options={locales.codes.map(({ code, label }) => ({ value: code, label }))}
-                      onchange={(event) => (row.language = event.currentTarget.value)}
+                      onchange={(event) => adding!.speak(row, event.currentTarget.value)}
                     />
                   </div>
                 {/if}

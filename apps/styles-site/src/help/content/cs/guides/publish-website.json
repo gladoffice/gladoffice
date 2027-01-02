@@ -56,7 +56,7 @@
       ],
       "paragraphs": [
         "Od té chvíle každé publikování web aktualizuje.",
-        "Místo kroku 5 můžete zapnout Možnosti › **Publikovat pomocí GitHub Actions** a přidat do repozitáře tajné klíče `CLOUDFLARE_API_TOKEN` a `CLOUDFLARE_ACCOUNT_ID`. Token pak potřebuje také oprávnění Workflows, Read and write. Volba Možnosti › **Publikovat jako** určuje, co se do repozitáře uloží: soubory webu, projekt Astro nebo projekt Hugo. U projektu Cloudflare sestaví web příkazem k sestavení, který ukazuje dialogové okno (`npm run build` nebo `hugo`), a články můžete upravovat: **Upravit články…** v dialogu publikování je otevře v GladOffice a každé uložení jde do repozitáře. Když přejdete z jednoho projektu na druhý, vaše články se přesunou s ním."
+        "Místo kroku 5 můžete zapnout Možnosti › **Publikovat pomocí GitHub Actions** a přidat do repozitáře tajné klíče `CLOUDFLARE_API_TOKEN` a `CLOUDFLARE_ACCOUNT_ID`. Token pak potřebuje také oprávnění Workflows, Read and write. Volba Možnosti › **Publikovat jako** určuje, zda se do repozitáře uloží soubory webu, projekt Astro, nebo projekt Hugo. Pokud zvolíte projekt, Cloudflare sestaví web příkazem zobrazeným v dialogu (`npm run build` nebo `hugo`). Články pak otevřete v GladOffice příkazem **Upravit články…** v dialogu publikování a každé uložení se zapíše do repozitáře. Postup popisuje průvodce [Psaní článků pro web](guides/website-content). Když přejdete z jednoho projektu na druhý, vaše články se přenesou s ním."
       ]
     }
   ],

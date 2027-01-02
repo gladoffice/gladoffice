@@ -98,6 +98,8 @@ export default {
   label_convert: 'Bulkconversie',
   description_convert:
     'Veel bestanden tegelijk converteren: documenten, spreadsheets, afbeeldingen, geluid en meer',
+  convertCompress:
+    'Maak afbeeldingen kleiner. Kies hieronder de gewenste instellingen bij ‘Kwaliteit’ en ‘Formaat wijzigen’ en sla gecomprimeerde kopieën op. De originele bestanden blijven ongewijzigd.',
   convertAddFiles: 'Bestanden toevoegen…',
   convertFiles: 'Te converteren bestanden',
   convertRemove: '{name} verwijderen',
@@ -338,6 +340,7 @@ export default {
   convertToPdfTimeout: 'Het omzetten van “{name}” naar PDF duurde te lang.',
   convertReasonCannot: 'Kan niet worden geconverteerd',
   convertReasonOpenFailed: 'Dit bestand kon niet worden geopend',
+  convertReasonDamaged: 'Dit bestand is beschadigd of heeft een ander formaat dan {format}',
   convertReasonNotOffered: '{format} is niet beschikbaar voor dit bestand',
   convertReasonTooLong: 'De conversie duurde te lang',
   convertSvgAsPicture:
@@ -397,6 +400,8 @@ export default {
   label_content: 'Website-inhoud',
   description_content:
     'Artikelen schrijven, afbeeldingen vervangen, Word-bestanden importeren en op je website publiceren',
+  label_tools: 'Hulpmiddelen',
+  description_tools: 'Bulkconversie, rekenmachine, QR-codes, kalender, tijdhulpmiddelen enz.',
   label_movie: 'Video',
   action_movie: 'Nieuwe video',
   description_movie: 'Geanimeerde video’s en motion graphics, met tijdlijn en geluid',

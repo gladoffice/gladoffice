@@ -5,20 +5,26 @@ import {
   type ConsolidateLabel,
   buildPositionMatrix,
   parseConsolidateReference,
+  sheetPrefix,
   targetOverlapsSource,
   type ConsolidateArea,
   type ConsolidateConfig,
   type OutputCell,
 } from './consolidate'
+import { isTooLargeToLoad } from './after-full-load'
 import type { DataToolsContext } from './data-tools-actions'
+import { formulaCheck } from './formula-cost'
 import { t } from './i18n/locale'
-import { columnLetter } from './univer-sync'
+import { columnLetter, lazyRangeEditable } from './univer-sync'
 import type { UniverWorksheet } from './univer-state'
 
-export function handleCreateConsolidate(
+/** `wait`: loads the rest of the workbook, for labels not loaded yet; a dialog closed meanwhile
+ *  drops the consolidation. */
+export async function handleCreateConsolidate(
   ctx: DataToolsContext,
   config: ConsolidateConfig,
-): string | null {
+  wait?: { fullLoad: () => Promise<void>; isOpen: () => boolean },
+): Promise<string | null> {
   const runtime = ctx.univerRef.current
   if (!runtime) return t('appWorkbookNotReady')
   const workbook = runtime.univerAPI.getActiveWorkbook()
@@ -47,6 +53,20 @@ export function handleCreateConsolidate(
   const target = { row: active.getRow(), column: active.getColumn() }
   let matrix: OutputCell[][]
   if (config.leftLabels) {
+    const state = ctx.lazyWorkbookRef.current
+    const isLoaded = ({ startRow, startColumn, rows }: ConsolidateArea, index: number) =>
+      lazyRangeEditable(state!, sources[index]!.getSheetId(), {
+        startRow,
+        endRow: startRow + rows - 1,
+        startColumn,
+        endColumn: startColumn,
+      })
+    if (state && !areas.every(isLoaded)) {
+      if (!state.flags.preloadRunning && isTooLargeToLoad(state)) return t('appFullLoadTooLarge')
+      await wait?.fullLoad()
+      if (wait && !wait.isOpen()) return null
+      if (!state.flags.preloadComplete) return t('appFullLoadFilterTitle')
+    }
     const areaLabels = areas.map((area, index) =>
       (
         sources[index]?.getRange(area.startRow, area.startColumn, area.rows, 1).getValues() ?? []
@@ -69,6 +89,9 @@ export function handleCreateConsolidate(
   ) {
     return t('appConsolidateOverlap')
   }
+  const formulas = matrix.flatMap((line) => line.flatMap(({ f }) => f ?? []))
+  const refusal = formulaCheck(runtime)(worksheet.getSheetId(), formulas)
+  if (refusal) return refusal
   try {
     worksheet
       .getRange(target.row, target.column, matrix.length, columns)
@@ -81,6 +104,9 @@ export function handleCreateConsolidate(
           ),
         ),
       )
+    // a command gate cancels without a throw; the first cell, or the one after its label, is a formula
+    const first = worksheet.getRange(target.row, target.column + (config.leftLabels ? 1 : 0))
+    if (first.getFormula() !== formulas[0]) return t('appConsolidateWriteFailed')
   } catch (error: unknown) {
     return error instanceof Error ? error.message : t('appConsolidateWriteFailed')
   }
@@ -100,7 +126,5 @@ export function consolidateDefaultReference(ctx: DataToolsContext): string {
   const worksheet = workbook?.getActiveSheet()
   const range = workbook?.getActiveRange()
   if (!worksheet || !range || (range.getHeight() === 1 && range.getWidth() === 1)) return ''
-  const name = worksheet.getSheetName()
-  const prefix = /^[A-Za-z_][A-Za-z0-9_.]*$/.test(name) ? name : `'${name.replaceAll("'", "''")}'`
-  return `${prefix}!${range.getA1Notation()}`
+  return `${sheetPrefix(worksheet.getSheetName())}${range.getA1Notation()}`
 }

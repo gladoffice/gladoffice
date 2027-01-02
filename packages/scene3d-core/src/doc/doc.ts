@@ -60,7 +60,6 @@ import type {
   CameraProps,
   MaterialSpec,
   NodeData,
-  NodeKind,
   NodeSpec,
   Recipe,
   RecipeBuilder,
@@ -1093,5 +1092,3 @@ export class SceneDoc {
     return this.ambient
   }
 }
-
-export type { NodeKind }

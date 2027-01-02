@@ -2,7 +2,7 @@
 
 ### setChart
 
-`{patch:{kind?,barDir?,categories?,series?,title?,colorScheme?,legend?,dataLabels?,dataLabelFmt?,valAxisFmt?,fontSize?,color?,fontFamily?,gridlines?,catAxisTitle?,valAxisTitle?,gapWidthPct?,holeSizePct?,switchRowCol?,pointColors?,seriesColors?,seriesShapes?,overlapPct?,minorGridlines?,catGridlines?,dataTable?}} (group members: add group:"<top-level group id>")`
+`{patch:{kind?,barDir?,categories?,series?,title?,colors?,legend?,dataLabels?,dataLabelFmt?,valAxisFmt?,fontSize?,color?,fontFamily?,gridlines?,catAxisTitle?,valAxisTitle?,catAxisHidden?,valAxisHidden?,gapWidthPct?,holeSizePct?,switchRowCol?,pointColors?,seriesColors?,seriesShapes?,overlapPct?,minorGridlines?,catGridlines?,dataTable?}} (group members: add group:"<top-level group id>")`
 
 Changes a native chart's type, data, colors or elements, keeping its frame and
 z-order. With `group:"<top-level group id>"` beside `target`, `target.el` is a chart
@@ -22,7 +22,7 @@ in the way) is replaced by a new one with only the chart's values, and the answe
 | categories                   | string[]                                                                                                             | Replaces the labels; send `series` too when the count changes     |
 | series                       | array of `{name, values:(number \| null)[]}`                                                                         | Replaces every series. Use null for a gap.                        |
 | title                        | string                                                                                                               | `""` keeps no title                                               |
-| colorScheme                  | `"#RRGGBB"[]`                                                                                                        | Series colors, cycled; on a pie or doughnut its slices            |
+| colors                       | `"#RRGGBB"[]` / `{ "<index>": "#RRGGBB" }`                                                                           | The series in order, cycled, or single ones; on a pie, its slices |
 | legend                       | `"none"` / `"bottom"` / `"top"` / `"right"` / `"left"`                                                               | As in `addChart`                                                  |
 | dataLabels                   | boolean                                                                                                              | Values on the bars, points or slices                              |
 | dataLabelFmt                 | string                                                                                                               | Data label number format, e.g. 0%                                 |
@@ -31,6 +31,7 @@ in the way) is replaced by a new one with only the chart's values, and the answe
 | color, fontFamily            | `"#RRGGBB"`, string                                                                                                  | Chart text color and typeface                                     |
 | gridlines                    | boolean                                                                                                              | Major gridlines on the value axis                                 |
 | catAxisTitle, valAxisTitle   | string                                                                                                               | Axis titles; `""` removes one                                     |
+| catAxisHidden, valAxisHidden | boolean                                                                                                              | Hide an axis with its labels                                      |
 | gapWidthPct                  | number                                                                                                               | Gap between bars, % of a bar's width (0..500, PowerPoint 150)     |
 | holeSizePct                  | number                                                                                                               | Doughnut hole (10..90)                                            |
 | switchRowCol                 | boolean                                                                                                              | Swap categories and series                                        |
@@ -58,5 +59,5 @@ in the way) is replaced by a new one with only the chart's values, and the answe
 Common mistakes
 
 - `values` longer or shorter than `categories`: send both when the count changes.
-- A field outside the table (`legendPos`, `colors`): the op is refused with the list.
+- A field outside the table (`legendPos`): the op is refused with the list.
 - Re-adding the chart with `addChart` to change it: that makes a second chart.

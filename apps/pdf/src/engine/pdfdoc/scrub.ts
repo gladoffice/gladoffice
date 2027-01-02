@@ -17,6 +17,7 @@ import {
   set,
   unpackXmp,
   type CanonicalPdf,
+  type EditablePdf,
   type Ref,
   type Value,
 } from './compact';
@@ -250,7 +251,8 @@ export function withSpaces(bytes: Uint8Array): Uint8Array {
  * A full save without what was deleted: PDFium still writes the objects it made or replaced in
  * the session, so the rewrite keeps only what the file refers to. `removed` are the objects that a
  * redaction or Remove metadata takes out as well; without it, a save this cannot read stays as
- * PDFium wrote it.
+ * PDFium wrote it. `tag` comes first, in the same rewrite, as each takes seconds on a large file;
+ * when it fails, the save goes on without what it does.
  */
 export function withoutDeleted(
   bytes: Uint8Array,
@@ -258,15 +260,20 @@ export function withoutDeleted(
   readable: () => CanonicalPdf,
   removed: ReadonlySet<number> | null = null,
   packed = false,
+  tag?: (pdf: EditablePdf) => void,
 ): Uint8Array {
   const out = new Set(removed);
   try {
     return rewriteCanonicalPdf(bytes, {
       removed: out,
       packed,
-      mutate: (pdf) => scrubCopies(pdf, scrub, out, readable),
+      mutate: (pdf) => {
+        tag?.(pdf);
+        scrubCopies(pdf, scrub, out, readable);
+      },
     });
   } catch (error) {
+    if (tag) return withoutDeleted(bytes, scrub, readable, removed, packed);
     if (removed || outOfMemory(error)) throw error;
     return bytes;
   }

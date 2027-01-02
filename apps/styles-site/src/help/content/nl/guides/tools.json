@@ -1,0 +1,143 @@
+{
+  "title": "Rekenmachine, QR-codes, tijdzones en feestdagen | GladOffice",
+  "description": "De pagina Hulpmiddelen van GladOffice biedt een rekenmachine, QR-codes, tijdzones, een timer, feestdagen en datumberekeningen, hulpmiddelen voor eenheden en tekst, en snelkoppelingen voor pdf’s en afbeeldingen.",
+  "h1": "Hulpmiddelen",
+  "lead": "Op de pagina Hulpmiddelen staan zeven hulpmiddelen voor dagelijks gebruik, Bulkconversie en snelkoppelingen naar functies waarmee de editors bestanden bewerken.",
+  "glyph": "layout-grid",
+  "sections": [
+    {
+      "h2": "De hulpmiddelen vinden",
+      "list": [
+        {
+          "text": "**Hulpmiddelen** is de laatste kaart op de startpagina. In **Opdrachten** (Ctrl+K, ⌘K op een Mac) kun je elk hulpmiddel ook vinden op naam of met een zoekwoord dat past bij wat je nodig hebt, zoals ‘stopwatch’ of ‘lening’."
+        },
+        {
+          "text": "Elk hulpmiddel heeft een adres dat je als bladwijzer kunt opslaan, zoals `gladoffice.com/#/tools/calculator`."
+        },
+        {
+          "text": "Je invoer blijft beschikbaar zolang GladOffice open is en wordt niet opgeslagen. Je apparaat onthoudt wel timers, toegevoegde steden, de laatst gebruikte eenheden en het gekozen land of de gekozen regio."
+        }
+      ]
+    },
+    {
+      "h2": "Werken met bestanden",
+      "list": [
+        {
+          "text": "**Bulkconversie** is de grootste tegel. In [Aan de slag](guides/getting-started) lees je hoe het werkt. Bestanden die je ergens op de pagina Hulpmiddelen neerzet, komen in de lijst terecht."
+        },
+        {
+          "text": "Bij **Pdf’s samenvoegen** kies je pdf-bestanden. De [PDF-app](apps/pdf) opent een nieuwe pdf waarin ze zijn samengevoegd."
+        },
+        {
+          "text": "**Afbeeldingen comprimeren** opent **Bulkconversie** met instellingen om kopieën van je afbeeldingen op te slaan als kleinere WebP-bestanden. Stel de opties **Kwaliteit** en **Formaat wijzigen** in en voeg daarna de afbeeldingen toe."
+        },
+        {
+          "text": "Bij **Achtergrond verwijderen** en **Tekst uit een afbeelding** kies je een afbeelding. Die wordt in de [app Afbeelding](apps/image) geopend, waar de gekozen functie meteen start."
+        },
+        {
+          "text": "Bij **Tekst uit een opname** kies je een geluidsbestand. Dat wordt geopend in de [app Audio](apps/audio), waarna **Spraak transcriberen…** start."
+        }
+      ]
+    },
+    {
+      "h2": "Rekenmachine",
+      "list": [
+        {
+          "text": "Op het tabblad **Rekenmachine** bereken je sommen met haakjes en percentages. De uitkomst verschijnt terwijl je typt. Er wordt exact gerekend: 0,1 + 0,2 is 0,3. Na + of − wordt het percentage berekend over het getal ervoor, dus 200 + 10% is 220."
+        },
+        {
+          "text": "Druk op = of Enter om een uitkomst te bewaren. **Laatste uitkomsten** toont de 20 meest recente uitkomsten. Klik op een uitkomst om die opnieuw te gebruiken."
+        },
+        {
+          "text": "**Procenten** berekent een percentage van een bedrag, het ene getal als percentage van het andere, de procentuele verandering tussen twee waarden en een prijs na korting."
+        },
+        {
+          "text": "**Lening** berekent uit het leenbedrag de maandtermijn of uit de maandtermijn het leenbedrag, plus de totale rente. De berekening gaat uit van gelijke termijnen aan het einde van elke maand en rekent geen kosten mee. De bank kan dus op een iets ander bedrag uitkomen."
+        }
+      ]
+    },
+    {
+      "h2": "QR-code",
+      "list": [
+        {
+          "text": "Met **Maken** maak je tijdens het typen een code voor tekst, een webadres, een wifinetwerk of een contact. Sla de code op als PNG of SVG, of kopieer de afbeelding."
+        },
+        {
+          "text": "Een wificode bevat het wachtwoord. Iedereen die de code scant, kan het lezen."
+        },
+        {
+          "text": "**Foutcorrectie** bepaalt hoeveel van de code vuil of bedekt mag zijn, van 7% tot 30%. Hoe hoger dit percentage, hoe dichter de code."
+        },
+        {
+          "text": "**Lezen** herkent codes in een afbeelding die je kiest, neerzet of plakt. Je kunt ook een code met de camera lezen door op **Camera gebruiken** te drukken. Het camerabeeld blijft op je apparaat."
+        },
+        {
+          "text": "Een webadres in een code opent nooit vanzelf. Het hulpmiddel toont eerst in grote letters naar welke site het adres echt leidt."
+        }
+      ]
+    },
+    {
+      "h2": "Tijdzones",
+      "list": [
+        {
+          "text": "**Tijdzones** toont hoe laat het op hetzelfde moment in verschillende steden is, met jouw stad bovenaan. Typ een stad, land of regio om steden toe te voegen."
+        },
+        {
+          "text": "De tijden lopen mee met de klok totdat je een datum of tijd kiest of de schuifregelaar versleept. Met **Nu** ga je terug naar het huidige moment. Als in een stad de klok binnen twee weken vóór of na die datum wordt verzet, staat dat erbij."
+        },
+        {
+          "text": "De uren die in alle steden binnen werktijd vallen (9:00 tot 18:00) zijn gemarkeerd. Zo vind je makkelijker een tijd voor een gesprek. Met **Tijden op dit moment in alle steden kopiëren** kopieer je de tijden als tekst."
+        }
+      ]
+    },
+    {
+      "h2": "Timer",
+      "list": [
+        {
+          "text": "Met **Aftellen** laat je meerdere timers tegelijk lopen, elk tot 99:59:59. Ze blijven de juiste tijd aangeven als de computer in slaapstand gaat of je de pagina herlaadt."
+        },
+        {
+          "text": "Na afloop klinkt een signaal, tenzij **Geluid bij afloop** uitstaat. **Melding bij afloop** waarschuwt ook als GladOffice niet in beeld is. Je browser vraagt eerst om toestemming. Voor beide moet GladOffice open blijven."
+        },
+        {
+          "text": "De **Stopwatch** meet tot op een honderdste seconde en toont rondetijden. **Volledig scherm** toont het aftellen of de stopwatch zo groot mogelijk en houdt het scherm aan terwijl die loopt."
+        }
+      ]
+    },
+    {
+      "h2": "Datums en feestdagen",
+      "list": [
+        {
+          "text": "De **Kalender** toont een maand of jaar met de feestdagen van het **Land of regio** dat je kiest uit 247 opties, met waar van toepassing de eigen feestdagen van een staat of gebied."
+        },
+        {
+          "text": "Voor het vasteland van China zie je ook de aangekondigde inhaalwerkdagen. Bij feestdagen die van de maan afhangen, staat dat de datum bij benadering is, omdat die nog ongeveer een dag kan verschuiven."
+        },
+        {
+          "text": "**Dagen tellen** telt de tijd tussen twee datums, ook in weken, maanden of werkdagen. Weekenden en feestdagen tellen bij werkdagen niet mee."
+        },
+        {
+          "text": "**Datum verschuiven** geeft de datum die een opgegeven aantal jaren, maanden, weken, dagen of werkdagen vóór of na een andere datum valt. **Leeftijd** geeft de leeftijd op een willekeurige dag en de datum van de volgende verjaardag."
+        }
+      ]
+    },
+    {
+      "h2": "Eenheden",
+      "paragraphs": [
+        "Met **Eenheden** reken je lengte, gewicht, temperatuur, oppervlakte, volume, snelheid en gegevenshoeveelheden om. Typ links of rechts een waarde. Daaronder verschijnt die hoeveelheid in alle andere eenheden van die soort. Amerikaanse en Britse maten met dezelfde naam, zoals pints en gallons, zijn aparte eenheden."
+      ]
+    },
+    {
+      "h2": "Tekst",
+      "list": [
+        {
+          "text": "**Tellen en bewerken** telt woorden, tekens, zinnen, alinea’s en regels en schat de leestijd. Met de knoppen verander je hoofdletters en kleine letters, sorteer je regels, verwijder je dubbele of lege regels en haal je overtollige spaties weg. **Ongedaan maken** draait elke wijziging terug."
+        },
+        {
+          "text": "**Vergelijken** toont twee teksten regel voor regel en markeert verschillende regels en woorden. Gebruik Vergelijken in de [app Document](apps/doc) om Word-documenten te vergelijken."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/shortcuts", "guides/desktop"]
+}

@@ -52,6 +52,48 @@
   display: none;
 }
 
+/* a paragraph whose words all go but whose mark stays is an empty line, as in Word; a list item's
+   marker already makes the line */
+.rev-balloon .doc-para-del-empty:not(.doc-li)::before,
+.rev-display-none .doc-para-del-empty:not(.doc-li)::before,
+.rev-display-simple .doc-para-del-empty:not(.doc-li)::before,
+.rev-display-original .doc-para-ins-empty:not(.doc-li)::before {
+  content: '\200b';
+}
+
+/* one between two joined paragraphs stays hidden: the rule that joins the next one would show its
+   empty line (all its classes, to outweigh that rule) */
+.rev-display-original .doc-para-mark-ins.doc-para-ins-collapse.doc-para-ins-through,
+.rev-display-none .doc-para-mark-del.doc-para-del-collapse.doc-para-del-through,
+.rev-display-simple .doc-para-mark-del.doc-para-del-collapse.doc-para-del-through {
+  display: none;
+}
+
+/* after a footnote mark or a picture at the end of a joined paragraph the editor puts a line break
+   for the caret, which would end the line (tdf141660) */
+.rev-display-original .doc-para-mark-ins > .ProseMirror-trailingBreak,
+.rev-display-none .doc-para-mark-del > .ProseMirror-trailingBreak,
+.rev-display-simple .doc-para-mark-del > .ProseMirror-trailingBreak,
+.doc-para-runs-on > .ProseMirror-trailingBreak {
+  display: none;
+}
+
+/* a paragraph with a hidden mark (a style separator) and the next one, in every view (21) */
+.doc-para-runs-on,
+.doc-para-run-in {
+  display: inline;
+}
+
+/* an inline box has no space above or below and would share its line with the pair before it; with
+   the marks shown, ::after is the last paragraph's mark */
+.doc-para-runs-on:not(.doc-para-run-in)::before,
+.doc-para-run-in:not(.doc-para-runs-on, .show-marks *)::after {
+  content: '';
+  display: block;
+  margin-top: inherit;
+  margin-bottom: inherit;
+}
+
 /* a paragraph whose mark is deleted joins the next paragraph in the final views, and one
    whose mark is inserted joins it in Original: its text and the next paragraph's run on in
    one line (22-accept-across); list items keep their own lines (their markers need a block box).

@@ -12,7 +12,7 @@
           "text": "Arquivos do próprio serviço: os aplicativos de gladoffice.com, além de fontes, modelos, imagens da biblioteca e músicas dos sites do GladOffice sob o domínio gladoffice.com. Cada recurso é baixado na primeira vez que você o usa."
         },
         {
-          "text": "O conversor de documentos, os dados de reconhecimento de texto, os modelos para remover fundos e objetos, ampliar, reduzir ruído e reconhecer fala e as vozes de síntese de fala vêm do site do GladOffice na primeira vez que você os usa, a menos que o aplicativo web completo ou o aplicativo para computador já os inclua. O conteúdo em que eles trabalham permanece no seu dispositivo."
+          "text": "O conversor de documentos, os dados de reconhecimento de texto, os modelos para remover fundos e objetos, ampliar, reduzir ruído, reconhecer fala e traduzir, além das vozes de síntese de fala, vêm do site do GladOffice na primeira vez que você os usa, a menos que o aplicativo web completo ou o aplicativo para computador já os inclua. O conteúdo em que eles trabalham permanece no seu dispositivo."
         },
         {
           "text": "Solicitações ao seu provedor de IA apenas da forma descrita em [Configurar a IA](guides/ai)."
@@ -42,10 +42,10 @@
           "text": "O **Controle no celular** de uma apresentação de slides, no aplicativo para computador, envia os slides e as suas anotações ao celular pela sua própria rede, sem criptografia, até você fechar o painel ou encerrar a apresentação. Use-o somente em uma rede de confiança."
         },
         {
-          "text": "Publicar um site envia os arquivos dele e seu token de acesso ou login ao Cloudflare ou ao GitHub quando você clica em **Publicar**, como descreve [Publicar um site](guides/publish-website). Fazer login, e abrir ou salvar os artigos de um site publicado, também entra em contato com esse serviço."
+          "text": "Publicar um site envia os arquivos dele e seu token de acesso ou login ao Cloudflare ou ao GitHub quando você clica em **Publicar**, como descreve [Publicar um site](guides/publish-website). Fazer login, e abrir ou salvar os artigos de um site, também entra em contato com esse serviço."
         },
         {
-          "text": "A câmera, o microfone e a tela são lidos apenas enquanto você grava ou dita, depois que o navegador ou o sistema pede a sua permissão. Uma gravação vai para o seu documento e para nenhum outro lugar. Do que você dita, apenas as palavras são inseridas; o som não é guardado."
+          "text": "O GladOffice só acessa a câmera, o microfone e a tela enquanto você grava, dita ou lê um código QR com a câmera, depois que você concede a permissão solicitada pelo navegador ou pelo sistema. Uma gravação é inserida apenas no seu documento. Daquilo que você dita, só o texto é inserido. O áudio não é guardado."
         }
       ]
     },

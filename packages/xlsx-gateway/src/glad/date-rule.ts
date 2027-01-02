@@ -20,4 +20,4 @@ const FORMULAS: Readonly<Record<string, string>> = {
 }
 
 export const dateRuleFormula = (period: string | undefined, cell: string): string | undefined =>
-  FORMULAS[period ?? '']?.replaceAll('#', cell)
+  FORMULAS[period ?? '']?.replaceAll('#', () => cell)

@@ -1,12 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { untrack } from 'svelte'
-import {
-  documentTextForWordCount,
-  countWords,
-  asianCharCount,
-  nonAsianWordCount,
-} from '@gladoffice/docs-core/word-count'
+import { documentTextForWordCount } from '@gladoffice/docs-core/word-count'
+import { asianCharCount, countWords, nonAsianWordCount } from '@gladoffice/tools-core/word-count'
 import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 import { AI_REWRITE_ACK_KEY } from '../web-svelte/review-props'
 import {
@@ -23,7 +19,7 @@ import { hasOpenText } from '@gladoffice/docs-core/editor/active-editor'
 import { isContentHeld, waitForFullContent } from '@gladoffice/docs-core/phased-content'
 import { cachedByDoc } from './doc-cache'
 import { revisionCount } from '@gladoffice/docs-core/editor/revisions'
-import { changesElsewhere } from '@gladoffice/docs-core/editor/settle-elsewhere'
+import { changesElsewhere } from '@gladoffice/docs-core/editor/changes-elsewhere'
 import { platform, type OfficeFile } from '@gladoffice/platform'
 import type { ParsedDocFull } from '@gladoffice/docx-engine'
 import type { JSONContent } from '@tiptap/core'

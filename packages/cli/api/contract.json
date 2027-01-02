@@ -223,6 +223,7 @@
         "audit": "switch",
         "decimal": "value",
         "design-md": "value",
+        "embed-fonts": "value",
         "force": "switch",
         "from": "value",
         "header": "switch",
@@ -232,7 +233,7 @@
         "spec": "value",
         "type": "value"
       },
-      "usage": "create --type <pptx|xlsx|docx> (--ops <file|-> | --spec <file|dir|-> [--outline <file>] | --from <file>) [--design-md <DESIGN.md>] --out <path> [--force]"
+      "usage": "create --type <pptx|xlsx|docx> (--ops <file|-> | --spec <file|dir|-> [--outline <file>] | --from <file>) [--design-md <DESIGN.md>] [--embed-fonts all|<family>,…] --out <path> [--force]"
     },
     "design": {
       "options": {
@@ -315,6 +316,39 @@
         "part": "value"
       },
       "usage": "email read <file> [--part <part>] [--offset n] [--limit n] [--out <path>] [--force]"
+    },
+    "everyday": {
+      "options": {
+        "add": "value",
+        "amount": "value",
+        "at": "value",
+        "birth": "value",
+        "contact": "value",
+        "country": "value",
+        "expression": "value",
+        "file": "value",
+        "force": "switch",
+        "from": "value",
+        "input": "value",
+        "level": "value",
+        "locale": "value",
+        "months": "value",
+        "out": "value",
+        "part": "value",
+        "payment": "value",
+        "percent": "value",
+        "rate": "value",
+        "state": "value",
+        "text": "value",
+        "to": "value",
+        "value": "value",
+        "whole": "value",
+        "wifi": "value",
+        "working": "switch",
+        "year": "value",
+        "years": "value"
+      },
+      "usage": "everyday <calc|percent|loan|units|zones|dates|holidays|qr_make|qr_read> [--<field> <value> …] [--input <file|->] [--out <path>] [--force]"
     },
     "export": {
       "options": {
@@ -408,7 +442,7 @@
         "query": "value",
         "surface": "value"
       },
-      "usage": "guide [<slides|docs|sheets|design|text|music|svg|audio|subtitles|image|pdf|viewers|export> [<group>|<op>|<topic>]] [--index] [--fingerprint] | guide search \"<words>\" | guide style <style-id> [--lang <lang>] [--prompt] [--kind <kind>]"
+      "usage": "guide [<slides|docs|sheets|design|text|music|svg|audio|subtitles|image|pdf|viewers|everyday|export> [<group>|<op>|<topic>]] [--index] [--fingerprint] | guide search \"<words>\" | guide style <style-id> [--lang <lang>] [--prompt] [--kind <kind>]"
     },
     "image": {
       "options": {
@@ -670,7 +704,7 @@
         "texts": "switch",
         "units": "value"
       },
-      "usage": "slides <read|apply|audit|replace> <file.pptx> [options] | slides check <file.pptx|outline.json|page.json>"
+      "usage": "slides <read|apply|audit|replace> <file.pptx> [options] | slides check <file.pptx|outline.json|page.json|folder>"
     },
     "subtitles": {
       "options": {
@@ -852,6 +886,9 @@
       "design_md": {
         "type": "string"
       },
+      "embed_fonts": {
+        "type": "string"
+      },
       "force": {
         "type": "boolean"
       },
@@ -873,6 +910,9 @@
         "type": "boolean"
       },
       "design_md": {
+        "type": "string"
+      },
+      "embed_fonts": {
         "type": "string"
       },
       "force": {
@@ -3329,7 +3369,9 @@
       },
       "addChart": {
         "field_aliases": {
-          "kind": "type"
+          "colorScheme": "colors",
+          "kind": "type",
+          "seriesColors": "colors"
         },
         "fields": {
           "axisTitles": {
@@ -3365,6 +3407,21 @@
             "required": true,
             "type": "array"
           },
+          "colors": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 1000,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
           "dataLabelFmt": {
             "anyOf": [
               {
@@ -3390,6 +3447,19 @@
               }
             ],
             "unit": "px"
+          },
+          "gapWidthPct": {
+            "anyOf": [
+              {
+                "maximum": 500,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "bars"
           },
           "gridColor": {
             "anyOf": [
@@ -3470,14 +3540,33 @@
             "unit": "0-based"
           },
           "palette": {
-            "enum": [
-              "office",
-              "blue",
-              "warm",
-              "cool",
-              "mono"
-            ],
-            "type": "string"
+            "anyOf": [
+              {
+                "enum": [
+                  "office",
+                  "blue",
+                  "warm",
+                  "cool",
+                  "mono"
+                ],
+                "type": "string"
+              },
+              {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 1000,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  {
+                    "type": "object"
+                  }
+                ]
+              }
+            ]
           },
           "series": {
             "items": {
@@ -7590,6 +7679,10 @@
         "group": "video"
       },
       "setChartData": {
+        "field_aliases": {
+          "colorScheme": "colors",
+          "seriesColors": "colors"
+        },
         "fields": {
           "axisTitles": {
             "properties": {
@@ -7623,6 +7716,21 @@
             "minItems": 1,
             "type": "array"
           },
+          "colors": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 1000,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
           "dataLabelFmt": {
             "anyOf": [
               {
@@ -7648,6 +7756,19 @@
               }
             ],
             "unit": "px"
+          },
+          "gapWidthPct": {
+            "anyOf": [
+              {
+                "maximum": 500,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "bars"
           },
           "gridColor": {
             "anyOf": [
@@ -7714,14 +7835,33 @@
             ]
           },
           "palette": {
-            "enum": [
-              "office",
-              "blue",
-              "warm",
-              "cool",
-              "mono"
-            ],
-            "type": "string"
+            "anyOf": [
+              {
+                "enum": [
+                  "office",
+                  "blue",
+                  "warm",
+                  "cool",
+                  "mono"
+                ],
+                "type": "string"
+              },
+              {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 1000,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  {
+                    "type": "object"
+                  }
+                ]
+              }
+            ]
           },
           "series": {
             "items": {
@@ -12703,6 +12843,11 @@
         "group": "content"
       },
       "insertChart": {
+        "field_aliases": {
+          "colorScheme": "colors",
+          "palette": "colors",
+          "seriesColors": "colors"
+        },
         "fields": {
           "afterBlockId": {
             "type": "string"
@@ -12718,6 +12863,19 @@
             },
             "required": true,
             "type": "array"
+          },
+          "colors": {
+            "type": [
+              "array",
+              "object"
+            ]
+          },
+          "height": {
+            "type": [
+              "number",
+              "string"
+            ],
+            "unit": "in"
           },
           "kind": {
             "enum": [
@@ -12752,6 +12910,13 @@
           },
           "title": {
             "type": "string"
+          },
+          "width": {
+            "type": [
+              "number",
+              "string"
+            ],
+            "unit": "in"
           }
         },
         "group": "content"
@@ -24555,6 +24720,11 @@
         "aliases": [
           "add_chart"
         ],
+        "field_aliases": {
+          "colorScheme": "colors",
+          "palette": "colors",
+          "seriesColors": "colors"
+        },
         "fields": {
           "anchorCell": {
             "type": "string"
@@ -24573,6 +24743,21 @@
             ],
             "required": true,
             "type": "string"
+          },
+          "colors": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 255,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "object"
+              }
+            ]
           },
           "columns": {
             "items": {
@@ -25869,6 +26054,23 @@
         },
         "group": "data"
       },
+      "deletePivot": {
+        "aliases": [
+          "delete_pivot"
+        ],
+        "fields": {
+          "cell": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sheet": {
+            "type": "string"
+          }
+        },
+        "group": "data"
+      },
       "deleteRows": {
         "aliases": [
           "delete_rows"
@@ -26003,6 +26205,10 @@
         "aliases": [
           "edit_chart"
         ],
+        "field_aliases": {
+          "colorScheme": "colors",
+          "palette": "colors"
+        },
         "fields": {
           "axisTitles": {
             "properties": {
@@ -26044,6 +26250,21 @@
             ],
             "type": "string"
           },
+          "colors": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 255,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
           "dataLabels": {
             "enum": [
               "none",
@@ -26052,6 +26273,9 @@
               "category-percent"
             ],
             "type": "string"
+          },
+          "errorBars": {
+            "type": "object"
           },
           "grouping": {
             "enum": [
@@ -28410,14 +28634,20 @@
       },
       "addChart": {
         "field_aliases": {
+          "colorScheme": "colors",
+          "palette": "colors",
+          "seriesColors": "colors",
           "type": "kind"
         },
         "fields": {
           "barDir": {},
+          "catAxisHidden": {},
           "catAxisTickOut": {},
+          "catAxisTitle": {},
           "categories": {},
           "color": {},
           "colorScheme": {},
+          "colors": {},
           "dataLabelFmt": {},
           "dataLabels": {},
           "dataSource": {},
@@ -28434,7 +28664,9 @@
           "series": {},
           "target": {},
           "title": {},
-          "valAxisFmt": {}
+          "valAxisFmt": {},
+          "valAxisHidden": {},
+          "valAxisTitle": {}
         },
         "group": "insert"
       },
@@ -28720,6 +28952,14 @@
         },
         "group": "slide"
       },
+      "recolorDeck": {
+        "fields": {
+          "mode": {},
+          "palette": {},
+          "target": {}
+        },
+        "group": "deck"
+      },
       "removeAnimation": {
         "fields": {
           "group": {},
@@ -28839,13 +29079,18 @@
         "group": "slide"
       },
       "setChart": {
+        "field_aliases": {
+          "patch.colorScheme": "colors",
+          "patch.palette": "colors"
+        },
         "fields": {
           "barDir": {},
+          "catAxisHidden": {},
           "catAxisTitle": {},
           "catGridlines": {},
           "categories": {},
           "color": {},
-          "colorScheme": {},
+          "colors": {},
           "dataLabelFmt": {},
           "dataLabels": {},
           "dataTable": {},
@@ -28868,6 +29113,7 @@
           "target": {},
           "title": {},
           "valAxisFmt": {},
+          "valAxisHidden": {},
           "valAxisTitle": {}
         },
         "group": "table"
@@ -34804,6 +35050,36 @@
         },
         "group": "edit"
       },
+      "changeCase": {
+        "fields": {
+          "case": {
+            "enum": [
+              "upper",
+              "lower",
+              "title",
+              "sentence"
+            ],
+            "required": true,
+            "type": "string"
+          },
+          "from": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer",
+            "unit": "1-based"
+          },
+          "language": {
+            "type": "string"
+          },
+          "to": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer",
+            "unit": "1-based"
+          }
+        },
+        "group": "edit"
+      },
       "insert": {
         "fields": {
           "line": {
@@ -34815,6 +35091,40 @@
           "text": {
             "required": true,
             "type": "string"
+          }
+        },
+        "group": "edit"
+      },
+      "removeDuplicateLines": {
+        "fields": {
+          "from": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer",
+            "unit": "1-based"
+          },
+          "to": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer",
+            "unit": "1-based"
+          }
+        },
+        "group": "edit"
+      },
+      "removeEmptyLines": {
+        "fields": {
+          "from": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer",
+            "unit": "1-based"
+          },
+          "to": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer",
+            "unit": "1-based"
           }
         },
         "group": "edit"
@@ -34856,6 +35166,46 @@
           "replace": {
             "required": true,
             "type": "string"
+          }
+        },
+        "group": "edit"
+      },
+      "sortLines": {
+        "fields": {
+          "descending": {
+            "type": "boolean"
+          },
+          "from": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer",
+            "unit": "1-based"
+          },
+          "language": {
+            "type": "string"
+          },
+          "to": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer",
+            "unit": "1-based"
+          }
+        },
+        "group": "edit"
+      },
+      "trimLines": {
+        "fields": {
+          "from": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer",
+            "unit": "1-based"
+          },
+          "to": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer",
+            "unit": "1-based"
           }
         },
         "group": "edit"
@@ -34902,6 +35252,10 @@
     {
       "mimeType": "text/plain",
       "uri": "gladoffice://guide/docs"
+    },
+    {
+      "mimeType": "text/plain",
+      "uri": "gladoffice://guide/everyday"
     },
     {
       "mimeType": "text/plain",
@@ -35373,6 +35727,9 @@
         "design_md": {
           "type": "string"
         },
+        "embed_fonts": {
+          "type": "string"
+        },
         "force": {
           "type": "boolean"
         },
@@ -35401,6 +35758,9 @@
           "type": "boolean"
         },
         "design_md": {
+          "type": "string"
+        },
+        "embed_fonts": {
           "type": "string"
         },
         "force": {
@@ -36246,6 +36606,28 @@
           "type": "string"
         },
         "part": {
+          "type": "string"
+        }
+      }
+    },
+    "everyday": {
+      "annotations": {
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "params": {
+        "force": {
+          "type": "boolean"
+        },
+        "input": {
+          "required": true,
+          "type": "object"
+        },
+        "name": {
+          "required": true,
+          "type": "string"
+        },
+        "out": {
           "type": "string"
         }
       }
@@ -37703,90 +38085,13 @@
         },
         "ops": {
           "items": {
-            "anyOf": [
-              {
-                "properties": {
-                  "from": {
-                    "required": true,
-                    "type": "integer"
-                  },
-                  "op": {
-                    "enum": [
-                      "replaceLines"
-                    ],
-                    "required": true
-                  },
-                  "text": {
-                    "required": true,
-                    "type": "string"
-                  },
-                  "to": {
-                    "required": true,
-                    "type": "integer"
-                  }
-                },
-                "type": "object"
-              },
-              {
-                "properties": {
-                  "line": {
-                    "required": true,
-                    "type": "integer"
-                  },
-                  "op": {
-                    "enum": [
-                      "insert"
-                    ],
-                    "required": true
-                  },
-                  "text": {
-                    "required": true,
-                    "type": "string"
-                  }
-                },
-                "type": "object"
-              },
-              {
-                "properties": {
-                  "all": {
-                    "type": "boolean"
-                  },
-                  "find": {
-                    "required": true,
-                    "type": "string"
-                  },
-                  "op": {
-                    "enum": [
-                      "replaceText"
-                    ],
-                    "required": true
-                  },
-                  "regex": {
-                    "type": "boolean"
-                  },
-                  "replace": {
-                    "required": true,
-                    "type": "string"
-                  }
-                },
-                "type": "object"
-              },
-              {
-                "properties": {
-                  "diff": {
-                    "required": true,
-                    "type": "string"
-                  },
-                  "op": {
-                    "enum": [
-                      "applyDiff"
-                    ],
-                    "required": true
-                  }
-                },
-                "type": "object"
+            "properties": {
+              "op": {
+                "required": true,
+                "type": "string"
               }
-            ]
+            },
+            "type": "object"
           },
           "type": "array"
         },

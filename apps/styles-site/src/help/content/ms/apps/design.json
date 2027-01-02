@@ -103,12 +103,12 @@
     {
       "glyph": "sparkles",
       "title": "Pembantu AI dan gambar yang dijana",
-      "text": "Setelah anda menyambungkan penyedia AI sendiri, pembantu boleh membina dan mengubah reka bentuk, dan **Terjemah dokumen…** membuat salinan dalam bahasa lain. **Jana gambar…** melukis gambar daripada perihalan anda dengan OpenAI, Google Gemini atau OpenRouter, atau mengubah gambar dalam bingkai yang dipilih, yang kemudiannya turut dihantar. Kotak dialog menamakan penerimanya dan menyatakan bahawa penyedia mengenakan caj."
+      "text": "Setelah anda menyambungkan penyedia AI sendiri, pembantu boleh membina dan mengubah reka bentuk. **Terjemah dokumen…** di sebelah kawalan halaman membuat salinan dalam bahasa lain, sama ada melalui penyedia anda atau terus pada peranti anda. **Jana imej…** menghasilkan imej daripada perihalan anda dengan OpenAI, Google Gemini atau OpenRouter. Jika anda mahu mengubah imej dalam bingkai yang dipilih, imej itu turut dihantar. Dialog menyatakan siapa yang menerima kandungan tersebut dan bahawa penyedia mengenakan caj."
     },
     {
       "glyph": "camera",
       "title": "Foto Hidup",
-      "text": "Pilih foto dan pilih **Foto Hidup** untuk menjadikannya bergerak dalam gelung: air beralun, awan berarak, matahari bercahaya dan subjek utama kekal pegun. Lukis di tempat air dan langit berada, biarkan **Kesan** mencarinya pada peranti anda, atau gunakan **Pilih dalam editor imej…** untuk menandakannya dengan alat pilihannya. Gerakan dimainkan dalam tayangan dan dalam video atau laman web yang dieksport, dan PowerPoint menerimanya sebagai video bergelung; PNG, JPG atau PDF mengandungi foto pegun."
+      "text": "Pilih foto, kemudian pilih **Foto Hidup** untuk menjadikannya bergerak dalam gelung: air beralun, awan berarak, matahari bercahaya dan subjek utama kekal pegun. Sapukan berus pada kawasan air dan langit, biarkan **Kesan** mencarinya pada peranti anda atau gunakan **Pilih dalam editor imej…** untuk menandakannya dengan alat pilihan dalam editor. Hidupkan **Kedalaman** supaya objek yang dekat bergerak sedikit lebih banyak daripada objek yang jauh. Gunakan berus **Dekat** dan **Jauh** untuk membetulkan kawasan yang dianggap dekat. Gerakan dimainkan dalam tayangan serta dalam video atau laman web yang dieksport. PowerPoint menerimanya sebagai video bergelung, manakala PNG, JPG atau PDF memaparkan foto pegun."
     }
   ],
   "sections": [

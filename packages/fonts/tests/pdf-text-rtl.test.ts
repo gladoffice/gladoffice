@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import {
   decodePDFRawStream,
   PDFArray,
+  type PDFContentStream,
   PDFDict,
   PDFDocument,
   PDFHexString,
@@ -82,7 +83,7 @@ it('Hindi and Thai words extract as their text, their glyphs where the font puts
 }, 30_000)
 
 /** `texts` embedded in a hosted face, each a 36 px word as `extra` has it. */
-async function embedded(
+async function embeddedFaces(
   path: string,
   texts: string[],
   extra: Partial<Word> = {},
@@ -112,6 +113,11 @@ async function embedded(
     faceLoader(() => cut.subset(bytes, texts.join('') + ' ')),
     cut,
   )
+  return { words, faces }
+}
+
+async function embedded(...given: Parameters<typeof embeddedFaces>) {
+  const { words, faces } = await embeddedFaces(...given)
   return words.map((word) => faces.get('face')!.shapes!.get(word)!)
 }
 
@@ -157,7 +163,7 @@ it('letter spacing moves Hindi and Thai letters apart, their marks with them; Ar
   }
 })
 
-it('the widths a PDF gives a shaped font are those of its glyphs, to one unit', async () => {
+it('the widths a PDF gives the glyphs it shows are those of their font, to one unit', async () => {
   const cases = [
     ['notosansarabic/ce85091f020920b6.woff2', 'بِسْمِ لا می\u200cرود', 'rtl', true],
     ['notosansdevanagari/3b3cae4d2600cb50.woff2', 'हिन्दी में', 'ltr', true],
@@ -167,7 +173,9 @@ it('the widths a PDF gives a shaped font are those of its glyphs, to one unit', 
   ] as const
   for (const [path, text, direction, own] of cases) {
     const pdf = await PDFDocument.create()
-    const [shape] = await embedded(path, [text], { direction }, pdf)
+    const { words, faces } = await embeddedFaces(path, [text], { direction }, pdf)
+    const page = pdf.addPage()
+    await drawWords(page, words, 1, faces)
     await pdf.flush()
     const dicts = pdf.context
       .enumerateIndirectObjects()
@@ -190,9 +198,71 @@ it('the widths a PDF gives a shaped font are those of its glyphs, to one unit', 
       if (Math.abs(named - drawn) > 1) off.push(id)
     }
     expect(off).toHaveLength(own ? 0 : 1)
-    expect(shape!.ownWidths).toBe(own)
+    // `3 Tr` draws nothing: every code whose width is not its font's comes after one
+    const content = page.node.normalizedEntries().Contents!.lookup(0) as PDFContentStream
+    const seen = content
+      .getContentsString()
+      .split(/(?=\d Tr\n)/)
+      .filter((part) => !part.startsWith('3 Tr'))
+      .flatMap((part) => part.match(/<[0-9A-F]{4}>/gi) ?? [])
+    const blank = [...faces.get('face')!.shapes!.values()].flatMap(({ unseen }) =>
+      [...unseen].map(String),
+    )
+    expect(blank.length > 0).toBe(!own)
+    expect(seen.length).toBeGreaterThan(0)
+    expect(seen.filter((code) => blank.includes(code))).toEqual([])
   }
 })
+
+it('characters a weight or an axis draws with another glyph keep their width and text in a PDF', async () => {
+  const cases: { family: string; weight: number; axes?: Record<string, number>; text: string }[] = [
+    { family: 'outfit', weight: 900, text: '$900' },
+    { family: 'rubik', weight: 700, text: '€700' },
+    { family: 'font1-geistserif', weight: 400, axes: { ELSH: 100 }, text: 'Fiji.' },
+  ]
+  const cut = subsetter(async () => readFileSync(fileURLToPath(subsetWasmUrl)))
+  const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs')
+  for (const { family, weight, axes = {}, text } of cases) {
+    const hosted = resolve(repo, 'packages/fonts/hosted', family)
+    const list = JSON.parse(readFileSync(resolve(hosted, 'faces.json'), 'utf8')) as HostedFaces
+    const [face] = [...sliceText(list, facesForWeight(list.faces, weight), text).keys()]
+    const sfnt = await woff2ToSfnt(readFileSync(resolve(hosted, face!.file)))
+    const bytes = await cut.subset(sfnt, text + ' ', { weight, axes })
+    const program = fontkit.create(bytes)
+    const width = (program.layout(text).advanceWidth * 36) / program.unitsPerEm
+    const pdf = await PDFDocument.create()
+    pdf.registerFontkit(fontkit)
+    const word: Word = {
+      text,
+      x: 40,
+      top: 40,
+      width,
+      height: 50,
+      size: 36,
+      color: [0, 0, 0, 1],
+      face: { url: family, bold: false, italic: false },
+      fakeBold: false,
+      clip: null,
+    }
+    const faces = await embedFaces(
+      pdf,
+      [word],
+      faceLoader(async () => bytes),
+      cut,
+    )
+    await drawWords(pdf.addPage([400, 200]), [word], 1, faces)
+    const task = getDocument({ data: await pdf.save(), verbosity: 0 })
+    try {
+      const { items } = await (await (await task.promise).getPage(1)).getTextContent()
+      const drawn = items.flatMap((item) => ('str' in item && item.str ? [item] : []))
+      expect(drawn.map((item) => item.str).join(''), family).toBe(text)
+      // the reader's own sum of the widths the PDF states
+      expect(Math.abs(drawn.reduce((sum, item) => sum + item.width, 0) - width)).toBeLessThan(1)
+    } finally {
+      await task.destroy()
+    }
+  }
+}, 30_000)
 
 it('a joiner goes into every slice of the text that has it, so Marathi keeps its eyelash ra', async () => {
   const list = JSON.parse(

@@ -96,6 +96,8 @@ export default {
   viewersOpenAsHex: 'פתיחת קובץ בהקסדצימלי',
   label_convert: 'המרה בכמות',
   description_convert: 'המרת קבצים רבים בבת אחת: מסמכים, גיליונות, תמונות, אודיו ועוד',
+  convertCompress:
+    'כדי להקטין את התמונות, הגדירו את האיכות ואת הגודל למטה ושמרו עותקים דחוסים. הקבצים המקוריים יישארו כפי שהם.',
   convertAddFiles: 'הוספת קבצים…',
   convertFiles: 'קבצים להמרה',
   convertRemove: 'הסרת {name}',
@@ -326,6 +328,7 @@ export default {
   convertToPdfTimeout: 'המרת “{name}” ל-PDF ארכה זמן רב מדי.',
   convertReasonCannot: 'לא ניתן להמיר',
   convertReasonOpenFailed: 'לא ניתן היה לפתוח את הקובץ הזה',
+  convertReasonDamaged: 'קובץ זה פגום או שאינו בפורמט {format}',
   convertReasonNotOffered: '{format} אינו זמין עבור קובץ זה',
   convertReasonTooLong: 'ההמרה ארכה זמן רב מדי',
   convertSvgAsPicture:
@@ -379,6 +382,8 @@ export default {
   untitled_web: 'אתר ללא שם',
   label_content: 'תוכן האתר',
   description_content: 'כתיבת מאמרים, החלפת תמונות, ייבוא קובצי Word ופרסום באתר שלך',
+  label_tools: 'כלים',
+  description_tools: 'המרה בכמות, מחשבון, קודי QR, לוח שנה, כלי זמן ועוד',
   label_movie: 'וידאו',
   action_movie: 'וידאו חדש',
   description_movie: 'סרטוני וידאו מונפשים ומושן גרפיקס עם ציר זמן וצליל',

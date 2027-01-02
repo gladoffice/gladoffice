@@ -1,0 +1,206 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The one look of all tools (docs/spec/tools.md, Look). A tool takes these classes first and adds
+   its own styles only for what is its own. */
+
+/* what the Tools page, a tool and Batch convert scroll in */
+.tools-page {
+  height: 100%;
+  overflow: auto;
+  background: var(--surface);
+}
+.tool {
+  --accent: var(--kind-convert-accent);
+  --accent-dark: var(--kind-convert-accent-hover);
+  --on-accent: var(--kind-convert-on-accent);
+  --text-md: 15px;
+  --control-height: 40px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 688px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-6) 64px;
+  color: var(--text);
+  font: var(--text-md) / 1.5 var(--font-ui);
+}
+.tool.wide {
+  max-width: 1088px;
+}
+.tool-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+  font-size: 14px;
+  text-decoration: none;
+}
+.tool-back:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+.tool h1 {
+  margin: var(--space-4) 0 var(--space-6);
+  font-size: 28px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.tool h1:focus {
+  outline: none;
+}
+.tool h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* the answer: read from a distance */
+.tool-result {
+  margin: 0;
+  font-size: clamp(32px, 8vw, 52px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+/* a line under or beside it */
+.tool-note {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+.tool-failure {
+  margin: 0;
+  color: var(--danger);
+  overflow-wrap: anywhere;
+}
+
+/* parts under one another, and controls beside one another that wrap */
+.tool-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.tool-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-4);
+}
+.tool-panel {
+  padding: var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-12);
+  background: var(--surface);
+}
+
+/* a label over its control */
+.tool-field {
+  display: flex;
+  flex: 1 1 160px;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.tool-field > :is(label, .label) {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+/* what a field says while one types stands in the gap below: the fields beside it do not move */
+@media (min-width: 601px) {
+  .tool-field > [role='status'] {
+    position: absolute;
+    top: 100%;
+  }
+}
+
+/* role="tablist" with {@attach tabList} (@gladoffice/ui/tab-keys) */
+.tool-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+.tool-tabs [role='tab'] {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-8);
+  background: none;
+  color: var(--text-secondary);
+  font-weight: 500;
+  cursor: pointer;
+}
+.tool-tabs [role='tab']:hover {
+  background: var(--hover-overlay);
+  color: var(--text);
+}
+.tool-tabs [role='tab'][aria-selected='true'] {
+  background: var(--bg-selected);
+  color: var(--text);
+}
+
+.tool-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  min-width: var(--control-height);
+  min-height: var(--control-height);
+  padding: 0 var(--space-5);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-8);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+.tool-button:hover:not(:disabled) {
+  background: var(--hover);
+}
+.tool-button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.tool-button.primary:hover:not(:disabled) {
+  background: var(--accent-dark);
+}
+/* without a frame: an icon, or an action that waits to be needed */
+.tool-button.quiet {
+  border-color: transparent;
+  background: none;
+}
+.tool-button.quiet:hover:not(:disabled) {
+  background: var(--hover-overlay);
+}
+.tool-button.icon {
+  width: var(--control-height);
+  padding: 0;
+}
+
+@media (max-width: 600px) {
+  .tool {
+    padding: var(--space-5) var(--space-5) 48px;
+  }
+  .tool h1 {
+    margin-bottom: var(--space-5);
+    font-size: 24px;
+  }
+  .tool-panel {
+    padding: var(--space-5);
+  }
+}
+/* a finger needs 44 px */
+@media (max-width: 600px), (pointer: coarse) {
+  .tool {
+    --control-height: 44px;
+  }
+  .tool-tabs [role='tab'],
+  .tool-back {
+    min-height: 44px;
+  }
+}
