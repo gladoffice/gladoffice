@@ -1605,7 +1605,10 @@ text is not text. Headers and footers are neither refreshed nor written.
   edits of one node that disagree, and a store the save writes from its other
   options (the bibliography sources) or that Document Properties writes after the save (the
   core and extended properties, when the dialog changed them). A copy is not bound;
-  the original keeps the id and binding (docs-native-clipboard.md). An edit that removes the control
+  the original keeps the id and binding (docs-native-clipboard.md). What `w15:dataBinding` binds is
+  rich text, also without `w:richText`: its node holds a whole document as XML (Flat OPC), so the control
+  keeps its cached text at open and an edit drops its binding (`rich text stored as XML is neither
+shown nor overwritten, whether its control names its type or not`). An edit that removes the control
   keeps its text as plain text; typing over the whole value of an inline control keeps the
   control (`InlineSdtMark`).
 - Not done: a repeating section (`w15:repeatingSection`) is not expanded; lists are not written to their node.

@@ -797,6 +797,26 @@ it('edited rich text loses its binding, whose stored text Word would show again'
   expect(xml).toContain(path('notes'))
 })
 
+it('rich text stored as XML is neither shown nor overwritten, whether its control names its type or not', async () => {
+  const stored = '&lt;pkg:package&gt;Eric White&lt;/pkg:package&gt;'
+  for (const type of ['<w:richText/>', '']) {
+    const bytes = await buildDocx({
+      bodyXml:
+        bound(path('terms'), '<w:p>' + run('Eric White') + '</w:p>', type).replace(
+          '<w:dataBinding',
+          '<w15:dataBinding',
+        ) + bound(path('name'), '<w:p>' + run('cached') + '</w:p>'),
+      extraParts: store(`<ns0:terms>${stored}</ns0:terms><ns0:name>Plain</ns0:name>`),
+    })
+    expect(textOf(await parseDocx(bytes))).toBe('Eric White|Plain')
+    const { part } = await edit(bytes, replace)
+    expect(part('word/document.xml')).toContain('Alex White')
+    expect(part('word/document.xml')).not.toContain(path('terms'))
+    expect(part('word/document.xml')).toContain(path('name'))
+    expect(part('customXml/item1.xml')).toContain(stored)
+  }
+})
+
 it('Accept and Reject keep the binding and save the resolved inline value', async () => {
   for (const [type, oldText, newText, oldValue, newValue] of [
     ['<w14:checkbox><w14:checked w14:val="1"/></w14:checkbox>', '☒', '☐', 'true', 'false'],
