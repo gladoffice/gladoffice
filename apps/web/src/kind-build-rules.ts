@@ -111,8 +111,12 @@ const docxReaders: AfterOpenRule = {
   why: 'the MathType equations and the SmartArt of a .docx that has them, on its open and its save (docx-engine parse.ts, patch.ts), so one opens and saves the same the first time offline',
 }
 
-/** the .docx build worker's own lazy parts (`workerPartsOnUse`) */
+/** the lazy parts of the .docx build worker and of the Markdown worker (`workerPartsOnUse`) */
 export const docsWorkerParts: AfterOpenRule[] = [
+  {
+    module: /\/packages\/markdown-docx\/src\/(?:editor|math-tokens)\.ts$/,
+    why: 'the editor that reads a Markdown file and the formulas of a Markdown paste (markup-jobs.ts), so "Edit as a document" opens one for the first time offline',
+  },
   {
     module: /\/packages\/docs-core\/src\/editor\/convert\/field-check\.ts$/,
     why: 'the field check the .docx build loads with every Save and recovery copy (docx-build-jobs.ts), so a new document made offline keeps its recovery copy',
@@ -278,8 +282,8 @@ export const imageOnUse: AfterOpenRule[] = [
 export const imageWorkerParts: AfterOpenRule[] = [
   {
     module:
-      /\/packages\/image-editor\/src\/(?:formats\/(?:gif-frames|gif|psd|gladimage|tga|tiff|png-info|finish|carry|losses|deep-file|png-indexed|webp-lossless|avif-encode)|animation\/gif-out|size\/fit-editor)\.ts$/,
-    why: "the formats Worker's GIF, PSD, .gladimage, TGA and TIFF readers and writers, a PNG's Info and profile, the EXIF, XMP and profile a save of an opened file carries, its writer of 16 bits a channel, its indexed PNG, lossless WebP and AVIF encoders and the fit of a decoded picture to the editor's size, so these open and save offline",
+      /\/packages\/image-editor\/src\/(?:formats\/(?:gif-frames|gif|psd|gladimage|tga|tiff|png-info|finish|carry|losses|deep-file|png-indexed|webp-lossless|avif-encode|raw-preview)|animation\/gif-out|size\/fit-editor)\.ts$/,
+    why: "the formats Worker's GIF, PSD, .gladimage, TGA and TIFF readers and writers, a PNG's Info and profile, the EXIF, XMP and profile a save of an opened file carries, its writer of 16 bits a channel, its indexed PNG, lossless WebP and AVIF encoders, the fit of a decoded picture to the editor's size and the finder of a camera RAW's preview, so these open and save offline",
   },
 ]
 
@@ -432,6 +436,12 @@ export const cadOnUse = /* @__PURE__ */ viewerOnUse(
   /\/packages\/platform\/src\/text-legacy/,
   true,
 )
+export const cadWorkerParts: AfterOpenRule[] = [
+  {
+    module: /\/packages\/platform\/src\/text-legacy\.ts$/,
+    why: "the code page of a DXF that names none (groups.ts), the worker's own copy, so one opens offline",
+  },
+]
 export const hexOnUse = /* @__PURE__ */ viewerOnUse('viewer-hex', 'the reader view')
 
 /** the SVG editor's lazy parts very likely needed soon (`likelyAfterOpen`; svg-editor.md, Lazy) */
@@ -509,6 +519,11 @@ export const codeSaveOnUse: AfterOpenRule = {
   module:
     /\/apps\/code\/src\/convert\/data\.ts$|\/packages\/platform\/src\/text-legacy\.ts$|\/node_modules\/(?:yaml|smol-toml)\//,
   why: 'Save As between the data and subtitle formats, and a save in an encoding other than Unicode',
+}
+
+export const codeMarkdownOnUse: AfterOpenRule = {
+  module: /\/node_modules\/@codemirror\/lang-markdown\//,
+  why: 'the colours of a Markdown file, with those of HTML, CSS and JavaScript, which it imports',
 }
 
 /** Audio's lazy parts very likely needed soon (`likelyAfterOpen`; audio.md, Budgets) */

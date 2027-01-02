@@ -29,6 +29,7 @@ import { writeAssetSites, writeLastFiles } from './asset-sites'
 import { writeLicenses } from './licenses-output'
 import { tessdataFolder } from '../../pdf/vite.gladoffice'
 import { cutoutFiles, denoiseShipped, ortFiles, speechFiles } from './heavy-files'
+import { openCode } from '../src/save-code'
 import { buildSource, type BuildSource } from '../../../tools/build-source.mjs'
 import {
   cardPictures,
@@ -109,7 +110,12 @@ export function staticOutput(): Plugin & { closeBundle(): Promise<void> } {
         // (config/editor-preload.ts)
         const imports = { ...workerModuleImports, ...allModuleImports(this) }
         const saves: Parameters<typeof editorPreload>[4] = (...lists) => {
-          const { files, missing } = saveParts(imports, moduleGraph, workerImportGraph, ...lists)
+          const graph = [imports, moduleGraph, workerImportGraph, ...lists] as const
+          const { files, missing } = saveParts(...graph)
+          // what opens a file is asked for its parts in the same way
+          const unread = saveParts(...graph, undefined, openCode, () => []).missing
+          if (unread.length)
+            this.error(`An opening loads a part its offline copy leaves out:\n${unread.join('\n')}`)
           if (!missing.length) return files
           this.error(`A save loads a part its offline copy leaves out:\n${missing.join('\n')}`)
         }

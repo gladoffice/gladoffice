@@ -57,14 +57,14 @@ async function fetchedAll(page: Page, completed: Set<string>, required: string[]
 }
 
 /**
- * The installed app on Home, once it has fetched every file of `kind`'s offline list, taken
- * offline: the list's URLs, or undefined where offline cannot be emulated.
+ * The installed app on Home, once it has fetched every file of the `kinds`' offline lists, taken
+ * offline: the lists' URLs, or undefined where offline cannot be emulated.
  */
 async function prefetchedThenOffline(
   page: Page,
   context: BrowserContext,
   browserName: string,
-  kind: string,
+  ...kinds: string[]
 ): Promise<string[] | undefined> {
   await fallbackFileApis(page)
   await asInstalledApp(page)
@@ -80,12 +80,14 @@ async function prefetchedThenOffline(
         }),
       )
   })
-  const required = await page.evaluate(async (kind) => {
+  const required = await page.evaluate(async (kinds) => {
     const manifest = (await (await fetch('editor-preload.json')).json()) as {
       editors: Record<string, string[]>
     }
-    return manifest.editors[kind]!.map((path) => new URL(path, document.baseURI).href)
-  }, kind)
+    return kinds.flatMap((kind) =>
+      manifest.editors[kind]!.map((path) => new URL(path, document.baseURI).href),
+    )
+  }, kinds)
   await fetchedAll(page, completed, required)
   await expect(page.locator('iframe')).toHaveCount(0)
   return (await goOffline(page, context, browserName)) ? required : undefined
@@ -423,6 +425,28 @@ test("a first offline DOCX save finds the save worker's own lazy chunks in the o
   const { strFromU8, unzipSync } = await import('fflate')
   const body = strFromU8(unzipSync(new Uint8Array(bytes))['word/document.xml']!)
   expect(body).toContain('Saved offline for the first time')
+  await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
+})
+
+// docs/spec/shell.md, Idle preload of the main editors: the Worker that reads Markdown loads its
+// editor on use, and Code the colours of Markdown
+test('a Markdown file opens as text and as a document for the first time offline', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  if (!(await prefetchedThenOffline(page, context, browserName, 'code', 'docs'))) return
+  await dropFile(page, 'notes.md', Buffer.from('# Plan\n\n- [x] first\n'), 'text/markdown')
+  const code = await editor(page, 'code')
+  await expect(code.locator('.cm-line').first()).toHaveText('# Plan')
+  await expect(code.locator('.cm-line').first().locator('span').first()).toBeVisible()
+  await page
+    .locator('[data-editor-strip="markdown"]')
+    .getByRole('button', { name: 'Edit as a document' })
+    .click()
+  const text = (await editor(page, 'docs')).locator('.editor-scroll .tiptap').first()
+  await expect(text.locator('h1')).toHaveText('Plan')
+  await expect(text).toContainText('first')
   await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
 })
 
