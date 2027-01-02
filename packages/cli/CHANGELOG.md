@@ -5,6 +5,7 @@
 ## Unreleased
 
 - Formulas: `sheet read`, `create` and the conversions compute ASC, DBCS, LENB, LEFTB, RIGHTB, MIDB, REPLACEB, FINDB and SEARCHB as the Sheets editor does; they were `#NAME?`.
+- Formulas: JIS is computed, and VALUE and DATEVALUE read full-width digits and marks (`１２３`). A date in Chinese, Japanese or Korean words in VALUE or DATEVALUE keeps the file's result, as it depends on the computer's region; it became `#VALUE!`.
 - `convert` of a Word document to HTML or Markdown keeps Chinese, Japanese and Korean list numbers; they became `1.`, `2.`.
 
 ### Breaking

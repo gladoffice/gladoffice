@@ -14,7 +14,7 @@ use crate::{
 };
 
 use super::{
-    gladoffice::{text_too_long, text_units, TextBudget, MAX_TEXT},
+    gladoffice::{half_width, text_too_long, text_units, unread_text, TextBudget, MAX_TEXT},
     text_util::{substitute, text_after, text_before, Case},
     util::from_wildcard_to_regex,
 };
@@ -1384,15 +1384,12 @@ impl<'a> Model<'a> {
         }
         match self.evaluate_node_in_context(&args[0], cell) {
             CalcResult::String(text) => {
+                let text = half_width(&text);
                 let currencies = vec!["$", "€"];
                 if let Ok((value, _)) = parse_formatted_number(&text, &currencies, self.locale) {
                     return CalcResult::Number(value);
                 };
-                CalcResult::Error {
-                    error: Error::VALUE,
-                    origin: cell,
-                    message: "Invalid number".to_string(),
-                }
+                unread_text(&text, cell, "Invalid number")
             }
             CalcResult::Number(f) => CalcResult::Number(f),
             CalcResult::Boolean(_) => CalcResult::Error {

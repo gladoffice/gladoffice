@@ -15,12 +15,14 @@
  * - REGEXTEST(text, pattern, [case_sensitivity]), Excel's; Univer has only Google's REGEXMATCH.
  *   The headless engine computes the same function over the same pattern subset
  *   (regex-subset.ts; spreadsheet.md, Formula functions the headless engine adds).
+ * - JIS(text), the Japanese name of DBCS, which also changes half-width katakana.
  */
 import {
   BaseFunction,
   BooleanValueObject,
   ErrorType,
   ErrorValueObject,
+  functionText,
   IFunctionService,
   Lexer,
   NullValueObject,
@@ -38,7 +40,7 @@ import {
 } from '@gladoffice/xlsx-gateway/glad/pivot-members'
 import type { PivotDefinition, PivotSharedItem } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 
-import { arrayOf, firstValue } from './formula-functions'
+import { arrayOf, builtin, elementwise, firstValue } from './formula-functions'
 import { numberText, regexBudget, regexTest, strictNumber } from './regex-subset'
 import type { UniverRuntime } from './univer-state'
 import { OUTSIDE_SOURCE_FUNCTIONS } from './univer-sync/formula-cache'
@@ -547,6 +549,19 @@ class RegexTest extends BaseFunction {
   }
 }
 
+class Jis extends builtin(functionText, 'DBCS') {
+  override calculate(text: BaseValueObject): BaseValueObject {
+    return elementwise([text], (one) => {
+      if (!one.isString()) return super.calculate(one) as BaseValueObject
+      // NFKC makes a voice mark that stands alone a combining one
+      const wide = `${one.getValue()}`.replace(/[ｳｶ-ﾄﾊ-ﾎ]ﾞ|[ﾊ-ﾎ]ﾟ|[｡-ﾟ]/g, (kana) =>
+        kana === 'ﾞ' ? '゛' : kana === 'ﾟ' ? '゜' : kana.normalize('NFKC'),
+      )
+      return super.calculate(StringValueObject.create(wide)) as BaseValueObject
+    })
+  }
+}
+
 /// `_xleta.SUM` (how a file stores a function passed by name) reads as the text "SUM".
 const ETA = /("(?:[^"]|"")*")|_xleta\.([A-Za-z][A-Za-z0-9.]*)/g
 
@@ -561,6 +576,7 @@ export function installExtraFunctions(
     new Info('INFO', context),
     new GroupBy('GROUPBY'),
     new RegexTest('REGEXTEST'),
+    new Jis('JIS'),
     ...[...OUTSIDE_SOURCE_FUNCTIONS].map(
       (name) => new OutsideSource(name, name === 'WEBSERVICE' ? ErrorType.VALUE : ErrorType.NA),
     ),

@@ -4,8 +4,8 @@
 use super::super::not_computed;
 use super::{CalcResult, CellReferenceIndex, Error, Model, Node};
 
-pub(super) const NAMES: [&str; 9] = [
-    "ASC", "DBCS", "LENB", "LEFTB", "RIGHTB", "MIDB", "REPLACEB", "FINDB", "SEARCHB",
+pub(super) const NAMES: [&str; 10] = [
+    "ASC", "DBCS", "JIS", "LENB", "LEFTB", "RIGHTB", "MIDB", "REPLACEB", "FINDB", "SEARCHB",
 ];
 
 fn bytes(letter: char) -> usize {
@@ -27,6 +27,31 @@ fn letters(text: impl Iterator<Item = char>, count: usize) -> Option<usize> {
     (filled <= count).then_some(taken)
 }
 
+/// U+FF61 to U+FF9F in their full-width forms.
+const KATAKANA: &str =
+    "。「」、・ヲァィゥェォャュョッーアイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン゛゜";
+
+/// Half-width katakana in full width, a letter and its voice mark as one.
+fn wide_katakana(text: &str) -> String {
+    let mut out = String::new();
+    let mut letters = text.chars().peekable();
+    while let Some(letter) = letters.next() {
+        let wide = match letter {
+            '\u{ff61}'..='\u{ff9f}' => KATAKANA.chars().nth(letter as usize - 0xff61).unwrap_or(letter),
+            _ => letter,
+        };
+        let voiced = match (letter, letters.peek()) {
+            ('ｳ', Some('ﾞ')) => 'ヴ' as u32 - 'ウ' as u32,
+            ('ｶ'..='ﾄ' | 'ﾊ'..='ﾎ', Some('ﾞ')) => 1,
+            ('ﾊ'..='ﾎ', Some('ﾟ')) => 2,
+            _ => 0,
+        };
+        if voiced > 0 { letters.next(); }
+        out.push(char::from_u32(wide as u32 + voiced).unwrap_or(wide));
+    }
+    out
+}
+
 impl Model<'_> {
     pub(super) fn east_asian(
         &mut self, key: &str, args: &[Node], cell: CellReferenceIndex,
@@ -35,21 +60,25 @@ impl Model<'_> {
         let invalid = || CalcResult::new_error(Error::VALUE, cell, key.into());
         let text = |s: String| Ok(CalcResult::String(s));
         match (key, args) {
-            ("ASC" | "DBCS", [arg]) => {
+            ("ASC" | "DBCS" | "JIS", [arg]) => {
                 let value = self.evaluate_node_in_context(arg, cell);
                 if key == "ASC" && matches!(value, CalcResult::Number(_) | CalcResult::Boolean(_)) {
                     return Ok(value);
                 }
-                let s = self.cast_to_string(value, cell)?;
-                // Excel also changes katakana, one letter to two with a voice mark
-                if s.contains(|c| matches!(c, '\u{30a1}'..='\u{30fc}' | '\u{ff61}'..='\u{ff9f}')) {
+                let mut s = self.cast_to_string(value, cell)?;
+                if key == "JIS" {
+                    // which marks a Japanese Excel writes for these is not documented
+                    if s.contains(['"', '\'', '`', '\\', '~']) { return Err(held()); }
+                    s = wide_katakana(&s);
+                } else if s.contains(|c| matches!(c, '\u{30a1}'..='\u{30fc}' | '\u{ff61}'..='\u{ff9f}')) {
+                    // Excel also changes katakana, one letter to two with a voice mark
                     return Err(held());
                 }
                 let change = |c: char| match (key, c) {
                     ("ASC", '\u{3000}') => ' ',
                     ("ASC", '\u{ff01}'..='\u{ff5e}') => char::from_u32(c as u32 - 0xfee0).unwrap_or(c),
-                    ("DBCS", ' ') => '\u{3000}',
-                    ("DBCS", '!'..='~') => char::from_u32(c as u32 + 0xfee0).unwrap_or(c),
+                    ("DBCS" | "JIS", ' ') => '\u{3000}',
+                    ("DBCS" | "JIS", '!'..='~') => char::from_u32(c as u32 + 0xfee0).unwrap_or(c),
                     _ => c,
                 };
                 text(s.chars().map(change).collect())
