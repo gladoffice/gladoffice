@@ -215,6 +215,10 @@ next page's top margin)
   page, which stays blank, and the next section opens one page later (`Rec2013_023`: blank
   page iv after the contents). Without the setting the page break and the section start
   turn a single page (`testchartoleobjectembeddings`).
+- **With that setting the line of a page break alone in its paragraph stays on its page** even
+  when it does not fit there, like the line of a leading page break: the mark goes on without it
+  (`floattable-header`: 1.6 pt are missing, and Word has no blank page). Without the setting the
+  line has to fit, or a page with nothing else opens for it.
 - **A section-break paragraph holding only a page break still turns the page.** The paragraph
   that closes a section with no text but a page-type `w:br` keeps its section boundary and its
   break: the content after it starts the next page, also when the next section is continuous
@@ -225,7 +229,7 @@ next page's top margin)
 Tests: `packages/docx-engine/tests/sectbreak-page-break.test.ts`: `a section-break paragraph
 holding a page break keeps the break`; `apps/docs/tests/sectbreak-page-break-measure.test.ts`:
 `a section-break strip holding a page break turns the page after it`, `an empty section-break
-strip stays out of the flow`
+strip stays out of the flow`, `the editor's caret separator beside a page break is no picture`
 
 - **The break line of a leading page break is as tall as the break's own run.** A paragraph
   that opens with a page break keeps the break's line on the page before; Word sizes that
@@ -266,6 +270,7 @@ and ends the line of text before it`
 - `apps/docs/tests/pagination-section-starts.test.ts`: `a final section without a type after a
 continuous section starts a new page`, `continuous sections all the way keep the first content
 on page 1`, `with splitPgBreakAndParaMark the paragraph mark takes a page of its own`,
+  `with splitPgBreakAndParaMark the line of a page break alone never opens a blank page`,
   `without the setting the break and the section start turn one page`, `text after the last
 page break keeps the mark on its line`
 - `packages/docx-engine/tests/split-page-break-mark.test.ts`: `the splitPgBreakAndParaMark

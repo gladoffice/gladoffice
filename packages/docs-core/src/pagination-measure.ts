@@ -181,7 +181,10 @@ export function measureBlocks(
     // 20260901: a double-spaced Calibri 11pt break line absorbs at 14pt remaining,
     // while an exact line demands its full exact height), so auto multiples above
     // 1 are divided out.
-    const breakOnly = hasBreak && !(el.textContent ?? '').trim() && !imgsByBlock.get(el)?.length
+    const breakOnly =
+      hasBreak &&
+      !(el.textContent ?? '').trim() &&
+      !el.querySelector('img:not(.ProseMirror-separator)')
     const brLines = breakOnly ? el.querySelectorAll('br:not(.ProseMirror-trailingBreak)').length : 0
     let breakOnlyLineH: number | undefined
     if (breakOnly) {

@@ -720,12 +720,14 @@ export function sectionVertical(set: SectionSettings | undefined): TextFlowDirec
  * after it) as opening one page later: with w:splitPgBreakAndParaMark Word moves that
  * paragraph's mark, and the section break with it, to a page of its own
  * (docs-word-fidelity.md, section 4). `paragraphXml` gives a block's XML by docxIndex.
+ * The line of a break, without that mark, opens no page in any section.
  */
 export function markPagesBefore(
   geoms: SectionGeom[],
   sections: SectionInfo[],
   paragraphXml: (docxIndex: number) => string | undefined,
 ): void {
+  for (const geom of geoms) geom.breakLineStays = true
   for (let i = 1; i < geoms.length && i < sections.length; i++) {
     const xml = paragraphXml(sections[i - 1].lastBlockIndex) ?? ''
     const brs = [...xml.matchAll(/<w:br\b[^>]*w:type="page"[^>]*\/>/g)]

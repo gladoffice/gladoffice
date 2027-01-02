@@ -53,3 +53,11 @@ describe('section-break paragraph with a page break (docs-word-fidelity 4)', () 
     expect(blocks.map((b) => b.section)).toEqual([0, 1])
   })
 })
+
+it("the editor's caret separator beside a page break is no picture", () => {
+  const pm = document.createElement('div')
+  pm.innerHTML =
+    '<p><img class="ProseMirror-separator" alt=""><br class="doc-page-br"><br class="ProseMirror-trailingBreak"></p>'
+  pm.firstElementChild!.getBoundingClientRect = () => rectOf(0, 22)
+  expect(measureBlocks(pm, 0, 1).blocks[0].breakOnlyLineH).toBe(22)
+})
