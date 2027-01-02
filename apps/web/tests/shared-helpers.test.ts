@@ -388,6 +388,15 @@ describe("Docs' right-click menu chunk", () => {
     ])
       expect(sharedLibraryChunk(`/repo/${file}`), file).toBe('format-dialog-session.svelte')
   })
+
+  it("the style cards' menu is one chunk with Paste Options, which loads as soon", () => {
+    for (const file of [
+      'apps/docs/src/web-svelte/PasteOptions.svelte',
+      'apps/docs/src/web-svelte/StyleMenu.svelte',
+      'apps/docs/src/renderer/style-form.ts',
+    ])
+      expect(sharedLibraryChunk(`/repo/${file}`), file).toBe('PasteOptions')
+  })
 })
 
 describe('the design editor in the export-fonts chunk', () => {

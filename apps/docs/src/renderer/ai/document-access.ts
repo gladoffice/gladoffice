@@ -15,8 +15,12 @@ import {
 import type { ReviewContext } from '../review-actions'
 import type { FileActionContext } from '../file-actions'
 import type { FindPanelProps } from '../find-panel-actions'
-import { sourceOf } from '../settle-elsewhere'
-import { captureDocsStores, installDocsStores, type DocsStoreSnapshot } from './document-stores'
+import {
+  captureDocsStores,
+  installDocsStores,
+  sourceOf,
+  type DocsStoreSnapshot,
+} from './document-stores'
 
 export function createDocumentStores(
   getFile: () => FileActionContext,

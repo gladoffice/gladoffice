@@ -10,6 +10,8 @@ import {
   type MarkdownSource,
 } from '../renderer/markdown-files'
 
+export { MarkdownKeymap } from '../renderer/markdown-keymap'
+
 type Imported = Extract<MarkdownImportResult, { ok: true }>
 export interface MarkdownInitialization {
   file: Pick<OfficeFile, 'id' | 'name'>

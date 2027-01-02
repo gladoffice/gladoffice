@@ -137,6 +137,14 @@ export function editorControlChunk(path: string): string | undefined {
     )
   )
     return 'format-dialog-session.svelte'
+  // The style cards' right-click menu with the style form it shares with its dialog joins Paste
+  // Options: Docs loads both just after its first paint (docs-dialogs.ts).
+  if (
+    /\/apps\/docs\/src\/(?:web-svelte\/(?:PasteOptions|StyleMenu)\.svelte(?:\?|$)|renderer\/style-form\.ts$)/.test(
+      path,
+    )
+  )
+    return 'PasteOptions'
   if (
     /\/packages\/artboard\/src\/(?:components\/toolbar\/SlideReview|annotate\/AnnotateBar)\.svelte(?:\?|$)/.test(
       path,
@@ -564,13 +572,16 @@ export const docsPrintParts = /\/apps\/docs\/src\/web\/pdf-export\/[^/]+\.ts$/
  * of the AI's own text and table ops (`ai/ops/{runners,validate}.ts`, `ai/table-ops.ts`,
  * `ai/table-cells.ts`, `ai/inherit-formatting.ts`, `ai/more-op-catalog.ts`), which the ops here
  * import: the ribbon's ops and table commands open with `ai/ops/{shape,paragraph-runners}.ts`
- * and `editor/table-grid.ts` alone. ONE chunk, `docs-text`,
+ * and `editor/table-grid.ts` alone; and the keys of a Markdown, text or HTML file
+ * (`renderer/markdown-keymap.ts`), which come with its session, what a save patches in the file's
+ * own paragraphs (`editor/convert/save-patches.ts`), and Accept All and Reject All of the changes
+ * the editor does not list (`settle-elsewhere.ts` of the renderer and of `editor/`). ONE chunk, `docs-text`,
  * fetched while idle (shell-registry.ts, `likelyAfterOpen`), so they stay out of Docs' first open without
  * waiting for pdf-lib (owner, 2026-11-28; docs/spec/docs-word-fidelity.md, Budgets). They were
  * in `docs-print` from 2026-11-25, where a chart or an .md file cost about 208 KiB cold.
  */
 export const docsTextParts =
-  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:dictation-run|doc-bytes|engine-on-use|file-export-more|html-export|markdown-files|html-import|paste-html|paste-html-cleanup|multilevel-library|numbering-dialog-actions|replace-elsewhere)|packages\/docs-core\/src\/(?:accessibility(?:\/fake-heading)?|chart-part-patches|docx-data-binding(?:-write)?|i18n\/(?:strings-paste|paste\/zh(?:-TW)?)|editor\/protected-render\/chart-(?:svg|axes|plots|depth|lines|scale)|editor\/(?:convert\/(?:save-plan|cell-writer)|unsettled-changes|settle-(?:current|revisions)|numbering-overlay|list-formats|own-copy|caption-numbers|field-runs|char-line|new-bookmark|nested-changes|paste-(?:picture|text|web-html|word)|markdown-paste)|ai\/(?:ops\/(?:runners|validate)|table-ops|table-cells|inherit-formatting|more-op-catalog|more-ops|field-ops|list-ops|tab-ops|table-row-ops|cover-op|arrange-op|bookmark-delete-op|find-replace-op|alt-text-op|accessibility-tool)))\.ts$/
+  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:dictation-run|doc-bytes|engine-on-use|file-export-more|html-export|markdown-files|html-import|paste-html|paste-html-cleanup|multilevel-library|numbering-dialog-actions|replace-elsewhere|settle-elsewhere|markdown-keymap)|packages\/docs-core\/src\/(?:accessibility(?:\/fake-heading)?|chart-part-patches|docx-data-binding(?:-write)?|i18n\/(?:strings-paste|paste\/zh(?:-TW)?)|editor\/protected-render\/chart-(?:svg|axes|plots|depth|lines|scale)|editor\/(?:convert\/(?:save-plan|save-patches|cell-writer)|unsettled-changes|settle-(?:current|revisions|elsewhere)|numbering-overlay|list-formats|own-copy|caption-numbers|field-runs|char-line|new-bookmark|nested-changes|paste-(?:picture|text|web-html|word)|markdown-paste)|ai\/(?:ops\/(?:runners|validate)|table-ops|table-cells|inherit-formatting|more-op-catalog|more-ops|field-ops|list-ops|tab-ops|table-row-ops|cover-op|arrange-op|bookmark-delete-op|find-replace-op|alt-text-op|accessibility-tool)))\.ts$/
 
 /**
  * The LaTeX parser of equations and the OMML → LaTeX reader (`@gladoffice/math-latex/parse`,

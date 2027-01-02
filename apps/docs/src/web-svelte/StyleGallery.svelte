@@ -20,7 +20,7 @@
   import { applyGalleryStyle } from '../renderer/style-actions'
   import { keepDocumentFocus } from '../renderer/ribbon-focus'
   import StylePreview from './StylePreview.svelte'
-  import StyleMenu from './StyleMenu.svelte'
+  import { docsDialogs } from './docs-dialogs'
 
   const NO_STYLES: StyleMap = new Map()
   const NO_PENDING: Readonly<Record<string, StyleUpsert>> = {}
@@ -58,7 +58,8 @@
     pendingStyles?: Readonly<Record<string, StyleUpsert>>
     onAlert?: (message: string) => void
   } = $props()
-  let styleMenu = $state<ReturnType<typeof StyleMenu>>()
+  const StyleMenu = $derived(docsDialogs.styleMenu.component)
+  let styleMenu = $state<ReturnType<NonNullable<typeof StyleMenu>>>()
   const map = $derived(styles ?? NO_STYLES)
   const used = $derived(collectUsedStyleIds(fs.doc, map))
   const entries = $derived(quickStyleEntries(map, used))
@@ -222,7 +223,7 @@
   </button>
 </div>
 <div class="ribbon-group-label">{t('ribbonGroupStyles')}</div>
-{#if onUpsertStyle}
+{#if onUpsertStyle && docsDialogs.styleMenu.need(() => {}) && StyleMenu}
   <StyleMenu
     bind:this={styleMenu}
     {editor}

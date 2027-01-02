@@ -85,6 +85,7 @@ const docsOnUse = new RegExp(
     /apps\/docs\/src\/renderer\/(?:navigation-session|markdown-files|html-import|html-export)\.ts$/,
     /apps\/docs\/src\/renderer\/ai\/(?:agent-surface|guide|document-writing)\.ts$|packages\/docs-core\/src\/ai\/(?:protocol|protocol\/(?:context|serialize|parse-html)|doc-writer|tools\/(?:agent-tools|tool-helpers))\.ts$|node_modules\/buffer\/|packages\/platform\/src\/(?:agent-surface|op-catalog)\.ts$/,
     /apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)\.ts$/,
+    /apps\/docs\/src\/renderer\/(?:markdown-keymap|settle-elsewhere)\.ts$|packages\/docs-core\/src\/editor\/(?:settle-elsewhere|convert\/save-(?:plan|patches))\.ts$/,
     /packages\/docs-core\/src\/editor\/(?:nav-outline|protected-render\/chart-(?:svg|axes|plots))\.ts$/,
     /packages\/ui\/src\/shape-(?:clip|library)\.ts$/,
     /packages\/diagram-core\/src\/(?:layout|flowchart|graph|mind-map|route|palette|text-size|outline-text|ops|ooxml)\.ts$|packages\/docs-core\/src\/editor\/smartart\.ts$/,

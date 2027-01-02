@@ -12,7 +12,7 @@ import {
   type Block,
   type FieldDisplay,
 } from '@gladoffice/docx-engine'
-import { fieldTextPatch } from './convert/save-patches'
+import { fieldTextPatch } from './convert/typed-in-place'
 import { fieldRuns } from './field-runs'
 import { xmlOfNode } from './toc-field'
 

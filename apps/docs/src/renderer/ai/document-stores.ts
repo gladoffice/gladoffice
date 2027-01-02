@@ -96,6 +96,10 @@ export function equalStoreValue(a: unknown, b: unknown): boolean {
     )
   )
 }
+/** the parsed file the stores are of: as opened, or as it was last settled */
+export const sourceOf = ({ doc, source }: FileActionContext) =>
+  doc?.sources?.[source] ?? doc?.parsed
+
 export function captureDocsStores(context: FileActionContext): DocsStoreSnapshot {
   return structuredClone(
     Object.fromEntries([...VALUE_KEYS, ...DIRTY_KEYS].map((key) => [key, context[key]])),

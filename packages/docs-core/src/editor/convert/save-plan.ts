@@ -53,15 +53,14 @@ import {
   imagePatchOf,
   tableTextsPatch,
   tableTextsPatchFromModel,
-  boxStillEmpty,
   textboxParasPatch,
   textboxSizesPatch,
   textboxStylesPatch,
   shapeWrapPatchOf,
-  fieldTextPatch,
   formulaXmlPatch,
   nestedXmlWriter,
 } from './save-patches'
+import { boxStillEmpty, fieldTextPatch } from './typed-in-place'
 import {
   applyRawPPr,
   applyTwinPPr,

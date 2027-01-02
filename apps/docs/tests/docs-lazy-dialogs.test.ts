@@ -126,6 +126,7 @@ it('no first-open module imports a dialog statically', () => {
     '../src/web-svelte/DocsDialogs.svelte',
     '../src/web-svelte/Ribbon.svelte',
     '../src/web-svelte/Clipboard.svelte',
+    '../src/web-svelte/StyleGallery.svelte',
     '../src/web-svelte/StyleMenu.svelte',
     '../src/web/mount.ts',
   ]) {

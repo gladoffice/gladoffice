@@ -25,7 +25,7 @@ import {
   setActiveSubEditor,
 } from '../active-editor'
 import { inlineToRuns, runsToInline, textboxParaSignature, type PmNode as PmJson } from '../convert'
-import { boxStillEmpty, fieldTextPatch } from '../convert/save-patches'
+import { boxStillEmpty, fieldTextPatch } from '../convert/typed-in-place'
 import { formulaLatex, inlineMathML } from '../equation'
 import { notExported } from '../not-exported'
 import { namePastedMissing } from '../paste-source'

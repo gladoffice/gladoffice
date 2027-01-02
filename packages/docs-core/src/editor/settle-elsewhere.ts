@@ -3,10 +3,8 @@
 // text boxes, sections: they are settled in the file's source, which is read again
 // (docs-word-fidelity.md, 10).
 import {
-  countChanges,
   readSections,
   settledNested,
-  settleInBody,
   type ParsedDocFull,
   type TableCell,
   type TableModel,
@@ -16,29 +14,10 @@ import type { Transaction } from '@tiptap/pm/state'
 import { blocksToPmDoc, type pmDocOptions } from './convert'
 import { isTypedIn, withoutPictures } from './convert/pm-table-model'
 import { nestedIn } from './convert/save-patches'
+import { same } from './changes-elsewhere'
 import { TRACK_IGNORE } from './revision-fields'
 
-/** the paragraphs held as a whole, as one with a list form field or a caption, that the file settles:
- *  not one whose text was changed in `doc` since, which would lose the change or bring it back */
-export function heldWhole({ blocks }: ParsedDocFull, doc?: Node): ReadonlySet<string> {
-  const held = blocks.filter(({ type }) => type === 'passthrough')
-  const whole = new Set(held.map(({ originalXml }) => originalXml ?? ''))
-  const live = new Map(doc?.children.map(({ attrs }) => [attrs.docxIndex, attrs.fieldDisplay]))
-  for (const { docxIndex, originalXml, fieldDisplay } of held)
-    if (!same(live.get(docxIndex) ?? fieldDisplay, fieldDisplay)) whole.delete(originalXml ?? '')
-  return whole
-}
-
-/** how many changes the source holds that the editor does not list, by place */
-export function changesElsewhere(parsed: ParsedDocFull) {
-  const { documentXml } = parsed.internal
-  const all = countChanges(documentXml)
-  const rest = all && countChanges(settleInBody(documentXml, 'accept', '', heldWhole(parsed)))
-  const body = all - rest
-  return Object.entries({ ...parsed.changesOutsideBody, ...(body && { body }) })
-}
-
-export const holdsElsewhere = (parsed: ParsedDocFull) => changesElsewhere(parsed).length > 0
+export { heldWhole, holdsElsewhere } from './changes-elsewhere'
 
 /** the places edited in the text itself: a new section break holds a copy of what it was cut from */
 export function editedInText(doc: Node): string[] {
@@ -47,7 +26,6 @@ export function editedInText(doc: Node): string[] {
   return [...(made ? ['sections'] : []), ...(strips ? ['header footer'] : [])]
 }
 
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 /** `next` wherever `live` still holds what `old` did */
 function merged(live: unknown, old: unknown, next: unknown): unknown {
   if (same(live, old)) return next

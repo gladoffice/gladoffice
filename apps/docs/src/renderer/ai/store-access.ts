@@ -20,10 +20,11 @@ import {
 import type { FileActionContext } from '../file-actions'
 import { infoAccess } from '../info-access'
 import type { FindPanelProps } from '../find-panel-actions'
-import { settleElsewhere, sourceOf } from '../settle-elsewhere'
+import { settleElsewhere } from '../settle-elsewhere'
 import type { DocsAgentReads } from './agent-surface'
 import {
   draftDocsContext,
+  sourceOf,
   type DocsStoreAuthority,
   type DocsStoreSnapshot,
 } from './document-stores'

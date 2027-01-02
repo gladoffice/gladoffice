@@ -635,8 +635,8 @@ export const docsLikely: AfterOpenRule[] = [
     why: "the pt inside the Home tab's font size (FontGroup.svelte), drawn once it is in",
   },
   {
-    module: /\/apps\/docs\/src\/web-svelte\/PasteOptions\.svelte$/,
-    why: 'Paste Options beside pasted text (docs-dialogs.ts); a paste before it is in shows none',
+    module: /\/apps\/docs\/src\/web-svelte\/(?:PasteOptions|StyleMenu)\.svelte$/,
+    why: "Paste Options beside pasted text and the style cards' right-click menu (docs-dialogs.ts); a paste or a right-click before they are in shows none",
   },
 ]
 
