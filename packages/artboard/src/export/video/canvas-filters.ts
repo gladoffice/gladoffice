@@ -229,9 +229,11 @@ export function filterPass(make: (w: number, h: number) => Canvas): FilterPass |
         const { TEXTURE_2D, RGBA, UNSIGNED_BYTE } = gl
         gl.texImage2D(TEXTURE_2D, 0, RGBA, width, height, 0, RGBA, UNSIGNED_BYTE, null)
       }
-      // in steps: a mover's size changes with every frame
-      if (screen.width < width) screen.width = Math.ceil(width / 128) * 128
-      if (screen.height < height) screen.height = Math.ceil(height / 128) * 128
+      // in steps: a mover's size changes with every frame. Smaller again too: drawing from a
+      // canvas copies all of it
+      const [sw, sh] = [Math.ceil(width / 128) * 128, Math.ceil(height / 128) * 128]
+      if (screen.width !== sw) screen.width = sw
+      if (screen.height !== sh) screen.height = sh
     }
     src.setTransform(1, 0, 0, 1, 0, 0)
     src.clearRect(0, 0, width, height)
