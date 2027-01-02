@@ -25,7 +25,7 @@ export function putPicture(ed: EditorState, box: Box, source: Source) {
     if (largeCode) {
       if (ed.large?.width === width && ed.large.height === height) return ed.large.put(box, source)
       composite.width = composite.height = 0
-      ed.large = largeCode.largeView(width, height)
+      ed.large = largeCode.largeView(width, height, () => emptied(ed))
       return ed.large.put([0, 0, width, height], source)
     }
     if (ed.large === undefined) {
@@ -89,6 +89,12 @@ export function recomposite(ed: EditorState, box?: Box, source?: Source) {
     )
   }
   draw(ed)
+}
+
+/** the browser emptied a canvas of the picture (a GPU reset, which each of them hears of): all of it once more */
+export function emptied(ed: EditorState) {
+  cancelAnimationFrame(ed.refill)
+  ed.refill = requestAnimationFrame(() => recomposite(ed))
 }
 
 /** the document's `onChange`; `box`: the only part of the picture that changed */

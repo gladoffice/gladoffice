@@ -210,4 +210,18 @@ describe('the editor on a very large picture', () => {
     await opened()
     expect(ofItsSize()).toBe(true)
   })
+  it.each([
+    ['on one canvas', whole],
+    ['in the large view', 400 * 300],
+  ])('a canvas the browser emptied is drawn again, %s', async (_, limit) => {
+    canvasLimit.whole = limit
+    const { doc, colour, edit } = await opened()
+    await edit(() => doc.edit('brush', (p) => p.data.fill(255)))
+    expect(colour()).toEqual([255, 255, 255, 255])
+    // a GPU reset: every canvas is empty, and hears of it once it can be drawn on again
+    const canvases = [...made]
+    for (const c of canvases) buffer(c).fill(0)
+    for (const c of canvases) c.dispatchEvent(new Event('contextrestored'))
+    expect(colour()).toEqual([255, 255, 255, 255])
+  })
 })

@@ -68,8 +68,16 @@ export function reduce(p: Pixels, level: number, [x0, y0, x1, y1]: Box): Pixels 
   return { width, height, data }
 }
 
-function part(level: number, x: number, y: number, width: number, height: number): Part | null {
+function part(
+  level: number,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  emptied = () => {},
+): Part | null {
   const canvas = document.createElement('canvas')
+  canvas.addEventListener('contextrestored', emptied)
   canvas.width = width
   canvas.height = height
   const ctx = canvas.getContext('2d')
@@ -95,10 +103,11 @@ function write(to: Part, p: Pixels, px: number, py: number): void {
   else put(reduce(p, to.level, [x0 - px, y0 - py, x1 - px, y1 - py]), x0 / cell, y0 / cell)
 }
 
-export function largeView(width: number, height: number) {
+/** `emptied`: the browser threw the contents of one of its canvases away */
+export function largeView(width: number, height: number, emptied?: () => void) {
   let least = 1
   while (halved(width, least) * halved(height, least) > REDUCED) least++
-  const whole = part(least, 0, 0, halved(width, least), halved(height, least))
+  const whole = part(least, 0, 0, halved(width, least), halved(height, least), emptied)
   /** the part in view, while the view needs more than `whole` has */
   let near: Part | null = null
   /** the tiles of `near` (corners in its level's pixels) that still show `whole` enlarged */
@@ -124,7 +133,7 @@ export function largeView(width: number, height: number) {
     const top = Math.floor(y0 / TILE) * TILE
     const right = Math.min(halved(width, level), Math.ceil(x1 / TILE) * TILE)
     const bottom = Math.min(halved(height, level), Math.ceil(y1 / TILE) * TILE)
-    const next = part(level, left, top, right - left, bottom - top)
+    const next = part(level, left, top, right - left, bottom - top, emptied)
     if (!next || !whole) return false
     const old = near
     const draw = (from: Part) => {

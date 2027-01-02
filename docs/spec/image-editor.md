@@ -6395,13 +6395,17 @@ must have shown the document everywhere outside the box:
   picture every change is composited whole, as before.
 - An edit that drops a **shape or a text source** may change which compositor draws the picture: no box.
 - Every step that is not a tile edit has no box: layers, groups, sizes, adjustment layers, restyled texts.
+- The **browser may empty a canvas** (a GPU reset). Each of the picture's canvases hears `contextrestored`,
+  and the next frame draws the whole picture once more (`emptied`, `src/editor/canvas.ts`; 2027-01-02, tried
+  in Chromium by crashing its GPU process). A dialog's preview shows again at its next change.
 
 Acceptance (`tests/change-box.test.ts`): `a stroke, its undo and its redo composite only the tiles it
 touched`; `a selection, a paper and a Save's mark composite nothing`; `a batch composites the box round its
 edits, and the whole picture when one of them may change it all`; `layers moved as one
 composite the box round all of them`; `after a dialog's preview a small change draws
 the whole picture`; `effects and a dropped shape are drawn whole`; `a hundred seeded edits, undos and redos
-leave on the canvas what the document holds`.
+leave on the canvas what the document holds`; in `tests/large-view.test.ts`, `a canvas the browser
+emptied is drawn again`, on one canvas and in the large view.
 
 ## Budgets
 
