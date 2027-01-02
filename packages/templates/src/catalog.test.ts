@@ -41,7 +41,7 @@ describe('category catalogue', () => {
     )
     expect(idsFor('summer-solstice')).not.toContain('website-saint-johns-almanac-g33617')
     expect(idsFor('summer-solstice')).not.toContain('website-mola-yoga-day-g33614')
-    expect(idsFor('tet')).toHaveLength(11)
+    expect(idsFor('tet')).toHaveLength(12)
     expect(idsFor('seollal')).toEqual(['vertical-post-dalbit-seollal-garden-glyph-g7367'])
     for (const id of [...idsFor('tet'), ...idsFor('seollal')]) {
       expect(idsFor('chinese-new-year')).not.toContain(id)
@@ -50,7 +50,10 @@ describe('category catalogue', () => {
     expect(idsFor('juneteenth')).not.toContain('resume-abernathy-archive-current-g5200')
     expect(idsFor('cinco-de-mayo')).toContain('flyer-talavera-workshop-fiesta-g5173')
     expect(idsFor('bastille-day')).toContain('flyer-july-bal-village-mosaic-g7240')
-    expect(idsFor('onam')).toEqual(['poster-local1000-kerala-onam-sadya-g20854'])
+    expect(idsFor('onam')).toEqual([
+      'video-onam-leaf-snake-boat-g44208',
+      'poster-local1000-kerala-onam-sadya-g20854',
+    ])
     expect(idsFor('yalda')).toEqual(['invitation-local1000-yalda-night-pomegranate-g20954'])
   })
 

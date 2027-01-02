@@ -98,7 +98,13 @@ function mark(d: ArtboardDocument, random: () => number): string[] {
     const extra: (() => CanvasElement)[] = [
       () => ({ ...video(), ...at() }),
       () => ({ ...table, rows: [{ ...table.rows[0]!, cells: [{ text: next() }, { text: '' }] }] }),
-      () => ({ ...plain, ...at(), type: 'chart', chart: { ...chart, categories: [next(), 'B'] } }),
+      () => ({
+        ...plain,
+        ...at(),
+        id: `c${next()}`,
+        type: 'chart',
+        chart: { ...chart, categories: [next(), 'B'] },
+      }),
       () => make.createFormControl('text', { ...at(), label: next() }),
     ]
     for (const add of extra) if (random() < 0.15) page.elements.push(add())

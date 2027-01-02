@@ -116,13 +116,15 @@ describe('templates and text runs', () => {
 
 it('the overflow estimate knows the font width', () => {
   const box = { fontFamily: 'Archivo', text: 'Incomprehensibilities', fontSize: 100, width: 700 }
-  const layout = (fontStretch: number) =>
-    validateDocument(doc(6, text({ ...box, fontStretch })), cat).warnings.filter(
+  const layout = (fontStretch: number, width = box.width) =>
+    validateDocument(doc(6, text({ ...box, width, fontStretch })), cat).warnings.filter(
       (w) => w.code === 'layout' && w.message.includes('wider than its box'),
     )
-  // 21 letters, 8 of them narrow: about 1100 px at the normal width
+  // 21 letters, seven of them narrow: about 1130 px at the normal width
   expect(layout(100)).toHaveLength(1)
   expect(layout(75)).toHaveLength(0)
+  // the narrow letters count: as wide ones they would not fit here
+  expect(layout(100, 800)).toHaveLength(0)
   // a run's own width as the box's
   const paragraphs = [{ runs: [{ text: box.text, fontStretch: 75 }] }]
   const run = validateDocument(doc(6, text({ ...box, paragraphs })), cat).warnings

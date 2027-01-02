@@ -31,7 +31,7 @@ interface TemplateLike {
   pages: { id: string; elements: unknown[] }[]
 }
 
-interface FontFamilies {
+export interface FontFamilies {
   [family: string]: { category: string; subsets: string[] }
 }
 
@@ -61,6 +61,13 @@ export function captionCues(template: object): {
 }[]
 /** A translation's `captions` that name no cue of the template. */
 export function captionProblems(template: object, translation: TemplateTranslation): string[]
+/** Texts whose font cannot draw them, and sizes that are too small or of no text. */
+export function drawProblems(
+  template: object,
+  translation: TemplateTranslation,
+  lang: string,
+  families: FontFamilies,
+): string[]
 /** One character per line, one at least CJK, in a box taller than wide. */
 export function isStackedVertical(el: object): boolean
 /** Whether a translation into `lang` may turn the box: Latin text in a stacked vertical box. */

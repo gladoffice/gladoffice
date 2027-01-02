@@ -2,7 +2,7 @@
 // The motion checker (docs/spec/motion/checker.md): each check on tiny documents.
 import { describe, expect, it } from 'vitest'
 import type { AudioClip, CanvasElement, ElementAnimation, GroupElement, Page } from '../types'
-import { createImage, createShape, createText } from '../utils/factory'
+import { createGroup, createImage, createShape, createText } from '../utils/factory'
 import { motionCheck, type MotionCheckId, type MotionCheckOptions } from './motion-check'
 import { createMap } from '../map/build'
 import { GEO } from '../map/fixtures/geo'
@@ -772,6 +772,59 @@ describe('subjects, turns and type (Remotion study)', () => {
     expect(of(doc([plain, plain, endCard()]), 'text-stack')).toEqual([])
     // the end card may stack its lines
     expect(of(doc([plain, { advanceAfter: 3000, elements: stack() }]), 'text-stack')).toEqual([])
+  })
+
+  const layer = (id: string, children: CanvasElement[], animations: ElementAnimation[] = []) =>
+    createGroup({ id, x: 0, y: 0, width: W, height: H, children, animations })
+  const push = () => [
+    kf(
+      [
+        { offset: 0, scale: 1 },
+        { offset: 1, scale: 1.3 },
+      ],
+      0,
+      2000,
+    ),
+  ]
+  const film = (elements: () => CanvasElement[]) => {
+    const scene = (): Scene => ({ advanceAfter: 2000, elements: elements() })
+    return of(doc([scene(), scene(), endCard()]), 'text-stack')
+  }
+
+  it('lettering on a pictured thing or in the filmed world is not a block with a caption', () => {
+    const [h, s] = [() => stack()[0]!, () => stack()[1]!]
+    expect(film(() => [layer('cam', [photo('p'), h()], push()), s()])).toEqual([])
+    const slate = (children: CanvasElement[]) =>
+      createGroup({ id: 'slate', x: 50, y: 50, width: 1300, height: 400, children })
+    const board = () => photo('board', [], { width: 1300, height: 400 })
+    expect(film(() => [slate([board(), h(), s()]), mover('a', 300, 1000)])).toEqual([])
+    expect(film(() => [slate([board(), h()]), s(), mover('a', 300, 1000)])).toEqual([])
+  })
+
+  it('a small picture elsewhere in the group, or one behind the whole frame, makes no lettering', () => {
+    const page = (picture: CanvasElement) =>
+      createGroup({ id: 'page', x: 0, y: 0, width: W, height: H, children: [picture, ...stack()] })
+    const logo = () => photo('logo', [], { x: 1710, y: 800, width: 64, height: 64 })
+    expect(film(() => [page(logo()), mover('a', 300, 1000)])).toMatchObject([{ level: 'fail' }])
+    expect(film(() => [page(photo('ground')), mover('a', 300, 1000)])).toMatchObject([
+      { level: 'fail' },
+    ])
+  })
+
+  it('a headline and subline in one camera layer or on a plain plate still fail', () => {
+    expect(film(() => [layer('cam', [photo('p'), ...stack()], push())])).toMatchObject([
+      { level: 'fail' },
+    ])
+    const plate = () =>
+      createGroup({
+        id: 'plate',
+        x: 50,
+        y: 50,
+        width: 1300,
+        height: 400,
+        children: [shape('bg', 0, [], 1300), ...stack()],
+      })
+    expect(film(() => [plate(), mover('a', 300, 1000)])).toMatchObject([{ level: 'fail' }])
   })
 
   it('shots without an actor warn', () => {

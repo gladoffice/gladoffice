@@ -3100,7 +3100,10 @@ template uses a CJK font`, `translated thumbnails`, `zh-TW is generated from the
 translation`, `a Simplified Chinese template gets a generated zh-TW translation`,
   `shipped translations name existing texts, hosted fonts that draw them, and sizes no
 smaller than 70%`, `shipped zh-TW sizes name existing texts of a template with zh-TW, no
-smaller than 70%`, and `check` reports no overflow for the shipped translations.
+smaller than 70%`, `a translated text without a font of its own needs one that draws it`, `the
+stored translations of a template are checked in every reader language, zh-TW sizes too` (the
+  validator's own check, on named templates and on a full run), and `check` reports no overflow
+  for the shipped translations.
 
 The 2026-10-26 library pass found further export layout failures. They remain check
 failures for the layout follow-up in `TODO.md`.

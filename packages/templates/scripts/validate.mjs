@@ -31,7 +31,7 @@ import { checkLibrary, pictureUses } from './picture-records.mjs'
 import { MEASURE_VERSION } from './picture-measure.mjs'
 import { libraryPaths, librarySources } from './build-library.mjs'
 import { checkPartlyRestylable } from './partly-restylable.mjs'
-import { chineseScriptProblems } from './build-translations.mjs'
+import { chineseScriptProblems, readFamilies, storedProblems } from './build-translations.mjs'
 import { pendingMetaProblems, readPendingMeta } from './pending-meta.mjs'
 import { staleCounts, staleTranslations } from './translation-sources.mjs'
 import { motionGate } from './motion-gate.mjs'
@@ -227,6 +227,10 @@ if (pictures.missing.length)
   errors.push(
     `${pictures.missing.length} template picture(s) are not fetched (run \`bun run assets:fetch\`)`,
   )
+
+// stored translations: fonts that draw them, sizes of texts that exist, none under 70 %
+const families = readFamilies()
+for (const t of parsed) errors.push(...storedProblems(t, families))
 
 // translations made from an earlier source (template-semantics.md, Translations, Source hashes)
 const stale = staleTranslations({

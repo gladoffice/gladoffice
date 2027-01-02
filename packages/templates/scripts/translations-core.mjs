@@ -162,6 +162,34 @@ export function captionProblems(template, translation) {
 }
 
 /**
+ * What a film made again leaves behind in its translations: a text whose font cannot draw it,
+ * a size of a text that is gone, a size under 70 % (Translations, Storage).
+ */
+export function drawProblems(template, translation, lang, families) {
+  const els = new Map(
+    translationElements(template).flatMap(({ key, el, field }) =>
+      field === 'text' ? [[key, el]] : [],
+    ),
+  )
+  const fonts = Object.entries(translation.texts ?? {}).flatMap(([key, text]) => {
+    if (!els.has(key)) return []
+    const family = translation.fonts?.[key] ?? els.get(key).fontFamily
+    if (!needsFont(family, text, lang, families)) return []
+    return [
+      family
+        ? `${key}: ${family} cannot draw the translation`
+        : `${key}: no font given that draws the translation`,
+    ]
+  })
+  const sizes = Object.entries(translation.sizes ?? {}).flatMap(([key, size]) => {
+    const own = els.get(key)?.fontSize
+    if (own === undefined) return [`${key}: a size for a text the template does not have`]
+    return size < own * MIN_SCALE - 0.01 ? [`${key}: size ${size} is under 70% of ${own}`] : []
+  })
+  return [...fonts, ...sizes]
+}
+
+/**
  * A stacked vertical box (template-semantics.md, Stacked vertical boxes in Latin
  * languages): two lines or more, each a single character or blank (a gap), one at least
  * Chinese, Japanese or Korean, in a box taller than wide.
