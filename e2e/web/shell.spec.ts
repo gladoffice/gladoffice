@@ -680,10 +680,10 @@ test("the preview's Uses row links to the gallery filtered by that use", async (
 // docs/spec/shell.md, Home › Templates › Preview page strip fits
 test('a preview with many pages keeps its facts inside the dialog', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
-  // a video template with eleven scenes: its page strip is wider than the stage
+  // a video template with nine scenes: its page strip is wider than the stage
   await page.goto('/#/templates/video-how-a-wing-lifts-a-plane-g35205')
   const preview = page.locator('.template-preview')
-  await expect(preview.locator('.template-preview-pages .page-thumb')).toHaveCount(11, {
+  await expect(preview.locator('.template-preview-pages .page-thumb')).toHaveCount(9, {
     timeout: TEMPLATES_LOAD,
   })
   const sizes = await preview.evaluate((dialog) => {

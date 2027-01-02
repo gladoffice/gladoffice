@@ -71,7 +71,14 @@ async function start(page: Page) {
   await page.goto('/')
 }
 
-test('Dictate writes what is said at the caret and turns the microphone off', async ({ page }) => {
+test('Dictate writes what is said at the caret and turns the microphone off', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(
+    browserName === 'webkit',
+    'WebKit starts a sound context without a press only while a real microphone is open',
+  )
   await start(page)
   await page.locator('.create-card.docs').click()
   const docs = await editor(page, 'docs')
