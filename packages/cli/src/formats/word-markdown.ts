@@ -24,6 +24,12 @@ export async function wordMarkdown(
         message: 'superscript and subscript have no Markdown form: 10² reads 102 there',
         suggestion: 'convert to HTML when they matter',
       })
+    if (exported.html.includes('<span style="text-emphasis:'))
+      warn({
+        code: 'formatting_dropped',
+        message: 'emphasis marks have no Markdown form and were left out',
+        suggestion: 'convert to HTML when they matter',
+      })
     if (!images && exported.skipped.images > 0)
       warn({
         code: 'pictures_dropped',

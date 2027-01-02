@@ -3,6 +3,7 @@
 // (docs/spec/docs-shared-agent.md, Numbered headings; docs/spec/docs-export-lifecycle.md).
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { expect, it } from 'vitest'
 import { run, tempDir } from './helpers'
 
@@ -129,6 +130,42 @@ it('convert keeps the Chinese numbers of a Word list', async () => {
   const html = readFileSync(file('out.html'), 'utf8')
   expect(html).toContain(`<li style="list-style-type: '一、 '">总则<ol><li>目的</li></ol></li>`)
   expect(html).toContain(`<li style="list-style-type: '二、 '">附则</li>`)
+})
+
+it('convert to HTML keeps first-line indents and emphasis marks; Markdown has no form for them', async () => {
+  const dir = tempDir()
+  const file = (name: string) => join(dir, name)
+  writeFileSync(file('in.md'), '# 标题\n\n第一段\n\n第二段\n\n第三段\n')
+  const doc = file('doc.docx')
+  expect((await run(['convert', file('in.md'), '--to', 'docx', '--out', doc])).code).toBe(0)
+  const parts = unzipSync(readFileSync(doc))
+  const paragraph = (ind: string, run: string, text: string) =>
+    `<w:p><w:pPr><w:ind ${ind}/></w:pPr><w:r><w:rPr>${run}</w:rPr><w:t>${text}</w:t></w:r></w:p>`
+  const body =
+    paragraph('w:firstLineChars="200" w:firstLine="420"', '<w:sz w:val="21"/>', '两格') +
+    paragraph('w:firstLine="240"', '<w:em w:val="dot"/><w:sz w:val="24"/>', '着重') +
+    paragraph('w:left="420" w:hanging="420"', '<w:em w:val="comma"/>', '悬挂')
+  const xml = strFromU8(parts['word/document.xml']!).replace('<w:body>', `<w:body>${body}`)
+  writeFileSync(doc, zipSync({ ...parts, 'word/document.xml': strToU8(xml) }))
+  expect((await run(['convert', doc, '--to', 'html', '--out', file('out.html')])).code).toBe(0)
+  const html = readFileSync(file('out.html'), 'utf8')
+  expect(html).toContain('<p style="text-indent: 2em">两格</p>')
+  expect(html).toContain(
+    '<p style="text-indent: 1em"><span style="text-emphasis:filled dot;text-emphasis-position:under right">着重</span></p>',
+  )
+  expect(html).toContain(
+    '<p><span style="text-emphasis:filled sesame;text-emphasis-position:over right">悬挂</span></p>',
+  )
+  const markdown = await run(['convert', doc, '--to', 'md', '--out', file('out.md'), '--json'])
+  expect(markdown.json().warnings).toEqual([
+    expect.objectContaining({
+      code: 'formatting_dropped',
+      message: expect.stringContaining('emphasis marks'),
+    }),
+  ])
+  expect(readFileSync(file('out.md'), 'utf8')).toBe(
+    '两格\n\n着重\n\n悬挂\n\n# 标题\n\n第一段\n\n第二段\n\n第三段\n',
+  )
 })
 
 it('convert keeps a Word list start and continuation in Markdown and HTML', async () => {
