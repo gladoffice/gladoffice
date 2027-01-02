@@ -57,18 +57,18 @@ export async function psdInParts(picture: Omit<Of<'encode-psd'>, 'made'>): Promi
   const none: Pixels = { width: 0, height: 0, data: new Uint8ClampedArray() }
   const layers: LayerData[] = []
   for (const layer of picture.layers) {
-    const { pixels, outside, mask, kind, ...rest } = layer
     const { picture: part } = await runFormat<{ picture: PsdPicture }>({
       op: 'encode-psd-layer',
-      layers: [{ kind, pixels, outside, mask }],
+      layers: [layer],
     })
     made.push(part)
-    layers.push({
-      ...rest,
-      kind,
-      pixels: none,
-      ...(mask ? { mask: { visible: mask.visible, psdKept: mask.psdKept, pixels: none } } : {}),
-    })
+    const rest: LayerData = { ...layer, pixels: none }
+    delete rest.outside
+    if (layer.mask) {
+      rest.mask = { ...layer.mask, pixels: none }
+      delete rest.mask.outside
+    }
+    layers.push(rest)
   }
   const { bytes } = await runFormat<{ bytes: Bytes }>(
     { op: 'encode-psd', ...picture, layers, made },

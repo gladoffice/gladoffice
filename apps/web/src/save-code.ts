@@ -301,6 +301,7 @@ export const saveCode: Record<Exclude<EditorKind, ViewerKindOf>, KindSaves> = {
       'packages/image-editor/src/codec.ts',
       'packages/image-editor/src/animation/encode.ts',
       'packages/image-editor/src/formats/run.ts',
+      'packages/image-editor/src/formats/in-parts.ts',
       'packages/image-editor/src/formats/formats.worker.ts',
     ],
     leaves: {
