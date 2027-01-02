@@ -73,6 +73,10 @@ elements. Page breaks do not depend on it.
   it is written on the gap's element after each pass (`data-boundary-y`).
   `a page that only starts further down keeps the elements of its gap`
   (`apps/docs/tests/pagination-gaps.test.ts`)
+- The number of pages of the document or of a section is in the key only where the header or footer
+  shows it: one page more must not draw all the others' anew.
+  `one more page: the headers "Page " of the others stay`
+  (`apps/docs/tests/pagination-controller.test.ts`)
 
 An edit costs its own paragraph, not the document:
 

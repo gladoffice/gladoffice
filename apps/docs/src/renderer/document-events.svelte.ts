@@ -327,7 +327,7 @@ export function createDocumentEvents(
     const handle = mountHfEditor(el, {
       value,
       pageNo: page,
-      pageTotal: el.dataset.hfTotal ?? '1',
+      pageTotal: String(st.pageInfo.total),
       spellcheck: st.spellcheckActive,
       onCommit: (next) => {
         committed = true

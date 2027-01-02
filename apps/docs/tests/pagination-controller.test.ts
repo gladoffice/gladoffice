@@ -2,7 +2,12 @@
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { flushSync, mount, unmount } from 'svelte'
-import { buildBlankDocx, DEFAULT_SECTION, parseDocx } from '@gladoffice/docx-engine'
+import {
+  buildBlankDocx,
+  DEFAULT_SECTION,
+  parseDocx,
+  TOTAL_PAGES_MARK,
+} from '@gladoffice/docx-engine'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { isPhasedContentPending, setContentPhased } from '@gladoffice/docs-core/phased-content'
 import { appendStreamedNodes } from '../src/renderer/file-load'
@@ -300,6 +305,36 @@ it('a pass makes no header, footer or notes again for the pages that stay as the
   )
   expect(made).toHaveLength(0)
   expect(drawn()).toEqual(before)
+})
+
+it.each([
+  ['', 'stay'],
+  [` of ${TOTAL_PAGES_MARK}`, 'are made again'],
+])('one more page: the headers "Page %s" of the others %s', async (total) => {
+  const { context, editor } = await fixture(4)
+  context.measureSingleFlow = (pm, fn) => {
+    pm.querySelectorAll('p').forEach((p, i) => {
+      p.getBoundingClientRect = () => new DOMRect(0, 96 + i * 500, 624, 500)
+    })
+    return fn()
+  }
+  const text = `Page${total}`
+  context.hfResolveAt = () => ({ value: { text }, owner: 0 })
+  disposals.push(mountPagination(context))
+  const drawn = () => [...editor.view.dom.querySelectorAll('.page-gap-hf')]
+  const before = drawn()
+  expect(before.length).toBeGreaterThan(2)
+  const pages = vi.mocked(context.setLastPageNo).mock.lastCall
+  editor.commands.insertContentAt(editor.state.doc.content.size, [
+    paragraph('One more'),
+    paragraph('And one'),
+  ])
+  await vi.advanceTimersByTimeAsync(1000)
+  expect(vi.mocked(context.setLastPageNo).mock.lastCall).not.toEqual(pages)
+  const after = drawn()
+  expect(after.length).toBeGreaterThan(before.length)
+  expect(before.filter((strip) => after.includes(strip))).toHaveLength(total ? 0 : before.length)
+  if (total) expect(new Set(after.map((strip) => strip.textContent)).size).toBe(1)
 })
 
 it('Docs pagination disposes listeners, timers and late font callbacks', async () => {
