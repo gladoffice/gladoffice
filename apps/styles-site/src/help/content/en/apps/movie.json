@@ -153,12 +153,9 @@
     {
       "h2": "Saving and exporting",
       "paragraphs": [
-        "The export mixes every clip, effect sound and music track into one audio track. In an MP4 it is AAC, from your browser's encoder or the one that comes with GladOffice. Where the browser can encode no audio, the video is saved without sound and a notice says so. An animated GIF never has sound. Safari cannot draw some blurs, shadows and colour changes in an exported video; the notice names them, and Chrome, Edge and Firefox draw them."
+        "The export mixes every clip, effect sound and music track into one audio track. In an MP4 it is AAC, from your browser's encoder or the one that comes with GladOffice. Where the browser can encode no audio, the video is saved without sound and a notice says so. An animated GIF never has sound."
       ],
-      "src": [
-        "docs/spec/video.md › 4. Sound in the preview and in the export",
-        "docs/spec/editors/design-animation.md › Video and animated GIF export (no-filters)"
-      ]
+      "src": ["docs/spec/video.md › 4. Sound in the preview and in the export"]
     },
     {
       "h2": "Limits",

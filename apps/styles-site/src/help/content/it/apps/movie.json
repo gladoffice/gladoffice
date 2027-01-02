@@ -89,7 +89,7 @@
     {
       "h2": "Salvataggio ed esportazione",
       "paragraphs": [
-        "L'esportazione mixa ogni clip, effetto sonoro e traccia musicale in un'unica traccia audio. In un MP4 è AAC, prodotto dall'encoder del browser o da quello incluso in GladOffice. Se il browser non può codificare audio, il video viene salvato senza suono e un avviso lo segnala. Una GIF animata non ha mai audio. Nei video esportati, Safari non riesce a riprodurre alcune sfocature, ombre e variazioni di colore. L’avviso indica quali effetti mancano. Chrome, Edge e Firefox li riproducono."
+        "L'esportazione mixa ogni clip, effetto sonoro e traccia musicale in un'unica traccia audio. In un MP4 è AAC, prodotto dall'encoder del browser o da quello incluso in GladOffice. Se il browser non può codificare audio, il video viene salvato senza suono e un avviso lo segnala. Una GIF animata non ha mai audio."
       ]
     },
     {

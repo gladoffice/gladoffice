@@ -89,7 +89,7 @@
     {
       "h2": "Salvar e exportar",
       "paragraphs": [
-        "A exportação mixa todos os clipes, efeitos sonoros e faixas de música em uma faixa de áudio. Em um MP4 ela é AAC, do codificador do seu navegador ou do que vem com o GladOffice. Quando o navegador não consegue codificar áudio, o vídeo é salvo sem som e um aviso informa isso. Um GIF animado nunca tem som. O Safari não consegue reproduzir alguns desfoques, sombras e alterações de cor nos vídeos exportados. O aviso informa quais efeitos ficaram de fora. O Chrome, o Edge e o Firefox os reproduzem."
+        "A exportação mixa todos os clipes, efeitos sonoros e faixas de música em uma faixa de áudio. Em um MP4 ela é AAC, do codificador do seu navegador ou do que vem com o GladOffice. Quando o navegador não consegue codificar áudio, o vídeo é salvo sem som e um aviso informa isso. Um GIF animado nunca tem som."
       ]
     },
     {
