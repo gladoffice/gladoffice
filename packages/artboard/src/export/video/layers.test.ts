@@ -2,8 +2,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // What a layer's capture clones (docs/spec/editors/design-animation.md, Capture extent and
 // scale, Clone cost).
-import { describe, expect, it } from 'vitest'
-import { captureFilter, loadedSandbox } from './layers'
+import { describe, expect, it, vi } from 'vitest'
+import { buildTimeline } from '../../animation/timeline'
+import { createPage } from '../../utils/factory'
+import { decodeAtOnce } from '../rasterize'
+import { captureFilter, loadedSandbox, openPage } from './layers'
+
+const createContext = vi.hoisted(() => vi.fn())
+vi.mock('modern-screenshot', () => ({ createContext }))
 
 /** the nodes a clone filtered by `keep` would hold, as ids or tag names */
 function cloned(root: Element, keep: (n: Node) => boolean): string[] {
@@ -50,6 +56,18 @@ describe('captureFilter', () => {
       'svg',
       'path',
     ])
+  })
+})
+
+describe('openPage', () => {
+  it("a layer's photos are decoded as its picture is drawn", async () => {
+    Object.defineProperty(document, 'fonts', { value: { ready: Promise.resolve() } })
+    createContext.mockRejectedValue(new Error('far enough'))
+    const page = createPage()
+    await expect(openPage(page, 800, 600, buildTimeline(page), { scale: 1 })).rejects.toThrow(
+      'far enough',
+    )
+    expect(createContext.mock.calls[0]![1].onCloneNode).toBe(decodeAtOnce)
   })
 })
 

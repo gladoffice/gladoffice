@@ -308,8 +308,12 @@ interface Scratch {
   b2b: AnyCanvas
 }
 const scratches = new Map<string, Scratch>()
+let scratchMaker: MakeCanvas | undefined
 
 function scratchOf(w: number, h: number, make: MakeCanvas): Scratch {
+  // an export's canvases may have filters that the page's own lack (export/video/run.ts)
+  if (make !== scratchMaker) scratches.clear()
+  scratchMaker = make
   const key = `${w}x${h}`
   let s = scratches.get(key)
   if (!s) {

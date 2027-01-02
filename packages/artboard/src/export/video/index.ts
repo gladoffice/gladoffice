@@ -29,7 +29,7 @@ import { openPage, type CapturedPage, type PageSession } from './layers'
 import { codeToRun, type RunCode } from './code'
 import { hasMovingField, simplifiedEffects, stillArtwork } from './split'
 import { outputSize, pageFrames, placementIn, planPart, planVideo, type VideoPlan } from './plan'
-import { makeCanvas, runFrames, type PageSource, type VideoJob } from './run'
+import { filtersHere, makeCanvas, runFrames, type PageSource, type VideoJob } from './run'
 import { videoTags } from './tags'
 import type { Picture } from './draw'
 import type { FromWorker, ToWorker } from './video.worker'
@@ -388,7 +388,8 @@ async function onPage(
 }
 
 /**
- * The frames in a worker; null when the worker could not start (the page does it then).
+ * The frames in a worker; null when the worker could not start, or cannot draw
+ * filters that the page can (the page does it then).
  * The worker asks for each page's layers; the page renders them and moves the pictures.
  */
 function inWorker(
@@ -445,7 +446,10 @@ function inWorker(
     worker.onmessage = (e: MessageEvent<FromWorker>) => {
       const msg = e.data
       started = true
-      if (msg.type === 'need')
+      if (msg.type === 'page-instead') {
+        end()
+        resolve(null)
+      } else if (msg.type === 'need')
         source.page(msg.index).then(
           (page) => post({ type: 'page', index: msg.index, page }, transfers(page)),
           (err) =>
@@ -480,6 +484,6 @@ function inWorker(
       else reject(new Error(e.message || 'The video export stopped'))
     }
     // the sound's sources are copied, not moved: the page exports if the worker cannot
-    post({ type: 'start', job, choice })
+    post({ type: 'start', job, choice, filters: filtersHere() })
   })
 }

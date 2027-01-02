@@ -89,7 +89,7 @@
     {
       "h2": "Enregistrement et exportation",
       "paragraphs": [
-        "L’exportation mixe tous les clips, effets sonores et pistes musicales en une piste audio. Dans un MP4, elle est en AAC, encodée par votre navigateur ou par l’encodeur fourni avec GladOffice. Si le navigateur ne peut encoder aucun son, la vidéo est enregistrée sans audio et un avis le signale. Un GIF animé n’a jamais de son. Dans les vidéos exportées, Safari ne peut pas restituer certains flous, certaines ombres et certaines modifications de couleur. L’avis précise les effets concernés, que Chrome, Edge et Firefox restituent."
+        "L’exportation mixe tous les clips, effets sonores et pistes musicales en une piste audio. Dans un MP4, elle est en AAC, encodée par votre navigateur ou par l’encodeur fourni avec GladOffice. Si le navigateur ne peut encoder aucun son, la vidéo est enregistrée sans audio et un avis le signale. Un GIF animé n’a jamais de son."
       ]
     },
     {

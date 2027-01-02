@@ -89,7 +89,7 @@
     {
       "h2": "Ukládání a export",
       "paragraphs": [
-        "Export smíchá zvuk ze všech klipů, zvukové efekty a hudební stopy do jedné zvukové stopy. V MP4 má stopa formát AAC a kóduje ji prohlížeč nebo kodér v GladOffice. Pokud prohlížeč zvuk kódovat neumí, video se uloží bez zvuku a zobrazí se upozornění. Animovaný GIF zvuk nemá nikdy. Safari nedokáže do exportovaného videa vykreslit některá rozostření, stíny a změny barev. Upozornění je vyjmenuje. Chrome, Edge a Firefox je vykreslí."
+        "Export smíchá zvuk ze všech klipů, zvukové efekty a hudební stopy do jedné zvukové stopy. V MP4 má stopa formát AAC a kóduje ji prohlížeč nebo kodér v GladOffice. Pokud prohlížeč zvuk kódovat neumí, video se uloží bez zvuku a zobrazí se upozornění. Animovaný GIF zvuk nemá nikdy."
       ]
     },
     {

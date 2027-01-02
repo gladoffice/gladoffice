@@ -19,7 +19,10 @@ import { exportPptx } from '@gladoffice/pptx-artboard'
 import { strFromU8, unzipSync } from 'fflate'
 import { parseGladOfficeFile } from './gladoffice-file'
 import { withStills } from './pptx-file'
-import { withRenderedPage } from './rasterize'
+import { rasterizePageToCanvas, withRenderedPage } from './rasterize'
+
+const drawn = vi.hoisted(() => vi.fn())
+vi.mock('modern-screenshot', () => ({ domToCanvas: drawn }))
 
 // the chart layout arrives late, as a lazily loaded chunk does
 vi.mock('@gladoffice/pptx-artboard/chart', async (original) => {
@@ -140,3 +143,11 @@ it("a page picture hands the rasteriser svg pictures carrying their text's fonts
   // the document keeps the file as it is
   expect((page.elements[0] as { src: string }).src).toBe(artwork)
 }, 30_000)
+
+it('a photo in a page picture is decoded as the picture is drawn', async () => {
+  await rasterizePageToCanvas(createPage(), 800, 600)
+  const clone = document.createElement('div')
+  clone.innerHTML = '<div><img src="data:,a"></div><img src="data:,b">'
+  drawn.mock.calls[0]![1].onCloneNode(clone)
+  for (const img of clone.querySelectorAll('img')) expect(img.getAttribute('decoding')).toBe('sync')
+})

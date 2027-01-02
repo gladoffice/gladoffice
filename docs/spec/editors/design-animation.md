@@ -542,10 +542,24 @@ one at a time`.
     masks;
   - the canvas filter for blur, brightness, grayscale, sepia, saturate, contrast and hue,
     and drop shadows for a lift, a misregistered plate pair and a glow (in the element's
-    colour); a page shake moves the whole page. WebKit has no canvas filters (Safari 26): there
-    the frames are drawn without them, the film's grade and bloom too, and the notice says what
-    is missing and which browsers draw it (`no-filters`, 2027-01-01; `run.test.ts`: `says so
-once a frame asks for one, and draws on without it`);
+    colour); a page shake moves the whole page.
+    **Canvas filters without the browser's** (2027-01-02, `export/video/canvas-filters.ts`):
+    WebKit has none (Safari 26). There `contextOf` (`run.ts`) gives each context of the export a
+    `filter` of its own, and a picture drawn with one goes through a small WebGL2 pass: a colour
+    matrix for each colour function, a Gaussian blur (wider than 8 px: on the picture made
+    smaller) and a drop shadow, in the order of the string, then onto the frame with the
+    context's clip and blend. The film's grade and bloom, a light field's blurs and a living
+    picture's adjustments take the same way. Only `drawImage` is filtered, the one call the
+    export uses filters with. The module loads only where a 2D context has no `filter`; other
+    browsers keep their own. WebKit on Linux has WebGL on the page and not in a worker: there the
+    page draws the frames in the worker's place (`knows whether filters can be drawn here: by the
+browser, or through WebGL2`). Where WebGL2 is missing on both, or its context is lost, the
+    picture is drawn without its filter and the notice says what is missing and which browsers
+    draw it
+    (`no-filters`; `run.test.ts`: `says so once a picture needs one, and draws it without`,
+    `hands a picture with a filter to the pass, until restore takes the filter back`,
+    `a picture the pass cannot draw is drawn without its filter, and said`, `reads every filter
+the export writes`);
   - generated pieces (dots, sparks, paper, leaves, petals, bubbles and ghost copies) drawn
     beside their element from their own frames.
 
@@ -684,6 +698,14 @@ layer's capture leaves out the elements that paint nothing in it`.
     contexts get a sandbox whose page has loaded before the first capture. Acceptance
     (`export/video/layers.test.ts`): `a capture's style sandbox is handed over only once its
 page has loaded`.
+  - **Photos decoded as they are drawn** (2027-01-02): a capture is an SVG picture with the
+    page's `<img>`s in it. WebKit starts to decode such a photo when the SVG is first drawn
+    and leaves it out of that drawing; modern-screenshot draws again 100 ms later, which on
+    a busy computer is now and then too early, and the photo was missing from the whole
+    scene. The captured copies say `decoding="sync"`, and the first drawing has them. The
+    PNG, JPEG and PDF page pictures do the same. Acceptance: `a layer's photos are decoded
+as its picture is drawn` (`export/video/layers.test.ts`), `a photo in a page picture is
+decoded as the picture is drawn` (`export/rasterize.test.ts`).
   - Everything stays in `export/video`, loaded only on export.
   - **Acceptance** (`export/video/capture.test.ts`): `a layer resting outside the page is
 captured in full`, `a layer's capture scale is the largest scale its steps and its
