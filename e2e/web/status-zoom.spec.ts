@@ -106,8 +106,8 @@ test('Slides on a tablet: the fits stay in the window, in German too', async ({ 
   await expect(last).toBeVisible()
   await expect
     .poll(async () => {
-      const { x, width } = (await last.boundingBox())!
-      return x + width
+      const box = await last.boundingBox()
+      return box ? box.x + box.width : NaN
     })
     .toBeLessThanOrEqual(820)
 })
