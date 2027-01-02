@@ -510,7 +510,7 @@ whatever its MIDI program`), else the choir when its part or instrument name nam
   and the part's lyrics hold a word (two letters together; figured bass typed as
   lyrics, "6", "#", "b7", is not a word): sources often keep a sung part on a clarinet's,
   flute's, cello's or piano's program (2026-12-17, `musicxml plays a named voice part with
-words on the choir whatever its MIDI program`; a "Bass" line without words, a "Basso" with
+words on the choir whatever its MIDI program`; a "Bass" line or an orchestra's "Basso" without words, a "Basso" with
   figures and a continuo part with text cues, such as "Organo, Violoncello e Basso", keep
   their program), else its `midi-program` through `gm.ts`, else a preset its instrument or
   part name names as a word ("Piano", "Violin I"), else General MIDI's default program, the acoustic

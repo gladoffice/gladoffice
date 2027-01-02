@@ -814,6 +814,9 @@ describe('MusicXML', () => {
     expect(await presetOf('Ténor', 'Flûte', 74, true)).toBe('choir')
     // without words a voice's name is not enough: a "Bass" line is the double bass's
     expect(await presetOf('Bass', 'Contrabass', 44, false)).toBe('doubleBass')
+    // nor is an orchestra's "Basso" a singer, whatever the basses' program
+    for (const name of ['Basso', 'Basso.', 'Basso ed Organo.'])
+      expect(await presetOf(name, 'Contrabasses', 49, false), name).toBe('stringSection')
     expect(await presetOf('Piano', 'Piano', 1, true)).toBe('piano')
     expect(await presetOf('Cantus', 'Recorder', 75, true)).toBe('choir')
     for (const name of ['Baß 1', 'Baryton', 'Chant', 'S.', 'A', 'T1', 'T B', 'B II'])
