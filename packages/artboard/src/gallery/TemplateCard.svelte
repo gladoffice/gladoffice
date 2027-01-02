@@ -18,6 +18,7 @@
   import { nearView } from '@gladoffice/ui/in-view'
   import { plainClick } from '@gladoffice/ui/plain-click'
   import { ensureDocumentFonts } from '../fonts/loader'
+  import { CJK_RE } from '../search/lexicon-shards.mjs'
   import { motionLevel } from '../animation/motion-level'
   import { locale, localized, t } from '../i18n'
   import type { Template, TemplateMeta } from '../types'
@@ -25,6 +26,7 @@
   import { DEFAULT_TEMPLATE_VIEW, cardBadges, type CardBadge } from './facets'
   import { templateHref } from './galleryUrl'
   import { CARD_SHAPES, rowCardRatio } from '../utils/card-ratio'
+  import { pageAbove } from '../utils/geometry'
 
   /**
    * Lazy template card: a palette placeholder until it scrolls into view, then a live
@@ -184,9 +186,17 @@
     // an entry another editor opens shows its picture (TemplateMeta.thumb), never a render
     if (meta.thumb || poster || (template && PageThumbnail)) return
     // Start the JSON request before loading the renderer; offscreen cards need neither.
-    const content = ensureLoaded().then((tpl) =>
-      ensureDocumentFonts({ pages: tpl.pages.slice(0, 1) }),
-    )
+    const content = ensureLoaded().then(async (tpl) => {
+      await ensureDocumentFonts({ pages: tpl.pages.slice(0, 1) })
+      // the files now, not when the card is drawn: each file that arrives lays out all text in a
+      // web font again, the whole of Home, so a row's files had better come together. Chinese,
+      // Japanese and Korean fonts have too many files for that.
+      const pages = tpl.pages.slice(0, 1).map((page) => pageAbove(page, tpl.height))
+      if (CJK_RE.test(JSON.stringify(pages))) return
+      void import('../keep/measure')
+        .then(({ loadTextFonts }) => loadTextFonts(pages))
+        .catch(() => undefined)
+    })
     void Promise.all([content, import('../components/canvas/PageThumbnail.svelte')])
       .then(async ([, renderer]) => {
         await nextTurn(() => near)

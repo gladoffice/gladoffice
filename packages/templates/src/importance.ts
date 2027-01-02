@@ -87,12 +87,23 @@ interface Ranked {
   occasions?: string[]
 }
 
-/** importance (50 without one) plus the largest boost of the template's occasions */
-export function templateScore(template: Ranked, today: Date, region?: string): number {
-  let boost = 0
-  for (const id of template.occasions ?? [])
-    boost = Math.max(boost, occasionBoost(id, today, region))
-  return (template.importance ?? DEFAULT_IMPORTANCE) + boost
+/**
+ * importance (50 without one) plus the largest boost of the template's occasions; `boosts`
+ * keeps each occasion's for the next template
+ */
+export function templateScore(
+  template: Ranked,
+  today: Date,
+  region?: string,
+  boosts = new Map<string, number>(),
+): number {
+  let best = 0
+  for (const id of template.occasions ?? []) {
+    let boost = boosts.get(id)
+    if (boost === undefined) boosts.set(id, (boost = occasionBoost(id, today, region)))
+    best = Math.max(best, boost)
+  }
+  return (template.importance ?? DEFAULT_IMPORTANCE) + best
 }
 
 /**
@@ -104,10 +115,20 @@ export function rankTemplates<T extends Ranked>(
   today: Date,
   region?: string,
 ): T[] {
-  return index
-    .map((t, i) => ({ t, i, s: templateScore(t, today, region) }))
-    .sort((a, b) => b.s - a.s || a.i - b.i)
-    .map(({ t }) => t)
+  const boosts = new Map<string, number>()
+  // Home's start ranks the whole catalogue: sorting its hundred or so scores is less work than
+  // sorting its templates
+  const byScore = new Map<number, T[]>()
+  for (const template of index) {
+    const score = templateScore(template, today, region, boosts)
+    const same = byScore.get(score)
+    if (same) same.push(template)
+    else byScore.set(score, [template])
+  }
+  const ranked: T[] = []
+  for (const [, same] of [...byScore].sort(([a], [b]) => b - a))
+    for (const template of same) ranked.push(template)
+  return ranked
 }
 
 /** the region subtag of a language tag (`en-CA` → `CA`), or undefined */
