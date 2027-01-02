@@ -9,6 +9,7 @@
 - `convert` of a Word document to HTML or Markdown keeps Chinese, Japanese and Korean list numbers; they became `1.`, `2.`.
 - `convert` of a Word document to HTML keeps first-line indents and emphasis marks. To Markdown, which has no form for emphasis marks, it says that they were left out (`formatting_dropped`).
 - `convert` of a workbook to HTML: a right-to-left sheet has column A at the right, and Arabic and Hebrew cells read from the right.
+- `slides read` gives the links of words as `textLinks`; an element's `link` is its own alone, where it was the first link of its text.
 
 ### Breaking
 

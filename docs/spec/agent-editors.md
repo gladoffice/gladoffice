@@ -2140,6 +2140,9 @@ data` (same file), `slides read --full says which pictures are clips or 3D model
   `customShows` (`[{id, name, slideIndexes}]`, when it has any). Acceptance: `slides read lists
 a diagram's items as editSmartArtNode names them` (`packages/cli/tests/slides-ops-tables.test.ts`),
   `slides read lists the custom shows an action links to` (same file).
+- **`slides read`** gives a link of the whole element as `link` and the links of words in a text
+  box or shape as `textLinks: [{text, link}]`, in reading order; words of table cells are not
+  listed. Acceptance: `slides read gives the links of the words of a text` (same file).
 - **`setChart`** is a documented op of the table group with a validated patch: `kind`,
   `barDir`, `categories`, `series`, `title`, `colors`, `legend`, `dataLabels`, `dataLabelFmt`, `valAxisFmt`,
   `fontSize`, `color`, `fontFamily`, `gridlines`, `catAxisTitle`, `valAxisTitle`, `catAxisHidden`, `valAxisHidden`, `gapWidthPct`, `holeSizePct`,

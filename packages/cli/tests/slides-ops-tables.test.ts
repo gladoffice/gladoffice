@@ -340,6 +340,33 @@ describe('slides chart ops: legend, labels, text and durable ids', () => {
   )
 
   it(
+    'slides read gives the links of the words of a text',
+    async () => {
+      const { file } = businessDeck()
+      const el = (await readDeck(file)).pages[0].elements[0].id
+      const link = { kind: 'url', url: 'https://example.com/guide' }
+      const runs = [
+        { text: 'Read ' },
+        { text: 'the ', link },
+        { text: 'guide', bold: true, link },
+        { text: ' or go to ' },
+        { text: 'the table', link: { kind: 'slide', slideIndex: 3 } },
+      ]
+      await applyOk(file, [
+        { op: 'setText', target: { slide: 0, el }, paragraphs: [{ runs }, { runs: [runs[1]] }] },
+      ])
+      const read = (await readDeck(file)).pages[0].elements[0]
+      expect(read).not.toHaveProperty('link')
+      expect(read.textLinks).toEqual([
+        { text: 'the guide', link },
+        { text: 'the table', link: { kind: 'slide', slideIndex: 3 } },
+        { text: 'the ', link },
+      ])
+    },
+    T,
+  )
+
+  it(
     'slides read lists the custom shows an action links to',
     async () => {
       const { file } = businessDeck()
