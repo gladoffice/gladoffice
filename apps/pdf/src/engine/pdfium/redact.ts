@@ -273,7 +273,7 @@ function removeSensitiveAnnotations(
           (regions.get(p) ?? []).some((r) => intersects(r, readAnnotRect(doc, a))) ||
           held.test(texts.join('\n'));
         // never the redacted words themselves
-        const named = name && !held.test(name) ? name : p + 1;
+        const named = field ? (name || '…').replace(new RegExp(held, 'gu'), '…') : p + 1;
         const told = subtype === ANNOT.POPUP || subtype === ANNOT.LINK ? '' : named;
         records.push({ page: p, index: i, told, own, ties, remove });
       } finally {
