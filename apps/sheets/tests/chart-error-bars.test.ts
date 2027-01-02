@@ -89,7 +89,15 @@ it('a long series is drawn with its error bars, trendline and bubbles', () => {
     categories: [],
     trendlines: [{ kind: 'linear', equation: false, rSquared: false }],
   }
-  const sizes = { ...long, bubbles: { sizes: values, scale: 100, byWidth: false } }
+  // its one list reaches a call's limit, about 125,000 arguments in Node, only when it is longer
+  const many = Array.from({ length: 200_000 }, (_, index) => 1 + (index % 7))
+  const sizes: Series = {
+    ...series({}),
+    errorBars: undefined,
+    values: many,
+    categories: [],
+    bubbles: { sizes: many, scale: 100, byWidth: false },
+  }
   const shown = { seriesList: [long], isHorizontal: false }
   const secondaryAxis = { min: 0, max: 20 }
   for (const [chart, props] of [
