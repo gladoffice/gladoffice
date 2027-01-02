@@ -45,6 +45,7 @@ import {
   readFamilies,
   readTemplate,
   readerTranslation,
+  storedProblems,
   translatedIds,
   translationLangs,
 } from '../scripts/build-translations.mjs'
@@ -1395,6 +1396,47 @@ it('a font that cannot draw a translation and a size too small or of no text are
   expect(problems({ ...good, sizes: { 'p1/t1': 69, 'p1/gone': 20 } })).toEqual([
     'p1/t1: size 69 is under 70% of 100',
     'p1/gone: a size for a text the template does not have',
+  ])
+})
+
+it('a translated text without a font of its own needs one that draws it', () => {
+  const chart = {
+    id: 'c1',
+    type: 'chart',
+    width: 400,
+    chart: { categories: ['Sales'], series: [{ name: 'Sales', values: [1] }] },
+  }
+  const t = { name: 'Chart', pages: [{ id: 'p1', elements: [chart] }] }
+  const [entry] = translationElements(t)
+  const texts = { [entry!.key]: '매출' }
+  expect(drawProblems(t, { texts } as TemplateTranslation, 'ko', families)).toEqual([
+    `${entry!.key}: no font given that draws the translation`,
+  ])
+  const fonts = fontsFor(t, texts, 'ko', families)
+  expect(drawProblems(t, { texts, fonts } as TemplateTranslation, 'ko', families)).toEqual([])
+})
+
+it('the stored translations of a template are checked in every reader language, zh-TW sizes too', () => {
+  const dir = tempDir('stored-')
+  const t = {
+    id: 'a',
+    pages: [
+      {
+        id: 'p1',
+        elements: [{ id: 't1', type: 'text', text: 'Hi', fontFamily: 'Chivo', fontSize: 100 }],
+      },
+    ],
+  }
+  for (const [lang, tr] of [
+    ['ko', { texts: { 'p1/t1': '안녕' } }],
+    ['zh-TW', { sizes: { 'p1/t1': 60 } }],
+  ] as const) {
+    mkdirSync(join(dir, 'translations', lang), { recursive: true })
+    writeFileSync(join(dir, 'translations', lang, 'a.json'), JSON.stringify(tr))
+  }
+  expect(storedProblems(t, families, dir)).toEqual([
+    'a (zh-TW): p1/t1: size 60 is under 70% of 100',
+    'a (ko): p1/t1: Chivo cannot draw the translation',
   ])
 })
 

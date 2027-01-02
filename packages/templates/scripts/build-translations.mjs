@@ -16,6 +16,7 @@ import { altReader } from './picture-alts.mjs'
 import {
   READER_LANGS,
   TRANSLATED_LANGS,
+  drawProblems,
   isSimplifiedChinese,
   isTraditionalChinese,
   shardOf,
@@ -45,6 +46,15 @@ export const translationPath = (lang, id, root = TEMPLATES_ROOT) =>
 export function readTranslation(lang, id, root = TEMPLATES_ROOT) {
   const path = translationPath(lang, id, root)
   return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null
+}
+
+/** What is wrong in a template's stored translations, in every reader language. */
+export function storedProblems(template, families = readFamilies(), root = TEMPLATES_ROOT) {
+  return READER_LANGS.flatMap((lang) => {
+    const tr = readTranslation(lang, template.id, root)
+    if (!tr) return []
+    return drawProblems(template, tr, lang, families).map((p) => `${template.id} (${lang}): ${p}`)
+  })
 }
 
 /** Ids with a reader translation, including generated zh-TW, sorted. */

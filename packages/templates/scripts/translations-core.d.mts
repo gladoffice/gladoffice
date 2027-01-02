@@ -31,7 +31,7 @@ interface TemplateLike {
   pages: { id: string; elements: unknown[] }[]
 }
 
-interface FontFamilies {
+export interface FontFamilies {
   [family: string]: { category: string; subsets: string[] }
 }
 

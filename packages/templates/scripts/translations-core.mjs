@@ -172,10 +172,14 @@ export function drawProblems(template, translation, lang, families) {
     ),
   )
   const fonts = Object.entries(translation.texts ?? {}).flatMap(([key, text]) => {
-    const family = translation.fonts?.[key] ?? els.get(key)?.fontFamily
-    return family && needsFont(family, text, lang, families)
-      ? [`${key}: ${family} cannot draw the translation`]
-      : []
+    if (!els.has(key)) return []
+    const family = translation.fonts?.[key] ?? els.get(key).fontFamily
+    if (!needsFont(family, text, lang, families)) return []
+    return [
+      family
+        ? `${key}: ${family} cannot draw the translation`
+        : `${key}: no font given that draws the translation`,
+    ]
   })
   const sizes = Object.entries(translation.sizes ?? {}).flatMap(([key, size]) => {
     const own = els.get(key)?.fontSize

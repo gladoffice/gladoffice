@@ -57,6 +57,11 @@ function layers(page: Page, w: string) {
   return found.map((t) => [t.x - found[0]!.x, t.y - found[0]!.y])
 }
 
+/** "Shoot" echoes across its page in steps of a tenth of it: a design, not a shadow */
+const ECHOES = new Set(
+  ['word', 'word-2', 'word-3'].map((id) => `presentation-what-the-guide-says-g42021 p5 ${id}`),
+)
+
 describe('text copies in real templates', () => {
   it("a template's title shadows follow the user's title", () => {
     const grand = load(GRAND)
@@ -95,8 +100,6 @@ describe('text copies in real templates', () => {
     let copies = 0
     const missed: string[] = []
     for (const t of readTemplates() as unknown as Template[]) {
-      // its "Shoot" echoes across the page in steps of a tenth of it: a design, not a shadow
-      if (t.id === 'presentation-what-the-guide-says-g42021') continue
       t.pages.forEach((page, i) => {
         const all = texts(page).filter((p) => !p.el.hidden && /[\p{L}\p{N}]/u.test(p.el.text))
         const found = textCopies(page, { width: t.width, height: t.height })
@@ -109,8 +112,10 @@ describe('text copies in real templates', () => {
               inter(o, c) >= 0.5 * Math.min(area(o), area(c)),
           )
           if (!original) continue
+          const name = `${t.id} p${i + 1} ${c.el.id}`
+          if (ECHOES.has(name)) continue
           copies++
-          if (!found.has(c.el)) missed.push(`${t.id} p${i + 1} ${c.el.id}`)
+          if (!found.has(c.el)) missed.push(name)
         }
       })
     }

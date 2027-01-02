@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Types for build-translations.mjs (Node: the build, build-index and tools/translations.mjs).
-import type { TemplateTranslation } from './translations-core.mjs'
+import type { FontFamilies, TemplateTranslation } from './translations-core.mjs'
 
 export const TEMPLATES_ROOT: string
 export function readFamilies(): Record<
@@ -24,6 +24,8 @@ export function readTemplate(
 }
 export function translationPath(lang: string, id: string, root?: string): string
 export function readTranslation(lang: string, id: string, root?: string): TemplateTranslation | null
+/** What is wrong in a template's stored translations, in every reader language. */
+export function storedProblems(template: object, families?: FontFamilies, root?: string): string[]
 export function translatedIds(lang: string, root?: string): Promise<string[]>
 export function chineseConverters(): Promise<{
   toTw: (s: string) => string
