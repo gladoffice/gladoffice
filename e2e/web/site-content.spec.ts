@@ -258,8 +258,8 @@ test('what was typed right before the page is loaded anew is kept', async ({
   browserName,
 }) => {
   test.skip(
-    browserName === 'webkit' && process.platform === 'linux',
-    'Linux WebKit drops what a page writes to IndexedDB as it is reloaded',
+    browserName === 'webkit',
+    'WebKit drops what a page writes to IndexedDB as it is reloaded (site-content.md, 9)',
   )
   await open(page)
   await page.locator('[data-content-row]').click()

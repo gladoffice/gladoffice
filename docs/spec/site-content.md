@@ -470,8 +470,9 @@ It is offered where the project of the collection (`projectAt`) has `src/styles/
 ## 9. Drafts
 
 `draftsOf` (`drafts.ts`). What is typed is kept in the browser (IndexedDB `gladoffice-content-v1`) by
-repository, branch and file, or by the collection (and the entry it is a copy of) for a new entry, once nothing was typed for a second and
-when the page is hidden. It holds the text it began from, git's name of it, the pictures that were added and the file name that was typed for a new entry,
+repository, branch and file, or by the collection (and the entry it is a copy of) for a new entry, once nothing was typed for a second,
+every five seconds while typing goes on, and when the page is hidden. WebKit (Safari) drops what a page writes as it
+is reloaded, so there a reload loses what was typed since the last of these. It holds the text it began from, git's name of it, the pictures that were added and the file name that was typed for a new entry,
 and a save removes it. It is written only when one of these differs from what this page kept last: a tab that only
 looked at a draft leaves what another one wrote. Export settings leaves drafts out. A draft opens again as it was left, with the state
 "Changes not published" and "Discard changes" in the menu. One whose file changed since opens as a conflict. Discard shows the file as it is on GitHub

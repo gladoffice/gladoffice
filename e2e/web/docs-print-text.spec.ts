@@ -1044,6 +1044,9 @@ test('Docs hangs no stop under the digits, Latin letters or spaces after it', as
   const docs = await openBody(page, body + p('Last again line 45'), sectPr(false))
   const canvas = docs.locator('.editor-scroll .tiptap').first()
   await expect.poll(() => canvas.locator('.doc-cjkhang').count()).toBeGreaterThan(10)
+  // where every stop hangs at a line's end, a lost space behind it covers nothing
+  const space = (el: Element) => parseFloat(getComputedStyle(el, '::after').wordSpacing)
+  expect(await canvas.locator('.doc-cjkhang').first().evaluate(space)).toBeGreaterThan(10)
   const covered = () =>
     canvas.evaluate((root) => {
       const range = document.createRange()

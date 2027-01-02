@@ -268,7 +268,7 @@ it('a stop hung before a space and a digit stays hung, with its own width behind
     document.dispatchEvent(new Event(DOC_CSS_COMMITTED_EVENT))
     const stop = p.querySelector<HTMLElement>('.doc-cjkhang')
     expect(stop?.textContent).toBe('。')
-    expect(stop?.style.getPropertyValue('--doc-hang')).toBe('10px')
+    expect(stop?.style.getPropertyValue('--doc-stop-width')).toBe('10px')
   } finally {
     Range.prototype.getBoundingClientRect = original
   }
