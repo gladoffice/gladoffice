@@ -41,9 +41,11 @@ function leastSquares(columns: readonly number[][], vs: readonly number[]): numb
 
 const number = (value: number): string =>
   withRegionMarks(
-    Math.abs(value) >= 1e-4
+    value === 0 || Math.abs(value) >= 1e-4
       ? String(Number(value.toFixed(4)))
-      : value.toExponential(0).replace('e', 'E'),
+      : value
+          .toExponential(0)
+          .replace(/e-(\d+)/, (_, power: string) => `E-${power.padStart(2, '0')}`),
   )
 
 /** `factors` of x⁰, x¹, …, the highest power first, as Excel writes them, without those that add

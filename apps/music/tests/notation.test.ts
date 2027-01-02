@@ -12,7 +12,7 @@ import {
 import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
 import { MARGIN } from '../src/layout'
 import { layoutScore } from '../src/full-score'
-import { drawSystem, staveNotes, type SystemSpec } from '../src/notation'
+import { drawSystem, staveNotes, systemSteps, type SystemSpec } from '../src/notation'
 import { REST_INK } from '../src/notation-notes'
 import { fromNote, overlaps } from '../src/staff-events'
 
@@ -105,6 +105,15 @@ describe('music layout', () => {
 })
 
 describe('music notation', () => {
+  // near-systems.test.ts has what the editor does with the rests
+  it('the drawing of a system can rest before and after the notes of every staff of a bar', () => {
+    const { spec } = layoutScore(doc(), 1100)[0]!
+    const steps = systemSteps(document.createElement('div'), spec)
+    let rests = 0
+    while (!steps.next().done) rests += 1
+    expect(rests).toBeGreaterThan(2 * spec.bars.length * spec.staves.length)
+  })
+
   it('keeps the sounding length of a centred 3/4 measure rest', () => {
     const [rest] = staveNotes(
       [fromNote({ pitch: null, dur: { base: 2, dots: 1 } })],

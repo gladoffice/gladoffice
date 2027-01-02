@@ -1526,7 +1526,8 @@ long score not drawn yet`. A
   system leaves the view is given up; one whose bars an edit changes is finished first, so quick
   typing still shows: `a system of many staves is drawn over several frames and shown when it is
 whole`, `a system the view only passes is not drawn to its end`, `edits faster than a system is
-drawn still show, one after the other` (2027-01-01). The layout of the whole score, which each edit makes anew, is not
+drawn still show, one after the other`; (`notation.test.ts`) `the drawing of a system can rest before
+and after the notes of every staff of a bar` (2027-01-01). The layout of the whole score, which each edit makes anew, is not
   kept (`near-systems-memory.test.ts`: `an edit of a long score does not keep the layout it was
 drawn from`). What is kept is each bar's staff events with their times, its width (but for
   words, whose look depends on their neighbours') and the spacing of the system it starts, each
@@ -1537,7 +1538,8 @@ drawn from`). What is kept is each bar's staff events with their times, its widt
   scores, and `a bar is as wide as its words are drawn, when only the next bar changes how they
 join`. The check of a score and the times of its bars (`arrangeTime`: all the cursor and a loop
   need of the arranger) are worked out once for the whole editor, and the check, too, reads again
-  only the bars an edit changed or moved (format-ops.md, Check); the seeded edits compare it with a
+  only the bars an edit changed or moved (format-ops.md, Check; `an edit checks the notes of the bars
+it changed, and of no other`); the seeded edits compare it with a
   check of the whole score. A score is laid out once as it
   opens, at its fit zoom.
 - **Zoom**: the score zooms from 50 % to 200 %. Zooming scales the drawn music (CSS

@@ -28,7 +28,11 @@ const DRAWING =
 const cached = (ref: string, kind: string, points: string) =>
   `<c:${kind}Ref><c:f>${ref}</c:f><c:${kind}Cache>${points}</c:${kind}Cache></c:${kind}Ref>`
 const point = (text: string) => `<c:ptCount val="1"/><c:pt idx="0"><c:v>${text}</c:v></c:pt>`
-const LEVELS = `<c:ptCount val="1"/><c:lvl><c:pt idx="0"><c:v>Ann</c:v></c:pt></c:lvl><c:lvl><c:pt idx="0"><c:v>East</c:v></c:pt></c:lvl>`
+const at = (index: number, text: string) => `<c:pt idx="${index}"><c:v>${text}</c:v></c:pt>`
+// the outer level names a group at its first point only
+const LEVELS =
+  `<c:ptCount val="3"/><c:lvl>${at(0, 'Ann')}${at(1, 'Bob')}${at(2, 'Ann')}</c:lvl>` +
+  `<c:lvl>${at(0, 'East')}${at(2, 'R&amp;D')}</c:lvl>`
 const CHART =
   `<c:chartSpace xmlns:c="${CHARTS}"><c:pivotSource><c:name>[]Data!One &amp; only</c:name><c:fmtId val="0"/></c:pivotSource>` +
   '<c:chart><c:plotArea><c:barChart><c:ser><c:idx val="0"/><c:order val="0"/>' +
@@ -156,7 +160,7 @@ it('a PivotTable with a timeline is not deleted, also where the timeline filters
   expect(other.files.has('xl/pivotTables/pivotTable1.xml')).toBe(false)
 })
 
-it('the series of its chart keep their last values in place of its cells', async () => {
+it('the series of its chart keep their last values and every level of their labels', async () => {
   const { files, remove } = book(ONE)
   await remove(2)
   expect(files.get(CHART_PATH)).toBe(CHART)
@@ -164,7 +168,7 @@ it('the series of its chart keep their last values in place of its cells', async
   expect(files.get(CHART_PATH)).toBe(
     `<c:chartSpace xmlns:c="${CHARTS}"><c:chart><c:plotArea><c:barChart><c:ser><c:idx val="0"/><c:order val="0"/>` +
       '<c:tx><c:v>Sales</c:v></c:tx>' +
-      '<c:cat><c:strLit><c:ptCount val="1"/><c:pt idx="0"><c:v>Ann</c:v></c:pt></c:strLit></c:cat>' +
+      `<c:cat><c:strLit><c:ptCount val="3"/>${at(0, 'East - Ann')}${at(1, 'East - Bob')}${at(2, 'R&amp;D - Ann')}</c:strLit></c:cat>` +
       `<c:val><c:numLit><c:formatCode>0.0</c:formatCode>${point('5')}</c:numLit></c:val>` +
       '</c:ser></c:barChart></c:plotArea></c:chart></c:chartSpace>',
   )

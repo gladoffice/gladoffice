@@ -290,7 +290,8 @@ the PivotTable is read opens its fields once it is`).
   `Delete over a whole new PivotTable takes it with its slicer and its chart, as one step`, `one of
 the file is out of the saved file, and its rows can then go in the same save`, `the rows of one of the
 file can go after it, and both come back`, `a PivotChart of the file keeps its values, on screen and
-in the file`, `the cells beside its report filters stay`, `one that a timeline of the file filters is
+in the file`, `a PivotChart of the file keeps both levels of its categories, on screen and in the
+file`, `the cells beside its report filters stay`, `one that a timeline of the file filters is
 not deleted`, `after a save, a new one can have its name`, `the assistant deletes by cell or name, and
 is told when there is none`.
 - Whole rows and columns go in and out of a PivotTable source, also when the output shares its sheet
