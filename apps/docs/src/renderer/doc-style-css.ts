@@ -1019,14 +1019,13 @@ export function docStyleCss(parsed: ParsedDocFull): string {
     darkRules.push(`.page-dark .doc-page :is(${tocScopes}) ${h} { color:inherit }`)
   }
   // a raised or lowered run never lifts its line in Word (an endnote reference
-  // on an 18pt grid kept 18pt lines that grew to 21pt here). Both style
-  // serialisations (the DOM rewrites `a:b` as `a: b`) and the run's inner
+  // on an 18pt grid kept 18pt lines that grew to 21pt here). Also the run's inner
   // spans, whose own line-height rules would otherwise re-grow the line; last
-  // so it wins every specificity tie with the grid span rules
+  // so it wins every specificity tie with the grid span rules. Never `[style*=…]` before
+  // a descendant: any style write on the page would then restyle every span of the document
   {
     const blocks = '.doc-page :is(p, h1, h2, h3, h4, h5, h6, .doc-li, .doc-textbox-para)'
-    const raised =
-      ':is(sup.doc-note-ref, span[style*="vertical-align:super"], span[style*="vertical-align: super"], span[style*="vertical-align:sub"], span[style*="vertical-align: sub"])'
+    const raised = ':is(sup.doc-note-ref, span[data-raised])'
     rules.push(`${blocks} ${raised}, ${blocks} ${raised} :is(span, .doc-run-lf) { line-height:0 }`)
   }
   if (gridStrut) {

@@ -924,6 +924,7 @@ export const TextStyleMark = Mark.create({
     if (mark.attrs.styleId) attrs['data-style'] = String(mark.attrs.styleId)
     // paraContentSpec's wrapper lets go of a line that has such a run (styles.css)
     if (mark.attrs.rtl || mark.attrs.cs) attrs['data-rtl'] = ''
+    if (mark.attrs.vertAlign) attrs['data-raised'] = ''
     {
       const ink = fillInk(shading)
       if (ink) attrs['data-ink'] = ink

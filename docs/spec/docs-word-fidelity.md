@@ -1512,6 +1512,11 @@ are paginated while the tail loads. Follow-up passes caused by applying page geo
 wait for the next eligible pass while the tail is loading. The outstanding pass runs
 as soon as the tail lands and can then follow up immediately to converge.
 
+A layout pass writes inline styles on the page and on many blocks. A rule that reaches
+descendants through `[style*=…]` makes the browser restyle all of them at each such write, so
+raised and lowered runs carry `data-raised` for the rule that keeps them from lifting their line
+(`raised and lowered runs never lift their line`).
+
 In `4e810e8cda2b-imagedata_without_rid.docx`, 724 OLE previews refer to 101 media parts.
 Word 2024 (16.0.17932) exported 392 pages in 231 seconds. The Word PDF keeps the pictures
 within their placed boxes, including the small previews on page 24. GladOffice must finish
