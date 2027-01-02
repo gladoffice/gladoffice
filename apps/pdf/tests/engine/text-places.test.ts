@@ -383,6 +383,28 @@ it.each([
   expect(await places(pdf({ page2, more }))).toBe(said);
 });
 
+it.each([
+  ['Exif', '/F /DCT', jpeg(0xe1, `Exif\0\0MM${W}`), '? properties'],
+  ['a comment', '/Filter [/DCTDecode]', jpeg(0xfe, W), '? properties'],
+  ['more than one filter', '/F [/A85 /DCT]', 'x~>', '? properties'],
+  ['Exif of numbers', '/F /DCT', jpeg(0xe1, GAMMA), ''],
+  ['only a picture', '/F /DCT', jpeg(0xe0, 'JFIF\0'), ''],
+])('a picture inside a drawing that holds %s', async (_kind, filter, data, said) => {
+  const inline = `q BI /W 1 /H 1 /BPC 8 /CS /G ${filter} ID ${data} EI Q`;
+  const own = [{ num: 12, body: streamBody('/Filter /FlateDecode', flate(inline)) }];
+  expect(await places(pdf({ page2: '/Contents [12 0 R]', more: own }))).toBe(said);
+  const inForm = [
+    { num: 12, body: streamBody('/Type /XObject /Subtype /Form /BBox [0 0 9 9]', inline) },
+  ];
+  const page2 = '/Resources << /XObject << /X 12 0 R >> >>';
+  expect(await places(pdf({ page2, more: inForm }))).toBe(said);
+});
+
+it('a page whose drawing cannot be read is named', async () => {
+  const more = [{ num: 12, body: streamBody('', 'BI /F /DCT ID x') }];
+  expect(await places(pdf({ page2: '/Contents 12 0 R', more }))).toBe('? 2');
+});
+
 it('dates, ids and font settings are not taken for text', async () => {
   const parts = {
     ...field(`${TEXT} /V (x) /DA (/Helv 12 Tf 0 g) /M (D:20261224120000Z) /NM (abc-12)`),
