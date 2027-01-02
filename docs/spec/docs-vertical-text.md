@@ -107,6 +107,11 @@ text across, docs-page-pieces.md):
 - On the canvas a vertical table is not divided at a page end: its rows run on across the page's edge.
 - In vertical text, spaces, digits or Latin letters outside fields still prevent stops from hanging.
   The stop goes to the next line with the character before it.
+- Safari, text from the right (`vertical-rl`): in the lines of a paragraph that the canvas carries over
+  to the next page (`.page-gap-tail`), WebKit draws the caret off its place, mirrored by twice the
+  sideways shift. Text and selection are drawn in their place, and a click finds the right
+  character. Where such a line stands inside another `span` (a font size of its own),
+  `getClientRects()` has the same wrong sign.
 - Continuous section changes involving vertical columns start a new page.
 - Unequal vertical columns use equal band heights.
 
