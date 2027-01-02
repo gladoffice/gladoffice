@@ -3,6 +3,7 @@ import { expect, it } from 'vitest'
 import { contentsOf, readConfig, type Collection } from '../src/config'
 import {
   entriesIn,
+  freed,
   localeOf,
   mediaAddress,
   mediaPath,
@@ -96,6 +97,52 @@ it('a name that is taken in any language gets its number before the language', (
   expect(made(['content/posts/hello.en.md', 'content/posts/Hello-2.fr.md'])).toBe(
     'content/posts/hello-3.en.md',
   )
+})
+
+it('a name whose last or first word would be taken for a language gets a number', () => {
+  const made = (title: string, at: string, omit = ', default: omit') =>
+    newEntryPath(
+      posts(
+        "filename: '{primary}.md',",
+        `{ type: filename, position: ${at}, separator: '-'${omit} }`,
+      ),
+      { title },
+      NOW,
+      [],
+    )
+  expect(made('Parlez fr', 'suffix')).toBe('content/posts/parlez-fr-2.md')
+  expect(made('Fr für alle', 'prefix')).toBe('content/posts/2-fr-fur-alle.md')
+  expect(made('Parlez it', 'suffix')).toBe('content/posts/parlez-it.md')
+  expect(made('Parlez fr', 'suffix', '')).toBe('content/posts/parlez-fr-en.md')
+})
+
+it('a picture whose name was taken meanwhile gets another, and so do its addresses', () => {
+  const { media } = readConfig('media: { input: public/assets, output: /assets }')
+  const file = (name: string) => ({
+    path: `public/assets/${name}`,
+    content: new Uint8Array([name.length]),
+  })
+  const files = [file('a b.png'), file('a b-2.png'), file('c.png')]
+  const values = {
+    image: '/assets/a b.png',
+    body: '![](/assets/a%20b.png) ![](/assets/a%20b-2.png) ![](/assets/c.png) /assets/a b.pngx',
+    seo: { all: ['/assets/a b.png', 3] },
+  }
+  const made = freed(files, ['public/assets/A b.png'], media)
+  expect(made.files.map(({ path }) => path)).toEqual([
+    'public/assets/a b-3.png',
+    'public/assets/a b-2.png',
+    'public/assets/c.png',
+  ])
+  expect(made.files.map(({ content }) => content)).toEqual(files.map(({ content }) => content))
+  expect(made.renamed(values)).toEqual({
+    image: '/assets/a b-3.png',
+    body: '![](/assets/a%20b-3.png) ![](/assets/a%20b-2.png) ![](/assets/c.png) /assets/a b.pngx',
+    seo: { all: ['/assets/a b-3.png', 3] },
+  })
+  const same = freed(files, ['public/assets/d.png'], media)
+  expect([same.files, same.renamed(values)]).toEqual([files, values])
+  expect(same.renamed(values)).toBe(values)
 })
 
 it('a translation lies where the configuration says, and is read back', () => {

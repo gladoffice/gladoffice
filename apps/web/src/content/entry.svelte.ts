@@ -14,7 +14,13 @@ import {
   writeEntry,
   type Data,
 } from '@gladoffice/site-content/entry'
-import { localeOf, newEntryPath, pathInLocale, shownIn } from '@gladoffice/site-content/files'
+import {
+  freed,
+  localeOf,
+  newEntryPath,
+  pathInLocale,
+  shownIn,
+} from '@gladoffice/site-content/files'
 import type { Added } from '@gladoffice/site-content/preview'
 import { isData } from '@gladoffice/site-content/data'
 import { placesOf, type Places } from '@gladoffice/site-content/places'
@@ -229,11 +235,11 @@ export class EntryForm {
     this.begin()
   }
 
-  /** the file's text with what is in the form */
-  written(): string {
-    const { content, values, file } = this
+  /** the file's text with what is in the form, or was when it was to be saved */
+  written({ values, text }: Pick<EntryForm, 'values' | 'text'> = this): string {
+    const { content, file } = this
     const old = file?.text ?? ''
-    if (this.text !== undefined) return withLineEnds(this.text, old)
+    if (text !== undefined) return withLineEnds(text, old)
     const was = file && readEntry(old, content)
     const kept = Array.isArray(values) ? values : withoutEmpty(values as Data, was, content.fields)
     return writeEntry(old, kept, content)
@@ -264,8 +270,27 @@ export class EntryForm {
     return run
   }
 
-  // Afterwards only what the form is compared with moves on, never the form: what was typed meanwhile is
-  // still to be saved, whether the entry is on the screen or not.
+  /** a picture whose path is taken by now gets another; `freed` gives what was read from the form before its address */
+  freePictures(taken: string[]): <V>(value: V) => V {
+    const { files, renamed } = freed(this.files, taken, this.site.config.media)
+    this.files = files
+    this.values = renamed(this.values)
+    this.text = renamed(this.text)
+    return renamed
+  }
+
+  /**
+   * It was saved at `path` with `pictures`. Only what the form is compared with moves on, never the form: what was
+   * typed meanwhile is still to be saved, whether the entry is on the screen or not.
+   */
+  landed(path: string, file: { text: string; sha: string }, started: unknown, pictures: Added[]) {
+    this.file = file
+    this.started = started
+    this.files = this.files.filter((each) => !pictures.includes(each))
+    if (!this.path) this.dropDraft()
+    this.path = path
+  }
+
   private async commit(): Promise<string | undefined> {
     try {
       await this.settle()
@@ -279,17 +304,22 @@ export class EntryForm {
           this.values = { ...own, [name]: asked }
       }
       if (this.file && !this.dirty) return undefined
-      const { site, content, file, values, text: said } = this
+      const { site, content, file } = this
+      let { values, text: said } = this
       this.mistake = undefined
       if (said === undefined) this.problems = this.check()
       // a file that was mended has to be one again
       else if (content.format !== 'other') readEntry(said, content)
       if (this.problems.length) return undefined
-      const text = this.written()
-      const used = shownIn(text, this.files, site.config.media)
       const name = this.name.trim() || undefined
+      let used: Added[] = []
       const send = async (): Promise<string> => {
         const taken = site.content.paths()
+        const renamed = this.freePictures(taken)
+        values = renamed(values)
+        said = renamed(said)
+        const text = this.written({ values, text: said })
+        used = shownIn(text, this.files, site.config.media)
         const path =
           this.path || newEntryPath(content as Collection, values, localNow(), taken, name)
         const entry = { path, base: file?.sha, content: text }
@@ -297,20 +327,16 @@ export class EntryForm {
           this.saved = await site.save([...used, entry], `${file ? 'Update' : 'Add'} ${path}`)
           return path
         } catch (error) {
-          // another person's new entry has the name: what Save was pressed for takes the next
-          if (!this.path && error instanceof ContentConflict && error.path === path) return send()
+          // another person's new entry or picture has the name: what Save was pressed for takes the next
+          if (error instanceof ContentConflict && error.path !== this.path) return send()
           throw error
         }
       }
       const path = await send()
       dismiss(OFFLINE)
-      this.file = await site.content.read(path)
-      this.started = values
-      this.files = this.files.filter((each) => !used.includes(each))
+      this.landed(path, (await site.content.read(path))!, values, used)
       // mended: it has fields again
       if (said !== undefined && said === this.text && content.format !== 'text') this.begin()
-      if (!this.path) this.dropDraft()
-      this.path = path
       this.keepDraft()
       return path
     } catch (error) {
