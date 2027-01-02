@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { render, cleanup } from '@testing-library/svelte'
 import LineBody from '../components/canvas/LineBody.svelte'
 import ShapeBody from '../components/canvas/ShapeBody.svelte'
@@ -10,6 +10,7 @@ import { resolve } from 'node:path'
 import { importPptx } from '@gladoffice/pptx-artboard'
 import type { GroupElement, LineElement, ShapeElement } from '../types'
 import { createDocument, createImage, createLine, createShape, createText } from '../utils/factory'
+import { measureTextLines } from './measureText'
 import { pageToSvg, scalePath } from './svg'
 import { shapeById } from '../data/shapes'
 import { styleRange } from '../text/runs'
@@ -894,6 +895,16 @@ it('an SVG export writes text in the case the canvas shows, a word across two st
       (el) => el.textContent,
     )
   expect(texts(pageToSvg(doc, 0))).toEqual(["Don't Shout Loud", 'loud'])
+})
+
+it('texts are measured with the spacing of a page, not of the interface', () => {
+  const append = vi.spyOn(document.body, 'appendChild')
+  // jsdom lays nothing out: only where the text stands counts here
+  expect(() => measureTextLines(createText({ text: '中文ABC' }))).toThrow()
+  const [host] = append.mock.calls[0]!
+  append.mockRestore()
+  // packages/ui/src/tokens.css: no space between scripts there
+  expect((host as HTMLElement).matches('[data-artboard-page]')).toBe(true)
 })
 
 it('an SVG export carries the Info as Dublin Core', () => {
