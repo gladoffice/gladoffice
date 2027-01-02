@@ -72,6 +72,19 @@ describe('a page break ending the paragraph that closes a section', () => {
     ])
   })
 
+  it('with splitPgBreakAndParaMark the line of a page break alone never opens a blank page', () => {
+    // floattable-header: 1.6 pt are missing below 53 lines and a header of 14 pt
+    const pagesOf = (setting: boolean) => {
+      const geoms: SectionGeom[] = [{ contentHeight: 200, forceBreak: false }]
+      if (setting) markPagesBefore(geoms, [], () => undefined)
+      const alone = block(190, 20, { breakOnlyLineH: 20, breakAfter: true })
+      const blocks = [block(0, 190), alone, block(210, 50)]
+      return computeSectionedSlicesF2(blocks, geoms, 260).map((s) => s.start)
+    }
+    expect(pagesOf(true)).toEqual([0, 210])
+    expect(pagesOf(false)).toEqual([0, 190, 210])
+  })
+
   it('without the setting the break and the section start turn one page', () => {
     const geoms: SectionGeom[] = [
       { contentHeight: 200, forceBreak: true },

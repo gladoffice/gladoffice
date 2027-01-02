@@ -374,6 +374,9 @@ export interface SectionGeom {
    *  (settings w:splitPgBreakAndParaMark): that mark ends the previous section on a page
    *  of its own, so this section opens one page later (closingBreakMarks) */
   markPageBefore?: boolean
+  /** the same setting: a page break alone in its paragraph stays below the text before it where
+   *  its line does not fit */
+  breakLineStays?: boolean
 }
 
 /** A split declared-height row needs its DOM stretched: target total height for the row */

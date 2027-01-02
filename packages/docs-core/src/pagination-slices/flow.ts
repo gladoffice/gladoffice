@@ -410,7 +410,8 @@ export function computeSectionedSlicesF2(
     // space-after still blanks). breakOnlyLineH already excludes the auto
     // line-spacing multiplier, the part Word never charges at the page bottom.
     if (block.breakOnlyLineH !== undefined) {
-      if (!fits(block.breakOnlyLineH) && !blank()) flow.startPage(block.top, s.section)
+      const stays = geomOf(s.section).breakLineStays
+      if (!stays && !fits(block.breakOnlyLineH) && !blank()) flow.startPage(block.top, s.section)
       place(blockH, notes)
       breaksAfter(block)
       continue
