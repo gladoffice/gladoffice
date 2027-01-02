@@ -511,7 +511,8 @@ From the documents-and-sheets trial (2026-12-11). No feature switch: these fix e
   know of it: names, sources, copied, renamed and deleted sheets are those of a file that never had
   the PivotTable. A removal is named by its part, which no rename changes. As in Excel its charts
   stay as ordinary charts: their series hold their last values in place of references to the cleared
-  cells. A slicer goes with the last PivotTable it filters. One that a timeline filters, alone or
+  cells. Categories of several levels become one label each, `East - Ann`, as the format has levels
+  only for cells. A slicer goes with the last PivotTable it filters. One that a timeline filters, alone or
   with others, is refused at the delete, and by the save. Acceptance: `deletePivot takes the
 PivotTable, its cache and its cells`, `deletePivot leaves the cells beside the report filters`, `a
 deleted PivotTable is nothing to the rest of its save` (`packages/cli/tests/xlsx-trial-ops.test.ts`),
