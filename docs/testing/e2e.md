@@ -405,6 +405,16 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
   appeared, is not affected. A no-JS test that opens the top bar's language menu waits for
   its entrance with `waitForLanguageMenu` (`e2e/web/bar-menu-helpers.ts`) before it clicks a
   language.
+- Each of these was seen on a bare page too (2027-01-02, Playwright 1.62, WebKit 26.5 on Linux;
+  Safari not tried):
+  - Text whose `shape-outside` alone changes keeps its old lines. Code that measures it changes
+    the float's size as well (`packages/docs-core/src/pagination-lines/col-wraps.ts`).
+  - After Home, the first Down in text shifted with `position: relative` skips a line.
+  - What a page writes to IndexedDB on `visibilitychange` or `pagehide` is lost when the page
+    is reloaded, with `commit()` too.
+  - The clipboard keeps the `text/plain` of a copy and drops its `text/html`.
+  - An `ImageBitmap` of 3 megapixels or more draws black in a worker that it is transferred to.
+    `WEBKIT_SKIA_ENABLE_CPU_RENDERING=1` draws it right.
 
 ## Another machine's fonts through `FONTCONFIG_FILE`
 
