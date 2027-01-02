@@ -27,6 +27,7 @@ import {
   docsWorkers,
   archiveOnUse,
   cadOnUse,
+  cadWorkerParts,
   calendarOnUse,
   ebookLikely,
   ebookOnUse,
@@ -50,6 +51,7 @@ import {
   codeDiffOnUse,
   codeEditsOnUse,
   subtitlesOnUse,
+  codeMarkdownOnUse,
   codeSaveOnUse,
   svgLikely,
   svgOnUse,
@@ -591,7 +593,13 @@ export const kindBuild = {
     mount: 'page',
     firstOpenMs: 1650,
     likelyAfterOpen: [],
-    onUseAfterOpen: [shortcutListOnUse, codeDiffOnUse, codeEditsOnUse, codeSaveOnUse],
+    onUseAfterOpen: [
+      shortcutListOnUse,
+      codeDiffOnUse,
+      codeEditsOnUse,
+      codeSaveOnUse,
+      codeMarkdownOnUse,
+    ],
   },
   music: {
     source: '/apps/music/src/index.ts',
@@ -650,8 +658,8 @@ export const kindBuild = {
     workerPartsOnUse: [
       {
         module:
-          /\/packages\/zip-gate\/src\/|\/packages\/platform\/src\/zip-parts\.ts$|\/packages\/music-core\/src\/interchange\/mscx\.ts$/,
-        why: 'the ZIP checks the import Worker loads with the first compressed score (.mxl, .mscz) and the reader of MuseScore files, so a first offline import finds them',
+          /\/packages\/zip-gate\/src\/|\/packages\/platform\/src\/zip-parts\.ts$|\/packages\/music-core\/src\/(?:interchange\/mscx|synth\/voice-check)\.ts$/,
+        why: 'the ZIP checks the import Worker loads with the first compressed score (.mxl, .mscz), the reader of MuseScore files and the check of a long score that keeps its voices, so a first offline import finds them',
       },
       {
         module:
@@ -803,6 +811,7 @@ export const kindBuild = {
     mount: 'page',
     firstOpenMs: 600,
     onUseAfterOpen: cadOnUse,
+    workerPartsOnUse: cadWorkerParts,
     ownCode: /packages\/viewer-cad\/src\//,
     firstOpenBrotli: 60 * 1024,
   },
