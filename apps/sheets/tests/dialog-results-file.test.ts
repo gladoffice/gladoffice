@@ -75,6 +75,26 @@ describe('Name Manager', () => {
     expect(f.workbook.getDefinedNames()).toEqual([])
   })
 
+  it('an Update that changes nothing leaves the workbook as it was', () => {
+    const f = fixture()
+    const names = controller(f)
+    names.handleDefinedNameAction({ kind: 'add', name: 'Tax', ref: '=Data!$A$1', sheetId: null })
+    f.state.editJournal.definedNames.dirty = false
+    const update = (ref: string) =>
+      names.handleDefinedNameAction({
+        kind: 'update',
+        originalName: 'Tax',
+        scopeSheetId: null,
+        name: 'Tax',
+        ref,
+      })
+    expect(update('Data!$A$1')).toBeNull()
+    expect(update('=Data!$A$1')).toBeNull()
+    expect(f.state.editJournal.definedNames.dirty).toBe(false)
+    expect(update('Data!$A$2')).toBeNull()
+    expect(f.state.editJournal.definedNames.dirty).toBe(true)
+  })
+
   it('a formula its pieces of 255 characters take past 8,192 is refused', () => {
     const f = fixture()
     const add = (length: number) =>

@@ -257,6 +257,8 @@ and numbers in brackets count as in Excel`). The headless engine has not been co
     code numfmt cannot read, such as one with an open quote, is `#VALUE!` (test.xlsx, ed20d4741c89).
     Acceptance (`packages/sheets-core/tests/display-text.test.ts`):
     `matches Excel on the shared case table`,
+    `TEXT shows a quoted h, m or s as text, never as an elapsed time` (natively
+    `quoted_units_are_text_never_an_elapsed_time`, `sheets_text.rs`),
     `TEXT has no text for a code that is no format`,
     `TEXT keeps the whole part in a fraction without an integer, and a tie before a percent sign`,
     `an elapsed unit alone or repeated takes no days of the 1904 epoch`,
@@ -5000,6 +5002,11 @@ its function comes`.
   FALSE stay refused. Acceptance (`apps/sheets/tests/names-like-functions.test.ts`):
   `Name Manager takes a name spelled like a function or a sheet, and formulas tell the two apart`;
   (E2E, `e2e/web/sheets-formulas.spec.ts`) `the Name Box takes a name spelled like a function`.
+- **A name keeps its comment.** A save with changed names writes each name of the same spelling and
+  scope with the attributes the file gave it, and an Update in Name Manager that changes nothing
+  changes nothing. Acceptance: `keeps a name's comment and other attributes, also with a new reference`
+  (`xlsx-defined-names.test.ts`), `an Update that changes nothing leaves the workbook as it was`
+  (`dialog-results-file.test.ts`).
 - **Function suggestions.** The list shown while a function name is typed takes Tab, the
   arrows and, for a row they chose, Enter from the moment it shows. Univer listened
   only after the browser had drawn it, so on a slow computer Tab entered `=SUM` as it stood (#NAME?) and moved to the next
