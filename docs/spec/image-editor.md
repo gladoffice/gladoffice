@@ -6438,7 +6438,8 @@ worker flattens Normal layers, and the file has the bytes of one flattened on th
 layers with a blend mode`; in `tests/recovery-copy.test.ts`, `the flat copy of many layers is made in parts, with
 the bytes of a Save`; in `tests/large-view.test.ts`, `a change in slices shows first where the view is, and
 everywhere once they are done` and `seeded edits, undos and eyes, each during the slices of the one before,
-end on the canvas as the document holds them`.
+end on the canvas as the document holds them`; in `tests/move-live.test.ts`, `in a large picture the release
+shows the moved pixels in its first frame, not in slices`.
 
 ## Budgets
 

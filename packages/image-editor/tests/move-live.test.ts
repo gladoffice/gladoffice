@@ -5,7 +5,7 @@
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeLayer, PictureDoc } from '../src/doc'
-import { mover } from '../src/editor/canvas'
+import { canvasLimit, mover } from '../src/editor/canvas'
 import { liveLimits } from '../src/editor/move-live'
 import type { Pixels } from '../src/pixels'
 import { addShapeLayer } from '../src/shape/layer'
@@ -230,6 +230,47 @@ describe('Move live pixels', () => {
     flush()
     expect(showing(canvas, 34, 15)).toEqual(RED)
     expect(showing(canvas, 22, 15)).toEqual(WHITE)
+  })
+
+  it('in a large picture the release shows the moved pixels in its first frame, not in slices', async () => {
+    const limits = { ...canvasLimit }
+    Object.assign(canvasLimit, { whole: 1000, sliced: 1000 })
+    try {
+      // four slices or more, a frame for each: the squares at 500–800 × 300–600 are not in the first
+      const [W, H] = [1100, 700]
+      const doc = new PictureDoc(W, H, solid(W, H, WHITE))
+      const red = solid(W, H, [0, 0, 0, 0])
+      for (let y = 300; y < 600; y++)
+        for (let x = 700; x < 1000; x++) red.data.set(RED, (y * W + x) * 4)
+      doc.addLayer(red, 'red')
+      const { $ } = mountEditor({ doc })
+      await moveTool()
+      const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
+      // fitted at 32 %: 352 × 224 in 400 × 300
+      const on = (x: number, y: number) => [24 + x * 0.32, 38 + y * 0.32] as const
+      const seen = (x: number, y: number) => {
+        const [px, py] = on(x, y)
+        return shown(canvas, Math.floor(px), Math.floor(py))
+      }
+      await waitFor(() => {
+        flush()
+        expect(seen(850, 450)).toEqual(RED)
+      })
+      let now = 0
+      vi.spyOn(performance, 'now').mockImplementation(() => (now += 1000))
+      const at = ([clientX, clientY]: readonly [number, number]) => ({ clientX, clientY })
+      const held = { button: 0, buttons: 1, pointerId: 1 }
+      await fireEvent.pointerDown(canvas, { ...at(on(850, 450)), ...held })
+      await fireEvent.pointerMove(canvas, { ...at(on(650, 450)), ...held })
+      flush()
+      expect(seen(650, 450)).toEqual(RED)
+      await fireEvent.pointerUp(canvas, { ...at(on(650, 450)), button: 0, pointerId: 1 })
+      for (const f of frames.splice(0)) f(0)
+      expect(seen(650, 450)).toEqual(RED)
+      expect(seen(950, 450)).toEqual(WHITE)
+    } finally {
+      Object.assign(canvasLimit, limits)
+    }
   })
 
   it('a Move drag moves by whole pixels, live and at the release', async () => {
