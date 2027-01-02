@@ -107,9 +107,9 @@ the left within twice the smaller size, one above the other with a gap of at mos
 larger size. The showcase pieces that read as motion design show it 0 % of the time, ours
 58 %: a headline over a subline is a slide. Lettering in the picture is not a block of the
 page (decision 2027-01-01): a pair does not count when its texts belong to different camera
-layers (a caption over a label in the filmed world), or when one of them stands in a group
-with a picture, other than a camera layer (the name on a slate somebody carries, a flag in a
-cake). A plate of plain shapes is no such thing: a slide's card stays a slide. All 201 old
+layers (a caption over a label in the filmed world), or when one of them lies on a picture of
+its own group, or within its own size of it (the name on a slate somebody carries, a flag in a
+cake); the group is no camera layer, and a picture that fills the frame is the ground. A plate of plain shapes is no such thing: a slide's card stays a slide. All 201 old
 films recorded with this fail still fail.
 
 ## Warnings
@@ -368,7 +368,8 @@ against its photo warns, and not with the camera, breathing, as a wipe, on a dra
 breaking out of its frame`, `a photo zoomed past 1.15x its fitted size warns`, `a large
 picture moving fast without blur warns, and with blur does not`, `a headline stacked over a
 subline warns and over 40 % of the film fails`, `lettering on a pictured thing or in the filmed
-world is not a block with a caption`, `a headline and subline in one camera layer or on a
+world is not a block with a caption`, `a small picture elsewhere in the group, or one behind
+the whole frame, makes no lettering`, `a headline and subline in one camera layer or on a
 plain plate still fail`, `shots without an actor warn`, `shots without
 a turn warn`, `an end card standing still for over 1.2 s warns`, `landings only and no
 crossing is noted`, `a step starting away from where its element stands warns as a jump`, `the

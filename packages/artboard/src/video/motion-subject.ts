@@ -33,19 +33,25 @@ function stacked(a: Box, sa: number, b: Box, sb: number): boolean {
 }
 
 /**
- * Where a scene's texts stand: the camera layers a text moves with, and whether it is lettering
- * on a pictured thing (in a group with a picture that is not a camera layer).
+ * Where a scene's leaves stand: the camera layers each moves with, and the pictures (leaf
+ * indices) that share a group with it other than a camera layer.
  */
 function places(scene: FilmScene) {
-  const things = new Set(
-    scene.leaves
-      .filter((l) => l.picture)
-      .flatMap((l) => l.groups.filter((g) => !scene.cameras.has(g))),
-  )
-  return scene.leaves.map((l) => ({
+  const groups = scene.leaves.map((l) => l.groups.filter((g) => !scene.cameras.has(g)))
+  const pictures = scene.leaves.flatMap((l, j) => (l.picture ? [j] : []))
+  return scene.leaves.map((l, j) => ({
     camera: l.groups.filter((g) => scene.cameras.has(g)).join('/'),
-    lettering: l.groups.some((g) => things.has(g)),
+    pictures: l.text ? pictures.filter((p) => groups[p]!.some((g) => groups[j]!.includes(g))) : [],
   }))
+}
+
+/** whether a text lies on a picture or within its own size of it; one that fills the frame is the ground */
+function lettersOn(text: Box, size: number, picture: Box, film: Film): boolean {
+  const [x0, y0, x1, y1] = picture
+  if (x0 <= 0 && y0 <= 0 && x1 >= film.width && y1 >= film.height) return false
+  return (
+    text[0] <= x1 + size && text[2] >= x0 - size && text[1] <= y1 + size && text[3] >= y0 - size
+  )
 }
 
 /**
@@ -63,21 +69,19 @@ export function textStack(film: Film): {
   let first: { scene: number; at: number; ids: string[] } | undefined
   for (const scene of film.scenes.slice(0, -1)) {
     const at = places(scene)
-    const texts = scene.leaves.flatMap((l, j) => (l.text && !at[j]!.lettering ? [{ l, j }] : []))
+    const texts = scene.leaves.flatMap((l, j) => (l.text ? [{ l, j }] : []))
     scene.frames.forEach((f, k) => {
       frames++
       const shown = texts.filter(
         ({ j }) => f.alpha[j]! >= 0.6 && onScreen(f.corners, j * 8, film.width, film.height),
       )
-      const sized = shown.map(({ l, j }) => {
+      const sized = shown.flatMap(({ l, j }) => {
         const box = boxAt(scene, k, j)
         const scale = (box[2] - box[0]) / Math.max(1, l.el.width)
-        return {
-          id: l.id,
-          camera: at[j]!.camera,
-          box,
-          size: ((l.el as TextElement).fontSize ?? 16) * scale,
-        }
+        const size = ((l.el as TextElement).fontSize ?? 16) * scale
+        const { camera, pictures } = at[j]!
+        if (pictures.some((p) => lettersOn(box, size, boxAt(scene, k, p), film))) return []
+        return [{ id: l.id, camera, box, size }]
       })
       for (let a = 0; a < sized.length; a++)
         for (let b = a + 1; b < sized.length; b++)

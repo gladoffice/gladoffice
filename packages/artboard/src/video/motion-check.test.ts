@@ -801,6 +801,16 @@ describe('subjects, turns and type (Remotion study)', () => {
     expect(film(() => [slate([board(), h()]), s(), mover('a', 300, 1000)])).toEqual([])
   })
 
+  it('a small picture elsewhere in the group, or one behind the whole frame, makes no lettering', () => {
+    const page = (picture: CanvasElement) =>
+      createGroup({ id: 'page', x: 0, y: 0, width: W, height: H, children: [picture, ...stack()] })
+    const logo = () => photo('logo', [], { x: 1710, y: 800, width: 64, height: 64 })
+    expect(film(() => [page(logo()), mover('a', 300, 1000)])).toMatchObject([{ level: 'fail' }])
+    expect(film(() => [page(photo('ground')), mover('a', 300, 1000)])).toMatchObject([
+      { level: 'fail' },
+    ])
+  })
+
   it('a headline and subline in one camera layer or on a plain plate still fail', () => {
     expect(film(() => [layer('cam', [photo('p'), ...stack()], push())])).toMatchObject([
       { level: 'fail' },
