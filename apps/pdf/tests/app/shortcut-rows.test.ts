@@ -40,7 +40,7 @@ const EVIDENCE: Record<string, Evidence[]> = {
   print: [{ viewer: "mod && letterKey(e) === 'p'" }],
   'zoom-in': [
     { viewer: "zoom === 'in') view.zoomIn()" },
-    { zoom: { key: '+', ctrlKey: true }, is: 'in' },
+    { zoom: { key: '=', ctrlKey: true }, is: 'in' },
   ],
   'zoom-out': [
     { viewer: "zoom === 'out') view.zoomOut()" },

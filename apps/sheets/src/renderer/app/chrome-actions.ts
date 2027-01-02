@@ -253,8 +253,8 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
       return runtime ? readLiveFunctionInfos(runtime) : []
     },
     createSubtotal: (config) => handleCreateSubtotalImpl(dataToolsContext(), config),
-    createConsolidate: (config) =>
-      dialogActions.handleCreateConsolidate(dataToolsContext(), config),
+    createConsolidate: (config, isOpen) =>
+      dialogActions.handleCreateConsolidate(dataToolsContext(), config, { fullLoad, isOpen }),
     consolidateDefault: () => dialogActions.consolidateDefaultReference(dataToolsContext()),
     applyAdvancedFilter: (criteria) =>
       dialogActions.handleApplyAdvancedFilter(dataToolsContext(), criteria),

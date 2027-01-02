@@ -93,6 +93,16 @@ describe('textFunction', () => {
     )
   })
 
+  // the native engine's own test has the same cases (sheets_text.rs)
+  it('TEXT shows a quoted h, m or s as text, never as an elapsed time', () => {
+    expect(textFunction(0.5, 'hh"h"mm', false)).toBe('12h00')
+    expect(textFunction(0.5, 'hh\\hmm', false)).toBe('12h00')
+    expect(textFunction(0.5, 'h" h "m" m "s" s"', false)).toBe('12 h 0 m 0 s')
+    expect(textFunction(1.5, '[h]"h"mm', false)).toBe('36h00')
+    expect(textFunction(0.5, '"[h]"hh', false)).toBe('[h]12')
+    expect(textFunction(7, '0"h"', false)).toBe('7h')
+  })
+
   it('TEXT has no text for a code that is no format', () => {
     // test.xlsx (ed20d4741c89) A4: Excel saved #VALUE!
     expect(textFunction(1.23, '#"°F""', false)).toBeNull()

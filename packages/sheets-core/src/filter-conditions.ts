@@ -29,8 +29,8 @@ export function customFiltersMatch(customs: CustomFilters, value: CellValue): bo
   return customs.and ? results.every(Boolean) : results.some(Boolean)
 }
 
-// Univer's custom filters (@univerjs/sheets-filter custom-filters.ts), which the editor runs:
-// the CLI must hide the same rows the editor shows hidden after a reopen.
+// The editor's grid (file-criteria.ts) and the CLI both ask this, so the rows on the screen and
+// in the file agree.
 function conditionMatches(
   { operator, val }: CustomFilters['filters'][number],
   value: CellValue,
@@ -46,11 +46,15 @@ function conditionMatches(
       : typeof value === 'string' || typeof value === 'number'
         ? String(value)
         : null
-  if (operator === 'equal') return text === null ? val === '' : wildcard(val).test(text)
-  if (operator === 'notEqual') {
-    if (numeric) return typeof value !== 'number' || value !== Number(val)
-    if (text === null) return true
-    return /[*?]/.test(val) ? !wildcard(val).test(text) : text !== val
+  if (operator === 'equal' || operator === 'notEqual') {
+    // Excel writes "is not blank" as not equal to a space
+    if (operator === 'notEqual' && val === ' ') return !!text
+    const equal =
+      text === null
+        ? val === ''
+        : wildcard(val).test(text) ||
+          (numeric && typeof value === 'number' && value === Number(val))
+    return equal === (operator === 'equal')
   }
   // Univer lets no text through these; Excel compares texts, in the order Sort has
   if (Number.isNaN(Number(val)) && typeof value === 'string' && value !== '') {

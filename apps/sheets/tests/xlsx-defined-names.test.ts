@@ -31,6 +31,24 @@ describe('applyDefinedNamesState', () => {
     expect(xml).toContain('<definedName name="LocalTotal" localSheetId="0">Data!$C$1</definedName>')
   })
 
+  it("keeps a name's comment and other attributes, also with a new reference", () => {
+    const commented = WORKBOOK.replace(
+      'name="OldName"',
+      'name="OldName" comment="Before &quot;tax&quot;" xlm="0"',
+    )
+    const xml = applyDefinedNamesState(commented, {
+      names: [
+        { name: 'OldName', formula: 'Data!$B$3' },
+        { name: 'OldName', formula: 'Data!$C$1', sheetIndex: 0 },
+      ],
+      preserveNames: [{ name: 'Unparseable' }],
+    })
+    expect(xml).toContain(
+      '<definedName name="OldName" comment="Before &quot;tax&quot;" xlm="0">Data!$B$3</definedName>',
+    )
+    expect(xml).toContain('<definedName name="OldName" localSheetId="0">Data!$C$1</definedName>')
+  })
+
   it('removes the section when nothing remains', () => {
     const bare =
       '<workbook><sheets><sheet name="D"/></sheets>' +
