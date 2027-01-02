@@ -440,7 +440,14 @@ changes the panels there are now` (`apps/sheets/tests/live-state.test.ts`), `a n
   (`apps/sheets/tests/new-pivot.test.ts`), `Refresh and Undo follow the moved output`,
   `two PivotTables move independently with their report filters` (`apps/sheets/tests/pivot-source-rows.test.ts`).
 
+### The formula bar's height
+
+- The formula bar is as high as its text needs, up to 124 px, so a text it has room for shows no
+  scroll bar beside it, whatever height the browser gives a line (`formula-bar-autosize.ts`).
+
 ### Browser tests
+
+`e2e/web/sheets-formulas.spec.ts`: `the formula bar has no scroll bar beside one line or a few`.
 
 `e2e/web/sheets-screen.spec.ts`: `Page Break Preview shows the pages of a landscape file and
 follows a filter`, `Find and Replace All find an accent stored as its own character`, `Paste
