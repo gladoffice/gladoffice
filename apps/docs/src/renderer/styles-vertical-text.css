@@ -60,7 +60,7 @@
   display: none;
 }
 /* text turned in its box: the shifts and spaces above a line would push it along the line */
-.doc-page .doc-textbox[style*='writing-mode'] :is(p, .doc-textbox-para) {
+.doc-page .doc-textbox.doc-textbox-turned :is(p, .doc-textbox-para) {
   --doc-lead-shift: 0px !important;
   margin-top: 0 !important;
   margin-bottom: 0 !important;

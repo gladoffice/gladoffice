@@ -29,7 +29,7 @@ import { boxStillEmpty, fieldTextPatch } from '../convert/typed-in-place'
 import { formulaLatex, inlineMathML } from '../equation'
 import { notExported } from '../not-exported'
 import { namePastedMissing } from '../paste-source'
-import { textboxBoxStyle, textboxIsFilled } from '../protected-render'
+import { restyleTextbox } from '../protected-render'
 import { textboxSubExtensions } from './inline-nodes'
 import { caretFromPoint } from './pictures'
 // added where a box's editor mounts: in inline-nodes' module-level list it closed an import
@@ -745,8 +745,7 @@ export function mountTextboxEditors(
     })
     // TipTap initializes the host element and may clear attributes emitted by
     // the static DOM spec, so reapply the shape geometry after mounting.
-    el.setAttribute('style', textboxBoxStyle(box))
-    el.classList.toggle('doc-textbox-filled', textboxIsFilled(box))
+    restyleTextbox(el, box)
     editors[i] = sub
   })
   if (editors.length === 0) return null
@@ -796,10 +795,7 @@ export function mountTextboxEditors(
       const sub = editors[i]
       if (sub && !sub.isDestroyed) sub.commands.setContent(textboxDocJson(box))
       const el = boxEls[i]
-      if (el) {
-        el.setAttribute('style', textboxBoxStyle(box))
-        el.classList.toggle('doc-textbox-filled', textboxIsFilled(box))
-      }
+      if (el) restyleTextbox(el, box)
       // corner resize only rewrites the attrs; without refreshing the minimum
       // the next autofit would shrink the box back below the resized height
       minHeights[i] = box.minHeightPx ?? box.heightPx

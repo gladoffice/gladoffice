@@ -85,6 +85,11 @@ An edit costs its own paragraph, not the document:
   it matches or not; a class, an id or an attribute on the left side prevents it.
   `no sibling rule restyles every paragraph or text run when a block is inserted`
   (`apps/docs/tests/insert-restyle.test.ts`)
+- A rule with `[style…]` on an outer element and a tag name inside it restyles every such element in
+  whatever writes an inline style, and each pass writes the page's height: a text box with turned text
+  is therefore known by its class (`doc-textbox-turned`).
+  `no rule on the inline style of a box restyles every paragraph when the page writes its own`
+  (`apps/docs/tests/insert-restyle.test.ts`)
 - Once a page holds a formula, Chromium loads a rule of its own for MathML
   (`mprescripts ~ :nth-child(2n+1)`), and from then on every inserted block restyles all its
   siblings if any `+` or `~` rule was tried on them. So the sibling rules for vertical text, page

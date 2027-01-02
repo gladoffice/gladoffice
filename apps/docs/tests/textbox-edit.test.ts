@@ -103,6 +103,21 @@ describe('text box rich-text edit and save', () => {
     editor.destroy()
   })
 
+  it('a box with turned text has the class of one, and loses it when its text is set upright', async () => {
+    const turned = TEXTBOX_PARAGRAPH.replace('<wps:bodyPr ', '<wps:bodyPr vert="vert270" ')
+    const { editor } = await openTextboxDoc(turned)
+    const box = editor.view.dom.querySelector<HTMLElement>('.doc-textbox')!
+    expect(box.className).toBe('doc-textbox doc-textbox-filled doc-textbox-turned')
+    const pos = textboxNodePos(editor)
+    const { attrs } = editor.state.doc.nodeAt(pos)!
+    const textboxes = attrs.textboxes.map((b: TextboxDisplay) => ({ ...b, vert: undefined }))
+    editor.view.dispatch(editor.state.tr.setNodeMarkup(pos, undefined, { ...attrs, textboxes }))
+    expect(editor.view.dom.querySelector('.doc-textbox')!.className).toBe(
+      'doc-textbox doc-textbox-filled',
+    )
+    editor.destroy()
+  })
+
   it('untouched textbox saves as original (byte-stable)', async () => {
     const { editor, parsed } = await openTextboxDoc()
     const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
