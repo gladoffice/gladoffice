@@ -136,9 +136,26 @@ again after typing in it, in 23 files with many tabs and in the heavy file: all 
 for this: some of its breaks differ by about 20 pixels between two openings of the same build.
 
 Not built, because ordinary long documents type and scroll smoothly without it: reading the document
-in idle slices, and leaving the pages out of view undrawn. What is left is the heavy file: a style
-recalculation of 1.4 s at Enter, of which no single rule is the cause, and about 1.5 s of the pass in
-the first layout after it writes (`tableGapFills`). Limits for a design, at most 250 lines:
+in idle slices, and leaving the pages out of view undrawn.
+
+Measured 2027-01-02, before and after the chunks that grow, the marks for rare blocks, the shorter keys
+of the page gaps, the class for turned text and the Ranges left out. Processor time of the page's main
+thread on the dev server; Enter and its undo near the start, medians. "Report" has 61 pages, with
+pictures beside the text. The parser, which works outside the main thread, is not in these numbers.
+
+|                       | Plain       | Mixed        | Report       | Heavy       |
+| --------------------- | ----------- | ------------ | ------------ | ----------- |
+| Opening               | 2.7 → 2.7 s | 7.0 → 5.0 s  | 3.1 → 2.6 s  | 72 → 24 s   |
+| Opening, by the clock | 11 → 11 s   | 16 → 15 s    | 14 → 13 s    | 90 → 41 s   |
+| Enter, until painted  | 38 → 39 ms  | 79 → 77 ms   | 31 → 31 ms   | 2.4 → 0.8 s |
+| The passes after it   | 322 → 99 ms | 588 → 229 ms | 160 → 119 ms | 6.2 → 1.7 s |
+
+The largest single piece left in the heavy file is its parser: the page waits 17 s or more for it. In
+one trace 7 to 10 s of that were its 160 WMF and EMF pictures. A WMF is drawn at two pixels for each of
+the file's own units: 3,712 × 1,088 pixels for the median one, shown at 77 × 23. A smaller scale
+would change how every WMF looks (`wmfRasterOptions`), so it is not changed here. Converting each picture
+only once, and keeping the pace of the passes when a font mounts the pagination anew, were tried and
+taken back: no gain that could be measured. Limits for a design of idle slices, at most 250 lines:
 
 - Slices may only read. Gaps, bands and strips are written in one go at the end, and an edit or a font
   that arrives in between throws the slices away; otherwise two halves come from different layouts.
