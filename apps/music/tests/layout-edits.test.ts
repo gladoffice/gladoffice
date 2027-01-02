@@ -134,6 +134,23 @@ describe('an edited score is laid out as a score never laid out before', () => {
     120_000,
   )
 
+  it('an edit checks the notes of the bars it changed, and of no other', () => {
+    const doc = parseMusicFile(readFileSync(SAMPLE))
+    scoreIssues(doc)
+    const at = { section: doc.sections[0]!.id, bar: 1 }
+    const result = applyMusicOps(doc, [{ op: 'setBar', ...at, tempo: 61 }])
+    if ('failure' in result) throw new Error(result.failure.error)
+    const read = new Set<number>()
+    result.doc.sections
+      .flatMap((section) => section.bars)
+      .forEach((bar, index) => {
+        const { notes } = bar
+        Object.defineProperty(bar, 'notes', { get: () => (read.add(index), notes) })
+      })
+    scoreIssues(result.doc)
+    expect([...read]).toEqual([0])
+  })
+
   it('a bar is as wide as its words are drawn, when only the next bar changes how they join', () => {
     const apply = (doc: MusicDoc, op: Record<string, unknown>) => {
       const result = applyMusicOps(doc, [op])
