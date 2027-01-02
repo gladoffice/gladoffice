@@ -75,6 +75,7 @@ describe('captions in the video export', () => {
       width: 64,
       height: 36,
       getContext: () => ({
+        filter: 'none',
         save() {},
         restore() {},
         setTransform() {},

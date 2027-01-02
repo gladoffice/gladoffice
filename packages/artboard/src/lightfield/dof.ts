@@ -108,8 +108,12 @@ interface ClassLayer {
   used: boolean
 }
 const layersBySize = new Map<string, ClassLayer[]>()
+let layersMaker: MakeCanvas | undefined
 
 function classLayers(w: number, h: number, make: MakeCanvas): ClassLayer[] {
+  // as draw.ts `scratchOf`
+  if (make !== layersMaker) layersBySize.clear()
+  layersMaker = make
   const key = `${w}x${h}`
   let ls = layersBySize.get(key)
   if (!ls) {

@@ -189,9 +189,12 @@ test('the video export draws a group as the browser does: blur over inner clips,
     },
     [shot, frames[0]!, W, H] as const,
   )
-  // WebKit has no canvas filters (Safari 26): the groups are right, without their blur, and the
-  // export's notice says so
-  if (await page.evaluate(() => 'filter' in CanvasRenderingContext2D.prototype)) {
+  // WebKit has no canvas filters (Safari 26): WebGL2 draws them; without that the groups are
+  // right, without their blur, and the export's notice says so
+  const drawn = () =>
+    'filter' in CanvasRenderingContext2D.prototype ||
+    !!new OffscreenCanvas(1, 1).getContext('webgl2')
+  if (await page.evaluate(drawn)) {
     expect(off).toEqual({ blur: 0, edge: 0, fade: 0, nest: 0, mix: 0 })
     expect(notes).toEqual([])
   } else {
