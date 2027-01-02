@@ -12,6 +12,7 @@ import {
   createBlankPptx,
   getSlideAdvanceTime,
   getCommentThreads,
+  getRunLinks,
   getSlideComments,
   getSlideHidden,
   getSlideLinks,
@@ -302,6 +303,8 @@ export interface ElementSummary {
   effective?: EffectiveStyle
   /** whole-element hyperlink: url, slide jump or named show action (`setLink` writes it) */
   link?: LinkTarget
+  /** the words of the text that have a link of their own, in reading order */
+  textLinks?: { text: string; link: LinkTarget }[]
   rows?: number
   cols?: number
   style?: { id: string; name: string | null; flags: string[] }
@@ -420,7 +423,7 @@ export function describeDeck(
 function describeLayouts(opened: OpenedPptx, full: boolean, maxChars: number) {
   const elements = (path: string) =>
     (masterOfOwnIds(opened.archive, path)?.elements ?? []).map((el) =>
-      summarizeElement(el, full, maxChars, new Map()),
+      summarizeElement(el, full, maxChars, { elements: new Map(), words: [] }),
     )
   return {
     layouts: listSlideLayouts(opened.archive).map((l, index): LayoutSummary => ({
@@ -456,7 +459,10 @@ function summarizeSlide(
   full: boolean,
   maxChars: number,
 ): SlideSummary {
-  const links = new Map(getSlideLinks(opened, index).map((l) => [l.elementId, l.target]))
+  const links: SlideLinks = {
+    elements: new Map(getSlideLinks(opened, index).map((l) => [l.elementId, l.target])),
+    words: getRunLinks(opened, index),
+  }
   const out: SlideSummary = {
     index,
     id: slideDurableId(slide),
@@ -495,11 +501,39 @@ function summarizeSlide(
   return out
 }
 
+interface SlideLinks {
+  elements: Map<string, LinkTarget>
+  words: ReturnType<typeof getRunLinks>
+}
+
+/** An element's linked words; neighbouring runs of one link are one entry. */
+function textLinks(
+  el: SlideElement,
+  paragraphs: Paragraph[],
+  words: SlideLinks['words'],
+): NonNullable<ElementSummary['textLinks']> {
+  const out: NonNullable<ElementSummary['textLinks']> = []
+  let last: SlideLinks['words'][number] | undefined
+  for (const word of words) {
+    if (word.elementId !== el.id) continue
+    const text = paragraphs[word.paraIndex]?.runs[word.runIndex]?.text ?? ''
+    if (
+      last?.paraIndex === word.paraIndex &&
+      last.runIndex === word.runIndex - 1 &&
+      JSON.stringify(last.target) === JSON.stringify(word.target)
+    )
+      out.at(-1)!.text += text
+    else out.push({ text, link: word.target })
+    last = word
+  }
+  return out
+}
+
 function summarizeElement(
   el: SlideElement,
   full: boolean,
   maxChars: number,
-  links: Map<string, LinkTarget>,
+  links: SlideLinks,
 ): ElementSummary {
   const { offset } = el.transform
   const out: ElementSummary = {
@@ -509,7 +543,7 @@ function summarizeElement(
   }
   if (el.name) out.name = el.name
   if (el.placeholder) out.placeholder = el.placeholder
-  const link = links.get(el.id)
+  const link = links.elements.get(el.id)
   if (link) out.link = link
   switch (el.type) {
     case 'text':
@@ -519,6 +553,8 @@ function summarizeElement(
       const { text, truncated } = clipText(paragraphsText(el.text?.paragraphs ?? []), maxChars)
       if (text) out.text = text
       if (truncated) out.truncated = true
+      const linked = textLinks(el, el.text?.paragraphs ?? [], links.words)
+      if (linked.length) out.textLinks = linked
       const effective = effectiveStyle(el.text?.paragraphs ?? [])
       if (effective) out.effective = effective
       break
