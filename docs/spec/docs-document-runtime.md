@@ -103,6 +103,9 @@ An edit costs its own paragraph, not the document:
   (`data-vertical-text`, `data-page-bands`, `data-side-pictures` on `.page-wrap`) that each pass sets
   only where the document has such a block. Print Preview and the split pane, where nobody types, keep
   them by their own class. A document that does have one, and a formula, still pays.
+  The left side of a sibling rule names its classes: `[class*=…]` is tried whenever a block with any
+  class is removed, and restyled every paragraph at an undo.
+  `no sibling rule looks into the class attribute: removing any block with a class would try it`
   `a sibling rule for a rare block is tried only in a document that has one`
   (`apps/docs/tests/insert-restyle.test.ts`), `the page says which rare blocks it holds, and no longer
 once they are gone` (`apps/docs/tests/anchor-bands.test.ts`)

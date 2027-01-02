@@ -9,6 +9,53 @@
   background-size: var(--page-picture-size, auto);
 }
 
+/* Word moves a line below a side float when its first word does not fit beside it;
+   the editor's inherited break-word would shatter the word into the gap instead */
+.doc-page
+  p:has(
+    :is(
+      .doc-inline-img--wrap-square-left,
+      .doc-inline-img--wrap-tight-left,
+      .doc-inline-img--wrap-through-left,
+      .doc-inline-img--wrap-square-right,
+      .doc-inline-img--wrap-tight-right,
+      .doc-inline-img--wrap-through-right
+    )
+  ),
+[data-side-pictures]
+  .doc-page
+  .doc-protected:is(
+    .img-wrap-square-left,
+    .img-wrap-tight-left,
+    .img-wrap-through-left,
+    .img-wrap-square-right,
+    .img-wrap-tight-right,
+    .img-wrap-through-right
+  )
+  + p,
+.pv-content
+  .doc-protected:is(
+    .img-wrap-square-left,
+    .img-wrap-tight-left,
+    .img-wrap-through-left,
+    .img-wrap-square-right,
+    .img-wrap-tight-right,
+    .img-wrap-through-right
+  )
+  + p,
+.split-doc
+  .doc-protected:is(
+    .img-wrap-square-left,
+    .img-wrap-tight-left,
+    .img-wrap-through-left,
+    .img-wrap-square-right,
+    .img-wrap-tight-right,
+    .img-wrap-through-right
+  )
+  + p {
+  overflow-wrap: normal;
+}
+
 /* a paragraph's own indents and side lines (para-box.ts), not those of one it stands in */
 @property --doc-ind-start {
   syntax: '<length>';

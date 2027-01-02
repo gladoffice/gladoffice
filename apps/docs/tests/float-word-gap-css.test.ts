@@ -10,7 +10,9 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const css = readFileSync(join(__dirname, '../src/renderer/styles.css'), 'utf8')
+const css = ['styles.css', 'styles-canvas.css']
+  .map((file) => readFileSync(join(__dirname, '../src/renderer', file), 'utf8'))
+  .join('\n')
 
 describe('floating picture word gap', () => {
   it('a line whose first word does not fit beside a wrapped picture moves below it', () => {
@@ -21,9 +23,7 @@ describe('floating picture word gap', () => {
         expect(selectors, `run picture ${mode}-${side}`).toContain(
           `.doc-inline-img--wrap-${mode}-${side}`,
         )
-        expect(selectors, `block picture ${mode}-${side}`).toContain(
-          `.doc-protected.img-wrap-${mode}-${side}`,
-        )
+        expect(selectors, `block picture ${mode}-${side}`).toContain(` .img-wrap-${mode}-${side}`)
       }
   })
 

@@ -55,6 +55,13 @@ it('no sibling rule restyles every paragraph or text run when a block is inserte
   expect(broad).toEqual([])
 })
 
+it('no sibling rule looks into the class attribute: removing any block with a class would try it', () => {
+  const broad = [...siblingRows()].filter(({ row }) =>
+    row.slice(0, -1).some((compound) => compound.includes('[class')),
+  )
+  expect(broad.map(({ rule }) => rule)).toEqual([])
+})
+
 it('no rule on the inline style of a box restyles every paragraph when the page writes its own', () => {
   const choices = (step: string) => cut(/^:is\((.*)\)$/.exec(step)?.[1] ?? step, /,/)
   const broad = [...selectors()].filter(
