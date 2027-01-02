@@ -11,7 +11,9 @@ import { CellValueType, ICommandService } from '@univerjs/core'
 import { ILayoutService } from '@univerjs/ui'
 import { IEditorBridgeService } from '@univerjs/sheets-ui'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { customFiltersMatch } from '@gladoffice/sheets-core/filter-conditions'
 import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
+import '../src/renderer/univer-sync/file-criteria'
 import { handleRibbonCommand } from '../src/renderer/ribbon-actions'
 import { handleApplyAdvancedFilter } from '../src/renderer/advanced-filter-action'
 import { goToReference, handleInsertSymbol } from '../src/renderer/data-tools-actions'
@@ -20,7 +22,9 @@ import { calculateNow, setManualCalculation } from '../src/renderer/calc-options
 import { toSaveStructuralOps } from '../src/renderer/edit-journal-moves'
 import { toSaveHyperlinkEdits } from '../src/renderer/edit-journal'
 import { runChromeCommand } from '../src/chrome/commands'
+import ConsolidateDialog from '../src/chrome/dialogs/ConsolidateDialog.svelte'
 import { EMPTY_SNAPSHOT } from '../src/chrome/types'
+import { click, mountChromePart } from './chrome-harness'
 import { parityWorkbook } from './parity-workbook'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
 
@@ -480,6 +484,56 @@ describe('Advanced Filter dialog', () => {
     expect(b.sheet.getSheet().getRowFiltered(4)).toBe(false)
   })
 
+  it('a code is a text, and a size may stand beside an equality, as in the saved file', async () => {
+    const texts = ['001', '002', 'Apple', 'Zebra']
+    const b = boot(
+      Object.fromEntries(
+        ['Code', ...texts].map((v, row) => [row, { 0: { v, t: CellValueType.STRING } }]),
+      ),
+    )
+    await startFilter(b, 'A1:A5')
+    const shown = async (...filters: { operator: string; val: string }[]) => {
+      expect(
+        handleApplyAdvancedFilter(b.data, { colId: 0, and: false, filters } as never),
+      ).toBeNull()
+      await settle()
+      const { customFilters } = b.sheet.getFilter()!.getColumnFilterCriteria(0)!
+      const grid = texts.filter((_, i) => !b.sheet.getSheet().getRowFiltered(i + 1))
+      const saved = customFilters!.customFilters.map(({ operator = 'equal', val }) => ({
+        operator: operator as 'equal',
+        val: String(val),
+      }))
+      // the CLI's rule for the saved criterion
+      expect(texts.filter((v) => customFiltersMatch({ and: false, filters: saved }, v))).toEqual(
+        grid,
+      )
+      return grid
+    }
+    expect(await shown({ operator: 'notEqual', val: '001' })).toEqual(['002', 'Apple', 'Zebra'])
+    expect(
+      await shown({ operator: 'greaterThan', val: 'M' }, { operator: 'equal', val: 'Apple' }),
+    ).toEqual(['Apple', 'Zebra'])
+  })
+
+  it('a filter that something else refuses is said, not reported as applied', async () => {
+    const b = boot({ 0: { 0: { v: 'Name' } }, 1: { 0: { v: 'Ada' } } })
+    await startFilter(b, 'A1:A2')
+    const gate = b.univerAPI.addEvent(b.univerAPI.Event.BeforeCommandExecute, (event) => {
+      if (event.id === 'sheet.command.set-filter-criteria') event.cancel = true
+    })
+    const apply = () =>
+      handleApplyAdvancedFilter(b.data, {
+        colId: 0,
+        and: true,
+        filters: [{ operator: 'equal', val: 'Alan' }],
+      })
+    expect(apply()).toBe('Failed to apply the advanced filter.')
+    Object.assign(b.state.flags, { preloadComplete: false, preloadRunning: true })
+    expect(apply()).toBe('Loading the entire workbook…')
+    gate.dispose()
+    expect(apply()).toBeNull()
+  })
+
   it('reports a filter that is gone instead of applying', async () => {
     const b = boot({ 0: { 0: { v: 'Name' } }, 1: { 0: { v: 'Ada' } } })
     await startFilter(b, 'A1:A2')
@@ -495,6 +549,33 @@ describe('Advanced Filter dialog', () => {
     expect(b.sheet.getSheet().getRowFiltered(1)).toBeFalsy()
     expect(values(b, 'A2')).toEqual([['Ada']])
   })
+})
+
+it('Consolidate stays open with what was refused, and closes once it is done', async () => {
+  let answer: (error: string | null) => void = () => {}
+  const ui = mountChromePart(
+    ConsolidateDialog,
+    {},
+    {
+      actions: {
+        activeCell: () => 'D1',
+        consolidateDefault: () => 'Data!A1:B2',
+        createConsolidate: () => new Promise((resolve) => (answer = resolve)),
+      },
+    },
+  )
+  const closed = vi.spyOn(ui.chrome, 'closeDialog')
+  const ok = ui.target.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!
+  click(ok)
+  expect(ok.disabled).toBe(true)
+  answer('Too long')
+  await vi.waitFor(() => expect(ok.disabled).toBe(false))
+  expect(ui.target.querySelector('[role=alert]')!.textContent).toBe('Too long')
+  expect(closed).not.toHaveBeenCalled()
+  click(ok)
+  answer(null)
+  await vi.waitFor(() => expect(closed).toHaveBeenCalledOnce())
+  ui.destroy()
 })
 
 describe('Flash Fill (Ctrl+E)', () => {

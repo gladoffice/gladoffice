@@ -4,6 +4,7 @@
      optional "labels in left column" mode. The output lands at the active cell as
      live formulas over the sources. -->
 <script lang="ts">
+  import { onDestroy } from 'svelte'
   import { isValidConsolidateReference, type ConsolidateFn } from '../../renderer/consolidate'
   import { getChrome } from '../context'
   import { isComposing } from '@gladoffice/ui/composing'
@@ -28,7 +29,11 @@
     return null
   }
 
-  function ok(): void {
+  let busy = $state(false)
+  let open = true
+  onDestroy(() => (open = false))
+
+  async function ok(): Promise<void> {
     // A typed but not yet added reference still counts.
     const pending = input.trim()
     let all = references
@@ -43,8 +48,11 @@
       error = t('dlgConsNeedOneRef')
       return
     }
-    error = chrome.actions.createConsolidate({ fn, references: all, leftLabels })
-    if (error === null) chrome.closeDialog()
+    busy = true
+    error = t('appFullLoadRunning')
+    error = await chrome.actions.createConsolidate({ fn, references: all, leftLabels }, () => open)
+    busy = false
+    if (open && error === null) chrome.closeDialog()
   }
 </script>
 
@@ -122,6 +130,6 @@
   {#if error}<p class="dialog-note" role="alert">{error}</p>{/if}
   <div class="gladoffice-dialog-actions">
     <button onclick={chrome.closeDialog}>{t('dlgCancel')}</button>
-    <button class="gladoffice-dialog-primary" onclick={ok}>{t('dlgOk')}</button>
+    <button class="gladoffice-dialog-primary" disabled={busy} onclick={ok}>{t('dlgOk')}</button>
   </div>
 </Dialog>
