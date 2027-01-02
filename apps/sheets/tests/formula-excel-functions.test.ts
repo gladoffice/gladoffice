@@ -3,6 +3,7 @@
 // Fixture values are cells of the Sheets corpus with the results Excel cached
 // (tools/sheets-fidelity); each case names its file and cell.
 import { readFileSync } from 'node:fs'
+import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import {
   parsePivotDefinition,
   type PivotDefinition,
@@ -171,6 +172,27 @@ it('east_asian_text', async () => {
   expect(Object.fromEntries(Object.keys(cases).map((formula, i) => [formula, actual[i]]))).toEqual(
     cases,
   )
+})
+
+it("DATEVALUE and VALUE read a date in the region's words", async () => {
+  const cells = { A1: '2024年5月1日', A2: '2024년 5월 1일' }
+  const formulas = ['=DATEVALUE(A1)', '=VALUE("２０２４年５月")', '=DATEVALUE(A2)', '=VALUE("5月")']
+  const expected = {
+    CN: [45413, 45413, '#VALUE!', '#VALUE!'],
+    JP: [45413, 45413, '#VALUE!', '#VALUE!'],
+    KR: ['#VALUE!', '#VALUE!', 45413, '#VALUE!'],
+    US: ['#VALUE!', '#VALUE!', '#VALUE!', '#VALUE!'],
+  }
+  try {
+    for (const [region, values] of Object.entries(expected)) {
+      useRegionFormats(region)
+      expect(await results(formulas, cells), region).toEqual(values)
+    }
+    useRegionFormats('CN')
+    expect(await results(['=DATEVALUE(A1)'], cells, { date1904: true })).toEqual([45413 - 1462])
+  } finally {
+    useRegionFormats('US')
+  }
 })
 
 it('fixed_and_dollar', async () => {

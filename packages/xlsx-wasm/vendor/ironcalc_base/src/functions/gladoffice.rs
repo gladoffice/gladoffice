@@ -259,6 +259,24 @@ pub(crate) fn not_computed(cell: CellReferenceIndex, reason: &str) -> CalcResult
     CalcResult::new_error(Error::NAME, cell, format!("{NOT_COMPUTED}: {reason}"))
 }
 
+/// The text DATEVALUE and VALUE read: an input method's full-width signs as half-width ones.
+pub(crate) fn half_width(text: &str) -> String {
+    let half = |c| match c {
+        '\u{ff01}'..='\u{ff5e}' => char::from_u32(c as u32 - 0xfee0).unwrap_or(c),
+        _ => c,
+    };
+    text.chars().map(half).collect()
+}
+
+/// A text DATEVALUE or VALUE could not read. Excel reads a date in Chinese, Japanese or Korean
+/// words only where the computer's region writes it so, which this engine does not know.
+pub(crate) fn unread_text(text: &str, cell: CellReferenceIndex, message: &str) -> CalcResult {
+    if text.trim_start().starts_with(|c: char| c.is_ascii_digit()) && text.contains(['月', '월']) {
+        return not_computed(cell, "a date in words");
+    }
+    CalcResult::new_error(Error::VALUE, cell, message.to_string())
+}
+
 pub(crate) fn is_not_computed(value: &CalcResult) -> bool {
     matches!(value, CalcResult::Error { message, .. } if message.starts_with(NOT_COMPUTED))
 }

@@ -18,7 +18,7 @@
  * - SEARCH reads the wildcards `?`, `*` and `~`; Univer searched for the characters.
  * - ROWS and COLUMNS count all of a whole column or row; Univer counted the grid's.
  * - SUMPRODUCT of areas that differ in rows or columns is #VALUE!; Univer refused only both.
- * - VALUE reads a number in brackets as negative.
+ * - VALUE reads a number in brackets as negative, and full-width digits and dates in words.
  * - CONVERT of a temperature is not rounded to two decimals.
  * - HYPERLINK keeps a number or logical friendly name as that value; MIRR at a rate of -100 % is
  *   #DIV/0!, not NaN. */
@@ -46,7 +46,7 @@ import {
 import { offsetInRule } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { arrayFunctions } from './formula-array-functions'
 import { betaPrecisionExecutors } from './formula-beta-precision'
-import { builtin, elementwise, firstValue, isSingleCell } from './formula-functions'
+import { builtin, elementwise, firstValue, isSingleCell, typedText } from './formula-functions'
 import { CrossReference } from './crossing-references'
 import { CROSSING, INDEX_AS_RANGE_END, RELATIVE_NAME } from './formula-parser'
 import { expandTables } from './table-references'
@@ -386,7 +386,7 @@ class SumproductOfEqualShapes extends builtin(functionMath, 'SUMPRODUCT') {
 
 class ValueInBrackets extends builtin(functionText, 'VALUE') {
   override calculate(text: BaseValueObject): BaseValueObject {
-    return elementwise([text], (one) => {
+    return typedText(text, (one) => {
       const inner =
         one.isString() && /^\s*\(([^()+-]*\d[^()+-]*)\)\s*$/.exec(String(one.getValue()))
       if (!inner) return super.calculate(one) as BaseValueObject

@@ -30,7 +30,12 @@ writes what the walk gives:
   HTML, EPUB and text, write the walk's content (an equation in HTML as MathML beside its LaTeX,
   `renderMathInHtml` of `@gladoffice/markdown-docx`), in which a block the editor keeps whole is
   ordinary paragraphs, each note mark has its label and a phonetic guide has its reading in
-  brackets after its text, as Word writes it in plain text. The shared Markdown schema has a node for
+  brackets after its text, as Word writes it in plain text. The CLI's HTML and EPUB keep a
+  paragraph's first-line indent, its own or its style's, in letters of its own size (`2em` for
+  two Chinese characters), and emphasis marks (`text-emphasis`). Markdown has a form for neither:
+  the words stay, and the CLI says that emphasis marks were left out (`convert to HTML keeps first-line
+indents and emphasis marks; Markdown has no form for them`, `a first-line indent counts letters of the
+paragraph's size`). The shared Markdown schema has a node for
   a note mark (`noteRef`), written `[^1]`; only the way from Markdown to Word makes one
   (Notes, below).
 - File › Export › HTML and EPUB keep the page's look, so they are written from the page

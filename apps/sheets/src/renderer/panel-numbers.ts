@@ -6,11 +6,14 @@ import { createElement, useState, type ComponentProps, type ComponentType, type 
 import { DataValidationType, LocaleService, type Injector, type IRange } from '@univerjs/core'
 import { DataValidationModel, DataValidatorRegistryService } from '@univerjs/data-validation'
 import { Input, InputNumber } from '@univerjs/design'
+import { LexerTreeBuilder } from '@univerjs/engine-formula'
 import { BASE_FORMULA_INPUT_NAME } from '@univerjs/sheets-data-validation'
+import { FormulaEditor } from '@univerjs/sheets-formula-ui'
 import { ComponentManager } from '@univerjs/ui'
 import { typedNumber } from '@gladoffice/platform/digits'
 import { formatCellValue } from '@gladoffice/sheets-core/number-format'
 import { regionFormats } from '@gladoffice/sheets-core/region-formats'
+import { halfWidthFormula } from '@gladoffice/sheets-core/typed-formula'
 import { holdDates } from './panel-dates'
 import { regionNumber } from './region-typing'
 import { plainNumber } from './text-to-columns'
@@ -22,6 +25,9 @@ type Fields = ComponentType<{ value: Texts; onChange(next: Texts): void } & Rule
 type Covered = { ranges?: IRange[] | undefined }
 type NumberField = {
   render(props: ComponentProps<typeof InputNumber> & Covered, ref: Ref<HTMLInputElement>): unknown
+}
+type FormulaField = {
+  render(props: ComponentProps<typeof FormulaEditor>, ref: Ref<unknown>): unknown
 }
 
 /** The field the patched filter panel takes for a condition on numbers. */
@@ -35,9 +41,26 @@ const digits = new Intl.NumberFormat('en-US', { useGrouping: false, maximumFract
 
 const numberField = InputNumber as unknown as NumberField
 const drawNumberField = numberField.render
+const formulaField = FormulaEditor as unknown as FormulaField
+const drawFormulaField = formulaField.render
 
 export function installPanelNumbers(injector: Injector, date1904: () => boolean): void {
-  const plain = (text: string) => plainNumber(text, date1904())
+  const plain = (text: string) => halfWidthFormula(text) ?? plainNumber(text, date1904())
+
+  const lexer = injector.get(LexerTreeBuilder)
+  formulaField.render = (props, ref) => {
+    const { editorId, onChange, onVerify } = props
+    // the cell editor and the formula bar, whose text is read on Enter (region-typing.ts)
+    if (editorId) return drawFormulaField(props, ref)
+    const held = {
+      onChange: (text: string) => onChange(halfWidthFormula(text) ?? text),
+      onVerify: (valid: boolean, text: string) => {
+        const half = halfWidthFormula(text)
+        onVerify?.(half ? lexer.checkIfAddBracket(half) === 0 : valid, half ?? text)
+      },
+    }
+    return drawFormulaField({ ...props, ...held }, ref)
+  }
 
   /** A date only where its text is read as the very number again. */
   const shown = (value: string | number | undefined, dates: boolean) => {

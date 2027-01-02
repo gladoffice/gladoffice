@@ -37,7 +37,14 @@ function serialOf(year: number, month: number, day: number): number | null {
   return serial < 61 ? serial - 1 : serial
 }
 
-function wordDate(text: string, { locale }: RegionFormats): RegionValue | null {
+export const halfWidthMarks = (text: string): string =>
+  text.replace(/[！-～]/g, (mark) => mark.normalize('NFKC'))
+
+/** A date in Chinese, Japanese or Korean words where the region writes it so. */
+export function wordDate(
+  text: string,
+  { locale }: RegionFormats = regionFormats(),
+): RegionValue | null {
   const form = WORD_DATE[locale.slice(0, 2)]
   const [, year, month, day] = form?.text.exec(text) ?? []
   if (!form || !month || (!year && !day)) return null
@@ -89,7 +96,7 @@ export function regionValue(
   typed = false,
   formats = regionFormats(),
 ): RegionValue | null {
-  const half = typed ? text.replace(/[！-～]/g, (mark) => mark.normalize('NFKC')) : text
+  const half = typed ? halfWidthMarks(text) : text
   // the grid's own reader does not know these, so en-US's plain numbers are read here too
   if (half !== text) return regionValue(half, true, formats) ?? readNumber(half, true, formats)
   const amount = typed ? (typedAmount(text, formats) ?? wordDate(text, formats)) : null

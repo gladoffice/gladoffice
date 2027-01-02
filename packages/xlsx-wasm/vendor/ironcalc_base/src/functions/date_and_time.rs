@@ -86,6 +86,7 @@ use crate::{
     expressions::token::Error,
     formatter::dates::from_excel_date,
     formatter::dates::{convert_to_serial_number, excel_day, excel_weekday},
+    functions::gladoffice::{half_width, unread_text},
     model::Model,
 };
 
@@ -1083,14 +1084,13 @@ impl<'a> Model<'a> {
             return CalcResult::new_args_number_error(cell);
         }
         match self.evaluate_node_in_context(&args[0], cell) {
-            CalcResult::String(s) => match parse_datevalue_text(&s) {
-                Ok(n) => CalcResult::Number(n as f64),
-                Err(_) => CalcResult::Error {
-                    error: Error::VALUE,
-                    origin: cell,
-                    message: "Invalid date".to_string(),
-                },
-            },
+            CalcResult::String(s) => {
+                let s = half_width(&s);
+                match parse_datevalue_text(&s) {
+                    Ok(n) => CalcResult::Number(n as f64),
+                    Err(_) => unread_text(&s, cell, "Invalid date"),
+                }
+            }
             CalcResult::Number(f) => CalcResult::Number(f.floor()),
             CalcResult::Boolean(b) => {
                 if b {

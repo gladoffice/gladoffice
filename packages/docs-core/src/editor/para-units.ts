@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
+import type { JSONContent } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { ParaFormat, ParsedDoc } from '@gladoffice/docx-engine'
+import { defaultParagraphStyle } from './text-style-resolve'
 
 // docs/spec/docs-format-dialogs-ui.md, Indents in characters, spacing in lines
 
@@ -30,6 +32,19 @@ export interface UnitScale {
 export function normalSizeOf(parsed: Pick<ParsedDoc, 'styles' | 'docDefaults'>): number {
   const normal = [...parsed.styles.values()].find((s) => s.type === 'paragraph' && s.isDefault)
   return normal?.display?.sizeHalfPoints ?? parsed.docDefaults?.sizeHalfPoints ?? 20
+}
+
+/** A paragraph's first-line indent, its own or its style's, in letters of its size; 0 for a hanging one. */
+export function firstLineEm(
+  { attrs, content }: JSONContent,
+  parsed: Pick<ParsedDoc, 'styles' | 'docDefaults'>,
+): number {
+  const style = parsed.styles.get(attrs?.styleId) ?? defaultParagraphStyle(parsed.styles)
+  const twips = Number(attrs?.indentFirstLine ?? style?.display?.indentFirstLineTwips ?? 0)
+  const run = content?.find(({ type }) => type === 'text')
+  const own = run?.marks?.find(({ type }) => type === 'docTextStyle')?.attrs?.sizeHalfPoints
+  const half = Number(own || style?.display?.sizeHalfPoints || normalSizeOf(parsed))
+  return Math.max(0, Math.round((twips * 10) / half) / 100)
 }
 
 /** twips of one first-line character: the first text run's size, else Normal's */

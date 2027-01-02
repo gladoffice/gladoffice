@@ -578,7 +578,9 @@ its JSON`.
   (`@gladoffice/sheets-core/workbook-html`, shared with the editor) from the visible
   sheets' values as displayed, the cells the CSV export writes; it has no grid layout in
   Node, so its tables have no merged cells or cell formats, and charts and pictures are
-  left out as in the app. Hidden rows and columns stay out of the page, in the app and in
+  left out as in the app. A right-to-left sheet has column A at the right, and each cell reads
+  from its own first letter (`packages/cli/tests/xlsx-html.test.ts`: `the HTML of a right-to-left
+sheet has column A at the right`). Hidden rows and columns stay out of the page, in the app and in
   the CLI, as on paper (spreadsheet.md, Hidden rows and columns on paper); CSV, TSV and JSON
   keep them.
 

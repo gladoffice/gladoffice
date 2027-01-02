@@ -194,6 +194,18 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     (`east_asian_text_held`): a count that ends inside a letter, a start behind full-width letters,
     katakana in ASC and DBCS. It also holds NUMBERSTRING, whose numerals follow the language of
     the Excel that wrote the file, and PHONETIC.
+  - JIS is DBCS under its Japanese name and, as [Microsoft's page](https://support.microsoft.com/en-us/excel/functions/jis-function)
+    shows, also makes half-width katakana full-width (`JIS("ｴｸｾﾙ")` is `エクセル`), a letter and its voice
+    mark as one (`east_asian_text`). The headless engine holds JIS of quotation marks, `` ` ``, `\` and `~`,
+    for which the page names no result.
+  - VALUE takes ["any of the constant number, date, or time formats recognized by Microsoft
+    Excel"](https://support.microsoft.com/en-us/excel/functions/value-function), and
+    [DATEVALUE](https://support.microsoft.com/en-us/excel/datevalue-function) depends on the computer's
+    date settings. So both read what typing reads (Typed values and CSV files below): full-width
+    digits and marks in every region (`east_asian_text`), and a date in Chinese, Japanese or Korean words
+    in the regions that write it so (`DATEVALUE and VALUE read a date in the region's words`). The headless engine
+    does not know the region and holds such a date (`east_asian_text_held`).
+  - DATESTRING stays #NAME? in both engines: Microsoft documents no result for it.
   - In live recalculation ROWS and COLUMNS count every line of a whole column or row, SUMPRODUCT of
     areas of different shapes is #VALUE!, and VALUE reads `(5)` as -5 (`whole columns, unequal areas
 and numbers in brackets count as in Excel`). The headless engine has not been compared on these.

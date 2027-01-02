@@ -5,7 +5,10 @@
 ## Unreleased
 
 - Formulas: `sheet read`, `create` and the conversions compute ASC, DBCS, LENB, LEFTB, RIGHTB, MIDB, REPLACEB, FINDB and SEARCHB as the Sheets editor does; they were `#NAME?`.
+- Formulas: JIS is computed, and VALUE and DATEVALUE read full-width digits and marks (`１２３`). A date in Chinese, Japanese or Korean words in VALUE or DATEVALUE keeps the file's result, as it depends on the computer's region; it became `#VALUE!`.
 - `convert` of a Word document to HTML or Markdown keeps Chinese, Japanese and Korean list numbers; they became `1.`, `2.`.
+- `convert` of a Word document to HTML keeps first-line indents and emphasis marks. To Markdown, which has no form for emphasis marks, it says that they were left out (`formatting_dropped`).
+- `convert` of a workbook to HTML: a right-to-left sheet has column A at the right, and Arabic and Hebrew cells read from the right.
 
 ### Breaking
 

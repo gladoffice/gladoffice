@@ -17,6 +17,7 @@ import {
   type BaseFunction,
 } from '@univerjs/engine-formula'
 import { textFunction } from '@gladoffice/sheets-core/display-text'
+import { halfWidthMarks, wordDate } from '@gladoffice/sheets-core/region-input'
 import type { UniverRuntime } from './univer-state'
 
 /** A function class of Univer's own. */
@@ -81,6 +82,19 @@ export function firstValue(value: BaseValueObject): BaseValueObject {
       ? (value as ArrayValueObject).get(0, 0)
       : value
   return top ?? NullValueObject.create()
+}
+
+/** DATEVALUE and VALUE of a text as typing reads it: `read` is Univer's own, for half-width text. */
+export function typedText(
+  text: BaseValueObject,
+  read: (text: BaseValueObject) => BaseValueObject,
+): BaseValueObject {
+  return elementwise([text], (one) => {
+    if (!one.isString()) return read(one)
+    const half = halfWidthMarks(String(one.getValue()))
+    const date = wordDate(half)
+    return date ? NumberValueObject.create(date.v) : read(StringValueObject.create(half))
+  })
 }
 
 /// TEXT formats with the grid's own formatter (sheets-core's number-format: Excel's corrections
@@ -283,7 +297,9 @@ export function installDateFunctions(
             name === 'ISOWEEKNUM' ||
             (name === 'WEEKNUM' && kind?.isNumber() && Math.floor(+kind.getValue()) === 21)
               ? isoWeekOf(normalized[0]!, iso)
-              : super.calculate(...normalized)
+              : name === 'DATEVALUE'
+                ? typedText(normalized[0]!, (one) => super.calculate(one) as BaseValueObject)
+                : super.calculate(...normalized)
           ) as BaseValueObject
           if (result.isError()) return result
           if (!offset && name === 'DAY')

@@ -34,7 +34,13 @@ describe('TEXT in the CLI', () => {
         edits.push({ sheet: 'S', row: edits.length, column: 0, input })
       }
       // the whole table runs in the engine's own tests (east_asian_text)
-      const wide = { '=LENB("中文ab")': '6', '=ASC("ＡＢ　１")': 'AB 1' }
+      const wide = {
+        '=LENB("中文ab")': '6',
+        '=ASC("ＡＢ　１")': 'AB 1',
+        '=JIS("ｴｸｾﾙ 1")': 'エクセル　１',
+        '=VALUE("１２３")': '123',
+        '=DATEVALUE("２０２４／５／１")': '45413',
+      }
       for (const input of Object.keys(wide)) {
         edits.push({ sheet: 'S', row: edits.length, column: 0, input })
       }
