@@ -161,7 +161,7 @@
   },
   "snapshots": {
     "music": {"pack":"music-20270101music.tar.zst","tag":"assets-20270101music","bytes":12046275,"sha256":"36431c35ff2ef9002bda1f8bc3bf140db0c65684d9fc92126c5e76c873e92712","files":3810,"commit":"b8106e4ad539b01bbe009d165e4d9aa9fc79aa97"},
-    "templates": {"pack":"templates-20270102templates.tar.zst","tag":"assets-20270102templates","bytes":237919806,"sha256":"b46e96e72e1f82f7862c7947a986290f6418f42f3f4b084af4cf5fd9bc2ba805","files":82342,"commit":"66d4eebe3d2b6d20f9db86771931b19e77f7afc9"}
+    "templates": {"pack":"templates-20270102alts.tar.zst","tag":"assets-20270102alts","bytes":242778977,"sha256":"e156e44597008e19e2b6743064c433fd61e67afeae8aa06b041c7e91494c02bb","files":82343,"commit":"4b71922a4df2a9f82a7d3e3dce80081df3f0383f"}
   },
   "files": {
     "apps/pdf/assets/fonts/Hanazono-LICENSE.txt": ["e2438f9c0bc591bbcc73d2112907d5c6c6d24f1bd3b41ff8b6fb4b58ce803348",6089,"pdf-20261222-pdf-01.tar"],
