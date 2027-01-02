@@ -148,6 +148,11 @@ jobs:
         run: |
           bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
           tools/ci/wait-for-url.sh preview.log http://127.0.0.1:4174/
+          # the specs that draw in the artboard render harness
+          if grep -qs 4400 $(grep -oE '[a-z0-9-]+\.spec\.ts' throttle-tests.txt | sort -u | sed 's|^|e2e/web/|'); then
+            ( cd packages/artboard && bunx vite --config dev/vite.config.ts --port 4400 --strictPort --host 127.0.0.1 ) > servers.log 2>&1 &
+            tools/ci/wait-for-url.sh servers.log http://127.0.0.1:4400/render.html
+          fi
           node tools/ci/e2e-throttle.mjs run throttle-tests.txt "$BROWSER" \
             --repeat-each "$REPEATS" --workers=1 --retries=0 --shard="$SHARD/$SHARDS" \
             --pass-with-no-tests --reporter=list,blob --global-timeout=19200000
