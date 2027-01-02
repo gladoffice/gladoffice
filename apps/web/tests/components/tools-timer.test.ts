@@ -28,9 +28,9 @@ const COUNTDOWNS = 'gladoffice.tools.countdowns'
 const MINUTE = 60_000
 
 // Svelte comes anew with each page, and the harness with it
-let page: typeof import('./tools-harness')
-const click = (target: Element) => page.click(target)
-const input = (target: Element, value: string) => page.input(target, value)
+let page: typeof import('./tools-harness') | undefined
+const click = (target: Element) => page!.click(target)
+const input = (target: Element, value: string) => page!.input(target, value)
 
 /** the tool as a fresh page of the app opens it */
 async function open() {
@@ -55,7 +55,9 @@ beforeEach(() => {
   notify.mockClear()
 })
 afterEach(async () => {
-  await page.cleanup()
+  // a test that never opens the tool has no page
+  await page?.cleanup()
+  page = undefined
   vi.useRealTimers()
   vi.unstubAllGlobals()
 })
