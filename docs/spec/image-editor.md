@@ -6267,16 +6267,16 @@ frame, its largest canvas is 268 MP (16384²), and WebKit was 23 times slower a 
   for the test only. A brush stroke, Gaussian blur, Content-aware fill, One-click remove, their
   undos, and JPEG and PNG saves work with at most 2.7 GB (one layer) and 6 GB (three). Remove
   Scratches takes 5.6 minutes and 3.8 GB, with three layers 8.3 minutes and 7.9 GB. Smart Upscale
-  refuses 2× and 4×, and estimates over three hours for Enhance. Two saves do not fit:
-  - `.gladimage`: **refused** for the test photo, one layer or three, because the layer's PNG is
-    284 MB and an entry may have 256 MB (512 MB in all, `DEFAULT_ZIP_LIMITS`). With those limits
-    raised for the test too, it saved (3.5 and 8.8 GB) and opened again (3.7 and 4.1 GB).
-  - PSD: 4.6 GB with one layer, **10.6 GB** with three (a file of 1.2 GB). In a private window
-    Chromium cancelled that download.
+  refuses 2× and 4×, and estimates over three hours for Enhance. Two saves did not fit, and do since
+  a save is made in parts (A save in parts, below; three layers that differ, a normal window):
+  - `.gladimage` was refused, as the layer's PNG of 284 MB is over the 256 MB an entry may have
+    (`DEFAULT_ZIP_LIMITS`). It is 127 MB now: 2.0 GB with one layer, 3.5 GB with three.
+  - PSD took 4.6 GB with one layer and 10.6 GB with three (a file of 1.2 GB): now 2.5 and 5.5 GB. In a
+    private window Chromium had cancelled the download of three layers; not tried again.
 
 - **Proposed, not decided:** 12,288 px a side and 105 MP in a Chromium engine on a computer whose
   `navigator.deviceMemory` is at least 16 (Chromium 151 says 32 on a computer of 64 GB); 50 MP with
-  less memory or where it is not told. To settle first: the two saves above; and `.gladimage`,
+  less memory or where it is not told. To settle first: `.gladimage`,
   whose largest picture (`LARGEST`) would rise on every device, so a version before the change
   refuses such a file, and a phone reads all of it before it scales it down.
 
@@ -6443,13 +6443,53 @@ edits, and the whole picture when one of them may change it all`; `layers moved 
 composite the box round all of them`; `after a dialog's preview a small change draws
 the whole picture`; `effects and a dropped shape are drawn whole`; `a hundred seeded edits, undos and redos
 leave on the canvas what the document holds`; in `tests/large-view.test.ts`, `a canvas the browser
-emptied is drawn again`, on one canvas and in the large view; in `tests/psd-hidden-colour.test.ts`, `the
-worker flattens Normal layers, and the file has the bytes of one flattened on the page` and `the page flattens
+emptied is drawn again`, on one canvas and in the large view; in `tests/psd-hidden-colour.test.ts`, `Normal
+layers flattened in parts give the bytes of a PSD flattened in one go` and `the page flattens
 layers with a blend mode`; in `tests/recovery-copy.test.ts`, `the flat copy of many layers is made in parts, with
 the bytes of a Save`; in `tests/large-view.test.ts`, `a change in slices shows first where the view is, and
 everywhere once they are done` and `seeded edits, undos and eyes, each during the slices of the one before,
 end on the canvas as the document holds them`; in `tests/move-live.test.ts`, `in a large picture the release
 shows the moved pixels in its first frame, not in slices`.
+
+### A save in parts (built 2027-01-02)
+
+A PSD and a `.gladimage` are saved a layer at a time. Before, the page copied every layer to the format
+worker at once, and the file was then copied up to four times more: as the writer's buffer grew, for the
+page, into a Blob and out of it, and for the download.
+
+- `src/formats/in-parts.ts` posts one layer, waits for it compressed (a PNG, or a PSD's channels), and posts
+  the next. The worker then puts the file together from the parts alone. The document does not
+  change meanwhile (Busy); a recovery copy works on its own copies.
+- **PSD:** `psdPicture` compresses a layer's channels with ag-psd's own code, and ag-psd writes them as they
+  are (`rawData`): the file has the same bytes as before. Its writer starts at the file's size. Normal
+  layers are flattened on the page in parts of about 40 ms, as a large recovery copy is.
+- **`.gladimage`:** each PNG has filtered rows where that is smaller (gladimage.md, Entries).
+- A save hands on the bytes it was given, not a Blob of them, and the download makes one copy, not two.
+
+Measured in headless Chromium on the development server, a synthetic photo with noise, every layer
+different, on a busy computer; most memory of the whole browser, before → now:
+
+|                               | One layer, 24 MP | Five, 24 MP  | One, 50 MP   | Five, 50 MP      |
+| ----------------------------- | ---------------- | ------------ | ------------ | ---------------- |
+| PSD, memory                   | 1.2 → 1.0 GB     | 3.9 → 2.1 GB | 2.4 → 1.9 GB | 7.8 → 4.0 GB     |
+| PSD, longest stop of the page | 250 → 130 ms     | 740 → 380 ms | 480 → 210 ms | 1,710 → 540 ms   |
+| `.gladimage`, memory          | 0.9 → 0.7 GB     | 2.5 → 1.4 GB | 1.8 → 1.2 GB | refused → 2.5 GB |
+| `.gladimage`, the file        | 60 → 30 MB       | 301 → 149 MB | 123 → 61 MB  | 615 → 305 MB     |
+
+Five different noisy photos of 50 MP were refused before, as a reader opens at most 512 MB in all. At five
+layers of 50 MP the save still takes 2.7 GB (PSD) and 1.2 GB (`.gladimage`) above the open picture. The PSD's
+most is no longer in making the file (1.8 GB) but in the download: the page holds the file, 0.9 GB, while
+Chromium's own process takes in up to twice as much.
+
+**Not built: less than that.** The file would go to its place part by part: a ZIP writer that takes
+stored entries one at a time (the sizes and CRCs are known, so about 60 lines), a PSD's head written with the channels'
+lengths before the channels, and a shell that takes a file as a list of parts where it now takes `bytes`, which
+every editor, the recovery copies and the desktop app share.
+
+Acceptance (`tests/save-in-parts.test.ts`): `a PSD sends the worker one layer at a time and has the bytes of
+one made in one go`; `a .gladimage sends the worker one layer at a time and has the bytes of one made in one
+go`; `… keeps every pixel and is no larger than without filters`, for five kinds of picture; `a photo is at
+least a quarter smaller than without filters`.
 
 ## Budgets
 

@@ -745,7 +745,7 @@ async function othersInPsd(layers: readonly LayerData[]) {
   })
 }
 
-/** a recovery copy of more layer pixels than this is flat: making the PSD takes up to 30 bytes for each */
+/** a recovery copy of more layer pixels than this is flat: making the PSD takes some 10 bytes for each, and time */
 const LAYERED_COPY_PIXELS = 64_000_000
 /** how many pixels of layers a flat one composites before the page may answer: some 40 ms */
 const PART_PIXELS = 2_000_000
