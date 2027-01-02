@@ -10,7 +10,7 @@
       "steps": [
         {
           "title": "Ouvrir Contenu du site web",
-          "text": "Dans l’application [Site web et application](apps/site), choisissez Fichier ` **Connecter un site web…**, puis **J’ai un site web**."
+          "text": "Dans l’application [Site web et application](apps/site), choisissez Fichier › **Connecter un site web…**, puis **J’ai un site web**."
         },
         {
           "title": "Se connecter à GitHub",
@@ -76,7 +76,7 @@
           "text": "Avant l’enregistrement, chaque fichier indique les éléments qu’un article ne peut pas conserver, comme les commentaires, les couleurs du texte ou les colonnes. Enregistrez ensuite le tout en brouillons ou publiez-les ensemble."
         },
         {
-          "text": "Dans [l’application Document](apps/doc), Fichier ` **Publier comme article…** fait de même avec le document ouvert, qu’il ait été enregistré ou non. Le document lui-même reste intact."
+          "text": "Dans [l’application Document](apps/doc), Fichier › **Publier comme article…** fait de même avec le document ouvert, qu’il ait été enregistré ou non. Le document lui-même reste intact."
         }
       ]
     },

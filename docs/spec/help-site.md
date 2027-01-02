@@ -959,6 +959,7 @@ checked against the code); the list is the set of files in `content/en/convert/`
 Unit (`apps/styles-site/tests/help*.test.ts`):
 
 - `every help content file matches its schema`
+- `no text in any language leaves a code mark open`
 - `every English fact names a source`
 - `the local-agent section names the interface's own labels in every language` checks that
   all five bold labels match the language's interface strings exactly, in its AI guide.

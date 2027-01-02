@@ -10,7 +10,7 @@
       "steps": [
         {
           "title": "Abrir Contenido del sitio web",
-          "text": "En la aplicación [Sitio web y aplicación](apps/site), elijan Archivo ` **Conectar un sitio web…** y luego **Ya tengo un sitio web**."
+          "text": "En la aplicación [Sitio web y aplicación](apps/site), elijan Archivo › **Conectar un sitio web…** y luego **Ya tengo un sitio web**."
         },
         {
           "title": "Conectarse a GitHub",
@@ -76,7 +76,7 @@
           "text": "Antes de guardar, cada archivo muestra qué elementos no caben en un artículo, como los comentarios, los colores del texto o las columnas. Después pueden guardarlos todos como borradores o publicarlos juntos."
         },
         {
-          "text": "En la [aplicación Documento](apps/doc), Archivo ` **Publicar como artículo…** hace lo mismo con el documento abierto, esté guardado o no. El documento se conserva tal cual."
+          "text": "En la [aplicación Documento](apps/doc), Archivo › **Publicar como artículo…** hace lo mismo con el documento abierto, esté guardado o no. El documento se conserva tal cual."
         }
       ]
     },
