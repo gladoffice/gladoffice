@@ -181,7 +181,9 @@ test('a website without .pages.yml opens with what was found', async ({ page }) 
 /** what a finger hits badly: lower than 44 px */
 const tooSmall = (page: Page) =>
   page
-    .locator('[data-content] :is(.button, input:not([type="checkbox"]), [role="combobox"]):visible')
+    .locator(
+      '[data-content] :is(.button, .leave a, input:not([type="checkbox"]), [role="combobox"]):visible',
+    )
     .evaluateAll((all) =>
       all.filter((each) => each.getBoundingClientRect().height < 44).map((each) => each.outerHTML),
     )
@@ -198,6 +200,27 @@ test.describe('on a tablet', () => {
     expect(await tooSmall(page)).toEqual([])
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(820)
   })
+})
+
+test('a wide table and a long line of code move in their own frames on a phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  const cells = (text: string) => `|${` ${text} |`.repeat(12)}`
+  const wide = `${cells('a')}\n${cells('---')}\n${cells('b')}\n\n\`\`\`\n${'long '.repeat(40)}\n\`\`\`\n`
+  await open(page, { ...FILES, [ONE]: `---\ntitle: One\n---\n${wide}` })
+  await page.locator('[data-content-row]').click()
+  const text = page.locator('[data-at="body"] .ProseMirror')
+  for (const block of ['table', 'pre'])
+    expect(
+      await text
+        .locator(block)
+        .evaluate((each) => [
+          each.scrollWidth > each.clientWidth,
+          each.getBoundingClientRect().right <= innerWidth,
+        ]),
+    ).toEqual([true, true])
+  expect(await text.evaluate((each) => each.scrollWidth - each.clientWidth)).toBeLessThanOrEqual(1)
 })
 
 test('the content manager works with the keyboard and at phone width', async ({ page }) => {

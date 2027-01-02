@@ -845,6 +845,14 @@
     .pe-body {
       position: relative;
     }
+    /* from left: 50% a notice had half the canvas at most, and its Cancel ran over its edges */
+    .pe-notices {
+      width: max-content;
+      max-width: calc(100% - 24px);
+    }
+    .pe-notices > .pe-notice-cancel {
+      flex: none;
+    }
   }
   /* a touch screen: buttons, rows, fields and sliders 44 px (usability review, 2026-11-13) */
   @media (pointer: coarse) {

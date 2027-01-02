@@ -370,8 +370,9 @@
   .date-field-grid {
     border-collapse: collapse;
   }
+  /* Arabic has no short names of the days: without a gap they ran into one another */
   .date-field-grid th {
-    padding: 4px 0;
+    padding: 4px 2px;
     color: var(--text-secondary);
     font-weight: 400;
     font-size: var(--text-sm);

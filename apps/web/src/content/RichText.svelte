@@ -389,7 +389,12 @@
       background: var(--surface-subtle);
       font-family: var(--font-mono);
     }
+    /* what is wider than the text moves in its own frame, not the page with its bars */
+    :is(pre, table) {
+      overflow-x: auto;
+    }
     table {
+      display: block;
       border-collapse: collapse;
     }
     :is(td, th) {

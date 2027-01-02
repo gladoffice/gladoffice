@@ -1030,7 +1030,8 @@ Docs`, `allTargetExtensions lists each extension once`.
   only the `from` extensions of the route) and a drop on the page add files. Each file is
   listed with its name, its category's name (`label_<kind>`, "Images" for `images`), the
   target it will be written as, and a Remove button. A file no kind opens is listed as
-  "Cannot be converted" and skipped.
+  "Cannot be converted" and skipped. On a phone the category and the target stand under the
+  name, and Remove at the end of both lines.
 - **Convert to**, two ways (radio group):
   - **One format for all**: one menu of every target extension any listed file reaches
     (labelled like Save as type, `saveFormat_<id>`, with the extension). A file that

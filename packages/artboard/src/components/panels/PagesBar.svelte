@@ -871,6 +871,13 @@
     width: 2rem;
   }
 
+  /* in a phone's strip the button is as wide as its words, which touched its frame */
+  @media (max-width: 640px) {
+    .add-slide {
+      padding-inline: 0.5rem;
+    }
+  }
+
   .add-slide-layout.open {
     border-color: var(--color-brand-400);
     color: var(--color-brand-600);

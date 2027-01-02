@@ -10,7 +10,7 @@
       "steps": [
         {
           "title": "Website-inhoud openen",
-          "text": "Kies in de app [Website en app](apps/site) Bestand ` **Website koppelen…** en dan **Ik heb al een website**."
+          "text": "Kies in de app [Website en app](apps/site) Bestand › **Website koppelen…** en dan **Ik heb al een website**."
         },
         {
           "title": "Verbinding maken met GitHub",
@@ -76,7 +76,7 @@
           "text": "Voordat je opslaat, zie je per bestand welke onderdelen een artikel niet kan overnemen, zoals opmerkingen, tekstkleuren of kolommen. Sla daarna alle artikelen op als concept of publiceer ze samen."
         },
         {
-          "text": "In de [app Document](apps/doc) doet Bestand ` **Publiceren als artikel…** hetzelfde met het geopende document, ook als je het nog niet hebt opgeslagen. Het document zelf blijft intact."
+          "text": "In de [app Document](apps/doc) doet Bestand › **Publiceren als artikel…** hetzelfde met het geopende document, ook als je het nog niet hebt opgeslagen. Het document zelf blijft intact."
         }
       ]
     },

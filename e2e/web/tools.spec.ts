@@ -122,6 +122,33 @@ test("files dropped on the Tools page are in Batch convert's list", async ({ pag
   await expect(page.locator('.convert-page')).toContainText('notes.txt')
 })
 
+for (const lang of ['de', 'ar'])
+  test(`on a phone a file's remove button stands at the end of its row (${lang})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 740 })
+    await page.goto(`/?lang=${lang}#/convert`)
+    await page.locator('[data-convert-input]').setInputFiles(
+      ['notes.docx', `${'long-name-'.repeat(9)}.xlsx`, 'strange.zzz'].map((name) => ({
+        name,
+        mimeType: '',
+        buffer: Buffer.from('x'),
+      })),
+    )
+    const rows = page.locator('[data-convert-files] li')
+    await expect(rows).toHaveCount(3)
+    for (const row of await rows.all()) {
+      const [all, remove] = [
+        (await row.boundingBox())!,
+        (await row.getByRole('button').boundingBox())!,
+      ]
+      const gap = lang === 'ar' ? remove.x - all.x : all.x + all.width - remove.x - remove.width
+      expect(gap).toBeLessThan(8)
+      expect(Math.abs(remove.y + remove.height / 2 - all.y - all.height / 2)).toBeLessThan(2)
+      expect(Math.min(remove.width, remove.height)).toBeGreaterThanOrEqual(44)
+    }
+  })
+
 test('Merge PDFs opens one PDF of the picked files', async ({ page }) => {
   await page.goto('/#/tools')
   const chooser = page.waitForEvent('filechooser')

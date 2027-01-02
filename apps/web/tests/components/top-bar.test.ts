@@ -189,7 +189,7 @@ const css = (file: string) => readFileSync(resolve(file), 'utf8').replace(/\s+/g
 
 it("a narrow bar clips the logo to its mark, not to the wordmark's end, right to left too", () => {
   const clipped = css('src/topbar.css').match(
-    /\.brand:not\(\.brand-section\) \{[^}]*width: 18px;[^}]*\}/g,
+    /\.brand:not\(\.brand-section\) \{[^}]*width: 16px;[^}]*\}/g,
   )!
   expect(clipped).toHaveLength(2)
   for (const rule of clipped) expect(rule).toContain('direction: ltr;')

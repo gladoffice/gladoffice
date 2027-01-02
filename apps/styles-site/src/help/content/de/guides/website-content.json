@@ -10,7 +10,7 @@
       "steps": [
         {
           "title": "Website-Inhalte öffnen",
-          "text": "Wählen Sie in [Website & App](apps/site) Datei ` **Website verbinden…** und dann **Ich habe eine Website**."
+          "text": "Wählen Sie in [Website & App](apps/site) Datei › **Website verbinden…** und dann **Ich habe eine Website**."
         },
         {
           "title": "Bei GitHub anmelden",
@@ -76,7 +76,7 @@
           "text": "Vor dem Speichern sehen Sie für jede Datei, welche Inhalte ein Artikel nicht übernehmen kann, etwa Kommentare, Textfarben oder Spalten. Danach können Sie alle Artikel als Entwürfe speichern oder gemeinsam veröffentlichen."
         },
         {
-          "text": "In der [Dokument-App](apps/doc) übernimmt Datei ` **Als Artikel veröffentlichen…** das geöffnete Dokument, auch wenn es noch nicht gespeichert ist. Das Dokument selbst bleibt erhalten."
+          "text": "In der [Dokument-App](apps/doc) übernimmt Datei › **Als Artikel veröffentlichen…** das geöffnete Dokument, auch wenn es noch nicht gespeichert ist. Das Dokument selbst bleibt erhalten."
         }
       ]
     },
