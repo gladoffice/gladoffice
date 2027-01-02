@@ -19,6 +19,8 @@ However short it gets, the document viewport never draws over the status bar: it
 room to scroll past the last page (a quarter of its width, at most 140px) is part of what
 scrolls and sets no least height, so on a 320 × 568 phone with the font notice, its details
 open and a ribbon of five rows the viewport still fits (2026-11-25, 2026-12-31).
+The Styles pane's list keeps the height of two styles there; the pane itself scrolls when
+its search field, list and foot do not fit (2027-01-02).
 
 The failing production regression at en/390 reports the Word Count button at
 x79.15..125.08 clipped by `status-left`, while the view/zoom strip starts near
