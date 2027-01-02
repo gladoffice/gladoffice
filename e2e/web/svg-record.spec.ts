@@ -86,7 +86,8 @@ test('Record script as animation keeps what the script draws and moves, without 
       return {
         hand: middle(svg.querySelector('#hand')!),
         dot: middle(svg.querySelector('#dot')!),
-        rope: svg.querySelector('#rope')!.getBoundingClientRect().width,
+        // without its stroke: Firefox adds room for a mitre that a straight path does not have
+        rope: svg.querySelector<SVGPathElement>('#rope')!.getBBox().width,
         lit: circles.filter((circle) => getComputedStyle(circle).fill === 'rgb(255, 204, 0)')
           .length,
       }
