@@ -6369,11 +6369,20 @@ No tile store, no second document, and no tool knows of it.
    cost what their box costs, at any size and with any number of layers; a selection's step, a
    Save's mark and a change of paper composite nothing. An edit
    that touches the whole layer (a fill, a filter, a large layer moved) gains nothing yet: stage 3.
-2. **The recovery copy off the page** (about 30 lines). A PSD copy holds the flattened picture
-   beside its layers, and the page flattens it in one go some seconds after an edit (`encodeLayers`,
-   `src/codec.ts`). The worker that writes the file gets every layer anyway: it flattens them itself when
-   all are Normal, by the same function, so the file's bytes stay the same. What stays on the page is the
-   clone of the layers, about a tenth of it. Every PSD Save gains the same.
+2. **The recovery copy no longer blocks the page** (built 2027-01-02; about 25 lines, `src/codec.ts`). The
+   page flattened the layers in one go some seconds after an edit. Two cases, with the same bytes as before:
+   - A **PSD** (a copy of up to 64 megapixels of layers, and every PSD Save) holds the flattened picture beside its
+     layers. The worker that writes the file gets every layer anyway, so it flattens them itself, by the same
+     function.
+   - A **flat copy** (more layers than that: five of 24 MP) is flattened on the page in parts of some 40 ms, with the
+     page answering in between (`oneLayer`). Its layers are the copy's own, so an edit made meanwhile is
+     not in it. Sending them to the worker would hold all of them a second time.
+
+   Both are for Normal layers. With a blend mode, a mask, effects or an adjustment layer the page
+   still flattens in one go: that compositor comes with the adjustments' dialogs. Measured as
+   above, the copy of five layers blocks for 300 ms at 24 MP and 450 ms at 50 (1,840 and 4,050 before): the
+   clone of the layers and the canvas that encodes the file. Its memory grows by one picture, at most.
+
 3. **Whole-picture changes show first and finish later** (about 60 lines in `large-view.ts`).
    A new layer, an eye, an opacity, a whole-picture filter and its undo: the tiles in view first, the rest of
    the reduced picture in slices of a frame. The page answers meanwhile, and the undo of such an edit composites
@@ -6405,7 +6414,10 @@ edits, and the whole picture when one of them may change it all`; `layers moved 
 composite the box round all of them`; `after a dialog's preview a small change draws
 the whole picture`; `effects and a dropped shape are drawn whole`; `a hundred seeded edits, undos and redos
 leave on the canvas what the document holds`; in `tests/large-view.test.ts`, `a canvas the browser
-emptied is drawn again`, on one canvas and in the large view.
+emptied is drawn again`, on one canvas and in the large view; in `tests/psd-hidden-colour.test.ts`, `the
+worker flattens Normal layers, and the file has the bytes of one flattened on the page` and `the page flattens
+layers with a blend mode`; in `tests/recovery-copy.test.ts`, `the flat copy of many layers is made in parts, with
+the bytes of a Save`.
 
 ## Budgets
 

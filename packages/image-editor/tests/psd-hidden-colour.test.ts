@@ -4,15 +4,68 @@
 // encodeLayers and the format worker's own answer.
 import { readPsd } from 'ag-psd'
 import { describe, expect, it, vi } from 'vitest'
-import { encodeLayers } from '../src/codec'
+import { withoutHiddenColour } from '@gladoffice/cutout/colour'
+import { asLayers, encodeLayers, type LayerData } from '../src/codec'
+import { answer, type FormatRequest } from '../src/formats/formats.worker'
 import { decodePsd } from '../src/formats/psd'
-import type { FormatRequest } from '../src/formats/formats.worker'
+import { composite } from '../src/layers/composite'
+import { blank, flatten } from '../src/pixels'
+import { atRest, packed, unpacked } from '../src/rest'
 
-// the worker's answers without the Worker transport jsdom lacks
+// the worker's answers without the Worker transport Node lacks
+let sent: Extract<FormatRequest, { op: 'encode-psd' }>
 vi.mock('../src/formats/run', () => ({
-  runFormat: async (request: FormatRequest) =>
-    (await import('../src/formats/formats.worker')).answer(request),
+  runFormat: async (request: typeof sent) => {
+    sent = { ...request, layers: unpacked(structuredClone(packed(request.layers))) }
+    return (await import('../src/formats/formats.worker')).answer(sent)
+  },
 }))
+
+describe("a PSD's flattened picture", () => {
+  const [W, H] = [60, 40]
+  /** five layers: bytes of every kind, a faint one, a hidden one and one at rest */
+  const layers = (): LayerData[] => {
+    let seed = 7
+    const noise = (width: number, height: number) => {
+      const p = blank(width, height)
+      for (let i = 0; i < p.data.length; i++) {
+        seed = (seed * 1103515245 + 12345) % 2147483648
+        // a third of the alphas 0, a third 255, over colours that stay hidden there
+        p.data[i] = i % 4 === 3 ? ((seed >> 16) % 3) * 128 : seed >> 16
+      }
+      return p
+    }
+    const layer = { name: 'layer', visible: true, opacity: 1 }
+    return [
+      { ...layer, pixels: noise(W, H) },
+      { ...layer, pixels: noise(W, H), opacity: 0.37 },
+      { ...layer, pixels: noise(W, H), visible: false },
+      { ...layer, pixels: atRest(W, H, 7, 9, noise(20, 11)) },
+      { ...layer, pixels: noise(W, H), opacity: 0.8 },
+    ]
+  }
+  const written = async (list: LayerData[]) => {
+    const blob = await encodeLayers(list, W, H, 'image/vnd.adobe.photoshop')
+    return Buffer.from(await blob.arrayBuffer())
+  }
+
+  it('the worker flattens Normal layers, and the file has the bytes of one flattened on the page', async () => {
+    const bytes = await written(layers())
+    expect(sent.pixels).toBeUndefined()
+    const pixels = withoutHiddenColour(flatten(asLayers(layers()), W, H))
+    const { bytes: before } = (await answer({ ...sent, layers: layers(), pixels })) as {
+      bytes: Uint8Array
+    }
+    expect(Buffer.compare(bytes, Buffer.from(before))).toBe(0)
+  })
+  it('the page flattens layers with a blend mode', async () => {
+    const list = layers()
+    list[1]!.blend = 'multiply'
+    await written(list)
+    const pixels = withoutHiddenColour(composite(asLayers(list), W, H))
+    expect(Buffer.compare(Buffer.from(sent.pixels!.data), Buffer.from(pixels.data))).toBe(0)
+  })
+})
 
 describe('a PSD and hidden colours', () => {
   it("a PSD's layers keep colour under fully transparent pixels and its composite does not", async () => {
