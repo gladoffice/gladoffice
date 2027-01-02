@@ -2748,12 +2748,14 @@ the first time offline`, `e2e/web/offline.spec.ts`).
       list leaves out. Docs keeps the parts of its Markdown worker, so "Edit as a document" opens
       a .md for the first time offline, and Code the colours of Markdown; Image keeps the finder
       of a camera RAW's preview, the CAD viewer the legacy code pages of a DXF and Music the check
-      of a long score that keeps its voices. Left out with the reason: the TIFF decoder of Docs,
-      Slides and Design (35 KB each), so a .docx or .pptx with a TIFF picture does not open for
-      the first time offline, and the colours of the other languages, whose files open as plain
-      text (`the build fails on a part of what opens a file that the offline copy leaves out`,
+      of a long score that keeps its voices. Docs, Slides and Design keep their workers' TIFF
+      decoder (35 KB each): without it a .docx or .pptx with a TIFF picture does not open
+      (decision 2027-01-02). Left out with the reason: the colours of the other languages, whose
+      files open as plain text (`the build fails on a part of what opens a file that the offline copy leaves out`,
       `apps/web/tests/editor-preload.test.ts`; E2E `a Markdown file opens as text and as a
-document for the first time offline`, `e2e/web/offline.spec.ts`).
+document for the first time offline`, `a .docx with a TIFF picture opens for the first time
+offline` and `a .pptx with a TIFF picture opens for the first time offline`,
+      `e2e/web/offline.spec.ts`).
     - An export's code need not be kept: without a line the export is refused with the reason and
       the document stays as it was (E2E `an export whose code is not there is refused with the
 reason and keeps the document`, `e2e/web/offline-saves.spec.ts`).
