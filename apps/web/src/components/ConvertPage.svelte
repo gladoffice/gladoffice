@@ -797,7 +797,8 @@
     column-gap: 10px;
     row-gap: 2px;
     min-height: 36px;
-    padding: 4px 4px 4px 12px;
+    padding-block: 4px;
+    padding-inline: 12px 4px;
   }
   .convert-page :global(.convert-files li + li) {
     border-top: 1px solid var(--border);
@@ -929,6 +930,48 @@
   @media (max-width: 480px) {
     .convert-sub {
       padding-inline-start: 0;
+    }
+  }
+  /* the name over what it is and becomes, and the remove button at the end of both */
+  @media (max-width: 600px) {
+    .convert-page [data-convert-files] li {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+    .convert-name {
+      grid-column: 1 / 3;
+    }
+    .convert-kind {
+      grid-area: 2 / 1;
+    }
+    .convert-target {
+      grid-area: 2 / 2;
+    }
+    .cannot .convert-target {
+      grid-column: 1 / 3;
+    }
+    .convert-remove {
+      grid-area: 1 / 3 / 3;
+    }
+  }
+  /* a finger needs 44 px, as in tools.css */
+  @media (max-width: 600px), (pointer: coarse) {
+    label {
+      min-height: 44px;
+    }
+    fieldset {
+      gap: 0;
+    }
+    .convert-field {
+      margin-block: 4px;
+    }
+    summary {
+      padding-block: 10px;
+    }
+    .convert-remove {
+      width: 44px;
+      height: 44px;
+      flex-basis: 44px;
     }
   }
 </style>
