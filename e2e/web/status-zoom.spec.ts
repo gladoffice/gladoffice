@@ -98,6 +98,20 @@ test('Design: the status bar fits width and page and the slider zooms', async ({
   await expect.poll(async () => Number(await slider.getAttribute('aria-valuenow'))).not.toBe(100)
 })
 
+test('Slides on a tablet: the fits stay in the window, in German too', async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 1180 })
+  await page.goto('/?lang=de#/new/slides')
+  const frame = await editor(page, 'slides')
+  const last = group(frame).getByRole('button').last()
+  await expect(last).toBeVisible()
+  await expect
+    .poll(async () => {
+      const { x, width } = (await last.boundingBox())!
+      return x + width
+    })
+    .toBeLessThanOrEqual(820)
+})
+
 test('Slides: the fits work with the rail collapsed and in Slide Master view', async ({ page }) => {
   const frame = await open(page, 'New Slides', 'slides')
   // the rail collapsed (a short window starts with it collapsed)
