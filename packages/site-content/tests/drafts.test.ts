@@ -36,6 +36,17 @@ it('a draft survives closing the tab, and a save removes it', async () => {
   expect(await storage.keys('settings')).toEqual([])
 })
 
+it('typing without a pause is kept every five seconds', async () => {
+  const storage = new MemoryStorage()
+  const drafts = draftsOf(storage, 'ada/bakery', 'main')
+  for (let at = 1; at <= 11; at++) {
+    drafts.keep(draft({ at }), never)
+    await vi.advanceTimersByTimeAsync(500)
+  }
+  const [kept] = await storage.all<Draft>('settings', '')
+  expect(kept?.at).toBe(10)
+})
+
 it('closing the page writes what still waits, and a save forgets it', async () => {
   const storage = new MemoryStorage()
   const drafts = draftsOf(storage, 'ada/bakery', 'main')
