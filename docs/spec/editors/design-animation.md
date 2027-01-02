@@ -698,6 +698,14 @@ layer's capture leaves out the elements that paint nothing in it`.
     contexts get a sandbox whose page has loaded before the first capture. Acceptance
     (`export/video/layers.test.ts`): `a capture's style sandbox is handed over only once its
 page has loaded`.
+  - **Photos decoded as they are drawn** (2027-01-02): a capture is an SVG picture with the
+    page's `<img>`s in it. WebKit starts to decode such a photo when the SVG is first drawn
+    and leaves it out of that drawing; modern-screenshot draws again 100 ms later, which on
+    a busy computer is now and then too early, and the photo was missing from the whole
+    scene. The captured copies say `decoding="sync"`, and the first drawing has them. The
+    PNG, JPEG and PDF page pictures do the same. Acceptance: `a layer's photos are decoded
+as its picture is drawn` (`export/video/layers.test.ts`), `a photo in a page picture is
+decoded as the picture is drawn` (`export/rasterize.test.ts`).
   - Everything stays in `export/video`, loaded only on export.
   - **Acceptance** (`export/video/capture.test.ts`): `a layer resting outside the page is
 captured in full`, `a layer's capture scale is the largest scale its steps and its

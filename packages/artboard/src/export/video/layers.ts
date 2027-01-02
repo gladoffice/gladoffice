@@ -22,7 +22,7 @@ import type { Timeline } from '../../animation/timeline'
 import { artboardPlayer, type Player } from '../../animation/player'
 import { livePieces } from '../../animation/pieces'
 import { boilId } from '../../animation/parts'
-import { pictureFonts, mountRenderedPage } from '../rasterize'
+import { decodeAtOnce, pictureFonts, mountRenderedPage } from '../rasterize'
 import { decodeDataUrl } from '../html/assets'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import type { LayerPictures, Picture } from './draw'
@@ -616,6 +616,7 @@ export async function openPage(
       font: await (opts.fonts ?? pictureFonts())(root),
       autoDestruct: false,
       filter: (n) => cloneOnly(n),
+      onCloneNode: decodeAtOnce,
     }
     context = await shot.createContext(root, options)
     context.sandbox = await loadedSandbox(root.ownerDocument)

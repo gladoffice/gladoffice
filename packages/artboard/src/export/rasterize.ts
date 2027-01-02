@@ -50,12 +50,22 @@ interface RasterizeOptions {
   flyThrough?: FlyThroughShot
 }
 
+/**
+ * For a capture's `onCloneNode`. WebKit decodes a photo in an SVG picture only once it is
+ * drawn, and leaves it out of that drawing (docs/spec/editors/design-animation.md, Photos
+ * decoded as they are drawn).
+ */
+export const decodeAtOnce = (clone: Node) => {
+  for (const img of (clone as Element).querySelectorAll('img')) img.setAttribute('decoding', 'sync')
+}
+
 // Never modern-screenshot's backgroundColor: it is set on the page's own node with
 // !important, so it would cover the page's background (docs/spec/editors.md, Exports).
 // Only the font slices the page draws go into the picture (docs/spec/fonts.md, Exports).
 const captureOptions = async (node: HTMLElement, opts: RasterizeOptions): Promise<Options> => ({
   scale: opts.scale ?? 2,
   font: await (opts.fonts ?? pictureFonts())(node),
+  onCloneNode: decodeAtOnce,
 })
 
 /**
