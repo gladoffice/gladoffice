@@ -237,9 +237,10 @@ export default defineConfig(({ command }) => ({
   },
   optimizeDeps: {
     include: ['buffer'],
-    // three's decoder loaders find their files by `new URL(…, import.meta.url)`, which
-    // pre-bundling would point into .vite/deps
+    // three's decoder loaders and the AVIF encoder find their files by `new URL(…, import.meta.url)`,
+    // which pre-bundling would point into .vite/deps
     exclude: [
+      '@jsquash/avif',
       'three/examples/jsm/loaders/DRACOLoader.js',
       'three/examples/jsm/loaders/KTX2Loader.js',
     ],
