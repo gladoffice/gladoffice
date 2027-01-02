@@ -77,7 +77,7 @@ test('Dictate writes what is said at the caret and turns the microphone off', as
 }) => {
   test.skip(
     browserName === 'webkit',
-    'WebKit starts a sound context without a press only while a real microphone is open',
+    'the made microphone does not work there: no sound context starts on Linux, and on macOS no word arrives',
   )
   await start(page)
   await page.locator('.create-card.docs').click()
