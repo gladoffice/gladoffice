@@ -11,7 +11,8 @@ import type {
 import { ICON_WEIGHTS } from '../types'
 import { createDocument } from '../utils/factory'
 import { createIconImage } from '../utils/generated'
-import { iconMarkup, iconNames, regenerateIcons } from './library'
+import { FEATURED_ICONS } from '../components/panels/featuredIcons'
+import { iconMarkup, iconNames, loadLucide, regenerateIcons } from './library'
 
 const decode = (src: string) => decodeURIComponent(src.split(',')[1]!)
 
@@ -41,6 +42,13 @@ describe('icon geometry', () => {
     // Six weights of about 1,500 raw SVG modules each, transformed side by side: loaded one
     // after the other they took the whole 180 s on a loaded machine (2026-11-12).
   }, 180_000)
+
+  it('every featured icon is in the Lucide set under its own name', async () => {
+    const icons = await loadLucide(FEATURED_ICONS)
+    expect(FEATURED_ICONS.filter((name) => !icons[name])).toEqual([])
+    // still one name an icon
+    expect(new Set(Object.values(icons)).size).toBe(Object.keys(icons).length)
+  })
 
   it('iconMarkup returns null for an unknown icon', async () => {
     expect(await iconMarkup('lucide', 'no-such-icon')).toBeNull()

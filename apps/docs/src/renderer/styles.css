@@ -3655,7 +3655,7 @@ th.cell-rev-del {
   font-size: 1px;
   line-height: 0;
   letter-spacing: 0;
-  word-spacing: calc(var(--doc-hang) - 0.25px);
+  word-spacing: calc(var(--doc-stop-width) - 0.25px);
   --not-exported: 1;
   white-space: pre-wrap;
 }

@@ -231,6 +231,8 @@ sets 34 and hangs the stop, and its pages broke differently from Word's.
   not text). At the end of a line that space hangs too; where the stop stands inside a line, it
   keeps the next character off the stop. Without it a digit, a Latin letter or a space, which
   is narrower than a stop, still fitted the line and was drawn on the stop (2026-12-26).
+  Its width is `--doc-stop-width`, a name of its own: `--doc-hang`, a paragraph's hanging first
+  line, is registered as not inherited, so the space did not get it (2027-01-02).
 - The per-line rule keeps a stop hung when spaces follow it and lets it go once the line has room
   for it; that sum counts the gap beside Latin and the characters' own spacing. A stop that still
   stands on the next line after it was hung is not hung again from the same line.

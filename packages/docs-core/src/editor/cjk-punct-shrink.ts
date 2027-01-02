@@ -423,7 +423,7 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
           class: storage.enabled ? 'doc-cjkshrink' : 'doc-cjkshrink doc-cjkhang',
           style:
             shrinkStyle(s.ch, s.perChar, s.baseLs) +
-            (storage.enabled ? '' : `;--doc-hang:${s.perChar}px`),
+            (storage.enabled ? '' : `;--doc-stop-width:${s.perChar}px`),
         }),
       // canvas advances measured before a @font-face finished loading are stale
       fontsLoaded: () => {

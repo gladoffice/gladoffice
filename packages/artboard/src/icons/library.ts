@@ -34,7 +34,6 @@ const kebab = (name: string) =>
 export type LucideIcons = Record<string, IconNode>
 
 let lucideAll: Promise<LucideIcons> | null = null
-let lucide: Promise<LucideIcons> | null = null
 
 /** Every Lucide icon and alias: the all-icons module of the framework-free `lucide`. */
 function loadLucideAll(): Promise<LucideIcons> {
@@ -42,7 +41,7 @@ function loadLucideAll(): Promise<LucideIcons> {
     // @ts-expect-error lucide publishes no types for this module (each export is an icon)
     (import('lucide/dist/esm/iconsAndAliases.mjs') as Promise<LucideIcons>).catch(
       (error: unknown) => {
-        lucideAll = lucide = null
+        lucideAll = null
         throw error
       },
     )
@@ -53,20 +52,14 @@ function loadLucideAll(): Promise<LucideIcons> {
  * Every Lucide icon by its PascalCase name (plain data), one lazily loaded chunk. It
  * comes from lucide's all-icons module, not the package entry: the toolbar imports
  * single icons from the entry, which would keep the whole set in the main chunk. Aliases
- * point at the same arrays, so they are folded away.
+ * point at the same arrays, so they are folded away: an icon goes by its name in `known`,
+ * else by its first. Lucide renames icons (Music is EighthNotes too since 1.98).
  */
-export function loadLucide(): Promise<LucideIcons> {
-  lucide ??= loadLucideAll().then((m) => {
-    const seen = new Set<unknown>()
-    const out: LucideIcons = {}
-    for (const [name, node] of Object.entries(m)) {
-      if (seen.has(node)) continue
-      seen.add(node)
-      out[name] = node
-    }
-    return out
-  })
-  return lucide
+export async function loadLucide(known: readonly string[] = []): Promise<LucideIcons> {
+  const names = new Map<IconNode, string>()
+  for (const [name, node] of Object.entries(await loadLucideAll()))
+    if (!names.has(node) || known.includes(name)) names.set(node, name)
+  return Object.fromEntries([...names].map(([node, name]) => [name, node]))
 }
 
 export { lucideMarkup }
