@@ -106,9 +106,10 @@ fn split_sections(code: &str) -> Vec<String> {
     sections
 }
 
-/// Each literal of a section in order: `Literal` text or a bare format character.
+/// A section in order: `Literal` text, what stands in `[…]`, or a bare format character.
 enum Piece {
     Literal(String),
+    Bracket(String),
     Char(char),
 }
 fn pieces(section: &str) -> Vec<Piece> {
@@ -127,11 +128,9 @@ fn pieces(section: &str) -> Vec<Piece> {
             '*' => {
                 chars.next();
             }
-            '[' => {
-                let inner: String = chars.by_ref().take_while(|q| *q != ']').collect();
-                out.push(Piece::Char('['));
-                out.push(Piece::Literal(format!("[{inner}]")));
-            }
+            '[' => out.push(Piece::Bracket(
+                chars.by_ref().take_while(|q| *q != ']').collect(),
+            )),
             _ => out.push(Piece::Char(c)),
         }
     }
@@ -159,10 +158,9 @@ fn text_section(sections: &[String], text: &str) -> String {
     let mut out = String::new();
     for piece in pieces(section) {
         match piece {
-            Piece::Literal(literal) if literal.starts_with('[') => {}
+            Piece::Bracket(_) => {}
             Piece::Literal(literal) => out.push_str(&literal),
             Piece::Char('@') => out.push_str(text),
-            Piece::Char('[') => {}
             Piece::Char(c) => out.push(c),
         }
     }
@@ -337,6 +335,8 @@ fn pattern_text(value: f64, sections: &[String]) -> Option<String> {
             Piece::Char(c) if c.is_ascii() => (c, c.to_string()),
             Piece::Char(c) => (' ', c.to_string()),
             Piece::Literal(text) => (' ', text),
+            // a colour, a currency or a condition: IronCalc's
+            Piece::Bracket(_) => return None,
         };
         pattern.push(c);
         out.push(text);
@@ -510,21 +510,19 @@ fn is_date_code(section: &str) -> bool {
     !placeholder
         && all.iter().any(|p| match p {
             Piece::Char(c) => matches!(c.to_ascii_lowercase(), 'y' | 'm' | 'd' | 'h' | 's' | 'e'),
-            Piece::Literal(l) => is_elapsed(l),
+            Piece::Bracket(inner) => is_elapsed(inner),
+            Piece::Literal(_) => false,
         })
 }
 
 fn is_elapsed_code(section: &str) -> bool {
     pieces(section)
         .iter()
-        .any(|p| matches!(p, Piece::Literal(l) if is_elapsed(l)))
+        .any(|p| matches!(p, Piece::Bracket(inner) if is_elapsed(inner)))
 }
 
-fn is_elapsed(literal: &str) -> bool {
-    let inner = literal
-        .trim_start_matches('[')
-        .trim_end_matches(']')
-        .to_ascii_lowercase();
+fn is_elapsed(inner: &str) -> bool {
+    let inner = inner.to_ascii_lowercase();
     !inner.is_empty()
         && ["h", "m", "s"]
             .iter()
@@ -571,15 +569,13 @@ fn date_text(value: f64, section: &str, date1904: bool) -> Option<String> {
                 .count()
         };
         match piece {
-            Piece::Literal(literal) if is_elapsed(literal) => {
-                let inner = literal[1..literal.len() - 1].to_ascii_lowercase();
-                let unit = inner.chars().next().unwrap();
+            Piece::Bracket(inner) if is_elapsed(inner) => {
+                let unit = inner.as_bytes()[0].to_ascii_lowercase() as char;
                 elapsed.push(unit);
                 tokens.push(Ok(Token::Elapsed(unit, inner.len())));
             }
-            Piece::Literal(literal) if literal.starts_with('[') => {}
+            Piece::Bracket(_) => {}
             Piece::Literal(literal) => tokens.push(Err(literal.clone())),
-            Piece::Char('[') => {}
             Piece::Char(c) => {
                 let c = *c;
                 let upper_rest: String = all[index..]
@@ -819,6 +815,22 @@ fn civil(days: i64, date1904: bool) -> (i64, i64, i64) {
 mod tests {
     use super::*;
     use serde_json::Value;
+
+    /// The same answers as textFunction's (display-text.test.ts, quoted units).
+    #[test]
+    fn quoted_units_are_text_never_an_elapsed_time() {
+        for (value, code, shown) in [
+            (0.5, "hh\"h\"mm", "12h00"),
+            (0.5, "hh\\hmm", "12h00"),
+            (0.5, "h\" h \"m\" m \"s\" s\"", "12 h 0 m 0 s"),
+            (1.5, "[h]\"h\"mm", "36h00"),
+            (0.5, "\"[h]\"hh", "[h]12"),
+            (7.0, "0\"h\"", "7h"),
+        ] {
+            let native = text(Ok(value), code, false);
+            assert_eq!(native.as_deref(), Some(shown), "{code}");
+        }
+    }
 
     #[test]
     fn text_agrees_with_the_editor_on_its_case_table() {

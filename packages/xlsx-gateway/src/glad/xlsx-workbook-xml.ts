@@ -138,16 +138,19 @@ export function definedNameSpans(xml: string): DefinedNameSpan[] {
   })
 }
 
-/** A defined name element, written with `prefix`; `body` is already escaped. */
+/** A defined name element, written with `prefix`; `body` is already escaped, `kept` are the
+ * attributes the name had (its comment). */
 export function definedNameMarkup(
   prefix: string,
   name: string,
   localSheetId: number | undefined,
   body: string,
+  kept: Iterable<readonly [string, string]> = [],
 ): string {
   const open = elementMarkup(prefix, 'definedName', [
     ['name', name],
     ['localSheetId', localSheetId === undefined ? undefined : String(localSheetId)],
+    ...[...kept].filter(([key]) => key !== 'name' && key !== 'localSheetId'),
   ]).slice(0, -2)
   return `${open}>${body}</${prefix ? `${prefix}:` : ''}definedName>`
 }

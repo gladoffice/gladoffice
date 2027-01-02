@@ -230,7 +230,8 @@ export interface ChromeActions {
   listFunctions(): readonly IFunctionInfo[]
   loadFunctionDescriptions(): Promise<void>
   createSubtotal(config: SubtotalConfig): string | null
-  createConsolidate(config: ConsolidateConfig): string | null
+  /// Waits for sources not loaded yet; `isOpen` says whether the dialog is still there then.
+  createConsolidate(config: ConsolidateConfig, isOpen: () => boolean): Promise<string | null>
   consolidateDefault(): string
   headerFooter(): HeaderFooterPair & { readonly error: string | null }
   applyHeaderFooter(result: HeaderFooterResult): string | null

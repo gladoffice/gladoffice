@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // Gradient fills of cells (docs/spec/editors/spreadsheet.md)
-import { ObjectMatrix } from '@univerjs/core'
+import { ObjectMatrix, type IColorStyle } from '@univerjs/core'
 import { afterEach, expect, it } from 'vitest'
 import { gradientBackground, gradientCss } from '../src/renderer/cell-gradient'
 import { CellGradientExtension } from '../src/renderer/cell-gradient-paint'
@@ -69,11 +69,17 @@ it('a theme color of a gradient is shown as its color and saved as the theme col
   expect(gradientCss(styleAt('A1').bg)).toBe(
     `linear-gradient(90deg,${saved.fillColor} 0%,#000000 100%)`,
   )
+  // a canvas takes no theme color
+  expect(painted(styleAt('A1').bg).slice(1, 3)).toEqual([
+    [0, saved.fillColor],
+    [1, '#000000'],
+  ])
 })
 
-it('the grid paints a gradient along its angle over the whole of a merged cell', () => {
+/** What the grid's canvas is told for A1:B1, one merged cell with this background. */
+function painted(background: unknown) {
+  const bg = background as IColorStyle
   const merged = { startRow: 0, startColumn: 0, endRow: 0, endColumn: 1 }
-  const bg = gradientBackground(gradient, '#6EA9EA')
   const calls: unknown[][] = []
   const ctx = {
     save: () => {},
@@ -86,7 +92,7 @@ it('the grid paints a gradient along its angle over the whole of a merged cell',
   }
   const skeleton = {
     stylesCache: {
-      background: { '#6EA9EA': new ObjectMatrix({ 0: { 0: '#6EA9EA' } }) },
+      background: { [bg.rgb!]: new ObjectMatrix({ 0: { 0: bg.rgb } }) },
     },
     worksheet: {
       getComposedCellStyle: () => ({ bg }),
@@ -106,7 +112,11 @@ it('the grid paints a gradient along its angle over the whole of a merged cell',
     undefined,
     { viewRanges } as unknown as Draw[4],
   )
-  expect(calls).toEqual([
+  return calls
+}
+
+it('the grid paints a gradient along its angle over the whole of a merged cell', () => {
+  expect(painted(gradientBackground(gradient, '#6EA9EA'))).toEqual([
     [60, 20, 60, 40],
     [0, '#92C4FC'],
     [1, '#4B8FD9'],

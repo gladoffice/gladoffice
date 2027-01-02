@@ -65,6 +65,7 @@ export async function drawEquation(
   if (!out || !('mathml' in out)) throw out?.error ?? new Error('Nothing to draw')
   await useMathFont()
   const probe = document.createElement('span')
+  probe.dataset.artboardPage = ''
   probe.style.cssText = `position:fixed;left:-99999px;top:0;visibility:hidden;display:inline-block;font-family:${MATH_FONT};font-size:${MATH_PX}px`
   // our own MathML from the LaTeX parser, as the dialog's preview shows it
   probe.innerHTML = trustedHtml(out.mathml)

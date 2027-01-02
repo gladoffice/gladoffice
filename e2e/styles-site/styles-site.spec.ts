@@ -956,7 +956,7 @@ test('templates come by category in a fixed order, ten or five at most each, sin
     '/?lang=en#/templates?style=art-deco',
   )
   // no category with two templates: one list, no heading
-  await page.goto('/styles/ukiyo-e')
+  await page.goto('/styles/bidriware')
   await expect(page.locator('section.templates .template-group')).toHaveCount(0)
   await expect(page.locator('section.templates h4')).toHaveCount(0)
   await expect(page.locator('section.templates .template-cards > li')).toHaveCount(4)

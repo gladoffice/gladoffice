@@ -576,8 +576,16 @@ body:has(.editor-panel:not([hidden]) > .editor-frame[data-editor-modal])::after 
   flex-shrink: 0;
 }
 @media (max-width: 480px) {
+  .install-hint {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
   .install-hint > .icon {
     display: none;
+  }
+  /* beside a long button the words had room for one or two a line */
+  .install-hint-text {
+    flex-basis: 100%;
   }
 }
 .template-search,

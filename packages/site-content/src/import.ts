@@ -9,10 +9,9 @@ import { dateFormat, localNow, writeDate } from './dates'
 import { BODY, newValues, readEntry, withoutEmpty, writeEntry } from './entry'
 import {
   entriesIn,
+  entryName,
   free,
-  localeOf,
   mediaAddress,
-  newEntryPath,
   newMediaPath,
   pathInLocale,
   shownIn,
@@ -172,6 +171,38 @@ export function codeFor(language: string, codes: string[]): string | undefined {
   )
 }
 
+/** whether the field takes it; what a person can mend in a text is no hindrance */
+const fits = (field: Field, value: unknown) =>
+  value != null && !problemsIn([{ ...field, localized: false }], { [field.name]: value }).length
+
+/** a language as the field has it */
+const wordFor = (field: Field, spoken: string) =>
+  [spoken, spoken.toLowerCase(), spoken.toLowerCase().split(/[-_]/)[0]].find((each) =>
+    fits(field, each),
+  )
+const languageField = ({ fields }: Collection) =>
+  fields.find(
+    (each) => !each.hidden && !each.readonly && NAMES.language.includes(each.name.toLowerCase()),
+  )
+
+/** the language an article is in: what its own field says counts more than `known` */
+export function languageOf(
+  collection: Collection,
+  values: unknown,
+  known?: string,
+): string | undefined {
+  const field = languageField(collection)
+  const said = field && isData(values) ? values[field.name] : undefined
+  const codes = collection.locales?.codes.map(({ code }) => code) ?? []
+  return (typeof said === 'string' && codeFor(said, codes)) || known
+}
+
+/** `values` of an article in another language */
+export function inLanguage(collection: Collection, values: Data, code: string): Data {
+  const field = languageField(collection)
+  return field ? { ...values, [field.name]: wordFor(field, code) } : values
+}
+
 export async function articleFrom(
   source: Source,
   collection: Collection,
@@ -222,10 +253,6 @@ export async function articleFrom(
     if (isNamed) delete start[field.name]
     else start[field.name] = made
   }
-  /** whether the field takes it; what a person can mend in a text is no hindrance */
-  const fits = (field: Field, value: unknown) =>
-    value != null && !problemsIn([{ ...field, localized: false }], { [field.name]: value }).length
-
   const files: Added[] = []
   const lost = { pictures: [...(source.lost ?? [])], details: [] as string[] }
   const pictures = new Map<string, Promise<string | undefined>>()
@@ -343,11 +370,7 @@ export async function articleFrom(
     date: () => written && format && writeDate((format.includes('HH') && clock) || written, format),
     description: () => wordsOf(said('description')) ?? info.description,
     author: (field) => (authors.length ? (field.list ? authors : authors.join(', ')) : undefined),
-    language: (field) =>
-      spoken &&
-      [spoken, spoken.toLowerCase(), spoken.toLowerCase().split(/[-_]/)[0]].find((each) =>
-        fits(field, each),
-      ),
+    language: (field) => spoken && wordFor(field, spoken),
     slug: () => wordsOf(said('slug')) ?? slugOf(title),
   }
   const filled = new Set<Role>()
@@ -393,22 +416,17 @@ export function articlePath(
   const entries = new Set(
     entriesIn(collection, paths).flatMap(({ path, locales }) => [path, ...Object.values(locales)]),
   )
-  const first = newEntryPath(
-    collection,
-    values,
-    now,
-    paths.filter((each) => !entries.has(each)),
-  )
-  const { path: bare, code } = localeOf(first, collection)
-  const mark = language ?? code
+  const name = entryName(collection, values, now, paths)
+  const others = paths.filter((each) => !entries.has(each))
+  const mark = languageOf(collection, values, language) ?? collection.locales?.default
   const placed = (path: string) => (mark ? pathInLocale(path, mark, collection) : path)
-  const there = paths.find((each) => each.toLowerCase() === placed(bare).toLowerCase())
+  const wanted = placed(free(name, others, collection)).toLowerCase()
   const also = [...beside]
   // two files do not replace one entry
-  const replaced = there && also.includes(there)
+  const there = paths.find((each) => each.toLowerCase() === wanted && !also.includes(each))
   return {
-    path: placed(free(bare, [...paths, ...also], collection)),
-    ...(there && !replaced ? { there } : {}),
+    path: placed(free(name, [...paths, ...also], collection)),
+    ...(there ? { there } : {}),
   }
 }
 
@@ -461,12 +479,21 @@ export function articleText(
 export function overOld(old: Data, made: Data, collection: Collection, start: Data = {}): Data {
   const { date, draft } = placesOf(collection)
   const stays = [date?.name, 'slug']
+  const own = Object.entries(made).filter(([name, value]) => {
+    const has = old[name] != null && old[name] !== ''
+    if (name === draft?.name || (has && stays.includes(name))) return false
+    return !(name in start && same(value, start[name]))
+  })
+  return over(old, Object.fromEntries(own))
+}
+
+/** `made` over `old` at every depth, but for what it leaves empty */
+function over(old: Data, made: Data): Data {
   const values = { ...old }
   for (const [name, value] of Object.entries(made)) {
-    const has = old[name] != null && old[name] !== ''
-    if (value == null || value === '' || name === draft?.name) continue
-    if ((has && stays.includes(name)) || (name in start && same(value, start[name]))) continue
-    values[name] = isData(value) && isData(old[name]) ? { ...old[name], ...value } : value
+    const was = old[name]
+    if (value != null && value !== '')
+      values[name] = isData(value) && isData(was) ? over(was, value) : value
   }
   return values
 }

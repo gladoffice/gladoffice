@@ -235,6 +235,11 @@ export function applyDefinedNamesState(workbookXml: string, state: DefinedNamesS
   const keyOf = (name: string, scope: number | undefined) => `${name}\u0000${scope ?? -1}`
   const preserved = new Set(state.preserveNames.map((entry) => keyOf(entry.name, entry.sheetIndex)))
   const existing = definedNameSpans(workbookXml)
+  const attributes = new Map(
+    existing
+      .filter((element) => !isUnmodeledDefinedName(element))
+      .map((element) => [keyOf(element.name, element.localSheetId), element.attributes]),
+  )
   const seen = new Set<string>()
   for (const entry of state.names) {
     validateName(entry.name)
@@ -272,6 +277,7 @@ export function applyDefinedNamesState(workbookXml: string, state: DefinedNamesS
             name,
             sheetIndex,
             escapeXmlText(withFutureFunctionMarkers(joinLongTexts(formula.replace(/^=/, '')))),
+            attributes.get(keyOf(name, sheetIndex)),
           ),
         )
         .join(''),

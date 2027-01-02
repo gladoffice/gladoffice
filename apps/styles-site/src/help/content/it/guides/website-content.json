@@ -10,7 +10,7 @@
       "steps": [
         {
           "title": "Aprire Contenuto del sito web",
-          "text": "Nell’app [Sito web e app](apps/site), scegli File ` **Collega un sito web…**, poi **Ho già un sito web**."
+          "text": "Nell’app [Sito web e app](apps/site), scegli File › **Collega un sito web…**, poi **Ho già un sito web**."
         },
         {
           "title": "Collegarsi a GitHub",
@@ -76,7 +76,7 @@
           "text": "Prima del salvataggio, per ogni file vengono indicati gli elementi che un articolo non può contenere, come commenti, colori del testo o colonne. Puoi quindi salvare tutti gli articoli come bozze o pubblicarli insieme."
         },
         {
-          "text": "Nell’[app Documento](apps/doc), File ` **Pubblica come articolo…** fa lo stesso con il documento aperto, anche se non l’hai salvato. Il documento rimane com’è."
+          "text": "Nell’[app Documento](apps/doc), File › **Pubblica come articolo…** fa lo stesso con il documento aperto, anche se non l’hai salvato. Il documento rimane com’è."
         }
       ]
     },

@@ -114,6 +114,28 @@ it('--values changes one field of a group in an entry that is replaced, and not 
   expect(site.github.files()['posts/bread.md']).toContain('seo:\n  label: new\n  id: 123\n')
 })
 
+it('--replace takes no word of a title for a language, and keeps what is inside a group', async () => {
+  const group =
+    '      - { name: seo, type: object, fields: [{ name: social, type: object, fields: [{ name: title, type: string }, { name: image, type: string }] }] }\n'
+  const make =
+    '---\ntitle: Make\ntag: old\nseo:\n  social:\n    title: Old\n    image: /a.png\n---\n\nOld.\n'
+  site.github.push({
+    '.pages.yml': CONFIG.replace('      - { name: body', `${group}      - { name: body`).replace(
+      "    filename: '{primary}.md'\n",
+      "    filename: '{primary}.md'\n    i18n: { locales: [en, it], scheme: files, path: { type: filename, position: suffix, separator: '-', default: omit } }\n",
+    ),
+    'posts/make.md': make,
+  })
+  const it = await add(file('it.md', '# Make It\n\nNew.\n'), '--replace', ...tagged(), '--json')
+  expect(it.code, it.stdout).toBe(0)
+  expect(site.github.files()['posts/make.md']).toBe(make)
+  expect(it.json().detail.added[0].path).toBe('posts/make-it-2.md')
+  const page = file('make.md', '---\ntitle: Make\nseo:\n  social:\n    title: New\n---\nNew.\n')
+  const made = await add(page, '--replace', '--json')
+  expect(made.code, made.stdout).toBe(0)
+  expect(site.github.files()['posts/make.md']).toContain('    title: New\n    image: /a.png\n')
+})
+
 it('a picture that --values takes out of the text is not committed', async () => {
   const values = file('none.json', '{ "tag": "news", "body": "Warm." }')
   const made = await add(join(dir, 'bread.md'), '--values', values, '--json')

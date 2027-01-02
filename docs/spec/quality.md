@@ -2964,7 +2964,11 @@ both presets, the LCP target`.
   an editor is active and cancels pending idle loads; returning Home still loads its
   daily cards and opens previews normally. Visible cards start loading their template before the page-renderer
   chunk, and mount live previews in separate tasks, each after a paint of the one before, so
-  that the first card's picture does not wait for the row and its fonts; offscreen cards keep
+  that the first card's picture does not wait for the row and its fonts. A card asks for the font
+  files of what it shows before its turn, not as it is drawn: each frame in which a file arrives
+  lays out all of Home again, so a row's files come together (`the font files of what a card shows
+are asked for before its turn to draw`). Not with Chinese, Japanese or Korean text, whose fonts
+  have too many files for it to help. Offscreen cards keep
   their fixed-size palette placeholders (`previews ready together are drawn one a frame, and a
 card out of view takes no frame`, `packages/artboard/src/gallery/TemplateCard.test.ts`). PDF reserves its sidebar and stage while the
   first document loads; its chrome gets a separate task before opening the file.

@@ -511,7 +511,8 @@ From the documents-and-sheets trial (2026-12-11). No feature switch: these fix e
   know of it: names, sources, copied, renamed and deleted sheets are those of a file that never had
   the PivotTable. A removal is named by its part, which no rename changes. As in Excel its charts
   stay as ordinary charts: their series hold their last values in place of references to the cleared
-  cells. A slicer goes with the last PivotTable it filters. One that a timeline filters, alone or
+  cells. Categories of several levels become one label each, `East - Ann`, as the format has levels
+  only for cells. A slicer goes with the last PivotTable it filters. One that a timeline filters, alone or
   with others, is refused at the delete, and by the save. Acceptance: `deletePivot takes the
 PivotTable, its cache and its cells`, `deletePivot leaves the cells beside the report filters`, `a
 deleted PivotTable is nothing to the rest of its save` (`packages/cli/tests/xlsx-trial-ops.test.ts`),
@@ -1037,11 +1038,12 @@ never both.
 
 - One model, `packages/sheets-core/src/filter-conditions.ts`: `customFilters` turns the op's
   conditions into the custom filters the dialog applies and the gateway saves
-  (`<customFilters>`), and `customFiltersMatch` decides a row's visibility the way the
-  editor's filter does (Univer's custom filters): `equal` matches text with `*` and `?`
-  wildcards, letter case ignored; `notEqual` with a number compares numbers, with text the
-  text; the four comparisons compare numbers with a number and texts with a text, in the order
-  Sort has. The CLI hides the rows it fails, as the editor does.
+  (`<customFilters>`), and `customFiltersMatch` decides a row's visibility, in the grid and in
+  the CLI: `equal` matches text with `*` and `?` wildcards, letter case ignored, and a number
+  with its value; `notEqual` shows what `equal` leaves out, a code (`001`) too, and not equal to
+  a space is "not blank", as Excel writes it; the four comparisons compare numbers with a number
+  and texts with a text, in the order Sort has. Each of two conditions is asked by itself, so a
+  size may stand beside an equality.
 - The sheet's own filter and each table's are set, changed, cleared and reapplied one by one, with
   `tableName` where several fit (editors/spreadsheet-screen.md, The filters of a sheet and its
   tables). `setFilter` inside a table covers all its rows and never its totals row, as the table's
@@ -1053,6 +1055,9 @@ Acceptance (test names):
 
 - `packages/sheets-core/tests/filter-conditions.test.ts › matches the editor's custom
 filter on numbers, text and wildcards`.
+- `apps/sheets/tests/dialog-results.test.ts › a code is a text, and a size may stand beside an
+equality, as in the saved file`, `a filter that something else refuses is said, not reported as
+applied` (the Advanced Filter dialog then stays open).
 - `apps/sheets/tests/editor-ops-data.test.ts › set_filter_criteria with conditions filters
 by a comparison in grid and save with undo`.
 - `packages/cli/tests/xlsx-gateway-ops.test.ts › filters by condition: amount > 100 hides

@@ -11,6 +11,7 @@ import type { CanonicalPdf, Value } from '../pdfdoc/compact';
 import { xmpStreams } from '../pdfdoc/scrub';
 import { isText, readText } from '../pdfdoc/stringSecurity';
 import { fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
+import { parseOps } from '../text/pdfdoc/contentOps';
 import { decodeFormContent } from '../text/pdfdoc/formContent';
 import { PdfDocument } from './document';
 import { readMetadata } from './metadata';
@@ -86,6 +87,27 @@ function hasOwnText(picture: string): boolean {
   const block = at < 0 ? '' : picture.slice(at + 4, at + 2 + size);
   const numbers = block.startsWith('Exif\0\0') && onlyNumbers(block.slice(6));
   return PICTURE_DATA.test(numbers ? picture.replace(block, '') : picture);
+}
+
+/** Whether a picture written into the drawing `num` (BI … EI) may hold words of its own; null when
+ * that cannot be read. */
+function inlineOwnText(pdf: CanonicalPdf, num: number): boolean | null {
+  try {
+    const drawing = decodeFormContent(pdf, pdf.object(num));
+    if (!drawing.includes('/DCT')) return false;
+    let start = 0;
+    return parseOps(drawing, true).some(({ op, start: at, end }) => {
+      if (op === 'BI') start = at;
+      if (op !== 'EI') return false;
+      const picture = drawing.slice(start, end);
+      const head = picture.slice(0, picture.search(/\sID\s/));
+      // under another filter its bytes are not read, as with a picture object
+      const packed = /\/F(?:ilter)?\s*\[\s*\/\w+\s*\//.test(head);
+      return head.includes('/DCT') && (packed || hasOwnText(picture));
+    });
+  } catch {
+    return null;
+  }
 }
 
 /** One form for every way to write the same words; PDFium's hyphen at a line's end is U+0002. */
@@ -178,13 +200,16 @@ function searchObjects(pdf: CanonicalPdf, look: Look, miss: Say<void>) {
       // a spreadsheet's export doubles the quotes of a cell
       if (text !== null) look(text.replaceAll('""', '"'), place);
       else miss(place, file);
-    } else if (get(value, 'BBox')) forms.set(num, item);
-    else if (get(value, 'Width')) {
+    } else if (key === 'Contents' || get(value, 'BBox')) {
+      if (get(value, 'BBox')) forms.set(num, item);
+      const says = inlineOwnText(pdf, num);
+      if (says !== false) miss(says ? 'properties' : place);
+    } else if (get(value, 'Width')) {
       pictures.add(num);
       const filters = JSON.stringify(resolveValue(pdf, get(value, 'Filter')) ?? '');
       const says = () => filters.includes(',{') || hasOwnText(toLatin1(stream!));
       if (/DCT|JPX/.test(filters) && says()) miss('properties');
-    } else if (key !== 'Contents' && !DRAWS.some((entry) => get(value, entry))) miss(place);
+    } else if (!DRAWS.some((entry) => get(value, entry))) miss(place);
   };
 
   const pages = new Map([...pageNumbers(pdf)].map((num, index) => [num, index + 1]));

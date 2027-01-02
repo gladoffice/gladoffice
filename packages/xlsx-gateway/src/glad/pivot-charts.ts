@@ -76,11 +76,34 @@ const literal = (series: string) =>
         const points = cache.exec(ref)?.[1]
         if (points === undefined) return all
         const tag = `${prefix}${kind === 'num' ? 'num' : 'str'}Lit`
-        // of several levels the first is the one beside the axis
-        const level = new RegExp(`<${prefix}lvl>([\\s\\S]*?)</${prefix}lvl>[\\s\\S]*`)
-        return `<${tag}>${points.replace(level, '$1')}</${tag}>`
+        return `<${tag}>${kind === 'multiLvlStr' ? oneLevel(points, prefix) : points}</${tag}>`
       },
     )
+
+/** Labels of several levels as one, "East - Ann", like those of our own PivotCharts
+ *  (pivot-chart.ts): the format has levels only for references to cells. */
+function oneLevel(points: string, prefix: string): string {
+  const level = new RegExp(`<${prefix}lvl>([\\s\\S]*?)</${prefix}lvl>`, 'g')
+  const point = new RegExp(
+    `<${prefix}pt\\b[^>]*?\\bidx="(\\d+)"[^>]*>\\s*<${prefix}v>([^<]*)</${prefix}v>`,
+    'g',
+  )
+  // the file has the level beside the axis first; an outer label holds until the next one
+  const [inner, ...outer] = [...points.matchAll(level)].map(
+    ([, own]) => new Map([...own!.matchAll(point)].map(([, at, text]) => [Number(at), text!])),
+  )
+  if (!inner) return points
+  const held: string[] = outer.map(() => '')
+  const indexes = [...new Set([inner, ...outer].flatMap((labels) => [...labels.keys()]))]
+  const labels = indexes
+    .sort((a, b) => a - b)
+    .map((at) => {
+      outer.forEach((own, depth) => (held[depth] = own.get(at) ?? held[depth]!))
+      const text = [inner.get(at), ...held].filter(Boolean).reverse().join(' - ')
+      return `<${prefix}pt idx="${at}"><${prefix}v>${text}</${prefix}v></${prefix}pt>`
+    })
+  return points.slice(0, points.search(level)) + labels.join('')
+}
 
 /** The workbook's PivotTables by `sheet!name`, each with its sheet and its part. */
 async function pivotTables(reader: WorkbookReader) {

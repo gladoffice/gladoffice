@@ -305,9 +305,23 @@
       display: inline;
     }
 
+    /* beside open panels or on a tablet the views fold into More first, then the size is cut:
+       the zoom buttons at the end stay in the window */
     .views {
       order: 0;
       flex: 1;
+      min-width: 1.75rem;
+    }
+
+    .pages-toggle {
+      flex: none;
+    }
+
+    .page-size {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .views :global(.gladoffice-toolbar-overflow) {

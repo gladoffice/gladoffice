@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/editors/spreadsheet-screen.md, A new PivotTable: deleting one, new or the file's.
 import { readChartAxes } from '@gladoffice/sheets-core/chart-axes'
-import { parsePivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
+import { strToU8, zipSync } from 'fflate'
 import { afterAll, afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { applyChangePlan, planFromOps } from '../src/renderer/op-executor'
 import type { PivotFieldPicker, SlicerUiState } from '../src/renderer/panel-models'
@@ -17,6 +17,7 @@ import { sheetPivots } from '../src/renderer/sheet-pivots'
 import { t } from '../src/renderer/i18n/locale'
 import { handleInsertChart, type VisualActionContext } from '../src/renderer/visual-actions'
 import type { WorkbookFile } from '../src/shared/desktop-api'
+import { readPivot } from '../src/web/pivot-reading'
 import { editWorkbook, madeWorkbook } from './helpers/edit-workbook'
 import { InProcessWorker } from './helpers/in-process-worker'
 import { settle } from './ribbon-ops-harness'
@@ -90,17 +91,21 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-/** The PivotTable of the saved file, opened again. */
-const reopen = async (more: { timeline?: boolean } = {}) => {
-  const { bytes, parts } = await f.saved()
+/** The PivotTable of the saved file, opened again; `change` gives parts of it another text. */
+const reopen = async (
+  change: (parts: Record<string, string>) => Record<string, string> = () => ({}),
+) => {
+  const { parts } = await f.saved()
+  const files = Object.entries({ ...parts, ...change(parts) })
+  const bytes = zipSync(Object.fromEntries(files.map(([name, text]) => [name, strToU8(text)])))
   f.dispose()
   await open(bytes)
   const file = await client.open<WorkbookFile>(bytes)
   await readChartAxes(file.visuals, (paths) => client.readEntries(bytes, paths))
   f.state.file.visuals.push(...file.visuals.map((one) => ({ ...one, sheetId: 'data' })))
   await client.close(file.sessionId)
-  const definition = parsePivotDefinition(parts[PIVOT]!, parts[CACHE]!)
-  f.state.pivotDefinitions.set(PIVOT, { ...definition, ...more })
+  const definition = await readPivot(client, bytes, { path: PIVOT, cachePath: CACHE }, false)
+  f.state.pivotDefinitions.set(PIVOT, definition)
   f.state.file.sheets[0]!.pivotTables[0]!.name = definition.name
 }
 const insertChart = async () => {
@@ -196,6 +201,32 @@ it('a PivotChart of the file keeps its values, on screen and in the file', async
   expect(again.parts[CHART]).toContain('<c:pivotSource>')
 })
 
+it('a PivotChart of the file keeps both levels of its categories, on screen and in the file', async () => {
+  await insertChart()
+  const level = (...labels: string[]) =>
+    `<c:lvl>${labels.map((text, at) => `<c:pt idx="${at}"><c:v>${text}</c:v></c:pt>`).join('')}</c:lvl>`
+  await reopen((parts) => ({
+    [CHART]: parts[CHART]!.replace(
+      /<c:cat>[\s\S]*?<\/c:cat>/,
+      '<c:cat><c:multiLvlStrRef><c:f>Data!$E$2:$F$3</c:f><c:multiLvlStrCache><c:ptCount val="2"/>' +
+        `${level('East', 'West')}${level('Europe')}</c:multiLvlStrCache></c:multiLvlStrRef></c:cat>`,
+    ),
+  }))
+  await clear('F1:G4')
+  expect(f.state.file.visuals[0]!.chart!.series[0]).toMatchObject({
+    categories: ['East', 'West'],
+    categoryGroups: [{ label: 'Europe', start: 0, end: 2 }],
+  })
+  const { parts } = await f.saved()
+  expect(points(parts[CHART]!)).toEqual([
+    'Sum of Sales',
+    'Europe - East',
+    'Europe - West',
+    '1',
+    '4',
+  ])
+})
+
 it('a PivotChart of the file keeps what the last refresh gave it', async () => {
   await insertChart()
   await reopen()
@@ -240,7 +271,16 @@ it('the cells beside its report filters stay', async () => {
 })
 
 it('one that a timeline of the file filters is not deleted', async () => {
-  await reopen({ timeline: true })
+  const rels = 'xl/_rels/workbook.xml.rels'
+  await reopen((parts) => ({
+    [rels]: parts[rels]!.replace(
+      '</Relationships>',
+      '<Relationship Id="rIdTimeline" Type="http://schemas.microsoft.com/office/2011/relationships/timelineCache" Target="timelineCaches/timelineCache1.xml"/>$&',
+    ),
+    'xl/timelineCaches/timelineCache1.xml':
+      '<timelineCacheDefinition xmlns="http://schemas.microsoft.com/office/spreadsheetml/2010/11/main" name="NativeTimeline_Date" sourceName="Date">' +
+      `<pivotTables><pivotTable tabId="1" name="${/ name="([^"]*)"/.exec(parts[PIVOT]!)![1]}"/></pivotTables></timelineCacheDefinition>`,
+  }))
   const before = cells('F1:G4')
   await clear('F1:G4')
   expect(f.messages.at(-1)).toBe(t('appPivotCellNoEdit'))

@@ -44,10 +44,6 @@ export function installFormatFilters(view: ConditionalFormattingViewModel) {
   }
 }
 
-/// Greater than "Apple": Univer lets no text through such a condition.
-const asksOrder = ({ operator = '', val }: { operator?: string; val: string | number }) =>
-  /^[gl]/.test(operator) && Number.isNaN(Number(val))
-
 type Tested = {
   _criteria: FileFilterColumn
   _worksheet: Worksheet
@@ -61,8 +57,6 @@ const generate = own._generateFilterFn
 own._generateFilterFn = function () {
   generate.call(this)
   const { file, date1904, filters, customFilters, color } = this._criteria
-  const conditions: { operator?: string; val: string | number }[] =
-    customFilters?.customFilters ?? []
   if (color) {
     this._filterBy = FilterBy.COLORS
     const auto = color.key === 'cl' ? '#000000' : undefined
@@ -75,10 +69,12 @@ own._generateFilterFn = function () {
   } else if (filters && date1904 !== undefined) {
     const listed = new Set(filters.filters?.map(plain))
     this._filterFn = (value) => (value ? listed.has(plain(String(value))) : !!filters.blank)
-  } else if (conditions[0] && conditions.every(asksOrder)) {
+  } else if (customFilters) {
+    // Univer reads a code (001) as a number and lets no text through a greater or less than
+    const conditions: { operator?: string; val: string | number }[] = customFilters.customFilters
     const customs = {
-      and: !!customFilters!.and,
-      filters: conditions.map(({ operator, val }) => ({
+      and: !!customFilters.and,
+      filters: conditions.map(({ operator = 'equal', val }) => ({
         operator: operator as FilterOperator,
         val: String(val),
       })),

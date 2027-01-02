@@ -51,6 +51,8 @@ describe('measureMarkupBBox', async () => {
     await withStubbedBBox(() => {
       expect(measureMarkupBBox('<rect/>', rect)).toEqual({ x: 1, y: 2, width: 3, height: 4 })
       const host = document.body.querySelector(':scope > svg')!
+      // texts are as wide as on the canvas, without the interface's space between scripts
+      expect(host.getAttribute('style')).toContain('text-autospace:no-autospace')
       expect(host.innerHTML).not.toContain('script')
       expect(host.innerHTML).not.toContain('onerror')
       expect(host.innerHTML).not.toContain('onbegin')

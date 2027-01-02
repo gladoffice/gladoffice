@@ -532,4 +532,9 @@
       white-space: normal;
     }
   }
+  @media (max-width: 760px), (pointer: coarse) {
+    summary {
+      padding-block: 11px;
+    }
+  }
 </style>

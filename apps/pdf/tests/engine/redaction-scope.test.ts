@@ -193,11 +193,24 @@ it('a field or note goes only when it holds the marked words as whole words, and
   expect(await contents(saved)).toEqual(['Truest of all']);
   expect(readFields(saved, 0).map((field) => field.name)).toEqual(['Superlative']);
   saved.dispose();
-  // a name that holds the words is not said
+  // the words in a name are not said
   expect(done.warnings).toContainEqual({
     code: 'redacted_fields_and_notes',
-    message: expect.stringMatching(/marked words: notes on page 1, the form field "Answer"$/),
+    message: expect.stringMatching(
+      /marked words: notes on page 1, the form field "Answer", the form field "A … name"$/,
+    ),
   });
+});
+
+it('a field named as the marked words is told as a field, not as the notes of its page', async () => {
+  const doc = await PdfDocument.open(await makeFixture('text'));
+  note(doc, 'Keep this note');
+  const rect = { left: 50, bottom: 200, right: 200, top: 230 };
+  createField(doc, 0, { type: FIELD.TEXTFIELD, name: 'True', value: 'True', rect });
+  markTextRedaction(doc, 0, characterQuads(doc, 'True'));
+  expect((await applyRedactions(doc, { phrases: ['True'] })).removed).toEqual(['…']);
+  expect(await contents(doc)).toEqual(['Keep this note']);
+  doc.dispose();
 });
 
 it('whole words end at letters and digits, but in a script without spaces anywhere', () => {

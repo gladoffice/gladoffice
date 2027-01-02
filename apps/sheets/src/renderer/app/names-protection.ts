@@ -87,10 +87,13 @@ export function namesProtection(deps: NamesProtectionDeps) {
         if (action.kind === 'remove') {
           target.delete()
         } else {
+          const ref = action.ref.replace(/^=/, '')
+          const shown = nameAtActiveCell(runtime, target.getFormulaOrRefString()).replace(/^=/, '')
+          if (action.name === action.originalName && ref === shown) return null
           if (action.name.toLowerCase() !== action.originalName.toLowerCase())
             refuseTakenDefinedName(runtime, state, action.name, action.scopeSheetId ?? undefined)
           if (action.name !== action.originalName) target.setName(action.name)
-          target.setRef(nameAtActiveCell(runtime, action.ref.replace(/^=/, ''), -1))
+          if (ref !== shown) target.setRef(nameAtActiveCell(runtime, ref, -1))
         }
       }
     } catch (error: unknown) {

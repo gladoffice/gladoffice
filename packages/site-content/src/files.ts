@@ -3,7 +3,7 @@
 // (docs/spec/site-content.md, 5).
 import { articleFile } from '@gladoffice/platform/github-place'
 import type { Collection, Field, Locales, Media } from './config'
-import { valueAt } from './data'
+import { isData, valueAt } from './data'
 import { projectAt } from './project'
 
 const nameOf = (path: string) => path.slice(path.lastIndexOf('/') + 1)
@@ -125,18 +125,23 @@ export function shownValue(
 /**
  * `stem-2.md` when `stem.md` is there already, in any language of `content`: what is free in one alone would
  * become a translation of the other entry. Both paths are without a language's mark. Upper and lower case are
- * one name on many disks.
+ * one name on many disks. A name the website would take for another language's (`make-it.md`, Italian) is not free.
  */
 export function free(path: string, taken: Iterable<string>, content?: Placed): string {
   const names = new Set([...taken].map((each) => each.toLowerCase()))
-  const codes = content?.locales?.codes ?? []
+  const { codes = [], place, default: main } = content?.locales ?? {}
   const isTaken = (each: string) =>
     [each, ...codes.map(({ code }) => pathInLocale(each, code, content!))].some((one) =>
       names.has(one.toLowerCase()),
     )
+  // a folder is no part of the name: no number would change it
+  const isMarked = (each: string) =>
+    !!place?.omit && /fix$/.test(place.at) && localeOf(each, content!).code !== main
   const [stem, extension] = split(nameOf(path))
+  const first = place?.at === 'prefix' && isMarked(path)
   let made = path
-  for (let i = 2; isTaken(made); i++) made = `${folderOf(path)}${stem}-${i}${extension}`
+  for (let i = 2; isTaken(made) || isMarked(made); i++)
+    made = folderOf(path) + (first ? `${i}-${stem}` : `${stem}-${i}`) + extension
   return made
 }
 
@@ -147,6 +152,19 @@ export function newEntryPath(
   now: string,
   taken: Iterable<string>,
   /** a name the person wrote */
+  name?: string,
+): string {
+  const { locales } = collection
+  const own = free(entryName(collection, values, now, taken, name), taken, collection)
+  return locales ? pathInLocale(own, locales.default, collection) : own
+}
+
+/** what a new entry is called before its language's mark, whether the name is free or not */
+export function entryName(
+  collection: Collection,
+  values: unknown,
+  now: string,
+  taken: Iterable<string>,
   name?: string,
 ): string {
   const [year, month, day, hour, minute, second] = now.split(/[-T:]/)
@@ -172,10 +190,7 @@ export function newEntryPath(
   if (nameOf(template) !== `index${extension}`)
     parts.push(articleFile(framework, parts.pop() ?? `untitled${extension}`))
   const file = (collection.subfolders ? parts : parts.slice(-1)).join('/')
-  const path = [collection.path, file].filter(Boolean).join('/')
-  const { locales } = collection
-  const own = free(path, taken, collection)
-  return locales ? pathInLocale(own, locales.default, collection) : own
+  return [collection.path, file].filter(Boolean).join('/')
 }
 
 /**
@@ -201,14 +216,14 @@ export function mediaAddress(path: string, { input, output }: Media): string | u
   return `${output}/${path.slice(root.length)}`
 }
 
-/** whether a text has an address as a whole, not as the start or the end of another file's */
-function mentions(text: string, address: string): boolean {
+/** an address as a whole in a text, not as the start or the end of another file's */
+function mentionOf(address: string): RegExp {
   const own = [address, encodeURI(address)].map((each) =>
     each.replace(/[$()*+.?[\\\]^{|}]/g, '\\$&'),
   )
   const before = String.raw`(?:(?<=://[^\s/]+)|(?<![\p{L}\p{N}_%~-]))`
   const after = String.raw`(?![.-]*[\p{L}\p{N}_%~+@$/])`
-  return new RegExp(`${before}(?:${own.join('|')})${after}`, 'u').test(text)
+  return new RegExp(`${before}(?:${own.join('|')})${after}`, 'gu')
 }
 
 /** those of `files` that a text shows, by their addresses in the libraries */
@@ -220,9 +235,45 @@ export const shownIn = <T extends { path: string }>(
   files.filter(({ path }) =>
     media.some((each) => {
       const address = mediaAddress(path, each)
-      return address && mentions(text, address)
+      return address && mentionOf(address).test(text)
     }),
   )
+
+/**
+ * Pictures right before they are saved: one whose path is `taken` by now gets another, and `renamed` gives what
+ * was written of it (values, a text) the new address.
+ */
+export function freed<T extends { path: string }>(
+  files: T[],
+  taken: string[],
+  media: Media[],
+): { files: T[]; renamed: <V>(value: V) => V } {
+  const names = new Set(taken.map((each) => each.toLowerCase()))
+  const own = files.map(({ path }) => path)
+  const moves: ((text: string) => string)[] = []
+  const made = files.map((file) => {
+    if (!names.has(file.path.toLowerCase())) return file
+    const path = free(file.path, [...taken, ...own])
+    own.push(path)
+    for (const each of media) {
+      const [was, now] = [mediaAddress(file.path, each), mediaAddress(path, each)]
+      if (was && now)
+        moves.push((text) =>
+          text.replace(mentionOf(was), (found) => (found === was ? now : encodeURI(now))),
+        )
+    }
+    return { ...file, path }
+  })
+  const renamed = (value: unknown): unknown =>
+    typeof value === 'string'
+      ? moves.reduce((text, move) => move(text), value)
+      : Array.isArray(value)
+        ? value.map(renamed)
+        : isData(value)
+          ? Object.fromEntries(Object.entries(value).map(([key, each]) => [key, renamed(each)]))
+          : value
+  return { files: made, renamed: <V>(value: V) => (moves.length ? (renamed(value) as V) : value) }
+}
 
 /** The file in the repository of an address an entry has; none for one elsewhere. */
 export function mediaPath(address: string, media: Media[]): string | undefined {

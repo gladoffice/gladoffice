@@ -49,8 +49,10 @@ it('the equation over close dates has the terms that count there, and only those
   expect(cubic).toMatch(/^y = x³ - 135000(\.\d+)?x² \+ 6075\d{6}(\.\d+)?x - 9112\d{10}(\.\d+)?$/)
   expect(fit).toBe('1.0000')
   expect(over(3, (x) => 2 * x)).toEqual(['y = 2x', '1.0000'])
+  // one digit, too few to calculate with, is what Excel's General format shows too: "4E-06x^6" in
+  // https://learn.microsoft.com/en-us/answers/questions/4998613
   expect(over(3, (x) => (x * (x - 45000) ** 2) / 45000, { intercept: 0 })).toEqual([
-    'y = 2E-5x³ - 2x² + 45000x',
+    'y = 2E-05x³ - 2x² + 45000x',
     '1.0000',
   ])
 })
@@ -59,6 +61,7 @@ it('a level line explains nothing of values that differ', () => {
   expect(said(line('linear'), points([1, 2, 3], [1, 2, 1]))).toEqual(['y = 1.3333', '0.0000'])
   expect(said(line('linear'), points([1, 2, 3], [0.1, 0.1, 0.1]))).toEqual(['y = 0.1', '1.0000'])
   expect(said(line('linear', { intercept: 0 }), points([1, 2, 3], [5, 5, 5]))[1]).toBe('0.0000')
+  expect(said(line('exp'), points([1, 2, 3], [1, 1, 1]))[0]).toBe('y = 1e^(0x)')
 })
 
 it('a moving average begins at the point that fills its period', () => {

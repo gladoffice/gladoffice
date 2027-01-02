@@ -146,7 +146,7 @@ export async function add(call: Call): Promise<CommandResult> {
       })
       const { path: free, there } = articlePath(
         collection,
-        { ...made.values, ...given },
+        changing(() => withGiven(given, made.values, collection)),
         now,
         paths,
         { language: made.language, beside },

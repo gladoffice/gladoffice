@@ -3,7 +3,7 @@
 // language (docs/spec/tools.md, The page). jsdom has no Worker: the work runs inline.
 import { fireEvent } from '@testing-library/dom'
 import { flushSync, type Component } from 'svelte'
-import { afterEach, beforeEach, expect, it } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { setLanguage } from '../../src/i18n/runtime.svelte'
 import Calculator from '../../src/tools/calculator/Tool.svelte'
 import Dates from '../../src/tools/dates/Tool.svelte'
@@ -19,6 +19,7 @@ beforeEach(() => {
 })
 afterEach(async () => {
   await cleanup()
+  vi.useRealTimers()
   await setLanguage('en')
 })
 
@@ -60,14 +61,15 @@ it('what a button did to a text can still be taken back', async () => {
 })
 
 it('a date that was chosen is there again, and one that was not is the day of the visit', async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2027, 0, 1, 23, 59) })
   open(Dates, '#/tools/dates?tab=age&place=US')
-  const [, on] = fields()
-  const today = on!.value
+  expect(fields()[1]!.value).toBe('01/01/2027')
   await input(fields()[0]!, '02/29/2000')
   fireEvent.change(fields()[0]!)
   await cleanup()
+  vi.setSystemTime(new Date(2027, 0, 2, 0, 1))
   open(Dates, '#/tools/dates?tab=age&place=US')
-  expect(fields().map(({ value }) => value)).toEqual(['02/29/2000', today])
+  expect(fields().map(({ value }) => value)).toEqual(['02/29/2000', '01/02/2027'])
 })
 
 it('a number keeps its value when the language changes, in the new one’s form', async () => {

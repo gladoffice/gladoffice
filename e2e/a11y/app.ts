@@ -107,11 +107,13 @@ export async function checkPart(page: Page, where: string, only: string): Promis
   const part = frame.locator(only).first()
   report('-aria', { where, tree: await part.ariaSnapshot() })
 
-  await part.evaluate((root) =>
-    [root as HTMLElement, ...root.querySelectorAll<HTMLElement>('*')]
+  await part.evaluate((root) => {
+    // an element that stays from the part before would end the walk at once
+    for (const el of document.querySelectorAll('[data-seen]')) el.removeAttribute('data-seen')
+    ;[root as HTMLElement, ...root.querySelectorAll<HTMLElement>('*')]
       .find((el) => el.tabIndex >= 0 && !el.matches(':disabled') && el.checkVisibility())
-      ?.focus(),
-  )
+      ?.focus()
+  })
   // the click that opened the part hides the ring; a key shows it
   await page.keyboard.press('Tab')
   await page.keyboard.press('Shift+Tab')

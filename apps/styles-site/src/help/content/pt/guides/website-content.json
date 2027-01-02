@@ -10,7 +10,7 @@
       "steps": [
         {
           "title": "Abrir Conteúdo do site",
-          "text": "No aplicativo [Site e aplicativo](apps/site), escolha Arquivo ` **Conectar um site…** e depois **Já tenho um site**."
+          "text": "No aplicativo [Site e aplicativo](apps/site), escolha Arquivo › **Conectar um site…** e depois **Já tenho um site**."
         },
         {
           "title": "Conectar ao GitHub",
@@ -76,7 +76,7 @@
           "text": "Antes de salvar, você vê, para cada arquivo, o que o artigo não pode manter, como comentários, cores de texto ou colunas. Em seguida, salve todos como rascunhos ou publique-os juntos."
         },
         {
-          "text": "No [aplicativo Documento](apps/doc), Arquivo ` **Publicar como artigo…** faz o mesmo com o documento aberto, mesmo que você ainda não tenha salvado. O documento permanece como está."
+          "text": "No [aplicativo Documento](apps/doc), Arquivo › **Publicar como artigo…** faz o mesmo com o documento aberto, mesmo que você ainda não tenha salvado. O documento permanece como está."
         }
       ]
     },
