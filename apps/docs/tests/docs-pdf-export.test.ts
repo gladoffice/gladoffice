@@ -441,6 +441,21 @@ describe('Docs PDF pages', () => {
     expect(svg).toMatch(/mask: url\((?:&quot;)?#mask-b(?:&quot;)?\)/)
   })
 
+  it('a page picture keeps a drawing in a data URL whose own gradient is a url(#id)', async () => {
+    const drawing = encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg"><path fill="url(#g)"/></svg>',
+    )
+    const holder = createHolder(document.body)
+    const fetchUrl = vi.fn(async (_url: string) => '')
+    const pictures = pagePictures(holder, '', fetchUrl)
+    const sheet = holder.appendChild(document.createElement('div'))
+    const box = sheet.appendChild(document.createElement('div'))
+    box.setAttribute('style', `background-image:url("data:image/svg+xml,${drawing}")`)
+    const svg = await pictures.svg(sheet)
+    expect(fetchUrl).not.toHaveBeenCalled()
+    expect(svg).toContain(`url(&quot;data:image/svg+xml,${drawing}&quot;)`)
+  })
+
   // docs/spec/docs-pdf-export.md, Speed: each sheet of a 38-page report held the whole
   // document, and the font scans read every element of every sheet
   it('the font scan reads each document block once, not once per sheet', () => {

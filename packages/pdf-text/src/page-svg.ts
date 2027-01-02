@@ -222,7 +222,8 @@ export function pageCss(rules: readonly PictureRule[], tokens: ReadonlySet<strin
 /** CSS text with its relative `url()`s resolved against `base` (a stylesheet's own address). */
 function absoluteUrls(css: string, base: string): string {
   if (!css.includes('url(')) return css
-  return css.replace(CSS_URL, (whole, _quote: string, url: string) => {
+  return css.replace(CSS_URL, (whole, _quote: string, quoted?: string, plain?: string) => {
+    const url = quoted ?? plain ?? ''
     // `#id` points into the picture itself (a clip path, a mask, a gradient)
     if (url.startsWith('data:') || url.startsWith('#')) return whole
     try {
@@ -236,7 +237,7 @@ function absoluteUrls(css: string, base: string): string {
 /** CSS text with each `url()` (already absolute) as a data URL, or empty when left out. */
 async function embedUrls(css: string, inline: (url: string) => Promise<string>): Promise<string> {
   if (!css.includes('url(')) return css
-  const urls = [...css.matchAll(CSS_URL)].map((match) => match[2]!)
+  const urls = [...css.matchAll(CSS_URL)].map((match) => match[2] ?? match[3] ?? '')
   const data = await Promise.all(
     urls.map((url) => (url.startsWith('data:') || url.startsWith('#') ? url : inline(url))),
   )
@@ -277,7 +278,8 @@ function copyFormValues(copy: HTMLElement, clone: HTMLElement): void {
 
 /** An attribute name XML can carry. */
 const PLAIN_ATTRIBUTE = /^[\w:-]+$/
-const CSS_URL = /url\((['"]?)([^'")]+)\1\)/g
+// a quoted one ends at its quote: the drawing in a data URL may hold a url(#id) of its own
+const CSS_URL = /url\((?:(['"])(.*?)\1|([^'")]+))\)/g
 
 /**
  * Pictures and CSS urls in `clone` as data URLs (an SVG image loads nothing itself),

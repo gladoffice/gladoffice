@@ -139,7 +139,8 @@ waits for a face that reads as an error until it has failed`; `e2e/web/late-font
   element's computed style is read for the picture (`a page picture reads no computed
 style per element: the stylesheets go in once`, `a page picture carries only the rules
 that can match its page`, `a page picture decides @media rules in the editor's window`,
-  `a page picture fetches each picture once per export, as a data URL`). Until 2026-11-10
+  `a page picture fetches each picture once per export, as a data URL`, `a page picture keeps
+a drawing in a data URL whose own gradient is a url(#id)`). Until 2026-11-10
   `modern-screenshot` copied every element's computed standard properties into the SVG:
   hundreds of property reads per element of every page, most of the export's time.
   The Home tab's Style gallery measures the ribbon only when its cards change, not on
