@@ -54,6 +54,8 @@ export interface OpenedWorkbook {
     hidden?: boolean
     /** a chart sheet: no cells */
     chartSheet?: boolean
+    /** column A at the right */
+    rightToLeft?: boolean
     tables?: {
       range: CellArea
       name?: string
