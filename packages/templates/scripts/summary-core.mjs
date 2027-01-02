@@ -46,18 +46,22 @@ function encodeColumns(rows, tables) {
  * @returns {Record<string, unknown>[]}
  */
 function decodeColumns(columns) {
-  /** @type {[string, unknown[]][]} */
-  const entries = Object.entries(columns).map(([key, c]) => [
-    key,
-    Array.isArray(c) ? c : c.i.map((n) => c.v[n]),
-  ])
-  const length = Math.max(0, ...entries.map(([, values]) => values.length))
-  return Array.from({ length }, (_, n) => {
+  const keys = Object.keys(columns)
+  const lists = keys.map((key) => columns[key])
+  const length = Math.max(0, ...lists.map((c) => (Array.isArray(c) ? c : c.i).length))
+  const rows = []
+  // plain loops: Home's start decodes the whole catalogue here, once and not yet optimised
+  for (let n = 0; n < length; n++) {
     /** @type {Record<string, unknown>} */
     const row = {}
-    for (const [key, values] of entries) if (values[n] != null) row[key] = values[n]
-    return row
-  })
+    for (let k = 0; k < keys.length; k++) {
+      const c = lists[k]
+      const value = Array.isArray(c) ? c[n] : c.v[c.i[n]]
+      if (value != null) row[keys[k]] = value
+    }
+    rows.push(row)
+  }
+  return rows
 }
 
 /**
