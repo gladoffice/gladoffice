@@ -178,6 +178,7 @@ that no test misses. A whole engine takes hours.
 - `src/analyze/vector.ts`: a watermark over the text is not rasterized with it, nor a small table
   whose borders are filled hairlines and that has nothing drawn in it. Tests: `tests/glad/watermark.test.ts`,
   `tests/glad/hairlines.test.ts`.
+- `src/analyze/lists.ts`: an item keeps the reference to its footnote. Test: `tests/glad/label-lists.test.ts`.
 - `src/analyze/lists.ts`, `src/extract/fontname.ts`: the symbol-font bullets, and `SimSun,Bold`, as
   Word writes them. Test: `tests/glad/names-and-bullets.test.ts`.
 - `src/extract/index.ts`: a check box or radio button larger than 24 pt keeps its mark

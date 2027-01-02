@@ -786,6 +786,7 @@ that counts with the pages stays in the text`). Without tags the two look the sa
   both pieces, which the table keeps in order and two columns do not, and three columns under two
   wider ones ran into each other.
   - `bullets with their texts are list items, not a table of two columns`
+  - `an item keeps the reference to its footnote`
   - `the letter o is a bullet in a list only`
   - `labels that are no Word list yet stay one paragraph each`
   - `labels on the right of Hebrew or Arabic text make a list`

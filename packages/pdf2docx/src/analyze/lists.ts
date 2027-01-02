@@ -137,7 +137,8 @@ function stripMarker(line: Line, count: number): Line {
       text = text.replace(/^\s+/u, '')
       if (text.length > 0) atBoundary = false
     }
-    if (text.length > 0) spans.push({ ...span, text })
+    // a footnote's reference has no text, and Word gets no note without one
+    if (text.length > 0 || span.noteRef !== undefined) spans.push({ ...span, text })
   }
   return { ...line, spans }
 }

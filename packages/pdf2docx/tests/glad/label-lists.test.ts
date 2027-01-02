@@ -226,6 +226,18 @@ it('labels drawn before their texts and a point lower keep their own texts', () 
   )
 })
 
+it('an item keeps the reference to its footnote', () => {
+  const chars = list(['•', '•', '•']).flatMap(([y, ...pieces]) =>
+    pieces.flatMap(([text, x]) => mkText(text, x, { y }).chars),
+  )
+  // a reference as detectFootnotes leaves it: a sign without text
+  chars.push({ ...chars.at(-1)!, text: '', noteRef: '101', isGenerated: true })
+  const last = analyzed(chars).blocks.at(-1)!
+  expect(last).toMatchObject({ kind: 'text', list: { kind: 'bullet' } })
+  const spans = last.kind === 'text' ? last.lines.flatMap((line) => line.spans) : []
+  expect(spans.map((span) => span.noteRef)).toContain('101')
+})
+
 it('an item at the top of a page does not join the paragraph before it', () => {
   const lines = Array.from({ length: 50 }, (_, i): Row => [
     760 - 14 * i,
