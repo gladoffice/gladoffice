@@ -132,11 +132,15 @@ test('pdf HTML conversion paginates without executing scripts or requesting exte
   await inspectPdf(saved.bytes, (doc) => {
     expect(doc.pageCount).toBe(2)
     for (let i = 0; i < 2; i++) {
-      const bitmap = renderPage(doc, i, { scale: 0.5 })
+      const bitmap = renderPage(doc, i, { scale: 1 })
       let red = 0
+      let darkAbove = 0
       for (let j = 0; j < bitmap.data.length; j += 4)
         if (bitmap.data[j]! > 100 && bitmap.data[j + 1]! < 80) red++
-      expect(red).toBeGreaterThan(40)
+        else if (!red && bitmap.data[j]! < 160) darkAbove++
+      expect(red).toBeGreaterThan(160)
+      // a page begins with its heading, not with the rest of a line the page before cut
+      expect(darkAbove).toBe(0)
     }
   })
 })
