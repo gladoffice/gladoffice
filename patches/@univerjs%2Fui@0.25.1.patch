@@ -108,3 +108,36 @@ index 6c1e55d..225e66d 100644
  	sanitizeParsedHtml(doc, { strippedSelector: "script, iframe, object, embed" });
  	const fragment = document.createDocumentFragment();
  	Array.from(doc.body.childNodes).forEach((node) => {
+@@ -7073,17 +7094,32 @@ DesktopMessageService = __decorate([__decorateParam(0, Inject(Injector)), __deco
+
+ //#endregion
+ //#region src/components/notification/Notification.tsx
++// Modified by GladOffice: the list of notices comes onto the page some 200 ms after its service
++// starts and does not hear of what was shown before, so an early notice waits for it
++let noticeLists = 0;
++const earlyNotices = [];
+ function Notification() {
++	useEffect(() => {
++		noticeLists++;
++		for (const options of earlyNotices.splice(0)) notification.show(options);
++		return () => {
++			noticeLists--;
++		};
++	}, []);
+ 	const localeService = useDependency(LocaleService);
+ 	const darkMode = useObservable(useDependency(ThemeService).darkMode$);
+ 	const direction = useObservable(localeService.direction$);
+ 	return /* @__PURE__ */ jsx(Toaster, {
+ 		theme: darkMode ? "dark" : "light",
+ 		dir: direction
+ 	});
+ }
+ const notification = { show: (options) => {
++	if (!noticeLists) {
++		earlyNotices.push(options);
++		return;
++	}
+ 	const { type = "message", title, content, duration, closable = true, position = "top-right" } = options;
+ 	toast[type](title, {
+ 		position,
+ 		description: content,

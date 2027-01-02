@@ -56,8 +56,11 @@ Part of [editors.md](../editors.md); the other rules of Sheets are in
   pasted then: Univer took the last copy made in the workbook, however old, and a cut would have
   moved its cells (`patches/@univerjs%2Fsheets-ui@0.25.1.patch`). Only a browser without a
   readable clipboard still pastes that copy.
+- A notice of Univer's shown before its list of notices is on the page (a paste right after the
+  file opens) waits for the list; it was lost (the same patch of `ui`).
 - Acceptance (unit, `apps/sheets/tests/clipboard-refused.test.ts`):
-  `a refused clipboard is said, and nothing older is pasted`.
+  `a refused clipboard is said, and nothing older is pasted`; (`early-notice.test.ts`)
+  `a notice shown before the notices are on the page waits for them`.
 
 ### Renaming a sheet at its tab
 
