@@ -693,6 +693,7 @@ bookmark that ends between rows keeps its place or goes whole`, and starts, and 
   - `a cut word takes its bookmark along, a copy leaves it`
   - `an unedited document with overlapping and nested bookmarks saves byte-identical`
   - `in a table cell, a header and a footnote a bookmark over a word stays at the word when the line is made bold`
+  - `in a table cell a bookmark at a point or inside a field stays there when the cell is made bold`
 
   Paragraph anchors (`apps/docs/tests/bookmark-roundtrip.test.ts`):
   - `typing into a paragraph keeps the bookmark around its text`

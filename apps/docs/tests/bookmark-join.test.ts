@@ -143,7 +143,8 @@ describe('two paragraphs joined', () => {
       for (const key of keys) press(editor, key)
     }
     const { xml } = saved(await editAndSave(cell(body), act(['Backspace', 'Enter'])))
-    expect(cellText(xml)).toBe('[1:First]One[/1]|[2:Second]Two[/2]|Three|')
+    // the file has both at a point: the line that kept its paragraph keeps that, the new one has its text
+    expect(cellText(xml)).toBe('[1:First][/1]One|[2:Second]Two[/2]|Three|')
   })
 
   it('in a table cell keep the bookmarks where the cell writer puts them, in any order of joins, splits, Undo and Redo', async () => {

@@ -282,6 +282,16 @@ function marksOf(items: readonly Item[]): Map<string, number> {
   return new Map(items.flatMap(({ key, mark }) => (key && n++, mark ? [[mark, n]] : [])))
 }
 
+/** whether the bookmark of this end has all that shows in the paragraph between its two ends */
+function isRound(items: readonly Item[], mark: string): boolean {
+  const marks = marksOf(items)
+  const name = mark.replace(/^w:bookmark(?:Start|End):/, '')
+  return (
+    marks.get(`w:bookmarkStart:${name}`) === 0 &&
+    marks.get(`w:bookmarkEnd:${name}`) === items.filter(({ key }) => key).length
+  )
+}
+
 function keepComment(mark: string, was: Item[], carried: ReadonlySet<string>) {
   const id = mark.replace(/.*:/, '')
   const ref = `w:commentReference:${id}`
@@ -543,9 +553,14 @@ export function mergeParagraph(
   const [ownMarks, wasMarks, isMarks] = [marksOf(own), marksOf(was), marksOf(is)]
   const kept = ({ mark = '' }: Item) =>
     mark.startsWith('w:comment') && !isMarks.has(mark) && keepComment(mark, was, carried)
+  // the writer puts an anchor at a point or in a field of a cell round the whole paragraph
+  const isAnchor = (mark: string) =>
+    ownMarks.has(mark) && isRound(was, mark) && isRound(is, mark) && !isRound(own, mark)
   const inline = new Set(
     [...was, ...is].flatMap((item) =>
-      item.xml.startsWith('<w:bookmark') && item.xml.includes('w:id=""') ? item.mark! : [],
+      item.xml.startsWith('<w:bookmark') && item.xml.includes('w:id=""') && !isAnchor(item.mark!)
+        ? item.mark!
+        : [],
     ),
   )
   for (const item of [...own, ...was, ...is]) {

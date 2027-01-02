@@ -254,6 +254,27 @@ it('in a table cell, a header and a footnote a bookmark over a word stays at the
   expect(part(bytes, 'footnotes')).toContain(line)
 })
 
+it('in a table cell a bookmark at a point or inside a field stays there when the cell is made bold', async () => {
+  const char = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`
+  const author =
+    char('begin') +
+    '<w:r><w:instrText xml:space="preserve"> AUTHOR </w:instrText></w:r>' +
+    char('separate') +
+    start(8, 'Who') +
+    run('Ann') +
+    end(8) +
+    char('end')
+  const cells =
+    p(run('a ') + start() + end() + run('value')) +
+    p(run('by ') + author + run(' today')) +
+    p(start(9, 'Whole') + run('all') + end(9))
+  const { xml } = saved(await editAndSave(table(cells), bold))
+  expect(xml).toMatch(/<w:b[ />]/)
+  expect(shown(xml)).toContain('a [Price:]value')
+  expect(shown(xml)).toContain('[Who:Ann] today')
+  expect(shown(xml)).toContain('[Whole:all]')
+})
+
 it('removing a range leaves the overlapping bookmark and its text alone', async () => {
   const body = p(
     run('a') + start() + run('b') + start(8, 'Net') + run('c') + end() + run('d') + end(8),
