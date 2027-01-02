@@ -60,7 +60,10 @@ test('Image › Smart Upscale & Enhance 2x doubles the picture in the background
 
 test("a design's picture is upscaled in its box and one undo restores it", async ({ page }) => {
   await page.goto('/')
-  const buffer = await page.screenshot({ clip: { x: 0, y: 0, width: 64, height: 48 } })
+  const buffer = await page.screenshot({
+    clip: { x: 0, y: 0, width: 64, height: 48 },
+    scale: 'css',
+  })
   await page.locator('.create-card.design').click()
   const frame = await editor(page, 'design')
   await frame.getByRole('button', { name: 'Uploads', exact: true }).first().click()
