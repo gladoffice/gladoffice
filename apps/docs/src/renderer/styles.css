@@ -5289,7 +5289,8 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
    regions paint their blocks by translate from the flow, so text cannot wrap
    around the band there — the region starts below it instead (Word keeps
    the band clear of every column) */
-.doc-protected-pageband ~ .doc-protected-sectbreak:has(+ .doc-col-block) {
+[data-page-bands] .doc-protected-pageband ~ .doc-protected-sectbreak:has(+ .doc-col-block),
+.pv-content .doc-protected-pageband ~ .doc-protected-sectbreak:has(+ .doc-col-block) {
   clear: both;
 }
 
@@ -5706,15 +5707,15 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
       .doc-inline-img--wrap-through-right
     )
   ),
-.doc-page
-  :is(
-    .doc-protected.img-wrap-square-left,
-    .doc-protected.img-wrap-tight-left,
-    .doc-protected.img-wrap-through-left,
-    .doc-protected.img-wrap-square-right,
-    .doc-protected.img-wrap-tight-right,
-    .doc-protected.img-wrap-through-right
-  )
+[data-side-pictures]
+  .doc-page
+  .doc-protected:is([class*='wrap-square-'], [class*='wrap-tight-'], [class*='wrap-through-'])
+  + p,
+.pv-content
+  .doc-protected:is([class*='wrap-square-'], [class*='wrap-tight-'], [class*='wrap-through-'])
+  + p,
+.split-doc
+  .doc-protected:is([class*='wrap-square-'], [class*='wrap-tight-'], [class*='wrap-through-'])
   + p {
   overflow-wrap: normal;
 }

@@ -41,6 +41,7 @@ import {
   insideFloatTable,
   setMeasuringNatural,
   setPageGaps,
+  markRareBlocks,
   syncAnchorBands,
   syncCutOverlays,
   syncFloatShifts,
@@ -387,6 +388,7 @@ export function mountPagination(context: PaginationContext): () => void {
     let tSlice = 0
     let sliceIters = 0
     let sliceSplit = ''
+    markRareBlocks(pm, hasVertical)
     // consecutive anchor-paragraph runs collapse onto their band union before
     // measurement (layout-affecting, idempotent)
     syncAnchorBands(pm, factor, (doc?.parsed.compatibilityMode ?? 0) >= 15)

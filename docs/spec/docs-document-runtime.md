@@ -77,6 +77,16 @@ An edit costs its own paragraph, not the document:
   it matches or not; a class, an id or an attribute on the left side prevents it.
   `no sibling rule restyles every paragraph or text run when a block is inserted`
   (`apps/docs/tests/insert-restyle.test.ts`)
+- Once a page holds a formula, Chromium loads a rule of its own for MathML
+  (`mprescripts ~ :nth-child(2n+1)`), and from then on every inserted block restyles all its
+  siblings if any `+` or `~` rule was tried on them. So the sibling rules for vertical text, page
+  bands and pictures beside the text, whose right side is found in every document, begin with a mark
+  (`data-vertical-text`, `data-page-bands`, `data-side-pictures` on `.page-wrap`) that each pass sets
+  only where the document has such a block. Print Preview and the split pane, where nobody types, keep
+  them by their own class. A document that does have one, and a formula, still pays.
+  `a sibling rule for a rare block is tried only in a document that has one`
+  (`apps/docs/tests/insert-restyle.test.ts`), `the page says which rare blocks it holds, and no longer
+once they are gone` (`apps/docs/tests/anchor-bands.test.ts`)
 - Tab stops are measured again only in a paragraph whose text, box or attributes changed. New styles,
   another default tab stop, a font that arrived and another markup view measure them all again. Known
   limit: a change inside the paragraph that alters none of these (spaces narrowed to justify a line)

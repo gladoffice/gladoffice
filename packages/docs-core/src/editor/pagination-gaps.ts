@@ -41,6 +41,7 @@ export {
   syncPageSheets,
   syncPhantomRowspans,
   syncFloatShifts,
+  markRareBlocks,
   syncAnchorBands,
   clampCellBoxTops,
   clampCellImageTops,

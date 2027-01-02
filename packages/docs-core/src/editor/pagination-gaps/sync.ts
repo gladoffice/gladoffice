@@ -238,6 +238,19 @@ export function syncFloatShifts(
   })
 }
 
+const SIDE_PICTURES = ['square', 'tight', 'through']
+  .flatMap((wrap) => [`.img-wrap-${wrap}-left`, `.img-wrap-${wrap}-right`])
+  .join()
+
+/** Marks a document that has vertical text, page bands or pictures beside the text: only there may
+ *  the sibling rules for them be tried (docs-document-runtime.md, Long documents). */
+export function markRareBlocks(pm: HTMLElement, hasVertical: boolean): void {
+  const wrap = pm.closest('.page-wrap')
+  wrap?.toggleAttribute('data-vertical-text', hasVertical)
+  wrap?.toggleAttribute('data-page-bands', !!pm.querySelector('.doc-protected-pageband'))
+  wrap?.toggleAttribute('data-side-pictures', !!pm.querySelector(SIDE_PICTURES))
+}
+
 /**
  * Word resumes body text below the union of wrapTopAndBottom bands: consecutive
  * anchor paragraphs (photo walls) stack their own lines, not their bands, so a
