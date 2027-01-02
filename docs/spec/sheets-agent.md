@@ -1037,11 +1037,12 @@ never both.
 
 - One model, `packages/sheets-core/src/filter-conditions.ts`: `customFilters` turns the op's
   conditions into the custom filters the dialog applies and the gateway saves
-  (`<customFilters>`), and `customFiltersMatch` decides a row's visibility the way the
-  editor's filter does (Univer's custom filters): `equal` matches text with `*` and `?`
-  wildcards, letter case ignored; `notEqual` with a number compares numbers, with text the
-  text; the four comparisons compare numbers with a number and texts with a text, in the order
-  Sort has. The CLI hides the rows it fails, as the editor does.
+  (`<customFilters>`), and `customFiltersMatch` decides a row's visibility, in the grid and in
+  the CLI: `equal` matches text with `*` and `?` wildcards, letter case ignored, and a number
+  with its value; `notEqual` shows what `equal` leaves out, a code (`001`) too, and not equal to
+  a space is "not blank", as Excel writes it; the four comparisons compare numbers with a number
+  and texts with a text, in the order Sort has. Each of two conditions is asked by itself, so a
+  size may stand beside an equality.
 - The sheet's own filter and each table's are set, changed, cleared and reapplied one by one, with
   `tableName` where several fit (editors/spreadsheet-screen.md, The filters of a sheet and its
   tables). `setFilter` inside a table covers all its rows and never its totals row, as the table's
@@ -1053,6 +1054,9 @@ Acceptance (test names):
 
 - `packages/sheets-core/tests/filter-conditions.test.ts › matches the editor's custom
 filter on numbers, text and wildcards`.
+- `apps/sheets/tests/dialog-results.test.ts › a code is a text, and a size may stand beside an
+equality, as in the saved file`, `a filter that something else refuses is said, not reported as
+applied` (the Advanced Filter dialog then stays open).
 - `apps/sheets/tests/editor-ops-data.test.ts › set_filter_criteria with conditions filters
 by a comparison in grid and save with undo`.
 - `packages/cli/tests/xlsx-gateway-ops.test.ts › filters by condition: amount > 100 hides
