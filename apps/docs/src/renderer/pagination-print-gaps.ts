@@ -305,19 +305,10 @@ export function buildPrintPageGaps(
   // this page's field results baked into a strip (STYLEREF)
   // a count of pages only where the strip shows it: one page more or less must not draw the
   // headers and footers of all the others anew
-  const counts = new Map<HeaderFooter | null | undefined, { total: boolean; section: boolean }>()
-  const countsIn = (v: HeaderFooter | null | undefined) => {
-    let shown = counts.get(v)
-    if (!shown) {
-      shown = { total: hfHasMark(v, TOTAL_PAGES_MARK), section: hfHasMark(v, SECTION_PAGES_MARK) }
-      counts.set(v, shown)
-    }
-    return shown
-  }
   const hfFieldSig = (v: HeaderFooter | null | undefined, pageIdx: number) =>
-    (countsIn(v).total ? visiblePages : '') +
+    (hfHasMark(v, TOTAL_PAGES_MARK) ? visiblePages : '') +
     '·' +
-    (countsIn(v).section ? (fields.hfField('SECTIONPAGES', pageIdx) ?? '') : '') +
+    (hfHasMark(v, SECTION_PAGES_MARK) ? (fields.hfField('SECTIONPAGES', pageIdx) ?? '') : '') +
     '·' +
     (v?.paras ?? [])
       .flatMap((p) => p.runs)
