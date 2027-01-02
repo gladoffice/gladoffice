@@ -48,6 +48,9 @@ export const PHASED_CONTENT_SETTLED_EVENT = 'gladoffice:phased-content-settled'
 export const PHASE1_BLOCKS = 64
 /** a streamed chunk holds at least this many blocks, however slow they are, so it progresses */
 export const PHASE_CHUNK_MIN_BLOCKS = 8
+/** nor less than this part of the blocks already there: each chunk walks and lays out the document
+ *  around it, so chunks of one size would cost the square of a long document */
+const PHASE_CHUNK_MIN_PART = 1 / 32
 /** and at most this many: the browser lays the chunk out after the measured task */
 export const PHASE_CHUNK_MAX_BLOCKS = 512
 /** documents at or below this many top-level blocks mount in one pass as before */
@@ -141,10 +144,11 @@ function sourceOf(doc: PmNode | PmDocSource): PmDocSource {
   return { size: content.length, nodes: (from, to) => content.slice(from, to), doc: () => doc }
 }
 
-/** blocks that fit the slice budget at `msPerBlock` */
-function chunkSize(msPerBlock: number): number {
+/** blocks that fit the slice budget at `msPerBlock`, behind `mounted` blocks */
+function chunkSize(msPerBlock: number, mounted: number): number {
   const fit = msPerBlock > 0 ? Math.floor(SLICE_BUDGET_MS / msPerBlock) : PHASE_CHUNK_MAX_BLOCKS
-  return Math.min(PHASE_CHUNK_MAX_BLOCKS, Math.max(PHASE_CHUNK_MIN_BLOCKS, fit))
+  const least = Math.max(PHASE_CHUNK_MIN_BLOCKS, Math.floor(mounted * PHASE_CHUNK_MIN_PART))
+  return Math.min(PHASE_CHUNK_MAX_BLOCKS, Math.max(least, fit))
 }
 
 export function setContentPhased(
@@ -165,7 +169,7 @@ export function setContentPhased(
   }
   const start = now()
   host.setContent({ type: 'doc', content: source.nodes(0, PHASE1_BLOCKS) })
-  let size = chunkSize((now() - start) / PHASE1_BLOCKS)
+  let size = chunkSize((now() - start) / PHASE1_BLOCKS, PHASE1_BLOCKS)
   let settle!: () => void
   stream.settled = new Promise<void>((resolve) => (settle = resolve))
   host.setLoading(true)
@@ -213,7 +217,7 @@ export function setContentPhased(
       return finish()
     }
     host.setDirty(wasDirty)
-    size = chunkSize((now() - t0) / (end - index))
+    size = chunkSize((now() - t0) / (end - index), end)
     index = end
     if (index < total) schedule(appendChunk)
     else finish()

@@ -41,12 +41,15 @@ per painted frame. Blocks become ProseMirror nodes only when their chunk is appe
 (`pmDocSource`), not all before the first paint. A chunk is sized by time, not by
 count: from the measured cost per block of the previous mount (conversion and append),
 as many blocks as fit about 12 ms (`SLICE_BUDGET_MS`, shared with find's time-sliced
-scan), never fewer than 8 and never more than 512 (the browser's layout of the appended
-blocks runs after the measured task).
+scan), never fewer than 8 or a thirty-second of what is mounted already, and never more than
+512 (the browser's layout of the appended blocks runs after the measured task). An append
+costs more the longer the document is, because numbering, notes and marks read it all again:
+with a fixed smallest chunk the time to open grew with the square of the length.
 
 - `streams a large document in chunks and lands the full content`
 - `sizes each streamed chunk to the time budget`
 - `appends at least a few blocks per chunk however slow a block is`
+- `a long document that is dear to append to comes in fewer, larger chunks`
 - `converts the tail chunk by chunk, not before the first paint`
 
 While the tail streams, pagination paces whole-document passes and schedules a new pass
