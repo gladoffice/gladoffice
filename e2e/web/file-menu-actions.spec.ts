@@ -196,6 +196,8 @@ const targets: Record<string, Target> = {
       'Document properties…': { dialog: /^Document properties/ },
       // docs-mail-merge.spec.ts fills it (docs/spec/cli-merge.md, In Docs)
       'Mail merge…': { dialog: /^Mail merge/ },
+      // site-content.spec.ts publishes one (docs/spec/site-content.md, 12)
+      'Publish as article…': { address: /#\/content$/ },
       Print: { dialog: /^Print/, confirm: /^Print$/, then: 'print' },
       'Export PDF': { download: true, name: 'Untitled.pdf', magic: pdf, slow: true },
       'Export Pages as Images…': {

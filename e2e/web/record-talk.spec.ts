@@ -189,7 +189,8 @@ test('a talk with the camera is exported with the picture in its corner, and to 
   await dropFile(page, 'Talk.glad', gladBytes(deck()), GLAD_MIME)
   const frame = await editor(page, 'slides')
   await openDialog(frame)
-  await frame.locator('[data-talk-camera]').check({ force: true })
+  // the label, as a person does: the box itself is out of sight, and Firefox's click misses it
+  await frame.locator('label', { has: frame.locator('[data-talk-camera]') }).click()
   await expect(frame.locator('[data-talk-preview]')).toBeVisible()
   await record(page, frame)
   await expect(frame.locator('[data-talk-look]')).toBeVisible()
