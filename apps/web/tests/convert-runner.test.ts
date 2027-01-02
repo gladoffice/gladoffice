@@ -3,6 +3,7 @@ import { unzipSync } from 'fflate'
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import type { EditorKind, SaveFormat } from '@gladoffice/platform'
 import type { ConversionTarget, targetsFor } from '@gladoffice/platform/conversions'
+import { NewerFormatError } from '@gladoffice/platform/newer-format'
 
 type ConversionChoice = ReturnType<typeof targetsFor>[number]
 
@@ -451,6 +452,34 @@ it('a conversion that takes too long is skipped with that reason', async () => {
     'The conversion took too long',
     'The file is damaged.',
     'This file could not be opened',
+  ])
+})
+
+it("an engine's English words for a damaged or newer file give way to the page's own", async () => {
+  const { HiddenEditorError } = await import('../src/hidden-editor')
+  const said = {
+    'a.pptx': 'zip: end of central directory not found',
+    'b.pptx': 'pptx: missing ppt/presentation.xml',
+    'c.xlsx': 'invalid Zip archive: Could not find EOCD',
+    'd.xlsx': 'specified file not found in archive',
+    'e.xls': 'Unable to read the workbook: Cannot detect file format',
+    'f.glad': 'Not a valid .glad design file: not a GladOffice package',
+    'g.glad': new NewerFormatError({ format: 'glad', fileSchema: 9, appSchema: 6 }).message,
+    'h.pptx': 'zip: encrypted entries are not supported',
+  }
+  for (const message of Object.values(said))
+    openHidden.mockRejectedValueOnce(new HiddenEditorError('failed', message))
+  const result = await convertFiles(Object.keys(said).map((name) => job(name, docsPdf)))
+  const damaged = (format: string) => `This file is damaged or is not in ${format} format`
+  expect(result.skipped.map((entry) => entry.reason)).toEqual([
+    damaged('PPTX'),
+    damaged('PPTX'),
+    damaged('XLSX'),
+    damaged('XLSX'),
+    damaged('XLS'),
+    damaged('GLAD'),
+    'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
+    said['h.pptx'],
   ])
 })
 

@@ -337,6 +337,7 @@ export default {
   convertToPdfTimeout: 'Quá trình chuyển đổi “{name}” sang PDF mất quá nhiều thời gian.',
   convertReasonCannot: 'Không thể chuyển đổi',
   convertReasonOpenFailed: 'Không thể mở tệp này',
+  convertReasonDamaged: 'Tệp này bị hỏng hoặc không ở định dạng {format}',
   convertReasonNotOffered: 'Tệp này không hỗ trợ {format}',
   convertReasonTooLong: 'Quá trình chuyển đổi mất quá nhiều thời gian',
   convertSvgAsPicture:

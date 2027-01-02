@@ -338,6 +338,7 @@ export default {
   convertToPdfTimeout: 'Konversi “{name}” ke PDF memakan waktu terlalu lama.',
   convertReasonCannot: 'Tidak dapat dikonversi',
   convertReasonOpenFailed: 'File ini tidak dapat dibuka',
+  convertReasonDamaged: 'File ini rusak atau tidak berformat {format}',
   convertReasonNotOffered: '{format} tidak tersedia untuk file ini',
   convertReasonTooLong: 'Konversi memakan waktu terlalu lama',
   convertSvgAsPicture:

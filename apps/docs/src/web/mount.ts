@@ -126,10 +126,12 @@ export async function mountEditor(
   const sourceFormat = detectedFormat
   let sourceFile = context.file && { ...context.file, mimeType: docsMimeType(sourceFormat) }
   /** Format errors reach the shell in the UI language; others pass unchanged. */
-  const localized = (error: unknown) =>
-    error instanceof DocsFormatError
-      ? new Error(translate(currentLanguage, error.key, error.params), { cause: error })
-      : error
+  const localized = async (error: unknown) => {
+    if (!(error instanceof DocsFormatError)) return error
+    // a damaged file is refused before the labels are in
+    await languageReady
+    return new Error(translate(currentLanguage, error.key, error.params), { cause: error })
+  }
   let disposed = false
   const cleanups: Array<() => void> = []
   cleanups.push(useHostLinks(context)) // the shell's linked tabs and libraries (link-host.ts)
@@ -237,7 +239,7 @@ export async function mountEditor(
             translate(currentLanguage, 'appDocsConverterCancelled'),
             'AbortError',
           )
-        throw localized(await refusalIn(currentLanguage, error))
+        throw await localized(await refusalIn(currentLanguage, error))
       } finally {
         conversion.signal.removeEventListener('abort', stop)
         progress?.close()
@@ -305,8 +307,8 @@ export async function mountEditor(
     }
     let importedDiagnostics: MarkdownDiagnostic[] = []
     if (editingBytes && isDocsFamily(sourceFormat))
-      await validateDocsFamily(editingBytes, sourceFormat).catch((error: unknown) => {
-        throw localized(error)
+      await validateDocsFamily(editingBytes, sourceFormat).catch(async (error: unknown) => {
+        throw await localized(error)
       })
     if (context.file && isDocsLegacy(sourceFormat)) {
       const result = await convert(
@@ -331,7 +333,7 @@ export async function mountEditor(
         editingBytes = opened.docx
         newerGladdoc = opened.newer
       } catch (error) {
-        throw localized(error)
+        throw await localized(error)
       }
       // a newer GladOffice's file is never saved over: the first Save is a Save As
       if (newerGladdoc) context.onSaveAsFirst?.()
@@ -779,7 +781,7 @@ export async function mountEditor(
         try {
           bytes = codec.docxToGladdocBytes(bytes, session.file?.bytes, info)
         } catch (error) {
-          throw localized(error)
+          throw await localized(error)
         }
       }
       if (encryption) bytes = await encryption.encrypt(bytes)

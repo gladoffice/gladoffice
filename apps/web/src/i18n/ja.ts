@@ -338,6 +338,7 @@ export default {
   convertToPdfTimeout: '「{name}」のPDFへの変換に時間がかかりすぎました。',
   convertReasonCannot: '変換できません',
   convertReasonOpenFailed: 'このファイルを開けませんでした',
+  convertReasonDamaged: 'このファイルは破損しているか、{format}形式ではありません',
   convertReasonNotOffered: 'このファイルでは{format}を選択できません',
   convertReasonTooLong: '変換に時間がかかりすぎました',
   convertSvgAsPicture:

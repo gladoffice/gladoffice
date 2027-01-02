@@ -116,6 +116,7 @@ export const enLate = {
   convertToPdfTimeout: 'Making “{name}” into a PDF took too long.',
   convertReasonCannot: 'Cannot be converted',
   convertReasonOpenFailed: 'This file could not be opened',
+  convertReasonDamaged: 'This file is damaged or is not in {format} format',
   convertReasonNotOffered: '{format} is not offered for this file',
   convertReasonTooLong: 'The conversion took too long',
   convertSvgAsPicture:

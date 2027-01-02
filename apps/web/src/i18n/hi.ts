@@ -334,6 +334,7 @@ export default {
   convertToPdfTimeout: '“{name}” को PDF में बदलने में बहुत ज़्यादा समय लगा।',
   convertReasonCannot: 'बदला नहीं जा सकता',
   convertReasonOpenFailed: 'यह फ़ाइल खोली नहीं जा सकी',
+  convertReasonDamaged: 'यह फ़ाइल क्षतिग्रस्त है या {format} फ़ॉर्मैट में नहीं है',
   convertReasonNotOffered: 'इस फ़ाइल के लिए {format} उपलब्ध नहीं है',
   convertReasonTooLong: 'रूपांतरण में बहुत ज़्यादा समय लगा',
   convertSvgAsPicture:

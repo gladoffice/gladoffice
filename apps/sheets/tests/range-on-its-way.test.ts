@@ -9,6 +9,9 @@ import {
   loadVisibleRange,
 } from '../src/renderer/univer-sync'
 
+// filters and rules need a live Univer
+vi.mock('../src/renderer/univer-sync/decorations', () => ({ installDecorations: async () => {} }))
+
 type Read = { resolve(result: unknown): void; reject(error: Error): void }
 let reads: Read[]
 let state: LazyWorkbookState
@@ -25,6 +28,8 @@ const EMPTY = {
   autoFilterColumns: [],
   dataValidations: [],
   protectedRanges: [],
+  rowBreaks: [],
+  colBreaks: [],
   indexedThroughRow: 9,
   indexingComplete: true,
 }
@@ -117,6 +122,24 @@ it('the opening waits for the read a scroll has on its way; another scroll does 
   await Promise.all([first, opening])
   expect(state.loadedRanges.get('sheet-1')).toEqual(RANGE)
   expect(reads).toHaveLength(1)
+})
+
+it('a read that ends after the full load leaves the status line to it', async () => {
+  const active = { getActiveWorkbook: () => ({ getActiveSheet: () => worksheet }) }
+  const shown = { univerAPI: active } as never
+  const scroll = () => loadVisibleRange(shown, ref, worksheet as never, setMessage)
+  const early = scroll()
+  reads[0]!.resolve(EMPTY)
+  await early
+  expect(setMessage.mock.calls).toEqual([['Streaming Book: 10 rows available.']])
+
+  setMessage.mockClear()
+  state.loadedRanges.clear()
+  const late = scroll()
+  state.flags.preloadComplete = true
+  reads[1]!.resolve(EMPTY)
+  await late
+  expect(setMessage).not.toHaveBeenCalled()
 })
 
 it('a failed read ends the wait', async () => {

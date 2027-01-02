@@ -325,6 +325,7 @@ export default {
   convertToPdfTimeout: '将“{name}”转换为PDF用时过长。',
   convertReasonCannot: '无法转换',
   convertReasonOpenFailed: '无法打开此文件',
+  convertReasonDamaged: '此文件已损坏，或不是{format}格式',
   convertReasonNotOffered: '此文件不支持转换为{format}',
   convertReasonTooLong: '转换耗时过长',
   convertSvgAsPicture:
